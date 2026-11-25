@@ -298,7 +298,10 @@ const lengthLabel = computed(() => {
       </template>
     </section>
     <section class="space-y-4 py-6 first:pt-0 last:pb-0">
-      <UFormField :ui="{ label: 'text-base font-semibold' }">
+      <UFormField
+        description="A goal gives everyone something to unite around, which helps in mobilizing people and encourages people to continue praying."
+        :ui="{ label: 'text-base font-semibold' }"
+      >
         <template #label>
           What is the goal?
           <InfoTip>
