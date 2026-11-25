@@ -30,7 +30,7 @@ async function publish() {
     await $fetch('/api/pt/site/status', { method: 'POST', body: { action: 'publish' } })
     toast.ok('Your site is live', site.value?.url)
     await refreshSite()
-    await navigateTo(`/@${slug.value}/site/landing/share`)
+    await navigateTo(`/@${slug.value}/site`)
   } catch (err) {
     toast.fail(err, 'Could not publish')
     await steps.value?.refreshChecklist()
