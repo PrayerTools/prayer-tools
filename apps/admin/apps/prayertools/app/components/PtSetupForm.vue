@@ -376,9 +376,12 @@ const lengthLabel = computed(() => {
       class="space-y-4 py-6 first:pt-0 last:pb-0"
     >
       <UFormField
-        label="How often is there new prayer content?"
+        description="How often do your intercessors get new prayer content?"
         :ui="{ label: 'text-base font-semibold' }"
       >
+        <template #label>
+          Cadence <InfoTip text="Each day, week or month, intercessors get the next entry of prayer content. You can add it all ahead of time." />
+        </template>
         <URadioGroup
           v-model="state.cadence"
           :items="PT_CADENCE_ITEMS"
