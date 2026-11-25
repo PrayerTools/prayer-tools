@@ -262,7 +262,7 @@ describe('goalTarget', () => {
   it('falls back to the goal default and keeps a set target', () => {
     expect(goalTarget({ goal: 'people', goal_target: null })).toBe(100)
     expect(goalTarget({ goal: 'people', goal_target: 250 })).toBe(250)
-    expect(goalTarget({ goal: 'prayer_time', goal_target: null })).toBe(1440)
+    expect(goalTarget({ goal: 'prayer_time', goal_target: null })).toBe(1500)
     expect(goalTarget({ goal: 'coverage', goal_target: 500 })).toBeNull()
   })
 })

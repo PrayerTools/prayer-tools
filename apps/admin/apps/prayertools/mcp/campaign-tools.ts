@@ -33,7 +33,7 @@ const detailFields = {
   timezone: z.string().max(64).optional().describe('IANA timezone; defaults to the site\'s.'),
   place_name: z.string().max(200).nullable().optional().describe('The place prayed for; fills {place} in the content.'),
   people_group: z.string().max(200).nullable().optional().describe('Fills {people_group} in the content.'),
-  goal_target: z.number().int().positive().max(9_999_999).nullable().optional().describe('E.g. 500 people, or hours per day for prayer_time.'),
+  goal_target: z.number().int().positive().max(9_999_999).nullable().optional().describe('E.g. 500 people, or minutes per day for prayer_time (1500 is 25 hours). Null uses the default: 100 people, or 25 hours a day.'),
   slot_min: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(30), z.literal(60)]).nullable().optional().describe('24/7 coverage slot length in minutes; default 15.')
 }
 

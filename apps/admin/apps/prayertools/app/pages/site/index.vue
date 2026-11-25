@@ -3,6 +3,7 @@
 // default): where it stands, its link, setup and share actions, people and
 // goal progress, setup still to do, quick links and giving.
 import { campaignUrl as campaignUrlOf } from '@prayertools/shared/campaigns'
+import { DEFAULT_GOAL_TARGET } from '@prayertools/shared/setup'
 import type { PtChecklist } from '../../components/PtLaunchChecklist.vue'
 
 definePageMeta({ middleware: 'auth' })
@@ -49,7 +50,7 @@ const progressLabel = computed(() => {
   const p = stats.value?.progress
   if (!p) return null
   if (p.goal === 'people') return p.target ? `${p.people.toLocaleString()} of ${p.target.toLocaleString()} people signed up` : `${p.people.toLocaleString()} people signed up`
-  if (p.goal === 'prayer_time') return `${Math.round(p.value / 60 * 10) / 10} of ${Math.round((p.target ?? 1440) / 60)} hours of prayer a day`
+  if (p.goal === 'prayer_time') return `${Math.round(p.value / 60 * 10) / 10} of ${Math.round((p.target ?? DEFAULT_GOAL_TARGET.prayer_time) / 60)} hours of prayer a day`
   return `${p.value}% of the time covered around the clock`
 })
 

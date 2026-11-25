@@ -2,7 +2,7 @@
 import type { CampaignEmailText, CampaignLanding, TranslatableText } from '@prayertools/shared/db/schema'
 import type { SitePlaceWording } from '@prayertools/shared/place'
 import type { SetupState } from '../components/PtSetupForm.vue'
-import { campaignEndDate } from '@prayertools/shared/setup'
+import { campaignEndDate, DEFAULT_GOAL_TARGET } from '@prayertools/shared/setup'
 import { entryNumber } from '@prayertools/shared/schedule'
 import { addMonths } from '@prayertools/shared/dates'
 
@@ -86,7 +86,7 @@ export function ptAnswersLine(c: PtCampaignSummary): string {
 
 export function ptGoalText(p: PtGoalProgress): string | null {
   if (p.goal === 'people') return p.target ? `${p.people.toLocaleString()} of ${p.target.toLocaleString()} people` : null
-  if (p.goal === 'prayer_time') return `${ptHours(p.value)} of ${ptHours(p.target ?? 1440)} of prayer a day`
+  if (p.goal === 'prayer_time') return `${ptHours(p.value)} of ${ptHours(p.target ?? DEFAULT_GOAL_TARGET.prayer_time)} of prayer a day`
   return `${p.percent ?? 0}% of the day and night covered`
 }
 

@@ -121,10 +121,13 @@ function chooseGoal(goal: SetupState['goal']) {
   if (goal !== state.value.goal) state.value.goal_target = null
   state.value.goal = goal
 }
-// The prayer-time target is stored as minutes per day and entered in hours.
+// The prayer-time target is stored as minutes per day and entered in hours; it shows its default when none is set.
 const targetHours = computed({
-  get: () => state.value.goal_target == null ? null : Math.round(state.value.goal_target / 60 * 100) / 100,
-  set: (v: number | null) => { state.value.goal_target = v ? Math.max(1, Math.round(v * 60)) : null }
+  get: () => Math.round((state.value.goal_target ?? DEFAULT_GOAL_TARGET.prayer_time) / 60 * 100) / 100,
+  set: (v: number | null) => {
+    const minutes = v ? Math.max(1, Math.round(v * 60)) : null
+    state.value.goal_target = minutes === DEFAULT_GOAL_TARGET.prayer_time ? null : minutes
+  }
 })
 
 watch(coverageBlocked, (blocked) => {
@@ -365,7 +368,6 @@ const lengthLabel = computed(() => {
           :min="0"
           :step-snapping="false"
           :format-options="{ maximumFractionDigits: 2 }"
-          placeholder="24"
         />
       </UFormField>
     </section>
