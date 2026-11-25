@@ -220,11 +220,12 @@ defineExpose({ save })
       <URadioGroup
         v-model="source"
         :items="[
-          { label: 'Write my own content', description: 'Write the entries yourself.', value: 'own' },
+          { label: 'Write my own content', value: 'own' },
           { label: 'Choose from existing content', description: 'Use a prayer guide from the library.', value: 'existing' }
         ]"
         orientation="horizontal"
         variant="card"
+        :ui="{ description: 'text-xs mt-0.5' }"
       />
       <PtLibraryCatalog
         v-if="source === 'existing'"
