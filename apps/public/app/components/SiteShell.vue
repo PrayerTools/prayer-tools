@@ -25,7 +25,7 @@ const themeItem = computed(() => {
 })
 const menu = computed(() => [nav.value, [themeItem.value]].filter(group => group.length))
 
-const showShare = computed(() => site.value.status !== 'archived' && props.page !== 'embed' && !site.value.editor)
+const showShare = computed(() => site.value.status !== 'archived' && props.page !== 'embed')
 const showFeedback = computed(() => !!site.value.feedback && props.page !== 'embed' && !site.value.editor)
 
 const route = useRoute()
@@ -38,7 +38,7 @@ const feedbackContext = computed(() => ({
 }))
 const me = ref<Me | null>(null)
 const meReady = ref(false)
-const showAccount = computed(() => props.page !== 'embed' && !site.value.editor)
+const showAccount = computed(() => props.page !== 'embed')
 const signInHref = computed(() => `/account/sign-in?return=${encodeURIComponent(route.fullPath.split('#')[0]!)}`)
 const adminHref = computed(() => {
   const path = `/@${site.value.slug}/site${site.value.campaign ? `/campaigns/${site.value.campaign.id}` : ''}`
@@ -53,9 +53,10 @@ const accountItems = computed(() => [
   [{ label: t('my.sign_out'), icon: 'i-lucide-log-out', onSelect: signOut }]
 ])
 
+// The landing editor's preview shows the header as a signed-out visitor sees it.
 onMounted(async () => {
   if (!showAccount.value) return
-  me.value = await fetchMe()
+  if (!site.value.editor) me.value = await fetchMe()
   meReady.value = true
 })
 
