@@ -4,7 +4,7 @@ import type { TenantContext } from '#tenant/server'
 import { db } from '#core/server/utils/database'
 import { slugError, slugify } from '@prayertools/shared/config'
 import { containsBlockedWord } from '@prayertools/shared/moderation'
-import { isLanguage, LANGUAGES } from '@prayertools/shared/languages'
+import { isLanguage, isUiLanguage, LANGUAGES } from '@prayertools/shared/languages'
 import { isValidTimezone } from '@prayertools/shared/dates'
 import { ensureSystemUser, upsertContact } from '@prayertools/shared/crm'
 import { accountById, linkContactToAccount } from '@prayertools/shared/accounts'
@@ -25,6 +25,13 @@ export interface CreateSiteInput {
   timezone?: string
 }
 
+const DEFAULT_LANGUAGE_ERROR = 'The default language must be one the public site is translated into.'
+
+// A new site's default when none is given: its first interface-translated language.
+function firstDefaultLanguage(languages: string[]): string {
+  return languages.find(isUiLanguage) ?? languages[0] ?? 'en'
+}
+
 export function ptValidateSiteInput(input: CreateSiteInput): Record<string, string> {
   const errors: Record<string, string> = {}
   const name = (input.name ?? '').trim()
@@ -37,6 +44,7 @@ export function ptValidateSiteInput(input: CreateSiteInput): Record<string, stri
   const langs = input.languages ?? ['en']
   if (!langs.length || langs.some(l => !isLanguage(l))) errors.languages = 'Choose at least one language.'
   if (input.default_language && !langs.includes(input.default_language)) errors.default_language = 'The default language must be one of the site languages.'
+  else if (!isUiLanguage(input.default_language ?? firstDefaultLanguage(langs))) errors.default_language = DEFAULT_LANGUAGE_ERROR
   if (input.timezone && !isValidTimezone(input.timezone)) errors.timezone = 'Unknown timezone.'
   return errors
 }
@@ -77,7 +85,7 @@ export async function ptCreateSite(userId: string, input: CreateSiteInput): Prom
       await tx.insertInto('pt_site').values({
         org_id: orgId,
         languages: pgArray(languages),
-        default_language: input.default_language ?? languages[0]!,
+        default_language: input.default_language ?? firstDefaultLanguage(languages),
         timezone: input.timezone ?? 'UTC',
         branding: jsonb({ color: randomBrandColor() }),
         onboarding: jsonb({ step: 'setup' })
@@ -154,6 +162,7 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
     const def = typeof b.default_language === 'string' ? b.default_language : site.default_language
     if (!languages.length || languages.some(l => !isLanguage(l))) ptBadRequest('Choose at least one language.')
     if (!languages.includes(def)) ptBadRequest('The default language must be one of the site languages.')
+    if (def !== site.default_language && !isUiLanguage(def)) ptBadRequest(DEFAULT_LANGUAGE_ERROR)
     patch.languages = pgArray(languages)
     patch.default_language = def
   }

@@ -355,7 +355,7 @@ watch(tab, (t) => {
         >
           <UFormField>
             <template #label>
-              Languages <InfoTip text="The public site's language switcher, signup languages, and which languages content should exist in." />
+              Languages <InfoTip text="The public site's language switcher, signup languages, and which languages content should exist in. Visitors see the site in their browser's language when it's one of these, and in the default language otherwise." />
             </template>
             <PtLanguagePicker
               v-model="languages"

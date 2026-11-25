@@ -28,7 +28,7 @@ const createSiteTool = defineMcpTool({
     name: z.string().min(2).max(80).describe('The site\'s name, e.g. the people, place or event it prays for.'),
     slug: z.string().min(3).max(40).optional().describe('Address: <slug>.prayer.tools. Lowercase letters, digits and hyphens. Derived from the name when left out.'),
     languages: z.array(languageCode).min(1).max(10).optional().describe('Site languages. Defaults to ["en"].'),
-    default_language: languageCode.optional().describe('The language content is written in first. Defaults to the first language.'),
+    default_language: languageCode.optional().describe('The language content is written in first. Must be one the public site is translated into (en, es, fr, pt, ar). Defaults to the first of those in languages.'),
     timezone: z.string().max(64).optional().describe('IANA timezone, e.g. "Africa/Casablanca". Defaults to UTC.')
   }).strict(),
   handler: (input, ctx) => run(async () => {

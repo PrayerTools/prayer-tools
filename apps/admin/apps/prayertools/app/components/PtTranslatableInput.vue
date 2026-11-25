@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // Champion text written in one language and translated into the site's
 // others. Editing the source language flags the other languages as out of
-// date; each translation stays editable and can be (re)done with AI.
+// date; each translation stays editable and can be (re)done with AI. Only
+// languages the public site is translated into are offered, unless
+// `allLanguages` is set, since the rest show the interface in English.
 import type { TranslatableText } from '@prayertools/shared/db/schema'
 import { setText, isStale } from '@prayertools/shared/translatable'
 
@@ -14,7 +16,8 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   required?: boolean
   sourceLocked?: boolean
-}>(), { multiline: false, required: false, sourceLocked: false })
+  allLanguages?: boolean
+}>(), { multiline: false, required: false, sourceLocked: false, allLanguages: false })
 
 const model = defineModel<TranslatableText | null>({ default: null })
 const { data: meta } = usePtMeta()
@@ -26,7 +29,7 @@ const InputField = resolveComponent('UInput')
 const field = computed(() => (props.multiline ? TextareaField : InputField))
 
 const source = computed(() => model.value?.source ?? props.defaultLanguage)
-const others = computed(() => props.languages.filter(l => l !== source.value))
+const others = computed(() => props.languages.filter(l => l !== source.value && (props.allLanguages || !!meta.value?.uiLanguages.includes(l))))
 const showTranslations = ref(false)
 
 function valueOf(lang: string): string {

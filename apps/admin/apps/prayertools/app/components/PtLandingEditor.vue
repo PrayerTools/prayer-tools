@@ -56,9 +56,11 @@ const source = computed(() => {
 })
 const refresh = () => Promise.all([refreshCampaign(), refreshSite()])
 
+// The page's texts are written in the interface-translated languages; content-only ones show the interface in English.
+const textLanguages = computed(() => (site.value?.site.languages ?? []).filter(l => l === site.value?.site.default_language || !!meta.value?.uiLanguages.includes(l)))
 const lang = ref('en')
-watch(site, (s) => {
-  if (s && !s.site.languages.includes(lang.value)) lang.value = s.site.default_language
+watch([site, textLanguages], ([s, langs]) => {
+  if (s && !langs.includes(lang.value)) lang.value = s.site.default_language
 }, { immediate: true })
 const isSource = computed(() => lang.value === site.value?.site.default_language)
 const canWrite = computed(() => can('pt.site.write'))
@@ -420,9 +422,9 @@ async function translateText(kind: TemplateText) {
       </div>
       <div class="flex gap-2 items-center">
         <USelect
-          v-if="site.site.languages.length > 1"
+          v-if="textLanguages.length > 1"
           v-model="lang"
-          :items="site.site.languages.map(l => ({ label: languageName(meta, l), value: l, icon: languageFlag(l) }))"
+          :items="textLanguages.map(l => ({ label: languageName(meta, l), value: l, icon: languageFlag(l) }))"
           :icon="languageFlag(lang)"
           class="w-44"
         />
@@ -734,7 +736,7 @@ async function translateText(kind: TemplateText) {
                 label="Heading"
                 :source-locked="!canWrite"
               />
-              <UFormField :label="site.site.languages.length > 1 ? `Text (${languageName(meta, lang)})` : 'Text'">
+              <UFormField :label="textLanguages.length > 1 ? `Text (${languageName(meta, lang)})` : 'Text'">
                 <PtRichEditor
                   :model-value="s.custom.body[lang] ?? null"
                   :dir="dir"

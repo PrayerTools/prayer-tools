@@ -28,10 +28,12 @@ const notes = reactive<Record<Note, Docs>>({
   reminder: { ...props.emailText?.reminder }
 })
 
+// Notes are written in the interface-translated languages; emails in content-only ones come in English.
+const textLanguages = computed(() => props.languages.filter(l => l === props.defaultLanguage || !!meta.value?.uiLanguages.includes(l)))
 const lang = ref(props.defaultLanguage)
 const isDefault = computed(() => lang.value === props.defaultLanguage)
 const dir = computed(() => meta.value?.languages.find(l => l.code === lang.value)?.dir ?? 'ltr')
-const inLanguage = computed(() => props.languages.length > 1 ? ` (${languageName(meta.value, lang.value)})` : '')
+const inLanguage = computed(() => textLanguages.value.length > 1 ? ` (${languageName(meta.value, lang.value)})` : '')
 
 function noteModel(note: Note) {
   return computed({
@@ -90,9 +92,9 @@ async function save() {
           <InfoTip text="Add your own words to the email people get when they sign up and to every prayer reminder. Left empty, the emails go out as they are. A language without its own text gets your site's default language." />
         </div>
         <USelect
-          v-if="languages.length > 1"
+          v-if="textLanguages.length > 1"
           v-model="lang"
-          :items="languages.map(l => ({ label: languageName(meta, l), value: l, icon: languageFlag(l) }))"
+          :items="textLanguages.map(l => ({ label: languageName(meta, l), value: l, icon: languageFlag(l) }))"
           :icon="languageFlag(lang)"
           class="w-44"
         />

@@ -225,7 +225,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           class="py-6 first:pt-0 last:pb-0"
         >
           <template #label>
-            Languages the site runs in <InfoTip text="Visitors can switch between these; content should exist in each." />
+            Languages the site runs in <InfoTip text="Visitors see the site in their browser's language when it's one of these, and in the default language otherwise. They can switch between them, and your content should exist in each." />
           </template>
           <PtLanguagePicker
             v-model="languages"
