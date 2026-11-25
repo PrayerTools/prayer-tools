@@ -5,7 +5,8 @@
 // moves any section below the top one up or down,
 // and chooses whether stories show and, on a side campaign, which ones. Section headings and standard
 // text can be reworded per language; the preview beside the editor shows
-// unsaved changes. It edits one campaign's landing page and hero image;
+// changes as they are made, and they save on their own. With `continueLabel`
+// (the setup wizard), a button saves what is still waiting and moves on. It edits one campaign's landing page and hero image;
 // section headings and standard text are the site's, shared by all campaigns.
 // The color, logo, link-preview description and the About page's text about
 // praying together are edited in PtLookEditor; saving here keeps that text.
@@ -18,8 +19,8 @@ import { LANDING_STORY_LIMIT, customSectionId, customSectionKey, expandHiddenCus
 import { videoEmbed } from '@prayertools/shared/video'
 import { campaignSegment, campaignUrl } from '@prayertools/shared/campaigns'
 
-const props = withDefaults(defineProps<{ saveLabel?: string, campaignId: string }>(), { saveLabel: 'Save landing page' })
-const emit = defineEmits<{ saved: [] }>()
+const props = defineProps<{ campaignId: string, continueLabel?: string }>()
+const emit = defineEmits<{ continue: [] }>()
 
 interface CustomSection {
   id: string
@@ -33,12 +34,12 @@ interface CustomSection {
 }
 interface Story { id: string, name: string | null, body: string, use_name: boolean, published: boolean, may_publish: boolean, campaign_id: string | null, campaign_name: string | null }
 
-const { data: site, refresh: refreshSite, can } = usePtSite()
+const { data: site, can } = usePtSite()
 const { data: meta } = usePtMeta()
 const toast = usePtToast()
 
 interface Campaign { id: string, slug: string, name: string, kind: 'side' | null, template_key: string | null, landing: CampaignLanding | null, branding: CampaignBranding | null, description: TranslatableText | null, series: string[] }
-const { data: campaignData, refresh: refreshCampaign } = useFetch<{ campaign: Campaign }>(() => `/api/pt/campaigns/${props.campaignId}`, { key: `pt-campaign-${props.campaignId}` })
+const { data: campaignData } = useFetch<{ campaign: Campaign }>(() => `/api/pt/campaigns/${props.campaignId}`, { key: `pt-campaign-${props.campaignId}` })
 const campaign = computed(() => campaignData.value?.campaign ?? null)
 const side = computed(() => campaign.value?.kind === 'side')
 // The campaign on the site's root address is previewed there; others at their own path.
@@ -54,7 +55,6 @@ const source = computed(() => {
     url: campaignUrl(s.url, c, s.currentCampaign?.id)
   }
 })
-const refresh = () => Promise.all([refreshCampaign(), refreshSite()])
 
 // The page's texts are written in the interface-translated languages; content-only ones show the interface in English.
 const textLanguages = computed(() => (site.value?.site.languages ?? []).filter(l => l === site.value?.site.default_language || !!meta.value?.uiLanguages.includes(l)))
@@ -146,7 +146,7 @@ const aboutGuidance = computed(() => ptLandingGuidance('about', source.value?.te
 // Section headings and standard text: the site's own wording per language
 // over the standard wording, which the preview reports for each language it
 // shows. Text left equal to the standard wording is not stored.
-const { data: strings, refresh: refreshStrings } = useFetch<{ strings: { key: string, language: string, value: string }[] }>('/api/pt/strings', { key: 'pt-strings' })
+const { data: strings } = useFetch<{ strings: { key: string, language: string, value: string }[] }>('/api/pt/strings', { key: 'pt-strings' })
 const wording = ref<Record<string, Record<string, string>>>({})
 let savedWording: Record<string, Record<string, string>> = {}
 watch([strings, site], () => {
@@ -191,10 +191,10 @@ async function saveWording() {
       if (value === (standardWording.value[l]?.[key] ?? '').trim()) value = ''
       if (value !== (saved[key] ?? '').trim()) {
         await $fetch('/api/pt/strings', { method: 'PUT', body: { key, language: l, value } })
+        savedWording[l] = { ...savedWording[l], [key]: value }
       }
     }
   }
-  await refreshStrings()
 }
 const customIds = computed(() => custom.value.map(c => c.id))
 const pageOrder = computed(() => landingOrder(order.value, customIds.value))
@@ -442,42 +442,41 @@ function onPreviewSelect(section: string, id?: string) {
   nextTick(() => document.getElementById(`pt-ed-${selected.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
 
-const saving = ref(false)
-async function save() {
-  saving.value = true
+const landingValue = () => ({ subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value })
+// Saved without refetching, so what is typed while a save runs stays.
+async function persist() {
+  if (canWrite.value) await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: { landing: landingValue(), branding: hero.value } })
+  else await saveTranslation()
+  await saveWording()
+}
+const { status: saveStatus, error: saveError, reset: markSaved, flush, retry } = usePtAutosave(() => ({ landing: landingValue(), branding: hero.value, wording: wording.value }), persist)
+// What was loaded counts as saved.
+watch([source, campaign, strings], () => nextTick(markSaved), { immediate: true })
+defineExpose({ flush })
+const continuing = ref(false)
+async function next() {
+  continuing.value = true
   try {
-    if (!canWrite.value) {
-      await saveTranslation()
-      await saveWording()
-      await refresh()
-      toast.ok('Translation saved')
-      return
-    }
-    const landing = { subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value }
-    await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: { landing, branding: hero.value } })
-    await saveWording()
-    await refresh()
-    toast.ok('Landing page saved')
-    emit('saved')
-  } catch (err) {
-    toast.fail(err)
+    if (await flush()) emit('continue')
   } finally {
-    saving.value = false
+    continuing.value = false
   }
 }
 
-// Translators save only the current language, one field at a time.
+// Translators save each translation field by field, in every language they write.
 async function saveTranslation() {
-  const l = lang.value
-  const put = (body: Record<string, unknown>) => $fetch('/api/pt/site/translation', { method: 'PUT', body: { lang: l, campaignId: props.campaignId, ...body } })
-  if (subtitle.value?.values[l] !== undefined) await put({ field: 'subtitle', value: subtitle.value.values[l] })
-  if (why.value[l]) await put({ field: 'why', value: why.value[l] })
-  if (about.value[l]) await put({ field: 'about', value: about.value[l] })
-  if (together.value[l]) await put({ field: 'together', value: together.value[l] })
-  for (const s of custom.value) {
-    if (s.heading.values[l] !== undefined) await put({ field: 'custom', sectionId: s.id, part: 'heading', value: s.heading.values[l] })
-    if (s.body[l]) await put({ field: 'custom', sectionId: s.id, part: 'body', value: s.body[l] })
-    if (s.button_label?.values[l] !== undefined) await put({ field: 'custom', sectionId: s.id, part: 'button_label', value: s.button_label.values[l] })
+  for (const l of textLanguages.value) {
+    if (l === site.value!.site.default_language) continue
+    const put = (body: Record<string, unknown>) => $fetch('/api/pt/site/translation', { method: 'PUT', body: { lang: l, campaignId: props.campaignId, ...body } })
+    if (subtitle.value?.values[l] !== undefined) await put({ field: 'subtitle', value: subtitle.value.values[l] })
+    if (why.value[l]) await put({ field: 'why', value: why.value[l] })
+    if (about.value[l]) await put({ field: 'about', value: about.value[l] })
+    if (together.value[l]) await put({ field: 'together', value: together.value[l] })
+    for (const s of custom.value) {
+      if (s.heading.values[l] !== undefined) await put({ field: 'custom', sectionId: s.id, part: 'heading', value: s.heading.values[l] })
+      if (s.body[l]) await put({ field: 'custom', sectionId: s.id, part: 'body', value: s.body[l] })
+      if (s.button_label?.values[l] !== undefined) await put({ field: 'custom', sectionId: s.id, part: 'button_label', value: s.button_label.values[l] })
+    }
   }
 }
 
@@ -956,7 +955,13 @@ async function translateText(kind: TemplateText) {
           </PtLandingBox>
         </div>
 
-        <div class="flex justify-end gap-2 sticky bottom-4 z-20">
+        <div class="flex items-center justify-end gap-2 sticky bottom-4 z-20">
+          <PtAutosaveStatus
+            :status="saveStatus"
+            :error="saveError"
+            class="rounded-md bg-(--ui-bg) px-2.5 py-1.5 ring ring-(--ui-border)"
+            @retry="retry"
+          />
           <UButton
             v-if="canWrite"
             color="neutral"
@@ -967,11 +972,12 @@ async function translateText(kind: TemplateText) {
             @click="addSection"
           />
           <UButton
-            :label="canWrite ? props.saveLabel : 'Save translation'"
+            v-if="continueLabel"
+            :label="continueLabel"
             size="lg"
-            icon="i-lucide-save"
-            :loading="saving"
-            @click="save"
+            trailing-icon="i-lucide-arrow-right"
+            :loading="continuing"
+            @click="next"
           />
         </div>
       </div>

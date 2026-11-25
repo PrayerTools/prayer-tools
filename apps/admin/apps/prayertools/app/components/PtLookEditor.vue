@@ -8,7 +8,7 @@
 // description and image, and the About page shows its text: whichever card was
 // last clicked or has the open row. `guided` (the setup wizard)
 // opens the rows one after another: Next saves the open row, folds it into its
-// value and opens the following one.
+// value and opens the following one. Leaving the editor saves the open row too.
 import type { CampaignBranding, CampaignLanding, ImageCrop, SiteBranding, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
 import { DEFAULT_BRAND_COLOR } from '@prayertools/shared/colors'
 import { campaignSegment, campaignUrl } from '@prayertools/shared/campaigns'
@@ -226,6 +226,11 @@ function primaryLabel(part: Part) {
   if (!inFlow(part)) return 'Save'
   return ORDER.slice(ORDER.indexOf(part) + 1).some(p => !done.value.includes(p)) ? 'Next' : props.saveLabel
 }
+async function flush(): Promise<boolean> {
+  return open.value ? await save(open.value) : true
+}
+defineExpose({ flush })
+onBeforeRouteLeave(flush)
 </script>
 
 <template>
