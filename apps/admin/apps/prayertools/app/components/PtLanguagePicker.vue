@@ -3,7 +3,6 @@
 // is translated into are always listed; others can be added for content only
 // and can't be the default. Clicking a language switches it on or off; an
 // enabled translated language has a second half that makes it the default.
-import { languageFlag } from '@prayertools/shared/languages'
 
 const languages = defineModel<string[]>({ required: true })
 const defaultLanguage = defineModel<string>('default', { required: true })
@@ -31,7 +30,7 @@ const rows = computed(() => [...uiLanguages.value, ...extras.value.filter(c => !
 
 const addItems = computed(() => (meta.value?.languages ?? [])
   .filter(l => !uiLanguages.value.includes(l.code) && !extras.value.includes(l.code))
-  .map(l => ({ label: `${l.name} — ${l.native}`, value: l.code, icon: languageFlag(l.code) })))
+  .map(l => ({ label: `${l.name} — ${l.native}`, value: l.code })))
 
 function toggle(code: string, on: boolean) {
   if (on && !languages.value.includes(code)) languages.value = [...languages.value, code]
@@ -71,8 +70,8 @@ watch(adding, (code) => {
           class="flex flex-1 min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-(--ui-primary) enabled:cursor-pointer enabled:hover:bg-(--ui-bg-elevated)"
           @click="toggle(r.code, !r.selected)"
         >
-          <UIcon
-            :name="languageFlag(r.code)"
+          <PtLanguageFlag
+            :code="r.code"
             class="size-5 shrink-0"
           />
           <span class="flex-1 min-w-0">
@@ -113,7 +112,14 @@ watch(adding, (code) => {
       placeholder="Add another language"
       icon="i-lucide-plus"
       class="w-full sm:w-72"
-    />
+    >
+      <template #item-leading="{ item }">
+        <PtLanguageFlag
+          :code="item.value"
+          class="size-5 shrink-0"
+        />
+      </template>
+    </USelectMenu>
     <p
       v-if="rows.some(r => !r.translated)"
       class="text-xs text-(--ui-text-muted)"

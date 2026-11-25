@@ -1,17 +1,21 @@
 // The languages a site can run in. The list lives in code; a site stores only
 // its chosen subset and default.
+import { MORE_LANGUAGES } from './languages-more'
+
 export interface Language {
   code: string
   name: string
   native: string
   dir: 'ltr' | 'rtl'
-  // circle-flags icon shown beside the language in pickers.
-  flag: string
+  // circle-flags icon shown beside the language in pickers; without one, a generic languages icon.
+  flag?: string
   // bolls.life translation used for Scripture lookups in this language.
   bible?: string
 }
 
-export const LANGUAGES: readonly Language[] = [
+// Chosen by hand, with their flags and Bible translations. MORE_LANGUAGES adds
+// every other ISO 639-1 language, for content only.
+const MAIN_LANGUAGES: readonly Language[] = [
   { code: 'en', name: 'English', native: 'English', flag: 'lang-en', dir: 'ltr', bible: 'NIV' },
   { code: 'es', name: 'Spanish', native: 'Español', flag: 'lang-es', dir: 'ltr', bible: 'NVI' },
   { code: 'fr', name: 'French', native: 'Français', flag: 'lang-fr', dir: 'ltr', bible: 'LSG' },
@@ -44,6 +48,8 @@ export const LANGUAGES: readonly Language[] = [
   { code: 'ja', name: 'Japanese', native: '日本語', flag: 'lang-ja', dir: 'ltr', bible: 'JC' },
   { code: 'vi', name: 'Vietnamese', native: 'Tiếng Việt', flag: 'lang-vi', dir: 'ltr', bible: 'VI1934' }
 ]
+
+export const LANGUAGES: readonly Language[] = [...MAIN_LANGUAGES, ...MORE_LANGUAGES]
 
 // Languages the public site's interface and emails are translated into. A site
 // can run in any of LANGUAGES; the others fall back to English for interface text.
