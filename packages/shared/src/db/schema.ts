@@ -297,11 +297,22 @@ export interface PtLegacyKeyTable {
 
 // ── Site-scoped tables (org_id + RLS) ──────────────────────────────────────
 
+// The part of an image kept for one use, as fractions of the image's width and height.
+export interface ImageCrop {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 // Site-wide look: shown on every campaign's pages and in emails.
 export interface SiteBranding {
   color?: string
   logo_asset_id?: string
+  // The cropped logo file; the source image and crop it was made from.
   logo_url?: string
+  logo_source_url?: string
+  logo_crop?: ImageCrop
 }
 
 // A campaign's hero image and link-preview image.
@@ -314,7 +325,10 @@ export interface CampaignBranding {
   focal_y?: number
   // false shows the hero image without the brand-color tint.
   tint?: false
+  // The cropped 1200 × 630 link-preview file; the source image and crop it was made from.
   share_image_url?: string
+  share_image_source_url?: string
+  share_image_crop?: ImageCrop
 }
 
 export interface SiteEmailIdentity {

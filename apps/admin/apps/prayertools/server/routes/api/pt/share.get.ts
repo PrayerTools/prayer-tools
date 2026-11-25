@@ -30,6 +30,8 @@ export default definePtHandler('pt.site.read', async (event, tx, ctx) => {
     qrSvg: svg,
     share: campaign.share as CampaignShare,
     shareImageUrl: (campaign.branding as CampaignBranding).share_image_url ?? null,
+    shareImageSourceUrl: (campaign.branding as CampaignBranding).share_image_source_url ?? null,
+    shareImageCrop: (campaign.branding as CampaignBranding).share_image_crop ?? null,
     description: (campaign.description ?? null) as TranslatableText | null,
     languages: site.languages,
     defaultLanguage: site.default_language,

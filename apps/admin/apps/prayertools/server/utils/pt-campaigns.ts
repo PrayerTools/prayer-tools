@@ -265,12 +265,14 @@ export async function ptUpdateCampaign(tx: Transaction<Database>, ctx: TenantCon
     if (landing.together) landing.together = Object.fromEntries(Object.entries(landing.together).filter(([lang, doc]) => !isTemplateDoc('together', doc, templateKey, lang)))
     patch.landing = jsonb(landing)
   }
-  // `branding` sets the hero image and `share_image_url` the link-preview image; each keeps the other.
+  // `branding` sets the hero image and `share_image_url` (with its source and crop) the link-preview image; each keeps the other.
   if ('branding' in b || 'share_image_url' in b) {
     const current = (c.branding ?? {}) as CampaignBranding
     const hero = 'branding' in b ? ptCampaignBranding(b.branding) : current
-    const shareImage = 'share_image_url' in b ? ptCampaignBranding({ share_image_url: b.share_image_url }).share_image_url : current.share_image_url
-    patch.branding = jsonb(ptCampaignBranding({ ...hero, share_image_url: shareImage }))
+    const share = 'share_image_url' in b
+      ? ptCampaignBranding({ share_image_url: b.share_image_url, share_image_source_url: b.share_image_source_url, share_image_crop: b.share_image_crop })
+      : current
+    patch.branding = jsonb(ptCampaignBranding({ ...hero, share_image_url: share.share_image_url, share_image_source_url: share.share_image_source_url, share_image_crop: share.share_image_crop }))
   }
   if ('share' in b) patch.share = jsonb(ptShare(b.share))
   if ('email_text' in b) patch.email_text = jsonb(ptEmailText(b.email_text))

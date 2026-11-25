@@ -7,7 +7,7 @@
 // the open row. `guided` (the setup wizard)
 // opens the rows one after another: Next saves the open row, folds it into its
 // value and opens the following one.
-import type { CampaignBranding, CampaignLanding, SiteBranding, TranslatableText } from '@prayertools/shared/db/schema'
+import type { CampaignBranding, CampaignLanding, ImageCrop, SiteBranding, TranslatableText } from '@prayertools/shared/db/schema'
 import { DEFAULT_BRAND_COLOR } from '@prayertools/shared/colors'
 import { campaignSegment, campaignUrl } from '@prayertools/shared/campaigns'
 import { textIn } from '@prayertools/shared/translatable'
@@ -32,13 +32,16 @@ const done = ref<Part[]>([])
 
 const brand = ref<SiteBranding>({})
 const description = ref<TranslatableText | null>(null)
-const shareImage = ref<string | undefined>()
+// The cropped share image, with the source image and crop it was made from.
+const share = ref<{ url?: string, sourceUrl?: string, crop?: ImageCrop }>({})
+const shareImage = computed(() => share.value.url)
 function resetBrand() {
   brand.value = { ...(site.value?.site.branding as SiteBranding | undefined) }
 }
 function resetCampaign() {
+  const b = campaign.value?.branding
   description.value = campaign.value?.description ?? null
-  shareImage.value = campaign.value?.branding?.share_image_url
+  share.value = { url: b?.share_image_url, sourceUrl: b?.share_image_source_url, crop: b?.share_image_crop }
 }
 watch(site, (s) => {
   if (s) resetBrand()
@@ -51,11 +54,27 @@ const brandColor = computed({
   set: (v: string) => { brand.value = { ...brand.value, color: v.toLowerCase() === DEFAULT_BRAND_COLOR ? undefined : v } }
 })
 
+// A chosen image opens in the cropper; the logo and share image are the cropped files.
 const picker = ref<'logo' | 'image' | null>(null)
+const cropping = ref<{ use: 'logo' | 'share', src: string, crop: ImageCrop | null, assetId?: string } | null>(null)
+const cropOpen = computed({
+  get: () => !!cropping.value,
+  set: (v: boolean) => { if (!v) cropping.value = null }
+})
 function picked(a: { url: string, asset: { id: string } }) {
-  if (picker.value === 'logo') brand.value = { ...brand.value, logo_url: a.url, logo_asset_id: a.asset.id }
-  else shareImage.value = a.url
+  cropping.value = { use: picker.value === 'logo' ? 'logo' : 'share', src: a.url, crop: null, assetId: a.asset.id }
   picker.value = null
+}
+function recrop(use: 'logo' | 'share') {
+  const src = use === 'logo' ? brand.value.logo_source_url ?? brand.value.logo_url : share.value.sourceUrl ?? share.value.url
+  if (src) cropping.value = { use, src, crop: (use === 'logo' ? brand.value.logo_crop : share.value.crop) ?? null }
+}
+function cropped(r: { url: string, sourceUrl: string, crop: ImageCrop }) {
+  if (cropping.value?.use === 'logo') {
+    brand.value = { ...brand.value, logo_url: r.url, logo_source_url: r.sourceUrl, logo_crop: r.crop, ...(cropping.value.assetId ? { logo_asset_id: cropping.value.assetId } : {}) }
+  } else {
+    share.value = { url: r.url, sourceUrl: r.sourceUrl, crop: r.crop }
+  }
 }
 
 const defaultLanguage = computed(() => site.value?.site.default_language ?? 'en')
@@ -82,7 +101,7 @@ async function save(part: Part): Promise<boolean> {
       if (canWrite.value) await $fetch('/api/pt/site', { method: 'PATCH', body: { branding: brand.value } })
       await refreshSite()
     } else if (canWrite.value) {
-      await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: part === 'description' ? { description: description.value } : { share_image_url: shareImage.value ?? null } })
+      await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: part === 'description' ? { description: description.value } : { share_image_url: share.value.url ?? null, share_image_source_url: share.value.sourceUrl ?? null, share_image_crop: share.value.crop ?? null } })
       await refreshCampaign()
     } else if (part === 'description' && canTranslate.value) {
       // Translators save each translation of the description on its own.
@@ -245,11 +264,19 @@ function primaryLabel(part: Part) {
                       <UButton
                         v-if="brand.logo_url"
                         size="sm"
+                        variant="soft"
+                        icon="i-lucide-crop"
+                        label="Crop"
+                        @click="recrop('logo')"
+                      />
+                      <UButton
+                        v-if="brand.logo_url"
+                        size="sm"
                         variant="ghost"
                         color="neutral"
                         icon="i-lucide-x"
                         label="Remove"
-                        @click="brand = { ...brand, logo_url: undefined, logo_asset_id: undefined }"
+                        @click="brand = { ...brand, logo_url: undefined, logo_asset_id: undefined, logo_source_url: undefined, logo_crop: undefined }"
                       />
                     </div>
                   </UFormField>
@@ -388,11 +415,19 @@ function primaryLabel(part: Part) {
                       <UButton
                         v-if="shareImage"
                         size="sm"
+                        variant="soft"
+                        icon="i-lucide-crop"
+                        label="Crop"
+                        @click="recrop('share')"
+                      />
+                      <UButton
+                        v-if="shareImage"
+                        size="sm"
                         variant="ghost"
                         color="neutral"
                         icon="i-lucide-x"
                         label="Remove"
-                        @click="shareImage = undefined"
+                        @click="share = {}"
                       />
                     </div>
                   </UFormField>
@@ -446,6 +481,14 @@ function primaryLabel(part: Part) {
       :language="site.site.default_language"
       @update:open="(v) => { if (!v) picker = null }"
       @select="picked"
+    />
+
+    <PtCropModal
+      v-model:open="cropOpen"
+      :src="cropping?.src ?? null"
+      :use="cropping?.use ?? 'logo'"
+      :crop="cropping?.crop"
+      @done="cropped"
     />
   </div>
 </template>

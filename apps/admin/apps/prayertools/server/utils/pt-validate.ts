@@ -1,4 +1,4 @@
-import type { TranslatableText, LandingCustomSection, CampaignBranding, CampaignEmailText, CampaignLanding, CampaignShare, SiteBranding, SiteEmailIdentity, TiptapDoc } from '@prayertools/shared/db/schema'
+import type { TranslatableText, LandingCustomSection, CampaignBranding, CampaignEmailText, CampaignLanding, CampaignShare, ImageCrop, SiteBranding, SiteEmailIdentity, TiptapDoc } from '@prayertools/shared/db/schema'
 import { parseText } from '@prayertools/shared/translatable'
 import { parseHex } from '@prayertools/shared/colors'
 import { isHideableSection, parseStoryIds, storedLandingOrder } from '@prayertools/shared/landing'
@@ -28,6 +28,15 @@ function unit(v: unknown): number | undefined {
   return typeof v === 'number' && v >= 0 && v <= 1 ? v : undefined
 }
 
+// A crop inside the image, at least 2% of it each way.
+export function ptImageCrop(input: unknown): ImageCrop | undefined {
+  const c = (input ?? {}) as Record<string, unknown>
+  const [x, y, w, h] = [unit(c.x), unit(c.y), unit(c.w), unit(c.h)]
+  if (x === undefined || y === undefined || w === undefined || h === undefined) return undefined
+  if (w < 0.02 || h < 0.02 || x + w > 1.0001 || y + h > 1.0001) return undefined
+  return { x, y, w, h }
+}
+
 function clean<T extends object>(o: T): T {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null)) as T
 }
@@ -39,7 +48,9 @@ export function ptBranding(input: unknown): SiteBranding {
   return clean({
     color,
     logo_url: url(b.logo_url),
-    logo_asset_id: str(b.logo_asset_id, 40)
+    logo_asset_id: str(b.logo_asset_id, 40),
+    logo_source_url: url(b.logo_source_url),
+    logo_crop: ptImageCrop(b.logo_crop)
   })
 }
 
@@ -53,7 +64,9 @@ export function ptCampaignBranding(input: unknown): CampaignBranding {
     focal_x: unit(b.focal_x),
     focal_y: unit(b.focal_y),
     tint: b.tint === false ? false : undefined,
-    share_image_url: url(b.share_image_url)
+    share_image_url: url(b.share_image_url),
+    share_image_source_url: url(b.share_image_source_url),
+    share_image_crop: ptImageCrop(b.share_image_crop)
   })
 }
 

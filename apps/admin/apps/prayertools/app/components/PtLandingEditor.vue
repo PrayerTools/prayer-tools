@@ -510,20 +510,18 @@ async function translateText(kind: TemplateText) {
               <div class="space-y-4">
                 <UFormField>
                   <template #label>
-                    Hero image <InfoTip text="Shown behind the top of this campaign's page, tinted with your color." />
+                    Hero image <InfoTip text="Shown behind the top of this campaign's page, tinted with your color. The boxes show what wide screens and phones show; drag over the picture to move them." />
                   </template>
                   <div class="space-y-2">
-                    <div
+                    <PtHeroFrame
                       v-if="hero.image_url"
-                      class="aspect-video rounded-md overflow-hidden border border-(--ui-border)"
-                    >
-                      <img
-                        :src="hero.image_url"
-                        alt=""
-                        class="size-full object-cover"
-                        :style="{ objectPosition: `${(hero.focal_x ?? 0.5) * 100}% ${(hero.focal_y ?? 0.5) * 100}%` }"
-                      >
-                    </div>
+                      :src="hero.image_url"
+                      :x="hero.focal_x ?? 0.5"
+                      :y="hero.focal_y ?? 0.5"
+                      :disabled="!canWrite"
+                      @update:x="(v: number) => { hero = { ...hero, focal_x: v } }"
+                      @update:y="(v: number) => { hero = { ...hero, focal_y: v } }"
+                    />
                     <div
                       v-if="canWrite"
                       class="flex gap-2"
@@ -548,31 +546,6 @@ async function translateText(kind: TemplateText) {
                   </div>
                 </UFormField>
                 <template v-if="hero.image_url">
-                  <UFormField>
-                    <template #label>
-                      Focal point <InfoTip text="Keeps the important part visible when phones crop the image." />
-                    </template>
-                    <div class="grid grid-cols-2 gap-4">
-                      <USlider
-                        :model-value="hero.focal_x ?? 0.5"
-                        :min="0"
-                        :max="1"
-                        :step="0.05"
-                        :disabled="!canWrite"
-                        aria-label="Horizontal focal point"
-                        @update:model-value="(v) => { hero = { ...hero, focal_x: v as number } }"
-                      />
-                      <USlider
-                        :model-value="hero.focal_y ?? 0.5"
-                        :min="0"
-                        :max="1"
-                        :step="0.05"
-                        :disabled="!canWrite"
-                        aria-label="Vertical focal point"
-                        @update:model-value="(v) => { hero = { ...hero, focal_y: v as number } }"
-                      />
-                    </div>
-                  </UFormField>
                   <USwitch
                     :model-value="hero.tint !== false"
                     :disabled="!canWrite"
