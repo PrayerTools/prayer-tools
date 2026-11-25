@@ -478,7 +478,7 @@ async function translateText(kind: TemplateText) {
                     size="xs"
                     variant="link"
                     color="neutral"
-                    label="Use standard wording"
+                    label="Revert to default"
                     class="p-0"
                     @click.stop="resetText(f.key)"
                   />
