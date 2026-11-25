@@ -68,10 +68,12 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
       pendingFocus = { ...msg, afterRender: false }
       return
     }
-    // scrollIntoView would also scroll the admin page around the frame.
+    // scrollIntoView would also scroll the admin page around the frame. The
+    // section lands just below the site's header, which stays at the top.
     const el = document.querySelector<HTMLElement>(selector)
     pendingFocus = el ? null : msg
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' })
+    const header = document.querySelector('[data-pt-site-header]')?.getBoundingClientRect().height ?? 0
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - header - 16, behavior: 'smooth' })
   }
 
   function onMessage(e: MessageEvent) {
