@@ -669,15 +669,6 @@ async function translateText(kind: TemplateText) {
                 :label="inLang('Heading')"
                 :disabled="!canEditLang"
               />
-              <UFormField :label="inLang('Text')">
-                <PtRichEditor
-                  :model-value="s.custom.body[lang] ?? null"
-                  :dir="dir"
-                  :disabled="!canEditLang"
-                  min-height="8rem"
-                  @update:model-value="setBody(s.custom, $event)"
-                />
-              </UFormField>
               <UFormField
                 label="Image"
                 description="Optional."
@@ -752,6 +743,15 @@ async function translateText(kind: TemplateText) {
                     MP4, WebM or MOV up to 100 MB.
                   </p>
                 </div>
+              </UFormField>
+              <UFormField :label="inLang('Text')">
+                <PtRichEditor
+                  :model-value="s.custom.body[lang] ?? null"
+                  :dir="dir"
+                  :disabled="!canEditLang"
+                  min-height="8rem"
+                  @update:model-value="setBody(s.custom, $event)"
+                />
               </UFormField>
               <PtTranslatableInput
                 v-model="s.custom.button_label"
