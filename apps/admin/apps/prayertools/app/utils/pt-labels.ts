@@ -6,7 +6,7 @@ export const PT_LABELS = {
   subscriptionStatus: { active: 'Active', inactive: 'Inactive', completed: 'Completed', unsubscribed: 'Unsubscribed' } as Record<string, string>,
   startMode: { date: 'On a date', join: 'When each person joins' } as Record<string, string>,
   endMode: { date: 'On a date', none: 'No end', days: 'After the last entry' } as Record<string, string>,
-  goal: { people: 'People mobilized', prayer_time: 'Prayer time', coverage: '24/7 coverage' } as Record<string, string>,
+  goal: { people: 'Number of people', prayer_time: 'Amount of prayer', coverage: '24/7 coverage' } as Record<string, string>,
   cadence: { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' } as Record<string, string>,
   length: { fixed: 'Fixed', ongoing: 'Ongoing' } as Record<string, string>,
   campaignType: { fixed: 'Short and focused', ongoing: 'Ongoing', anytime: 'Start anytime' } as Record<string, string>,
@@ -22,7 +22,6 @@ export const PT_LABELS = {
     disaster_4: 'A short, urgent campaign after a disaster.',
     anytime: 'No start date. Each person begins at day 1 when they sign up.'
   } as Record<string, string>,
-  goalTag: { people: 'Easiest to explain', prayer_time: 'Builds a habit', coverage: 'Big network, big challenge' } as Record<string, string>,
   goalDescription: {
     people: 'Count how many people commit to pray. The easiest goal to picture and share, such as "100 people praying 15 minutes".',
     prayer_time: 'Aim for an amount of prayer, such as 24 hours of prayer every day. Each person picks a set time to pray, and a plan helps them keep at it.',

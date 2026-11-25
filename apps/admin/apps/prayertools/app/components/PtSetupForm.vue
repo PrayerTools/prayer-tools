@@ -99,7 +99,7 @@ const coverageBlocked = computed(() => monthly.value ? 'Not offered on monthly c
 const goalItems = computed(() => (meta.value?.setup.goals ?? ['prayer_time', 'people', 'coverage']).map(g => ({
   value: g,
   label: PT_LABELS.goal[g],
-  description: g === 'coverage' && coverageBlocked.value ? coverageBlocked.value : PT_LABELS.goalTag[g],
+  description: g === 'coverage' ? coverageBlocked.value ?? undefined : undefined,
   disabled: g === 'coverage' && !!coverageBlocked.value
 })))
 const defaultSlot = computed(() => meta.value?.setup.defaultSlot ?? 15)
@@ -319,7 +319,7 @@ const lengthLabel = computed(() => {
           @update:model-value="(v) => chooseGoal(v as SetupState['goal'])"
         >
           <template #description="{ item }">
-            <span>{{ item.description }}</span>
+            <span v-if="item.description">{{ item.description }}</span>
             <PtSetupArt
               :name="item.value"
               class="mt-auto pt-3"
