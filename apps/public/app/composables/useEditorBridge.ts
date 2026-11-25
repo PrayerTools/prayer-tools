@@ -22,6 +22,8 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
   if (!admin || window.parent === window) return
   const token = new URLSearchParams(location.search).get('pt_edit')
   let seq = 0
+  // A section the page doesn't show yet, such as one just added, is scrolled to after the next render.
+  let pendingFocus: EditorMessage | null = null
 
   function post(msg: Record<string, unknown>) {
     window.parent.postMessage({ source: 'pt-preview', ...msg }, admin!)
@@ -35,7 +37,13 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
         query: { pt_edit: token },
         body: { path: location.pathname, landing: msg.landing, description: msg.description, branding: msg.branding, brand: msg.brand, strings: msg.strings }
       })
-      if (n === seq) view.value = next
+      if (n === seq) {
+        view.value = next
+        if (pendingFocus) {
+          const msg = pendingFocus
+          void nextTick(() => focus(msg))
+        }
+      }
     } catch (err) {
       if ((err as { statusCode?: number }).statusCode === 403) post({ type: 'expired' })
     }
@@ -57,6 +65,7 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
     markSelected(selector)
     // scrollIntoView would also scroll the admin page around the frame.
     const el = document.querySelector<HTMLElement>(selector)
+    pendingFocus = el ? null : msg
     if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' })
   }
 

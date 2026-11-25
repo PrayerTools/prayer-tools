@@ -255,12 +255,14 @@ function chooseStory(id: string, on: boolean) {
 }
 
 // A new section shows even when every custom section so far is hidden. It
-// takes its default place in the order and opens for editing.
+// goes to the bottom of the page and opens for editing.
 function addSection() {
   const l = site.value!.site.default_language
   const id = crypto.randomUUID()
+  const list = [...pageOrder.value, customSectionKey(id)]
   hidden.value = expandHiddenCustom(hidden.value, customIds.value)
   custom.value.push({ id, heading: { source: l, values: { [l]: '' }, stale: [] }, body: {} })
+  order.value = storedLandingOrder(list, customIds.value)
   openIds.value = [...openIds.value, id]
   select('custom', id)
   nextTick(() => document.getElementById(`pt-ed-custom-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
@@ -870,14 +872,6 @@ async function translateText(kind: TemplateText) {
           </template>
         </PtLandingBox>
 
-        <UButton
-          v-if="canWrite"
-          variant="soft"
-          icon="i-lucide-plus"
-          label="Add a section"
-          @click="addSection"
-        />
-
         <PtLandingBox
           section="about-page"
           title="About page"
@@ -927,7 +921,16 @@ async function translateText(kind: TemplateText) {
           </div>
         </PtLandingBox>
 
-        <div class="flex justify-end sticky bottom-4 z-20">
+        <div class="flex justify-end gap-2 sticky bottom-4 z-20">
+          <UButton
+            v-if="canWrite"
+            color="neutral"
+            variant="outline"
+            size="lg"
+            icon="i-lucide-plus"
+            label="Add a section"
+            @click="addSection"
+          />
           <UButton
             :label="canWrite ? props.saveLabel : 'Save translation'"
             size="lg"
