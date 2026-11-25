@@ -5,12 +5,11 @@
 // moves any section below the top one up or down,
 // and chooses whether stories show and, on a side campaign, which ones. Section headings and standard
 // text can be reworded per language; the preview beside the editor shows
-// unsaved changes. It edits one campaign's landing page, short description
-// and hero image; section headings, standard text, color and logo are the
-// site's, shared by all campaigns.
+// unsaved changes. It edits one campaign's landing page and hero image;
+// section headings and standard text are the site's, shared by all campaigns.
+// The color, logo and link-preview description are edited in PtLookEditor.
 import { languageFlag } from '@prayertools/shared/languages'
-import type { CampaignBranding, CampaignLanding, SiteBranding, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
-import { DEFAULT_BRAND_COLOR } from '@prayertools/shared/colors'
+import type { CampaignBranding, CampaignLanding, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
 import { heroImage } from '@prayertools/shared/hero-images'
 import { isEmptyDoc } from '@prayertools/shared/tiptap'
 import { isTemplateDoc, templateDoc, type TemplateText } from '@prayertools/shared/i18n/landing'
@@ -78,7 +77,6 @@ const stories = ref(true)
 const storyIds = ref<string[] | undefined>()
 const custom = ref<CustomSection[]>([])
 const subtitle = ref<TranslatableText | null>(null)
-const description = ref<TranslatableText | null>(null)
 const openIds = ref<string[]>([])
 watch(source, (src) => {
   const s = site.value
@@ -92,42 +90,26 @@ watch(source, (src) => {
   storyIds.value = src.landing.story_ids ? [...src.landing.story_ids] : undefined
   custom.value = JSON.parse(JSON.stringify(src.landing.custom ?? []))
   subtitle.value = src.landing.subtitle ?? null
-  description.value = src.description
   openIds.value = custom.value.filter(c => !c.heading.values[s.site.default_language]).map(c => c.id)
 }, { immediate: true })
 
-// The campaign's hero image, and the site's color and logo.
+// The campaign's hero image.
 const hero = ref<CampaignBranding>({})
 watch(campaign, (c) => {
   hero.value = { ...(c?.branding ?? {}) }
 }, { immediate: true })
-const brand = ref<SiteBranding>({})
-watch(site, (s) => {
-  if (s) brand.value = { ...(s.site.branding as SiteBranding) }
-}, { immediate: true })
-const brandColor = computed({
-  get: () => brand.value.color ?? DEFAULT_BRAND_COLOR,
-  // The default color is not stored, so choosing it clears the override.
-  set: (v: string) => { brand.value = { ...brand.value, color: v.toLowerCase() === DEFAULT_BRAND_COLOR ? undefined : v } }
-})
-const heroPicker = ref<'image' | 'logo' | null>(null)
+const heroPicker = ref(false)
 function clearHero() {
   hero.value = { ...hero.value, image_url: undefined, image_asset_id: undefined, image_alt: undefined, image_credit: undefined, focal_x: undefined, focal_y: undefined, tint: undefined }
 }
 function pickedHero(a: { url: string, credit: string | null, asset: { id: string, alt: TranslatableText | null, focal_x: number, focal_y: number } }) {
-  if (heroPicker.value === 'logo') brand.value = { ...brand.value, logo_url: a.url, logo_asset_id: a.asset.id }
-  else hero.value = { ...hero.value, image_url: a.url, image_asset_id: a.asset.id, image_alt: a.asset.alt ?? undefined, image_credit: a.credit ?? undefined, focal_x: a.asset.focal_x, focal_y: a.asset.focal_y }
-  heroPicker.value = null
+  hero.value = { ...hero.value, image_url: a.url, image_asset_id: a.asset.id, image_alt: a.asset.alt ?? undefined, image_credit: a.credit ?? undefined, focal_x: a.asset.focal_x, focal_y: a.asset.focal_y }
+  heroPicker.value = false
 }
 function pickedLibraryHero(url: string) {
   hero.value = { ...hero.value, image_url: url, image_asset_id: undefined, image_alt: undefined, image_credit: undefined, focal_x: undefined, focal_y: undefined }
-  heroPicker.value = null
+  heroPicker.value = false
 }
-function comparable(o: object | null | undefined) {
-  const r = (o ?? {}) as Record<string, unknown>
-  return JSON.stringify(Object.keys(r).sort().filter(k => r[k] !== undefined && r[k] !== null && r[k] !== '').map(k => [k, r[k]]))
-}
-const brandDirty = computed(() => comparable(brand.value) !== comparable(site.value?.site.branding))
 
 // Until the site writes its own "why" or about text in its default language,
 // each language without its own text starts from the template's standard text.
@@ -338,7 +320,7 @@ async function uploadVideo(e: Event) {
   }
 }
 
-const draft = computed(() => ({ landing: { subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value }, description: description.value, branding: hero.value, brand: brand.value, strings: wording.value[lang.value] ?? {} }))
+const draft = computed(() => ({ landing: { subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value }, description: source.value?.description ?? null, branding: hero.value, strings: wording.value[lang.value] ?? {} }))
 const preview = ref<{ focus: (section: string, id?: string) => void }>()
 
 // The selected section ('why', or 'custom-<id>' for one custom section) stays
@@ -368,8 +350,7 @@ async function save() {
       return
     }
     const landing = { subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value }
-    await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: { landing, branding: hero.value, description: description.value } })
-    if (brandDirty.value) await $fetch('/api/pt/site', { method: 'PATCH', body: { branding: brand.value } })
+    await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: { landing, branding: hero.value } })
     await saveWording()
     await refresh()
     toast.ok('Landing page saved')
@@ -386,7 +367,6 @@ async function saveTranslation() {
   const l = lang.value
   const put = (body: Record<string, unknown>) => $fetch('/api/pt/site/translation', { method: 'PUT', body: { lang: l, campaignId: props.campaignId, ...body } })
   if (subtitle.value?.values[l] !== undefined) await put({ field: 'subtitle', value: subtitle.value.values[l] })
-  if (description.value?.values[l] !== undefined) await put({ field: 'description', value: description.value.values[l] })
   if (why.value[l]) await put({ field: 'why', value: why.value[l] })
   if (about.value[l]) await put({ field: 'about', value: about.value[l] })
   if (together.value[l]) await put({ field: 'together', value: together.value[l] })
@@ -546,7 +526,7 @@ async function translateText(kind: TemplateText) {
                         variant="soft"
                         icon="i-lucide-image"
                         :label="hero.image_url ? 'Change image' : 'Choose an image'"
-                        @click="heroPicker = 'image'"
+                        @click="heroPicker = true"
                       />
                       <UButton
                         v-if="hero.image_url"
@@ -620,55 +600,6 @@ async function translateText(kind: TemplateText) {
                   multiline
                   :source-locked="!canWrite"
                 />
-                <PtTranslatableInput
-                  v-model="description"
-                  :languages="site.site.languages"
-                  :default-language="site.site.default_language"
-                  label="Search and link-preview description"
-                  :help="side ? 'Not shown on the page. Search engines and shared links show it for this campaign\'s page.' : 'Not shown on the page. Search engines, shared links and the Prayer.Tools directory show it while this campaign is on the site\'s address.'"
-                  multiline
-                  :source-locked="!canWrite"
-                />
-                <USeparator label="Shared by all campaigns" />
-                <fieldset
-                  :disabled="!canWrite"
-                  class="space-y-4"
-                >
-                  <PtColorField v-model="brandColor" />
-                  <UFormField>
-                    <template #label>
-                      Logo <InfoTip text="Shown at the top of your site and emails. Without one, the site name is shown." />
-                    </template>
-                    <div class="flex flex-wrap items-center gap-3">
-                      <div
-                        v-if="brand.logo_url"
-                        class="h-16 rounded-md border border-(--ui-border) bg-(--ui-bg-elevated) p-2"
-                      >
-                        <img
-                          :src="brand.logo_url"
-                          alt=""
-                          class="h-full object-contain"
-                        >
-                      </div>
-                      <UButton
-                        size="sm"
-                        variant="soft"
-                        icon="i-lucide-image"
-                        :label="brand.logo_url ? 'Change logo' : 'Choose a logo'"
-                        @click="heroPicker = 'logo'"
-                      />
-                      <UButton
-                        v-if="brand.logo_url"
-                        size="sm"
-                        variant="ghost"
-                        color="neutral"
-                        icon="i-lucide-x"
-                        label="Remove"
-                        @click="brand = { ...brand, logo_url: undefined, logo_asset_id: undefined }"
-                      />
-                    </div>
-                  </UFormField>
-                </fieldset>
               </div>
             </template>
 
@@ -1042,10 +973,10 @@ async function translateText(kind: TemplateText) {
     >
 
     <PtImagePicker
-      :open="!!heroPicker"
+      :open="heroPicker"
       :language="site!.site.default_language"
-      :hero-for="heroPicker === 'image' ? source?.templateKey ?? null : undefined"
-      @update:open="(v) => { if (!v) heroPicker = null }"
+      :hero-for="source?.templateKey ?? null"
+      @update:open="(v) => { if (!v) heroPicker = false }"
       @hero="pickedLibraryHero"
       @select="pickedHero"
     />

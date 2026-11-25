@@ -2,7 +2,7 @@
 // The setup wizard for a campaign, the same in site onboarding and for a
 // campaign of a live site: the campaign (template, setup answers, place and
 // timezone), the site's languages, prayer content (with the place's wording
-// once the content names the place), landing page, then the checklist, a
+// once the content names the place), the look and link previews, landing page, then the checklist, a
 // preview link and Publish. `onboarding`
 // creates the campaign when the site has none yet and makes its timezone the
 // site's. The page publishes (the site or the campaign) on `publish` and
@@ -32,6 +32,7 @@ const tabs = computed(() => [
   { label: 'Campaign', value: 'setup', icon: 'i-lucide-calendar-range' },
   { label: 'Languages', value: 'languages', icon: 'i-lucide-languages' },
   { label: 'Content', value: 'content', icon: 'i-lucide-book-open', disabled: !props.campaign },
+  { label: 'Look and sharing', value: 'look', icon: 'i-lucide-palette', disabled: !props.campaign },
   { label: 'Landing page', value: 'landing', icon: 'i-lucide-panels-top-left', disabled: !props.campaign },
   { label: 'Publish', value: 'publish', icon: 'i-lucide-rocket', disabled: !props.campaign }
 ])
@@ -96,7 +97,7 @@ const contentSetup = ref<{ save: () => Promise<boolean> } | null>(null)
 async function continueFromContent() {
   if (await contentSetup.value?.save() === false) return
   if (!await saveContentFields()) return
-  step.value = 'landing'
+  step.value = 'look'
 }
 
 // The place's wording and the people group, each shown only when the campaign's content uses it.
@@ -160,7 +161,7 @@ const CHECKLIST_STEPS: Record<string, PtSetupStep> = {
   content_languages: 'content',
   place_wording: 'content',
   why: 'landing',
-  description: 'landing',
+  description: 'look',
   image: 'landing'
 }
 defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
@@ -169,7 +170,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
 <template>
   <div
     class="mx-auto space-y-6"
-    :class="step === 'landing' ? 'max-w-[96rem]' : 'max-w-3xl'"
+    :class="step === 'landing' || step === 'look' ? 'max-w-[96rem]' : 'max-w-3xl'"
   >
     <div class="max-w-3xl mx-auto space-y-6">
       <slot name="header" />
@@ -299,6 +300,20 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           </div>
         </template>
       </UCard>
+
+      <PtLookEditor
+        v-else-if="step === 'look'"
+        :campaign-id="campaign.id"
+        guided
+        @saved="step = 'landing'"
+      >
+        <template #heading>
+          <h2 class="font-semibold">
+            Look and sharing
+            <InfoTip text="Your site's color and logo, and how this campaign shows in search results and shared links. The color and logo are shared by all campaigns." />
+          </h2>
+        </template>
+      </PtLookEditor>
 
       <PtLandingEditor
         v-else-if="step === 'landing'"

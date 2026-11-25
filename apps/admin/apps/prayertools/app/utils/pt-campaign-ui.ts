@@ -54,7 +54,7 @@ export interface PtCampaign extends SetupState {
 }
 
 // The steps of the campaign setup wizard (PtCampaignSetupSteps).
-export const PT_SETUP_STEPS = ['setup', 'languages', 'content', 'landing', 'publish'] as const
+export const PT_SETUP_STEPS = ['setup', 'languages', 'content', 'look', 'landing', 'publish'] as const
 export type PtSetupStep = typeof PT_SETUP_STEPS[number]
 
 // The last day of a campaign's dates: the day it ended once it has, else its end date.

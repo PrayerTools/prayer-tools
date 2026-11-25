@@ -90,7 +90,7 @@ export async function ptLaunchChecklist(tx: Transaction<Database>, campaignId?: 
       label: 'Search and link-preview description written',
       done: hasText(description),
       required: false,
-      to: `/site/landing${forCampaign}`
+      to: `/site/landing/look${forCampaign}`
     },
     {
       key: 'image',
