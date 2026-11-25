@@ -8,6 +8,8 @@ import { addMonths } from '@prayertools/shared/dates'
 
 export type PtCampaignSummary = Pick<SetupState, 'start_mode' | 'start_date' | 'end_mode' | 'end_date' | 'length_days' | 'goal' | 'cadence'>
 
+export const PT_PEOPLE_GROUP_HELP = 'Some of your prayer content names the people you pray for, such as “the Kurds of eastern Turkey”. Leave it empty to use your location’s name.'
+
 export const PT_CADENCE_ITEMS = [
   { value: 'daily', label: 'Daily' },
   { value: 'weekly', label: 'Weekly' },

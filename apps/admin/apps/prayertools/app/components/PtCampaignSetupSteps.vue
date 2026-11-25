@@ -9,7 +9,7 @@
 // calls `refreshChecklist` when that fails; `reload` refetches the campaign.
 import { campaignSegment } from '@prayertools/shared/campaigns'
 import type { SitePlaceWording } from '@prayertools/shared/place'
-import type { PtCampaign, PtSetupStep } from '../utils/pt-campaign-ui'
+import { PT_PEOPLE_GROUP_HELP, type PtCampaign, type PtSetupStep } from '../utils/pt-campaign-ui'
 import type { PtChecklist } from './PtLaunchChecklist.vue'
 
 const props = defineProps<{
@@ -54,8 +54,8 @@ async function saveCampaign() {
   savingCampaign.value = true
   try {
     if (props.onboarding) await $fetch('/api/pt/site', { method: 'PATCH', body: { timezone: draft.value.timezone } })
-    // The place wording is edited on the Languages step.
-    const { place_wording: _wording, ...answers } = toBody()
+    // The place wording and people group are edited with the prayer content.
+    const { place_wording: _wording, people_group: _group, ...answers } = toBody()
     const body = { ...answers, name: draft.value.name.trim() || site.value?.org.name }
     if (props.campaign) await $fetch(`/api/pt/campaigns/${props.campaign.id}`, { method: 'PATCH', body })
     else await $fetch('/api/pt/campaigns', { method: 'POST', body })
@@ -95,34 +95,39 @@ async function saveLanguages() {
 const contentSetup = ref<{ save: () => Promise<boolean> } | null>(null)
 async function continueFromContent() {
   if (await contentSetup.value?.save() === false) return
-  if (usesPlaceWording.value && !await savePlaceWording()) return
+  if (!await saveContentFields()) return
   step.value = 'landing'
 }
 
-// The place's wording, shown only when the campaign's content names the place.
+// The place's wording and the people group, each shown only when the campaign's content uses it.
 const placeWording = ref<SitePlaceWording>({})
+const peopleGroup = ref('')
 watch(() => props.campaign?.id, () => {
   placeWording.value = { ...props.campaign?.place_wording }
+  peopleGroup.value = props.campaign?.people_group ?? ''
 }, { immediate: true })
 const usesPlaceWording = ref(false)
-async function checkPlaceWording() {
-  if (!props.campaign?.place_name) {
-    usesPlaceWording.value = false
-    return
-  }
+const usesPeopleGroup = ref(false)
+async function checkContentFields() {
+  if (!props.campaign) return
   try {
-    const res = await $fetch<{ campaign: { usesPlaceWording: boolean } }>(`/api/pt/campaigns/${props.campaign.id}`)
-    usesPlaceWording.value = res.campaign.usesPlaceWording
+    const res = await $fetch<{ campaign: { usesPlaceWording: boolean, usesPeopleGroup: boolean } }>(`/api/pt/campaigns/${props.campaign.id}`)
+    usesPlaceWording.value = !!props.campaign.place_name && res.campaign.usesPlaceWording
+    usesPeopleGroup.value = res.campaign.usesPeopleGroup
   } catch (err) {
     toast.fail(err)
   }
 }
 watch([step, () => props.campaign?.id], ([s]) => {
-  if (s === 'content') checkPlaceWording()
+  if (s === 'content') checkContentFields()
 }, { immediate: true })
-async function savePlaceWording(): Promise<boolean> {
+async function saveContentFields(): Promise<boolean> {
+  const body: Record<string, unknown> = {}
+  if (usesPlaceWording.value) body.place_wording = placeWording.value
+  if (usesPeopleGroup.value) body.people_group = peopleGroup.value.trim() || null
+  if (!Object.keys(body).length) return true
   try {
-    await $fetch(`/api/pt/campaigns/${props.campaign!.id}`, { method: 'PATCH', body: { place_wording: placeWording.value } })
+    await $fetch(`/api/pt/campaigns/${props.campaign!.id}`, { method: 'PATCH', body })
     await props.reload()
     return true
   } catch (err) {
@@ -253,7 +258,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           :campaign="campaign"
           :template-key="campaign.template_key ?? 'generic'"
           @changed="reload"
-          @added="checkPlaceWording"
+          @added="checkContentFields"
         >
           <template #after-libraries>
             <UFormField
@@ -268,6 +273,19 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
                 v-model="placeWording"
                 :place-name="campaign.place_name"
                 :languages="languages"
+              />
+            </UFormField>
+            <UFormField
+              v-if="usesPeopleGroup"
+              :ui="{ label: 'text-base font-semibold' }"
+              class="py-6 first:pt-0 last:pb-0"
+            >
+              <template #label>
+                People group (optional) <InfoTip :text="PT_PEOPLE_GROUP_HELP" />
+              </template>
+              <UInput
+                v-model="peopleGroup"
+                class="w-full"
               />
             </UFormField>
           </template>

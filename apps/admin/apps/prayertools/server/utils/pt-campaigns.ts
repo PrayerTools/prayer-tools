@@ -218,6 +218,7 @@ export async function ptCampaignDetail(tx: Transaction<Database>, id: string) {
       progress: await goalProgress(ptTx(tx), c, site.settings_merged.default_duration_min),
       // The place wording matters only when the campaign's content names the place.
       usesPlaceWording: await ptCampaignUsesPlacePhrases(tx, c.id, { name: true }),
+      usesPeopleGroup: await ptCampaignUsesPeopleGroup(tx, c.id),
       // Every run of the campaign, this one included.
       series: (await campaignSeries(ptTx(tx), c.id, { drafts: true })).map(r => r.id)
     },

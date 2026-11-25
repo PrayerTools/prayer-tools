@@ -1,23 +1,26 @@
 <script setup lang="ts">
 // A campaign's answers, edited the same way wherever a campaign is created or
 // changed: the template (`withTemplate`), name, setup answers, place, its
-// wording in each language (`withPlaceWording`), people group and timezone.
+// wording in each language (`withPlaceWording`), people group (`withPeopleGroup`)
+// and timezone.
 // The draft comes from usePtCampaignDraft; choosing a template emits `choose`
 // for its chooseTemplate, and one of the champion's own (`withPersonal`)
 // `choosePersonal` for its choosePersonalTemplate.
 import type { PtCampaignDraft, PtPersonalTemplateOption } from '../composables/usePtCampaignDraft'
+import { PT_PEOPLE_GROUP_HELP } from '../utils/pt-campaign-ui'
 
 withDefaults(defineProps<{
   withTemplate?: boolean
   withPersonal?: boolean
   withPlaceWording?: boolean
+  withPeopleGroup?: boolean
   withCadence?: boolean
   withLength?: boolean
   lockTemplate?: boolean
   dated?: boolean
   languages?: string[]
   disabled?: boolean
-}>(), { withTemplate: false, withPersonal: false, withPlaceWording: false, withCadence: true, withLength: true, lockTemplate: false, dated: false, languages: () => [], disabled: false })
+}>(), { withTemplate: false, withPersonal: false, withPlaceWording: false, withPeopleGroup: false, withCadence: true, withLength: true, lockTemplate: false, dated: false, languages: () => [], disabled: false })
 const draft = defineModel<PtCampaignDraft>({ required: true })
 const emit = defineEmits<{ choose: [key: string], choosePersonal: [template: PtPersonalTemplateOption] }>()
 </script>
@@ -85,15 +88,15 @@ const emit = defineEmits<{ choose: [key: string], choosePersonal: [template: PtP
       />
     </UFormField>
     <UFormField
+      v-if="withPeopleGroup"
       :ui="{ label: 'text-base font-semibold' }"
       class="py-6"
     >
       <template #label>
-        People group (optional) <InfoTip text="Fills {people_group} in prayer content." />
+        People group (optional) <InfoTip :text="PT_PEOPLE_GROUP_HELP" />
       </template>
       <UInput
         v-model="draft.peopleGroup"
-        placeholder="e.g. the Kurds of eastern Turkey"
         class="w-full"
       />
     </UFormField>
