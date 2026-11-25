@@ -108,6 +108,7 @@ async function signOut() {
         <div>
           <p class="font-semibold text-stone-800">{{ site.name }}</p>
           <ul class="mt-2 space-y-1">
+            <li><NuxtLink :to="link('about')" class="underline">{{ t('nav.about') }}</NuxtLink></li>
             <li><NuxtLink :to="link('contact')" class="underline">{{ st('landing.contact.title') }}</NuxtLink></li>
             <li><NuxtLink :to="link('stories')" class="underline">{{ t('stories.share_link') }}</NuxtLink></li>
             <li><a :href="site.myUrl" class="underline">{{ t('footer.my') }}</a></li>

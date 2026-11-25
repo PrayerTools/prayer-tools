@@ -4,7 +4,7 @@ import { daysBetween } from '@prayertools/shared/dates'
 import { entryUnit } from '~/utils/commitment'
 
 const props = defineProps<{ page: Extract<PageView, { kind: 'landing' }> }>()
-const { site, link, campaignLink, st, num, date, dateRange, aboutTitle, moreAboutLabel } = useSite()
+const { site, link, campaignLink, st, num, date, dateRange, aboutTitle } = useSite()
 const { t } = useI18n()
 const campaign = computed(() => site.value.campaign)
 
@@ -122,9 +122,6 @@ function onJoined(verify: boolean) {
           <UButton v-if="subscribed" :to="link('manage')" size="xl" class="pt-cta px-7" :label="t('landing.manage_times')" />
           <UButton v-else to="#signup" size="xl" class="pt-cta px-7" :label="st('landing.signup.title')" />
         </div>
-        <NuxtLink :to="link('about')" class="inline-flex items-center gap-1.5 font-medium underline underline-offset-4 decoration-current/40 hover:decoration-current">
-          {{ moreAboutLabel(page.template) }}<UIcon name="i-lucide-arrow-right" class="size-4 rtl:rotate-180" />
-        </NuxtLink>
       </div>
     </CampaignHero>
 
