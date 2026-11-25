@@ -1,38 +1,57 @@
-// Place search for a site's location (OpenStreetMap Nominatim). The client
-// searches on demand, not per keystroke, to respect Nominatim's usage policy.
+// Place search for a site's location, called as the user types. Uses Photon
+// (komoot's OpenStreetMap geocoder), which allows search-as-you-type, limited to
+// places and regions rather than addresses and businesses.
 import { requireAuth } from '#core/server/utils/auth'
 import { platformConfig } from '@prayertools/shared/config'
 
-interface NominatimPlace {
-  display_name: string
-  name?: string
-  lat: string
-  lon: string
-  type?: string
-  addresstype?: string
+interface PhotonFeature {
+  geometry: { coordinates: [number, number] }
+  properties: {
+    name?: string
+    type?: string
+    osm_value?: string
+    city?: string
+    county?: string
+    state?: string
+    country?: string
+    countrycode?: string
+  }
 }
+
+const LAYERS = ['country', 'state', 'county', 'city', 'district', 'locality', 'other']
 
 export default defineEventHandler(async (event) => {
   requireAuth(event)
   const q = String(getQuery(event).q ?? '').trim()
   if (q.length < 2) return { places: [] }
   try {
-    const query = new URLSearchParams({ 'q': q.slice(0, 200), 'format': 'jsonv2', 'limit': '6', 'accept-language': 'en' })
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?${query}`, {
+    const query = new URLSearchParams({ q: q.slice(0, 200), limit: '8', lang: 'en' })
+    for (const layer of LAYERS) query.append('layer', layer)
+    const res = await fetch(`https://photon.komoot.io/api/?${query}`, {
       headers: { 'User-Agent': `PrayerTools/3 (${platformConfig().adminUrl}; support@prayer.tools)`, 'Accept': 'application/json' },
       signal: AbortSignal.timeout(8000)
     })
-    if (!res.ok) throw new Error(`Nominatim ${res.status}`)
-    const rows = await res.json() as NominatimPlace[]
-    return {
-      places: rows.map(r => ({
-        name: r.name || r.display_name.split(',')[0]!.trim(),
-        label: r.display_name,
-        kind: r.addresstype ?? r.type ?? null,
-        latitude: Math.round(Number(r.lat) * 1e5) / 1e5,
-        longitude: Math.round(Number(r.lon) * 1e5) / 1e5
-      }))
+    if (!res.ok) throw new Error(`Photon ${res.status}`)
+    const { features } = await res.json() as { features: PhotonFeature[] }
+    const seen = new Set<string>()
+    const places = []
+    for (const f of features) {
+      const p = f.properties
+      if (!p.name) continue
+      const label = [...new Set([p.name, p.city, p.county, p.state, p.country].filter(Boolean))].join(', ')
+      if (seen.has(label)) continue
+      seen.add(label)
+      const [lon, lat] = f.geometry.coordinates
+      places.push({
+        name: p.name,
+        label,
+        country: p.countrycode?.toUpperCase() ?? null,
+        kind: p.type ?? p.osm_value ?? null,
+        latitude: Math.round(lat * 1e5) / 1e5,
+        longitude: Math.round(lon * 1e5) / 1e5
+      })
     }
+    return { places: places.slice(0, 6) }
   } catch (err) {
     console.warn('[geocode]', err)
     throw createError({ statusCode: 502, statusMessage: 'Place search is unavailable right now. You can type the place name instead.' })

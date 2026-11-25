@@ -68,6 +68,7 @@ export function ptCampaignExtras(b: Record<string, unknown>) {
   for (const k of ['place_name', 'people_group'] as const) {
     if (k in b) out[k] = typeof b[k] === 'string' && (b[k] as string).trim() ? (b[k] as string).trim().slice(0, 200) : null
   }
+  if ('place_country' in b) out.place_country = typeof b.place_country === 'string' && /^[A-Z]{2}$/.test(b.place_country) ? b.place_country : null
   if ('place_wording' in b) out.place_wording = jsonb(parsePlaceWording(b.place_wording))
   for (const k of ['latitude', 'longitude'] as const) {
     if (k in b) {
@@ -162,6 +163,7 @@ export async function ptCreateCampaign(tx: Transaction<Database>, ctx: TenantCon
     ...answers,
     timezone,
     place_name: 'place_name' in extras ? extras.place_name : (look?.place_name ?? null),
+    place_country: 'place_country' in extras ? extras.place_country : (look?.place_country ?? null),
     place_wording: 'place_wording' in extras ? extras.place_wording : jsonb(look?.place_wording ?? {}),
     people_group: 'people_group' in extras ? extras.people_group : (look?.people_group ?? null),
     latitude: 'latitude' in extras ? extras.latitude : (look?.latitude ?? null),

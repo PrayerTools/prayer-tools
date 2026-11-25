@@ -32,6 +32,7 @@ export interface PtCampaign extends SetupState {
   kind: 'side' | null
   timezone: string
   place_name: string | null
+  place_country: string | null
   place_wording: SitePlaceWording
   people_group: string | null
   latitude: number | null

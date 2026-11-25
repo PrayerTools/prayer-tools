@@ -59,7 +59,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
       name: c.name,
       setup: { start_mode: c.start_mode, start_date: dates ? c.start_date : null, end_mode: c.end_mode, end_date: dates ? c.end_date : null, length_days: c.length_days, goal: c.goal, cadence: c.cadence, track_time: c.track_time, goal_target: c.goal_target, slot_min: c.slot_min ?? null },
       timezone: c.timezone,
-      location: c.place_name ? { name: c.place_name, latitude: c.latitude, longitude: c.longitude } : null,
+      location: c.place_name ? { name: c.place_name, country: c.place_country, latitude: c.latitude, longitude: c.longitude } : null,
       peopleGroup: c.people_group ?? '',
       placeWording: { ...c.place_wording }
     }
@@ -123,6 +123,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
       timezone: d.timezone,
       people_group: d.peopleGroup.trim() || null,
       place_name: d.location?.name ?? null,
+      place_country: d.location?.country ?? null,
       latitude: d.location?.latitude ?? null,
       longitude: d.location?.longitude ?? null,
       place_wording: d.location ? d.placeWording : {}

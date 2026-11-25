@@ -1,80 +1,110 @@
 <script setup lang="ts">
-// Picks the site's location (the prayed-for place and its coordinates) with a
-// place search. Searching happens on demand (Enter or the button), not per keystroke.
+// Picks the site's location (the prayed-for place, its country and coordinates)
+// with a place search that runs as the user types.
 export interface PtLocation {
   name: string
+  // ISO 3166-1 alpha-2 code.
+  country: string | null
   latitude: number | null
   longitude: number | null
 }
 
 const model = defineModel<PtLocation | null>({ default: null })
 
-interface Place { name: string, label: string, kind: string | null, latitude: number, longitude: number }
+interface Place { name: string, label: string, country: string | null, kind: string | null, latitude: number, longitude: number }
+
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' })
+// "Birmingham, United Kingdom", or just "France" when the place is the country.
+const chosenLabel = computed(() => {
+  if (!model.value) return ''
+  const country = model.value.country ? regionNames.of(model.value.country) : undefined
+  return country && country !== model.value.name ? `${model.value.name}, ${country}` : model.value.name
+})
 
 const query = ref(model.value?.name ?? '')
+// The text of the chosen place; the input showing it doesn't trigger a search.
+let chosen = query.value
 watch(() => model.value?.name, (name) => {
-  if (name) query.value = name
+  if (name) chosen = query.value = name
 })
 const places = ref<Place[]>([])
 const searching = ref(false)
 const searched = ref(false)
 const error = ref('')
 
+let timer: ReturnType<typeof setTimeout> | undefined
+let latest = 0
+
+function reset() {
+  clearTimeout(timer)
+  latest++
+  places.value = []
+  searched.value = false
+  searching.value = false
+}
+
+watch(query, (q) => {
+  clearTimeout(timer)
+  if (q === chosen) return
+  if (q.trim().length < 2) {
+    reset()
+    error.value = ''
+    return
+  }
+  timer = setTimeout(search, 300)
+})
+
 async function search() {
-  if (query.value.trim().length < 2) return
+  clearTimeout(timer)
+  const q = query.value.trim()
+  if (q.length < 2) return
+  const id = ++latest
   searching.value = true
   error.value = ''
   try {
-    const res = await $fetch<{ places: Place[] }>('/api/pt/sites/geocode', { query: { q: query.value } })
+    const res = await $fetch<{ places: Place[] }>('/api/pt/sites/geocode', { query: { q } })
+    if (id !== latest) return
     places.value = res.places
     searched.value = true
   } catch (err) {
+    if (id !== latest) return
     error.value = ptErrorMessage(err)
   } finally {
-    searching.value = false
+    if (id === latest) searching.value = false
   }
 }
 
 function pick(p: Place) {
-  model.value = { name: p.name, latitude: p.latitude, longitude: p.longitude }
-  query.value = p.name
-  places.value = []
-  searched.value = false
+  model.value = { name: p.name, country: p.country, latitude: p.latitude, longitude: p.longitude }
+  chosen = query.value = p.name
+  reset()
 }
 
 function useTyped() {
   const name = query.value.trim()
-  model.value = name ? { name, latitude: null, longitude: null } : null
-  places.value = []
-  searched.value = false
+  model.value = name ? { name, country: null, latitude: null, longitude: null } : null
+  chosen = query.value
+  reset()
 }
 
 function clear() {
   model.value = null
-  query.value = ''
-  places.value = []
-  searched.value = false
+  chosen = query.value = ''
+  reset()
 }
 </script>
 
 <template>
   <div class="space-y-2">
-    <div class="flex gap-2">
-      <UInput
-        v-model="query"
-        placeholder="Search for a city, region or country"
-        icon="i-lucide-map-pin"
-        class="flex-1"
-        @keydown.enter.prevent="search"
-      />
-      <UButton
-        color="neutral"
-        variant="outline"
-        :loading="searching"
-        label="Search"
-        @click="search"
-      />
-    </div>
+    <UInput
+      v-model="query"
+      placeholder="Search for a city, region or country"
+      icon="i-lucide-map-pin"
+      :loading="searching"
+      autocomplete="off"
+      class="w-full"
+      @keydown.enter.prevent="search"
+    />
     <p
       v-if="error"
       class="text-sm text-(--ui-error)"
@@ -104,7 +134,7 @@ function clear() {
       </li>
     </ul>
     <div
-      v-if="searched && !places.length"
+      v-if="searched && !searching && !places.length"
       class="text-sm text-(--ui-text-muted)"
     >
       No places found.
@@ -123,11 +153,7 @@ function clear() {
         name="i-lucide-map-pin-check"
         class="text-(--ui-success)"
       />
-      <span>{{ model.name }}</span>
-      <span
-        v-if="model.latitude !== null && model.longitude !== null"
-        class="text-(--ui-text-muted)"
-      >({{ model.latitude.toFixed(3) }}, {{ model.longitude.toFixed(3) }})</span>
+      <span>{{ chosenLabel }}</span>
       <UButton
         variant="ghost"
         color="neutral"

@@ -433,6 +433,8 @@ export interface PtCampaignTable {
   slot_min: number | null
   timezone: string
   place_name: string | null
+  // ISO 3166-1 alpha-2 code of the place's country.
+  place_country: string | null
   place_wording: JsonDefault<SitePlaceWording>
   people_group: string | null
   latitude: number | null
