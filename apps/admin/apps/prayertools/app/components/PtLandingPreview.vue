@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The live site in a frame beside the landing page editor. The frame renders
 // the editor's unsaved changes and reports which section was clicked. With
-// `campaignSlug` it shows that side campaign's landing page.
-const props = defineProps<{ siteUrl: string, campaignSlug?: string, lang: string, defaultLanguage: string, draft: unknown }>()
+// `campaignSlug` it shows that side campaign's landing page; with `page`, that
+// page of the campaign (such as `about`).
+const props = defineProps<{ siteUrl: string, campaignSlug?: string, page?: string, lang: string, defaultLanguage: string, draft: unknown }>()
 const emit = defineEmits<{ select: [section: string, id?: string], defaults: [defaults: Record<string, string>] }>()
 
 const DEVICES = { desktop: 1280, mobile: 390 } as const
@@ -10,7 +11,7 @@ const device = ref<keyof typeof DEVICES>('desktop')
 
 const { data: editor, refresh } = useFetch<{ token: string }>('/api/pt/site/editor', { key: 'pt-landing-editor' })
 const origin = computed(() => new URL(props.siteUrl).origin)
-const pagePath = computed(() => `${props.lang === props.defaultLanguage ? '' : `/${props.lang}`}${props.campaignSlug ? `/${props.campaignSlug}` : ''}`)
+const pagePath = computed(() => `${props.lang === props.defaultLanguage ? '' : `/${props.lang}`}${props.campaignSlug ? `/${props.campaignSlug}` : ''}${props.page ? `/${props.page}` : ''}`)
 const src = computed(() => {
   if (!editor.value) return null
   return `${props.siteUrl}${pagePath.value || '/'}?pt_edit=${encodeURIComponent(editor.value.token)}`

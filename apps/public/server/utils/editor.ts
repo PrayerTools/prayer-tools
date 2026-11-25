@@ -121,6 +121,7 @@ export function parseLandingDraft(input: unknown): LandingDraft {
       subtitle: parseText(l.subtitle) ?? undefined,
       why: docs(l.why),
       about: docs(l.about),
+      together: docs(l.together),
       hidden: Array.isArray(l.hidden) ? (l.hidden as unknown[]).filter((s): s is string => typeof s === 'string') : undefined,
       order: Array.isArray(l.order) ? (l.order as unknown[]).filter((s): s is string => typeof s === 'string') : undefined,
       custom,

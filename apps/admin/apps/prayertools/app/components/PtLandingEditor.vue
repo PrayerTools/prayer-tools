@@ -7,7 +7,8 @@
 // text can be reworded per language; the preview beside the editor shows
 // unsaved changes. It edits one campaign's landing page and hero image;
 // section headings and standard text are the site's, shared by all campaigns.
-// The color, logo and link-preview description are edited in PtLookEditor.
+// The color, logo, link-preview description and the About page's text about
+// praying together are edited in PtLookEditor; saving here keeps that text.
 import { languageFlag } from '@prayertools/shared/languages'
 import type { CampaignBranding, CampaignLanding, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
 import { heroImage } from '@prayertools/shared/hero-images'
@@ -128,7 +129,6 @@ function withTemplateText(kind: TemplateText, own: Record<string, TiptapDoc>, te
 }
 const whyIsStandard = computed(() => isTemplateDoc('why', why.value[lang.value] as TiptapDoc | null | undefined, source.value?.templateKey, lang.value))
 const aboutIsStandard = computed(() => isTemplateDoc('about', about.value[lang.value] as TiptapDoc | null | undefined, source.value?.templateKey, lang.value))
-const togetherIsStandard = computed(() => isTemplateDoc('together', together.value[lang.value] as TiptapDoc | null | undefined, source.value?.templateKey, lang.value))
 
 const whyDoc = computed({
   get: () => why.value[lang.value] ?? null,
@@ -138,12 +138,7 @@ const aboutDoc = computed({
   get: () => about.value[lang.value] ?? null,
   set: (v) => { about.value = { ...about.value, [lang.value]: v } }
 })
-const togetherDoc = computed({
-  get: () => together.value[lang.value] ?? null,
-  set: (v) => { together.value = { ...together.value, [lang.value]: v } }
-})
 const previewKey = usePtPreviewKey()
-const aboutPageUrl = computed(() => source.value ? ptPreviewUrl(`${source.value.url.replace(/\/$/, '')}/about`, previewKey.value) : null)
 const whyGuidance = computed(() => ptLandingGuidance('why', source.value?.templateKey))
 const aboutGuidance = computed(() => ptLandingGuidance('about', source.value?.templateKey))
 
@@ -959,55 +954,6 @@ async function translateText(kind: TemplateText) {
             </template>
           </PtLandingBox>
         </div>
-
-        <PtLandingBox
-          section="about-page"
-          title="About page"
-          description="A page of its own, linked from the top of the landing page. It shows the About section's text, this text about praying together, and a short note about Prayer.Tools."
-          icon="i-lucide-book-open-text"
-          :selected="selected === 'about-page'"
-          :shown="null"
-          :can-toggle="false"
-          @select="selected = 'about-page'"
-        >
-          <template #actions>
-            <UButton
-              v-if="!isSource && canEditLang && aiTranslate"
-              size="sm"
-              variant="soft"
-              icon="i-lucide-languages"
-              label="AI translate"
-              @click.stop="translateText('together')"
-            />
-          </template>
-          <div class="space-y-3">
-            <UFormField label="Why we pray together">
-              <PtRichEditor
-                v-model="togetherDoc"
-                :dir="dir"
-                :disabled="!canEditLang"
-                placeholder="Why does praying together matter for this campaign?"
-              />
-            </UFormField>
-            <p
-              v-if="togetherIsStandard"
-              class="text-xs text-(--ui-text-muted)"
-            >
-              This is the standard text every campaign starts with. Visitors see it until you change it.
-            </p>
-            <ULink
-              v-if="aboutPageUrl"
-              :to="aboutPageUrl"
-              target="_blank"
-              class="inline-flex items-center gap-1 text-sm"
-            >
-              Open the About page <UIcon
-                name="i-lucide-external-link"
-                class="size-3.5"
-              />
-            </ULink>
-          </div>
-        </PtLandingBox>
 
         <div class="flex justify-end gap-2 sticky bottom-4 z-20">
           <UButton
