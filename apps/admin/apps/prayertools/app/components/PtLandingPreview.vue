@@ -2,7 +2,8 @@
 // The live site in a frame beside the landing page editor. The frame renders
 // the editor's unsaved changes and reports which section was clicked. With
 // `campaignSlug` it shows that side campaign's landing page; with `page`, that
-// page of the campaign (such as `about`).
+// page of the campaign (such as `about`). The `toolbar` slot adds controls
+// beside the device buttons, which stay on screen with the preview.
 const props = defineProps<{ siteUrl: string, campaignSlug?: string, page?: string, lang: string, defaultLanguage: string, draft: unknown }>()
 const emit = defineEmits<{ select: [section: string, id?: string], defaults: [defaults: Record<string, string>] }>()
 
@@ -86,6 +87,7 @@ const scale = computed(() => boxSize.value.w ? Math.min(1, boxSize.value.w / fra
       <p class="flex-1 truncate text-xs text-(--ui-text-muted)">
         Preview with your unsaved changes. Click a section to edit it.
       </p>
+      <slot name="toolbar" />
       <UFieldGroup size="xs">
         <UButton
           icon="i-lucide-monitor"

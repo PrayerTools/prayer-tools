@@ -67,7 +67,8 @@ const canWrite = computed(() => can('pt.site.write'))
 const canEditLang = computed(() => isSource.value ? canWrite.value : can('pt.content.translate'))
 const aiTranslate = usePtAiTranslate()
 const dir = computed(() => meta.value?.languages.find(l => l.code === lang.value)?.dir ?? 'ltr')
-// Fields follow the language switcher above; their labels name the language while the page has several.
+const languageItems = computed(() => textLanguages.value.map(l => ({ label: languageName(meta.value, l), value: l, icon: languageFlag(l) })))
+// Fields follow the language switcher; their labels name the language while the page has several.
 function inLang(label: string) {
   return textLanguages.value.length > 1 ? `${label} (${languageName(meta.value, lang.value)})` : label
 }
@@ -507,9 +508,9 @@ async function translateText(kind: TemplateText) {
         <USelect
           v-if="textLanguages.length > 1"
           v-model="lang"
-          :items="textLanguages.map(l => ({ label: languageName(meta, l), value: l, icon: languageFlag(l) }))"
+          :items="languageItems"
           :icon="languageFlag(lang)"
-          class="w-44"
+          class="w-44 lg:hidden"
         />
         <UButton
           :href="ptPreviewUrl(source?.url ?? site.url, previewKey)"
@@ -985,7 +986,22 @@ async function translateText(kind: TemplateText) {
         class="hidden lg:flex sticky top-20 h-[calc(100dvh-6rem)]"
         @select="onPreviewSelect"
         @defaults="onPreviewDefaults"
-      />
+      >
+        <template
+          v-if="textLanguages.length > 1"
+          #toolbar
+        >
+          <span class="shrink-0 text-xs text-(--ui-text-muted)">Editing</span>
+          <USelect
+            v-model="lang"
+            :items="languageItems"
+            :icon="languageFlag(lang)"
+            size="xs"
+            class="w-36"
+            aria-label="Language you're editing"
+          />
+        </template>
+      </PtLandingPreview>
     </div>
 
     <UModal
