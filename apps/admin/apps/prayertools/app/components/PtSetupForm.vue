@@ -7,7 +7,7 @@
 // and `dated` (side campaigns) locks a start and an end date.
 import { addDays, daysBetween, todayIn } from '@prayertools/shared/dates'
 import { entryNumber } from '@prayertools/shared/schedule'
-import { monthlyStartDate } from '@prayertools/shared/setup'
+import { DEFAULT_GOAL_TARGET, monthlyStartDate } from '@prayertools/shared/setup'
 
 export interface SetupState {
   start_mode: 'date' | 'join'
@@ -111,6 +111,16 @@ const slot = computed({
   get: () => state.value.slot_min ?? defaultSlot.value,
   set: (v: number) => { state.value.slot_min = v === defaultSlot.value ? null : v }
 })
+// The people target shows its default when none is set, and the default is stored as null.
+const peopleTarget = computed({
+  get: () => state.value.goal_target ?? DEFAULT_GOAL_TARGET.people,
+  set: (v: number | null) => { state.value.goal_target = v && v !== DEFAULT_GOAL_TARGET.people ? v : null }
+})
+// A target counts in its goal's unit (people, minutes a day), so a new goal starts from its default.
+function chooseGoal(goal: SetupState['goal']) {
+  if (goal !== state.value.goal) state.value.goal_target = null
+  state.value.goal = goal
+}
 // The prayer-time target is stored as minutes per day and entered in hours.
 const targetHours = computed({
   get: () => state.value.goal_target == null ? null : Math.round(state.value.goal_target / 60 * 100) / 100,
@@ -306,7 +316,7 @@ const lengthLabel = computed(() => {
           variant="card"
           :ui="choiceCardsUi"
           :disabled="!open('goal')"
-          @update:model-value="(v) => { state.goal = v as SetupState['goal'] }"
+          @update:model-value="(v) => chooseGoal(v as SetupState['goal'])"
         >
           <template #description="{ item }">
             <span>{{ item.description }}</span>
@@ -336,10 +346,10 @@ const lengthLabel = computed(() => {
       </UFormField>
       <UFormField
         v-if="state.goal === 'people'"
-        label="How many people are you hoping for? (optional)"
+        label="How many people are you hoping for?"
       >
         <UInputNumber
-          v-model="state.goal_target"
+          v-model="peopleTarget"
           :min="1"
         />
       </UFormField>

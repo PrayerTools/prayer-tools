@@ -3,7 +3,7 @@
 import { sql } from 'kysely'
 import type { Tx } from './db/scope'
 import type { Goal, SubscriptionStatus } from './db/schema'
-import { campaignEndDate, campaignStatus, displayLength, slotMinutes, type CampaignDates } from './setup'
+import { DEFAULT_GOAL_TARGET, campaignEndDate, campaignStatus, displayLength, goalTarget, slotMinutes, type CampaignDates } from './setup'
 import { addDays, localDateOf, todayIn } from './dates'
 import { buildGrid, campaignWindow, coverageByDay, coveragePercent } from './coverage'
 import { occurrenceCount, occurrences, type CommitmentRule } from './schedule'
@@ -153,7 +153,7 @@ export interface GoalProgress {
 export async function goalProgress(tx: Tx, c: CampaignForCount, defaultMinutes = 15, now: Date = new Date()): Promise<GoalProgress> {
   const people = await peopleCount(tx, c, now)
   if (c.goal === 'people') {
-    const target = c.goal_target
+    const target = goalTarget(c)
     return { goal: c.goal, people, value: people, target, percent: target ? Math.min(100, Math.round(people / target * 100)) : null }
   }
   const rules = await activeRules(tx, c.id, { ended: campaignStatus(c, now) === 'ended' })
@@ -164,7 +164,7 @@ export async function goalProgress(tx: Tx, c: CampaignForCount, defaultMinutes =
       const minutes = r.duration_min ?? defaultMinutes
       perDay += r.kind === 'dates' ? 0 : r.frequency === 'daily' ? minutes : r.frequency === 'monthly' ? minutes * 12 / 365 : minutes * r.days_of_week.length / 7
     }
-    const target = c.goal_target ?? 1440
+    const target = c.goal_target ?? DEFAULT_GOAL_TARGET.prayer_time
     return { goal: c.goal, people, value: Math.round(perDay), target, percent: Math.min(100, Math.round(perDay / target * 100)) }
   }
   if (c.start_date && c.end_date) {
@@ -199,7 +199,7 @@ export function dailyPercents(c: Pick<CampaignForCount, 'goal' | 'goal_target' |
       minutes.set(day, (minutes.get(day) ?? 0) + (r.duration_min ?? defaultMinutes))
     }
   }
-  const target = c.goal_target ?? 1440
+  const target = c.goal_target ?? DEFAULT_GOAL_TARGET.prayer_time
   const out: number[] = []
   for (let day = from; day <= to; day = addDays(day, 1)) out.push(Math.min(100, Math.floor((minutes.get(day) ?? 0) / target * 100)))
   return out

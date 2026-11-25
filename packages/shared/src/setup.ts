@@ -17,6 +17,13 @@ export const DEFAULT_DURATION_MIN = 15
 export const DURATION_OPTIONS = [5, 10, 15, 20, 30, 45, 60, 90, 120]
 export const SLOT_OPTIONS = [5, 10, 15, 30, 60]
 export const DEFAULT_SLOT_MIN = 15
+// The target when a campaign sets none: people signed up, or minutes of prayer a day.
+export const DEFAULT_GOAL_TARGET = { people: 100, prayer_time: 1440 } as const
+
+// Null for 24/7 coverage, whose target is every slot.
+export function goalTarget(c: { goal: Goal, goal_target: number | null }): number | null {
+  return c.goal === 'coverage' ? null : c.goal_target ?? DEFAULT_GOAL_TARGET[c.goal]
+}
 
 export interface SetupAnswers {
   start_mode: StartMode

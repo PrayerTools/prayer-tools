@@ -2,7 +2,7 @@ import type { Transaction } from 'kysely'
 import type { Database } from '#core/server/database/schema'
 import type { TenantContext } from '#tenant/server'
 import { applyTemplate, campaignStatus, DEFAULT_SLOT_MIN, displayLength, isSideCampaign, overlappingCampaign, pickCurrentCampaign, SLOT_OPTIONS, suggestCampaignSlug, suggestSideSlug, TEMPLATES, validateSetup, withPersonalSetup, type CampaignTemplate, type SetupAnswers } from '@prayertools/shared/setup'
-import type { CampaignBranding, CampaignKind } from '@prayertools/shared/db/schema'
+import type { CampaignBranding, CampaignKind, Goal } from '@prayertools/shared/db/schema'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
 import { addTemplateLibraries, readPersonalTemplate, type PersonalTemplate } from '@prayertools/shared/personal-templates'
 import { runAsShareUser } from '#core/server/utils/shares'
@@ -44,6 +44,11 @@ export async function ptAssertNoOverlap(tx: Transaction<Database>, answers: Setu
   const others = (await loadCampaigns(ptTx(tx), { drafts: true })).filter(c => !c.ended_at && c.id !== exceptId)
   const clash = overlappingCampaign(answers, kind, others)
   if (clash) ptBadRequest(`These dates overlap "${clash.name}". A site runs one main campaign at a time; a side campaign can run alongside it.`)
+}
+
+// A target counts in its goal's unit (people, minutes a day), so it carries over only to the same goal.
+function carriedGoalTarget(goal: Goal, from: { goal?: Goal, goal_target?: number | null } | undefined): number | null {
+  return from?.goal === goal ? from.goal_target ?? null : null
 }
 
 export function ptCampaignKind(input: unknown): CampaignKind | null {
@@ -168,7 +173,7 @@ export async function ptCreateCampaign(tx: Transaction<Database>, ctx: TenantCon
     people_group: 'people_group' in extras ? extras.people_group : (look?.people_group ?? null),
     latitude: 'latitude' in extras ? extras.latitude : (look?.latitude ?? null),
     longitude: 'longitude' in extras ? extras.longitude : (look?.longitude ?? null),
-    goal_target: (extras.goal_target as number | null | undefined) ?? previous?.goal_target ?? personal?.setup.goal_target ?? null,
+    goal_target: 'goal_target' in extras ? extras.goal_target as number | null : carriedGoalTarget(answers.goal, previous ?? personal?.setup),
     slot_min: 'slot_min' in extras ? extras.slot_min as number | null : (previous?.slot_min ?? personal?.setup.slot_min ?? null),
     end_message: b.end_message ? jsonb(parseText(b.end_message)) : (carried?.end_message ? jsonb(carried.end_message) : null),
     cta: jsonb(b.cta ? ptCta(b.cta) : (carried?.cta ?? {})),
@@ -242,6 +247,7 @@ export async function ptUpdateCampaign(tx: Transaction<Database>, ctx: TenantCon
       if (entries && answers.length_days > entries) ptBadRequest(`The prayer content has ${entries} entries, so each person can go through at most ${entries}.`)
     }
     Object.assign(patch, answers)
+    if (answers.goal !== c.goal && !('goal_target' in b)) patch.goal_target = null
   }
   if (patch.slug && patch.slug !== c.slug) {
     const taken = await tx.selectFrom('pt_campaign').select('id').where('slug', '=', patch.slug as string).where('id', '!=', id).executeTakeFirst()

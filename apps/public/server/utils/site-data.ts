@@ -2,7 +2,7 @@
 import type { Selectable } from 'kysely'
 import type { Tx } from '@prayertools/shared/db/scope'
 import type { CampaignBranding, CampaignShare, PtSiteTable, SiteBranding, TranslatableText } from '@prayertools/shared/db/schema'
-import { campaignEndDate, campaignLength, campaignStatus, defaultDuration, durationOptions, durationRule, isSideCampaign, pickCurrentCampaign, slotMinutes } from '@prayertools/shared/setup'
+import { campaignEndDate, campaignLength, campaignStatus, defaultDuration, durationOptions, durationRule, goalTarget, isSideCampaign, pickCurrentCampaign, slotMinutes } from '@prayertools/shared/setup'
 import { entryNumber } from '@prayertools/shared/schedule'
 import { todayIn } from '@prayertools/shared/dates'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
@@ -61,7 +61,7 @@ export function campaignView(data: SiteData, c: CampaignRow): CampaignView {
     isCurrent: data.current?.campaign.id === c.id,
     side: isSideCampaign(c),
     goal: c.goal,
-    goalTarget: c.goal_target,
+    goalTarget: goalTarget(c),
     cadence: c.cadence,
     startMode: c.start_mode,
     startDate: c.start_date,

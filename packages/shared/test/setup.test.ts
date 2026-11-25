@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyTemplate, campaignEndDate, campaignLength, handOnCampaign, offeredTemplates, suggestedStartDate, campaignStatus, campaignType, campaignsOverlap, defaultDuration, displayLength, durationOptions, durationRule, frequencyOptions, monthlyStartDate, overlappingCampaign, pickCurrentCampaign, slotMinutes, suggestCampaignSlug, suggestSideSlug, validateSetup, type CampaignDates } from '../src/setup'
+import { applyTemplate, campaignEndDate, campaignLength, handOnCampaign, offeredTemplates, suggestedStartDate, campaignStatus, campaignType, campaignsOverlap, defaultDuration, displayLength, durationOptions, durationRule, frequencyOptions, goalTarget, monthlyStartDate, overlappingCampaign, pickCurrentCampaign, slotMinutes, suggestCampaignSlug, suggestSideSlug, validateSetup, type CampaignDates } from '../src/setup'
 
 const NY = 'America/New_York'
 
@@ -255,5 +255,14 @@ describe('derived answers', () => {
     expect(campaignsOverlap(c({ end_date: '2026-03-30' }), c({ start_date: '2026-03-30', end_date: '2026-04-10' }))).toBe(true)
     expect(campaignsOverlap(c({ end_date: '2026-03-29' }), c({ start_date: '2026-03-30', end_date: '2026-04-10' }))).toBe(false)
     expect(suggestCampaignSlug('2026-03-01', ['2026'])).toBe('2026-2')
+  })
+})
+
+describe('goalTarget', () => {
+  it('falls back to the goal default and keeps a set target', () => {
+    expect(goalTarget({ goal: 'people', goal_target: null })).toBe(100)
+    expect(goalTarget({ goal: 'people', goal_target: 250 })).toBe(250)
+    expect(goalTarget({ goal: 'prayer_time', goal_target: null })).toBe(1440)
+    expect(goalTarget({ goal: 'coverage', goal_target: 500 })).toBeNull()
   })
 })
