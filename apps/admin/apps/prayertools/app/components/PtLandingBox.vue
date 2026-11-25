@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// One landing page section in the editor: heading, what it shows, arrows that
-// move it up or down the page, a show switch (or "Always shown"), and its
-// fields. Clicking or focusing it selects the section, which the preview mirrors.
+// One landing page section in the editor: heading, what it shows, a handle to
+// drag it and arrows that move it up or down the page, a show switch (or
+// "Always shown"), and its fields. Clicking or focusing it selects the
+// section, which the preview mirrors.
 const props = withDefaults(defineProps<{
   section: string
   title: string
@@ -15,8 +16,10 @@ const props = withDefaults(defineProps<{
   move?: { up: boolean, down: boolean }
   // Whether the fields show, for a section that collapses.
   open?: boolean
-}>(), { open: undefined })
-const emit = defineEmits<{ 'select': [], 'update:shown': [value: boolean], 'update:open': [value: boolean], 'move': [by: -1 | 1] }>()
+  // Hides the fields of any section, as while a section is dragged.
+  collapsed?: boolean
+}>(), { open: undefined, collapsed: false })
+const emit = defineEmits<{ 'select': [], 'update:shown': [value: boolean], 'update:open': [value: boolean], 'move': [by: -1 | 1], 'drag-start': [], 'drag-end': [] }>()
 
 const collapsible = computed(() => props.open !== undefined)
 
@@ -28,6 +31,15 @@ async function moveBy(by: -1 | 1) {
   const row = document.getElementById(`pt-ed-${props.section}`)
   const arrow = (d: number) => row?.querySelector<HTMLButtonElement>(`[data-pt-move="${d}"]:not(:disabled)`)
   ;(arrow(by) ?? arrow(-by))?.focus()
+}
+
+function onDragStart(e: DragEvent) {
+  if (!e.dataTransfer) return
+  e.dataTransfer.effectAllowed = 'move'
+  e.dataTransfer.setData('text/plain', props.section)
+  const row = document.getElementById(`pt-ed-${props.section}`)
+  if (row) e.dataTransfer.setDragImage(row, 16, 16)
+  emit('drag-start')
 }
 </script>
 
@@ -41,6 +53,21 @@ async function moveBy(by: -1 | 1) {
   >
     <template #header>
       <div class="flex items-start gap-3">
+        <span
+          v-if="move"
+          draggable="true"
+          role="img"
+          aria-label="Drag to move"
+          class="-ms-1 mt-0.5 shrink-0 cursor-grab text-(--ui-text-dimmed) hover:text-(--ui-text) active:cursor-grabbing"
+          @dragstart="onDragStart"
+          @dragend="emit('drag-end')"
+          @click.stop
+        >
+          <UIcon
+            name="i-lucide-grip-vertical"
+            class="size-5"
+          />
+        </span>
         <UButton
           v-if="collapsible"
           size="xs"
@@ -114,7 +141,7 @@ async function moveBy(by: -1 | 1) {
       </div>
     </template>
     <template
-      v-if="$slots.default && (!collapsible || open)"
+      v-if="$slots.default && !collapsed && (!collapsible || open)"
       #default
     >
       <div

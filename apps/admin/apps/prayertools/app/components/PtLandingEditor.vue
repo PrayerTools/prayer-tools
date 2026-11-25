@@ -238,6 +238,107 @@ function moveSection(key: string, by: -1 | 1) {
   order.value = storedLandingOrder(list, customIds.value)
 }
 
+// Dragging a section by its handle collapses every section to its heading, so
+// the whole list fits on screen. `dropAt` is where it would land in `pageOrder`.
+const dragKey = ref<string | null>(null)
+const dragging = ref(false)
+const dropAt = ref<number | null>(null)
+function rowOf(key: string) {
+  const s = sections.value.find(x => x.key === key)
+  return s ? document.getElementById(`pt-ed-${s.target}`) : null
+}
+// Keeps `key`'s row in the same place on screen while the rows around it change height.
+function keepInPlace(key: string, change: () => void) {
+  const before = rowOf(key)?.getBoundingClientRect().top
+  change()
+  nextTick(() => {
+    const after = rowOf(key)?.getBoundingClientRect().top
+    if (before !== undefined && after !== undefined) window.scrollBy(0, after - before)
+  })
+}
+// The window scrolls while a dragged section is held near its top or bottom edge.
+const SCROLL_EDGE = 120
+let pointerY: number | null = null
+let scrollFrame = 0
+function trackPointer(e: DragEvent) {
+  pointerY = e.clientY
+}
+function autoScroll() {
+  if (pointerY !== null) {
+    const above = pointerY - SCROLL_EDGE
+    const below = pointerY - (window.innerHeight - SCROLL_EDGE)
+    const step = above < 0 ? above : below > 0 ? below : 0
+    if (step) window.scrollBy(0, Math.max(-24, Math.min(24, step / 3)))
+  }
+  scrollFrame = requestAnimationFrame(autoScroll)
+}
+function stopAutoScroll() {
+  document.removeEventListener('dragover', trackPointer)
+  cancelAnimationFrame(scrollFrame)
+  pointerY = null
+}
+onBeforeUnmount(stopAutoScroll)
+function onDragStart(key: string) {
+  dragKey.value = key
+  document.addEventListener('dragover', trackPointer)
+  scrollFrame = requestAnimationFrame(autoScroll)
+  // Changing the page during dragstart cancels the drag in Chrome.
+  setTimeout(() => {
+    if (dragKey.value !== key) return
+    keepInPlace(key, () => {
+      dragging.value = true
+    })
+  })
+}
+function onDragOver(e: DragEvent, key: string) {
+  if (!dragKey.value) return
+  e.preventDefault()
+  const box = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  const i = pageOrder.value.indexOf(key)
+  dropAt.value = e.clientY < box.top + box.height / 2 ? i : i + 1
+}
+// After a drop, the drop has already ended the drag.
+function endDrag() {
+  stopAutoScroll()
+  const key = dragKey.value
+  if (!key) return
+  dragKey.value = null
+  dropAt.value = null
+  if (!dragging.value) return
+  keepInPlace(key, () => {
+    dragging.value = false
+  })
+}
+function onDrop() {
+  stopAutoScroll()
+  const key = dragKey.value
+  const at = dropAt.value
+  if (!key || at === null) return endDrag()
+  const from = pageOrder.value.indexOf(key)
+  const list = pageOrder.value.filter(k => k !== key)
+  list.splice(at > from ? at - 1 : at, 0, key)
+  order.value = storedLandingOrder(list, customIds.value)
+  dragKey.value = null
+  dropAt.value = null
+  nextTick(() => keepInPlace(key, () => {
+    dragging.value = false
+  }))
+  // The preview scrolls to the section once it shows the new order.
+  const id = customSectionId(key)
+  selected.value = id === null ? key : `custom-${id}`
+  preview.value?.focus(id === null ? key : 'custom', id ?? undefined, true)
+}
+// The line where the dragged section would land: before a row, or after the last one.
+function dropLine(key: string): 'before' | 'after' | null {
+  if (dropAt.value === null || !dragKey.value) return null
+  const from = pageOrder.value.indexOf(dragKey.value)
+  if (dropAt.value === from || dropAt.value === from + 1) return null
+  const i = pageOrder.value.indexOf(key)
+  if (dropAt.value === i) return 'before'
+  if (dropAt.value === i + 1 && i === pageOrder.value.length - 1) return 'after'
+  return null
+}
+
 const { data: storyData, execute: loadStories } = useFetch<{ stories: Story[] }>('/api/pt/stories', { key: 'pt-stories', immediate: false })
 watch(() => can('pt.intercessors.read'), (ok) => {
   if (ok) loadStories()
@@ -328,7 +429,7 @@ async function uploadVideo(e: Event) {
 }
 
 const draft = computed(() => ({ landing: { subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value }, description: source.value?.description ?? null, branding: hero.value, strings: wording.value[lang.value] ?? {} }))
-const preview = ref<{ focus: (section: string, id?: string) => void }>()
+const preview = ref<{ focus: (section: string, id?: string, afterRender?: boolean) => void }>()
 
 // The selected section ('why', or 'custom-<id>' for one custom section) stays
 // highlighted here and in the preview until another one is chosen.
@@ -428,422 +529,436 @@ async function translateText(kind: TemplateText) {
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start">
       <div class="min-w-0 space-y-4">
-        <PtLandingBox
+        <div
           v-for="s in sections"
           :key="s.key"
-          :section="s.target"
-          :title="s.title"
-          :description="s.description"
-          :icon="s.icon"
-          :selected="selected === s.target"
-          :shown="s.required ? null : isShown(s.key)"
-          :can-toggle="canWrite"
-          :move="s.move"
-          :open="s.custom ? openIds.includes(s.custom.id) : undefined"
-          @select="s.custom ? select('custom', s.custom.id) : select(s.key)"
-          @update:shown="(v: boolean) => setShown(s.key, v)"
-          @update:open="(v: boolean) => s.custom && setOpen(s.custom.id, v)"
-          @move="(by: -1 | 1) => moveSection(s.key, by)"
+          class="relative"
+          @dragover="s.move && onDragOver($event, s.key)"
+          @drop.prevent="onDrop"
         >
-          <template #actions>
-            <UButton
-              v-if="(s.key === 'why' || s.key === 'about') && !isSource && canEditLang && aiTranslate"
-              size="sm"
-              variant="soft"
-              icon="i-lucide-languages"
-              label="AI translate"
-              @click.stop="translateText(s.key as TemplateText)"
-            />
-            <UButton
-              v-if="s.custom && canWrite"
-              size="xs"
-              variant="ghost"
-              color="error"
-              icon="i-lucide-trash-2"
-              aria-label="Remove section"
-              @click="removeId = s.custom.id"
-            />
-          </template>
-          <template #default>
-            <div
-              v-if="PT_LANDING_TEXT_FIELDS[s.key]"
-              class="space-y-3"
-            >
-              <UFormField
-                v-for="f in PT_LANDING_TEXT_FIELDS[s.key]"
-                :key="f.key"
-                :label="inLang(f.label)"
+          <div
+            v-if="dropLine(s.key)"
+            class="absolute inset-x-0 h-1 rounded-full bg-(--ui-primary)"
+            :class="dropLine(s.key) === 'before' ? '-top-2.5' : '-bottom-2.5'"
+          />
+          <PtLandingBox
+            :section="s.target"
+            :title="s.title"
+            :description="s.description"
+            :icon="s.icon"
+            :selected="selected === s.target"
+            :shown="s.required ? null : isShown(s.key)"
+            :can-toggle="canWrite"
+            :move="s.move"
+            :open="s.custom ? openIds.includes(s.custom.id) : undefined"
+            :collapsed="dragging"
+            @select="s.custom ? select('custom', s.custom.id) : select(s.key)"
+            @update:shown="(v: boolean) => setShown(s.key, v)"
+            @update:open="(v: boolean) => s.custom && setOpen(s.custom.id, v)"
+            @move="(by: -1 | 1) => moveSection(s.key, by)"
+            @drag-start="onDragStart(s.key)"
+            @drag-end="endDrag"
+          >
+            <template #actions>
+              <UButton
+                v-if="(s.key === 'why' || s.key === 'about') && !isSource && canEditLang && aiTranslate"
+                size="sm"
+                variant="soft"
+                icon="i-lucide-languages"
+                label="AI translate"
+                @click.stop="translateText(s.key as TemplateText)"
+              />
+              <UButton
+                v-if="s.custom && canWrite"
+                size="xs"
+                variant="ghost"
+                color="error"
+                icon="i-lucide-trash-2"
+                aria-label="Remove section"
+                @click="removeId = s.custom.id"
+              />
+            </template>
+            <template #default>
+              <div
+                v-if="PT_LANDING_TEXT_FIELDS[s.key]"
+                class="space-y-3"
               >
-                <template #hint>
-                  <UButton
-                    v-if="isOwnText(f.key) && canEditLang"
-                    size="xs"
-                    variant="link"
-                    color="neutral"
-                    label="Revert to default"
-                    class="p-0"
-                    @click.stop="resetText(f.key)"
-                  />
-                </template>
-                <UTextarea
-                  v-if="f.multiline"
-                  :model-value="textValue(f.key)"
-                  :rows="2"
-                  autoresize
-                  :dir="dir"
-                  :disabled="!canEditLang"
-                  class="w-full"
-                  @update:model-value="v => setText(f.key, String(v))"
-                />
-                <UInput
-                  v-else
-                  :model-value="textValue(f.key)"
-                  :dir="dir"
-                  :disabled="!canEditLang"
-                  class="w-full"
-                  @update:model-value="v => setText(f.key, String(v))"
-                />
-              </UFormField>
-            </div>
-
-            <template v-if="s.key === 'top'">
-              <div class="space-y-4">
-                <UFormField>
-                  <template #label>
-                    Hero image <InfoTip text="Shown behind the top of this campaign's page, tinted with your color. The boxes show what wide screens and phones show; drag over the picture to move them." />
-                  </template>
-                  <div class="space-y-2">
-                    <PtHeroFrame
-                      v-if="hero.image_url"
-                      :src="hero.image_url"
-                      :x="hero.focal_x ?? 0.5"
-                      :y="hero.focal_y ?? 0.5"
-                      :disabled="!canWrite"
-                      @update:x="(v: number) => { hero = { ...hero, focal_x: v } }"
-                      @update:y="(v: number) => { hero = { ...hero, focal_y: v } }"
+                <UFormField
+                  v-for="f in PT_LANDING_TEXT_FIELDS[s.key]"
+                  :key="f.key"
+                  :label="inLang(f.label)"
+                >
+                  <template #hint>
+                    <UButton
+                      v-if="isOwnText(f.key) && canEditLang"
+                      size="xs"
+                      variant="link"
+                      color="neutral"
+                      label="Revert to default"
+                      class="p-0"
+                      @click.stop="resetText(f.key)"
                     />
-                    <div
-                      v-if="canWrite"
-                      class="flex gap-2"
+                  </template>
+                  <UTextarea
+                    v-if="f.multiline"
+                    :model-value="textValue(f.key)"
+                    :rows="2"
+                    autoresize
+                    :dir="dir"
+                    :disabled="!canEditLang"
+                    class="w-full"
+                    @update:model-value="v => setText(f.key, String(v))"
+                  />
+                  <UInput
+                    v-else
+                    :model-value="textValue(f.key)"
+                    :dir="dir"
+                    :disabled="!canEditLang"
+                    class="w-full"
+                    @update:model-value="v => setText(f.key, String(v))"
+                  />
+                </UFormField>
+              </div>
+
+              <template v-if="s.key === 'top'">
+                <div class="space-y-4">
+                  <UFormField>
+                    <template #label>
+                      Hero image <InfoTip text="Shown behind the top of this campaign's page, tinted with your color. The boxes show what wide screens and phones show; drag over the picture to move them." />
+                    </template>
+                    <div class="space-y-2">
+                      <PtHeroFrame
+                        v-if="hero.image_url"
+                        :src="hero.image_url"
+                        :x="hero.focal_x ?? 0.5"
+                        :y="hero.focal_y ?? 0.5"
+                        :disabled="!canWrite"
+                        @update:x="(v: number) => { hero = { ...hero, focal_x: v } }"
+                        @update:y="(v: number) => { hero = { ...hero, focal_y: v } }"
+                      />
+                      <div
+                        v-if="canWrite"
+                        class="flex gap-2"
+                      >
+                        <UButton
+                          size="sm"
+                          variant="soft"
+                          icon="i-lucide-image"
+                          :label="hero.image_url ? 'Change image' : 'Choose an image'"
+                          @click="heroPicker = true"
+                        />
+                        <UButton
+                          v-if="hero.image_url"
+                          size="sm"
+                          variant="ghost"
+                          color="neutral"
+                          icon="i-lucide-x"
+                          label="Remove"
+                          @click="clearHero"
+                        />
+                      </div>
+                    </div>
+                  </UFormField>
+                  <template v-if="hero.image_url">
+                    <USwitch
+                      :model-value="hero.tint !== false"
+                      :disabled="!canWrite"
+                      label="Tint the image with your color"
+                      description="Keeps the heading easy to read on a busy image. Switch it off to show the image as it is."
+                      @update:model-value="(v) => { hero = { ...hero, tint: v ? undefined : false } }"
+                    />
+                    <template v-if="!heroImage(hero.image_url)">
+                      <PtTranslatableInput
+                        v-model="hero.image_alt"
+                        :languages="site.site.languages"
+                        :default-language="site.site.default_language"
+                        :language="lang"
+                        :label="inLang('Image description (alt text)')"
+                        required
+                        :disabled="!canEditLang"
+                      />
+                      <UFormField label="Image credit (shown from an info icon on the image)">
+                        <UInput
+                          v-model="hero.image_credit"
+                          class="w-full"
+                          :disabled="!canWrite"
+                        />
+                      </UFormField>
+                    </template>
+                  </template>
+                  <PtTranslatableInput
+                    v-model="subtitle"
+                    :languages="site.site.languages"
+                    :default-language="site.site.default_language"
+                    :language="lang"
+                    :label="inLang('Subtitle')"
+                    help="Optional. A sentence shown under the heading at the top of the page."
+                    multiline
+                    :disabled="!canEditLang"
+                  />
+                </div>
+              </template>
+
+              <div
+                v-else-if="s.key === 'why'"
+                class="space-y-3"
+              >
+                <UAlert
+                  v-if="whyGuidance && canEditLang"
+                  color="neutral"
+                  variant="subtle"
+                  icon="i-lucide-lightbulb"
+                  :description="whyGuidance"
+                />
+                <PtRichEditor
+                  v-model="whyDoc"
+                  :dir="dir"
+                  :disabled="!canEditLang"
+                  placeholder="Why should people pray? Who are you praying for?"
+                />
+                <p
+                  v-if="whyIsStandard"
+                  class="text-xs text-(--ui-text-muted)"
+                >
+                  This is the {{ PT_LABELS.template[source?.templateKey ?? ''] ?? 'template' }} template's standard text. Visitors see it until you change it.
+                </p>
+              </div>
+
+              <div
+                v-else-if="s.key === 'about'"
+                class="space-y-3"
+              >
+                <UAlert
+                  v-if="aboutGuidance && canEditLang"
+                  color="neutral"
+                  variant="subtle"
+                  icon="i-lucide-lightbulb"
+                  :description="aboutGuidance"
+                />
+                <PtRichEditor
+                  v-model="aboutDoc"
+                  :dir="dir"
+                  :disabled="!canEditLang"
+                  placeholder="What is this campaign about? What should people know about the people or place you pray for?"
+                />
+                <p
+                  v-if="aboutIsStandard"
+                  class="text-xs text-(--ui-text-muted)"
+                >
+                  This is the {{ PT_LABELS.template[source?.templateKey ?? ''] ?? 'template' }} template's standard text. Visitors see it until you change it.
+                </p>
+              </div>
+
+              <template v-else-if="s.custom">
+                <PtTranslatableInput
+                  v-model="s.custom.heading"
+                  :languages="site.site.languages"
+                  :default-language="site.site.default_language"
+                  :language="lang"
+                  :label="inLang('Heading')"
+                  :disabled="!canEditLang"
+                />
+                <UFormField
+                  label="Image"
+                  description="Optional."
+                >
+                  <div class="flex flex-wrap items-center gap-3">
+                    <img
+                      v-if="s.custom.image_url"
+                      :src="s.custom.image_url"
+                      alt=""
+                      class="h-20 rounded-md object-cover"
                     >
+                    <template v-if="canWrite">
                       <UButton
                         size="sm"
                         variant="soft"
                         icon="i-lucide-image"
-                        :label="hero.image_url ? 'Change image' : 'Choose an image'"
-                        @click="heroPicker = true"
+                        :label="s.custom.image_url ? 'Change image' : 'Add image'"
+                        @click="imagePickerFor = s.custom.id"
                       />
                       <UButton
-                        v-if="hero.image_url"
+                        v-if="s.custom.image_url"
                         size="sm"
                         variant="ghost"
                         color="neutral"
                         icon="i-lucide-x"
                         label="Remove"
-                        @click="clearHero"
+                        @click="clearImage(s.custom)"
                       />
-                    </div>
+                    </template>
                   </div>
                 </UFormField>
-                <template v-if="hero.image_url">
-                  <USwitch
-                    :model-value="hero.tint !== false"
-                    :disabled="!canWrite"
-                    label="Tint the image with your color"
-                    description="Keeps the heading easy to read on a busy image. Switch it off to show the image as it is."
-                    @update:model-value="(v) => { hero = { ...hero, tint: v ? undefined : false } }"
-                  />
-                  <template v-if="!heroImage(hero.image_url)">
-                    <PtTranslatableInput
-                      v-model="hero.image_alt"
-                      :languages="site.site.languages"
-                      :default-language="site.site.default_language"
-                      :language="lang"
-                      :label="inLang('Image description (alt text)')"
-                      required
-                      :disabled="!canEditLang"
+                <UFormField
+                  label="Video"
+                  description="Optional. A YouTube or Vimeo link, or a video file you upload."
+                  :error="videoError(s.custom)"
+                >
+                  <div class="space-y-2">
+                    <UInput
+                      v-model="s.custom.video_url"
+                      type="url"
+                      placeholder="YouTube or Vimeo link"
+                      class="w-full"
+                      :disabled="!canWrite"
                     />
-                    <UFormField label="Image credit (shown from an info icon on the image)">
-                      <UInput
-                        v-model="hero.image_credit"
-                        class="w-full"
-                        :disabled="!canWrite"
+                    <div
+                      v-if="canWrite"
+                      class="flex flex-wrap gap-2"
+                    >
+                      <UButton
+                        size="sm"
+                        variant="soft"
+                        icon="i-lucide-upload"
+                        label="Upload a video"
+                        :loading="uploadingVideo === s.custom.id"
+                        :disabled="!!uploadingVideo"
+                        @click="pickVideo(s.custom.id)"
                       />
-                    </UFormField>
-                  </template>
-                </template>
+                      <UButton
+                        v-if="s.custom.video_url"
+                        size="sm"
+                        variant="ghost"
+                        color="neutral"
+                        icon="i-lucide-x"
+                        label="Remove"
+                        @click="clearVideo(s.custom)"
+                      />
+                    </div>
+                    <p
+                      v-if="canWrite"
+                      class="text-xs text-(--ui-text-muted)"
+                    >
+                      MP4, WebM or MOV up to 100 MB.
+                    </p>
+                  </div>
+                </UFormField>
+                <UFormField :label="inLang('Text')">
+                  <PtRichEditor
+                    :model-value="s.custom.body[lang] ?? null"
+                    :dir="dir"
+                    :disabled="!canEditLang"
+                    min-height="8rem"
+                    @update:model-value="setBody(s.custom, $event)"
+                  />
+                </UFormField>
                 <PtTranslatableInput
-                  v-model="subtitle"
+                  v-model="s.custom.button_label"
                   :languages="site.site.languages"
                   :default-language="site.site.default_language"
                   :language="lang"
-                  :label="inLang('Subtitle')"
-                  help="Optional. A sentence shown under the heading at the top of the page."
-                  multiline
+                  :label="inLang('Button text')"
+                  help="Optional. Shown when a link is set."
                   :disabled="!canEditLang"
                 />
-              </div>
-            </template>
-
-            <div
-              v-else-if="s.key === 'why'"
-              class="space-y-3"
-            >
-              <UAlert
-                v-if="whyGuidance && canEditLang"
-                color="neutral"
-                variant="subtle"
-                icon="i-lucide-lightbulb"
-                :description="whyGuidance"
-              />
-              <PtRichEditor
-                v-model="whyDoc"
-                :dir="dir"
-                :disabled="!canEditLang"
-                placeholder="Why should people pray? Who are you praying for?"
-              />
-              <p
-                v-if="whyIsStandard"
-                class="text-xs text-(--ui-text-muted)"
-              >
-                This is the {{ PT_LABELS.template[source?.templateKey ?? ''] ?? 'template' }} template's standard text. Visitors see it until you change it.
-              </p>
-            </div>
-
-            <div
-              v-else-if="s.key === 'about'"
-              class="space-y-3"
-            >
-              <UAlert
-                v-if="aboutGuidance && canEditLang"
-                color="neutral"
-                variant="subtle"
-                icon="i-lucide-lightbulb"
-                :description="aboutGuidance"
-              />
-              <PtRichEditor
-                v-model="aboutDoc"
-                :dir="dir"
-                :disabled="!canEditLang"
-                placeholder="What is this campaign about? What should people know about the people or place you pray for?"
-              />
-              <p
-                v-if="aboutIsStandard"
-                class="text-xs text-(--ui-text-muted)"
-              >
-                This is the {{ PT_LABELS.template[source?.templateKey ?? ''] ?? 'template' }} template's standard text. Visitors see it until you change it.
-              </p>
-            </div>
-
-            <template v-else-if="s.custom">
-              <PtTranslatableInput
-                v-model="s.custom.heading"
-                :languages="site.site.languages"
-                :default-language="site.site.default_language"
-                :language="lang"
-                :label="inLang('Heading')"
-                :disabled="!canEditLang"
-              />
-              <UFormField
-                label="Image"
-                description="Optional."
-              >
-                <div class="flex flex-wrap items-center gap-3">
-                  <img
-                    v-if="s.custom.image_url"
-                    :src="s.custom.image_url"
-                    alt=""
-                    class="h-20 rounded-md object-cover"
-                  >
-                  <template v-if="canWrite">
-                    <UButton
-                      size="sm"
-                      variant="soft"
-                      icon="i-lucide-image"
-                      :label="s.custom.image_url ? 'Change image' : 'Add image'"
-                      @click="imagePickerFor = s.custom.id"
-                    />
-                    <UButton
-                      v-if="s.custom.image_url"
-                      size="sm"
-                      variant="ghost"
-                      color="neutral"
-                      icon="i-lucide-x"
-                      label="Remove"
-                      @click="clearImage(s.custom)"
-                    />
-                  </template>
-                </div>
-              </UFormField>
-              <UFormField
-                label="Video"
-                description="Optional. A YouTube or Vimeo link, or a video file you upload."
-                :error="videoError(s.custom)"
-              >
-                <div class="space-y-2">
+                <UFormField
+                  label="Button link"
+                  description="Web address the button opens."
+                >
                   <UInput
-                    v-model="s.custom.video_url"
+                    v-model="s.custom.button_url"
                     type="url"
-                    placeholder="YouTube or Vimeo link"
+                    :placeholder="LINK_PLACEHOLDER"
                     class="w-full"
                     :disabled="!canWrite"
                   />
-                  <div
-                    v-if="canWrite"
-                    class="flex flex-wrap gap-2"
-                  >
-                    <UButton
-                      size="sm"
-                      variant="soft"
-                      icon="i-lucide-upload"
-                      label="Upload a video"
-                      :loading="uploadingVideo === s.custom.id"
-                      :disabled="!!uploadingVideo"
-                      @click="pickVideo(s.custom.id)"
-                    />
-                    <UButton
-                      v-if="s.custom.video_url"
-                      size="sm"
-                      variant="ghost"
-                      color="neutral"
-                      icon="i-lucide-x"
-                      label="Remove"
-                      @click="clearVideo(s.custom)"
-                    />
-                  </div>
-                  <p
-                    v-if="canWrite"
-                    class="text-xs text-(--ui-text-muted)"
-                  >
-                    MP4, WebM or MOV up to 100 MB.
-                  </p>
-                </div>
-              </UFormField>
-              <UFormField :label="inLang('Text')">
-                <PtRichEditor
-                  :model-value="s.custom.body[lang] ?? null"
-                  :dir="dir"
-                  :disabled="!canEditLang"
-                  min-height="8rem"
-                  @update:model-value="setBody(s.custom, $event)"
-                />
-              </UFormField>
-              <PtTranslatableInput
-                v-model="s.custom.button_label"
-                :languages="site.site.languages"
-                :default-language="site.site.default_language"
-                :language="lang"
-                :label="inLang('Button text')"
-                help="Optional. Shown when a link is set."
-                :disabled="!canEditLang"
-              />
-              <UFormField
-                label="Button link"
-                description="Web address the button opens."
-              >
-                <UInput
-                  v-model="s.custom.button_url"
-                  type="url"
-                  :placeholder="LINK_PLACEHOLDER"
-                  class="w-full"
-                  :disabled="!canWrite"
-                />
-              </UFormField>
-            </template>
+                </UFormField>
+              </template>
 
-            <div
-              v-else-if="s.key === 'stories'"
-              class="space-y-2"
-            >
-              <template v-if="side && can('pt.intercessors.read')">
-                <p class="text-sm text-(--ui-text-muted)">
-                  Choose up to {{ LANDING_STORY_LIMIT }} stories from any campaign on your site. Names show only when the writer allowed it.
-                </p>
+              <div
+                v-else-if="s.key === 'stories'"
+                class="space-y-2"
+              >
+                <template v-if="side && can('pt.intercessors.read')">
+                  <p class="text-sm text-(--ui-text-muted)">
+                    Choose up to {{ LANDING_STORY_LIMIT }} stories from any campaign on your site. Names show only when the writer allowed it.
+                  </p>
+                  <p
+                    v-if="!pickableStories.length"
+                    class="text-sm text-(--ui-text-muted)"
+                  >
+                    No stories you may publish yet. The page shows the section once you choose one.
+                  </p>
+                  <div
+                    v-else
+                    class="max-h-96 space-y-2 overflow-y-auto"
+                  >
+                    <div
+                      v-for="st in pickableStories"
+                      :key="st.id"
+                      class="rounded-md bg-(--ui-bg-elevated) p-3 text-sm"
+                    >
+                      <UCheckbox
+                        :model-value="chosenStoryIds.includes(st.id)"
+                        :disabled="!canWrite || (!chosenStoryIds.includes(st.id) && chosenStoryIds.length >= LANDING_STORY_LIMIT)"
+                        @update:model-value="(v) => chooseStory(st.id, !!v)"
+                      >
+                        <template #label>
+                          <span class="line-clamp-3 whitespace-pre-line font-normal">{{ st.body }}</span>
+                        </template>
+                        <template #description>
+                          {{ st.use_name && st.name ? st.name : 'Anonymous' }}<span v-if="st.campaign_name"> · {{ st.campaign_name }}</span>
+                        </template>
+                      </UCheckbox>
+                    </div>
+                  </div>
+                  <UButton
+                    :to="`/@${site.org.slug}/site/landing/stories`"
+                    variant="link"
+                    icon="i-lucide-heart-handshake"
+                    label="Stories"
+                    class="px-0"
+                  />
+                </template>
                 <p
-                  v-if="!pickableStories.length"
+                  v-if="!side"
                   class="text-sm text-(--ui-text-muted)"
                 >
-                  No stories you may publish yet. The page shows the section once you choose one.
+                  Only stories you publish show, and names only when the writer allowed it.
                 </p>
-                <div
-                  v-else
-                  class="max-h-96 space-y-2 overflow-y-auto"
-                >
+                <template v-if="!side && can('pt.intercessors.read')">
+                  <p
+                    v-if="!landingStories.length"
+                    class="text-sm text-(--ui-text-muted)"
+                  >
+                    No stories published yet. The page shows the section once you publish one.
+                  </p>
                   <div
-                    v-for="st in pickableStories"
+                    v-for="st in landingStories"
                     :key="st.id"
                     class="rounded-md bg-(--ui-bg-elevated) p-3 text-sm"
                   >
-                    <UCheckbox
-                      :model-value="chosenStoryIds.includes(st.id)"
-                      :disabled="!canWrite || (!chosenStoryIds.includes(st.id) && chosenStoryIds.length >= LANDING_STORY_LIMIT)"
-                      @update:model-value="(v) => chooseStory(st.id, !!v)"
-                    >
-                      <template #label>
-                        <span class="line-clamp-3 whitespace-pre-line font-normal">{{ st.body }}</span>
-                      </template>
-                      <template #description>
-                        {{ st.use_name && st.name ? st.name : 'Anonymous' }}<span v-if="st.campaign_name"> · {{ st.campaign_name }}</span>
-                      </template>
-                    </UCheckbox>
+                    <p class="line-clamp-3 whitespace-pre-line">
+                      {{ st.body }}
+                    </p>
+                    <p class="mt-1 text-xs text-(--ui-text-muted)">
+                      {{ st.use_name && st.name ? st.name : 'Anonymous' }}
+                    </p>
                   </div>
-                </div>
-                <UButton
-                  :to="`/@${site.org.slug}/site/landing/stories`"
-                  variant="link"
-                  icon="i-lucide-heart-handshake"
-                  label="Stories"
-                  class="px-0"
-                />
-              </template>
-              <p
-                v-if="!side"
-                class="text-sm text-(--ui-text-muted)"
-              >
-                Only stories you publish show, and names only when the writer allowed it.
-              </p>
-              <template v-if="!side && can('pt.intercessors.read')">
-                <p
-                  v-if="!landingStories.length"
-                  class="text-sm text-(--ui-text-muted)"
-                >
-                  No stories published yet. The page shows the section once you publish one.
-                </p>
-                <div
-                  v-for="st in landingStories"
-                  :key="st.id"
-                  class="rounded-md bg-(--ui-bg-elevated) p-3 text-sm"
-                >
-                  <p class="line-clamp-3 whitespace-pre-line">
-                    {{ st.body }}
-                  </p>
-                  <p class="mt-1 text-xs text-(--ui-text-muted)">
-                    {{ st.use_name && st.name ? st.name : 'Anonymous' }}
-                  </p>
-                </div>
-                <UButton
-                  :to="`/@${site.org.slug}/site/landing/stories`"
-                  variant="link"
-                  icon="i-lucide-heart-handshake"
-                  label="Stories"
-                  class="px-0"
-                />
-              </template>
-            </div>
+                  <UButton
+                    :to="`/@${site.org.slug}/site/landing/stories`"
+                    variant="link"
+                    icon="i-lucide-heart-handshake"
+                    label="Stories"
+                    class="px-0"
+                  />
+                </template>
+              </div>
 
-            <ULink
-              v-else-if="s.key === 'signup'"
-              :to="`/@${site.org.slug}/site/landing/signup-form`"
-              class="inline-flex items-center gap-1 text-sm text-(--ui-primary)"
-            >
-              Edit the signup form
-              <UIcon
-                name="i-lucide-arrow-right"
-                class="size-4"
-              />
-            </ULink>
-          </template>
-        </PtLandingBox>
+              <ULink
+                v-else-if="s.key === 'signup'"
+                :to="`/@${site.org.slug}/site/landing/signup-form`"
+                class="inline-flex items-center gap-1 text-sm text-(--ui-primary)"
+              >
+                Edit the signup form
+                <UIcon
+                  name="i-lucide-arrow-right"
+                  class="size-4"
+                />
+              </ULink>
+            </template>
+          </PtLandingBox>
+        </div>
 
         <PtLandingBox
           section="about-page"

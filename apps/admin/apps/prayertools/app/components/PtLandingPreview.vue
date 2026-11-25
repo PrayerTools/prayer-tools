@@ -54,8 +54,9 @@ onBeforeUnmount(() => {
   clearTimeout(timer)
 })
 
-function focus(section: string, id?: string) {
-  if (ready.value) post({ type: 'focus', section, id })
+// `afterRender` waits for the frame to show the editor's latest changes, such as a new section order.
+function focus(section: string, id?: string, afterRender = false) {
+  if (ready.value) post({ type: 'focus', section, id, afterRender })
 }
 defineExpose({ focus })
 

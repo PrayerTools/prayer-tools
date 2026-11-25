@@ -11,6 +11,7 @@ interface EditorMessage {
   strings?: unknown
   section?: string
   id?: string
+  afterRender?: boolean
 }
 
 // Inside the admin landing-page editor's frame: renders the editor's unsaved
@@ -63,6 +64,10 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
   function focus(msg: EditorMessage) {
     const selector = selectorFor(msg.section, msg.id)
     markSelected(selector)
+    if (msg.afterRender) {
+      pendingFocus = { ...msg, afterRender: false }
+      return
+    }
     // scrollIntoView would also scroll the admin page around the frame.
     const el = document.querySelector<HTMLElement>(selector)
     pendingFocus = el ? null : msg
