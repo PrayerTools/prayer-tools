@@ -66,6 +66,10 @@ const canWrite = computed(() => can('pt.site.write'))
 const canEditLang = computed(() => isSource.value ? canWrite.value : can('pt.content.translate'))
 const aiTranslate = usePtAiTranslate()
 const dir = computed(() => meta.value?.languages.find(l => l.code === lang.value)?.dir ?? 'ltr')
+// Fields follow the language switcher above; their labels name the language while the page has several.
+function inLang(label: string) {
+  return textLanguages.value.length > 1 ? `${label} (${languageName(meta.value, lang.value)})` : label
+}
 
 const why = ref<Record<string, Record<string, any> | null>>({})
 const about = ref<typeof why.value>({})
@@ -466,7 +470,7 @@ async function translateText(kind: TemplateText) {
               <UFormField
                 v-for="f in PT_LANDING_TEXT_FIELDS[s.key]"
                 :key="f.key"
-                :label="f.label"
+                :label="inLang(f.label)"
               >
                 <template #hint>
                   <UButton
@@ -579,9 +583,10 @@ async function translateText(kind: TemplateText) {
                       v-model="hero.image_alt"
                       :languages="site.site.languages"
                       :default-language="site.site.default_language"
-                      label="Image description (alt text)"
+                      :language="lang"
+                      :label="inLang('Image description (alt text)')"
                       required
-                      :source-locked="!canWrite"
+                      :disabled="!canEditLang"
                     />
                     <UFormField label="Image credit (shown from an info icon on the image)">
                       <UInput
@@ -596,10 +601,11 @@ async function translateText(kind: TemplateText) {
                   v-model="subtitle"
                   :languages="site.site.languages"
                   :default-language="site.site.default_language"
-                  label="Subtitle"
+                  :language="lang"
+                  :label="inLang('Subtitle')"
                   help="Optional. A sentence shown under the heading at the top of the page."
                   multiline
-                  :source-locked="!canWrite"
+                  :disabled="!canEditLang"
                 />
               </div>
             </template>
@@ -659,10 +665,11 @@ async function translateText(kind: TemplateText) {
                 v-model="s.custom.heading"
                 :languages="site.site.languages"
                 :default-language="site.site.default_language"
-                label="Heading"
-                :source-locked="!canWrite"
+                :language="lang"
+                :label="inLang('Heading')"
+                :disabled="!canEditLang"
               />
-              <UFormField :label="textLanguages.length > 1 ? `Text (${languageName(meta, lang)})` : 'Text'">
+              <UFormField :label="inLang('Text')">
                 <PtRichEditor
                   :model-value="s.custom.body[lang] ?? null"
                   :dir="dir"
@@ -750,9 +757,10 @@ async function translateText(kind: TemplateText) {
                 v-model="s.custom.button_label"
                 :languages="site.site.languages"
                 :default-language="site.site.default_language"
-                label="Button text"
+                :language="lang"
+                :label="inLang('Button text')"
                 help="Optional. Shown when a link is set."
-                :source-locked="!canWrite"
+                :disabled="!canEditLang"
               />
               <UFormField
                 label="Button link"

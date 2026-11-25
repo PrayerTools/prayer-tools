@@ -4,6 +4,8 @@
 // date; each translation stays editable and can be (re)done with AI. Only
 // languages the public site is translated into are offered, unless
 // `allLanguages` is set, since the rest show the interface in English.
+// With `language`, the field edits that one language and the page chooses it,
+// as the landing page editor does with its language switcher.
 import type { TranslatableText } from '@prayertools/shared/db/schema'
 import { setText, isStale } from '@prayertools/shared/translatable'
 
@@ -17,7 +19,10 @@ const props = withDefaults(defineProps<{
   required?: boolean
   sourceLocked?: boolean
   allLanguages?: boolean
-}>(), { multiline: false, required: false, sourceLocked: false, allLanguages: false })
+  language?: string
+  // Locks the field in `language` mode.
+  disabled?: boolean
+}>(), { multiline: false, required: false, sourceLocked: false, allLanguages: false, language: undefined, disabled: false })
 
 const model = defineModel<TranslatableText | null>({ default: null })
 const { data: meta } = usePtMeta()
@@ -29,6 +34,8 @@ const InputField = resolveComponent('UInput')
 const field = computed(() => (props.multiline ? TextareaField : InputField))
 
 const source = computed(() => model.value?.source ?? props.defaultLanguage)
+const editing = computed(() => props.language ?? source.value)
+const translatingOne = computed(() => !!props.language && props.language !== source.value)
 const others = computed(() => props.languages.filter(l => l !== source.value && (props.allLanguages || !!meta.value?.uiLanguages.includes(l))))
 const showTranslations = ref(false)
 
@@ -66,19 +73,45 @@ async function translate(lang: string) {
     >
       {{ label }} <InfoTip :text="help" />
     </template>
+    <template
+      v-if="translatingOne"
+      #hint
+    >
+      <div class="flex items-center gap-2">
+        <UBadge
+          v-if="isStale(model, editing)"
+          color="warning"
+          variant="soft"
+          size="sm"
+          label="Out of date"
+        />
+        <UButton
+          v-if="aiTranslate && !disabled"
+          size="xs"
+          variant="link"
+          color="neutral"
+          icon="i-lucide-languages"
+          label="AI translate"
+          class="p-0"
+          :loading="translating === editing"
+          :disabled="!valueOf(source).trim()"
+          @click="translate(editing)"
+        />
+      </div>
+    </template>
     <component
       :is="field"
-      :model-value="valueOf(source)"
-      :placeholder="placeholder"
-      :disabled="sourceLocked"
+      :model-value="valueOf(editing)"
+      :placeholder="placeholder ?? (translatingOne ? valueOf(source) : undefined)"
+      :disabled="language ? disabled : sourceLocked"
       :rows="multiline ? 3 : undefined"
       :autoresize="multiline || undefined"
-      :dir="meta?.languages.find(l => l.code === source)?.dir"
+      :dir="meta?.languages.find(l => l.code === editing)?.dir"
       class="w-full"
-      @update:model-value="(v: string) => update(source, v)"
+      @update:model-value="(v: string) => update(editing, v)"
     />
     <div
-      v-if="others.length"
+      v-if="!language && others.length"
       class="mt-1"
     >
       <UButton
