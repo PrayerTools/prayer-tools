@@ -25,10 +25,8 @@ export function useSite() {
     return sitePath({ lang: site.value.lang, defaultLang: site.value.defaultLanguage, campaignSlug: slug, page })
   }
 
-  function st(key: string, params?: Record<string, unknown>): string {
-    const override = site.value.strings[key]
-    if (override) return override.replace(/\{(\w+)\}/g, (m, k: string) => (params && k in params ? String(params[k]) : m))
-    return params ? t(key, params) : t(key)
+  function st(key: string): string {
+    return site.value.strings[key] || t(key)
   }
 
   function num(n: number): string {
@@ -85,7 +83,7 @@ export function useSite() {
   }
 
   function shareText(): string {
-    return site.value.shareMessage || st('share.default_message', { site: site.value.name })
+    return site.value.shareMessage || st('share.default_message')
   }
 
   return { site, link, campaignLink, st, num, minutes, hours, date, dateRange, aboutTitle, moreAboutLabel, shareUrl, shareText }

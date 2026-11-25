@@ -48,7 +48,7 @@ const showProgress = computed(() => !!props.page.stats && (props.page.stats.prog
       </section>
       <section v-if="page.notify" aria-labelledby="notify-title" class="space-y-4 rounded-xl border border-stone-200 bg-white px-5 py-8 text-center shadow-[0_1px_3px_rgb(28_25_23/0.05)] sm:px-8">
         <h2 id="notify-title" class="text-2xl font-bold text-balance">{{ t('between.notify_title') }}</h2>
-        <p class="mx-auto max-w-prose text-stone-700">{{ site.campaign?.isCurrent ? st('between.notify_intro', { site: site.name }) : t('between.notify_intro_campaign', { site: site.name, campaign: site.campaign?.name }) }}</p>
+        <p class="mx-auto max-w-prose text-stone-700">{{ site.campaign?.isCurrent ? st('between.notify_intro') : t('between.notify_intro_campaign', { site: site.name, campaign: site.campaign?.name }) }}</p>
         <div class="mx-auto max-w-xl text-start">
           <NotifyForm />
         </div>

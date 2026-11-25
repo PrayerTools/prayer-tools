@@ -51,7 +51,7 @@ useHead({ title: () => campaign.value?.side ? `${campaign.value.name} · ${site.
 
 const signupIntro = computed(() => campaign.value?.state === 'upcoming' && campaign.value.startDate
   ? t('signup.starts_on', { date: date(campaign.value.startDate) })
-  : st('landing.signup.intro', { site: site.value.name }))
+  : st('landing.signup.intro'))
 
 // Where a campaign with a start date stands: how soon it starts, or while it
 // runs "Day 8 of 10" and "3 days left" (today counts as left).
@@ -252,7 +252,7 @@ function onJoined(verify: boolean) {
                   <span class="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
                     <UIcon :name="step.icon" class="size-7" />
                   </span>
-                  <span class="font-semibold text-balance">{{ st(`landing.how.${step.key}`, { site: site.name }) }}</span>
+                  <span class="font-semibold text-balance">{{ st(`landing.how.${step.key}`) }}</span>
                 </li>
               </ol>
             </section>

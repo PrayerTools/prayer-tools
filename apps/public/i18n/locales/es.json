@@ -83,7 +83,7 @@
     },
     "signup": {
       "title": "Inscríbete para orar",
-      "intro": "Únete a quienes oran con {site}. Elige un horario y te lo recordaremos.",
+      "intro": "Elige un horario para orar y recibe recordatorios por correo electrónico.",
       "button": "Elegir mi horario de oración"
     },
     "today": {
@@ -173,7 +173,7 @@
     "button": "Compartir",
     "copy": "Copiar enlace",
     "copied": "Enlace copiado",
-    "default_message": "Estoy orando con {site}. ¿Te unes a mí?",
+    "default_message": "Estoy orando con esta campaña. ¿Te unes a mí?",
     "prompt_title": "Invita a otros a orar contigo",
     "prompt_body": "¿Conoces a alguien que también quiera orar? Envíale el enlace."
   },
@@ -287,7 +287,7 @@
     "keep_praying": "Sigue orando con {campaign}",
     "still_praying": "Sigues orando con {campaign}.",
     "notify_title": "Avísame cuando esta campaña se realice de nuevo",
-    "notify_intro": "Deja tu correo y {site} te avisará cuando comience la próxima campaña.",
+    "notify_intro": "Deja tu correo y te avisaremos cuando comience la próxima campaña.",
     "notify_intro_campaign": "Deja tu correo y {site} te avisará cuando {campaign} se realice de nuevo.",
     "notify_button": "Avísame",
     "notify_done": "¡Casi listo! Revisa tu correo y confirma, y te avisaremos cuando se realice de nuevo.",

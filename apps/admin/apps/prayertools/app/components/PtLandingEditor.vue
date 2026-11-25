@@ -517,12 +517,6 @@ async function translateText(kind: TemplateText) {
                   @update:model-value="v => setText(f.key, String(v))"
                 />
               </UFormField>
-              <p
-                v-if="PT_LANDING_TEXT_FIELDS[s.key]!.some(f => textValue(f.key).includes('{site}'))"
-                class="text-xs text-(--ui-text-muted)"
-              >
-                {site} is replaced by the site name.
-              </p>
             </div>
 
             <template v-if="s.key === 'top'">

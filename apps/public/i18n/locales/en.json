@@ -86,7 +86,7 @@
     },
     "signup": {
       "title": "Sign up to pray",
-      "intro": "Join others praying with {site}. Choose a time and we will remind you.",
+      "intro": "Choose a time to pray and receive email reminders.",
       "button": "Choose my prayer time"
     },
     "today": {
@@ -176,7 +176,7 @@
     "button": "Share",
     "copy": "Copy link",
     "copied": "Link copied",
-    "default_message": "I'm praying with {site}. Will you join me?",
+    "default_message": "I'm praying with this campaign. Will you join me?",
     "prompt_title": "Invite others to pray with you",
     "prompt_body": "Know someone who would pray too? Send them the link."
   },
@@ -290,7 +290,7 @@
     "keep_praying": "Keep praying with {campaign}",
     "still_praying": "You're still praying with {campaign}.",
     "notify_title": "Notify me when this campaign runs again",
-    "notify_intro": "Leave your email and {site} will let you know when the next campaign starts.",
+    "notify_intro": "Leave your email and we will let you know when the next campaign starts.",
     "notify_intro_campaign": "Leave your email and {site} will let you know when {campaign} runs again.",
     "notify_button": "Notify me",
     "notify_done": "Almost done! Check your email and confirm, and we will let you know when it runs again.",
