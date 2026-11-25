@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Site dashboard for the campaign chosen in the switcher (the current one by
-// default): where it stands, its link, setup and share actions, people and
-// goal progress, setup still to do, quick links and giving.
+// default): where it stands, setup and share actions, setup still to do, its
+// link, people and goal progress, quick links and giving.
 import { campaignUrl as campaignUrlOf } from '@prayertools/shared/campaigns'
 import { DEFAULT_GOAL_TARGET } from '@prayertools/shared/setup'
 import type { PtChecklist } from '../../components/PtLaunchChecklist.vue'
@@ -191,6 +191,13 @@ const quickLinks = computed(() => [
         description="It shows a short “this campaign has ended” page. No signups and no reminders. You can un-archive it in Settings."
       />
 
+      <PtLaunchChecklist
+        ref="checklist"
+        open-only
+        title="Still to do"
+        :campaign-id="campaignId"
+      />
+
       <div class="grid gap-4 md:grid-cols-3">
         <UCard class="md:col-span-2">
           <div class="space-y-4">
@@ -307,13 +314,6 @@ const quickLinks = computed(() => [
           </div>
         </UCard>
       </div>
-
-      <PtLaunchChecklist
-        ref="checklist"
-        open-only
-        title="Still to do"
-        :campaign-id="campaignId"
-      />
 
       <div class="grid gap-3 grid-cols-2 sm:grid-cols-4">
         <UButton
