@@ -2,6 +2,7 @@ import { registerPermissions, withholdFromAdmin } from '#core/server/utils/permi
 import { registerDefaultGrants } from '#core/server/utils/default-grants-registry'
 import { registerStaticRole } from '#core/server/utils/roles-registry'
 import { configureApp, registerApp } from '#core/server/utils/app-registry'
+import { registerAppCategory } from '#core/server/utils/app-categories'
 import { registerRailItem } from '#core/server/utils/rail-registry'
 import { registerAdminSection } from '#core/server/utils/admin-section-registry'
 import { registerShareTable } from '#core/server/utils/share-registry'
@@ -26,12 +27,16 @@ export default defineNitroPlugin(() => {
     registerStaticRole({ ...role, source: 'pt' })
   }
 
+  // The rail's section headings for a site's apps.
+  registerAppCategory({ id: 'site', title: 'Site', order: 10 })
+  registerAppCategory({ id: 'communication', title: 'Communication', order: 20 })
+
   // Every site has the same apps, turned on when the site is created
   // (PT_ORG_APPS); site owners can't switch them off.
-  registerApp({ id: 'site', title: 'Site', path: '/@:orgSlug/site', icon: 'i-lucide-church', requiredPermission: 'pt.access', order: 10, defaultStatus: 'host_controlled' })
-  configureApp('crm', { defaultStatus: 'host_controlled' })
-  configureApp('inbox', { order: 60, defaultStatus: 'host_controlled' })
-  configureApp('marketing', { title: 'Email', order: 70 })
+  registerApp({ id: 'site', title: 'Site', path: '/@:orgSlug/site', icon: 'i-lucide-church', requiredPermission: 'pt.access', order: 10, defaultStatus: 'host_controlled', category: 'site' })
+  configureApp('crm', { defaultStatus: 'host_controlled', category: 'communication' })
+  configureApp('inbox', { order: 60, defaultStatus: 'host_controlled', category: 'communication' })
+  configureApp('marketing', { title: 'Email', order: 70, category: 'communication' })
   // Sites use the record kernel only through CRM contacts; its own app (items, tasks) stays off.
   configureApp('records', { defaultStatus: 'disabled' })
   // The champion's own library (templates, images, blocks) and multi-site
