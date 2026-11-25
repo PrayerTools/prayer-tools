@@ -7,7 +7,7 @@
 // creates the campaign when the site has none yet and makes its timezone the
 // site's. The page publishes (the site or the campaign) on `publish` and
 // calls `refreshChecklist` when that fails; `reload` refetches the campaign.
-import { campaignSegment } from '@prayertools/shared/campaigns'
+import { campaignUrl } from '@prayertools/shared/campaigns'
 import type { SitePlaceWording } from '@prayertools/shared/place'
 import { PT_PEOPLE_GROUP_HELP, type PtCampaign, type PtSetupStep } from '../utils/pt-campaign-ui'
 import type { PtChecklist } from './PtLaunchChecklist.vue'
@@ -138,20 +138,10 @@ async function saveContentFields(): Promise<boolean> {
 }
 
 // The campaign on the site's root address previews there; others at their own path.
-const preview = ref<string | null>(null)
-async function makePreview() {
-  if (!props.campaign) return
-  try {
-    const res = await $fetch<{ url: string }>('/api/pt/site/preview-link', { method: 'POST' })
-    const segment = campaignSegment(props.campaign, site.value?.currentCampaign?.id)
-    preview.value = segment ? `${res.url}?to=/${segment}` : res.url
-  } catch (err) {
-    toast.fail(err)
-  }
-}
-watch([step, () => props.campaign?.id], ([s]) => {
-  if (s === 'publish' && !preview.value) makePreview()
-}, { immediate: true })
+const previewKey = usePtPreviewKey()
+const preview = computed(() => props.campaign && site.value && previewKey.value
+  ? ptPreviewUrl(campaignUrl(site.value.url, props.campaign, site.value.currentCampaign?.id), previewKey.value)
+  : null)
 
 const checklist = ref<{ refresh: () => Promise<void>, data: PtChecklist | null } | null>(null)
 // The wizard step that fixes each checklist item, so fixing one stays in the wizard.

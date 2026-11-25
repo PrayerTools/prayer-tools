@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leaveToken, leaveUrl, parseLink, parsePersonalToken, personalToken, unsubscribeToken } from '../src/links'
+import { editorToken, leaveToken, leaveUrl, parseLink, parsePersonalToken, personalToken, previewKey, previewKeyMatches, unsubscribeToken } from '../src/links'
 
 describe('leave-campaign links', () => {
   it('round-trips the subscription, site and campaign', () => {
@@ -37,5 +37,24 @@ describe('personal tokens', () => {
     const other = personalToken(org, '00000000-0000-0000-0000-000000000001').split('.')[0]
     expect(parsePersonalToken(`${other}.${sig}`, org)).toBeNull()
     expect(parsePersonalToken(unsubscribeToken(org, sub), org)).toBeNull()
+  })
+})
+
+describe('preview keys', () => {
+  const nonce = 'r4nd0m-n0nce-0f-the-s1te'
+
+  it('matches its site while the nonce stays the same, in 22 characters', () => {
+    const key = previewKey('org-1', nonce)
+    expect(key).toHaveLength(22)
+    expect(previewKeyMatches(key, 'org-1', nonce)).toBe(true)
+  })
+
+  it('is refused on another site, after a new nonce, or as another kind of token', () => {
+    const key = previewKey('org-1', nonce)
+    expect(previewKeyMatches(key, 'org-2', nonce)).toBe(false)
+    expect(previewKeyMatches(key, 'org-1', 'another-nonce-entirely')).toBe(false)
+    expect(previewKeyMatches(key, 'org-1', null)).toBe(false)
+    expect(previewKeyMatches(editorToken('org-1'), 'org-1', nonce)).toBe(false)
+    expect(previewKeyMatches('nope', 'org-1', nonce)).toBe(false)
   })
 })

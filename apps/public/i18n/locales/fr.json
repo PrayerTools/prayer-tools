@@ -23,7 +23,8 @@
     "ok": "OK"
   },
   "preview": {
-    "banner": "Aperçu — ce site n'est pas encore publié. Seules les personnes disposant du lien d'aperçu peuvent le voir."
+    "banner": "Aperçu — ce site n'est pas encore publié. Seules les personnes disposant du lien d'aperçu peuvent le voir.",
+    "banner_published": "Aperçu — les campagnes en brouillon de ce site ne sont visibles que par les personnes disposant du lien d'aperçu."
   },
   "footer": {
     "my": "Ma prière : toutes vos campagnes",

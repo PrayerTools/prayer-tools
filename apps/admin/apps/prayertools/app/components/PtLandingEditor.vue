@@ -138,7 +138,8 @@ const togetherDoc = computed({
   get: () => together.value[lang.value] ?? null,
   set: (v) => { together.value = { ...together.value, [lang.value]: v } }
 })
-const aboutPageUrl = computed(() => source.value ? `${source.value.url.replace(/\/$/, '')}/about` : null)
+const previewKey = usePtPreviewKey()
+const aboutPageUrl = computed(() => source.value ? ptPreviewUrl(`${source.value.url.replace(/\/$/, '')}/about`, previewKey.value) : null)
 const whyGuidance = computed(() => ptLandingGuidance('why', source.value?.templateKey))
 const aboutGuidance = computed(() => ptLandingGuidance('about', source.value?.templateKey))
 
@@ -409,7 +410,7 @@ async function translateText(kind: TemplateText) {
           class="w-44"
         />
         <UButton
-          :href="source?.url ?? site.url"
+          :href="ptPreviewUrl(source?.url ?? site.url, previewKey)"
           target="_blank"
           variant="soft"
           icon="i-lucide-external-link"

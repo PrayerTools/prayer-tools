@@ -1,7 +1,5 @@
 import type { H3Event } from 'h3'
-import { manageCookie, parseLink } from '@prayertools/shared/links'
-import { platformConfig } from '@prayertools/shared/config'
-import { signJson, verifySignedJson } from '@prayertools/shared/tokens'
+import { manageCookie, parseLink, previewKeyMatches } from '@prayertools/shared/links'
 import { requestScheme } from './request'
 
 export const MANAGE_COOKIE = 'pt_m'
@@ -39,14 +37,11 @@ export function clearSessionCookie(event: H3Event, domain: string | null): void 
   deleteCookie(event, SESSION_COOKIE, { ...base(event), ...(domain ? { domain } : {}) })
 }
 
-// Draft preview: the cookie carries a prefix of the current preview token
-// hash, so rotating the champion's preview link ends old previews.
-export function setPreviewCookie(event: H3Event, orgId: string, tokenHash: string): void {
-  setCookie(event, PREVIEW_COOKIE, signJson({ o: orgId, h: tokenHash.slice(0, 16) }, platformConfig().secret), { ...base(event), maxAge: 7 * DAY })
+// Draft preview: the cookie holds the site's preview key (`previewKey`).
+export function setPreviewCookie(event: H3Event, key: string): void {
+  setCookie(event, PREVIEW_COOKIE, key, { ...base(event), maxAge: 7 * DAY })
 }
 
-export function previewCookieMatches(event: H3Event, orgId: string, tokenHash: string | null): boolean {
-  if (!tokenHash) return false
-  const p = verifySignedJson<{ o: string, h: string }>(getCookie(event, PREVIEW_COOKIE), platformConfig().secret)
-  return !!p && p.o === orgId && p.h === tokenHash.slice(0, 16)
+export function previewCookieMatches(event: H3Event, orgId: string, nonce: string | null): boolean {
+  return previewKeyMatches(getCookie(event, PREVIEW_COOKIE), orgId, nonce)
 }

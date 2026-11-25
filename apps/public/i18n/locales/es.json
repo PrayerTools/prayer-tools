@@ -23,7 +23,8 @@
     "ok": "Aceptar"
   },
   "preview": {
-    "banner": "Vista previa: este sitio aún no está publicado. Solo las personas con el enlace de vista previa pueden verlo."
+    "banner": "Vista previa: este sitio aún no está publicado. Solo las personas con el enlace de vista previa pueden verlo.",
+    "banner_published": "Vista previa: las campañas en borrador de este sitio solo las ven las personas con el enlace de vista previa."
   },
   "footer": {
     "my": "Mi oración: todas tus campañas",

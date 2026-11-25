@@ -11,8 +11,9 @@ import { accountById, linkContactToAccount } from '@prayertools/shared/accounts'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { jsonb, pgArray } from '@prayertools/shared/db/json'
 import { forwardEvent } from '@prayertools/shared/statinator'
-import { enableSiteApps, settingsOverrides, subdomainUrl } from '@prayertools/shared/site'
-import { hashToken, randomToken } from '@prayertools/shared/tokens'
+import { enableSiteApps, settingsOverrides } from '@prayertools/shared/site'
+import { randomToken } from '@prayertools/shared/tokens'
+import { previewKey } from '@prayertools/shared/links'
 import { randomBrandColor } from '@prayertools/shared/colors'
 
 export const PT_STAFF_SLUG = 'staff'
@@ -184,10 +185,14 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
   return { ok: true }
 }
 
-// A new preview link for the site; only its hash is stored, so the previous
-// link stops working.
-export async function ptNewPreviewLink(tx: Transaction<Database>, ctx: Pick<TenantContext, 'orgId' | 'orgSlug'>): Promise<string> {
-  const token = randomToken(24)
-  await tx.updateTable('pt_site').set({ preview_token_hash: hashToken(token) }).where('org_id', '=', ctx.orgId).execute()
-  return `${subdomainUrl(ctx.orgSlug)}/preview/${token}`
+// The site's preview key (`previewKey`). The first call gives the site its
+// preview nonce; later calls return the same key, so shared links keep working.
+export async function ptPreviewKey(tx: Transaction<Database>, ctx: Pick<TenantContext, 'orgId'>): Promise<string> {
+  const row = await tx.selectFrom('pt_site').select('preview_token_hash').where('org_id', '=', ctx.orgId).executeTakeFirst()
+  let nonce = row?.preview_token_hash
+  if (!nonce) {
+    nonce = randomToken(24)
+    await tx.updateTable('pt_site').set({ preview_token_hash: nonce }).where('org_id', '=', ctx.orgId).execute()
+  }
+  return previewKey(ctx.orgId, nonce)
 }

@@ -59,6 +59,13 @@ export function usePtSite() {
   return { ...res, can, isOwner, slug }
 }
 
+// The site's preview key, for links to its pages; see `ptPreviewUrl`.
+export function usePtPreviewKey() {
+  const { slug } = usePtSite()
+  const { data } = useFetch<{ key: string }>('/api/pt/site/preview-key', { key: computed(() => `pt-preview-key-${slug.value}`), watch: [slug] })
+  return computed(() => data.value?.key ?? null)
+}
+
 export function languageName(meta: PtMeta | null | undefined, code: string): string {
   return meta?.languages.find(l => l.code === code)?.name ?? code
 }

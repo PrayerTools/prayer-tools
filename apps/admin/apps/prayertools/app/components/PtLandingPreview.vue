@@ -15,7 +15,8 @@ const src = computed(() => {
   if (!editor.value) return null
   return `${props.siteUrl}${pagePath.value || '/'}?pt_edit=${encodeURIComponent(editor.value.token)}`
 })
-const viewUrl = computed(() => `${props.siteUrl}${pagePath.value}`)
+const previewKey = usePtPreviewKey()
+const viewUrl = computed(() => ptPreviewUrl(`${props.siteUrl}${pagePath.value}`, previewKey.value))
 
 const frame = ref<HTMLIFrameElement>()
 const ready = ref(false)

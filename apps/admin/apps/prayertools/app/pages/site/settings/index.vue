@@ -225,8 +225,8 @@ async function setStatus(action: string) {
   }
 }
 async function preview() {
-  const res = await $fetch<{ url: string }>('/api/pt/site/preview-link', { method: 'POST' })
-  previewUrl.value = res.url
+  const res = await $fetch<{ key: string }>('/api/pt/site/preview-key')
+  previewUrl.value = ptPreviewUrl(site.value!.url, res.key)
 }
 async function copy(text: string) {
   await navigator.clipboard.writeText(text)

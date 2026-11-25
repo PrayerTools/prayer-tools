@@ -80,7 +80,7 @@ async function signOut() {
   <div class="public-campaign min-h-dvh flex flex-col" :style="themeStyle">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded">{{ t('a11y.skip') }}</a>
     <div v-if="site.preview && !site.editor" class="bg-amber-100 text-amber-900 text-sm text-center px-4 py-2" role="status">
-      {{ t('preview.banner') }}
+      {{ site.status === 'draft' ? t('preview.banner') : t('preview.banner_published') }}
     </div>
     <header class="sticky top-0 z-40 transition-[background-color,box-shadow]" :class="[overlay && '-mb-15', overlay && scrolled === false ? ['text-(--brand-text)', site.image && !site.image.tint && 'pt-untinted'] : 'brand-bg', scrolled && 'shadow-md']">
       <div class="max-w-5xl mx-auto px-4 h-15 flex items-center gap-1">

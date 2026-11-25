@@ -11,7 +11,7 @@ import { campaignStatus } from '@prayertools/shared/setup'
 import { parseText, textIn } from '@prayertools/shared/translatable'
 import type { TranslatableText } from '@prayertools/shared/db/schema'
 import { ptSite, ptTx } from '../server/utils/pt-context'
-import { ptCreateSite, ptFreeSlug, ptNewPreviewLink, ptSlugTaken, ptUpdateSite, ptValidateSiteInput } from '../server/utils/pt-sites'
+import { ptCreateSite, ptFreeSlug, ptPreviewKey, ptSlugTaken, ptUpdateSite, ptValidateSiteInput } from '../server/utils/pt-sites'
 import { ptListCampaigns } from '../server/utils/pt-campaigns'
 import { ptLaunchChecklist } from '../server/utils/pt-checklist'
 import { ptCreateConsentOption, ptCreateSignupField, ptUpdateConsentOption, ptUpdateSignupField } from '../server/utils/pt-signup'
@@ -156,12 +156,12 @@ const updateSiteTool = defineMcpTool({
 const previewLinkTool = defineMcpTool({
   name: 'get_preview_link',
   title: 'Get Preview Link',
-  description: 'A link to preview a draft site as visitors will see it. Each new link replaces the previous one.',
+  description: 'A link to preview a draft site as visitors will see it. The link stays the same, so it can be shared.',
   appId: SITE_APP,
   scope: 'pt.site.read',
   input: z.object({ org: orgInput }).strict(),
   handler: (input, ctx) => run(() => inSite(ctx, input.org, 'pt.site.read', async (tx, tenant) => {
-    const url = await ptNewPreviewLink(tx, tenant)
+    const url = `${await siteUrlFor(ptTx(tx), tenant.orgId, tenant.orgSlug)}/?preview=${encodeURIComponent(await ptPreviewKey(tx, tenant))}`
     return result(`Preview: ${url}`, { url })
   }))
 })

@@ -26,7 +26,8 @@
     "ok": "OK"
   },
   "preview": {
-    "banner": "Preview — this site is not published yet. Only people with the preview link can see it."
+    "banner": "Preview — this site is not published yet. Only people with the preview link can see it.",
+    "banner_published": "Preview — draft campaigns on this site show only to people with the preview link."
   },
   "footer": {
     "my": "My prayer: all your campaigns",

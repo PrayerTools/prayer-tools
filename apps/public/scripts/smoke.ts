@@ -10,7 +10,7 @@ import { sql } from 'kysely'
 import { createDb } from '@prayertools/shared/db/connect'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { hashToken, randomToken } from '@prayertools/shared/tokens'
-import { leaveToken, manageToken, unsubscribeToken } from '@prayertools/shared/links'
+import { leaveToken, manageToken, previewKey, unsubscribeToken } from '@prayertools/shared/links'
 
 if (!process.env.PUBLIC_URL || !process.env.ADMIN_DATABASE_URL) {
   console.error('Set PUBLIC_URL (the running public server) and ADMIN_DATABASE_URL (its database, admin role).')
@@ -268,14 +268,14 @@ check('check-in "yes" reactivates and completes the cycle', ck.headers.get('loca
 console.log('Draft preview and legacy links')
 const draft = await orgId('draft-site')
 const prev = await withOrg(admin, draft, tx => tx.selectFrom('pt_site').select('preview_token_hash').executeTakeFirstOrThrow())
-const pvToken = randomToken(24)
-await withOrg(admin, draft, tx => tx.updateTable('pt_site').set({ preview_token_hash: hashToken(pvToken) }).execute())
+const nonce = randomToken(24)
+await withOrg(admin, draft, tx => tx.updateTable('pt_site').set({ preview_token_hash: nonce }).execute())
 try {
-  const enter = await req(`draft-site.${ROOT}`, `/preview/${pvToken}`)
-  const pc = cookieOf(enter, 'pt_preview')
+  const opened = await req(`draft-site.${ROOT}`, `/?preview=${encodeURIComponent(previewKey(draft, nonce))}`)
+  const pc = cookieOf(opened, 'pt_preview')
   const page = await req(`draft-site.${ROOT}`, '/', { cookie: pc })
-  check('preview link opens the draft, never cached', enter.status === 302 && page.status === 200 && page.headers.get('cache-control') === 'private, no-store')
-  check('wrong preview token → 404', (await req(`draft-site.${ROOT}`, '/preview/nope')).status === 404)
+  check('preview key opens the draft and its cookie keeps it open, never cached', opened.status === 200 && page.status === 200 && page.headers.get('cache-control') === 'private, no-store')
+  check('wrong preview key → 404', (await req(`draft-site.${ROOT}`, '/?preview=nope')).status === 404)
 } finally {
   await withOrg(admin, draft, tx => tx.updateTable('pt_site').set({ preview_token_hash: prev.preview_token_hash }).execute())
 }

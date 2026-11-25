@@ -23,7 +23,8 @@
     "ok": "OK"
   },
   "preview": {
-    "banner": "Pré-visualização — este site ainda não foi publicado. Só quem tem o link de pré-visualização pode vê-lo."
+    "banner": "Pré-visualização — este site ainda não foi publicado. Só quem tem o link de pré-visualização pode vê-lo.",
+    "banner_published": "Pré-visualização — as campanhas em rascunho deste site só aparecem para quem tem o link de pré-visualização."
   },
   "footer": {
     "my": "Minha oração: todas as suas campanhas",
