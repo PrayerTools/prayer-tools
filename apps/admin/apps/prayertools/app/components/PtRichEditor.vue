@@ -312,6 +312,7 @@ function saveAudio() {
         <UEditorToolbar
           :editor="editor"
           :items="items"
+          :ui="{ base: 'flex-wrap', group: 'flex-wrap' }"
         >
           <template #link>
             <PtLinkPopover :editor="editor" />

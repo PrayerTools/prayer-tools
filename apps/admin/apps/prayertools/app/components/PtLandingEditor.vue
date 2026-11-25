@@ -927,7 +927,7 @@ async function translateText(kind: TemplateText) {
           </div>
         </PtLandingBox>
 
-        <div class="flex justify-end sticky bottom-4">
+        <div class="flex justify-end sticky bottom-4 z-20">
           <UButton
             :label="canWrite ? props.saveLabel : 'Save translation'"
             size="lg"
