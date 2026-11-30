@@ -1,7 +1,8 @@
 // What the Share screen needs for one campaign: its live address (custom
 // domain once active; the site's root for the current campaign, the
 // campaign's own path for any other), QR codes (PNG data URL and SVG), its
-// share messages per language and its link-preview image and description. The embed widget
+// share messages per language, its link-preview image and description, and the
+// hero image link previews fall back to. The embed widget
 // loads from the site's address and names the campaign unless it is the
 // current one, so a snippet for the current campaign follows the site's next one.
 import QRCode from 'qrcode'
@@ -32,6 +33,7 @@ export default definePtHandler('pt.site.read', async (event, tx, ctx) => {
     shareImageUrl: (campaign.branding as CampaignBranding).share_image_url ?? null,
     shareImageSourceUrl: (campaign.branding as CampaignBranding).share_image_source_url ?? null,
     shareImageCrop: (campaign.branding as CampaignBranding).share_image_crop ?? null,
+    heroImageUrl: (campaign.branding as CampaignBranding).image_url ?? null,
     description: (campaign.description ?? null) as TranslatableText | null,
     languages: site.languages,
     defaultLanguage: site.default_language,

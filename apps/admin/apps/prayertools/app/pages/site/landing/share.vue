@@ -25,7 +25,7 @@ const tab = computed({
   get: () => route.query.tab === 'embed' ? 'embed' : 'link',
   set: v => router.replace({ query: { ...route.query, tab: v } })
 })
-const { data, refresh } = useFetch<{ url: string, siteUrl: string, campaignSegment: string | null, qrPng: string, qrSvg: string, share: { messages?: TranslatableText }, shareImageUrl: string | null, shareImageSourceUrl: string | null, shareImageCrop: ImageCrop | null, description: TranslatableText | null, languages: string[], defaultLanguage: string, donateUrl: string }>('/api/pt/share', {
+const { data, refresh } = useFetch<{ url: string, siteUrl: string, campaignSegment: string | null, qrPng: string, qrSvg: string, share: { messages?: TranslatableText }, shareImageUrl: string | null, shareImageSourceUrl: string | null, shareImageCrop: ImageCrop | null, heroImageUrl: string | null, description: TranslatableText | null, languages: string[], defaultLanguage: string, donateUrl: string }>('/api/pt/share', {
   query: computed(() => ({ campaign: campaignId.value })),
   key: computed(() => `pt-share-${campaignId.value}`),
   immediate: false,
@@ -53,6 +53,10 @@ const whatsapp = computed(() => `https://wa.me/?text=${encodeURIComponent(shareT
 // The link card WhatsApp builds from the page's title, description and image.
 const linkDescription = computed(() => textIn(description.value, lang.value, data.value?.defaultLanguage))
 const linkHost = computed(() => data.value ? new URL(data.value.url).host : '')
+// The public site uses the hero image when the campaign has no share image.
+const linkImage = computed(() => data.value?.shareImageUrl ?? data.value?.heroImageUrl ?? null)
+// Apps show the link image wide above the text, or as a small square cut from its middle.
+const previewLayouts = [{ value: 'large', label: 'Large image' }, { value: 'small', label: 'Small image' }] as const
 const langItems = computed(() => (site.value?.site.languages ?? []).map(l => ({ label: languageName(meta.value, l), value: l, icon: languageFlag(l) })))
 const langDir = computed(() => meta.value?.languages.find(l => l.code === lang.value)?.dir ?? 'ltr')
 
@@ -302,6 +306,7 @@ async function setShareImage(image: { url: string, sourceUrl: string, crop: Imag
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <h3 class="text-sm font-medium">
                 WhatsApp preview
+                <InfoTip text="Apps show the link's image wide above the text, or as a small square cut from the middle of the image." />
               </h3>
               <USelect
                 v-if="langItems.length > 1"
@@ -312,39 +317,53 @@ async function setShareImage(image: { url: string, sourceUrl: string, crop: Imag
                 class="w-44"
               />
             </div>
-            <div class="rounded-lg bg-[#e5ddd5] dark:bg-neutral-800 p-4">
+            <div class="grid gap-3 md:grid-cols-2">
               <div
-                class="max-w-sm rounded-lg bg-[#dcf8c6] dark:bg-emerald-900 text-neutral-900 dark:text-neutral-100 px-3 py-2 shadow-sm text-sm break-words"
-                :dir="langDir"
+                v-for="layout in previewLayouts"
+                :key="layout.value"
+                class="space-y-1.5"
               >
-                <div class="mb-2 overflow-hidden rounded bg-black/5 dark:bg-black/20">
-                  <img
-                    v-if="data.shareImageUrl"
-                    :src="data.shareImageUrl"
-                    alt=""
-                    class="w-full h-32 object-cover"
+                <p class="text-xs text-muted">
+                  {{ layout.label }}
+                </p>
+                <div class="rounded-lg bg-[#e5ddd5] dark:bg-neutral-800 p-4">
+                  <div
+                    class="max-w-sm rounded-lg bg-[#dcf8c6] dark:bg-emerald-900 text-neutral-900 dark:text-neutral-100 px-3 py-2 shadow-sm text-sm break-words"
+                    :dir="langDir"
                   >
-                  <div class="px-2 py-1.5">
-                    <p class="font-semibold truncate">
-                      {{ site.org.name }}
-                    </p>
-                    <p
-                      v-if="linkDescription"
-                      class="text-xs opacity-70 line-clamp-2"
+                    <div
+                      class="mb-2 overflow-hidden rounded bg-black/5 dark:bg-black/20"
+                      :class="{ flex: layout.value === 'small' }"
                     >
-                      {{ linkDescription }}
-                    </p>
-                    <p
-                      class="text-xs opacity-60"
-                      dir="ltr"
-                    >
-                      {{ linkHost }}
+                      <img
+                        v-if="linkImage"
+                        :src="linkImage"
+                        alt=""
+                        :class="layout.value === 'small' ? 'size-20 shrink-0 object-cover' : 'w-full h-32 object-cover'"
+                      >
+                      <div class="px-2 py-1.5 min-w-0">
+                        <p class="font-semibold truncate">
+                          {{ site.org.name }}
+                        </p>
+                        <p
+                          v-if="linkDescription"
+                          class="text-xs opacity-70 line-clamp-2"
+                        >
+                          {{ linkDescription }}
+                        </p>
+                        <p
+                          class="text-xs opacity-60"
+                          dir="ltr"
+                        >
+                          {{ linkHost }}
+                        </p>
+                      </div>
+                    </div>
+                    <p class="whitespace-pre-wrap">
+                      {{ shareText }}
                     </p>
                   </div>
                 </div>
-                <p class="whitespace-pre-wrap">
-                  {{ shareText }}
-                </p>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
