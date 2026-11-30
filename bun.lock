@@ -196,7 +196,7 @@
     },
     "apps/admin/_layers/records": {
       "name": "@nuxtinator/records",
-      "version": "0.7.2",
+      "version": "0.8.0",
       "dependencies": {
         "fractional-indexing": "^3.2.0",
       },
