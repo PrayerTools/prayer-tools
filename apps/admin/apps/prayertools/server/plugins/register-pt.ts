@@ -27,9 +27,13 @@ export default defineNitroPlugin(() => {
     registerStaticRole({ ...role, source: 'pt' })
   }
 
-  // The rail's section headings for a site's apps.
+  // The rail's section headings: the site's pages under Site and Prayer, the
+  // apps for reaching intercessors under Communication, and the site's team
+  // and settings last, under Manage.
   registerAppCategory({ id: 'site', title: 'Site', order: 10 })
+  registerAppCategory({ id: 'prayer', title: 'Prayer', order: 15 })
   registerAppCategory({ id: 'communication', title: 'Communication', order: 20 })
+  registerAppCategory({ id: 'manage', title: 'Manage', order: 30 })
 
   // Every site has the same apps, turned on when the site is created
   // (PT_ORG_APPS); site owners can't switch them off.
@@ -49,18 +53,19 @@ export default defineNitroPlugin(() => {
 
   // The rail is the only main navigation; every entry is "this, for the
   // current site". Sections with several pages use in-page tabs.
-  const rail: [string, string, string, string, string, number][] = [
+  // A page with a category sits under that heading instead of its app's.
+  const rail: [string, string, string, string, string, number, string?][] = [
     ['site', 'Dashboard', '/@:orgSlug/site', 'i-lucide-layout-dashboard', 'pt.access', 10],
-    ['site', 'Campaigns', '/@:orgSlug/site/campaigns', 'i-lucide-calendar-range', 'pt.site.read', 20],
-    ['site', 'Content', '/@:orgSlug/site/content', 'i-lucide-book-open', 'pt.setup.read', 30],
+    ['site', 'Campaigns', '/@:orgSlug/site/campaigns', 'i-lucide-calendar-range', 'pt.site.read', 20, 'prayer'],
+    ['site', 'Content', '/@:orgSlug/site/content', 'i-lucide-book-open', 'pt.setup.read', 30, 'prayer'],
     ['site', 'Landing page', '/@:orgSlug/site/landing', 'i-lucide-panels-top-left', 'pt.setup.read', 40],
     ['crm', 'Intercessors', '/@:orgSlug/crm/contacts', 'i-lucide-users', 'crm.contacts.read', 50],
-    ['site', 'Stats', '/@:orgSlug/site/stats', 'i-lucide-chart-line', 'pt.stats.read', 80],
-    ['site', 'Team', '/@:orgSlug/site/team', 'i-lucide-user-cog', 'org.members.read', 90],
-    ['site', 'Settings', '/@:orgSlug/site/settings', 'i-lucide-settings', 'pt.setup.read', 100]
+    ['site', 'Stats', '/@:orgSlug/site/stats', 'i-lucide-chart-line', 'pt.stats.read', 80, 'prayer'],
+    ['site', 'Team', '/@:orgSlug/site/team', 'i-lucide-user-cog', 'org.members.read', 90, 'manage'],
+    ['site', 'Settings', '/@:orgSlug/site/settings', 'i-lucide-settings', 'pt.setup.read', 100, 'manage']
   ]
-  for (const [appId, title, path, icon, requiredPermission, order] of rail) {
-    registerRailItem({ appId, id: title.toLowerCase().replace(/\s+/g, '-'), title, path, icon, requiredPermission, order })
+  for (const [appId, title, path, icon, requiredPermission, order, category] of rail) {
+    registerRailItem({ appId, id: title.toLowerCase().replace(/\s+/g, '-'), title, path, icon, requiredPermission, order, category })
   }
   // The library is used from inside campaigns and content and reached from
   // Your sites, so it stays off the rail: its only rail item needs a
