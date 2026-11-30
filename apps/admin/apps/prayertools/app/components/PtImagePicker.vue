@@ -2,6 +2,7 @@
 // Picks an image from the champion's personal library, or uploads one.
 // Uploads always go to the personal library so they can be reused on any site.
 // With `heroFor`, it also offers the built-in hero images, the template's first.
+// With `cropNext`, it says the chosen image opens in the cropper.
 import { HERO_IMAGES, heroImagesFor, type HeroImage } from '@prayertools/shared/hero-images'
 
 interface Asset {
@@ -16,7 +17,11 @@ interface Asset {
 
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ select: [{ url: string, alt: string, credit: string | null, asset: Asset }], hero: [url: string] }>()
-const props = withDefaults(defineProps<{ language?: string, heroFor?: string | null }>(), { language: 'en', heroFor: undefined })
+const props = withDefaults(defineProps<{ language?: string, heroFor?: string | null, cropNext?: boolean }>(), { language: 'en', heroFor: undefined, cropNext: false })
+const description = computed(() => [
+  props.heroFor === undefined ? 'Your image library. Images you upload can be reused on any of your sites.' : 'A photo of your own of the place or people you pray for works best. Images you upload can be reused on any of your sites.',
+  props.cropNext ? 'You can crop the image in the next step.' : ''
+].filter(Boolean).join(' '))
 
 const heroSuggested = computed(() => props.heroFor === undefined ? [] : heroImagesFor(props.heroFor))
 const heroMore = computed(() => props.heroFor === undefined ? [] : HERO_IMAGES.filter(i => !heroSuggested.value.includes(i)))
@@ -68,7 +73,7 @@ function choose(a: Asset) {
   <UModal
     v-model:open="open"
     title="Images"
-    :description="heroFor === undefined ? 'Your image library. Images you upload can be reused on any of your sites.' : 'A photo of your own of the place or people you pray for works best. Images you upload can be reused on any of your sites.'"
+    :description="description"
     :ui="{ content: 'max-w-3xl' }"
   >
     <template #body>
@@ -101,7 +106,7 @@ function choose(a: Asset) {
             </UFormField>
           </div>
           <UButton
-            label="Upload and use"
+            :label="cropNext ? 'Upload and crop' : 'Upload and use'"
             icon="i-lucide-upload"
             :loading="uploading"
             :disabled="!file || !alt.trim()"

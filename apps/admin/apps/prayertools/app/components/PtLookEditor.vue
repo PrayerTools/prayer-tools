@@ -681,6 +681,7 @@ onBeforeRouteLeave(flush)
     <PtImagePicker
       :open="!!picker"
       :language="site.site.default_language"
+      crop-next
       @update:open="(v) => { if (!v) picker = null }"
       @select="picked"
     />

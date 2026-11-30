@@ -339,7 +339,7 @@ async function setShareImage(image: { url: string, sourceUrl: string, crop: Imag
                         v-if="linkImage"
                         :src="linkImage"
                         alt=""
-                        :class="layout.value === 'small' ? 'size-20 shrink-0 object-cover' : 'w-full h-32 object-cover'"
+                        :class="layout.value === 'small' ? 'size-20 shrink-0 object-cover' : 'w-full aspect-[1200/630] object-cover'"
                       >
                       <div class="px-2 py-1.5 min-w-0">
                         <p class="font-semibold truncate">
@@ -454,6 +454,7 @@ async function setShareImage(image: { url: string, sourceUrl: string, crop: Imag
       <PtImagePicker
         v-model:open="pickingImage"
         :language="site.site.default_language"
+        crop-next
         @select="(a) => { pickingImage = false; cropping = { src: a.url, crop: null } }"
       />
       <PtCropModal
