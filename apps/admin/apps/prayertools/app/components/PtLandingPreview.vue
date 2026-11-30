@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // The live site in a frame beside the landing page editor. The frame renders
 // the editor's unsaved changes and reports which section was clicked. With
-// `campaignSlug` it shows that side campaign's landing page.
-const props = defineProps<{ siteUrl: string, campaignSlug?: string, lang: string, defaultLanguage: string, draft: unknown }>()
+// `campaignSlug` it shows that side campaign's landing page; with `page`, that
+// page of the campaign (such as `about`). The `toolbar` slot adds controls
+// beside the device buttons, which stay on screen with the preview.
+const props = defineProps<{ siteUrl: string, campaignSlug?: string, page?: string, lang: string, defaultLanguage: string, draft: unknown }>()
 const emit = defineEmits<{ select: [section: string, id?: string], defaults: [defaults: Record<string, string>] }>()
 
 const DEVICES = { desktop: 1280, mobile: 390 } as const
@@ -10,12 +12,13 @@ const device = ref<keyof typeof DEVICES>('desktop')
 
 const { data: editor, refresh } = useFetch<{ token: string }>('/api/pt/site/editor', { key: 'pt-landing-editor' })
 const origin = computed(() => new URL(props.siteUrl).origin)
-const pagePath = computed(() => `${props.lang === props.defaultLanguage ? '' : `/${props.lang}`}${props.campaignSlug ? `/${props.campaignSlug}` : ''}`)
+const pagePath = computed(() => `${props.lang === props.defaultLanguage ? '' : `/${props.lang}`}${props.campaignSlug ? `/${props.campaignSlug}` : ''}${props.page ? `/${props.page}` : ''}`)
 const src = computed(() => {
   if (!editor.value) return null
   return `${props.siteUrl}${pagePath.value || '/'}?pt_edit=${encodeURIComponent(editor.value.token)}`
 })
-const viewUrl = computed(() => `${props.siteUrl}${pagePath.value}`)
+const previewKey = usePtPreviewKey()
+const viewUrl = computed(() => ptPreviewUrl(`${props.siteUrl}${pagePath.value}`, previewKey.value))
 
 const frame = ref<HTMLIFrameElement>()
 const ready = ref(false)
@@ -53,8 +56,9 @@ onBeforeUnmount(() => {
   clearTimeout(timer)
 })
 
-function focus(section: string, id?: string) {
-  if (ready.value) post({ type: 'focus', section, id })
+// `afterRender` waits for the frame to show the editor's latest changes, such as a new section order.
+function focus(section: string, id?: string, afterRender = false) {
+  if (ready.value) post({ type: 'focus', section, id, afterRender })
 }
 defineExpose({ focus })
 
@@ -83,6 +87,7 @@ const scale = computed(() => boxSize.value.w ? Math.min(1, boxSize.value.w / fra
       <p class="flex-1 truncate text-xs text-(--ui-text-muted)">
         Preview with your unsaved changes. Click a section to edit it.
       </p>
+      <slot name="toolbar" />
       <UFieldGroup size="xs">
         <UButton
           icon="i-lucide-monitor"

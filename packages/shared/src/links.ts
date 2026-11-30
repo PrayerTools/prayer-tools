@@ -121,3 +121,20 @@ export function editorTokenOrg(token: string | null | undefined): string | null 
   if (!p || p.t !== 'e' || typeof p.o !== 'string' || typeof p.x !== 'number' || p.x < Date.now() / 1000) return null
   return p.o
 }
+
+// A draft site's preview key, shared as `?preview=<key>` and kept in the
+// preview cookie: a signature of the site and its preview nonce
+// (`pt_site.preview_token_hash`), neither carried. A new nonce ends every key made from the old one.
+function previewSignature(orgId: string, nonce: string): Buffer {
+  return createHmac('sha256', secret()).update(`preview:${orgId}:${nonce}`).digest().subarray(0, 16)
+}
+
+export function previewKey(orgId: string, nonce: string): string {
+  return previewSignature(orgId, nonce).toString('base64url')
+}
+
+export function previewKeyMatches(key: string | null | undefined, orgId: string, nonce: string | null | undefined): boolean {
+  if (!key || !nonce) return false
+  const sig = Buffer.from(key, 'base64url')
+  return sig.length === 16 && timingSafeEqual(sig, previewSignature(orgId, nonce))
+}

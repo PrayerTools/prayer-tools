@@ -40,7 +40,7 @@ onMounted(() => {
     <header class="space-y-2">
       <h1 class="text-3xl font-bold">{{ st('landing.signup.title') }}</h1>
       <p v-if="site.campaign" class="text-stone-600">{{ site.campaign.name }}</p>
-      <p class="text-stone-700">{{ startNote || st('landing.signup.intro', { site: site.name }) }}</p>
+      <p class="text-stone-700">{{ startNote || st('landing.signup.intro') }}</p>
     </header>
     <UAlert v-if="!form.open || !site.campaign" color="neutral" variant="soft" :title="t('signup.closed')" />
     <template v-else>

@@ -2,7 +2,6 @@
 // A library: its details, the entry grid (days × languages) and the draft
 // editor. Drafts reach sites only when the library is published; sites that
 // edited their copy are never changed.
-import { languageFlag } from '@prayertools/shared/languages'
 
 definePageMeta({ middleware: 'auth', tenantExempt: true })
 
@@ -292,12 +291,20 @@ async function deleteLibrary() {
             v-if="data.canEdit"
             class="flex gap-2"
           >
-            <USelect
+            <USelectMenu
               v-model="addLanguage"
-              :items="(meta?.languages ?? []).filter(l => !languages.includes(l.code)).map(l => ({ value: l.code, label: l.name, icon: languageFlag(l.code) }))"
+              :items="(meta?.languages ?? []).filter(l => !languages.includes(l.code)).map(l => ({ value: l.code, label: l.name }))"
+              value-key="value"
               placeholder="Add a language"
               class="w-44"
-            />
+            >
+              <template #item-leading="{ item }">
+                <PtLanguageFlag
+                  :code="item.value"
+                  class="size-5 shrink-0"
+                />
+              </template>
+            </USelectMenu>
             <UButton
               icon="i-lucide-plus"
               :label="`Add ${ptUnit(lib.cadence)} ${maxDay + 1}`"

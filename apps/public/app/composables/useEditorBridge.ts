@@ -11,6 +11,7 @@ interface EditorMessage {
   strings?: unknown
   section?: string
   id?: string
+  afterRender?: boolean
 }
 
 // Inside the admin landing-page editor's frame: renders the editor's unsaved
@@ -22,6 +23,8 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
   if (!admin || window.parent === window) return
   const token = new URLSearchParams(location.search).get('pt_edit')
   let seq = 0
+  // A section the page doesn't show yet, such as one just added, is scrolled to after the next render.
+  let pendingFocus: EditorMessage | null = null
 
   function post(msg: Record<string, unknown>) {
     window.parent.postMessage({ source: 'pt-preview', ...msg }, admin!)
@@ -35,7 +38,13 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
         query: { pt_edit: token },
         body: { path: location.pathname, landing: msg.landing, description: msg.description, branding: msg.branding, brand: msg.brand, strings: msg.strings }
       })
-      if (n === seq) view.value = next
+      if (n === seq) {
+        view.value = next
+        if (pendingFocus) {
+          const msg = pendingFocus
+          void nextTick(() => focus(msg))
+        }
+      }
     } catch (err) {
       if ((err as { statusCode?: number }).statusCode === 403) post({ type: 'expired' })
     }
@@ -55,9 +64,16 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
   function focus(msg: EditorMessage) {
     const selector = selectorFor(msg.section, msg.id)
     markSelected(selector)
-    // scrollIntoView would also scroll the admin page around the frame.
+    if (msg.afterRender) {
+      pendingFocus = { ...msg, afterRender: false }
+      return
+    }
+    // scrollIntoView would also scroll the admin page around the frame. The
+    // section lands just below the site's header, which stays at the top.
     const el = document.querySelector<HTMLElement>(selector)
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' })
+    pendingFocus = el ? null : msg
+    const header = document.querySelector('[data-pt-site-header]')?.getBoundingClientRect().height ?? 0
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - header - 16, behavior: 'smooth' })
   }
 
   function onMessage(e: MessageEvent) {

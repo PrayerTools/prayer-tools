@@ -2,11 +2,13 @@
 import type { CampaignEmailText, CampaignLanding, TranslatableText } from '@prayertools/shared/db/schema'
 import type { SitePlaceWording } from '@prayertools/shared/place'
 import type { SetupState } from '../components/PtSetupForm.vue'
-import { campaignEndDate } from '@prayertools/shared/setup'
+import { campaignEndDate, DEFAULT_GOAL_TARGET } from '@prayertools/shared/setup'
 import { entryNumber } from '@prayertools/shared/schedule'
 import { addMonths } from '@prayertools/shared/dates'
 
 export type PtCampaignSummary = Pick<SetupState, 'start_mode' | 'start_date' | 'end_mode' | 'end_date' | 'length_days' | 'goal' | 'cadence'>
+
+export const PT_PEOPLE_GROUP_HELP = 'Some of your prayer content names the people you pray for, such as “the Kurds of eastern Turkey”. Leave it empty to use your location’s name.'
 
 export const PT_CADENCE_ITEMS = [
   { value: 'daily', label: 'Daily' },
@@ -32,6 +34,7 @@ export interface PtCampaign extends SetupState {
   kind: 'side' | null
   timezone: string
   place_name: string | null
+  place_country: string | null
   place_wording: SitePlaceWording
   people_group: string | null
   latitude: number | null
@@ -51,7 +54,7 @@ export interface PtCampaign extends SetupState {
 }
 
 // The steps of the campaign setup wizard (PtCampaignSetupSteps).
-export const PT_SETUP_STEPS = ['setup', 'languages', 'content', 'landing', 'publish'] as const
+export const PT_SETUP_STEPS = ['setup', 'languages', 'content', 'look', 'landing', 'publish'] as const
 export type PtSetupStep = typeof PT_SETUP_STEPS[number]
 
 // The last day of a campaign's dates: the day it ended once it has, else its end date.
@@ -83,7 +86,7 @@ export function ptAnswersLine(c: PtCampaignSummary): string {
 
 export function ptGoalText(p: PtGoalProgress): string | null {
   if (p.goal === 'people') return p.target ? `${p.people.toLocaleString()} of ${p.target.toLocaleString()} people` : null
-  if (p.goal === 'prayer_time') return `${ptHours(p.value)} of ${ptHours(p.target ?? 1440)} of prayer a day`
+  if (p.goal === 'prayer_time') return `${ptHours(p.value)} of ${ptHours(p.target ?? DEFAULT_GOAL_TARGET.prayer_time)} of prayer a day`
   return `${p.percent ?? 0}% of the day and night covered`
 }
 

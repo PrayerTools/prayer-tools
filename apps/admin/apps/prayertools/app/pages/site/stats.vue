@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { openingCoverageDay } from '@prayertools/shared/coverage'
 import { todayIn } from '@prayertools/shared/dates'
+import { DEFAULT_GOAL_TARGET } from '@prayertools/shared/setup'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -193,7 +194,7 @@ const DIM_ICONS: Record<string, string> = { country: 'i-lucide-globe', source: '
             <template v-else-if="data.progress.goal === 'prayer_time'">
               <span class="text-3xl font-bold tabular-nums">{{ Math.round(data.progress.percent ?? 0) }}%</span>
               <span class="text-sm text-(--ui-text-muted)">
-                {{ hours(data.progress.value) }} of {{ hours(data.progress.target ?? 1440) }} committed per day
+                {{ hours(data.progress.value) }} of {{ hours(data.progress.target ?? DEFAULT_GOAL_TARGET.prayer_time) }} committed per day
               </span>
             </template>
             <template v-else>

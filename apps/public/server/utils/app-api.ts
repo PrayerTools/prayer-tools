@@ -5,7 +5,7 @@ import { sql } from 'kysely'
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
 import { hashToken, shortCode } from '@prayertools/shared/tokens'
 import type { CampaignRow, CommitmentRow, SubscriptionRow } from '@prayertools/shared/subscriptions'
-import { campaignStatus, defaultDuration, durationOptions, durationRule, isSideCampaign, slotMinutes } from '@prayertools/shared/setup'
+import { campaignStatus, defaultDuration, durationOptions, durationRule, goalTarget, isSideCampaign, slotMinutes } from '@prayertools/shared/setup'
 import { toIsoDate } from '@prayertools/shared/dates'
 import { useDb } from './db'
 
@@ -105,7 +105,7 @@ export function campaignJson(c: CampaignRow, siteDefaultDuration: number) {
     kind: isSideCampaign(c) ? 'side' : 'main',
     status: campaignStatus(c),
     goal: c.goal,
-    goal_target: c.goal_target,
+    goal_target: goalTarget(c),
     cadence: c.cadence,
     start_mode: c.start_mode,
     start_date: c.start_date,

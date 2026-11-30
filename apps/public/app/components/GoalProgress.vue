@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DEFAULT_GOAL_TARGET } from '@prayertools/shared/setup'
 import type { GoalProgressView } from '~~/shared/view'
 
 const props = defineProps<{ progress: GoalProgressView }>()
@@ -15,7 +16,7 @@ const people = computed(() => t(`progress.people${suffix.value}`, { n: num(props
 const label = computed(() => {
   const p = props.progress
   if (p.goal === 'coverage') return t('progress.coverage', { percent: num(p.value) })
-  if (p.goal === 'prayer_time') return t('progress.prayer_time', { minutes: hours(p.value), target: hours(p.target ?? 1440) })
+  if (p.goal === 'prayer_time') return t('progress.prayer_time', { minutes: hours(p.value), target: hours(p.target ?? DEFAULT_GOAL_TARGET.prayer_time) })
   return p.target ? t(`progress.people_target${suffix.value}`, { n: num(p.people), target: num(p.target) }) : people.value
 })
 

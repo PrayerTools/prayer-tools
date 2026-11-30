@@ -6,12 +6,13 @@ import { classifyHost } from '@prayertools/shared/site'
 import { platformConfig } from '@prayertools/shared/config'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
+import { previewKeyMatches } from '@prayertools/shared/links'
 import { siteUrlFor } from '@prayertools/shared/site'
 import { useDb } from '../utils/db'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, limit, requestHost, setCache } from '../utils/request'
 import { buildSiteContext, resolveSiteCached } from '../utils/site-context'
-import { PREVIEW_COOKIE, previewCookieMatches } from '../utils/cookies'
-import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, previewLink, unsubscribePost, verifyLink } from '../utils/actions'
+import { PREVIEW_COOKIE, previewCookieMatches, setPreviewCookie } from '../utils/cookies'
+import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, unsubscribePost, verifyLink } from '../utils/actions'
 import { isLegacyPath } from '../utils/legacy-paths'
 import { siteAliasTarget } from '../utils/site-alias'
 import { editorAccess } from '../utils/editor'
@@ -144,15 +145,16 @@ export default defineEventHandler(async (event) => {
     setResponseHeader(event, 'x-robots-tag', 'noindex')
   }
 
-  if (segs[0] === 'preview' && segs[1] && segs.length === 2 && isGet && !ctx.editor) {
-    if (await previewLink(event, ctx, segs[1])) return
-    return notFound(event, false)
-  }
-  // A draft site shows only with a preview cookie; a published site uses one
-  // to also show its draft campaigns.
-  if (!ctx.editor && (resolved.status === 'draft' || getCookie(event, PREVIEW_COOKIE))) {
-    const hash = await withOrg(useDb(), ctx.orgId, tx => tx.selectFrom('pt_site').select('preview_token_hash').executeTakeFirst())
-    const matches = previewCookieMatches(event, ctx.orgId, hash?.preview_token_hash ?? null)
+  // A draft site shows only with its preview key; a published site uses it to
+  // also show its draft campaigns. `?preview=<key>` stays in the address, so the
+  // page can be shared, and sets the cookie that keeps the key while browsing.
+  const query = getQuery(event).preview
+  const key = typeof query === 'string' ? query : null
+  if (!ctx.editor && (resolved.status === 'draft' || key || getCookie(event, PREVIEW_COOKIE))) {
+    const nonce = (await withOrg(useDb(), ctx.orgId, tx => tx.selectFrom('pt_site').select('preview_token_hash').executeTakeFirst()))?.preview_token_hash ?? null
+    const keyMatches = previewKeyMatches(key, ctx.orgId, nonce)
+    if (keyMatches) setPreviewCookie(event, key!)
+    const matches = keyMatches || previewCookieMatches(event, ctx.orgId, nonce)
     if (!matches && resolved.status === 'draft') return notFound(event, false)
     if (matches) {
       ctx.preview = true

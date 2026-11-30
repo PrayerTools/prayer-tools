@@ -4,7 +4,7 @@
 defineProps<{ name: string }>()
 
 const CAPTIONS: Record<string, string> = {
-  prayer_time: '14 of 24 hours today',
+  prayer_time: '14 of 25 hours today',
   people: '63 of 100 people',
   coverage: '88% of the time covered'
 }
@@ -24,7 +24,7 @@ const JOINS = [{ x: 6, y: 3.5 }, { x: 30, y: 10 }, { x: 54, y: 16.5 }]
         v-if="name === 'prayer_time'"
         class="block w-full h-2.5 rounded-full overflow-hidden bg-(--ui-bg-accented)"
       >
-        <span class="block h-full w-[58%] rounded-full bg-(--ui-primary)" />
+        <span class="block h-full w-[56%] rounded-full bg-(--ui-primary)" />
       </span>
       <svg
         v-else-if="name === 'people'"

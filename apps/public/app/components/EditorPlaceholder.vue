@@ -21,8 +21,8 @@ const EXAMPLE_STORIES = [
 </script>
 
 <template>
-  <section :data-pt-section="props.customId ? undefined : props.section" :data-pt-custom="props.customId" class="rounded-xl border-2 border-dashed border-stone-300 bg-stone-100/60 p-6 text-stone-500" dir="ltr">
-    <h2 class="text-2xl font-bold text-stone-400">{{ props.title }}</h2>
+  <section :data-pt-section="props.customId ? undefined : props.section" :data-pt-custom="props.customId" class="rounded-xl border-2 border-dashed border-stone-300 bg-stone-100 p-6 text-stone-600" dir="ltr">
+    <h2 class="text-2xl font-bold text-stone-500">{{ props.title }}</h2>
     <p class="mt-2 text-sm">{{ HINTS[props.section] }}</p>
     <div v-if="props.section === 'stories'" class="mt-4 grid gap-4 sm:grid-cols-2 opacity-70">
       <figure v-for="(s, i) in EXAMPLE_STORIES" :key="i" class="m-0 rounded-xl bg-white border border-stone-200 p-5">
@@ -31,6 +31,6 @@ const EXAMPLE_STORIES = [
         <figcaption class="mt-3 text-sm text-stone-600">— {{ s.name || 'Anonymous' }}</figcaption>
       </figure>
     </div>
-    <p class="mt-3 text-xs uppercase tracking-wide text-stone-400">Only you see this, in the editor</p>
+    <p class="mt-3 text-xs uppercase tracking-wide text-stone-500">Only you see this, in the editor</p>
   </section>
 </template>

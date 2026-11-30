@@ -4,7 +4,7 @@ import { daysBetween } from '@prayertools/shared/dates'
 import { entryUnit } from '~/utils/commitment'
 
 const props = defineProps<{ page: Extract<PageView, { kind: 'landing' }> }>()
-const { site, link, campaignLink, st, num, date, dateRange, aboutTitle, moreAboutLabel } = useSite()
+const { site, link, campaignLink, st, num, date, dateRange, aboutTitle } = useSite()
 const { t } = useI18n()
 const campaign = computed(() => site.value.campaign)
 
@@ -51,7 +51,7 @@ useHead({ title: () => campaign.value?.side ? `${campaign.value.name} · ${site.
 
 const signupIntro = computed(() => campaign.value?.state === 'upcoming' && campaign.value.startDate
   ? t('signup.starts_on', { date: date(campaign.value.startDate) })
-  : st('landing.signup.intro', { site: site.value.name }))
+  : st('landing.signup.intro'))
 
 // Where a campaign with a start date stands: how soon it starts, or while it
 // runs "Day 8 of 10" and "3 days left" (today counts as left).
@@ -122,9 +122,6 @@ function onJoined(verify: boolean) {
           <UButton v-if="subscribed" :to="link('manage')" size="xl" class="pt-cta px-7" :label="t('landing.manage_times')" />
           <UButton v-else to="#signup" size="xl" class="pt-cta px-7" :label="st('landing.signup.title')" />
         </div>
-        <NuxtLink :to="link('about')" class="inline-flex items-center gap-1.5 font-medium underline underline-offset-4 decoration-current/40 hover:decoration-current">
-          {{ moreAboutLabel(page.template) }}<UIcon name="i-lucide-arrow-right" class="size-4 rtl:rotate-180" />
-        </NuxtLink>
       </div>
     </CampaignHero>
 
@@ -255,7 +252,7 @@ function onJoined(verify: boolean) {
                   <span class="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
                     <UIcon :name="step.icon" class="size-7" />
                   </span>
-                  <span class="font-semibold text-balance">{{ st(`landing.how.${step.key}`, { site: site.name }) }}</span>
+                  <span class="font-semibold text-balance">{{ st(`landing.how.${step.key}`) }}</span>
                 </li>
               </ol>
             </section>

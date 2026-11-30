@@ -4,7 +4,7 @@
 // description and share image for link previews, and the Give line. The Embed
 // tab gives the code for the signup widget on other websites.
 import { languageFlag } from '@prayertools/shared/languages'
-import type { TranslatableText } from '@prayertools/shared/db/schema'
+import type { ImageCrop, TranslatableText } from '@prayertools/shared/db/schema'
 import { textIn } from '@prayertools/shared/translatable'
 
 definePageMeta({ middleware: 'auth' })
@@ -25,7 +25,7 @@ const tab = computed({
   get: () => route.query.tab === 'embed' ? 'embed' : 'link',
   set: v => router.replace({ query: { ...route.query, tab: v } })
 })
-const { data, refresh } = useFetch<{ url: string, siteUrl: string, campaignSegment: string | null, qrPng: string, qrSvg: string, share: { messages?: TranslatableText }, shareImageUrl: string | null, description: TranslatableText | null, languages: string[], defaultLanguage: string, donateUrl: string }>('/api/pt/share', {
+const { data, refresh } = useFetch<{ url: string, siteUrl: string, campaignSegment: string | null, qrPng: string, qrSvg: string, share: { messages?: TranslatableText }, shareImageUrl: string | null, shareImageSourceUrl: string | null, shareImageCrop: ImageCrop | null, description: TranslatableText | null, languages: string[], defaultLanguage: string, donateUrl: string }>('/api/pt/share', {
   query: computed(() => ({ campaign: campaignId.value })),
   key: computed(() => `pt-share-${campaignId.value}`),
   immediate: false,
@@ -105,12 +105,23 @@ async function saveDescription() {
   }
 }
 
+// A chosen image opens in the cropper; the share image is the cropped 1200 × 630 file.
 const pickingImage = ref(false)
-async function setShareImage(url: string | undefined) {
+const cropping = ref<{ src: string, crop: ImageCrop | null } | null>(null)
+const cropOpen = computed({
+  get: () => !!cropping.value,
+  set: (v: boolean) => { if (!v) cropping.value = null }
+})
+function recrop() {
+  const src = data.value?.shareImageSourceUrl ?? data.value?.shareImageUrl
+  if (src) cropping.value = { src, crop: data.value?.shareImageCrop ?? null }
+}
+async function setShareImage(image: { url: string, sourceUrl: string, crop: ImageCrop } | undefined) {
   try {
-    await $fetch(`/api/pt/campaigns/${campaignId.value}`, { method: 'PATCH', body: { share_image_url: url ?? null } })
+    const body = image ? { share_image_url: image.url, share_image_source_url: image.sourceUrl, share_image_crop: image.crop } : { share_image_url: null }
+    await $fetch(`/api/pt/campaigns/${campaignId.value}`, { method: 'PATCH', body })
     await refresh()
-    toast.ok(url ? 'Share image saved' : 'Share image removed')
+    toast.ok(image ? 'Share image saved' : 'Share image removed')
   } catch (err) {
     toast.fail(err)
   }
@@ -387,6 +398,14 @@ async function setShareImage(url: string | undefined) {
             <UButton
               v-if="data.shareImageUrl"
               size="sm"
+              variant="soft"
+              icon="i-lucide-crop"
+              label="Crop"
+              @click="recrop"
+            />
+            <UButton
+              v-if="data.shareImageUrl"
+              size="sm"
               variant="ghost"
               color="neutral"
               icon="i-lucide-x"
@@ -416,7 +435,14 @@ async function setShareImage(url: string | undefined) {
       <PtImagePicker
         v-model:open="pickingImage"
         :language="site.site.default_language"
-        @select="(a) => { pickingImage = false; setShareImage(a.url) }"
+        @select="(a) => { pickingImage = false; cropping = { src: a.url, crop: null } }"
+      />
+      <PtCropModal
+        v-model:open="cropOpen"
+        :src="cropping?.src ?? null"
+        use="share"
+        :crop="cropping?.crop"
+        @done="setShareImage"
       />
     </div>
   </div>

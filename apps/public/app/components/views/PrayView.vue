@@ -280,7 +280,7 @@ async function sendGroup() {
         </SectionCard>
         <SectionCard v-else-if="showReminders" :title="t('pray.get_reminders')" title-id="reminders-title">
           <div class="space-y-4 py-5">
-            <p class="text-stone-700">{{ st('landing.signup.intro', { site: site.name }) }}</p>
+            <p class="text-stone-700">{{ st('landing.signup.intro') }}</p>
             <UButton :to="link('signup')" variant="outline" icon="i-lucide-bell" :label="st(site.campaign?.goal === 'coverage' ? 'landing.signup.button' : 'landing.signup.title')" />
           </div>
         </SectionCard>

@@ -225,8 +225,8 @@ async function setStatus(action: string) {
   }
 }
 async function preview() {
-  const res = await $fetch<{ url: string }>('/api/pt/site/preview-link', { method: 'POST' })
-  previewUrl.value = res.url
+  const res = await $fetch<{ key: string }>('/api/pt/site/preview-key')
+  previewUrl.value = ptPreviewUrl(site.value!.url, res.key)
 }
 async function copy(text: string) {
   await navigator.clipboard.writeText(text)
@@ -355,7 +355,7 @@ watch(tab, (t) => {
         >
           <UFormField>
             <template #label>
-              Languages <InfoTip text="The public site's language switcher, signup languages, and which languages content should exist in." />
+              Languages <InfoTip text="The public site's language switcher, signup languages, and which languages content should exist in. Visitors see the site in their browser's language when it's one of these, and in the default language otherwise." />
             </template>
             <PtLanguagePicker
               v-model="languages"

@@ -137,7 +137,7 @@ function toggleEditions(card: Card) {
   expanded.value = next
 }
 
-const preview = reactive({ open: false, lib: null as Library | null, tab: 'details', day: 1, lang: 'en', doc: null as Record<string, any> | null, loading: false })
+const preview = reactive({ open: false, lib: null as Library | null, tab: 'days', day: 1, lang: 'en', doc: null as Record<string, any> | null, loading: false })
 
 async function loadPreview() {
   if (!preview.lib) return
@@ -152,11 +152,12 @@ async function loadPreview() {
 
 function openPreview(lib: Library) {
   preview.lib = lib
-  preview.tab = 'details'
+  preview.tab = 'days'
   preview.day = 1
   preview.doc = null
   preview.lang = lib.languages.find(l => props.siteLanguages.includes(l)) ?? lib.languages[0] ?? 'en'
   preview.open = true
+  loadPreview()
 }
 
 const previewUnit = computed(() => ptUnit(preview.lib?.cadence ?? 'daily'))
@@ -359,7 +360,7 @@ function coverage(lib: Library): string {
         <div class="space-y-3">
           <UTabs
             :model-value="preview.tab"
-            :items="[{ label: 'Details', value: 'details', icon: 'i-lucide-info' }, { label: 'Prayers', value: 'days', icon: 'i-lucide-book-open' }]"
+            :items="[{ label: 'Prayers', value: 'days', icon: 'i-lucide-book-open' }, { label: 'Details', value: 'details', icon: 'i-lucide-info' }]"
             :content="false"
             variant="link"
             @update:model-value="(v) => v === 'days' ? showDays() : preview.tab = 'details'"

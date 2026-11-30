@@ -11,7 +11,7 @@ import { campaignStatus } from '@prayertools/shared/setup'
 import { parseText, textIn } from '@prayertools/shared/translatable'
 import type { TranslatableText } from '@prayertools/shared/db/schema'
 import { ptSite, ptTx } from '../server/utils/pt-context'
-import { ptCreateSite, ptFreeSlug, ptNewPreviewLink, ptSlugTaken, ptUpdateSite, ptValidateSiteInput } from '../server/utils/pt-sites'
+import { ptCreateSite, ptFreeSlug, ptPreviewKey, ptSlugTaken, ptUpdateSite, ptValidateSiteInput } from '../server/utils/pt-sites'
 import { ptListCampaigns } from '../server/utils/pt-campaigns'
 import { ptLaunchChecklist } from '../server/utils/pt-checklist'
 import { ptCreateConsentOption, ptCreateSignupField, ptUpdateConsentOption, ptUpdateSignupField } from '../server/utils/pt-signup'
@@ -28,7 +28,7 @@ const createSiteTool = defineMcpTool({
     name: z.string().min(2).max(80).describe('The site\'s name, e.g. the people, place or event it prays for.'),
     slug: z.string().min(3).max(40).optional().describe('Address: <slug>.prayer.tools. Lowercase letters, digits and hyphens. Derived from the name when left out.'),
     languages: z.array(languageCode).min(1).max(10).optional().describe('Site languages. Defaults to ["en"].'),
-    default_language: languageCode.optional().describe('The language content is written in first. Defaults to the first language.'),
+    default_language: languageCode.optional().describe('The language content is written in first. Must be one the public site is translated into (en, es, fr, pt, ar). Defaults to the first of those in languages.'),
     timezone: z.string().max(64).optional().describe('IANA timezone, e.g. "Africa/Casablanca". Defaults to UTC.')
   }).strict(),
   handler: (input, ctx) => run(async () => {
@@ -156,12 +156,12 @@ const updateSiteTool = defineMcpTool({
 const previewLinkTool = defineMcpTool({
   name: 'get_preview_link',
   title: 'Get Preview Link',
-  description: 'A link to preview a draft site as visitors will see it. Each new link replaces the previous one.',
+  description: 'A link to preview a draft site as visitors will see it. The link stays the same, so it can be shared.',
   appId: SITE_APP,
   scope: 'pt.site.read',
   input: z.object({ org: orgInput }).strict(),
   handler: (input, ctx) => run(() => inSite(ctx, input.org, 'pt.site.read', async (tx, tenant) => {
-    const url = await ptNewPreviewLink(tx, tenant)
+    const url = `${await siteUrlFor(ptTx(tx), tenant.orgId, tenant.orgSlug)}/?preview=${encodeURIComponent(await ptPreviewKey(tx, tenant))}`
     return result(`Preview: ${url}`, { url })
   }))
 })

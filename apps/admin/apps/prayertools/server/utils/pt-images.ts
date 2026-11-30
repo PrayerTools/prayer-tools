@@ -1,5 +1,5 @@
 // Uploads: personal-library images resized for slow connections (a large and
-// a small WebP), and landing-section videos and prayer-content audio stored as
+// a small WebP), crops of them for logos and link previews, and landing-section videos and prayer-content audio stored as
 // uploaded, kept in object storage, or on local disk under `.data/uploads`
 // when S3 isn't configured (development).
 import { access, mkdir, writeFile, readFile } from 'node:fs/promises'
@@ -8,6 +8,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import sharp from 'sharp'
 import { S3Client } from '@bradenmacdonald/s3-lite-client'
 import { uploadToS3 } from '#core/server/utils/storage'
+import type { ImageCrop } from '@prayertools/shared/db/schema'
 
 const LOCAL_DIR = join(process.cwd(), '.data', 'uploads')
 
@@ -81,6 +82,42 @@ export async function ptStoreLibraryImage(input: Buffer, name = ptLibraryImageNa
   const path = join(LOCAL_DIR, name)
   if (!await access(path).then(() => true, () => false)) await writeFile(path, await resize())
   return ptLibraryImageUrl(name)
+}
+
+// An image stored on this server's storage, read back by its URL; null for any other URL.
+async function readStoredImage(url: string): Promise<Buffer | null> {
+  const base = libraryImageBase()
+  if (!url.startsWith(base)) return null
+  const name = url.slice(base.length)
+  if (!/^[0-9a-f]{32}\.(webp|png|jpe?g)$/.test(name)) return null
+  if (!s3Configured()) return await ptReadLocalUpload(name)
+  const res = await fetch(url, { signal: AbortSignal.timeout(15_000) }).catch(() => null)
+  if (!res?.ok) return null
+  const buf = Buffer.from(await res.arrayBuffer())
+  return buf.length <= 20 * 1024 * 1024 ? buf : null
+}
+
+// Cuts `crop` out of a stored image for one use and stores it as a new file:
+// a logo keeps its shape as a PNG (transparency, and email clients that can't
+// show WebP), a share image becomes a 1200 × 630 JPEG for link previews.
+export async function ptCropImage(sourceUrl: string, crop: ImageCrop, use: 'logo' | 'share'): Promise<string> {
+  const input = await readStoredImage(sourceUrl)
+  if (!input) ptBadRequest('Choose an image from your image library.')
+  const { width = 0, height = 0 } = await sharp(input, { failOn: 'error' }).metadata()
+  if (!width || !height) ptBadRequest('That file is not an image we can read.')
+  const left = Math.min(width - 1, Math.round(crop.x * width))
+  const top = Math.min(height - 1, Math.round(crop.y * height))
+  const region = {
+    left,
+    top,
+    width: Math.max(1, Math.min(width - left, Math.round(crop.w * width))),
+    height: Math.max(1, Math.min(height - top, Math.round(crop.h * height)))
+  }
+  const part = sharp(input, { failOn: 'error' }).extract(region)
+  const stored = use === 'logo'
+    ? await store(await part.resize({ width: 1200, height: 600, fit: 'inside', withoutEnlargement: true }).png({ compressionLevel: 9 }).toBuffer(), 'logo.png', 'image/png')
+    : await store(await part.resize({ width: 1200, height: 630, fit: 'cover' }).jpeg({ quality: 85, mozjpeg: true }).toBuffer(), 'share.jpg', 'image/jpeg')
+  return stored.url
 }
 
 export async function ptReadLocalUpload(key: string): Promise<Buffer | null> {

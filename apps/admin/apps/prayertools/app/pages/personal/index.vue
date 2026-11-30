@@ -247,6 +247,7 @@ async function deleteBlock(id: string) {
             :languages="Object.keys(editing.alt?.values ?? { en: '' })"
             :default-language="editing.alt?.source ?? 'en'"
             label="Description (alt text)"
+            all-languages
           />
           <UFormField label="Credit">
             <UInput

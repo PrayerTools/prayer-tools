@@ -15,7 +15,7 @@ Intercessors are the best way to find more intercessors, so the site invites peo
 
 The link points to the site's home, or for a side campaign, to that campaign's page. When the browser knows the sharer's referral code, the link carries it as `?r=<code>`. The browser learns the code when the person signs up on it (kept in localStorage per site), or from their signed-in account.
 
-The message is the site's share message in the viewer's language, set in the admin under Landing page → Share. Without one, it's "I'm praying with {site}. Will you join me?".
+The message is the site's share message in the viewer's language, set in the admin under Landing page → Share. Without one, it's "I'm praying with this campaign. Will you join me?".
 
 ## Share prompts
 

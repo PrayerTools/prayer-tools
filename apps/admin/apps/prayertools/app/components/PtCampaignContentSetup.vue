@@ -129,10 +129,13 @@ defineExpose({ save })
   <div class="divide-y divide-(--ui-border-accented)">
     <div class="space-y-4 py-6 first:pt-0 last:pb-0">
       <UFormField
-        label="How often is there new prayer content?"
+        description="How often do your intercessors get new prayer content?"
         :help="!cadenceOpen ? 'Set by the template.' : campaign.goal === 'coverage' ? 'Monthly content isn\'t offered on 24/7 coverage campaigns.' : undefined"
         :ui="{ label: 'text-base font-semibold' }"
       >
+        <template #label>
+          Cadence <InfoTip text="Each day, week or month, intercessors get the next entry of prayer content. You can add it all ahead of time." />
+        </template>
         <URadioGroup
           :model-value="cadence"
           :items="cadenceItems"
@@ -217,11 +220,12 @@ defineExpose({ save })
       <URadioGroup
         v-model="source"
         :items="[
-          { label: 'Write my own content', description: 'Write the entries yourself.', value: 'own' },
+          { label: 'Write my own content', value: 'own' },
           { label: 'Choose from existing content', description: 'Use a prayer guide from the library.', value: 'existing' }
         ]"
         orientation="horizontal"
         variant="card"
+        :ui="{ description: 'text-xs mt-0.5' }"
       />
       <PtLibraryCatalog
         v-if="source === 'existing'"

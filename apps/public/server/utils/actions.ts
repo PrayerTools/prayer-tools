@@ -14,7 +14,7 @@ import { unsubscribeEverywhere } from '@prayertools/shared/unsubscribe-all'
 import type { CheckinResponse } from '@prayertools/shared/db/schema'
 import { useDb } from './db'
 import type { SiteContext } from './site-context'
-import { setManageCookie, setPreviewCookie } from './cookies'
+import { setManageCookie } from './cookies'
 import { forwardInBackground } from './analytics'
 import { deliver } from './mail'
 import { background, clientIp } from './request'
@@ -152,16 +152,6 @@ export async function checkinAnswer(event: H3Event, ctx: SiteContext, token: str
     return true
   })
   return sendRedirect(event, ok ? `/notice/checkin_${answer}` : '/notice/link_invalid', 302)
-}
-
-// `?to=/<path>` opens that page of the site, such as a draft campaign's.
-export async function previewLink(event: H3Event, ctx: SiteContext, token: string) {
-  const row = await withOrg(useDb(), ctx.orgId, tx => tx.selectFrom('pt_site').select('preview_token_hash').executeTakeFirst())
-  if (!row?.preview_token_hash || row.preview_token_hash !== hashToken(token)) return false
-  setPreviewCookie(event, ctx.orgId, row.preview_token_hash)
-  const to = getQuery(event).to
-  await sendRedirect(event, typeof to === 'string' && /^\/(?!\/)[\w\-/]*$/.test(to) ? to : '/', 302)
-  return true
 }
 
 export async function legacySubscription(orgId: string, kind: 'manage' | 'fuel' | 'ics', key: string): Promise<{ id: string, manage_version: number } | null> {

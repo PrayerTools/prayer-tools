@@ -23,7 +23,8 @@
     "ok": "OK"
   },
   "preview": {
-    "banner": "Pré-visualização — este site ainda não foi publicado. Só quem tem o link de pré-visualização pode vê-lo."
+    "banner": "Pré-visualização — este site ainda não foi publicado. Só quem tem o link de pré-visualização pode vê-lo.",
+    "banner_published": "Pré-visualização — as campanhas em rascunho deste site só aparecem para quem tem o link de pré-visualização."
   },
   "footer": {
     "my": "Minha oração: todas as suas campanhas",
@@ -83,7 +84,7 @@
     },
     "signup": {
       "title": "Inscreva-se para orar",
-      "intro": "Junte-se a quem ora com {site}. Escolha um horário e nós lembraremos você.",
+      "intro": "Escolha um horário para orar e receba lembretes por e-mail.",
       "button": "Escolher meu horário de oração"
     },
     "today": {
@@ -173,7 +174,7 @@
     "button": "Compartilhar",
     "copy": "Copiar link",
     "copied": "Link copiado",
-    "default_message": "Estou orando com {site}. Você ora comigo?",
+    "default_message": "Estou orando com esta campanha. Você ora comigo?",
     "prompt_title": "Convide outras pessoas para orar com você",
     "prompt_body": "Conhece alguém que também oraria? Envie o link para essa pessoa."
   },
@@ -287,7 +288,7 @@
     "keep_praying": "Continue orando com {campaign}",
     "still_praying": "Você continua orando com {campaign}.",
     "notify_title": "Avise-me quando esta campanha acontecer de novo",
-    "notify_intro": "Deixe seu e-mail e {site} avisará você quando a próxima campanha começar.",
+    "notify_intro": "Deixe seu e-mail e avisaremos você quando a próxima campanha começar.",
     "notify_intro_campaign": "Deixe seu e-mail e {site} avisará você quando {campaign} acontecer de novo.",
     "notify_button": "Avise-me",
     "notify_done": "Quase pronto! Verifique seu e-mail e confirme, e avisaremos quando ela acontecer de novo.",

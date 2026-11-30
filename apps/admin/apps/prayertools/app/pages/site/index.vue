@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Site dashboard for the campaign chosen in the switcher (the current one by
-// default): where it stands, its link, setup and share actions, people and
-// goal progress, setup still to do, quick links and giving.
+// default): where it stands, setup and share actions, setup still to do, its
+// link, people and goal progress, quick links and giving.
 import { campaignUrl as campaignUrlOf } from '@prayertools/shared/campaigns'
+import { DEFAULT_GOAL_TARGET } from '@prayertools/shared/setup'
 import type { PtChecklist } from '../../components/PtLaunchChecklist.vue'
 
 definePageMeta({ middleware: 'auth' })
@@ -49,7 +50,7 @@ const progressLabel = computed(() => {
   const p = stats.value?.progress
   if (!p) return null
   if (p.goal === 'people') return p.target ? `${p.people.toLocaleString()} of ${p.target.toLocaleString()} people signed up` : `${p.people.toLocaleString()} people signed up`
-  if (p.goal === 'prayer_time') return `${Math.round(p.value / 60 * 10) / 10} of ${Math.round((p.target ?? 1440) / 60)} hours of prayer a day`
+  if (p.goal === 'prayer_time') return `${Math.round(p.value / 60 * 10) / 10} of ${Math.round((p.target ?? DEFAULT_GOAL_TARGET.prayer_time) / 60)} hours of prayer a day`
   return `${p.value}% of the time covered around the clock`
 })
 
@@ -83,16 +84,27 @@ async function copyLink() {
   toast.ok('Link copied')
 }
 
-const quickLinks = computed(() => [
-  { label: 'Prayer content', icon: 'i-lucide-book-open', to: '/site/content', perm: 'pt.setup.read' },
-  { label: 'Landing page', icon: 'i-lucide-panels-top-left', to: '/site/landing', perm: 'pt.setup.read' },
-  { label: 'Settings', icon: 'i-lucide-settings', to: '/site/settings', perm: 'pt.setup.read' },
-  { label: 'Intercessors', icon: 'i-lucide-users', to: '/crm/contacts', perm: 'crm.contacts.read' },
-  { label: 'Stats', icon: 'i-lucide-chart-line', to: '/site/stats', perm: 'pt.stats.read' },
-  { label: 'Campaigns', icon: 'i-lucide-calendar-range', to: '/site/campaigns', perm: 'pt.site.read' },
-  { label: 'Share', icon: 'i-lucide-share-2', to: '/site/landing/share', perm: 'pt.site.read' },
-  { label: 'Team', icon: 'i-lucide-user-cog', to: '/site/team', perm: 'org.members.read' }
-].filter(l => can(l.perm)))
+// The dashboard's links, under the same headings as the left menu.
+const linkSections = computed(() => [
+  { title: 'Site', links: [
+    { label: 'Landing page', icon: 'i-lucide-panels-top-left', to: '/site/landing', perm: 'pt.setup.read' },
+    { label: 'Share', icon: 'i-lucide-share-2', to: '/site/landing/share', perm: 'pt.site.read' }
+  ] },
+  { title: 'Prayer', links: [
+    { label: 'Campaigns', icon: 'i-lucide-calendar-range', to: '/site/campaigns', perm: 'pt.site.read' },
+    { label: 'Prayer content', icon: 'i-lucide-book-open', to: '/site/content', perm: 'pt.setup.read' },
+    { label: 'Stats', icon: 'i-lucide-chart-line', to: '/site/stats', perm: 'pt.stats.read' }
+  ] },
+  { title: 'Communication', links: [
+    { label: 'Intercessors', icon: 'i-lucide-users', to: '/crm/contacts', perm: 'crm.contacts.read' },
+    { label: 'Inbox', icon: 'i-lucide-inbox', to: '/inbox', perm: 'inbox.access' },
+    { label: 'Email', icon: 'i-lucide-mail', to: '/marketing', perm: 'marketing.access' }
+  ] },
+  { title: 'Manage', links: [
+    { label: 'Team', icon: 'i-lucide-user-cog', to: '/site/team', perm: 'org.members.read' },
+    { label: 'Settings', icon: 'i-lucide-settings', to: '/site/settings', perm: 'pt.setup.read' }
+  ] }
+].map(s => ({ ...s, links: s.links.filter(l => can(l.perm)) })).filter(s => s.links.length))
 </script>
 
 <template>
@@ -188,6 +200,13 @@ const quickLinks = computed(() => [
         icon="i-lucide-archive"
         title="This site is archived"
         description="It shows a short “this campaign has ended” page. No signups and no reminders. You can un-archive it in Settings."
+      />
+
+      <PtLaunchChecklist
+        ref="checklist"
+        open-only
+        title="Still to do"
+        :campaign-id="campaignId"
       />
 
       <div class="grid gap-4 md:grid-cols-3">
@@ -307,25 +326,29 @@ const quickLinks = computed(() => [
         </UCard>
       </div>
 
-      <PtLaunchChecklist
-        ref="checklist"
-        open-only
-        title="Still to do"
-        :campaign-id="campaignId"
-      />
-
-      <div class="grid gap-3 grid-cols-2 sm:grid-cols-4">
-        <UButton
-          v-for="l in quickLinks"
-          :key="l.to"
-          :to="l.to"
-          :icon="l.icon"
-          :label="l.label"
-          variant="outline"
-          color="neutral"
-          size="lg"
-          class="justify-start"
-        />
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <section
+          v-for="s in linkSections"
+          :key="s.title"
+          class="space-y-2"
+        >
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-(--ui-text-muted)">
+            {{ s.title }}
+          </h2>
+          <div class="grid gap-2">
+            <UButton
+              v-for="l in s.links"
+              :key="l.to"
+              :to="l.to"
+              :icon="l.icon"
+              :label="l.label"
+              variant="outline"
+              color="neutral"
+              size="lg"
+              class="justify-start"
+            />
+          </div>
+        </section>
       </div>
 
       <UCard>

@@ -4,15 +4,16 @@ import type { TenantContext } from '#tenant/server'
 import { db } from '#core/server/utils/database'
 import { slugError, slugify } from '@prayertools/shared/config'
 import { containsBlockedWord } from '@prayertools/shared/moderation'
-import { isLanguage, LANGUAGES } from '@prayertools/shared/languages'
+import { isLanguage, isUiLanguage, LANGUAGES } from '@prayertools/shared/languages'
 import { isValidTimezone } from '@prayertools/shared/dates'
 import { ensureSystemUser, upsertContact } from '@prayertools/shared/crm'
 import { accountById, linkContactToAccount } from '@prayertools/shared/accounts'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { jsonb, pgArray } from '@prayertools/shared/db/json'
 import { forwardEvent } from '@prayertools/shared/statinator'
-import { enableSiteApps, settingsOverrides, subdomainUrl } from '@prayertools/shared/site'
-import { hashToken, randomToken } from '@prayertools/shared/tokens'
+import { enableSiteApps, settingsOverrides } from '@prayertools/shared/site'
+import { randomToken } from '@prayertools/shared/tokens'
+import { previewKey } from '@prayertools/shared/links'
 import { randomBrandColor } from '@prayertools/shared/colors'
 
 export const PT_STAFF_SLUG = 'staff'
@@ -23,6 +24,13 @@ export interface CreateSiteInput {
   languages?: string[]
   default_language?: string
   timezone?: string
+}
+
+const DEFAULT_LANGUAGE_ERROR = 'The default language must be one the public site is translated into.'
+
+// A new site's default when none is given: its first interface-translated language.
+function firstDefaultLanguage(languages: string[]): string {
+  return languages.find(isUiLanguage) ?? languages[0] ?? 'en'
 }
 
 export function ptValidateSiteInput(input: CreateSiteInput): Record<string, string> {
@@ -37,6 +45,7 @@ export function ptValidateSiteInput(input: CreateSiteInput): Record<string, stri
   const langs = input.languages ?? ['en']
   if (!langs.length || langs.some(l => !isLanguage(l))) errors.languages = 'Choose at least one language.'
   if (input.default_language && !langs.includes(input.default_language)) errors.default_language = 'The default language must be one of the site languages.'
+  else if (!isUiLanguage(input.default_language ?? firstDefaultLanguage(langs))) errors.default_language = DEFAULT_LANGUAGE_ERROR
   if (input.timezone && !isValidTimezone(input.timezone)) errors.timezone = 'Unknown timezone.'
   return errors
 }
@@ -77,7 +86,7 @@ export async function ptCreateSite(userId: string, input: CreateSiteInput): Prom
       await tx.insertInto('pt_site').values({
         org_id: orgId,
         languages: pgArray(languages),
-        default_language: input.default_language ?? languages[0]!,
+        default_language: input.default_language ?? firstDefaultLanguage(languages),
         timezone: input.timezone ?? 'UTC',
         branding: jsonb({ color: randomBrandColor() }),
         onboarding: jsonb({ step: 'setup' })
@@ -154,6 +163,7 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
     const def = typeof b.default_language === 'string' ? b.default_language : site.default_language
     if (!languages.length || languages.some(l => !isLanguage(l))) ptBadRequest('Choose at least one language.')
     if (!languages.includes(def)) ptBadRequest('The default language must be one of the site languages.')
+    if (def !== site.default_language && !isUiLanguage(def)) ptBadRequest(DEFAULT_LANGUAGE_ERROR)
     patch.languages = pgArray(languages)
     patch.default_language = def
   }
@@ -175,10 +185,14 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
   return { ok: true }
 }
 
-// A new preview link for the site; only its hash is stored, so the previous
-// link stops working.
-export async function ptNewPreviewLink(tx: Transaction<Database>, ctx: Pick<TenantContext, 'orgId' | 'orgSlug'>): Promise<string> {
-  const token = randomToken(24)
-  await tx.updateTable('pt_site').set({ preview_token_hash: hashToken(token) }).where('org_id', '=', ctx.orgId).execute()
-  return `${subdomainUrl(ctx.orgSlug)}/preview/${token}`
+// The site's preview key (`previewKey`). The first call gives the site its
+// preview nonce; later calls return the same key, so shared links keep working.
+export async function ptPreviewKey(tx: Transaction<Database>, ctx: Pick<TenantContext, 'orgId'>): Promise<string> {
+  const row = await tx.selectFrom('pt_site').select('preview_token_hash').where('org_id', '=', ctx.orgId).executeTakeFirst()
+  let nonce = row?.preview_token_hash
+  if (!nonce) {
+    nonce = randomToken(24)
+    await tx.updateTable('pt_site').set({ preview_token_hash: nonce }).where('org_id', '=', ctx.orgId).execute()
+  }
+  return previewKey(ctx.orgId, nonce)
 }

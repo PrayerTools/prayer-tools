@@ -295,6 +295,7 @@ function saveAudio() {
     class="rounded-md border border-(--ui-border) bg-(--ui-bg)"
     :class="disabled ? 'opacity-70 pointer-events-none' : ''"
   >
+    <!-- UEditor hands its attrs to the ProseMirror element, which takes a style string, not an object. -->
     <UEditor
       v-slot="{ editor }"
       v-model="doc"
@@ -305,12 +306,13 @@ function saveAudio() {
       :editable="!disabled"
       :text-direction="dir"
       :ui="{ base: 'pt-rich-editor px-4 py-3 prose-sm max-w-none focus:outline-none' }"
-      :style="{ minHeight }"
+      :style="`min-height: ${minHeight}`"
     >
       <div class="flex flex-wrap items-center gap-1 border-b border-(--ui-border) px-2 py-1 sticky top-0 bg-(--ui-bg) z-10">
         <UEditorToolbar
           :editor="editor"
           :items="items"
+          :ui="{ base: 'flex-wrap', group: 'flex-wrap' }"
         >
           <template #link>
             <PtLinkPopover :editor="editor" />

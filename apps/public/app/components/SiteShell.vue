@@ -25,7 +25,7 @@ const themeItem = computed(() => {
 })
 const menu = computed(() => [nav.value, [themeItem.value]].filter(group => group.length))
 
-const showShare = computed(() => site.value.status !== 'archived' && props.page !== 'embed' && !site.value.editor)
+const showShare = computed(() => site.value.status !== 'archived' && props.page !== 'embed')
 const showFeedback = computed(() => !!site.value.feedback && props.page !== 'embed' && !site.value.editor)
 
 const route = useRoute()
@@ -38,7 +38,7 @@ const feedbackContext = computed(() => ({
 }))
 const me = ref<Me | null>(null)
 const meReady = ref(false)
-const showAccount = computed(() => props.page !== 'embed' && !site.value.editor)
+const showAccount = computed(() => props.page !== 'embed')
 const signInHref = computed(() => `/account/sign-in?return=${encodeURIComponent(route.fullPath.split('#')[0]!)}`)
 const adminHref = computed(() => {
   const path = `/@${site.value.slug}/site${site.value.campaign ? `/campaigns/${site.value.campaign.id}` : ''}`
@@ -53,9 +53,10 @@ const accountItems = computed(() => [
   [{ label: t('my.sign_out'), icon: 'i-lucide-log-out', onSelect: signOut }]
 ])
 
+// The landing editor's preview shows the header as a signed-out visitor sees it.
 onMounted(async () => {
   if (!showAccount.value) return
-  me.value = await fetchMe()
+  if (!site.value.editor) me.value = await fetchMe()
   meReady.value = true
 })
 
@@ -80,9 +81,9 @@ async function signOut() {
   <div class="public-campaign min-h-dvh flex flex-col" :style="themeStyle">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded">{{ t('a11y.skip') }}</a>
     <div v-if="site.preview && !site.editor" class="bg-amber-100 text-amber-900 text-sm text-center px-4 py-2" role="status">
-      {{ t('preview.banner') }}
+      {{ site.status === 'draft' ? t('preview.banner') : t('preview.banner_published') }}
     </div>
-    <header class="sticky top-0 z-40 transition-[background-color,box-shadow]" :class="[overlay && '-mb-15', overlay && scrolled === false ? ['text-(--brand-text)', site.image && !site.image.tint && 'pt-untinted'] : 'brand-bg', scrolled && 'shadow-md']">
+    <header data-pt-site-header class="sticky top-0 z-40 transition-[background-color,box-shadow]" :class="[overlay && '-mb-15', overlay && scrolled === false ? ['text-(--brand-text)', site.image && !site.image.tint && 'pt-untinted'] : 'brand-bg', scrolled && 'shadow-md']">
       <div class="max-w-5xl mx-auto px-4 h-15 flex items-center gap-1">
         <NuxtLink :to="link()" class="flex items-center gap-3 font-bold text-lg me-auto min-w-0">
           <img v-if="site.logoUrl" :src="site.logoUrl" alt="" class="h-9 w-auto">
@@ -108,6 +109,7 @@ async function signOut() {
         <div>
           <p class="font-semibold text-stone-800">{{ site.name }}</p>
           <ul class="mt-2 space-y-1">
+            <li><NuxtLink :to="link('about')" class="underline">{{ t('nav.about') }}</NuxtLink></li>
             <li><NuxtLink :to="link('contact')" class="underline">{{ st('landing.contact.title') }}</NuxtLink></li>
             <li><NuxtLink :to="link('stories')" class="underline">{{ t('stories.share_link') }}</NuxtLink></li>
             <li><a :href="site.myUrl" class="underline">{{ t('footer.my') }}</a></li>

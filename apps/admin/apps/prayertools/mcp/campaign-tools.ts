@@ -22,7 +22,7 @@ const setupFields = {
   end_mode: z.enum(['date', 'none', 'days']).optional().describe('"date": ends on end_date. "none": ongoing. "days": each person goes through length_days (join start only).'),
   end_date: date.nullable().optional(),
   length_days: z.number().int().min(1).max(3650).nullable().optional(),
-  goal: z.enum(['people', 'prayer_time', 'coverage']).optional().describe('"people": people mobilized. "prayer_time": e.g. 24 hours of prayer every day. "coverage": 24/7, needs start and end dates.'),
+  goal: z.enum(['people', 'prayer_time', 'coverage']).optional().describe('"people": number of people. "prayer_time": e.g. 24 hours of prayer every day. "coverage": 24/7, needs start and end dates.'),
   cadence: z.enum(['daily', 'weekly']).optional().describe('How often new prayer content comes.'),
   track_time: z.boolean().optional().describe('For the people goal: also ask how long people pray.')
 }
@@ -33,7 +33,7 @@ const detailFields = {
   timezone: z.string().max(64).optional().describe('IANA timezone; defaults to the site\'s.'),
   place_name: z.string().max(200).nullable().optional().describe('The place prayed for; fills {place} in the content.'),
   people_group: z.string().max(200).nullable().optional().describe('Fills {people_group} in the content.'),
-  goal_target: z.number().int().positive().max(9_999_999).nullable().optional().describe('E.g. 500 people, or hours per day for prayer_time.'),
+  goal_target: z.number().int().positive().max(9_999_999).nullable().optional().describe('E.g. 500 people, or minutes per day for prayer_time (1500 is 25 hours). Null uses the default: 100 people, or 25 hours a day.'),
   slot_min: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(30), z.literal(60)]).nullable().optional().describe('24/7 coverage slot length in minutes; default 15.')
 }
 

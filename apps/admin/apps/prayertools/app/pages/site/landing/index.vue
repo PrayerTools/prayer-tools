@@ -23,7 +23,7 @@ const { id, campaigns, status } = usePtCampaign()
         <div class="flex flex-wrap items-center gap-3">
           <h1 class="text-2xl font-semibold">
             Landing page
-            <InfoTip text="The first page people see for this campaign. Write the parts that are yours; the rest comes from your site's setup. Section headings, color and logo are shared by all campaigns." />
+            <InfoTip text="The first page people see for this campaign. Write the parts that are yours; the rest comes from your site's setup. Section headings are shared by all campaigns." />
           </h1>
           <PtCampaignSwitcher />
         </div>

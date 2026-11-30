@@ -2,7 +2,7 @@ import type { Transaction } from 'kysely'
 import type { Database } from '#core/server/database/schema'
 import type { TenantContext } from '#tenant/server'
 import { applyTemplate, campaignStatus, DEFAULT_SLOT_MIN, displayLength, isSideCampaign, overlappingCampaign, pickCurrentCampaign, SLOT_OPTIONS, suggestCampaignSlug, suggestSideSlug, TEMPLATES, validateSetup, withPersonalSetup, type CampaignTemplate, type SetupAnswers } from '@prayertools/shared/setup'
-import type { CampaignBranding, CampaignKind } from '@prayertools/shared/db/schema'
+import type { CampaignBranding, CampaignKind, Goal } from '@prayertools/shared/db/schema'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
 import { addTemplateLibraries, readPersonalTemplate, type PersonalTemplate } from '@prayertools/shared/personal-templates'
 import { runAsShareUser } from '#core/server/utils/shares'
@@ -46,6 +46,11 @@ export async function ptAssertNoOverlap(tx: Transaction<Database>, answers: Setu
   if (clash) ptBadRequest(`These dates overlap "${clash.name}". A site runs one main campaign at a time; a side campaign can run alongside it.`)
 }
 
+// A target counts in its goal's unit (people, minutes a day), so it carries over only to the same goal.
+function carriedGoalTarget(goal: Goal, from: { goal?: Goal, goal_target?: number | null } | undefined): number | null {
+  return from?.goal === goal ? from.goal_target ?? null : null
+}
+
 export function ptCampaignKind(input: unknown): CampaignKind | null {
   return input === 'side' ? 'side' : null
 }
@@ -68,6 +73,7 @@ export function ptCampaignExtras(b: Record<string, unknown>) {
   for (const k of ['place_name', 'people_group'] as const) {
     if (k in b) out[k] = typeof b[k] === 'string' && (b[k] as string).trim() ? (b[k] as string).trim().slice(0, 200) : null
   }
+  if ('place_country' in b) out.place_country = typeof b.place_country === 'string' && /^[A-Z]{2}$/.test(b.place_country) ? b.place_country : null
   if ('place_wording' in b) out.place_wording = jsonb(parsePlaceWording(b.place_wording))
   for (const k of ['latitude', 'longitude'] as const) {
     if (k in b) {
@@ -162,11 +168,12 @@ export async function ptCreateCampaign(tx: Transaction<Database>, ctx: TenantCon
     ...answers,
     timezone,
     place_name: 'place_name' in extras ? extras.place_name : (look?.place_name ?? null),
+    place_country: 'place_country' in extras ? extras.place_country : (look?.place_country ?? null),
     place_wording: 'place_wording' in extras ? extras.place_wording : jsonb(look?.place_wording ?? {}),
     people_group: 'people_group' in extras ? extras.people_group : (look?.people_group ?? null),
     latitude: 'latitude' in extras ? extras.latitude : (look?.latitude ?? null),
     longitude: 'longitude' in extras ? extras.longitude : (look?.longitude ?? null),
-    goal_target: (extras.goal_target as number | null | undefined) ?? previous?.goal_target ?? personal?.setup.goal_target ?? null,
+    goal_target: 'goal_target' in extras ? extras.goal_target as number | null : carriedGoalTarget(answers.goal, previous ?? personal?.setup),
     slot_min: 'slot_min' in extras ? extras.slot_min as number | null : (previous?.slot_min ?? personal?.setup.slot_min ?? null),
     end_message: b.end_message ? jsonb(parseText(b.end_message)) : (carried?.end_message ? jsonb(carried.end_message) : null),
     cta: jsonb(b.cta ? ptCta(b.cta) : (carried?.cta ?? {})),
@@ -211,6 +218,7 @@ export async function ptCampaignDetail(tx: Transaction<Database>, id: string) {
       progress: await goalProgress(ptTx(tx), c, site.settings_merged.default_duration_min),
       // The place wording matters only when the campaign's content names the place.
       usesPlaceWording: await ptCampaignUsesPlacePhrases(tx, c.id, { name: true }),
+      usesPeopleGroup: await ptCampaignUsesPeopleGroup(tx, c.id),
       // Every run of the campaign, this one included.
       series: (await campaignSeries(ptTx(tx), c.id, { drafts: true })).map(r => r.id)
     },
@@ -240,6 +248,7 @@ export async function ptUpdateCampaign(tx: Transaction<Database>, ctx: TenantCon
       if (entries && answers.length_days > entries) ptBadRequest(`The prayer content has ${entries} entries, so each person can go through at most ${entries}.`)
     }
     Object.assign(patch, answers)
+    if (answers.goal !== c.goal && !('goal_target' in b)) patch.goal_target = null
   }
   if (patch.slug && patch.slug !== c.slug) {
     const taken = await tx.selectFrom('pt_campaign').select('id').where('slug', '=', patch.slug as string).where('id', '!=', id).executeTakeFirst()
@@ -256,12 +265,14 @@ export async function ptUpdateCampaign(tx: Transaction<Database>, ctx: TenantCon
     if (landing.together) landing.together = Object.fromEntries(Object.entries(landing.together).filter(([lang, doc]) => !isTemplateDoc('together', doc, templateKey, lang)))
     patch.landing = jsonb(landing)
   }
-  // `branding` sets the hero image and `share_image_url` the link-preview image; each keeps the other.
+  // `branding` sets the hero image and `share_image_url` (with its source and crop) the link-preview image; each keeps the other.
   if ('branding' in b || 'share_image_url' in b) {
     const current = (c.branding ?? {}) as CampaignBranding
     const hero = 'branding' in b ? ptCampaignBranding(b.branding) : current
-    const shareImage = 'share_image_url' in b ? ptCampaignBranding({ share_image_url: b.share_image_url }).share_image_url : current.share_image_url
-    patch.branding = jsonb(ptCampaignBranding({ ...hero, share_image_url: shareImage }))
+    const share = 'share_image_url' in b
+      ? ptCampaignBranding({ share_image_url: b.share_image_url, share_image_source_url: b.share_image_source_url, share_image_crop: b.share_image_crop })
+      : current
+    patch.branding = jsonb(ptCampaignBranding({ ...hero, share_image_url: share.share_image_url, share_image_source_url: share.share_image_source_url, share_image_crop: share.share_image_crop }))
   }
   if ('share' in b) patch.share = jsonb(ptShare(b.share))
   if ('email_text' in b) patch.email_text = jsonb(ptEmailText(b.email_text))

@@ -23,7 +23,8 @@
     "ok": "OK"
   },
   "preview": {
-    "banner": "Aperçu — ce site n'est pas encore publié. Seules les personnes disposant du lien d'aperçu peuvent le voir."
+    "banner": "Aperçu — ce site n'est pas encore publié. Seules les personnes disposant du lien d'aperçu peuvent le voir.",
+    "banner_published": "Aperçu — les campagnes en brouillon de ce site ne sont visibles que par les personnes disposant du lien d'aperçu."
   },
   "footer": {
     "my": "Ma prière : toutes vos campagnes",
@@ -83,7 +84,7 @@
     },
     "signup": {
       "title": "S'inscrire pour prier",
-      "intro": "Rejoignez ceux qui prient avec {site}. Choisissez un moment et nous vous le rappellerons.",
+      "intro": "Choisissez un moment pour prier et recevez des rappels par e-mail.",
       "button": "Choisir mon moment de prière"
     },
     "today": {
@@ -173,7 +174,7 @@
     "button": "Partager",
     "copy": "Copier le lien",
     "copied": "Lien copié",
-    "default_message": "Je prie avec {site}. Voulez-vous vous joindre à moi ?",
+    "default_message": "Je prie avec cette campagne. Voulez-vous vous joindre à moi ?",
     "prompt_title": "Invitez d'autres personnes à prier avec vous",
     "prompt_body": "Vous connaissez quelqu'un qui aimerait prier aussi ? Envoyez-lui le lien."
   },
@@ -287,7 +288,7 @@
     "keep_praying": "Continuez à prier avec {campaign}",
     "still_praying": "Vous priez toujours avec {campaign}.",
     "notify_title": "Me prévenir lorsque cette campagne reprendra",
-    "notify_intro": "Laissez votre adresse e-mail et {site} vous préviendra au début de la prochaine campagne.",
+    "notify_intro": "Laissez votre adresse e-mail et nous vous préviendrons au début de la prochaine campagne.",
     "notify_intro_campaign": "Laissez votre adresse e-mail et {site} vous préviendra lorsque {campaign} reprendra.",
     "notify_button": "Me prévenir",
     "notify_done": "Presque terminé ! Consultez vos e-mails et confirmez : nous vous préviendrons lorsqu'elle reprendra.",

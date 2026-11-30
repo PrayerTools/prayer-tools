@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The languages a site runs in and its default. The languages the public site
-// is translated into are always listed; others can be added for content only.
-import { languageFlag } from '@prayertools/shared/languages'
+// is translated into are always listed; others can be added for content only
+// and can't be the default. Clicking a language switches it on or off; an
+// enabled translated language has a second half that makes it the default.
 
 const languages = defineModel<string[]>({ required: true })
 const defaultLanguage = defineModel<string>('default', { required: true })
@@ -14,10 +15,11 @@ const byCode = computed(() => new Map((meta.value?.languages ?? []).map(l => [l.
 // Content-only languages stay listed once added, even when unticked.
 const extras = ref<string[]>([])
 watch([languages, uiLanguages], ([codes, ui]) => {
+  if (!ui.length) return
   for (const c of codes) if (!ui.includes(c) && !extras.value.includes(c)) extras.value.push(c)
 }, { immediate: true })
 
-const rows = computed(() => [...uiLanguages.value, ...extras.value].map(code => ({
+const rows = computed(() => [...uiLanguages.value, ...extras.value.filter(c => !uiLanguages.value.includes(c))].map(code => ({
   code,
   name: byCode.value.get(code)?.name ?? code,
   native: byCode.value.get(code)?.native,
@@ -28,13 +30,14 @@ const rows = computed(() => [...uiLanguages.value, ...extras.value].map(code => 
 
 const addItems = computed(() => (meta.value?.languages ?? [])
   .filter(l => !uiLanguages.value.includes(l.code) && !extras.value.includes(l.code))
-  .map(l => ({ label: `${l.name} — ${l.native}`, value: l.code, icon: languageFlag(l.code) })))
+  .map(l => ({ label: `${l.name} — ${l.native}`, value: l.code })))
 
 function toggle(code: string, on: boolean) {
   if (on && !languages.value.includes(code)) languages.value = [...languages.value, code]
   if (!on) languages.value = languages.value.filter(c => c !== code)
 }
 function makeDefault(code: string) {
+  if (!uiLanguages.value.includes(code)) return
   toggle(code, true)
   defaultLanguage.value = code
 }
@@ -56,48 +59,49 @@ watch(adding, (code) => {
       <div
         v-for="r in rows"
         :key="r.code"
-        role="checkbox"
-        :aria-checked="r.selected"
-        :aria-disabled="disabled || r.isDefault"
-        :tabindex="disabled || r.isDefault ? -1 : 0"
-        class="flex items-center gap-3 rounded-lg border px-3 py-2 select-none focus-visible:outline-2 focus-visible:outline-(--ui-primary)"
-        :class="[r.selected ? 'border-(--ui-primary) bg-(--ui-primary)/5' : 'border-(--ui-border)', disabled || r.isDefault ? '' : 'cursor-pointer hover:bg-(--ui-bg-elevated)']"
-        @click="!disabled && !r.isDefault && toggle(r.code, !r.selected)"
-        @keydown.space.prevent="!disabled && !r.isDefault && toggle(r.code, !r.selected)"
+        class="flex rounded-lg border select-none"
+        :class="r.selected ? 'border-(--ui-primary) bg-(--ui-primary)/5' : 'border-(--ui-border) opacity-40 hover:opacity-70'"
       >
-        <UIcon
-          :name="languageFlag(r.code)"
-          class="size-5 shrink-0"
-        />
-        <UCheckbox
-          :model-value="r.selected"
+        <button
+          type="button"
+          role="switch"
+          :aria-checked="r.selected"
           :disabled="disabled || r.isDefault"
-          :label="r.name"
-          :description="r.native && r.native !== r.name ? r.native : undefined"
-          tabindex="-1"
-          class="flex-1 min-w-0 pointer-events-none"
-        />
-        <UBadge
-          v-if="!r.translated"
-          label="Content only"
-          color="neutral"
-          variant="subtle"
-          size="sm"
-        />
-        <UBadge
+          class="flex flex-1 min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-(--ui-primary) enabled:cursor-pointer enabled:hover:bg-(--ui-bg-elevated)"
+          @click="toggle(r.code, !r.selected)"
+        >
+          <PtLanguageFlag
+            :code="r.code"
+            class="size-5 shrink-0"
+          />
+          <span class="flex-1 min-w-0">
+            <span class="block text-sm font-medium truncate">{{ r.name }}</span>
+            <span
+              v-if="r.native && r.native !== r.name"
+              class="block text-xs text-(--ui-text-muted) truncate"
+            >{{ r.native }}</span>
+          </span>
+          <UBadge
+            v-if="!r.translated"
+            label="Content only"
+            color="neutral"
+            variant="subtle"
+            size="sm"
+          />
+        </button>
+        <span
           v-if="r.isDefault"
-          label="Default"
-          variant="subtle"
-          size="sm"
-        />
-        <UButton
-          v-else-if="r.selected && !disabled"
-          label="Make default"
-          color="neutral"
-          variant="ghost"
-          size="xs"
-          @click.stop="makeDefault(r.code)"
-        />
+          class="flex items-center border-s border-(--ui-primary)/40 px-3 text-xs font-medium text-(--ui-primary)"
+        >Default</span>
+        <button
+          v-else-if="r.selected && r.translated"
+          type="button"
+          :disabled="disabled"
+          class="flex items-center rounded-e-lg border-s border-(--ui-primary)/40 px-3 text-xs text-(--ui-text-muted) focus-visible:outline-2 focus-visible:outline-(--ui-primary) enabled:cursor-pointer enabled:hover:bg-(--ui-bg-elevated) enabled:hover:text-(--ui-text-highlighted)"
+          @click="makeDefault(r.code)"
+        >
+          Make default
+        </button>
       </div>
     </div>
     <USelectMenu
@@ -108,9 +112,19 @@ watch(adding, (code) => {
       placeholder="Add another language"
       icon="i-lucide-plus"
       class="w-full sm:w-72"
-    />
-    <p class="text-xs text-(--ui-text-muted)">
-      The default language is used when a visitor's language isn't one of the site's. Content-only languages are for your own content; the site's buttons, forms and emails show in English for them.
+    >
+      <template #item-leading="{ item }">
+        <PtLanguageFlag
+          :code="item.value"
+          class="size-5 shrink-0"
+        />
+      </template>
+    </USelectMenu>
+    <p
+      v-if="rows.some(r => !r.translated)"
+      class="text-xs text-(--ui-text-muted)"
+    >
+      Content-only languages are for your own content; the site's buttons, forms and emails show in English for them.
     </p>
   </div>
 </template>

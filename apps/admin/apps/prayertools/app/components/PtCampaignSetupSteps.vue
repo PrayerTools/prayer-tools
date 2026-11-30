@@ -2,14 +2,16 @@
 // The setup wizard for a campaign, the same in site onboarding and for a
 // campaign of a live site: the campaign (template, setup answers, place and
 // timezone), the site's languages, prayer content (with the place's wording
-// once the content names the place), landing page, then the checklist, a
+// once the content names the place), the look and link previews, landing page, then the checklist, a
 // preview link and Publish. `onboarding`
 // creates the campaign when the site has none yet and makes its timezone the
 // site's. The page publishes (the site or the campaign) on `publish` and
 // calls `refreshChecklist` when that fails; `reload` refetches the campaign.
-import { campaignSegment } from '@prayertools/shared/campaigns'
+// Each step saves on its own once the campaign exists; moving to another step
+// saves what is still waiting and reloads the campaign and site first.
+import { campaignUrl } from '@prayertools/shared/campaigns'
 import type { SitePlaceWording } from '@prayertools/shared/place'
-import type { PtCampaign, PtSetupStep } from '../utils/pt-campaign-ui'
+import { PT_PEOPLE_GROUP_HELP, type PtCampaign, type PtSetupStep } from '../utils/pt-campaign-ui'
 import type { PtChecklist } from './PtLaunchChecklist.vue'
 
 const props = defineProps<{
@@ -32,6 +34,7 @@ const tabs = computed(() => [
   { label: 'Campaign', value: 'setup', icon: 'i-lucide-calendar-range' },
   { label: 'Languages', value: 'languages', icon: 'i-lucide-languages' },
   { label: 'Content', value: 'content', icon: 'i-lucide-book-open', disabled: !props.campaign },
+  { label: 'Look and sharing', value: 'look', icon: 'i-lucide-palette', disabled: !props.campaign },
   { label: 'Landing page', value: 'landing', icon: 'i-lucide-panels-top-left', disabled: !props.campaign },
   { label: 'Publish', value: 'publish', icon: 'i-lucide-rocket', disabled: !props.campaign }
 ])
@@ -49,22 +52,30 @@ watch(() => props.campaign?.id, () => {
   if (props.campaign) fillFrom(props.campaign)
 }, { immediate: true })
 
-const savingCampaign = ref(false)
-async function saveCampaign() {
-  savingCampaign.value = true
+// The place wording and people group are edited with the prayer content.
+function campaignBody() {
+  const { place_wording: _wording, people_group: _group, ...answers } = toBody()
+  return { ...answers, name: draft.value.name.trim() || site.value?.org.name }
+}
+async function persistCampaign() {
+  if (props.onboarding) await $fetch('/api/pt/site', { method: 'PATCH', body: { timezone: draft.value.timezone } })
+  await $fetch(`/api/pt/campaigns/${props.campaign!.id}`, { method: 'PATCH', body: campaignBody() })
+}
+// Saving the first time creates the campaign; after that its answers save on their own.
+const campaignSave = reactive(usePtAutosave(campaignBody, persistCampaign, { enabled: () => !!props.campaign && !!draft.value.setup.goal }))
+watch(() => props.campaign?.id, () => nextTick(campaignSave.reset), { immediate: true })
+const creatingCampaign = ref(false)
+async function createCampaign() {
+  creatingCampaign.value = true
   try {
     if (props.onboarding) await $fetch('/api/pt/site', { method: 'PATCH', body: { timezone: draft.value.timezone } })
-    // The place wording is edited on the Languages step.
-    const { place_wording: _wording, ...answers } = toBody()
-    const body = { ...answers, name: draft.value.name.trim() || site.value?.org.name }
-    if (props.campaign) await $fetch(`/api/pt/campaigns/${props.campaign.id}`, { method: 'PATCH', body })
-    else await $fetch('/api/pt/campaigns', { method: 'POST', body })
+    await $fetch('/api/pt/campaigns', { method: 'POST', body: campaignBody() })
     await reloadAll()
     step.value = 'languages'
   } catch (err) {
     toast.fail(err)
   } finally {
-    savingCampaign.value = false
+    creatingCampaign.value = false
   }
 }
 
@@ -76,76 +87,81 @@ watch(site, (s) => {
   languages.value = [...s.site.languages]
   defaultLanguage.value = s.site.default_language
 }, { immediate: true })
-const savingLanguages = ref(false)
-async function saveLanguages() {
-  savingLanguages.value = true
-  try {
-    if (!languages.value.includes(defaultLanguage.value)) defaultLanguage.value = languages.value[0] ?? 'en'
-    await $fetch('/api/pt/site', { method: 'PATCH', body: { languages: languages.value, default_language: defaultLanguage.value } })
-    await reloadAll()
-    step.value = 'content'
-  } catch (err) {
-    toast.fail(err)
-  } finally {
-    savingLanguages.value = false
-  }
+async function persistLanguages() {
+  if (!languages.value.includes(defaultLanguage.value)) defaultLanguage.value = languages.value[0] ?? 'en'
+  await $fetch('/api/pt/site', { method: 'PATCH', body: { languages: languages.value, default_language: defaultLanguage.value } })
 }
+const languagesSave = reactive(usePtAutosave(() => ({ languages: languages.value, defaultLanguage: defaultLanguage.value }), persistLanguages, { enabled: () => languages.value.length > 0 }))
+watch(site, () => nextTick(languagesSave.reset), { immediate: true })
 
 // ── Steps: content, landing page and publish ────────────────────────────
 const contentSetup = ref<{ save: () => Promise<boolean> } | null>(null)
 async function continueFromContent() {
   if (await contentSetup.value?.save() === false) return
-  if (usesPlaceWording.value && !await savePlaceWording()) return
-  step.value = 'landing'
+  await goTo('look')
 }
 
-// The place's wording, shown only when the campaign's content names the place.
+// The place's wording and the people group, each shown only when the campaign's content uses it.
 const placeWording = ref<SitePlaceWording>({})
+const peopleGroup = ref('')
 watch(() => props.campaign?.id, () => {
   placeWording.value = { ...props.campaign?.place_wording }
+  peopleGroup.value = props.campaign?.people_group ?? ''
 }, { immediate: true })
 const usesPlaceWording = ref(false)
-async function checkPlaceWording() {
-  if (!props.campaign?.place_name) {
-    usesPlaceWording.value = false
-    return
-  }
-  try {
-    const res = await $fetch<{ campaign: { usesPlaceWording: boolean } }>(`/api/pt/campaigns/${props.campaign.id}`)
-    usesPlaceWording.value = res.campaign.usesPlaceWording
-  } catch (err) {
-    toast.fail(err)
-  }
-}
-watch([step, () => props.campaign?.id], ([s]) => {
-  if (s === 'content') checkPlaceWording()
-}, { immediate: true })
-async function savePlaceWording(): Promise<boolean> {
-  try {
-    await $fetch(`/api/pt/campaigns/${props.campaign!.id}`, { method: 'PATCH', body: { place_wording: placeWording.value } })
-    await props.reload()
-    return true
-  } catch (err) {
-    toast.fail(err)
-    return false
-  }
-}
-
-// The campaign on the site's root address previews there; others at their own path.
-const preview = ref<string | null>(null)
-async function makePreview() {
+const usesPeopleGroup = ref(false)
+async function checkContentFields() {
   if (!props.campaign) return
   try {
-    const res = await $fetch<{ url: string }>('/api/pt/site/preview-link', { method: 'POST' })
-    const segment = campaignSegment(props.campaign, site.value?.currentCampaign?.id)
-    preview.value = segment ? `${res.url}?to=/${segment}` : res.url
+    const res = await $fetch<{ campaign: { usesPlaceWording: boolean, usesPeopleGroup: boolean } }>(`/api/pt/campaigns/${props.campaign.id}`)
+    usesPlaceWording.value = !!props.campaign.place_name && res.campaign.usesPlaceWording
+    usesPeopleGroup.value = res.campaign.usesPeopleGroup
   } catch (err) {
     toast.fail(err)
   }
 }
 watch([step, () => props.campaign?.id], ([s]) => {
-  if (s === 'publish' && !preview.value) makePreview()
+  if (s === 'content') checkContentFields()
 }, { immediate: true })
+async function persistContentFields() {
+  const body: Record<string, unknown> = {}
+  if (usesPlaceWording.value) body.place_wording = placeWording.value
+  if (usesPeopleGroup.value) body.people_group = peopleGroup.value.trim() || null
+  if (Object.keys(body).length) await $fetch(`/api/pt/campaigns/${props.campaign!.id}`, { method: 'PATCH', body })
+}
+const contentFieldsSave = reactive(usePtAutosave(() => ({ placeWording: placeWording.value, peopleGroup: peopleGroup.value }), persistContentFields, { enabled: () => !!props.campaign }))
+watch(() => props.campaign?.id, () => nextTick(contentFieldsSave.reset), { immediate: true })
+
+// The campaign on the site's root address previews there; others at their own path.
+const previewKey = usePtPreviewKey()
+const preview = computed(() => props.campaign && site.value && previewKey.value
+  ? ptPreviewUrl(campaignUrl(site.value.url, props.campaign, site.value.currentCampaign?.id), previewKey.value)
+  : null)
+
+// Moving to another step saves what is still waiting in this one, then reloads
+// the campaign and site so the next step starts from what was saved.
+const lookEditor = ref<{ flush: () => Promise<boolean> } | null>(null)
+const landingEditor = ref<{ flush: () => Promise<boolean> } | null>(null)
+async function flushStep(): Promise<boolean> {
+  if (step.value === 'setup') return await campaignSave.flush()
+  if (step.value === 'languages') return await languagesSave.flush()
+  if (step.value === 'content') return await contentFieldsSave.flush()
+  if (step.value === 'look') return await lookEditor.value?.flush() ?? true
+  if (step.value === 'landing') return await landingEditor.value?.flush() ?? true
+  return true
+}
+const moving = ref(false)
+async function goTo(next: PtSetupStep) {
+  if (next === step.value || moving.value) return
+  moving.value = true
+  try {
+    if (!await flushStep()) return
+    await reloadAll()
+    step.value = next
+  } finally {
+    moving.value = false
+  }
+}
 
 const checklist = ref<{ refresh: () => Promise<void>, data: PtChecklist | null } | null>(null)
 // The wizard step that fixes each checklist item, so fixing one stays in the wizard.
@@ -155,7 +171,7 @@ const CHECKLIST_STEPS: Record<string, PtSetupStep> = {
   content_languages: 'content',
   place_wording: 'content',
   why: 'landing',
-  description: 'landing',
+  description: 'look',
   image: 'landing'
 }
 defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
@@ -164,15 +180,16 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
 <template>
   <div
     class="mx-auto space-y-6"
-    :class="step === 'landing' ? 'max-w-[96rem]' : 'max-w-3xl'"
+    :class="step === 'landing' || step === 'look' ? 'max-w-[96rem]' : 'max-w-3xl'"
   >
     <div class="max-w-3xl mx-auto space-y-6">
       <slot name="header" />
       <UTabs
-        v-model="step"
+        :model-value="step"
         :items="tabs"
         :content="false"
         class="w-full"
+        @update:model-value="(v) => goTo(v as PtSetupStep)"
       />
     </div>
 
@@ -194,15 +211,21 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
       />
       <template #footer>
         <div class="flex items-center justify-end gap-3">
+          <PtAutosaveStatus
+            :status="campaignSave.status"
+            :error="campaignSave.error"
+            class="me-auto"
+            @retry="campaignSave.retry"
+          />
           <span
             v-if="!draft.setup.goal"
             class="text-sm text-(--ui-text-muted)"
           >Choose a goal to continue.</span>
           <UButton
-            label="Save and continue"
-            :loading="savingCampaign"
+            :label="campaign ? 'Continue' : 'Save and continue'"
+            :loading="campaign ? moving : creatingCampaign"
             :disabled="!draft.setup.goal"
-            @click="saveCampaign"
+            @click="campaign ? goTo('languages') : createCampaign()"
           />
         </div>
       </template>
@@ -220,7 +243,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           class="py-6 first:pt-0 last:pb-0"
         >
           <template #label>
-            Languages the site runs in <InfoTip text="Visitors can switch between these; content should exist in each." />
+            Languages the site runs in <InfoTip text="Visitors see the site in their browser's language when it's one of these, and in the default language otherwise. They can switch between them, and your content should exist in each." />
           </template>
           <PtLanguagePicker
             v-model="languages"
@@ -229,12 +252,18 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
         </UFormField>
       </div>
       <template #footer>
-        <div class="flex justify-end">
+        <div class="flex items-center justify-end gap-3">
+          <PtAutosaveStatus
+            :status="languagesSave.status"
+            :error="languagesSave.error"
+            class="me-auto"
+            @retry="languagesSave.retry"
+          />
           <UButton
-            label="Save and continue"
-            :loading="savingLanguages"
+            label="Continue"
+            :loading="moving"
             :disabled="!languages.length"
-            @click="saveLanguages"
+            @click="goTo('content')"
           />
         </div>
       </template>
@@ -253,7 +282,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           :campaign="campaign"
           :template-key="campaign.template_key ?? 'generic'"
           @changed="reload"
-          @added="checkPlaceWording"
+          @added="checkContentFields"
         >
           <template #after-libraries>
             <UFormField
@@ -270,23 +299,59 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
                 :languages="languages"
               />
             </UFormField>
+            <UFormField
+              v-if="usesPeopleGroup"
+              :ui="{ label: 'text-base font-semibold' }"
+              class="py-6 first:pt-0 last:pb-0"
+            >
+              <template #label>
+                People group (optional) <InfoTip :text="PT_PEOPLE_GROUP_HELP" />
+              </template>
+              <UInput
+                v-model="peopleGroup"
+                class="w-full"
+              />
+            </UFormField>
           </template>
         </PtCampaignContentSetup>
         <template #footer>
-          <div class="flex justify-end">
+          <div class="flex items-center justify-end gap-3">
+            <PtAutosaveStatus
+              :status="contentFieldsSave.status"
+              :error="contentFieldsSave.error"
+              class="me-auto"
+              @retry="contentFieldsSave.retry"
+            />
             <UButton
               label="Continue"
+              :loading="moving"
               @click="continueFromContent"
             />
           </div>
         </template>
       </UCard>
 
+      <PtLookEditor
+        v-else-if="step === 'look'"
+        ref="lookEditor"
+        :campaign-id="campaign.id"
+        guided
+        @saved="goTo('landing')"
+      >
+        <template #heading>
+          <h2 class="font-semibold">
+            Look and sharing
+            <InfoTip text="Your site's color and logo, and how this campaign shows in search results and shared links. The color and logo are shared by all campaigns." />
+          </h2>
+        </template>
+      </PtLookEditor>
+
       <PtLandingEditor
         v-else-if="step === 'landing'"
+        ref="landingEditor"
         :campaign-id="campaign.id"
-        save-label="Save and continue"
-        @saved="step = 'publish'"
+        continue-label="Continue"
+        @continue="goTo('publish')"
       >
         <template #heading>
           <h2 class="font-semibold">
@@ -305,7 +370,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           :campaign-id="campaign.id"
           :title="checklistTitle"
           :step-for="CHECKLIST_STEPS"
-          @fix="(s: string) => { step = s as PtSetupStep }"
+          @fix="(s: string) => goTo(s as PtSetupStep)"
         />
 
         <UCard v-if="preview">
@@ -322,7 +387,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
             <div class="space-y-3 text-sm">
               <p class="text-(--ui-text-muted)">
                 Scan the code to open the draft on your phone, or open it here. Only people with this link can
-                see it. Save to see your latest changes.
+                see it.
               </p>
               <UButton
                 :to="preview"

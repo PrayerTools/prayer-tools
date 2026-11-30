@@ -78,7 +78,7 @@ watch([site, meta, existing], ([s, m, e]) => {
   if (!route.query.kind && e.campaigns.some(c => c.kind !== 'side' && c.status !== 'ended')) kind.value = 'side'
   const current = s.currentCampaign as PtCampaign | null
   draft.value.timezone = current?.timezone ?? s.site.timezone
-  draft.value.location = current?.place_name ? { name: current.place_name, latitude: current.latitude, longitude: current.longitude } : null
+  draft.value.location = current?.place_name ? { name: current.place_name, country: current.place_country, latitude: current.latitude, longitude: current.longitude } : null
   draft.value.peopleGroup = current?.people_group ?? ''
   draft.value.placeWording = { ...current?.place_wording }
   const template = current?.template_key && offeredTemplates(todayIn(s.site.timezone)).includes(current.template_key) ? current.template_key : 'generic'
