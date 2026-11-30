@@ -4,6 +4,7 @@
 import { createHostname, HOSTNAME_RE } from '@prayertools/shared/cloudflare'
 import { platformConfig } from '@prayertools/shared/config'
 import { jsonb } from '@prayertools/shared/db/json'
+import { isLegacySiteHost } from '@prayertools/shared/site'
 
 export default definePtHandler('pt.site.manage', async (event, tx, ctx) => {
   const { hostname } = await ptBody<{ hostname?: string }>(event)
@@ -11,6 +12,7 @@ export default definePtHandler('pt.site.manage', async (event, tx, ctx) => {
   if (!HOSTNAME_RE.test(host)) ptBadRequest('Enter a domain like pray.example.org.')
   const base = platformConfig().siteBaseHost.split(':')[0]!
   if (host === base || host.endsWith(`.${base}`)) ptBadRequest(`${base} addresses are built in; add your own domain here.`)
+  if (isLegacySiteHost(host)) ptBadRequest('Add a domain you own here.')
   const taken = await tx.selectFrom('pt_site_domain').select('org_id').where(eb => eb.fn('lower', ['hostname']), '=', host).executeTakeFirst()
   if (taken) ptBadRequest('This domain is already connected to a site. Remove it there first.')
   const count = await tx.selectFrom('pt_site_domain').select(eb => eb.fn.countAll<string>().as('n')).where('org_id', '=', ctx.orgId).executeTakeFirst()

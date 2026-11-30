@@ -23,7 +23,9 @@ Source: the WordPress multisite (Disciple.Tools theme + `disciple-tools-prayer-c
 - Subsites WordPress marks archived or deleted are imported as archived sites, with content and stats; their addresses show v3's archived page.
 - A subsite holding several campaigns (e.g. Ramadan 2025 and 2026) becomes one site with all of them. A dated campaign overlapping an earlier main campaign becomes a side campaign; the dated campaign WordPress showed on the home page (`dt_campaign_selected_campaign`) is placed first, so it stays main. An open-ended one stays a main campaign; v3 shows the running main campaign that started last.
 - Campaigns overlapping an open-ended one that have no subscribers and no prayer content aren't imported, since they'd only compete to be the home campaign. When all of them are empty, the one WordPress showed on the home page (`dt_campaign_selected_campaign`) stays.
-- A site's address is its subdomain name; the same name on pray4movement.org as on prayer.tools gets `-p4m`. A site's WordPress address, when it isn't the site's own (every pray4movement.org subsite), is recorded as an alias (`pt_site_alias`): the public server redirects a request to it, with its path and query, to the same path on the site's address.
+- A site's slug is its subdomain name; the same name on pray4movement.org as on prayer.tools gets `-p4m`.
+- pray4movement.org subsites stay on their pray4movement.org address. With `PT_LEGACY_SITE_HOSTS=pray4movement.org` (importer, admin app and worker), the importer records the address as the site's active domain (`pt_site_domain`, no Cloudflare for SaaS hostname), so it serves the site and is its main address; the `<slug>.prayer.tools` address redirects to it. The daily domain check skips these addresses and champions can't add one. A champion who removes it from Domains turns it into an alias. On staging, `PT_LEGACY_SITE_HOSTS=staging.pray4movement.org` serves them at `<name>.staging.pray4movement.org` (a `*.staging` record in the pray4movement.org zone).
+- Any other WordPress address that isn't the site's own (and pray4movement.org addresses when `PT_LEGACY_SITE_HOSTS` is unset, as on staging) is recorded as an alias (`pt_site_alias`): the public server redirects a request to it, with its path and query, to the same path on the site's address.
 - The subsites served on `ramadan.prayforniger.org` and `ramadan.praymorocco.com` live at their prayer.tools addresses; those custom domains aren't carried over.
 - Not imported: the D.T contact records on each site, and story or contact comments in formats the importer doesn't know (5).
 
@@ -130,7 +132,7 @@ The directory and its approvals live on the separate prayer.tools site. Every im
 - Campaign URLs: `/{campaign_url}/` and `/stats` are v3 shapes, since campaign slugs are the old `campaign_url`s
 - `/{campaign_url}/fuel/<day>` → `/pray/<day>`; `/list` and `/listEdit` → `/pray`; `/contact-us` → `/contact`
 - `?lang=<WordPress locale>` → the `/<language>/` prefix when the site offers that language
-- Any of these on a pray4movement.org subsite's old address, through its alias
+- Any of these on an old address recorded as an alias
 
 The public server serves these URL shapes for migrated sites and redirects to the new pages.
 

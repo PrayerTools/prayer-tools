@@ -2,12 +2,14 @@
 // `pt_site_domain` is global, so it is written on the admin connection.
 import { enqueue } from '@prayertools/shared/jobs'
 import { jsonb } from '@prayertools/shared/db/json'
+import { isLegacySiteHost } from '@prayertools/shared/site'
 import type { WorkerContext } from '../context'
 import type { Logger } from '../log'
 import { mapPool } from '../util'
 
 export async function checkDomains(ctx: WorkerContext, log: Logger): Promise<Record<string, number>> {
-  const domains = await ctx.admin.selectFrom('pt_site_domain').selectAll().orderBy('last_checked_at', 'asc').execute()
+  // Legacy site hosts are served by the platform's own DNS, not Cloudflare for SaaS.
+  const domains = (await ctx.admin.selectFrom('pt_site_domain').selectAll().orderBy('last_checked_at', 'asc').execute()).filter(d => !isLegacySiteHost(d.hostname))
   const counts = { checked: 0, activated: 0, failing: 0, recovered: 0, alerted: 0, errors: 0 }
   const results = await mapPool(domains, 5, async (d) => {
     const now = ctx.now()

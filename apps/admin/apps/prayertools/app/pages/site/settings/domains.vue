@@ -126,10 +126,12 @@ async function copy(text: string) {
               size="sm"
             />
             <template v-if="d.activated_at">Active since {{ ptFormatDate(d.activated_at) }}.</template>
-            <template v-if="d.last_checked_at">Last checked {{ ptFormatDate(d.last_checked_at, { dateStyle: 'medium', timeStyle: 'short' }) }}.</template>
+            <template v-if="d.legacy">Your site's address from before the move to Prayer.Tools.</template>
+            <template v-else-if="d.last_checked_at">Last checked {{ ptFormatDate(d.last_checked_at, { dateStyle: 'medium', timeStyle: 'short' }) }}.</template>
           </span>
           <template #actions>
             <UButton
+              v-if="!d.legacy"
               variant="outline"
               color="neutral"
               icon="i-lucide-refresh-cw"
@@ -267,7 +269,7 @@ async function copy(text: string) {
       <ConfirmModal
         v-model:open="removeOpen"
         :title="`Remove ${removeTarget?.hostname}?`"
-        description="The domain stops serving your site right away. Your prayer.tools address keeps working."
+        :description="removeTarget?.legacy ? 'It stops being your site\'s main address, and links to it redirect to your prayer.tools address.' : 'The domain stops serving your site right away. Your prayer.tools address keeps working.'"
         confirm-label="Remove domain"
         :loading="!!removeTarget && busy === removeTarget.id"
         @confirm="remove"

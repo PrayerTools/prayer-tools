@@ -1,5 +1,5 @@
 import { defineTenantHandler } from '#tenant/server'
-import { siteUrl, subdomainUrl } from '@prayertools/shared/site'
+import { isLegacySiteHost, siteUrl, subdomainUrl } from '@prayertools/shared/site'
 import { pickCurrentCampaign } from '@prayertools/shared/setup'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
 import { brandColor } from '@prayertools/shared/colors'
@@ -20,7 +20,7 @@ export default defineTenantHandler({ appId: 'site' }, async (tx, ctx) => {
     url: siteUrl(ctx.orgSlug, active?.hostname),
     subdomainUrl: subdomainUrl(ctx.orgSlug),
     brand: brandColor((site.branding as { color?: string })?.color),
-    domains,
+    domains: domains.map(d => ({ ...d, legacy: isLegacySiteHost(d.hostname) })),
     directory: directory ?? null,
     inboxAddress: await siteInboxAddress(tx as never, ctx.orgId, ctx.orgSlug),
     currentCampaign: current ? { ...current.campaign, state: current.state } : null,

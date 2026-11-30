@@ -8,6 +8,8 @@
 //   [--replace]       delete and re-import sites that already exist (otherwise they're skipped)
 //   [--no-content]    skip prayer content
 //   [--send-confirmations]  queue a new confirmation email for recent unconfirmed signups (needs MAIL_OUTBOX_PUBLIC_KEY and PT_SECRET)
+// PT_LEGACY_SITE_HOSTS=pray4movement.org keeps those subsites at their WordPress address (unset: it redirects);
+// on staging, PT_LEGACY_SITE_HOSTS=staging.pray4movement.org serves them at `<name>.staging.pray4movement.org`
 // WP_UPLOADS_DIR / WP_PLUGINS_DIR: the backup's wp-content/uploads/sites and wp-content/plugins (default .data/wp-uploads, .data/wp-plugins)
 import { parseArgs } from 'node:util'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -23,7 +25,7 @@ import { slugError } from '@prayertools/shared/config'
 import { isLanguage } from '@prayertools/shared/languages'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
 import type { CampaignBranding } from '@prayertools/shared/db/schema'
-import { connectWp, languageOf, metaOf, networkTable, options, postsOf, table, tableExists, unserialize, wpDate, WP_PREFIX } from './wp'
+import { connectWp, keptAddress, languageOf, metaOf, networkTable, options, postsOf, table, tableExists, unserialize, wpDate, WP_PREFIX } from './wp'
 import { campaignUse, emptyOverlaps, peopleGroupsOf, placesOf, planCampaigns, isStencil, shareHomeHeader, siteColor } from './campaigns'
 import { importSignupFields } from './signup-fields'
 import { landingText, translationsOf, type LandingText } from './landing'
@@ -46,7 +48,8 @@ const db = createDb(url)
 const app = createDb(appUrl)
 const wp = connectWp()
 const now = new Date()
-// Sites live at `<slug>.<base host>`; their WordPress addresses elsewhere become aliases.
+// Sites live at `<slug>.<base host>`; a WordPress address on a legacy site host
+// stays the site's address, and any other one elsewhere becomes an alias.
 const baseHost = process.env.PT_SITE_BASE_HOST?.toLowerCase() ?? null
 await ensureSystemUser(db)
 // Confirmation emails go to the mail outbox for the worker to send, as from the public server.
@@ -160,6 +163,7 @@ interface SiteReport {
   signupFields?: number
   peopleGroups?: boolean
   alias?: string
+  keptAddress?: boolean
   wp?: { subscriptions: number, recurringRules: number, ruleTimes: number, pickedTimes: number }
   warnings: string[]
 }
@@ -236,8 +240,13 @@ async function importBlog(b: typeof blogs[number]): Promise<SiteReport> {
   // The org is written outside the site transaction; a failed site leaves none behind.
   try {
     await enableSiteApps(db, org.id)
-    // The WordPress address redirects to the site when it isn't the site's own.
-    if (baseHost && b.domain.toLowerCase() !== `${slug}.${baseHost}`) {
+    // A WordPress address on a legacy site host keeps serving the site as its
+    // main address; any other that isn't the site's own redirects to it.
+    const address = keptAddress(b.domain)
+    if (address) {
+      await db.insertInto('pt_site_domain').values({ org_id: org.id, hostname: address, status: 'active', activated_at: registered, last_checked_at: now }).execute()
+      out.keptAddress = true
+    } else if (baseHost && b.domain.toLowerCase() !== `${slug}.${baseHost}`) {
       await db.insertInto('pt_site_alias').values({ hostname: b.domain.toLowerCase(), org_id: org.id }).onConflict(oc => oc.column('hostname').doNothing()).execute()
       out.alias = b.domain.toLowerCase()
     }
@@ -413,6 +422,7 @@ const totals = {
   signupFields: sum(r => r.signupFields ?? 0),
   sitesWithPeopleGroups: imported.filter(r => r.peopleGroups).length,
   aliases: imported.filter(r => r.alias).length,
+  keptAddresses: imported.filter(r => r.keptAddress).length,
   fuelPosts: sum(r => r.content?.posts ?? 0),
   contentEntries: sum(r => r.content?.entries ?? 0),
   fuelDrafts: sum(r => r.content?.drafts ?? 0),

@@ -196,6 +196,23 @@ describe('custom-domain health check', () => {
     expect(d.last_checked_at).not.toBeNull()
     expect(d.verification).toMatchObject({ detail: 'no-cname' })
   })
+
+  it('leaves addresses on a legacy site host alone', async () => {
+    const { orgId } = await createSite(env)
+    const hostname = `kept-${uid()}.legacy.example`
+    await env.admin.insertInto('pt_site_domain').values({ org_id: orgId, hostname, status: 'active', activated_at: new Date() }).execute()
+    const ctx = testCtx(env, { hostnameStatus: async () => ({ id: null, status: 'pending', records: [], detail: 'mock' }) })
+    process.env.PT_LEGACY_SITE_HOSTS = 'legacy.example'
+    try {
+      await checkDomains(ctx, ctx.log)
+    } finally {
+      delete process.env.PT_LEGACY_SITE_HOSTS
+    }
+    const d = await env.admin.selectFrom('pt_site_domain').selectAll().where('hostname', '=', hostname).executeTakeFirstOrThrow()
+    expect(d.status).toBe('active')
+    expect(d.last_checked_at).toBeNull()
+    expect(d.alerted_at).toBeNull()
+  })
 })
 
 describe('stats refresh', () => {

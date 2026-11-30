@@ -3,7 +3,7 @@
 // load the files the pages use, and compare counts with WordPress. Prints a
 // PASS / FAIL line per site and writes `.data/wp-check-report.json` (`-partial.json` with --blogs).
 //
-// Usage: DATABASE_URL=… WP_DATABASE_URL=mysql://… PT_SITE_BASE_HOST=… bun run scripts/wp-import/check.ts
+// Usage: DATABASE_URL=… WP_DATABASE_URL=mysql://… PT_SITE_BASE_HOST=… [PT_LEGACY_SITE_HOSTS=…, as for the import] bun run scripts/wp-import/check.ts
 //   [--blogs 32,92]   only these subsites
 //   [--sample 2]      pages and links to try per site
 //   [--no-aliases]    skip the old-address redirects, while the old addresses
@@ -19,7 +19,7 @@ import { normalizeEmail } from '@prayertools/shared/crm'
 import { campaignLength } from '@prayertools/shared/setup'
 import { entryNumber } from '@prayertools/shared/schedule'
 import { todayIn } from '@prayertools/shared/dates'
-import { connectWp, first, languageOf, metaOf, networkTable, postsOf, table, tableExists } from './wp'
+import { connectWp, first, keptAddress, languageOf, metaOf, networkTable, postsOf, table, tableExists } from './wp'
 import { parseMessage } from './messages'
 
 const { values: args } = parseArgs({ options: { 'blogs': { type: 'string' }, 'sample': { type: 'string' }, 'no-aliases': { type: 'boolean' } } })
@@ -43,12 +43,11 @@ async function get(url: string): Promise<Response> {
 }
 const location = (r: Response) => r.headers.get('location') ?? ''
 
-async function checkSite(orgId: string, slug: string, wpBlog: { blog_id: number, domain: string, archived: number, deleted: number }, alias: string | null): Promise<Check[]> {
+async function checkSite(orgId: string, base: string, wpBlog: { blog_id: number, domain: string, archived: number, deleted: number }, alias: string | null): Promise<Check[]> {
   const checks: Check[] = []
   const add = (name: string, ok: boolean, detail?: string) => checks.push({ name, ok, ...(detail ? { detail } : {}) })
   const blogId = Number(wpBlog.blog_id)
   const site = await db.selectFrom('pt_site').select(['status', 'languages', 'default_language']).where('org_id', '=', orgId).executeTakeFirstOrThrow()
-  const base = siteAddress(slug)
   const archived = site.status === 'archived'
 
   const home = await get(`${base}/`)
@@ -197,6 +196,8 @@ async function checkSite(orgId: string, slug: string, wpBlog: { blog_id: number,
 const blogs = (await wp.unsafe(`SELECT blog_id, domain, archived, deleted, spam FROM ${networkTable('blogs')} ORDER BY blog_id`) as { blog_id: number, domain: string, archived: number, deleted: number, spam: number }[])
   .filter(b => !args.blogs || args.blogs.split(',').map(Number).includes(Number(b.blog_id)))
 const aliases = new Map((await db.selectFrom('pt_site_alias').select(['hostname', 'org_id']).execute()).map(a => [a.hostname, a.org_id]))
+// WordPress addresses kept as the site's own address (legacy site hosts).
+const kept = new Map((await db.selectFrom('pt_site_domain').select(['hostname', 'org_id']).where('status', '=', 'active').execute()).map(d => [d.hostname.toLowerCase(), d.org_id]))
 const orgs = await db.selectFrom('orgs').select(['id', 'slug']).execute()
 const bySlugHost = new Map(orgs.map(o => [`${o.slug}.${baseHost}`, o]))
 const byId = new Map(orgs.map(o => [o.id, o]))
@@ -204,14 +205,16 @@ const byId = new Map(orgs.map(o => [o.id, o]))
 const results: { blogId: number, domain: string, slug: string | null, ok: boolean, checks: Check[] }[] = []
 for (const b of blogs) {
   const domain = b.domain.toLowerCase()
-  const org = aliases.has(domain) ? byId.get(aliases.get(domain)!) : bySlugHost.get(domain)
+  const address = keptAddress(domain)
+  const keptOrg = address ? kept.get(address) : undefined
+  const org = aliases.has(domain) ? byId.get(aliases.get(domain)!) : keptOrg ? byId.get(keptOrg) : bySlugHost.get(domain)
   if (!org) {
     results.push({ blogId: Number(b.blog_id), domain, slug: null, ok: Number(b.spam) === 1, checks: [{ name: 'site imported', ok: Number(b.spam) === 1, detail: 'no v3 site for this subsite' }] })
     console.log(`FAIL ${String(b.blog_id).padStart(4)} ${domain}: no v3 site`)
     continue
   }
   try {
-    const checks = await checkSite(org.id, org.slug, b, aliases.has(domain) ? domain : null)
+    const checks = await checkSite(org.id, keptOrg ? `https://${address}` : siteAddress(org.slug), b, aliases.has(domain) ? domain : null)
     const failed = checks.filter(c => !c.ok)
     results.push({ blogId: Number(b.blog_id), domain, slug: org.slug, ok: !failed.length, checks })
     console.log(`${failed.length ? 'FAIL' : 'PASS'} ${String(b.blog_id).padStart(4)} ${org.slug.padEnd(32)} ${checks.length - failed.length}/${checks.length}${failed.length ? `  ${failed.map(f => `${f.name}${f.detail ? ` (${f.detail})` : ''}`).join('; ')}` : ''}`)

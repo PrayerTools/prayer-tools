@@ -2,7 +2,7 @@
 // always, and at its custom domain once Cloudflare reports it active — which
 // then becomes the canonical address.
 import { sql } from 'kysely'
-import { platformConfig } from './config'
+import { legacySiteHosts, platformConfig } from './config'
 import { withOrg, type Db, type Tx } from './db/scope'
 import type { SiteStatus } from './db/schema'
 
@@ -14,6 +14,12 @@ export function subdomainUrl(slug: string): string {
 export function siteUrl(slug: string, activeDomain?: string | null): string {
   if (activeDomain) return `https://${activeDomain}`
   return subdomainUrl(slug)
+}
+
+// A site address on one of the platform's legacy site hosts (see PlatformConfig).
+export function isLegacySiteHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '')
+  return legacySiteHosts().some(h => host.endsWith(`.${h}`))
 }
 
 export async function activeDomainFor(db: Db | Tx, orgId: string): Promise<string | null> {

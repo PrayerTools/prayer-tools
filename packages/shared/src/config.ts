@@ -15,6 +15,11 @@ export interface PlatformConfig {
   // Host that sites live under: `{slug}.<siteBaseHost>`. `prayer.tools` in
   // production, `localhost:3380` in development.
   siteBaseHost: string
+  // Domains whose subdomains are sites served on the platform's own DNS and
+  // certificate, not through Cloudflare for SaaS (`pray4movement.org`, the
+  // WordPress network's second domain). Such an address is added by the
+  // importer, never by a champion, and is never checked against Cloudflare.
+  legacySiteHosts: string[]
   // Scheme sites are served on.
   siteScheme: 'https' | 'http'
   // The platform host serving the My prayer page (`prayer.tools`).
@@ -50,6 +55,7 @@ export function platformConfig(): PlatformConfig {
   const baseName = siteBaseHost.replace(/:\d+$/, '')
   return {
     siteBaseHost,
+    legacySiteHosts: legacySiteHosts(),
     siteScheme,
     platformHost,
     sharedSessionDomain: platformHost === siteBaseHost && baseName.includes('.') && !/^[\d.]+$/.test(baseName) ? baseName : null,
@@ -75,6 +81,10 @@ export function platformConfig(): PlatformConfig {
     feedback: { apiBase: env('PT_FEEDBACK_API_BASE', 'https://apps.gospelambition.org'), projectId: env('PT_FEEDBACK_PROJECT_ID') },
     inbox: { slugAddresses: env('INBOX_SLUG_ADDRESSES') === 'true' }
   }
+}
+
+export function legacySiteHosts(): string[] {
+  return env('PT_LEGACY_SITE_HOSTS').split(',').map(h => h.trim().toLowerCase()).filter(Boolean)
 }
 
 export function platformOrigin(): string {

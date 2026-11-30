@@ -37,7 +37,7 @@ export interface PtSiteResponse {
   url: string
   subdomainUrl: string
   brand: { color: string, textColor: string, tooPale: boolean }
-  domains: { id: string, hostname: string, status: string, verification: any, last_checked_at: string | null, activated_at: string | null }[]
+  domains: { id: string, hostname: string, status: string, verification: any, last_checked_at: string | null, activated_at: string | null, legacy: boolean }[]
   directory: { status: string, requested_at: string | null, reviewed_at: string | null } | null
   currentCampaign: (Record<string, any> & { state: string }) | null
   campaignCount: number
