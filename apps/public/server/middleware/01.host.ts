@@ -135,7 +135,8 @@ export default defineEventHandler(async (event) => {
 
   const segs = pathname.split('/').filter(Boolean).map(s => decodeURIComponent(s))
 
-  if (segs.length === 1 && segs[0] === 'admin' && isGet) {
+  // `/admin`, and WordPress's admin paths for champions used to them, open the site in the admin app.
+  if (segs.length === 1 && ['admin', 'wp-admin', 'wp-login.php'].includes(segs[0]!) && isGet) {
     return sendRedirect(event, `${new URL(platformConfig().adminUrl).origin}/@${resolved.slug}/site`, 302)
   }
 

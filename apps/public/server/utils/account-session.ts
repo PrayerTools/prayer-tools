@@ -25,14 +25,19 @@ function sessionScope(event: H3Event): { key: string, cookieDomain: string | nul
   return { key: requestHost(event), cookieDomain: null }
 }
 
-export async function startAccountSession(event: H3Event, userId: string): Promise<void> {
+// `signedInAt` is when the person proved who they are, for a sign-in handed
+// over from another app; the session starts then rather than now.
+export async function startAccountSession(event: H3Event, userId: string, opts: { signedInAt?: Date | null } = {}): Promise<void> {
   const id = randomUUID()
   const token = `${id}.${randomToken(32)}`
   const ip = clientIp(event)
   const scope = sessionScope(event)
+  const now = new Date()
+  const signedInAt = opts.signedInAt && opts.signedInAt < now ? opts.signedInAt : now
   await useDb().insertInto('pt_account_session').values({
     id,
     user_id: userId,
+    created_at: signedInAt,
     host: scope.key,
     token_hash: hashToken(token),
     expires_at: new Date(Date.now() + SESSION_DAYS * 86_400_000),
@@ -41,7 +46,7 @@ export async function startAccountSession(event: H3Event, userId: string): Promi
   }).execute()
   setSessionCookie(event, token, SESSION_DAYS * 86_400, scope.cookieDomain)
   event.context.accountUserId = userId
-  event.context.accountSignedInAt = new Date()
+  event.context.accountSignedInAt = signedInAt
 }
 
 function sessionIdOf(token: string): string | null {

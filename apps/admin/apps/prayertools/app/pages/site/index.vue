@@ -78,6 +78,20 @@ async function dismissOnboarding() {
   }
 }
 
+// Opens the campaign signed in on the site, so its account menu links back here.
+// The tab opens before the request so the browser doesn't block it as a pop-up.
+async function viewSite(e: MouseEvent) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+  e.preventDefault()
+  const url = new URL(campaignUrl.value)
+  const tab = window.open('', '_blank')
+  const res = await $fetch<{ url: string }>('/api/pt/site/sign-in-link', { method: 'POST', body: { path: `${url.pathname}${url.search}` } }).catch(() => null)
+  const target = res?.url ?? url.href
+  if (!tab) return window.open(target, '_blank', 'noopener')
+  tab.opener = null
+  tab.location.href = target
+}
+
 async function copyLink() {
   if (!campaignUrl.value) return
   await navigator.clipboard.writeText(campaignUrl.value)
@@ -160,6 +174,7 @@ const linkSections = computed(() => [
             label="View site"
             size="lg"
             class="dashboard-status-action"
+            @click="viewSite"
           />
           <UButton
             v-if="status === 'published' && campaign?.published_at"

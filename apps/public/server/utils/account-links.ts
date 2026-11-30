@@ -153,6 +153,8 @@ export function signInFromSite(event: H3Event, ctx: SiteContext) {
 export async function claimHandoff(event: H3Event, ctx: SiteContext, code: string) {
   const row = await takeAuthCode(useDb(), code, 'handoff', ctx.host)
   const back = safeReturnPath(getQuery(event).return)
-  if (row) await startAccountSession(event, row.user_id)
+  if (row && (await sessionUserId(event)) !== row.user_id) {
+    await startAccountSession(event, row.user_id, { signedInAt: row.authenticated_at ? new Date(row.authenticated_at) : null })
+  }
   return sendRedirect(event, back, 302)
 }
