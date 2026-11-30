@@ -84,6 +84,19 @@ export function siteColor(plans: CampaignPlan[], selected: number): string | nul
 const STENCIL_PATH = '/wp-content/plugins/disciple-tools-prayer-campaigns/porches/generic/site/img/stencil-header.png'
 export const isStencil = (url: string | null | undefined): boolean => !!url && url.endsWith(STENCIL_PATH)
 
+// Campaigns without a header of their own take the header (and its tint) of
+// the campaign WordPress showed on the home page, so the site keeps the old
+// look whichever campaign v3 shows.
+export function shareHomeHeader(plans: CampaignPlan[], selected: number): void {
+  const home = plans.find(p => p.wpId === selected)?.branding
+  if (!home?.image_url || isStencil(home.image_url)) return
+  for (const p of plans) {
+    if (p.branding.image_url && !isStencil(p.branding.image_url)) continue
+    const { tint: _, ...own } = p.branding
+    p.branding = { ...own, image_url: home.image_url, ...(home.tint === false ? { tint: false as const } : {}) }
+  }
+}
+
 const isoUtc = (ts: number) => new Date(ts * 1000).toISOString().slice(0, 10)
 
 export function validTimezone(tz: string | null | undefined): string | null {
@@ -107,7 +120,8 @@ function campaignSlug(raw: string | null, taken: Set<string>, fallback: string):
 }
 
 // `domain` is the site's, for the address of the plugin's stencil header.
-export function planCampaigns(posts: WpPost[], meta: Map<number, Meta>, now = new Date(), domain: string | null = null): CampaignPlan[] {
+// `selected` is the campaign WordPress showed on the home page.
+export function planCampaigns(posts: WpPost[], meta: Map<number, Meta>, now = new Date(), domain: string | null = null, selected = 0): CampaignPlan[] {
   const taken = new Set<string>()
   const plans = posts.map((p, i): CampaignPlan => {
     const m = meta.get(p.ID)
@@ -182,10 +196,12 @@ export function planCampaigns(posts: WpPost[], meta: Map<number, Meta>, now = ne
   })
 
   // Main campaigns don't overlap: a dated campaign overlapping an earlier
-  // main one becomes a side campaign.
+  // main one becomes a side campaign. The dated campaign WordPress showed on
+  // the home page goes first, so it stays main.
   const mains: CampaignPlan[] = []
   const end = (c: CampaignPlan) => c.endDate ?? (c.endedAt ? c.endedAt.toISOString().slice(0, 10) : '9999-12-31')
-  for (const c of [...plans].sort((a, b) => a.startDate.localeCompare(b.startDate))) {
+  const home = (c: CampaignPlan) => Number(c.wpId === selected && !!c.endDate)
+  for (const c of [...plans].sort((a, b) => home(b) - home(a) || a.startDate.localeCompare(b.startDate))) {
     const overlap = mains.find(o => o.startDate <= end(c) && c.startDate <= end(o))
     if (!overlap) mains.push(c)
     else if (c.endDate) c.kind = 'side'

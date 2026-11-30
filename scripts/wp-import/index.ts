@@ -24,7 +24,7 @@ import { isLanguage } from '@prayertools/shared/languages'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
 import type { CampaignBranding } from '@prayertools/shared/db/schema'
 import { connectWp, languageOf, metaOf, networkTable, options, postsOf, table, tableExists, unserialize, wpDate, WP_PREFIX } from './wp'
-import { campaignUse, emptyOverlaps, peopleGroupsOf, placesOf, planCampaigns, isStencil, siteColor } from './campaigns'
+import { campaignUse, emptyOverlaps, peopleGroupsOf, placesOf, planCampaigns, isStencil, shareHomeHeader, siteColor } from './campaigns'
 import { importSignupFields } from './signup-fields'
 import { landingText, translationsOf, type LandingText } from './landing'
 import { importMessages, type MessageCounts } from './messages'
@@ -178,10 +178,11 @@ async function importBlog(b: typeof blogs[number]): Promise<SiteReport> {
   const posts = await postsOf(wp, b.blog_id, 'campaigns')
   const meta = await metaOf(wp, b.blog_id, posts.map(p => p.ID))
   const selected = Number((await options(wp, b.blog_id, ['dt_campaign_selected_campaign'])).get('dt_campaign_selected_campaign')) || 0
-  const skippedCampaigns = emptyOverlaps(planCampaigns(posts, meta, now, b.domain), await campaignUse(wp, b.blog_id), selected)
+  const skippedCampaigns = emptyOverlaps(planCampaigns(posts, meta, now, b.domain, selected), await campaignUse(wp, b.blog_id), selected)
   const kept = posts.filter(p => !skippedCampaigns.has(p.ID))
   for (const p of posts) if (skippedCampaigns.has(p.ID)) out.warnings.push(`${p.post_title}: empty and overlaps another open-ended campaign; not imported`)
-  const plans = planCampaigns(kept, meta, now, b.domain)
+  const plans = planCampaigns(kept, meta, now, b.domain, selected)
+  shareHomeHeader(plans, selected)
   const places = await placesOf(wp, b.blog_id, meta)
   const peopleGroups = await peopleGroupsOf(wp, b.blog_id)
   const translations = await translationsOf(wp, b.blog_id)
