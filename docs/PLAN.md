@@ -101,6 +101,22 @@ port `splash_transition.dart`.
 `flutter analyze` clean, colour-rule grep, widget smoke tests (light, dark,
 campaign colour), README.
 
+## Status (2026-11-30)
+
+All phases implemented. Checked on the iOS simulator (iPhone 18 Pro) and a
+Pixel 6 (Android 17), light and dark. Differences from the plan:
+
+- `material_ui` turned out to be compatible: go_router 18 already imports it,
+  so routes keep their plain builders.
+- Strings live in `lib/strings/app_strings.dart`, generated from DOXA's English
+  strings; call sites use `AppStrings.of(context)` as they used DOXA's lookup.
+- Buttons are sentence case (DOXA's were all caps), as the site's are.
+- The Home map button became "Browse campaigns".
+- Debug adds "Skip onboarding with sample campaigns" and the link
+  `prayertools:///debug/skip-onboarding`; Gallery and Debug open before
+  onboarding is done (debug builds only).
+- Android compiles against SDK 37 (required by flutter_local_notifications 23).
+
 ## Needed from the user
 - Logo: transparent PNG/SVG that reads on cream and navy (or light + dark
   versions).

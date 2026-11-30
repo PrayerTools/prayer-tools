@@ -1,5 +1,5 @@
 name: mobile_prayer_tools
-description: "A new Flutter project."
+description: "Prayer.Tools mobile app — pray for campaigns on prayer.tools."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -30,11 +30,31 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   material_ui: ^1.1.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  go_router: ^18.1.4
+  shared_preferences: ^2.5.6
+  flutter_svg: ^2.5.1
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
+  app_settings: ^9.1.0
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+  qr_flutter: ^4.1.0
+  cached_network_image: ^4.0.7
+  flutter_cache_manager: ^3.5.0
+  intl: ^0.20.3
+  package_info_plus: ^10.2.2
+  hyphenatorx:
+    path: third_party/hyphenatorx
+  cupertino_ui: ^1.1.7
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -46,6 +66,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -57,6 +78,13 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/icons/
+    - assets/images/
+    - assets/flags/
+    - assets/sample/
+    - assets/thank_you_verses.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -88,3 +116,21 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Native launch screen. Regenerate with `dart run flutter_native_splash:create`.
+# Cream with the dark-lettered logo, or navy with the light-lettered logo when
+# the device is in dark mode. lib/components/misc/splash_transition.dart
+# continues from it, so keep the colours and logo sizes in step with it.
+flutter_native_splash:
+  color: "#FFFAF5"
+  color_dark: "#141C26"
+  image: assets/splash/splash_logo_light.png
+  image_dark: assets/splash/splash_logo_dark.png
+  android_12:
+    color: "#FFFAF5"
+    color_dark: "#141C26"
+    image: assets/splash/splash_android12_light.png
+    image_dark: assets/splash/splash_android12_dark.png
+  ios: true
+  android: true
+  web: false
