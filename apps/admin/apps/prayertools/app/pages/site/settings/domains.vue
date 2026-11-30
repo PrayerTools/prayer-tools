@@ -72,10 +72,6 @@ async function remove() {
 function records(d: Domain): { type: string, name: string, value: string }[] {
   return d.verification?.records?.length ? d.verification.records : [{ type: 'CNAME', name: d.hostname, value: meta.value?.fallbackOrigin ?? '' }]
 }
-async function copy(text: string) {
-  await navigator.clipboard.writeText(text)
-  toast.ok('Copied')
-}
 </script>
 
 <template>
@@ -196,13 +192,12 @@ async function copy(text: string) {
                       </td>
                       <td class="py-1 break-all">
                         <span class="me-1">{{ r.value }}</span>
-                        <UButton
+                        <PtCopyButton
+                          :text="r.value"
                           size="xs"
                           variant="ghost"
                           color="neutral"
-                          icon="i-lucide-copy"
                           aria-label="Copy value"
-                          @click="copy(r.value)"
                         />
                       </td>
                     </tr>

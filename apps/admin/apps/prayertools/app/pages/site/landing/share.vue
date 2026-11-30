@@ -60,10 +60,6 @@ const previewLayouts = [{ value: 'large', label: 'Large image' }, { value: 'smal
 const langItems = computed(() => (site.value?.site.languages ?? []).map(l => ({ label: languageName(meta.value, l), value: l, icon: languageFlag(l) })))
 const langDir = computed(() => meta.value?.languages.find(l => l.code === lang.value)?.dir ?? 'ltr')
 
-async function copy(text: string, what = 'Link') {
-  await navigator.clipboard.writeText(text)
-  toast.ok(`${what} copied`)
-}
 function download(href: string, filename: string) {
   const a = document.createElement('a')
   a.href = href
@@ -188,10 +184,9 @@ async function setShareImage(image: { url: string, sourceUrl: string, crop: Imag
                 readonly
                 class="flex-1 font-mono"
               />
-              <UButton
-                icon="i-lucide-copy"
+              <PtCopyButton
+                :text="data.url"
                 aria-label="Copy link"
-                @click="copy(data.url)"
               />
             </div>
             <p class="text-xs text-muted">
@@ -374,12 +369,11 @@ async function setShareImage(image: { url: string, sourceUrl: string, crop: Imag
                 label="Share on WhatsApp"
                 color="success"
               />
-              <UButton
+              <PtCopyButton
+                :text="shareText"
                 variant="outline"
                 color="neutral"
-                icon="i-lucide-copy"
                 label="Copy message"
-                @click="copy(shareText, 'Message')"
               />
             </div>
           </div>

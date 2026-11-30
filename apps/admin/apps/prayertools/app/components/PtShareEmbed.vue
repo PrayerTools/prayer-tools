@@ -14,7 +14,6 @@ const props = defineProps<{
 }>()
 
 const { data: meta } = usePtMeta()
-const toast = usePtToast()
 
 const lang = ref(props.defaultLanguage)
 watch(() => props.defaultLanguage, (l) => {
@@ -40,11 +39,6 @@ function onMessage(e: MessageEvent) {
 }
 onMounted(() => window.addEventListener('message', onMessage))
 onBeforeUnmount(() => window.removeEventListener('message', onMessage))
-
-async function copy() {
-  await navigator.clipboard.writeText(snippet.value)
-  toast.ok('Embed code copied')
-}
 </script>
 
 <template>
@@ -81,10 +75,9 @@ async function copy() {
             class="flex-1 font-mono"
             aria-label="Embed code"
           />
-          <UButton
-            icon="i-lucide-copy"
+          <PtCopyButton
+            :text="snippet"
             aria-label="Copy embed code"
-            @click="copy"
           />
         </div>
       </div>

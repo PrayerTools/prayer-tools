@@ -92,12 +92,6 @@ async function viewSite(e: MouseEvent) {
   tab.location.href = target
 }
 
-async function copyLink() {
-  if (!campaignUrl.value) return
-  await navigator.clipboard.writeText(campaignUrl.value)
-  toast.ok('Link copied')
-}
-
 // The dashboard's links, under the same headings as the left menu.
 const linkSections = computed(() => [
   { title: 'Site', links: [
@@ -240,13 +234,13 @@ const linkSections = computed(() => [
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-mono text-sm break-all">{{ campaignUrl }}</span>
-              <UButton
+              <PtCopyButton
+                v-if="campaignUrl"
+                :text="campaignUrl"
                 size="xs"
                 variant="ghost"
                 color="neutral"
-                icon="i-lucide-copy"
                 aria-label="Copy link"
-                @click="copyLink"
               />
             </div>
             <p

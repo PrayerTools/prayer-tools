@@ -228,10 +228,6 @@ async function preview() {
   const res = await $fetch<{ key: string }>('/api/pt/site/preview-key')
   previewUrl.value = ptPreviewUrl(site.value!.url, res.key)
 }
-async function copy(text: string) {
-  await navigator.clipboard.writeText(text)
-  toast.ok('Copied')
-}
 const directoryBusy = ref(false)
 async function directory(listed: boolean) {
   directoryBusy.value = true
@@ -633,10 +629,9 @@ watch(tab, (t) => {
                 readonly
                 class="flex-1 font-mono"
               />
-              <UButton
-                icon="i-lucide-copy"
+              <PtCopyButton
+                :text="previewUrl"
                 aria-label="Copy preview link"
-                @click="copy(previewUrl)"
               />
             </div>
           </template>
