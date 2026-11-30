@@ -9,7 +9,7 @@
   "tenancy": {
     "pkg": "@nuxtinator/tenancy",
     "version": "latest",
-    "ref": "@nuxtinator/tenancy@3.10.1",
+    "ref": "@nuxtinator/tenancy@3.10.2",
     "source": "github:Nuxtinator/nuxtinator/layers/tenancy",
     "tagPrefix": "@nuxtinator/tenancy@"
   },
@@ -23,14 +23,14 @@
   "social-auth": {
     "pkg": "@nuxtinator/social-auth",
     "version": "latest",
-    "ref": "@nuxtinator/social-auth@0.5.2",
+    "ref": "@nuxtinator/social-auth@0.5.3",
     "source": "github:Nuxtinator/nuxtinator/layers/social-auth",
     "tagPrefix": "@nuxtinator/social-auth@"
   },
   "oauth": {
     "pkg": "@nuxtinator/oauth",
     "version": "latest",
-    "ref": "@nuxtinator/oauth@1.4.1",
+    "ref": "@nuxtinator/oauth@1.4.2",
     "source": "github:Nuxtinator/nuxtinator/layers/oauth",
     "tagPrefix": "@nuxtinator/oauth@"
   },
@@ -44,28 +44,28 @@
   "ai": {
     "pkg": "@nuxtinator/ai",
     "version": "latest",
-    "ref": "@nuxtinator/ai@0.10.2",
+    "ref": "@nuxtinator/ai@0.10.3",
     "source": "github:Nuxtinator/nuxtinator/layers/ai",
     "tagPrefix": "@nuxtinator/ai@"
   },
   "records": {
     "pkg": "@nuxtinator/records",
     "version": "latest",
-    "ref": "@nuxtinator/records@0.7.1",
+    "ref": "@nuxtinator/records@0.7.2",
     "source": "github:Nuxtinator/nuxtinator/layers/records",
     "tagPrefix": "@nuxtinator/records@"
   },
   "crm": {
     "pkg": "@nuxtinator/crm",
     "version": "latest",
-    "ref": "@nuxtinator/crm@0.6.1",
+    "ref": "@nuxtinator/crm@0.6.2",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/crm",
     "tagPrefix": "@nuxtinator/crm@"
   },
   "inbox": {
     "pkg": "@nuxtinator/inbox",
     "version": "^1",
-    "ref": "@nuxtinator/inbox@1.0.3",
+    "ref": "@nuxtinator/inbox@1.0.4",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/inbox",
     "tagPrefix": "@nuxtinator/inbox@"
   }

@@ -50,7 +50,7 @@
     },
     "apps/admin/_layers/ai": {
       "name": "@nuxtinator/ai",
-      "version": "0.10.2",
+      "version": "0.10.3",
       "dependencies": {
         "tinfoil": "^1.2.1",
       },
@@ -101,7 +101,7 @@
     },
     "apps/admin/_layers/crm": {
       "name": "@nuxtinator/crm",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
         "@nuxtinator/records": "*",
@@ -117,7 +117,7 @@
     },
     "apps/admin/_layers/inbox": {
       "name": "@nuxtinator/inbox",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "dependencies": {
         "croner": "^10.0.1",
         "dompurify": "^3.4.13",
@@ -182,7 +182,7 @@
     },
     "apps/admin/_layers/oauth": {
       "name": "@nuxtinator/oauth",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
       },
@@ -196,7 +196,7 @@
     },
     "apps/admin/_layers/records": {
       "name": "@nuxtinator/records",
-      "version": "0.7.1",
+      "version": "0.7.2",
       "dependencies": {
         "fractional-indexing": "^3.2.0",
       },
@@ -214,7 +214,7 @@
     },
     "apps/admin/_layers/social-auth": {
       "name": "@nuxtinator/social-auth",
-      "version": "0.5.2",
+      "version": "0.5.3",
       "dependencies": {
         "jsonwebtoken": "^9.0.2",
       },
@@ -234,7 +234,7 @@
     },
     "apps/admin/_layers/tenancy": {
       "name": "@nuxtinator/tenancy",
-      "version": "3.10.1",
+      "version": "3.10.2",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
       },
