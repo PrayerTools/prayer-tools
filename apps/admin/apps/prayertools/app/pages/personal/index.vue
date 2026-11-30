@@ -213,35 +213,17 @@ async function deleteBlock(id: string) {
           >
             From {{ editing.owner_name }} · {{ editing.role === 'editor' ? 'Can edit' : 'Can view' }}
           </p>
-          <div class="relative">
-            <img
+          <UFormField>
+            <template #label>
+              Framing <InfoTip text="Where this image sits when it fills a campaign's hero. The boxes show what wide screens and phones show; drag over the picture to move them." />
+            </template>
+            <PtHeroFrame
+              v-model:x="editing.focal_x"
+              v-model:y="editing.focal_y"
               :src="editing.url"
-              alt=""
-              class="w-full rounded-md"
-            >
-            <span
-              class="absolute size-4 rounded-full border-2 border-white bg-(--ui-primary) -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-              :style="{ left: `${editing.focal_x * 100}%`, top: `${editing.focal_y * 100}%` }"
+              :disabled="editing.role === 'viewer'"
             />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <UFormField label="Focal point (across)">
-              <USlider
-                v-model="editing.focal_x"
-                :min="0"
-                :max="1"
-                :step="0.05"
-              />
-            </UFormField>
-            <UFormField label="Focal point (down)">
-              <USlider
-                v-model="editing.focal_y"
-                :min="0"
-                :max="1"
-                :step="0.05"
-              />
-            </UFormField>
-          </div>
+          </UFormField>
           <PtTranslatableInput
             v-model="editing.alt"
             :languages="Object.keys(editing.alt?.values ?? { en: '' })"
