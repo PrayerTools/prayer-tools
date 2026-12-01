@@ -1,0 +1,18 @@
+# Test droplet (do.prayer.tools). Cloudflare proxies every host here, and Caddy
+# presents a Cloudflare origin certificate for do.prayer.tools and *.do.prayer.tools.
+
+(origin_tls) {
+	tls /etc/caddy/certs/origin-do.pem /etc/caddy/certs/origin-do.key
+}
+
+app.do.prayer.tools {
+	import origin_tls
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+do.prayer.tools, *.do.prayer.tools {
+	import origin_tls
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3001
+}

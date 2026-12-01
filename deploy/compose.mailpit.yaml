@@ -1,0 +1,10 @@
+# Test-only mail catcher: with MAIL_TRANSPORT=smtp and SMTP_HOST=mailpit, the
+# admin app and the worker deliver here and nothing leaves the droplet. The UI
+# listens on the droplet's loopback only; reach it through an SSH tunnel
+# (ssh -L 8025:127.0.0.1:8025 deploy@<droplet>).
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped

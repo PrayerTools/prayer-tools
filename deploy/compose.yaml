@@ -1,0 +1,47 @@
+# The three prayer.tools processes on one droplet. Caddy on the host forwards
+# to the two published ports; each service reads its own env file.
+# IMAGE_PREFIX selects where images come from: unset, they are the ones built
+# on the droplet from ./src; set to a registry path ending in "/", e.g.
+# ghcr.io/prayertools/prayer-tools/, they are pulled from there.
+name: prayertools
+
+services:
+  admin:
+    image: ${IMAGE_PREFIX:-prayertools-}admin:${TAG:-latest}
+    build:
+      context: ./src
+      dockerfile: apps/admin/Dockerfile
+    env_file: admin.env
+    environment:
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      # Uploads land here when no object storage is configured.
+      - admin-data:/app/.data
+    restart: unless-stopped
+
+  public:
+    image: ${IMAGE_PREFIX:-prayertools-}public:${TAG:-latest}
+    build:
+      context: ./src
+      dockerfile: apps/public/Dockerfile
+    env_file: public.env
+    environment:
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3001:3000"
+    restart: unless-stopped
+
+  worker:
+    image: ${IMAGE_PREFIX:-prayertools-}worker:${TAG:-latest}
+    build:
+      context: ./src
+      dockerfile: apps/worker/Dockerfile
+    env_file: worker.env
+    # The worker finishes in-flight work for up to SHUTDOWN_TIMEOUT_MS (120 s) on SIGTERM.
+    stop_grace_period: 130s
+    restart: unless-stopped
+
+volumes:
+  admin-data:
