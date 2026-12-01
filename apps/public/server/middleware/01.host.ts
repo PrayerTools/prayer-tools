@@ -14,6 +14,7 @@ import { buildSiteContext, resolveSiteCached } from '../utils/site-context'
 import { PREVIEW_COOKIE, previewCookieMatches, setPreviewCookie } from '../utils/cookies'
 import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, unsubscribePost, verifyLink } from '../utils/actions'
 import { isLegacyPath } from '../utils/legacy-paths'
+import { isHealthPath } from '../lib/health'
 import { siteAliasTarget } from '../utils/site-alias'
 import { editorAccess } from '../utils/editor'
 import { setFrameHeaders } from '../utils/framing'
@@ -56,7 +57,7 @@ function marketingUrl(): string {
 
 export default defineEventHandler(async (event) => {
   const pathname = event.path.split('?')[0]!
-  if (isAsset(pathname)) return
+  if (isAsset(pathname) || isHealthPath(pathname)) return
   const host = requestHost(event)
   const kind = classifyHost(host)
   event.context.hostKind = kind.kind

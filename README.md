@@ -64,6 +64,8 @@ ADMIN_URL=http://localhost:2480 DATABASE_URL=… PUBLIC_URL=http://localhost:348
 
 One image per process: `apps/<app>/Dockerfile`, built with the repo root as context. The public and worker images install only their own workspace's dependencies, plus the mail kernel fetched at the tag `layers.lock.json` pins; the public image ships just the Nitro `.output` on Node. Two DB URLs everywhere (`DATABASE_URL` BYPASSRLS, `APP_DATABASE_URL` RLS); the public server only needs the RLS one. PgBouncer in transaction mode is supported (`prepare: false`, GUCs are `SET LOCAL`). Behind a proxy, set `PT_TRUST_PROXY=true` on the public server so it reads the visitor's host and address from the forwarded headers; without it those headers are ignored.
 
+The admin app and the public server answer `GET /_health/live` (the process is serving) and `GET /_health/ready` (the database answers and, on the admin app, boot migrations have finished; 503 otherwise) on any host, never cached. Both return the commit the image was built from (`PT_RELEASE`, a build argument). Each image's `HEALTHCHECK` calls the first.
+
 ## Mail
 
 All mail goes through Nuxtinator's mail kernel (`@nuxtinator/mail`). Provider accounts, domains, the domain each stream sends from, and suppressions are managed on the admin app's **Admin → Email**; a site can send from its own domain once it proves it owns it. prayer.tools' streams are defined once in `@prayertools/shared/email/mail`:
