@@ -12,6 +12,7 @@ export interface PtMeta {
   siteScheme: string
   donateUrl: string
   fallbackOrigin: string
+  customDomains: boolean
   turnstileSiteKey: string
   feedback: { apiBase: string, projectId: string }
 }

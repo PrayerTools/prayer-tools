@@ -7,6 +7,7 @@ import { jsonb } from '@prayertools/shared/db/json'
 import { isLegacySiteHost } from '@prayertools/shared/site'
 
 export default definePtHandler('pt.site.manage', async (event, tx, ctx) => {
+  if (!platformConfig().customDomains) ptBadRequest('Custom domains are not available yet.')
   const { hostname } = await ptBody<{ hostname?: string }>(event)
   const host = String(hostname ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/\.$/, '')
   if (!HOSTNAME_RE.test(host)) ptBadRequest('Enter a domain like pray.example.org.')

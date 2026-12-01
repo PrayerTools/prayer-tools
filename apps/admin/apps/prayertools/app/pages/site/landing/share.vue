@@ -189,7 +189,10 @@ async function setShareImage(image: { url: string, sourceUrl: string, crop: Imag
                 aria-label="Copy link"
               />
             </div>
-            <p class="text-xs text-muted">
+            <p
+              v-if="activeDomain || meta?.customDomains"
+              class="text-xs text-muted"
+            >
               <template v-if="activeDomain">
                 Your own domain is active, so this is the address to share. The prayer.tools address redirects to it.
               </template>
