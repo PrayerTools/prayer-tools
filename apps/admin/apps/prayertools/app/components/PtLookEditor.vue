@@ -327,7 +327,8 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                   <UButton
                     v-if="!rowOpen('color')"
                     label="Change"
-                    variant="link"
+                    size="sm"
+                    variant="outline"
                     color="neutral"
                     @click="open = 'color'"
                   />
@@ -377,7 +378,8 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                   <UButton
                     v-if="!rowOpen('logo')"
                     label="Change"
-                    variant="link"
+                    size="sm"
+                    variant="outline"
                     color="neutral"
                     @click="open = 'logo'"
                   />
@@ -500,7 +502,8 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                   <UButton
                     v-if="!rowOpen('description')"
                     label="Change"
-                    variant="link"
+                    size="sm"
+                    variant="outline"
                     color="neutral"
                     @click="open = 'description'"
                   />
@@ -564,7 +567,8 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                   <UButton
                     v-if="!rowOpen('image')"
                     label="Change"
-                    variant="link"
+                    size="sm"
+                    variant="outline"
                     color="neutral"
                     @click="open = 'image'"
                   />
@@ -698,7 +702,8 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                   <UButton
                     v-else-if="!rowOpen(r.part)"
                     label="Change"
-                    variant="link"
+                    size="sm"
+                    variant="outline"
                     color="neutral"
                     @click="open = r.part"
                   />
