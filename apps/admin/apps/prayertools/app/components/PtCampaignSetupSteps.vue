@@ -342,7 +342,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
         :campaign-id="campaign.id"
         :focus="focus ?? undefined"
         guided
-        save-label="Next: Landing page"
+        save-label="Next up: Landing page"
         @saved="goTo('landing')"
       >
         <template #heading>
