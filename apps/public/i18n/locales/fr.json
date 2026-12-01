@@ -238,7 +238,7 @@
     "sign_in": "Se connecter"
   },
   "commitment": {
-    "how_often": "Fréquence",
+    "how_often": "À quelle fréquence ?",
     "daily": "Tous les jours",
     "weekly": "Certains jours de la semaine",
     "days": "Quels jours",
