@@ -180,6 +180,10 @@
     "prompt_body": "Conhece alguém que também oraria? Envie o link para essa pessoa."
   },
   "signup": {
+    "schedule_summary": "Seu horário de oração",
+    "daily_time": "Diariamente",
+    "selected_weekdays": "Dias selecionados",
+    "dates_and_times": "Escolher datas e horários",
     "duration_title": "Vou orar por",
     "commitment_title": "Compromisso de oração",
     "contact_info": "Dados de contato",

@@ -562,6 +562,7 @@ export interface PtReminderSentTable {
   commitment_id: string
   org_id: Generated<string>
   local_date: DateOnly
+  slot_key: Generated<string>
   sent_at: Timestamp
 }
 

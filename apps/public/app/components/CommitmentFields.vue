@@ -7,7 +7,7 @@ import { MONTH_DAYS } from '@prayertools/shared/schedule'
 import type { CommitmentInput } from '~/utils/commitment'
 
 const model = defineModel<CommitmentInput>({ required: true })
-const props = defineProps<{ durationRule: 'required' | 'optional' | 'hidden', durations: number[], idPrefix: string, lang: string, section?: 'schedule' | 'duration' | 'weekdays' | 'time', cadence?: Cadence }>()
+const props = defineProps<{ durationRule: 'required' | 'optional' | 'hidden', durations: number[], idPrefix: string, lang: string, section?: 'schedule' | 'duration' | 'time', cadence?: Cadence }>()
 const { t } = useI18n()
 
 const frequencies = computed(() => [
@@ -65,7 +65,7 @@ const showFrequency = computed(() => !props.section || props.section === 'schedu
     <UFormField v-if="!section || section === 'time'" :label="t(section === 'time' ? 'signup.pick_time' : 'commitment.time')" :name="`${idPrefix}-time`" required>
       <TimePicker :id="`${idPrefix}-time`" v-model="model.time" :lang="lang" required class="w-40" />
     </UFormField>
-    <UFormField v-if="section === 'weekdays' || (showFrequency && model.frequency === 'weekly')" :label="t('commitment.days')" :name="`${idPrefix}-days`" class="col-span-full" required>
+    <UFormField v-if="showFrequency && model.frequency === 'weekly'" :label="t('commitment.days')" :name="`${idPrefix}-days`" class="col-span-full" required>
       <UCheckboxGroup v-model="days" :items="weekdays" orientation="horizontal" :ui="{ fieldset: 'flex-wrap gap-y-2' }" />
     </UFormField>
     <UFormField v-if="!section && durationRule !== 'hidden'" :label="t('commitment.duration')" :name="`${idPrefix}-duration`" :required="durationRule === 'required'">

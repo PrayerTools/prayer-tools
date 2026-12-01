@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { SignupFormView } from '~~/shared/view'
+import { parseDate, type DateValue } from '@internationalized/date'
 import { coverageByTimeOfDay, slotsInRange, type CoverageCalendar } from '@prayertools/shared/coverage'
 import { languageFlag } from '@prayertools/shared/languages'
-import { browserTimezone, formatTime, newCommitment, timezones, type CommitmentInput } from '~/utils/commitment'
+import { browserTimezone, describeRule, formatMinutes, formatTime, newCommitment, timezones, type CommitmentInput } from '~/utils/commitment'
 
 // `embedded`: inside another website's frame, where this site's cookies are not
 // sent, so sign-in is left out and a finished signup stays on the form.
@@ -13,7 +14,6 @@ const { t, n } = useI18n()
 const route = useRoute()
 
 const campaign = computed(() => site.value.campaign!)
-const tzItems = timezones()
 const isCoverage = computed(() => campaign.value.goal === 'coverage')
 const showPrayerOptions = computed(() => isCoverage.value && campaign.value.cadence !== 'monthly')
 const defaultReminderTime = '07:00'
@@ -35,7 +35,8 @@ const state = reactive({
   name: '',
   language: site.value.lang,
   timezone: 'UTC',
-  prayerOption: 'daily' as 'daily' | 'weekly' | 'flexible',
+  prayerOption: 'daily' as 'daily' | 'dates',
+  reminderOnly: false,
   commitments: [blankCommitment()] as CommitmentInput[],
   picks: [] as string[],
   siteUpdates: false,
@@ -44,14 +45,28 @@ const state = reactive({
   answers: {} as Record<string, string | boolean>,
   turnstile: ''
 })
-const recurringCommitments = computed(() => state.picks.length && state.commitments.length === 1 && !state.commitments[0]?.time
-  ? []
-  : state.commitments)
-const flexible = computed(() => showPrayerOptions.value && state.prayerOption === 'flexible')
+const timezoneOpen = ref(false)
+const availableTimezones = timezones()
+const timezoneGroups = computed(() => [{
+  id: 'timezones',
+  items: [state.timezone, ...availableTimezones.filter(timezone => timezone !== state.timezone)].map(timezone => ({
+    label: timezone.replaceAll('_', ' '),
+    onSelect: () => {
+      state.timezone = timezone
+      timezoneOpen.value = false
+    }
+  }))
+}])
+const pickDates = computed(() => isCoverage.value && (!showPrayerOptions.value || state.prayerOption === 'dates'))
+const recurringCommitments = computed(() => {
+  if (!pickDates.value) return state.commitments
+  if (showPrayerOptions.value || (state.picks.length && state.commitments.length === 1 && !state.commitments[0]?.time)) return []
+  return state.commitments
+})
+const flexible = computed(() => showPrayerOptions.value && state.reminderOnly)
 const prayerOptions = computed(() => [
-  { value: 'daily', label: t('signup.path_daily'), description: t('signup.path_daily_help') },
-  { value: 'weekly', label: t('signup.path_weekly') },
-  { value: 'flexible', label: t('signup.path_flexible'), description: t('signup.path_flexible_help', { time: formatTime(defaultReminderTime, site.value.lang) }) }
+  { value: 'daily', label: t('signup.daily_time') },
+  { value: 'dates', label: t('signup.dates_and_times') }
 ])
 const sending = ref(false)
 const error = ref<string | null>(null)
@@ -60,8 +75,8 @@ const stepHeadingId = useId()
 const stepHeading = ref<HTMLHeadingElement | null>(null)
 const stepTitles = ['signup.commitment_title', 'signup.when_title', 'signup.contact_info']
 const selectedDate = ref<string>()
+const dateCalendarOpen = ref(false)
 const selectedPeriod = ref<number>()
-const pickDates = ref(!showPrayerOptions.value)
 const periodLabels = ['signup.overnight', 'signup.morning', 'signup.afternoon', 'signup.evening']
 const slotStyles = {
   open: { label: 'signup.slot_open', class: 'border-stone-300 bg-white text-stone-800' },
@@ -86,6 +101,19 @@ const date = computed({
   get: () => dateOptions.value.some(option => option.value === selectedDate.value) ? selectedDate.value : dateOptions.value[0]?.value,
   set: value => { selectedDate.value = value }
 })
+const dateCalendarValue = computed(() => date.value ? parseDate(date.value) : undefined)
+const firstCalendarDate = computed(() => dateOptions.value[0] ? parseDate(dateOptions.value[0].value) : undefined)
+const lastCalendarDate = computed(() => {
+  const last = dateOptions.value.at(-1)
+  return last ? parseDate(last.value) : undefined
+})
+const selectedDateLabel = computed(() => dateOptions.value.find(option => option.value === date.value)?.label)
+
+function selectCalendarDate(value: DateValue | undefined) {
+  if (!value) return
+  date.value = value.toString()
+  dateCalendarOpen.value = false
+}
 watch([date, pickDates], () => { selectedPeriod.value = undefined })
 const slotOptions = computed(() => {
   const calendar = coverage.value
@@ -172,7 +200,7 @@ const appleUrl = computed(() => props.form.signIn.apple ? `${signInUrl.value}&wi
 
 // Google / Apple sign-in leaves the page; what was filled in waits in this tab.
 const draftKey = computed(() => `pt-signup-draft:${campaign.value.id}`)
-const DRAFT_FIELDS = ['email', 'name', 'language', 'timezone', 'prayerOption', 'commitments', 'picks', 'siteUpdates', 'platformNews', 'custom', 'answers'] as const
+const DRAFT_FIELDS = ['email', 'name', 'language', 'timezone', 'prayerOption', 'reminderOnly', 'commitments', 'picks', 'siteUpdates', 'platformNews', 'custom', 'answers'] as const
 
 function saveDraft() {
   try {
@@ -190,8 +218,17 @@ function restoreDraft() {
     const raw = sessionStorage.getItem(draftKey.value)
     if (!raw) return
     sessionStorage.removeItem(draftKey.value)
-    const draft = JSON.parse(raw) as Partial<typeof state> & { step?: number }
+    const draft = JSON.parse(raw) as Partial<Omit<typeof state, 'prayerOption'>> & { step?: number, prayerOption?: string }
     for (const k of DRAFT_FIELDS) if (draft[k] !== undefined) Object.assign(state, { [k]: draft[k] })
+    if (showPrayerOptions.value) {
+      state.reminderOnly ||= draft.prayerOption === 'flexible'
+      state.prayerOption = draft.reminderOnly !== undefined
+        ? (draft.prayerOption === 'dates' ? 'dates' : 'daily')
+        : (state.picks.length ? 'dates' : 'daily')
+      const previous = state.commitments[0]
+      state.commitments = [{ ...blankCommitment(), duration_min: previous?.duration_min ?? campaign.value.defaultDuration, time: previous?.frequency === 'daily' ? previous.time : '', frequency: 'daily' }]
+      if (!state.reminderOnly && scheduleError()) return
+    }
     if (draft.step === 2 || draft.step === 3) step.value = 3
   } catch {
     // storage unavailable
@@ -203,9 +240,11 @@ onMounted(async () => {
   const slots = typeof route.query.slots === 'string' ? route.query.slots.split(',') : []
   state.picks = slots.filter(s => !Number.isNaN(Date.parse(s))).slice(0, 100)
   if (state.picks.length) {
-    state.commitments = []
-    pickDates.value = true
-    step.value = 2
+    state.prayerOption = 'dates'
+    if (!showPrayerOptions.value) {
+      state.commitments = []
+      step.value = 2
+    }
   }
   if (props.embedded) return
   restoreDraft()
@@ -260,7 +299,7 @@ function frequencyError() {
 }
 
 function scheduleError() {
-  if (!recurringCommitments.value.length && !state.picks.length) return 'commitments'
+  if (!recurringCommitments.value.length && !(pickDates.value && state.picks.length)) return 'commitments'
   if (recurringCommitments.value.some(c => !c.time)) return 'time'
 }
 
@@ -275,21 +314,17 @@ function contactError() {
 
 async function showStep(number: number) {
   error.value = null
+  if (number < 3) state.reminderOnly = false
   step.value = number
   await nextTick()
   stepHeading.value?.focus()
 }
 
-async function continueWithoutTime() {
-  state.prayerOption = 'flexible'
-  await showStep(3)
-}
-
 async function submit() {
   if (sending.value) return
   error.value = null
-  if (step.value === 1 && showPrayerOptions.value && state.commitments[0] && !flexible.value) {
-    state.commitments[0].frequency = state.prayerOption === 'weekly' ? 'weekly' : 'daily'
+  if (step.value === 1 && showPrayerOptions.value && state.commitments[0]) {
+    state.commitments[0].frequency = 'daily'
   }
   const invalid = step.value === 1 ? frequencyError() : step.value === 2 ? scheduleError() : contactError()
   if (invalid) {
@@ -297,7 +332,7 @@ async function submit() {
     return
   }
   if (step.value < stepTitles.length) {
-    await showStep(flexible.value ? 3 : step.value + 1)
+    await showStep(step.value + 1)
     return
   }
   sending.value = true
@@ -313,7 +348,7 @@ async function submit() {
       time: c.time,
       duration_min: c.duration_min
     }))
-    if (!flexible.value && state.picks.length) {
+    if (!flexible.value && pickDates.value && state.picks.length) {
       commitments.push({ kind: 'dates', dates: state.picks, time: wallTime(state.picks[0]!), duration_min: prayerDuration.value })
     }
     const res = await $fetch<{ ok: true, verify: boolean, referral_code: string | null }>('/api/signup', {
@@ -363,26 +398,46 @@ async function submit() {
         <CommitmentFields v-if="state.commitments[0] && campaign.durationRule !== 'hidden'" v-model="state.commitments[0]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c0`" :lang="site.lang" section="duration" />
         <fieldset class="space-y-2">
           <legend class="text-sm font-medium">{{ t('commitment.how_often') }}</legend>
-          <URadioGroup v-model="state.prayerOption" :items="prayerOptions" variant="card" />
+          <div v-for="option in prayerOptions" :key="option.value" class="rounded-lg border" :class="state.prayerOption === option.value ? 'border-primary bg-primary/10 ring-1 ring-primary' : 'border-default bg-default'">
+            <label class="flex cursor-pointer items-start gap-3 p-3">
+              <input v-model="state.prayerOption" type="radio" :name="`${stepHeadingId}-frequency`" :value="option.value" class="mt-0.5 size-4 shrink-0 accent-(--ui-primary)">
+              <span class="text-sm">
+                <span class="block font-medium">{{ option.label }}</span>
+              </span>
+            </label>
+          </div>
         </fieldset>
       </template>
       <template v-for="(_, i) in state.commitments" :key="i">
-        <div v-if="!flexible && (!showPrayerOptions || i > 0 || (step === 1 && state.prayerOption === 'weekly'))" class="rounded-lg border border-stone-200 bg-white p-4 space-y-3">
-          <CommitmentFields v-model="state.commitments[i]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c${i}`" :lang="site.lang" :cadence="campaign.cadence" :section="step === 2 ? 'time' : showPrayerOptions && i === 0 ? 'weekdays' : 'schedule'" />
+        <div v-if="!showPrayerOptions" class="rounded-lg border border-stone-200 bg-white p-4 space-y-3">
+          <CommitmentFields v-model="state.commitments[i]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c${i}`" :lang="site.lang" :cadence="campaign.cadence" :section="step === 2 ? 'time' : 'schedule'" />
           <UButton v-if="step === 1 && (state.commitments.length > 1 || state.picks.length)" variant="link" color="neutral" icon="i-lucide-x" :label="t('commitment.remove')" @click="state.commitments.splice(i, 1)" />
         </div>
       </template>
-      <UButton v-if="step === 1 && !flexible && (campaign.startMode !== 'join' || !state.commitments.length)" variant="soft" icon="i-lucide-plus" :label="t('signup.add_time')" :ui="{ label: 'whitespace-normal text-start' }" @click="addCommitment" />
+      <UButton v-if="step === 1 && !showPrayerOptions && (campaign.startMode !== 'join' || !state.commitments.length)" variant="soft" icon="i-lucide-plus" :label="t('signup.add_time')" :ui="{ label: 'whitespace-normal text-start' }" @click="addCommitment" />
       <section v-if="step === 2 && isCoverage" class="space-y-3 rounded-lg border border-stone-200 bg-white p-4">
         <h3 class="font-medium">{{ t(pickDates ? 'signup.pick_slots' : 'signup.pick_time') }}</h3>
-        <UButton v-if="showPrayerOptions && state.commitments.length" type="button" variant="link" :label="t(pickDates ? 'signup.pick_time' : 'signup.pick_slots')" @click="pickDates = !pickDates" />
         <p v-if="coverageStatus === 'pending' || coverageStatus === 'idle'" role="status">{{ t('common.loading') }}</p>
         <p v-else-if="coverageStatus === 'error'" role="alert">{{ t('errors.generic') }}</p>
         <p v-else-if="!slotOptions.length" role="status">{{ t('signup.no_date_times') }}</p>
         <template v-else>
           <p class="text-sm text-stone-600">{{ t('coverage.times_in', { tz: state.timezone }) }}</p>
           <UFormField v-if="pickDates" :label="t('signup.pick_date')">
-            <USelect v-model="date" :items="dateOptions" class="w-full sm:max-w-xs" />
+            <UPopover v-model:open="dateCalendarOpen" :content="{ align: 'start' }">
+              <UButton type="button" variant="outline" color="neutral" icon="i-lucide-calendar" :label="selectedDateLabel ?? t('common.choose')" />
+              <template #content>
+                <UCalendar
+                  :model-value="dateCalendarValue"
+                  :min-value="firstCalendarDate"
+                  :max-value="lastCalendarDate"
+                  :is-date-unavailable="value => !dateOptions.some(option => option.value === value.toString())"
+                  :locale="site.lang"
+                  prevent-deselect
+                  class="p-2"
+                  @update:model-value="selectCalendarDate"
+                />
+              </template>
+            </UPopover>
           </UFormField>
           <fieldset v-if="periods.length > 1">
             <legend class="mb-1.5 text-sm font-medium">{{ t('signup.time_of_day') }}</legend>
@@ -435,7 +490,7 @@ async function submit() {
           </div>
         </template>
       </section>
-      <div v-if="step === 2 && state.picks.length" class="rounded-lg border border-stone-200 bg-white p-4">
+      <div v-if="step === 2 && pickDates && state.picks.length" class="rounded-lg border border-stone-200 bg-white p-4">
         <p class="font-medium">{{ t('signup.picked_times') }}</p>
         <ul class="mt-2 space-y-1">
           <li v-for="p in state.picks" :key="p" class="flex items-center gap-2">
@@ -444,19 +499,37 @@ async function submit() {
           </li>
         </ul>
       </div>
-      <UFormField v-if="step === 2" :label="t('signup.timezone')" name="timezone">
-        <USelectMenu v-model="state.timezone" :items="tzItems" class="w-full" />
-      </UFormField>
-      <div v-if="step === 2 && showPrayerOptions" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 bg-stone-50 p-4">
-        <div>
-          <p class="font-semibold">{{ t('signup.time_slot_unavailable') }}</p>
-          <p class="text-sm text-stone-600">{{ t('signup.path_flexible_help', { time: formatTime(defaultReminderTime, site.lang) }) }}</p>
-        </div>
-        <UButton type="button" variant="outline" size="lg" class="min-h-11" :ui="{ label: 'whitespace-normal text-start' }" :label="t('signup.continue_without_time')" @click="continueWithoutTime" />
+      <div v-if="step === 2" class="flex flex-wrap items-baseline gap-x-2 text-sm">
+        <span class="font-medium">{{ t('signup.timezone') }}</span>
+        <UModal v-model:open="timezoneOpen" :title="t('signup.timezone')">
+          <UButton type="button" variant="link" class="px-0 underline underline-offset-2" :label="state.timezone.replaceAll('_', ' ')" />
+          <template #body>
+            <UCommandPalette :groups="timezoneGroups" :fuse="{ resultLimit: availableTimezones.length + 1 }" class="h-72" />
+          </template>
+        </UModal>
       </div>
     </fieldset>
 
     <fieldset v-else :aria-labelledby="stepHeadingId" class="space-y-4">
+      <div class="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-4">
+        <h3 class="font-semibold">{{ t('signup.schedule_summary') }}</h3>
+        <p v-if="flexible" class="text-sm">{{ t('signup.path_flexible_help', { time: formatTime(defaultReminderTime, site.lang) }) }}</p>
+        <template v-else>
+          <ul v-if="recurringCommitments.length" class="space-y-1 text-sm">
+            <li v-for="(commitment, index) in recurringCommitments" :key="index">
+              {{ describeRule(commitment, site.lang, t) }}
+              <span v-if="commitment.duration_min" class="text-stone-600">· {{ formatMinutes(commitment.duration_min, site.lang) }}</span>
+            </li>
+          </ul>
+          <ul v-if="pickDates && state.picks.length" class="max-h-40 space-y-1 overflow-y-auto text-sm" :tabindex="state.picks.length > 6 ? 0 : undefined">
+            <li v-for="pick in state.picks" :key="pick">
+              {{ pickLabel(pick) }}
+              <span class="text-stone-600">· {{ formatMinutes(prayerDuration, site.lang) }}</span>
+            </li>
+          </ul>
+        </template>
+        <p class="text-xs text-stone-600">{{ t('coverage.times_in', { tz: state.timezone.replaceAll('_', ' ') }) }}</p>
+      </div>
       <template v-if="useAccount && account">
         <UAlert color="success" variant="soft" icon="i-lucide-badge-check" :title="t('signup.account_as', { email: account.email })" />
         <UButton variant="link" color="neutral" size="sm" class="px-0" :label="t('signup.use_other_email')" @click="useOtherEmail" />
@@ -511,7 +584,7 @@ async function submit() {
     <UAlert v-if="error" color="error" variant="soft" icon="i-lucide-circle-alert" :title="error" role="alert" />
 
     <div class="flex items-center justify-end gap-3">
-      <UButton v-if="step > 1" type="button" color="neutral" variant="outline" size="lg" :disabled="sending" :label="t('signup.step_back')" @click="showStep(flexible ? 1 : step - 1)" />
+      <UButton v-if="step > 1" type="button" color="neutral" variant="outline" size="lg" :disabled="sending" :label="t('signup.step_back')" @click="showStep(step - 1)" />
       <UButton type="submit" size="lg" :loading="sending" :label="step === stepTitles.length ? st('landing.signup.title') : t('signup.step_continue')" />
     </div>
   </form>

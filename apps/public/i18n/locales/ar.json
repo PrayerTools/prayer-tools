@@ -180,6 +180,10 @@
     "prompt_body": "هل تعرف شخصًا يرغب في الصلاة أيضًا؟ أرسل إليه الرابط."
   },
   "signup": {
+    "schedule_summary": "جدول صلاتك",
+    "daily_time": "يوميًا",
+    "selected_weekdays": "أيام الأسبوع المختارة",
+    "dates_and_times": "اختر التواريخ والأوقات",
     "duration_title": "سأصلي لمدة",
     "commitment_title": "الالتزام بالصلاة",
     "contact_info": "معلومات التواصل",

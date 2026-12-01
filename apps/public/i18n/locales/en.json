@@ -183,6 +183,10 @@
     "prompt_body": "Know someone who would pray too? Send them the link."
   },
   "signup": {
+    "schedule_summary": "Your prayer schedule",
+    "daily_time": "Daily",
+    "selected_weekdays": "Selected weekdays",
+    "dates_and_times": "Pick dates and times",
     "duration_title": "I will pray for",
     "commitment_title": "Prayer commitment",
     "contact_info": "Contact info",

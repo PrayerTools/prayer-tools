@@ -104,9 +104,14 @@ export function nextOccurrence(rule: CommitmentRule, after: Date): Date | null {
 
 // When the reminder email for a commitment is next due. Paused or ended
 // commitments have none.
-export function nextReminderUtc(rule: CommitmentRule, after: Date = new Date()): Date | null {
+export function reminderLeadMs(goal: string, reminderOnly: boolean): number {
+  return goal === 'coverage' && !reminderOnly ? 2 * 60 * 60_000 : 0
+}
+
+export function nextReminderUtc(rule: CommitmentRule, after: Date = new Date(), leadMs = 0): Date | null {
   if (rule.paused) return null
-  return nextOccurrence(rule, after)
+  const prayer = nextOccurrence(rule, new Date(after.getTime() + leadMs))
+  return prayer ? new Date(prayer.getTime() - leadMs) : null
 }
 
 // Which content entry (1…N) a date falls on, counting from an anchor date:

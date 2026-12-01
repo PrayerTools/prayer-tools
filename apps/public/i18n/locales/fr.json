@@ -180,6 +180,10 @@
     "prompt_body": "Vous connaissez quelqu'un qui aimerait prier aussi ? Envoyez-lui le lien."
   },
   "signup": {
+    "schedule_summary": "Votre horaire de prière",
+    "daily_time": "Tous les jours",
+    "selected_weekdays": "Jours sélectionnés",
+    "dates_and_times": "Choisir des dates et heures",
     "duration_title": "Je prierai pendant",
     "commitment_title": "Engagement de prière",
     "contact_info": "Coordonnées",
