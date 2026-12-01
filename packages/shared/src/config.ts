@@ -42,7 +42,8 @@ export interface PlatformConfig {
   donateUrl: string
   appStoreUrl: string
   playStoreUrl: string
-  feedback: { apiBase: string, projectId: string }
+  // mode: 'testing' or 'standard' for this deployment's widgets; empty follows the board project's Testing mode switch.
+  feedback: { apiBase: string, projectId: string, mode: string }
   // The inbox layer's slug addresses: a site without its own receiving domain
   // gets `<slug>@<host inbox domain>`.
   inbox: { slugAddresses: boolean }
@@ -78,7 +79,7 @@ export function platformConfig(): PlatformConfig {
     donateUrl: env('PT_DONATE_URL', 'https://prayer.tools/give'),
     appStoreUrl: env('PT_APP_STORE_URL'),
     playStoreUrl: env('PT_PLAY_STORE_URL'),
-    feedback: { apiBase: env('PT_FEEDBACK_API_BASE', 'https://apps.gospelambition.org'), projectId: env('PT_FEEDBACK_PROJECT_ID') },
+    feedback: { apiBase: env('PT_FEEDBACK_API_BASE', 'https://apps.gospelambition.org'), projectId: env('PT_FEEDBACK_PROJECT_ID'), mode: env('PT_FEEDBACK_MODE') },
     inbox: { slugAddresses: env('INBOX_SLUG_ADDRESSES') === 'true' }
   }
 }

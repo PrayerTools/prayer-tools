@@ -44,6 +44,7 @@ export interface FeedbackView {
   scriptUrl: string
   projectId: string
   apiBase: string
+  mode: string
 }
 
 export interface SiteView {
