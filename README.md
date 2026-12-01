@@ -84,14 +84,13 @@ set up (Android intent filters with `autoVerify`, iOS
 `applinks:prayer.tools`) but open the browser until the server serves:
 
 - `https://prayer.tools/.well-known/apple-app-site-association`, listing
-  `<TEAM_ID>.tools.prayer.app` for `/app/*`, `/*/prayer` and `/*/prayer/*`;
+  `BU8VZ68HN6.tools.prayer.app` for `/app/*`, `/*/prayer` and `/*/prayer/*`;
 - `https://prayer.tools/.well-known/assetlinks.json`, with package
   `tools.prayer.app` and the release signing certificate's SHA-256
   fingerprint.
 
-The iOS associated-domains entitlement needs that capability on the App ID; a
-device build signed with a team that doesn't have it will fail to sign. Remove
-`CODE_SIGN_ENTITLEMENTS` (or the entitlement) to build without it.
+iOS builds are signed by team `BU8VZ68HN6` (automatic signing); the App ID
+has the Associated Domains capability.
 
 ## Releasing to Google Play
 
