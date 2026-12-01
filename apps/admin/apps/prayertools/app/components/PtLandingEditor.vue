@@ -6,7 +6,9 @@
 // and chooses whether stories show and, on a side campaign, which ones. Section headings and standard
 // text can be reworded per language; the preview beside the editor shows
 // changes as they are made, and they save on their own. With `continueLabel`
-// (the setup wizard), a button saves what is still waiting and moves on. It edits one campaign's landing page and hero image;
+// (the setup wizard), one section is open at a time and the rest show as their
+// headings: Done ticks the open one and opens the next, and a button saves
+// what is still waiting and moves on. It edits one campaign's landing page and hero image;
 // section headings and standard text are the site's, shared by all campaigns.
 // The color, logo, link-preview description and the About page's text about
 // praying together are edited in PtLookEditor; saving here keeps that text.
@@ -392,11 +394,36 @@ function addSection() {
   custom.value.push({ id, heading: { source: l, values: { [l]: '' }, stale: [] }, body: {} })
   order.value = storedLandingOrder(list, customIds.value)
   openIds.value = [...openIds.value, id]
+  if (wizard.value) activeTarget.value = `custom-${id}`
   select('custom', id)
   nextTick(() => document.getElementById(`pt-ed-custom-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
 function setOpen(id: string, open: boolean) {
   openIds.value = open ? [...new Set([...openIds.value, id])] : openIds.value.filter(x => x !== id)
+}
+
+// In the wizard one section is open (by target: 'why', or 'custom-<id>'); Done ticks it and opens the next.
+const wizard = computed(() => !!props.continueLabel)
+const activeTarget = ref<string | null>(props.continueLabel ? props.focus ?? 'top' : null)
+const doneTargets = ref<string[]>([])
+function selectTarget(target: string) {
+  const id = target.startsWith('custom-') ? target.slice('custom-'.length) : null
+  if (id) select('custom', id)
+  else select(target)
+}
+function openSection(target: string) {
+  if (activeTarget.value === target) return
+  activeTarget.value = target
+  selectTarget(target)
+  // Scrolls once the sections have finished growing and shrinking (300 ms), so it lands where the section ends up.
+  setTimeout(() => document.getElementById(`pt-ed-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 320)
+}
+function finishSection(target: string) {
+  if (!doneTargets.value.includes(target)) doneTargets.value = [...doneTargets.value, target]
+  const targets = sections.value.map(x => x.target)
+  const following = targets.slice(targets.indexOf(target) + 1).find(t => !doneTargets.value.includes(t)) ?? targets.find(t => !doneTargets.value.includes(t))
+  activeTarget.value = null
+  if (following) openSection(following)
 }
 const removeId = ref<string | null>(null)
 const removeOpen = computed({
@@ -478,6 +505,7 @@ watch(source, async (s, before) => {
 function onPreviewSelect(section: string, id?: string) {
   if (id && !openIds.value.includes(id)) openIds.value = [...openIds.value, id]
   selected.value = id ? `custom-${id}` : section
+  if (wizard.value) activeTarget.value = selected.value
   nextTick(() => document.getElementById(`pt-ed-${selected.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
 
@@ -584,11 +612,13 @@ async function translateText(kind: TemplateText) {
             :shown="s.required ? null : isShown(s.key)"
             :can-toggle="canWrite"
             :move="s.move"
-            :open="s.custom ? openIds.includes(s.custom.id) : undefined"
+            :open="wizard ? activeTarget === s.target : s.custom ? openIds.includes(s.custom.id) : undefined"
             :collapsed="dragging"
+            :done="doneTargets.includes(s.target)"
             @select="s.custom ? select('custom', s.custom.id) : select(s.key)"
+            @activate="wizard && openSection(s.target)"
             @update:shown="(v: boolean) => setShown(s.key, v)"
-            @update:open="(v: boolean) => s.custom && setOpen(s.custom.id, v)"
+            @update:open="(v: boolean) => wizard ? (v ? openSection(s.target) : activeTarget = null) : s.custom && setOpen(s.custom.id, v)"
             @move="(by: -1 | 1) => moveSection(s.key, by)"
             @drag-start="onDragStart(s.key)"
             @drag-end="endDrag"
@@ -1008,6 +1038,15 @@ async function translateText(kind: TemplateText) {
                   class="size-4"
                 />
               </ULink>
+              <div
+                v-if="wizard"
+                class="flex justify-end"
+              >
+                <UButton
+                  label="Done"
+                  @click.stop="finishSection(s.target)"
+                />
+              </div>
             </template>
           </PtLandingBox>
         </div>

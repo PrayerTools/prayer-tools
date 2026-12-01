@@ -358,7 +358,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
         ref="landingEditor"
         :campaign-id="campaign.id"
         :focus="focus ?? undefined"
-        continue-label="Continue"
+        continue-label="Next up: Publish"
         @continue="goTo('publish')"
       >
         <template #heading>
