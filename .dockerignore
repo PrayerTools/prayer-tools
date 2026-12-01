@@ -4,5 +4,7 @@ node_modules
 **/.output
 **/.data
 apps/admin/_layers
+# The Flutter app is not part of any image (its build output alone is gigabytes).
+apps/mobile
 .env
 **/.env

@@ -50,7 +50,7 @@ Three processes on one Postgres, one Docker image each (`apps/<app>/Dockerfile`,
   - The admin app **owns every migration** (`apps/admin/apps/*/migrations/`). Tenancy-retrofit migrations are named `*_T<NNN>_*` and run after all regular ones.
 - **`apps/public`**: Nuxt SSR with i18n (en, es, fr, pt, ar; `i18n/locales/`). `server/middleware/01.host.ts` classifies the host (`api.` → app API under `/v1` only, OpenAPI at `/v1/openapi.json`; `go.` → short links; platform host → `/my`; any other host must resolve to a site or 404). `02.view.ts` builds a view model (`shared/view.ts`) server-side; the single catch-all page `app/pages/[...slug].vue` renders it, and client navigation fetches the same model from `/api/view`. Uses only the RLS role (`APP_DATABASE_URL`).
 - **`apps/worker`**: plain TS run by bun. Global reminder sweep (`FOR UPDATE SKIP LOCKED` on `next_reminder_utc`), Postgres job queue (`src/jobs/`), marketing delivery, and croner-scheduled sweeps (`src/daily/`). Nothing loops over every site; set-based queries find due work on the BYPASSRLS connection, then per-site writes run inside that site's org on the RLS role.
-- The mobile app is a separate codebase.
+- **`apps/mobile`**: the Flutter app (iOS and Android), a client of the public server's `/v1` app API. Dart, built with `flutter`, not bun; not a bun workspace and excluded from the Docker images (`.dockerignore`). A change to the `/v1` API and the matching app change can land in one PR.
 
 ### Tenancy and RLS (summary; full rules in `docs/dev-context.md`)
 

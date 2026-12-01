@@ -1,6 +1,6 @@
 # prayer.tools v3 — with orgs
 
-Implementation of the plans in [plans/](plans/): each site is a Nuxtinator org; the admin app is Nuxtinator (core, tenancy, mail, social-auth, oauth, mcp, ai, records, crm, inbox) plus a prayer.tools layer and a marketing layer; the public server and the worker are separate processes on the same Postgres. The mobile app is not part of this repo.
+Implementation of the plans in [plans/](plans/): each site is a Nuxtinator org; the admin app is Nuxtinator (core, tenancy, mail, social-auth, oauth, mcp, ai, records, crm, inbox) plus a prayer.tools layer and a marketing layer; the public server and the worker are separate processes on the same Postgres. The mobile app (Flutter) lives in `apps/mobile` and talks to the public server's app API.
 
 ## Layout
 
@@ -9,6 +9,7 @@ Implementation of the plans in [plans/](plans/): each site is a Nuxtinator org; 
 | `packages/shared` | Domain logic used by every process: DB types and the two RLS scopes (site, person), campaign setup and templates, commitment schedules and 24/7 coverage (DST-exact), subscriptions and signup, CRM and inbox adapters, email transport (Mailgun / SMTP) and branded templates with email i18n, signed links, stats, Statinator relay, Cloudflare for SaaS, Turnstile, the marketing host adapter. |
 | `apps/admin` | `app.prayer.tools` — Nuxtinator host (SPA). Fetched layers in `_layers/` (see `layers.ts`, `layers.lock.json`); our layers in `apps/admin/apps/`: `prayertools` (sites, campaigns, content, libraries, landing page, intercessors, stats, domains, team, operator screens) and `marketing` (site email, templates, multi-site sends, one-click unsubscribe; written to move into Nuxtinator later). Owns every migration. |
 | `apps/public` | Site domains, `api.` (app API, OpenAPI at `/v1/openapi.json`), `go.`, and `/my` — Nuxt SSR with i18n (en, es, fr, pt, ar; others fall back to English UI). |
+| `apps/mobile` | The Flutter app for intercessors (iOS and Android), on the `api.` host's `/v1` API. Built and released with Flutter's own tooling (see `apps/mobile/README.md`), not bun; it is no bun workspace and is left out of the Docker images. Its history up to the move is that of the former `mobile-prayer-tools` repo. |
 | `apps/worker` | Reminder sweep, job queue (thank-yous, check-ins, domain alerts, push announcements), marketing delivery, hourly/daily sweeps (closing campaigns, personal-start completion, check-ins, unverified cleanup, app inactivity, stats refresh, domain health, retention, partitions). |
 | `scripts/` | `db-setup.ts` (roles + database), `migrate.ts` (migrations without booting the admin app), `seed-dev.ts` (sample library and sites), `seed-use-cases.ts` (a site per use case in `USE_CASES.md`), `admin-shots.ts` (screenshots + console errors). |
 | `docs/dev-context.md` | Conventions and local environment for anyone working here. |
