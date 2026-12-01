@@ -1,7 +1,8 @@
-name: Build images
+name: Build and deploy
 
-# Builds the admin, public and worker images from the repo root and pushes
-# them to GitHub Container Registry, tagged with the commit and `latest`.
+# Builds the admin, public and worker images from the repo root, pushes them
+# to GitHub Container Registry tagged with the commit and `latest`, then has
+# the droplet deploy that commit.
 on:
   push:
     branches: [main]
@@ -9,16 +10,14 @@ on:
 
 permissions:
   contents: read
-  packages: write
-
-concurrency:
-  group: images-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -48,3 +47,32 @@ jobs:
             ${{ steps.image.outputs.name }}:latest
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.repository == 'PrayerTools/prayer-tools'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      packages: read
+    # Deploys run one at a time, in order, and are never cancelled midway.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      # The deploy key can only run deploy/deploy.sh on the droplet. The job's
+      # token goes in on stdin so the droplet can pull this commit's images.
+      - name: Deploy on the droplet
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$REGISTRY_TOKEN" | ssh -i ~/.ssh/deploy_key \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=20 \
+            "deploy@$SSH_HOST" "$GITHUB_SHA"
