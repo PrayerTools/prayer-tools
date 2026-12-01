@@ -1,0 +1,78 @@
+import 'dart:async';
+
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
+
+import 'components/misc/splash_transition.dart';
+import 'router.dart';
+import 'services/campaigns_service.dart';
+import 'services/locale_controller.dart';
+import 'services/pray_override_controller.dart';
+import 'services/prayer_history_service.dart';
+import 'services/referral_controller.dart';
+import 'services/reminders_controller.dart';
+import 'services/reminders_notifications.dart';
+import 'services/saved_prayers_service.dart';
+import 'services/subscribed_campaigns_controller.dart';
+import 'services/theme_mode_controller.dart';
+import 'services/wizard_completion_controller.dart';
+import 'strings/app_strings.dart';
+import 'theme/app_theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initRemindersNotifications();
+  // The subscription list first and on its own: loadReminders() adopts the
+  // active campaign for any reminder stored without one, so it cannot race
+  // this.
+  await loadCampaigns();
+  await Future.wait([
+    refreshPrayedToday(),
+    loadReminders(),
+    loadWizardCompleted(),
+    loadLocale(),
+    loadThemeMode(),
+    loadReferredCampaign(),
+    loadSavedPrayers(),
+  ]);
+  // Names and brand colours for every campaign, so the Pray tab and home
+  // cards are themed from their first frame.
+  await warmCampaignCaches(lang: localeController.value.languageCode);
+  // Revert the Pray tab to the user's own selection once they leave it after a
+  // `/<slug>/prayer` deep link.
+  attachPrayOverrideAutoClear();
+  runApp(const PrayerToolsApp());
+}
+
+class PrayerToolsApp extends StatelessWidget {
+  const PrayerToolsApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeModeController,
+      builder: (context, mode, _) => MaterialApp.router(
+        title: const AppStrings().appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: mode,
+        routerConfig: appRouter,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: appLanguages.map((l) => l.locale),
+        locale: localeController.value,
+        // The splash sits over everything, as the launch screen it continues
+        // did.
+        builder: (context, child) =>
+            SplashTransition(child: child ?? const SizedBox.shrink()),
+      ),
+    );
+  }
+}
