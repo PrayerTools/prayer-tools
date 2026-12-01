@@ -76,10 +76,13 @@ function chooseType(t: CampaignType) {
   else Object.assign(state.value, { start_mode: 'date', end_mode: t === 'fixed' ? 'date' : 'none' })
 }
 // A short and focused campaign is set by its start date and either a number
-// of days or an end date; each fills the other, and moving the start keeps the length.
+// of days or an end date; each fills the other. Moving the start keeps an end
+// date picked by hand (while it is still after the start), and otherwise keeps the length.
 const dayCount = ref<number | null>(null)
+const endPicked = ref(false)
 watch(() => state.value.start_date, (start, old) => {
   if (!start || campaignType.value !== 'fixed' || state.value.end_mode !== 'date') return
+  if (endPicked.value && state.value.end_date && state.value.end_date >= start) return
   const days = old && state.value.end_date ? daysBetween(old, state.value.end_date) + 1 : dayCount.value
   if (days && days > 0) state.value.end_date = addDays(start, days - 1)
 })
@@ -87,6 +90,7 @@ watch(() => [state.value.start_date, state.value.end_date], ([start, end]) => {
   if (start && end) dayCount.value = daysBetween(start, end) + 1
 }, { immediate: true })
 function setDayCount(days: number | null) {
+  endPicked.value = false
   dayCount.value = days
   if (days && state.value.start_date) state.value.end_date = addDays(state.value.start_date, days - 1)
 }
@@ -128,6 +132,11 @@ const targetHours = computed({
     const minutes = v ? Math.max(1, Math.round(v * 60)) : null
     state.value.goal_target = minutes === DEFAULT_GOAL_TARGET.prayer_time ? null : minutes
   }
+})
+
+const cadenceItems = computed(() => PT_CADENCE_ITEMS.map(i => ({ ...i, disabled: ptCadenceTooShort(state.value, i.value as SetupState['cadence']) })))
+watch(() => ptCadenceTooShort(state.value, state.value.cadence), (short) => {
+  if (short) state.value.cadence = 'daily'
 })
 
 watch(coverageBlocked, (blocked) => {
@@ -234,7 +243,7 @@ const lengthLabel = computed(() => {
                 :model-value="state.end_date ?? undefined"
                 type="date"
                 :disabled="!open('end_date') && !!state.end_date && !open('start_date')"
-                @update:model-value="(v) => { state.end_date = v ? String(v) : null }"
+                @update:model-value="(v) => { state.end_date = v ? String(v) : null; endPicked = !!v }"
               />
               <UButton
                 v-if="campaignType === 'ongoing' && !props.dated"
@@ -377,6 +386,7 @@ const lengthLabel = computed(() => {
     >
       <UFormField
         description="How often do your intercessors get new prayer content?"
+        :help="ptCadenceShortHelp(state)"
         :ui="{ label: 'text-base font-semibold' }"
       >
         <template #label>
@@ -384,11 +394,11 @@ const lengthLabel = computed(() => {
         </template>
         <URadioGroup
           v-model="state.cadence"
-          :items="PT_CADENCE_ITEMS"
+          :items="cadenceItems"
           orientation="horizontal"
           variant="table"
           indicator="hidden"
-          :ui="{ item: 'px-5 py-2' }"
+          :ui="{ item: 'px-5 py-2 has-disabled:opacity-50' }"
           :disabled="!open('cadence')"
         />
       </UFormField>

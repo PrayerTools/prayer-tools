@@ -321,6 +321,9 @@ export interface CampaignBranding {
   image_url?: string
   image_alt?: TranslatableText
   image_credit?: string
+  // When the hero file was cropped: the source image and crop it was made from.
+  image_source_url?: string
+  image_crop?: ImageCrop
   focal_x?: number
   focal_y?: number
   // false shows the hero image without the brand-color tint.

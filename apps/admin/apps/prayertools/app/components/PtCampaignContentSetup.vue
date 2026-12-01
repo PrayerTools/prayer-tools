@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // A campaign's prayer content while it is set up: how often there is new
 // content, how many entries each person goes through (personal-start
-// campaigns without an end), what is in the campaign, and adding a library or
-// content of one's own. Emits `changed` after the campaign itself is saved,
-// and `added` after a library is added. The `after-libraries` slot follows
+// campaigns without an end), what is in the campaign, and adding or removing a
+// library or adding content of one's own. Emits `changed` after the campaign
+// itself is saved, and `added` after a library is added or removed. The `after-libraries` slot follows
 // the campaign's content.
 // `save()` adds the campaign's own content when that is the choice; the
 // wizard calls it on Continue.
@@ -35,6 +35,19 @@ async function useLibrary(libraryId: string) {
     toast.fail(err)
   }
 }
+// The site keeps its copy of a removed library, with any edits, in case it is added again.
+async function removeLibrary(libraryId: string) {
+  const l = content.value?.libraries.find(x => x.libraryId === libraryId)
+  if (!l) return
+  try {
+    await $fetch(`/api/pt/content/libraries/${l.siteLibraryId}`, { method: 'DELETE', query: { campaign: props.campaign.id } })
+    await refreshContent()
+    emit('added')
+    toast.ok('Removed from your campaign')
+  } catch (err) {
+    toast.fail(err)
+  }
+}
 
 const cadence = ref(props.campaign.cadence)
 watch(() => props.campaign.cadence, (c) => {
@@ -45,8 +58,8 @@ const cadenceOpen = computed(() => {
   const t = meta.value.templates.find(x => x.key === props.templateKey)
   return !t || t.open.includes('cadence')
 })
-// 24/7 coverage isn't offered on monthly campaigns.
-const cadenceItems = computed(() => PT_CADENCE_ITEMS.map(i => ({ ...i, disabled: i.value === 'monthly' && props.campaign.goal === 'coverage' })))
+// 24/7 coverage isn't offered on monthly campaigns, and a short campaign can't run weekly or monthly.
+const cadenceItems = computed(() => PT_CADENCE_ITEMS.map(i => ({ ...i, disabled: (i.value === 'monthly' && props.campaign.goal === 'coverage') || (i.value !== cadence.value && ptCadenceTooShort(props.campaign, i.value as SetupState['cadence'])) })))
 const savingCadence = ref(false)
 async function saveCadence(next: SetupState['cadence']) {
   const previous = cadence.value
@@ -130,7 +143,7 @@ defineExpose({ save })
     <div class="space-y-4 py-6 first:pt-0 last:pb-0">
       <UFormField
         description="How often do your intercessors get new prayer content?"
-        :help="!cadenceOpen ? 'Set by the template.' : campaign.goal === 'coverage' ? 'Monthly content isn\'t offered on 24/7 coverage campaigns.' : undefined"
+        :help="!cadenceOpen ? 'Set by the template.' : ptCadenceShortHelp(campaign) ?? (campaign.goal === 'coverage' ? 'Monthly content isn\'t offered on 24/7 coverage campaigns.' : undefined)"
         :ui="{ label: 'text-base font-semibold' }"
       >
         <template #label>
@@ -142,7 +155,7 @@ defineExpose({ save })
           orientation="horizontal"
           variant="table"
           indicator="hidden"
-          :ui="{ item: 'px-5 py-2' }"
+          :ui="{ item: 'px-5 py-2 has-disabled:opacity-50' }"
           :disabled="!cadenceOpen || savingCadence"
           @update:model-value="(v) => saveCadence(v as SetupState['cadence'])"
         />
@@ -185,9 +198,9 @@ defineExpose({ save })
       <div
         v-for="l in content.libraries"
         :key="l.siteLibraryId"
-        class="flex items-center justify-between rounded-md border border-(--ui-border) px-3 py-2 text-sm"
+        class="flex items-center justify-between gap-2 rounded-md border border-(--ui-border) px-3 py-2 text-sm"
       >
-        <span>{{ l.libraryId ? l.title : 'Your own content' }} · {{ l.entryCount }} entries</span>
+        <span class="me-auto">{{ l.libraryId ? l.title : 'Your own content' }} · {{ l.entryCount }} entries</span>
         <div
           v-if="!l.entryCount"
           class="flex items-center gap-2"
@@ -209,6 +222,16 @@ defineExpose({ save })
           color="warning"
           variant="soft"
           :label="`Missing: ${l.missingLanguages.map(x => languageName(meta, x)).join(', ')}`"
+        />
+        <UButton
+          v-if="l.libraryId"
+          size="xs"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-x"
+          aria-label="Remove from your campaign"
+          title="Remove from your campaign"
+          @click="removeLibrary(l.libraryId)"
         />
       </div>
     </section>
@@ -234,7 +257,9 @@ defineExpose({ save })
         :length="ptCampaignEntries({ ...campaign, cadence })"
         :site-languages="site?.site.languages ?? []"
         :used-ids="(content?.libraries ?? []).map(l => l.libraryId).filter(Boolean) as string[]"
+        removable
         @use="useLibrary"
+        @remove="removeLibrary"
       />
       <p
         v-else

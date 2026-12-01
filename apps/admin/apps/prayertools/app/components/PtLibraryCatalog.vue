@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// Library catalog, ranked by fit with the campaign: the template's libraries,
-// the site's languages and how close its length is to the campaign's. Shows
+// Library catalog, ranked by fit with the campaign: its cadence, the
+// template's libraries, the site's languages and how close its length is to
+// the campaign's. Shows
 // the best match first, the template's other libraries next, then the rest; a series
 // shows its newest edition with the earlier ones a click away. Filters by
 // topic, language, cadence and text. The preview opens on the library's
 // details, then its entries day by day. Emits
-// the chosen library id.
+// the chosen library id; with `removable`, clicking "In use" emits `remove` with it.
 import { newestEditionFirst, seriesKey } from '@prayertools/shared/editions'
 
 interface Library {
@@ -38,20 +39,18 @@ interface Card {
   score: number
 }
 
-const props = withDefaults(defineProps<{ template?: string | null, cadence?: string, length?: number | null, siteLanguages?: string[], usedIds?: string[] }>(), { template: null, cadence: undefined, length: null, siteLanguages: () => [], usedIds: () => [] })
-const emit = defineEmits<{ use: [string] }>()
+const props = withDefaults(defineProps<{ template?: string | null, cadence?: string, length?: number | null, siteLanguages?: string[], usedIds?: string[], removable?: boolean }>(), { template: null, cadence: undefined, length: null, siteLanguages: () => [], usedIds: () => [], removable: false })
+const emit = defineEmits<{ use: [string], remove: [string] }>()
 const { data: meta } = usePtMeta()
 
 const q = ref('')
 const topic = ref<string | null>(null)
 const allLanguages = ref(false)
-const cadence = ref<string | undefined>(props.cadence)
-watch(() => props.cadence, (v) => {
-  cadence.value = v
-})
+// The filter starts on every cadence; the campaign's cadence only ranks.
+const cadenceFilter = ref<string | undefined>()
 const { data, status } = useFetch<{ libraries: Library[] }>('/api/pt/libraries', {
-  query: computed(() => ({ template: props.template ?? undefined, cadence: cadence.value, q: q.value || undefined })),
-  key: computed(() => `pt-catalog-${props.template}-${cadence.value}-${q.value}`)
+  query: computed(() => ({ template: props.template ?? undefined, cadence: cadenceFilter.value, q: q.value || undefined })),
+  key: computed(() => `pt-catalog-${props.template}-${cadenceFilter.value}-${q.value}`)
 })
 
 const topics = computed(() => [...new Set((data.value?.libraries ?? []).flatMap(l => l.topics))].sort())
@@ -81,7 +80,7 @@ function offSeason(lib: Library): boolean {
 function score(lib: Library): number {
   if (offSeason(lib)) return -1
   const langs = props.siteLanguages.length ? 1 - missing(lib).length / props.siteLanguages.length : 1
-  return (lib.suggested ? 5 : 0) + langs * 2 + lengthFit(lib) * 2
+  return (lib.cadence === props.cadence ? 10 : 0) + (lib.suggested ? 5 : 0) + langs * 2 + lengthFit(lib) * 2
 }
 
 const cards = computed<Card[]>(() => {
@@ -117,12 +116,18 @@ const groups = computed(() => {
   ].filter(g => g.cards.length)
 })
 
+// The campaign's period; any library can go out at the campaign's cadence, one entry per period.
+const campaignUnit = computed(() => props.cadence ? ptUnit(props.cadence) : null)
+function otherCadence(lib: Library): boolean {
+  return !!props.cadence && lib.cadence !== props.cadence
+}
+
 // Why the best match fits, from what the campaign asks for.
 function reason(lib: Library): string {
   const parts: string[] = []
   if (lib.suggested) parts.push('Made for this kind of campaign')
   if (props.siteLanguages.length > 1 && !missing(lib).length) parts.push('in all your languages')
-  if (props.length && lib.entry_count === props.length) parts.push(`${props.length} ${ptUnit(lib.cadence)}s like your campaign`)
+  if (props.length && lib.entry_count === props.length) parts.push(`${props.length} ${campaignUnit.value ?? ptUnit(lib.cadence)}s like your campaign`)
   const text = parts.join(', ')
   return text ? `${text.charAt(0).toUpperCase()}${text.slice(1)}.` : ''
 }
@@ -187,18 +192,18 @@ function coverage(lib: Library): string {
         class="w-full sm:w-72"
       />
       <USelect
-        v-model="cadence"
+        v-model="cadenceFilter"
         :items="PT_CADENCE_ITEMS"
-        placeholder="Any cadence"
+        placeholder="All cadences"
         class="w-40"
       />
       <UButton
-        v-if="cadence"
+        v-if="cadenceFilter"
         icon="i-lucide-x"
         color="neutral"
         variant="ghost"
         aria-label="Clear cadence"
-        @click="cadence = undefined"
+        @click="cadenceFilter = undefined"
       />
       <UCheckbox
         v-if="siteLanguages.length"
@@ -299,10 +304,16 @@ function coverage(lib: Library): string {
                 </template>
               </p>
               <p
+                v-if="otherCadence(lib)"
+                class="text-xs text-(--ui-text-muted)"
+              >
+                Goes out one entry a {{ campaignUnit }} on your campaign
+              </p>
+              <p
                 v-if="!covers(lib)"
                 class="text-xs text-(--ui-text-muted)"
               >
-                Your campaign has {{ length }} {{ ptUnit(lib.cadence) }}s
+                Your campaign has {{ length }} {{ campaignUnit ?? ptUnit(lib.cadence) }}s
               </p>
               <p
                 v-if="missing(lib).length"
@@ -337,6 +348,17 @@ function coverage(lib: Library): string {
                 icon="i-lucide-plus"
                 label="Use"
                 @click="emit('use', lib.id)"
+              />
+              <UButton
+                v-else-if="removable"
+                size="sm"
+                color="success"
+                variant="subtle"
+                icon="i-lucide-check"
+                trailing-icon="i-lucide-x"
+                label="In use"
+                title="Remove from your campaign"
+                @click="emit('remove', lib.id)"
               />
               <UBadge
                 v-else
@@ -412,10 +434,16 @@ function coverage(lib: Library): string {
               <dd class="mb-3 sm:mb-0">
                 {{ preview.lib.entry_count }} {{ previewUnit }}s, a new entry every {{ previewUnit }}
                 <p
+                  v-if="otherCadence(preview.lib)"
+                  class="text-(--ui-text-muted)"
+                >
+                  On your campaign, a new entry goes out every {{ campaignUnit }}.
+                </p>
+                <p
                   v-if="!covers(preview.lib)"
                   class="text-(--ui-text-muted)"
                 >
-                  Your campaign has {{ length }} {{ previewUnit }}s.
+                  Your campaign has {{ length }} {{ campaignUnit ?? previewUnit }}s.
                 </p>
               </dd>
               <dt class="font-medium text-(--ui-text-muted)">
@@ -496,6 +524,16 @@ function coverage(lib: Library): string {
                 icon="i-lucide-plus"
                 label="Use"
                 @click="emit('use', preview.lib.id); preview.open = false"
+              />
+              <UButton
+                v-else-if="removable"
+                color="success"
+                variant="subtle"
+                icon="i-lucide-check"
+                trailing-icon="i-lucide-x"
+                label="In use"
+                title="Remove from your campaign"
+                @click="emit('remove', preview.lib.id); preview.open = false"
               />
               <UBadge
                 v-else

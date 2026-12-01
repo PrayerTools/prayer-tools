@@ -100,7 +100,7 @@ async function readStoredImage(url: string): Promise<Buffer | null> {
 // Cuts `crop` out of a stored image for one use and stores it as a new file:
 // a logo keeps its shape as a PNG (transparency, and email clients that can't
 // show WebP), a share image becomes a 1200 × 630 JPEG for link previews.
-export async function ptCropImage(sourceUrl: string, crop: ImageCrop, use: 'logo' | 'share'): Promise<string> {
+export async function ptCropImage(sourceUrl: string, crop: ImageCrop, use: 'logo' | 'share' | 'hero'): Promise<string> {
   const input = await readStoredImage(sourceUrl)
   if (!input) ptBadRequest('Choose an image from your image library.')
   const { width = 0, height = 0 } = await sharp(input, { failOn: 'error' }).metadata()
@@ -116,7 +116,9 @@ export async function ptCropImage(sourceUrl: string, crop: ImageCrop, use: 'logo
   const part = sharp(input, { failOn: 'error' }).extract(region)
   const stored = use === 'logo'
     ? await store(await part.resize({ width: 1200, height: 600, fit: 'inside', withoutEnlargement: true }).png({ compressionLevel: 9 }).toBuffer(), 'logo.png', 'image/png')
-    : await store(await part.resize({ width: 1200, height: 630, fit: 'cover' }).jpeg({ quality: 85, mozjpeg: true }).toBuffer(), 'share.jpg', 'image/jpeg')
+    : use === 'hero'
+      ? await store(await part.resize({ width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 85, mozjpeg: true }).toBuffer(), 'hero.jpg', 'image/jpeg')
+      : await store(await part.resize({ width: 1200, height: 630, fit: 'cover' }).jpeg({ quality: 85, mozjpeg: true }).toBuffer(), 'share.jpg', 'image/jpeg')
   return stored.url
 }
 

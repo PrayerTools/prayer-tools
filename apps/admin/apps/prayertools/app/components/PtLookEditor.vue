@@ -8,7 +8,8 @@
 // description and image, and the About page shows its text: whichever card was
 // last clicked or has the open row. `guided` (the setup wizard)
 // opens the rows one after another: Next saves the open row, folds it into its
-// value and opens the following one. Leaving the editor saves the open row too.
+// value and opens the following one; after the last, it leaves the editor
+// (`saved`), labelled `saveLabel`. Leaving the editor saves the open row too.
 import type { CampaignBranding, CampaignLanding, ImageCrop, SiteBranding, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
 import { DEFAULT_BRAND_COLOR } from '@prayertools/shared/colors'
 import { campaignSegment, campaignUrl } from '@prayertools/shared/campaigns'
@@ -17,7 +18,7 @@ import { isEmptyDoc } from '@prayertools/shared/tiptap'
 import { isTemplateDoc, templateDoc } from '@prayertools/shared/i18n/landing'
 import { languageFlag } from '@prayertools/shared/languages'
 
-const props = withDefaults(defineProps<{ campaignId: string, guided?: boolean, saveLabel?: string }>(), { guided: false, saveLabel: 'Save and continue' })
+const props = withDefaults(defineProps<{ campaignId: string, guided?: boolean, saveLabel?: string, focus?: string }>(), { guided: false, saveLabel: 'Save and continue', focus: undefined })
 const emit = defineEmits<{ saved: [] }>()
 
 const { data: site, refresh: refreshSite, can } = usePtSite()
@@ -34,7 +35,10 @@ type Part = 'color' | 'logo' | 'description' | 'image' | 'aboutText' | 'together
 // The rows the wizard opens in turn; the text about praying together opens only when asked.
 const ORDER: Part[] = ['color', 'logo', 'description', 'image', 'aboutText']
 const inFlow = (part: Part) => props.guided && ORDER.includes(part)
-const open = ref<Part | null>(props.guided ? 'color' : null)
+// `focus` opens that row instead, e.g. from the publish checklist.
+const PARTS: Part[] = [...ORDER, 'together']
+const focusPart = PARTS.find(p => p === props.focus) ?? null
+const open = ref<Part | null>(focusPart ?? (props.guided ? 'color' : null))
 const done = ref<Part[]>([])
 
 const brand = ref<SiteBranding>({})
@@ -118,7 +122,7 @@ const draft = computed(() => ({ landing: { ...campaign.value?.landing, about: te
 const preview = ref<'site' | 'link' | 'about'>('site')
 watch(open, (p) => {
   if (p) preview.value = p === 'description' || p === 'image' ? 'link' : p === 'aboutText' || p === 'together' ? 'about' : 'site'
-})
+}, { immediate: true })
 const showsLink = computed(() => preview.value === 'link')
 
 // The About text is written in the languages the site's interface is translated into.
@@ -208,14 +212,18 @@ async function save(part: Part): Promise<boolean> {
 async function next(part: Part) {
   if (!await save(part)) return
   if (!done.value.includes(part)) done.value = [...done.value, part]
-  if (!inFlow(part)) {
+  if (!props.guided) {
     open.value = null
     toast.ok('Saved')
     return
   }
-  const following = ORDER.slice(ORDER.indexOf(part) + 1).find(p => !done.value.includes(p))
+  const following = rowsAfter(part).find(p => !done.value.includes(p))
   open.value = following ?? null
   if (!following) emit('saved')
+}
+// In the wizard every row leads on: to the next row still to do, else out of the editor.
+function rowsAfter(part: Part): Part[] {
+  return inFlow(part) ? ORDER.slice(ORDER.indexOf(part) + 1) : ORDER
 }
 function cancel(part: Part) {
   if (part === 'color' || part === 'logo') resetBrand()
@@ -223,14 +231,19 @@ function cancel(part: Part) {
   open.value = null
 }
 function primaryLabel(part: Part) {
-  if (!inFlow(part)) return 'Save'
-  return ORDER.slice(ORDER.indexOf(part) + 1).some(p => !done.value.includes(p)) ? 'Next' : props.saveLabel
+  if (!props.guided) return 'Save'
+  return rowsAfter(part).some(p => !done.value.includes(p)) ? 'Next' : props.saveLabel
 }
 async function flush(): Promise<boolean> {
   return open.value ? await save(open.value) : true
 }
 defineExpose({ flush })
 onBeforeRouteLeave(flush)
+watch(() => !!site.value && !!campaign.value, async (ready) => {
+  if (!ready || !focusPart) return
+  await nextTick()
+  document.getElementById(`pt-look-${focusPart}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}, { immediate: true })
 </script>
 
 <template>
@@ -394,6 +407,7 @@ onBeforeRouteLeave(flush)
           </template>
           <div class="divide-y divide-(--ui-border)">
             <SettingsRow
+              id="pt-look-description"
               label="Description"
               :value="descriptionText || 'Not written'"
               :open="open === 'description'"
