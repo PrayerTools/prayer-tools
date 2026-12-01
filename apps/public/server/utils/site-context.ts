@@ -20,7 +20,8 @@ const cache = new Map<string, { value: ResolvedSite | null, expires: number }>()
 
 export async function resolveSiteCached(host: string): Promise<ResolvedSite | null> {
   const hit = cache.get(host)
-  if (hit && hit.expires > Date.now()) return hit.value
+  // A draft is read fresh each time, so a site serves as soon as it is published.
+  if (hit && hit.expires > Date.now() && hit.value?.status !== 'draft') return hit.value
   const value = await resolveSiteByHost(useDb(), host)
   if (cache.size > 5000) cache.clear()
   cache.set(host, { value, expires: Date.now() + TTL_MS })

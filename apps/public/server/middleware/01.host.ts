@@ -140,6 +140,11 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, `${new URL(platformConfig().adminUrl).origin}/@${resolved.slug}/site`, 302)
   }
 
+  // Signing in comes before the draft gate: the hand-off carries no preview key,
+  // and the page it returns to still passes the gate.
+  if (isGet && segs[0] === 'account' && segs.length === 2 && segs[1] === 'sign-in') return signInFromSite(event, ctx)
+  if (isGet && segs[0] === 'account' && segs.length === 3 && segs[1] === 'claim') return await claimHandoff(event, ctx, segs[2]!)
+
   ctx.editor = editorAccess(event, ctx.orgId)
   if (ctx.editor) {
     ctx.preview = true
@@ -176,8 +181,6 @@ export default defineEventHandler(async (event) => {
     return await leaveCampaignPost(event, ctx, second)
   }
   if (!isGet) return
-  if (first === 'account' && second === 'sign-in' && segs.length === 2) return signInFromSite(event, ctx)
-  if (first === 'account' && second === 'claim' && third && segs.length === 3) return await claimHandoff(event, ctx, third)
   if (first === 'm' && second && segs.length === 2) return await exchangeManageLink(event, ctx, second)
   if (first === 'verify' && second && segs.length === 2) return await verifyLink(event, ctx, second)
   if (first === 'add' && second && segs.length === 2) return await addTimesLink(event, ctx, second)
