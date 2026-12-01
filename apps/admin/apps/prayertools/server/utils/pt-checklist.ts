@@ -1,10 +1,11 @@
 import type { Transaction } from 'kysely'
 import type { Database } from '#core/server/database/schema'
 import type { CampaignBranding, CampaignLanding, TranslatableText } from '@prayertools/shared/db/schema'
-import { isSideCampaign, pickCurrentCampaign } from '@prayertools/shared/setup'
+import { getTemplate, isSideCampaign, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
 import { LANGUAGES } from '@prayertools/shared/languages'
 import { landingDoc } from '@prayertools/shared/i18n/landing'
+import { isSectionHidden } from '@prayertools/shared/landing'
 import { hasPlacePhrases, RELIABLE_PLACE_LANGUAGES, type SitePlaceWording } from '@prayertools/shared/place'
 
 export interface PtChecklistItem {
@@ -41,6 +42,7 @@ export async function ptLaunchChecklist(tx: Transaction<Database>, campaignId?: 
   const forCampaign = campaign ? `?campaign=${campaign.id}` : ''
   const templateKey = campaign?.template_key ?? null
   const description = (campaign?.description ?? null) as TranslatableText | null
+  const whyHidden = isSectionHidden(landing.hidden ?? getTemplate(templateKey).hiddenSections, 'why')
   const datesDone = !!campaign && (campaign.start_mode === 'join' || (!!campaign.start_date && (campaign.end_mode !== 'date' || !!campaign.end_date)))
 
   return [
@@ -78,13 +80,15 @@ export async function ptLaunchChecklist(tx: Transaction<Database>, campaignId?: 
           to: `/site/campaigns/${campaign!.id}`
         }]
       : []),
-    {
-      key: 'why',
-      label: '"Why we pray" written',
-      done: !!landingDoc('why', landing.why, templateKey, site.default_language, site.default_language),
-      required: false,
-      to: `/site/landing${forCampaign}`
-    },
+    ...(whyHidden
+      ? []
+      : [{
+          key: 'why',
+          label: '"Why we pray" written',
+          done: !!landingDoc('why', landing.why, templateKey, site.default_language, site.default_language),
+          required: false,
+          to: `/site/landing${forCampaign}`
+        }]),
     {
       key: 'description',
       label: 'Search and link-preview description written',

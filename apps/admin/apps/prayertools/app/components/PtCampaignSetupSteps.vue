@@ -151,12 +151,15 @@ async function flushStep(): Promise<boolean> {
   return true
 }
 const moving = ref(false)
-async function goTo(next: PtSetupStep) {
+// The section or row the next step opens on, e.g. what a checklist item's Fix points at.
+const focus = ref<string | null>(null)
+async function goTo(next: PtSetupStep, focusOn: string | null = null) {
   if (next === step.value || moving.value) return
   moving.value = true
   try {
     if (!await flushStep()) return
     await reloadAll()
+    focus.value = focusOn
     step.value = next
   } finally {
     moving.value = false
@@ -174,6 +177,8 @@ const CHECKLIST_STEPS: Record<string, PtSetupStep> = {
   description: 'look',
   image: 'landing'
 }
+// Where in its step each checklist item is fixed: a landing-page section or a look row.
+const CHECKLIST_FOCUS: Record<string, string> = { why: 'why', image: 'top', description: 'description' }
 defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
 </script>
 
@@ -335,7 +340,9 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
         v-else-if="step === 'look'"
         ref="lookEditor"
         :campaign-id="campaign.id"
+        :focus="focus ?? undefined"
         guided
+        save-label="Next up: Landing page"
         @saved="goTo('landing')"
       >
         <template #heading>
@@ -350,7 +357,8 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
         v-else-if="step === 'landing'"
         ref="landingEditor"
         :campaign-id="campaign.id"
-        continue-label="Continue"
+        :focus="focus ?? undefined"
+        continue-label="Next up: Publish"
         @continue="goTo('publish')"
       >
         <template #heading>
@@ -370,7 +378,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           :campaign-id="campaign.id"
           :title="checklistTitle"
           :step-for="CHECKLIST_STEPS"
-          @fix="(s: string) => goTo(s as PtSetupStep)"
+          @fix="(s: string, item: string) => goTo(s as PtSetupStep, CHECKLIST_FOCUS[item] ?? null)"
         />
 
         <UCard v-if="preview">

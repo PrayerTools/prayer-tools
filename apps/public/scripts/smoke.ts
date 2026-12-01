@@ -430,6 +430,7 @@ check('collect app_open', (await req(`api.${ROOT}`, '/v1/collect', { headers: au
 check('unsubscribe', (await req(`api.${ROOT}`, '/v1/sites/demo-247/subscription', { method: 'DELETE', headers: auth })).json().status === 'unsubscribed')
 check('unauthenticated calls refused', (await req(`api.${ROOT}`, '/v1/me/subscriptions')).status === 401)
 check('OpenAPI served', (await req(`api.${ROOT}`, '/v1/openapi.json')).json().openapi?.startsWith('3.'))
+check('health routes answer on a host that is no site', (await req('nobody-here.example', '/_health/live')).json().status === 'ok' && (await req('nobody-here.example', '/_health/ready')).json().status === 'ok')
 
 console.log('Clean-up')
 for (const org of [ramadan, beirut, await orgId('staff')]) {

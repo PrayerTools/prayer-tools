@@ -6,12 +6,14 @@
 // and chooses whether stories show and, on a side campaign, which ones. Section headings and standard
 // text can be reworded per language; the preview beside the editor shows
 // changes as they are made, and they save on their own. With `continueLabel`
-// (the setup wizard), a button saves what is still waiting and moves on. It edits one campaign's landing page and hero image;
+// (the setup wizard), one section is open at a time and the rest show as their
+// headings: Done ticks the open one and opens the next, and a button saves
+// what is still waiting and moves on. It edits one campaign's landing page and hero image;
 // section headings and standard text are the site's, shared by all campaigns.
 // The color, logo, link-preview description and the About page's text about
 // praying together are edited in PtLookEditor; saving here keeps that text.
 import { languageFlag } from '@prayertools/shared/languages'
-import type { CampaignBranding, CampaignLanding, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
+import type { CampaignBranding, CampaignLanding, ImageCrop, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
 import { heroImage } from '@prayertools/shared/hero-images'
 import { isEmptyDoc } from '@prayertools/shared/tiptap'
 import { isTemplateDoc, templateDoc, type TemplateText } from '@prayertools/shared/i18n/landing'
@@ -19,7 +21,7 @@ import { LANDING_STORY_LIMIT, customSectionId, customSectionKey, expandHiddenCus
 import { videoEmbed } from '@prayertools/shared/video'
 import { campaignSegment, campaignUrl } from '@prayertools/shared/campaigns'
 
-const props = defineProps<{ campaignId: string, continueLabel?: string }>()
+const props = defineProps<{ campaignId: string, continueLabel?: string, focus?: string }>()
 const emit = defineEmits<{ continue: [] }>()
 
 interface CustomSection {
@@ -106,14 +108,28 @@ watch(campaign, (c) => {
 }, { immediate: true })
 const heroPicker = ref(false)
 function clearHero() {
-  hero.value = { ...hero.value, image_url: undefined, image_asset_id: undefined, image_alt: undefined, image_credit: undefined, focal_x: undefined, focal_y: undefined, tint: undefined }
+  hero.value = { ...hero.value, image_url: undefined, image_asset_id: undefined, image_alt: undefined, image_credit: undefined, image_source_url: undefined, image_crop: undefined, focal_x: undefined, focal_y: undefined, tint: undefined }
 }
-function pickedHero(a: { url: string, credit: string | null, asset: { id: string, alt: TranslatableText | null, focal_x: number, focal_y: number } }) {
-  hero.value = { ...hero.value, image_url: a.url, image_asset_id: a.asset.id, image_alt: a.asset.alt ?? undefined, image_credit: a.credit ?? undefined, focal_x: a.asset.focal_x, focal_y: a.asset.focal_y }
+// A chosen image opens in the cropper and becomes the hero once cropped; the
+// focus boxes then place it. The template's own hero images are used as they are.
+const heroCrop = ref<{ src: string, crop: ImageCrop | null, picked?: Pick<CampaignBranding, 'image_asset_id' | 'image_alt' | 'image_credit'> } | null>(null)
+const heroCropOpen = computed({
+  get: () => !!heroCrop.value,
+  set: (v: boolean) => { if (!v) heroCrop.value = null }
+})
+function pickedHero(a: { url: string, credit: string | null, asset: { id: string, alt: TranslatableText | null } }) {
+  heroCrop.value = { src: a.url, crop: null, picked: { image_asset_id: a.asset.id, image_alt: a.asset.alt ?? undefined, image_credit: a.credit ?? undefined } }
   heroPicker.value = false
 }
+function recropHero() {
+  const src = hero.value.image_source_url ?? hero.value.image_url
+  if (src) heroCrop.value = { src, crop: hero.value.image_crop ?? null }
+}
+function croppedHero(r: { url: string, sourceUrl: string, crop: ImageCrop }) {
+  hero.value = { ...hero.value, ...heroCrop.value?.picked, image_url: r.url, image_source_url: r.sourceUrl, image_crop: r.crop, focal_x: undefined, focal_y: undefined }
+}
 function pickedLibraryHero(url: string) {
-  hero.value = { ...hero.value, image_url: url, image_asset_id: undefined, image_alt: undefined, image_credit: undefined, focal_x: undefined, focal_y: undefined }
+  hero.value = { ...hero.value, image_url: url, image_asset_id: undefined, image_alt: undefined, image_credit: undefined, image_source_url: undefined, image_crop: undefined, focal_x: undefined, focal_y: undefined }
   heroPicker.value = false
 }
 
@@ -346,6 +362,23 @@ const chosenStoryIds = computed(() => storyIds.value
 const landingStories = computed(() => side.value
   ? pickableStories.value.filter(s => chosenStoryIds.value.includes(s.id))
   : (storyData.value?.stories ?? []).filter(s => s.published))
+// A story the champion writes here is published at once; a side campaign that chose its stories also gets it.
+const storyForm = reactive({ open: false, body: '', name: '', useName: false, saving: false })
+async function addStory() {
+  storyForm.saving = true
+  try {
+    const res = await $fetch<{ id: string }>('/api/pt/stories', { method: 'POST', body: { body: storyForm.body, name: storyForm.name, use_name: storyForm.useName, campaign_id: props.campaignId } })
+    await loadStories()
+    if (side.value && storyIds.value) chooseStory(res.id, true)
+    preview.value?.reload()
+    Object.assign(storyForm, { open: false, body: '', name: '', useName: false })
+    toast.ok('Story added')
+  } catch (err) {
+    toast.fail(err)
+  } finally {
+    storyForm.saving = false
+  }
+}
 function chooseStory(id: string, on: boolean) {
   const ids = chosenStoryIds.value.filter(x => x !== id)
   storyIds.value = on ? [...ids, id] : ids
@@ -361,11 +394,36 @@ function addSection() {
   custom.value.push({ id, heading: { source: l, values: { [l]: '' }, stale: [] }, body: {} })
   order.value = storedLandingOrder(list, customIds.value)
   openIds.value = [...openIds.value, id]
+  if (wizard.value) activeTarget.value = `custom-${id}`
   select('custom', id)
   nextTick(() => document.getElementById(`pt-ed-custom-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
 function setOpen(id: string, open: boolean) {
   openIds.value = open ? [...new Set([...openIds.value, id])] : openIds.value.filter(x => x !== id)
+}
+
+// In the wizard one section is open (by target: 'why', or 'custom-<id>'); Done ticks it and opens the next.
+const wizard = computed(() => !!props.continueLabel)
+const activeTarget = ref<string | null>(props.continueLabel ? props.focus ?? 'top' : null)
+const doneTargets = ref<string[]>([])
+function selectTarget(target: string) {
+  const id = target.startsWith('custom-') ? target.slice('custom-'.length) : null
+  if (id) select('custom', id)
+  else select(target)
+}
+function openSection(target: string) {
+  if (activeTarget.value === target) return
+  activeTarget.value = target
+  selectTarget(target)
+  // Scrolls once the sections have finished growing and shrinking (300 ms), so it lands where the section ends up.
+  setTimeout(() => document.getElementById(`pt-ed-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 320)
+}
+function finishSection(target: string) {
+  if (!doneTargets.value.includes(target)) doneTargets.value = [...doneTargets.value, target]
+  const targets = sections.value.map(x => x.target)
+  const following = targets.slice(targets.indexOf(target) + 1).find(t => !doneTargets.value.includes(t)) ?? targets.find(t => !doneTargets.value.includes(t))
+  activeTarget.value = null
+  if (following) openSection(following)
 }
 const removeId = ref<string | null>(null)
 const removeOpen = computed({
@@ -425,7 +483,7 @@ async function uploadVideo(e: Event) {
 }
 
 const draft = computed(() => ({ landing: { subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value }, description: source.value?.description ?? null, branding: hero.value, strings: wording.value[lang.value] ?? {} }))
-const preview = ref<{ focus: (section: string, id?: string, afterRender?: boolean) => void }>()
+const preview = ref<{ focus: (section: string, id?: string, afterRender?: boolean) => void, reload: () => void }>()
 
 // The selected section ('why', or 'custom-<id>' for one custom section) stays
 // highlighted here and in the preview until another one is chosen.
@@ -436,9 +494,18 @@ function select(section: string, id?: string) {
   selected.value = target
   preview.value?.focus(section, id)
 }
+// `focus` names a section to select and scroll to once the page is loaded.
+watch(source, async (s, before) => {
+  if (!s || before || !props.focus) return
+  selected.value = props.focus
+  await nextTick()
+  preview.value?.focus(props.focus, undefined, true)
+  document.getElementById(`pt-ed-${props.focus}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}, { immediate: true })
 function onPreviewSelect(section: string, id?: string) {
   if (id && !openIds.value.includes(id)) openIds.value = [...openIds.value, id]
   selected.value = id ? `custom-${id}` : section
+  if (wizard.value) activeTarget.value = selected.value
   nextTick(() => document.getElementById(`pt-ed-${selected.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
 
@@ -545,11 +612,13 @@ async function translateText(kind: TemplateText) {
             :shown="s.required ? null : isShown(s.key)"
             :can-toggle="canWrite"
             :move="s.move"
-            :open="s.custom ? openIds.includes(s.custom.id) : undefined"
+            :open="wizard ? activeTarget === s.target : s.custom ? openIds.includes(s.custom.id) : undefined"
             :collapsed="dragging"
+            :done="doneTargets.includes(s.target)"
             @select="s.custom ? select('custom', s.custom.id) : select(s.key)"
+            @activate="wizard && openSection(s.target)"
             @update:shown="(v: boolean) => setShown(s.key, v)"
-            @update:open="(v: boolean) => s.custom && setOpen(s.custom.id, v)"
+            @update:open="(v: boolean) => wizard ? (v ? openSection(s.target) : activeTarget = null) : s.custom && setOpen(s.custom.id, v)"
             @move="(by: -1 | 1) => moveSection(s.key, by)"
             @drag-start="onDragStart(s.key)"
             @drag-end="endDrag"
@@ -641,6 +710,14 @@ async function translateText(kind: TemplateText) {
                           icon="i-lucide-image"
                           :label="hero.image_url ? 'Change image' : 'Choose an image'"
                           @click="heroPicker = true"
+                        />
+                        <UButton
+                          v-if="hero.image_url && !heroImage(hero.image_url)"
+                          size="sm"
+                          variant="soft"
+                          icon="i-lucide-crop"
+                          label="Crop"
+                          @click="recropHero"
                         />
                         <UButton
                           v-if="hero.image_url"
@@ -897,13 +974,6 @@ async function translateText(kind: TemplateText) {
                       </UCheckbox>
                     </div>
                   </div>
-                  <UButton
-                    :to="`/@${site.org.slug}/site/landing/stories`"
-                    variant="link"
-                    icon="i-lucide-heart-handshake"
-                    label="Stories"
-                    class="px-0"
-                  />
                 </template>
                 <p
                   v-if="!side"
@@ -930,16 +1000,33 @@ async function translateText(kind: TemplateText) {
                       {{ st.use_name && st.name ? st.name : 'Anonymous' }}
                     </p>
                   </div>
+                </template>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <UButton
+                    v-if="canWrite && can('pt.messages.write')"
+                    size="sm"
+                    variant="soft"
+                    icon="i-lucide-plus"
+                    label="Add a story"
+                    @click="storyForm.open = true"
+                  />
+                  <UButton
+                    v-if="!continueLabel && can('pt.intercessors.read')"
                     :to="`/@${site.org.slug}/site/landing/stories`"
                     variant="link"
                     icon="i-lucide-heart-handshake"
                     label="Stories"
                     class="px-0"
                   />
-                </template>
+                </div>
               </div>
 
+              <p
+                v-else-if="s.key === 'signup' && continueLabel"
+                class="text-sm text-(--ui-text-muted)"
+              >
+                You can change the signup form's questions once the campaign is published, under Landing page › Signup form.
+              </p>
               <ULink
                 v-else-if="s.key === 'signup'"
                 :to="`/@${site.org.slug}/site/landing/signup-form`"
@@ -951,6 +1038,15 @@ async function translateText(kind: TemplateText) {
                   class="size-4"
                 />
               </ULink>
+              <div
+                v-if="wizard"
+                class="flex justify-end"
+              >
+                <UButton
+                  label="Done"
+                  @click.stop="finishSection(s.target)"
+                />
+              </div>
             </template>
           </PtLandingBox>
         </div>
@@ -1044,9 +1140,71 @@ async function translateText(kind: TemplateText) {
       :open="heroPicker"
       :language="site!.site.default_language"
       :hero-for="source?.templateKey ?? null"
+      crop-next
       @update:open="(v) => { if (!v) heroPicker = false }"
       @hero="pickedLibraryHero"
       @select="pickedHero"
+    />
+
+    <UModal
+      v-model:open="storyForm.open"
+      title="Add a story"
+    >
+      <template #body>
+        <form
+          id="pt-add-story"
+          class="space-y-5"
+          @submit.prevent="addStory"
+        >
+          <UFormField
+            label="Story"
+            required
+          >
+            <UTextarea
+              v-model="storyForm.body"
+              :rows="5"
+              autoresize
+              class="w-full"
+            />
+          </UFormField>
+          <UFormField label="Submitter's name (optional)">
+            <UInput
+              v-model="storyForm.name"
+              class="w-full"
+            />
+          </UFormField>
+          <UCheckbox
+            v-model="storyForm.useName"
+            :disabled="!storyForm.name.trim()"
+            label="Show the submitter's name with the story"
+          />
+        </form>
+      </template>
+      <template #footer>
+        <div class="flex w-full justify-end gap-2">
+          <UButton
+            label="Cancel"
+            variant="ghost"
+            color="neutral"
+            @click="storyForm.open = false"
+          />
+          <UButton
+            type="submit"
+            form="pt-add-story"
+            label="Add story"
+            :loading="storyForm.saving"
+            :disabled="!storyForm.body.trim()"
+          />
+        </div>
+      </template>
+    </UModal>
+
+    <PtCropModal
+      v-model:open="heroCropOpen"
+      :src="heroCrop?.src ?? null"
+      use="hero"
+      :crop="heroCrop?.crop"
+      @done="croppedHero"
     />
 
     <PtImagePicker

@@ -3,14 +3,14 @@
 // lists just what is still to do and hides itself when nothing is. With
 // `campaignId` it checks that campaign instead of the current one. With
 // `stepFor` (inside the setup wizard), an item it maps to a step emits `fix`
-// with that step instead of linking to the admin page.
+// with that step and the item's key instead of linking to the admin page.
 export interface PtChecklist {
   items: { key: string, label: string, done: boolean, required: boolean, important?: boolean, detail?: string, to: string }[]
   canPublish: boolean
 }
 
 const props = withDefaults(defineProps<{ openOnly?: boolean, title?: string, campaignId?: string, stepFor?: Record<string, string> }>(), { openOnly: false, title: 'Launch checklist', campaignId: undefined, stepFor: undefined })
-const emit = defineEmits<{ fix: [step: string] }>()
+const emit = defineEmits<{ fix: [step: string, item: string] }>()
 
 const { slug } = usePtSite()
 const { data, refresh } = useFetch<PtChecklist>('/api/pt/site/checklist', {
@@ -71,16 +71,18 @@ defineExpose({ refresh, data })
         </div>
         <UButton
           v-if="!item.done && stepFor?.[item.key]"
-          size="xs"
-          variant="link"
+          size="sm"
+          variant="soft"
+          trailing-icon="i-lucide-arrow-right"
           label="Fix"
-          @click="emit('fix', stepFor[item.key]!)"
+          @click="emit('fix', stepFor[item.key]!, item.key)"
         />
         <UButton
           v-else-if="!item.done"
           :to="item.to"
-          size="xs"
-          variant="link"
+          size="sm"
+          variant="soft"
+          trailing-icon="i-lucide-arrow-right"
           :label="openOnly ? 'Open' : 'Fix'"
         />
       </li>

@@ -60,7 +60,13 @@ onBeforeUnmount(() => {
 function focus(section: string, id?: string, afterRender = false) {
   if (ready.value) post({ type: 'focus', section, id, afterRender })
 }
-defineExpose({ focus })
+// Loads the page again, for changes the draft doesn't carry, such as a new story.
+function reload() {
+  if (!frame.value || !src.value) return
+  ready.value = false
+  frame.value.src = src.value
+}
+defineExpose({ focus, reload })
 
 // The frame renders at the device's width and scales down to fit.
 const box = ref<HTMLElement>()

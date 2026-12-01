@@ -7,8 +7,11 @@ definePageMeta({ middleware: 'auth' })
 
 type Domain = PtSiteResponse['domains'][number]
 
-const { data: site, refresh, can } = usePtSite()
+const { data: site, refresh, can, slug } = usePtSite()
 const { data: meta } = usePtMeta()
+watchEffect(() => {
+  if (meta.value && !meta.value.customDomains) navigateTo(`/@${slug.value}/site/settings`, { replace: true })
+})
 const toast = usePtToast()
 const rawToast = useToast()
 const hostname = ref('')

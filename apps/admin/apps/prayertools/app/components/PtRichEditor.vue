@@ -124,7 +124,7 @@ const items = computed<EditorToolbarItem[][]>(() => {
         'aria-label': 'Text style',
         content: { align: 'start' },
         items: [
-          { kind: 'paragraph', label: 'Paragraph', icon: 'i-lucide-type' },
+          { kind: 'paragraph', label: 'Paragraph', icon: 'i-lucide-pilcrow' },
           { kind: 'heading', level: 2, label: 'Heading', icon: 'i-lucide-heading-2' },
           { kind: 'heading', level: 3, label: 'Subheading', icon: 'i-lucide-heading-3' }
         ]
@@ -302,7 +302,7 @@ function saveAudio() {
       content-type="json"
       :extensions="ptContentExtensions"
       :handlers="handlers"
-      :placeholder="placeholder"
+      :placeholder="{ placeholder, mode: 'firstLine' }"
       :editable="!disabled"
       :text-direction="dir"
       :ui="{ base: 'pt-rich-editor px-4 py-3 prose-sm max-w-none focus:outline-none' }"
