@@ -21,7 +21,7 @@ export function buildGrid(
   startDate: string,
   endDate: string,
   tz: string,
-  rules: CommitmentRule[],
+  rules: (CommitmentRule & { subscription_id?: string })[],
   defaultMinutes = 15,
   slotMinutes = 15
 ): CoverageGrid {
@@ -29,15 +29,22 @@ export function buildGrid(
   const slotMs = slotMinutes * 60_000
   const count = Math.max(0, Math.round((end.getTime() - start.getTime()) / slotMs))
   const slots = Array.from({ length: count }, () => 0)
-  for (const rule of rules) {
-    if (rule.paused) continue
+  // Process a person's commitments together so overlapping rules count once.
+  const ordered = [...rules].sort((a, b) => (a.subscription_id ?? '').localeCompare(b.subscription_id ?? ''))
+  const lastPerson: (string | undefined)[] = []
+  for (const rule of ordered) {
+    if (rule.paused || rule.reminder_only) continue
     const minutes = rule.duration_min ?? defaultMinutes
     // Occurrences starting just before the window can still overlap it.
     const from = new Date(start.getTime() - minutes * 60_000)
     for (const at of occurrences(rule, from, end)) {
       const s = Math.max(0, Math.floor((at.getTime() - start.getTime()) / slotMs))
       const e = Math.min(count, Math.ceil((at.getTime() + minutes * 60_000 - start.getTime()) / slotMs))
-      for (let i = s; i < e; i++) slots[i]! += 1
+      for (let i = s; i < e; i++) {
+        if (rule.subscription_id && lastPerson[i] === rule.subscription_id) continue
+        slots[i]! += 1
+        lastPerson[i] = rule.subscription_id
+      }
     }
   }
   return { start, end, slotMinutes, slots }
@@ -124,6 +131,8 @@ export interface TimeOfDayCoverage {
   // Coming slots at this time of day, and how many of them have someone.
   total: number
   covered: number
+  minPeople: number
+  maxPeople: number
 }
 
 // Milliseconds a timezone is ahead of UTC at an instant, read from Intl.
@@ -189,13 +198,16 @@ function comingSlots(c: SlotCounts, tz: string, from: Date, weekdays: number[]):
 export function coverageByTimeOfDay(c: SlotCounts, tz: string, from: Date, weekdays: number[] = []): TimeOfDayCoverage[] {
   const byMinute = new Map<number, TimeOfDayCoverage>()
   for (const s of comingSlots(c, tz, from, weekdays)) {
+    const count = c.slots[s.index] ?? 0
     let row = byMinute.get(s.minute)
     if (!row) {
-      row = { minute: s.minute, total: 0, covered: 0 }
+      row = { minute: s.minute, total: 0, covered: 0, minPeople: count, maxPeople: count }
       byMinute.set(s.minute, row)
     }
     row.total++
-    if ((c.slots[s.index] ?? 0) > 0) row.covered++
+    if (count > 0) row.covered++
+    row.minPeople = Math.min(row.minPeople, count)
+    row.maxPeople = Math.max(row.maxPeople, count)
   }
   return [...byMinute.values()].sort((a, b) => a.minute - b.minute)
 }

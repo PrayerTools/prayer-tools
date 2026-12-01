@@ -60,6 +60,7 @@ export default defineEventHandler(async (event) => {
     for (const raw of rawCommitments) {
       const rule = parseRuleInput(raw)
       if (!rule) bad('commitment')
+      if (raw?.reminder_only === true) rule.reminder_only = true
       if (rule.duration_min === null && campaign.goal !== 'people') rule.duration_min = defaultDuration(campaign, data.settings.default_duration_min)
       if (validateRuleForCampaign(rule, campaign).length) bad('commitment')
       commitments.push(rule)

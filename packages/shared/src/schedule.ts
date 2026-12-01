@@ -13,6 +13,7 @@ export const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'monthly']
 export const MONTH_DAYS = [1, 15]
 
 export interface CommitmentRule {
+  reminder_only?: boolean
   kind: CommitmentKind
   frequency: Frequency | null
   days_of_week: number[]

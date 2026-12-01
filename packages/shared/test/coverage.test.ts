@@ -9,6 +9,21 @@ function daily(time: string, minutes: number, tz = NY): CommitmentRule {
 }
 
 describe('coverage grid', () => {
+  it('counts distinct people when their commitments overlap', () => {
+    const grid = buildGrid('2026-03-07', '2026-03-07', NY, [
+      { ...daily('07:00', 30), subscription_id: 'first' },
+      { ...daily('07:15', 15), subscription_id: 'second' },
+      { ...daily('07:15', 15), subscription_id: 'first' }
+    ])
+    expect(grid.slots.slice(28, 30)).toEqual([1, 2])
+  })
+  it('leaves a flexible daily reminder out of coverage', () => {
+    const reminder = { ...daily('07:00', 15), reminder_only: true }
+    const grid = buildGrid('2026-03-07', '2026-03-07', NY, [reminder, daily('08:00', 15)])
+    expect(grid.slots[28]).toBe(0)
+    expect(grid.slots[32]).toBe(1)
+  })
+
   it('a normal day has 96 slots, the spring DST day 92, the autumn DST day 100', () => {
     expect(buildGrid('2026-03-07', '2026-03-07', NY, []).slots).toHaveLength(96)
     expect(buildGrid('2026-03-08', '2026-03-08', NY, []).slots).toHaveLength(92)
@@ -77,8 +92,8 @@ describe('coverage by time of day', () => {
 
   it('counts every coming day at each local time, across DST', () => {
     const rows = coverageByTimeOfDay(counts, NY, from)
-    expect(rows.find(r => r.minute === 7 * 60)).toEqual({ minute: 420, total: 4, covered: 4 })
-    expect(rows.find(r => r.minute === 7 * 60 + 30)).toEqual({ minute: 450, total: 4, covered: 0 })
+    expect(rows.find(r => r.minute === 7 * 60)).toEqual({ minute: 420, total: 4, covered: 4, minPeople: 1, maxPeople: 1 })
+    expect(rows.find(r => r.minute === 7 * 60 + 30)).toEqual({ minute: 450, total: 4, covered: 0, minPeople: 0, maxPeople: 0 })
     // 02:00 does not exist on the spring DST day.
     expect(rows.find(r => r.minute === 2 * 60)!.total).toBe(3)
   })
@@ -86,6 +101,12 @@ describe('coverage by time of day', () => {
   it('reads the same slots in another timezone', () => {
     const rows = coverageByTimeOfDay(counts, 'Europe/London', from)
     expect(rows.filter(r => r.covered > 0).map(r => r.minute)).toEqual([11 * 60, 11 * 60 + 15, 12 * 60, 12 * 60 + 15])
+  })
+
+  it('reports the count range across matching days, including uncovered days', () => {
+    const response = { start: '2026-03-07T12:00:00Z', slotMinutes: 1440, slots: [0, 3, 1] }
+    const rows = coverageByTimeOfDay(response, 'UTC', from)
+    expect(rows).toEqual([{ minute: 720, total: 3, covered: 2, minPeople: 0, maxPeople: 3 }])
   })
 
   it('skips slots before now and keeps only the chosen weekdays', () => {

@@ -37,6 +37,7 @@ export function ruleOf(c: Pick<CommitmentRow, 'kind' | 'frequency' | 'days_of_we
 }
 
 export interface RuleInput {
+  reminder_only?: boolean
   kind?: 'recurring' | 'dates'
   frequency?: 'daily' | 'weekly' | 'monthly'
   days_of_week?: number[]
@@ -77,6 +78,7 @@ export function validateRuleForCampaign(input: RuleInput, campaign: CampaignRow)
   const kind = input.kind ?? 'recurring'
   const errors = validateRule({ ...input, kind, frequency: input.frequency ?? null, days_of_week: input.days_of_week ?? [], dates: input.dates ?? [], duration_min: input.duration_min ?? null })
   if (kind === 'dates' && campaign.goal !== 'coverage') errors.push('kind')
+  if (input.reminder_only && (campaign.goal !== 'coverage' || kind !== 'recurring' || input.frequency !== 'daily')) errors.push('reminder_only')
   if (kind === 'recurring' && !frequencyOptions(campaign.cadence).includes(input.frequency ?? 'daily')) errors.push('frequency')
   const rule = durationRule(campaign.goal, campaign.track_time)
   if (rule === 'required' && !input.duration_min) errors.push('duration_min')
@@ -100,7 +102,7 @@ export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: C
       if (entries && existing.entries_done >= entries) {
         await tx.updateTable('pt_commitment').set({ entries_done: 0, advanced_on: null, finished_at: null, starts_on: todayIn(input.timezone || existing.timezone) }).where('id', '=', existing.id).execute()
       }
-      return (await updateCommitment(tx, sub, existing.id, input))!
+      return (await updateCommitment(tx, sub, existing.id, { ...input, reminder_only: input.reminder_only ?? false }))!
     }
   }
   const tz = input.timezone || sub.timezone
@@ -117,6 +119,7 @@ export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: C
     time: input.time,
     timezone: tz,
     duration_min: rule === 'hidden' ? null : (input.duration_min ?? null),
+    reminder_only: input.reminder_only ?? false,
     dates: kind === 'dates' ? (input.dates ?? []).map(d => new Date(d)) : [],
     starts_on: window.starts_on,
     ends_on: window.ends_on
@@ -155,6 +158,7 @@ export async function updateCommitment(tx: Tx, sub: SubscriptionRow, commitmentI
       time: merged.time,
       timezone: merged.timezone,
       duration_min: merged.duration_min,
+      reminder_only: patch.reminder_only ?? existing.reminder_only,
       paused: merged.paused ?? false,
       next_reminder_utc: next,
       claimed_at: null,
