@@ -1,0 +1,44 @@
+# Local development only: Postgres and Mailpit for the three apps, which run
+# on the host with bun (see README → Local setup). Production compose files are
+# in deploy/.
+#
+# Host ports come from the repo-root .env (defaults below), so this can run
+# next to another project's Postgres or Mailpit:
+#   PT_PG_PORT (5432), PT_SMTP_PORT (1025), PT_MAILPIT_UI_PORT (8025)
+#
+#   docker compose up -d --wait     # start, and wait until Postgres is ready
+#   docker compose down             # stop; the database is kept
+#   docker compose down -v          # stop and delete the database
+name: prayer-tools
+
+services:
+  postgres:
+    # Changing the major version needs a fresh volume: docker compose down -v,
+    # then scripts/db-setup.ts and the seed again.
+    image: postgres:16.16-alpine
+    environment:
+      # The superuser scripts/db-setup.ts connects as (PG_SUPERUSER_URL); the
+      # apps use the pt2_admin / pt2_app roles it creates.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:${PT_PG_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  mailpit:
+    # Keeps mail in memory: caught mail is gone when the container restarts.
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:${PT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${PT_MAILPIT_UI_PORT:-8025}:8025"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

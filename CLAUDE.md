@@ -14,7 +14,8 @@ The main goal of prayer.tools is **Discipleship Through Prayer**. Champions crea
 
 ```bash
 bun run setup                         # install, fetch Nuxtinator layers into apps/admin/_layers, install again
-bun run scripts/db-setup.ts <db>      # roles pt2_admin (BYPASSRLS) / pt2_app (RLS) + a database
+docker compose up -d --wait          # Postgres 16 + Mailpit (compose.yaml; ports from the repo-root .env)
+bun run scripts/db-setup.ts <db>      # roles pt2_admin (BYPASSRLS) / pt2_app (RLS) + a database, as PG_SUPERUSER_URL
 bun run dev:admin                     # admin SPA (NUXT_PORT; runs migrations on boot)
 bun run dev:public -- --port <port>   # public SSR server
 bun run dev:worker                    # worker (bun --watch)
@@ -37,7 +38,7 @@ Single tests:
 
 Worker and marketing tests use the database named by `PT_TEST_DB` in the repo-root `.env`; their global setup migrates it with `scripts/migrate.ts`. Run one scheduled worker job once: `cd apps/worker && bun src/index.ts --run <name>`.
 
-Ports come from each app's `.env`: `NUXT_PORT` for admin, `--port` for public, and `PT_SITE_BASE_HOST` / `PT_ADMIN_URL` must point at them in all three apps. Sites are `http://<slug>.localhost:<public>`, plus `api.localhost`, `go.localhost`, and `localhost:<public>/my`. Mail goes to Mailpit (SMTP :1025, UI :8025). `PT_SECRET` must match across admin, public and worker.
+Ports come from each app's `.env`: `NUXT_PORT` for admin, `--port` for public, and `PT_SITE_BASE_HOST` / `PT_ADMIN_URL` must point at them in all three apps. Sites are `http://<slug>.localhost:<public>`, plus `api.localhost`, `go.localhost`, and `localhost:<public>/my`. Postgres 16 and Mailpit run from `compose.yaml` (`docker compose up -d --wait`); their host ports are `PT_PG_PORT` / `PT_SMTP_PORT` / `PT_MAILPIT_UI_PORT` in the repo-root `.env` (defaults 5432 / 1025 / 8025), and the apps' `.env` files must use the same ones. Mail goes to Mailpit. `PT_SECRET` must match across admin, public and worker.
 
 ## Architecture
 
