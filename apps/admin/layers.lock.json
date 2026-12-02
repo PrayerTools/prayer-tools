@@ -2,7 +2,7 @@
   "core": {
     "pkg": "@nuxtinator/core",
     "version": "^4",
-    "ref": "@nuxtinator/core@4.3.0",
+    "ref": "@nuxtinator/core@4.5.0",
     "source": "github:Nuxtinator/nuxtinator/layers/core",
     "tagPrefix": "@nuxtinator/core@"
   },
@@ -16,7 +16,7 @@
   "mail": {
     "pkg": "@nuxtinator/mail",
     "version": "latest",
-    "ref": "@nuxtinator/mail@1.0.2",
+    "ref": "@nuxtinator/mail@1.1.0",
     "source": "github:Nuxtinator/nuxtinator/layers/mail",
     "tagPrefix": "@nuxtinator/mail@"
   },
@@ -51,7 +51,7 @@
   "records": {
     "pkg": "@nuxtinator/records",
     "version": "latest",
-    "ref": "@nuxtinator/records@0.8.0",
+    "ref": "@nuxtinator/records@0.10.0",
     "source": "github:Nuxtinator/nuxtinator/layers/records",
     "tagPrefix": "@nuxtinator/records@"
   },
@@ -65,7 +65,7 @@
   "inbox": {
     "pkg": "@nuxtinator/inbox",
     "version": "^1",
-    "ref": "@nuxtinator/inbox@1.0.4",
+    "ref": "@nuxtinator/inbox@1.0.5",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/inbox",
     "tagPrefix": "@nuxtinator/inbox@"
   }
