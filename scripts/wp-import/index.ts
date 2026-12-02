@@ -9,7 +9,8 @@
 //   [--no-content]    skip prayer content
 //   [--send-confirmations]  queue a new confirmation email for recent unconfirmed signups (needs MAIL_OUTBOX_PUBLIC_KEY and PT_SECRET)
 // PT_LEGACY_SITE_HOSTS=pray4movement.org keeps those subsites at their WordPress address (unset: it redirects);
-// on staging, PT_LEGACY_SITE_HOSTS=staging.pray4movement.org serves them at `<name>.staging.pray4movement.org`
+// on staging, PT_LEGACY_SITE_HOSTS=staging.pray4movement.org serves them at `<name>.staging.pray4movement.org`,
+// or a host elsewhere stands in: PT_LEGACY_SITE_HOSTS=pray4movements.org with WP_LEGACY_STAND_INS=pray4movement.org=pray4movements.org
 // WP_UPLOADS_DIR / WP_PLUGINS_DIR: the backup's wp-content/uploads/sites and wp-content/plugins (default .data/wp-uploads, .data/wp-plugins)
 import { parseArgs } from 'node:util'
 import { mkdir, writeFile } from 'node:fs/promises'

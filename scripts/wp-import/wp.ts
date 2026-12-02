@@ -12,14 +12,24 @@ export function connectWp(url = process.env.WP_DATABASE_URL || 'mysql://root:dev
 // The address a subsite keeps on a legacy site host (PT_LEGACY_SITE_HOSTS), or
 // null. A host under the WordPress domain stands in for it on staging:
 // `staging.pray4movement.org` serves `yemen.pray4movement.org` at `yemen.staging.pray4movement.org`.
+// WP_LEGACY_STAND_INS names a legacy site host elsewhere that stands in for one:
+// `pray4movement.org=pray4movements.org` serves it at `yemen.pray4movements.org`.
 export function keptAddress(wpDomain: string): string | null {
   const domain = wpDomain.toLowerCase()
   const dot = domain.indexOf('.')
   const label = domain.slice(0, dot)
   const parent = domain.slice(dot + 1)
   if (dot < 1 || !parent.includes('.')) return null
-  const host = legacySiteHosts().find(h => h === parent || h.endsWith(`.${parent}`))
+  const hosts = legacySiteHosts()
+  const standIn = standIns()[parent]
+  const host = standIn && hosts.includes(standIn) ? standIn : hosts.find(h => h === parent || h.endsWith(`.${parent}`))
   return host ? `${label}.${host}` : null
+}
+
+// WordPress domain → the legacy site host standing in for it, from `a=b,c=d`.
+function standIns(): Record<string, string> {
+  const pairs = (process.env.WP_LEGACY_STAND_INS || '').toLowerCase().split(',').map(p => p.trim().split('='))
+  return Object.fromEntries(pairs.filter(p => p.length === 2 && p[0] && p[1]))
 }
 
 // `posts` → `X6Jywh_32_posts` for subsite 32; the main site (1) has no number.
