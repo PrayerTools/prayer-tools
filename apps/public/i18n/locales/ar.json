@@ -479,7 +479,7 @@
     "reauth_email": "لأمانك، أكّد أنك أنت قبل تغيير عنوان بريدك الإلكتروني.",
     "reauth_sent": "أرسلنا رابطًا إلى {email}. افتحه للمتابعة.",
     "continue_title": "تسجيل الدخول إلى {site}؟",
-    "continue_body": "سيرى {site} ({host}) اسمك وعنوان بريدك الإلكتروني، {email}.",
+    "continue_shares": "سيرى {site} اسمك وعنوان بريدك الإلكتروني:",
     "continue_button": "المتابعة إلى {site}"
   },
   "account": {

@@ -479,7 +479,7 @@
     "reauth_email": "Pour votre sécurité, confirmez que c'est bien vous avant de changer votre adresse e-mail.",
     "reauth_sent": "Nous avons envoyé un lien à {email}. Ouvrez-le pour continuer.",
     "continue_title": "Se connecter à {site} ?",
-    "continue_body": "{site} ({host}) verra votre nom et votre adresse e-mail, {email}.",
+    "continue_shares": "{site} verra votre nom et votre adresse e-mail :",
     "continue_button": "Continuer vers {site}"
   },
   "account": {
