@@ -1,0 +1,1925 @@
+{
+  "_comment": "GENERATED FILE - do not edit by hand, and do not send through DeepL. Each locale's text is reproduced verbatim from that locale's Bible translation and must not be machine-translated. Regenerate with: python3 tool/fetch_thank_you_verses.py",
+  "verses": [
+    {
+      "locales": {
+        "en": {
+          "text": "Rejoice always, pray without ceasing, in everything give thanks; for this is the will of God in Christ Jesus for you.",
+          "reference": "1 Thessalonians 5:16-18",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Estén siempre alegres, oren sin cesar, den gracias a Dios en toda situación, porque esta es su voluntad para ustedes en Cristo Jesús.",
+          "reference": "1 Tesalonicenses 5:16-18",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Estejam sempre alegres. Orem sem cessar. Em tudo, deem graças, porque esta é a vontade de Deus para vocês em Cristo Jesus.",
+          "reference": "1 Tessalonicenses 5:16-18",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Soyez toujours joyeux. Priez sans cesse. Rendez grâces en toutes choses, car c’est à votre égard la volonté de Dieu en Jésus-Christ.",
+          "reference": "1 Thessaloniciens 5, 16-18",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Всегда радуйтесь. Непрестанно молитесь. За все благодарите: ибо такова о вас воля Божия во Христе Иисусе.",
+          "reference": "1 Фессалоникийцам 5:16–18",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "افْرَحُوا كُلَّ حِينٍ. صَلُّوا بِلاَ انْقِطَاعٍ. اشْكُرُوا فِي كُلِّ شَيْءٍ، لأَنَّ هذِهِ هِيَ مَشِيئَةُ اللهِ فِي الْمَسِيحِ يَسُوعَ مِنْ جِهَتِكُمْ.",
+          "reference": "1 تسالونيكي 5:16-18",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Freut euch allezeit! Betet ohne Unterlass! Seid in allem dankbar; denn das ist der Wille Gottes in Christus Jesus für euch.",
+          "reference": "1. Thessalonicher 5,16-18",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "सदा आनन्दित रहो। निरन्तर प्रार्थना में लगे रहो। हर बात में धन्यवाद करो; क्योंकि तुम्हारे लिये मसीह यीशु में परमेश्‍वर की यही इच्छा है।",
+          "reference": "1 थिस्सलुनीकियों 5:16-18",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Abbiate sempre gioia; non cessate mai di pregare; in ogni cosa rendete grazie, perché questa è la volontà di Dio in Cristo Gesù verso di voi.",
+          "reference": "1 Tessalonicesi 5:16-18",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Bucurați‑vă întotdeauna! Rugați‑vă neîncetat! Mulțumiți în orice împrejurare. Căci aceasta este voia lui Dumnezeu, în Cristos Isus, pentru voi.",
+          "reference": "1 Tesaloniceni 5:16-18",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "要常常喜乐，不住地祷告，凡事谢恩；因为这是神在基督耶稣里向你们所定的旨意。",
+          "reference": "帖撒罗尼迦前书 5:16-18",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Olkaa aina iloiset. Rukoilkaa lakkaamatta. Kiittäkää joka tilassa. Sillä se on Jumalan tahto teihin nähden Kristuksessa Jeesuksessa.",
+          "reference": "1. Tessalonikalaiskirje 5:16-18",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Let my prayer be set before You as incense, The lifting up of my hands as the evening sacrifice.",
+          "reference": "Psalm 141:2",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Que suba a tu presencia mi plegaria como una ofrenda de incienso; que hacia ti se eleven mis manos como un sacrificio vespertino.",
+          "reference": "Salmo 141:2",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Suba à tua presença a minha oração como incenso, e seja o erguer de minhas mãos como oferenda vespertina.",
+          "reference": "Salmos 141:2",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Que ma prière soit devant ta face comme l’encens, Et l’élévation de mes mains comme l’offrande du soir!",
+          "reference": "Psaumes 141, 2",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Да направится молитва моя, как фимиам, пред лице Твое, воздеяние рук моих - как жертва вечерняя.",
+          "reference": "Псалтирь 140:2",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "لِتَسْتَقِمْ صَلاَتِي كَالْبَخُورِ قُدَّامَكَ. لِيَكُنْ رَفْعُ يَدَيَّ كَذَبِيحَةٍ مَسَائِيَّةٍ.",
+          "reference": "مزمور 141:2",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Lass mein Gebet wie Räucherwerk gelten vor dir, das Aufheben meiner Hände wie das Abendopfer.",
+          "reference": "Psalm 141,2",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "मेरी प्रार्थना तेरे सामने सुगन्ध धूप, और मेरा हाथ फैलाना, संध्याकाल का अन्नबलि ठहरे!",
+          "reference": "भजन संहिता 141:2",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "La mia preghiera sia in tua presenza come l'incenso, l'elevazione delle mie mani come il sacrificio della sera.",
+          "reference": "Salmi 141:2",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Fie rugăciunea mea ca tămâia înaintea Ta, iar ridicarea mâinilor mele — ca darul de mâncare de seară.",
+          "reference": "Psalmii 141:2",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "愿我的祷告如香陈列在你面前！愿我举手祈求，如献晚祭！",
+          "reference": "诗篇 141:2",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Minun rukoukseni olkoon suitsutusuhri sinun kasvojesi edessä, minun kätteni kohottaminen olkoon ehtoouhri.",
+          "reference": "Psalmit 141:2",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "I love the LORD, because He has heard My voice and my supplications. Because He has inclined His ear to me, Therefore I will call upon Him as long as I live.",
+          "reference": "Psalm 116:1-2",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Yo amo al SEÑOR porque él escucha mi voz suplicante. Por cuanto él inclina a mí su oído, lo invocaré toda mi vida.",
+          "reference": "Salmo 116:1-2",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Amo o SENHOR, porque ele ouve a minha voz e as minhas súplicas. Porque inclinou para mim os seus ouvidos, eu o invocarei por toda a minha vida.",
+          "reference": "Salmos 116:1-2",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "J’aime l’Éternel, car il entend Ma voix, mes supplications; Car il a penché son oreille vers moi; Et je l’invoquerai toute ma vie.",
+          "reference": "Psaumes 116, 1-2",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Я радуюсь, что Господь услышал голос мой, моление мое; приклонил ко мне ухо Свое, и потому буду призывать Его во все дни мои.",
+          "reference": "Псалтирь 114:1–2",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "أَحْبَبْتُ لأَنَّ الرَّبَّ يَسْمَعُ صَوْتِي، تَضَرُّعَاتِي. لأَنَّهُ أَمَالَ أُذْنَهُ إِلَيَّ فَأَدْعُوهُ مُدَّةَ حَيَاتِي.",
+          "reference": "مزمور 116:1-2",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Ich liebe den Herrn, denn er hat erhört meine Stimme und mein Flehen; denn er hat sein Ohr zu mir geneigt; darum will ich ihn anrufen mein Leben lang.",
+          "reference": "Psalm 116,1-2",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "मैं प्रेम रखता हूँ, इसलिये कि यहोवा ने मेरे गिड़गिड़ाने को सुना है। उसने जो मेरी ओर कान लगाया है, इसलिये मैं जीवन भर उसको पुकारा करूँगा।",
+          "reference": "भजन संहिता 116:1-2",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Io amo il SIGNORE perché ha udito la mia voce e le mie suppliche. Poiché ha teso l'orecchio verso di me, io lo invocherò per tutta la mia vita.",
+          "reference": "Salmi 116:1-2",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Îl iubesc pe DOMNUL, căci El ascultă glasul meu, cererile mele. Pentru că Și‑a plecat urechea spre mine, Îl voi chema în toate zilele mele.",
+          "reference": "Psalmii 116:1-2",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "我爱耶和华，因为他听了我的声音和我的恳求。他既向我侧耳，我一生要求告他。",
+          "reference": "诗篇 116:1-2",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Minä rakastan Herraa, sillä hän kuulee minun ääneni ja rukoukseni; sillä hän on kallistanut korvansa minun puoleeni, ja minä huudan häntä avuksi kaiken elinaikani.",
+          "reference": "Psalmit 116:1-2",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Then you will call upon Me and go and pray to Me, and I will listen to you.",
+          "reference": "Jeremiah 29:12",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Entonces ustedes me invocarán, y vendrán a suplicarme, y yo los escucharé.",
+          "reference": "Jeremías 29:12",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Então vocês me invocarão, se aproximarão de mim em oração, e eu os ouvirei.",
+          "reference": "Jeremias 29:12",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Vous m’invoquerez, et vous partirez; vous me prierez, et je vous exaucerai.",
+          "reference": "Jérémie 29, 12",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "И воззовете ко Мне, и пойдете и помолитесь Мне, и Я услышу вас;",
+          "reference": "Иеремия 29:12",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "فَتَدْعُونَنِي وَتَذْهَبُونَ وَتُصَلُّونَ إِلَيَّ فَأَسْمَعُ لَكُمْ.",
+          "reference": "إرميا 29:12",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Und ihr werdet mich anrufen und hingehen und zu mir flehen, und ich will euch erhören;",
+          "reference": "Jeremia 29,12",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "तब उस समय तुम मुझ को पुकारोगे और आकर मुझ से प्रार्थना करोगे और मैं तुम्हारी सुनूँगा।",
+          "reference": "यिर्मयाह 29:12",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Voi m'invocherete, verrete a pregarmi e io vi esaudirò.",
+          "reference": "Geremia 29:12",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Mă veți chema și veți veni să vă rugați Mie, iar Eu vă voi asculta.",
+          "reference": "Ieremia 29:12",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "你们要呼求我，祷告我，我就应允你们。",
+          "reference": "耶利米书 29:12",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Silloin te huudatte minua avuksenne, tulette ja rukoilette minua, ja minä kuulen teitä.",
+          "reference": "Jeremia 29:12",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "The LORD is near to all who call upon Him, To all who call upon Him in truth.",
+          "reference": "Psalm 145:18",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "El SEÑOR está cerca de quienes lo invocan, de quienes lo invocan en verdad.",
+          "reference": "Salmo 145:18",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Perto está o SENHOR de todos os que o invocam, de todos os que o invocam em verdade.",
+          "reference": "Salmos 145:18",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "L’Éternel est près de tous ceux qui l’invoquent, De tous ceux qui l’invoquent avec sincérité;",
+          "reference": "Psaumes 145, 18",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Близок Господь ко всем призывающим Его, ко всем призывающим Его в истине.",
+          "reference": "Псалтирь 144:18",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "الرَّبُّ قَرِيبٌ لِكُلِّ الَّذِينَ يَدْعُونَهُ، الَّذِينَ يَدْعُونَهُ بِالْحَقِّ.",
+          "reference": "مزمور 145:18",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Der Herr ist nahe allen, die ihn anrufen, allen, die ihn in Wahrheit anrufen;",
+          "reference": "Psalm 145,18",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "जितने यहोवा को पुकारते हैं, अर्थात् जितने उसको सच्‍चाई से पुकारते हैं, उन सभों के वह निकट रहता है।",
+          "reference": "भजन संहिता 145:18",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Il SIGNORE è vicino a tutti quelli che lo invocano, a tutti quelli che lo invocano in verità.",
+          "reference": "Salmi 145:18",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "DOMNUL este aproape de toți cei ce‑L cheamă, de toți cei ce‑L cheamă în adevăr.",
+          "reference": "Psalmii 145:18",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "凡求告耶和华的，就是诚心求告他的，耶和华便与他们相近。",
+          "reference": "诗篇 145:18",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Herra on lähellä kaikkia, jotka häntä avuksensa huutavat, kaikkia, jotka totuudessa häntä avuksensa huutavat.",
+          "reference": "Psalmit 145:18",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "For the eyes of the LORD are on the righteous, And His ears are open to their prayers; But the face of the LORD is against those who do evil.”",
+          "reference": "1 Peter 3:12",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Porque los ojos del Señor están sobre los justos, y sus oídos, atentos a sus oraciones; pero el rostro del Señor está contra los que hacen el mal».",
+          "reference": "1 Pedro 3:12",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Porque os olhos do Senhor repousam sobre os justos, e os seus ouvidos estão abertos às suas súplicas, mas o rosto do Senhor está contra aqueles que praticam o mal.”",
+          "reference": "1 Pedro 3:12",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Car les yeux du Seigneur sont sur les justes Et ses oreilles sont attentives à leur prière, Mais la face du Seigneur est contre ceux qui font le mal.",
+          "reference": "1 Pierre 3, 12",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "потому что очи Господа обращены к праведным и уши Его к молитве их, но лице Господне против делающих зло, (чтобы истребить их с земли).",
+          "reference": "1 Петра 3:12",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "لأَنَّ عَيْنَيِ الرَّبِّ عَلَى الأَبْرَارِ، وَأُذْنَيْهِ إِلَى طَلِبَتِهِمْ، وَلكِنَّ وَجْهَ الرَّبِّ ضِدُّ فَاعِلِي الشَّرِّ».",
+          "reference": "1 بطرس 3:12",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Denn die Augen des Herrn sehen auf die Gerechten, und seine Ohren hören auf ihr Flehen; das Angesicht des Herrn aber ist gegen die gerichtet, die Böses tun.«",
+          "reference": "1. Petrus 3,12",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "क्योंकि प्रभु की आँखें धर्मियों पर लगी रहती हैं, और उसके कान उनकी विनती की ओर लगे रहते हैं; परन्तु प्रभु बुराई करनेवालों के विमुख रहता है।”",
+          "reference": "1 पतरस 3:12",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "perché gli occhi del Signore sono sui giusti e i suoi orecchi sono attenti alle loro preghiere; ma la faccia del Signore è contro quelli che fanno il male».",
+          "reference": "1 Pietro 3:12",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Fiindcă ochii Domnului sunt peste cei drepți, iar urechile Lui iau aminte la rugăciunea lor. Dar fața Domnului este împotriva celor ce fac rele!“",
+          "reference": "1 Petru 3:12",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "因为，主的眼看顾义人；主的耳听他们的祈祷。惟有行恶的人，主向他们变脸。",
+          "reference": "彼得前书 3:12",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Sillä Herran silmät tarkkaavat vanhurskaita ja hänen korvansa heidän rukouksiansa, mutta Herran kasvot ovat pahantekijöitä vastaan.\"",
+          "reference": "1. Pietarin kirje 3:12",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "“It shall come to pass That before they call, I will answer; And while they are still speaking, I will hear.",
+          "reference": "Isaiah 65:24",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Antes que me llamen, yo les responderé; todavía estarán hablando cuando ya los habré escuchado.",
+          "reference": "Isaías 65:24",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Antes mesmo que clamem, eu responderei; estando eles ainda falando, eu os ouvirei.",
+          "reference": "Isaías 65:24",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Avant qu’ils m’invoquent, je répondrai; Avant qu’ils aient cessé de parler, j’exaucerai.",
+          "reference": "Ésaïe 65, 24",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "И будет, прежде нежели они воззовут, Я отвечу; они еще будут говорить, и Я уже услышу.",
+          "reference": "Исаия 65:24",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "وَيَكُونُ أَنِّي قَبْلَمَا يَدْعُونَ أَنَا أُجِيبُ، وَفِيمَا هُمْ يَتَكَلَّمُونَ بَعْدُ أَنَا أَسْمَعُ.",
+          "reference": "إشعياء 65:24",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Und es wird geschehen: Ehe sie rufen, will ich antworten; während sie noch reden, will ich [sie] erhören!",
+          "reference": "Jesaja 65,24",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "उनके पुकारने से पहले ही मैं उनको उत्तर दूँगा, और उनके माँगते ही मैं उनकी सुन लूँगा।",
+          "reference": "यशायाह 65:24",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Avverrà che, prima che m'invochino, io risponderò; parleranno ancora, che già li avrò esauditi.",
+          "reference": "Isaia 65:24",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Înainte ca ei să Mă cheme, Eu le voi răspunde, înainte să termine de vorbit, Eu îi voi auzi!",
+          "reference": "Isaia 65:24",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "他们尚未求告，我就应允；正说话的时候，我就垂听。",
+          "reference": "以赛亚书 65:24",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Ennenkuin he huutavat, minä vastaan, heidän vielä puhuessaan minä kuulen.",
+          "reference": "Jesaja 65:24",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "But you, when you pray, go into your room, and when you have shut your door, pray to your Father who is in the secret place; and your Father who sees in secret will reward you openly.",
+          "reference": "Matthew 6:6",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Pero tú, cuando te pongas a orar, entra en tu cuarto, cierra la puerta y ora a tu Padre, que está en lo secreto. Así tu Padre, que ve lo que se hace en secreto, te recompensará.",
+          "reference": "Mateo 6:6",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Mas, ao orar, entre no seu quarto e, fechada a porta, ore ao seu Pai, que está em secreto. E o seu Pai, que vê em secreto, lhe dará a recompensa.",
+          "reference": "Mateus 6:6",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Mais quand tu pries, entre dans ta chambre, ferme ta porte, et prie ton Père qui est là dans le lieu secret; et ton Père, qui voit dans le secret, te le rendra.",
+          "reference": "Matthieu 6, 6",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Ты же, когда молишься, войди в комнату твою и, затворив дверь твою, помолись Отцу твоему, Который втайне; и Отец твой, видящий тайное, воздаст тебе явно.",
+          "reference": "Матфея 6:6",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "وَأَمَّا أَنْتَ فَمَتَى صَلَّيْتَ فَادْخُلْ إِلَى مِخْدَعِكَ وَأَغْلِقْ بَابَكَ، وَصَلِّ إِلَى أَبِيكَ الَّذِي فِي الْخَفَاءِ. فَأَبُوكَ الَّذِي يَرَى فِي الْخَفَاءِ يُجَازِيكَ عَلاَنِيَةً.",
+          "reference": "متى 6:6",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Du aber, wenn du betest, geh in dein Kämmerlein und schließe deine Türe zu und bete zu deinem Vater, der im Verborgenen ist; und dein Vater, der ins Verborgene sieht, wird es dir öffentlich vergelten.",
+          "reference": "Matthäus 6,6",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "परन्तु जब तू प्रार्थना करे, तो अपनी कोठरी में जा; और द्वार बन्द कर के अपने पिता से जो गुप्‍त में है प्रार्थना कर। तब तेरा पिता जो गुप्‍त में देखता है, तुझे प्रतिफल देगा।",
+          "reference": "मत्ती 6:6",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Ma tu, quando preghi, entra nella tua cameretta e, chiusa la porta, rivolgi la preghiera al Padre tuo che è nel segreto; e il Padre tuo, che vede nel segreto, te ne darà la ricompensa.",
+          "reference": "Matteo 6:6",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Tu însă, când te rogi, intră în odăița ta, încuie ușa după tine și roagă‑te Tatălui tău, Care este în ascuns, iar Tatăl tău, Care vede în ascuns, îți va răsplăti.",
+          "reference": "Matei 6:6",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "你祷告的时候，要进你的内屋，关上门，祷告你在暗中的父；你父在暗中察看，必然报答你。",
+          "reference": "马太福音 6:6",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Vaan sinä, kun rukoilet, mene kammioosi ja sulje ovesi ja rukoile Isääsi, joka on salassa; ja sinun Isäsi, joka salassa näkee, maksaa sinulle.",
+          "reference": "Matteus 6:6",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "All nations whom You have made Shall come and worship before You, O Lord, And shall glorify Your name.",
+          "reference": "Psalm 86:9",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Todas las naciones que has creado vendrán, Señor, y ante ti se postrarán y glorificarán tu nombre.",
+          "reference": "Salmo 86:9",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Todas as nações que fizeste virão, se prostrarão diante de ti, Senhor, e glorificarão o teu nome.",
+          "reference": "Salmos 86:9",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Toutes les nations que tu as faites viendront Se prosterner devant ta face, Seigneur, Et rendre gloire à ton nom.",
+          "reference": "Psaumes 86, 9",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Все народы, Тобою сотворенные, приидут и поклонятся пред Тобою, Господи, и прославят имя Твое,",
+          "reference": "Псалтирь 85:9",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "كُلُّ الأُمَمِ الَّذِينَ صَنَعْتَهُمْ يَأْتُونَ وَيَسْجُدُونَ أَمَامَكَ يَا رَبُّ، وَيُمَجِّدُونَ اسْمَكَ.",
+          "reference": "مزمور 86:9",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Alle Völker, die du gemacht hast, werden kommen und vor dir anbeten, o Herr, und deinem Namen Ehre geben;",
+          "reference": "Psalm 86,9",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "हे प्रभु, जितनी जातियों को तू ने बनाया है, सब आकर तेरे सामने दण्डवत् करेंगी, और तेरे नाम की महिमा करेंगी।",
+          "reference": "भजन संहिता 86:9",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Tutte le nazioni che hai fatte verranno a prostrarsi davanti a te, Signore, e glorificheranno il tuo nome.",
+          "reference": "Salmi 86:9",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Toate neamurile, pe care le‑ai făcut, vor veni să se închine înaintea Ta, Stăpâne, și să‑Ți proslăvească Numele.",
+          "reference": "Psalmii 86:9",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "主啊，你所造的万民都要来敬拜你；他们也要荣耀你的名。",
+          "reference": "诗篇 86:9",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Kaikki kansat, jotka sinä tehnyt olet, tulevat ja kumartuvat sinun edessäsi, Herra, ja kunnioittavat sinun nimeäsi.",
+          "reference": "Psalmit 86:9",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Ask of Me, and I will give You The nations for Your inheritance, And the ends of the earth for Your possession.",
+          "reference": "Psalm 2:8",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Pídeme, y como herencia te entregaré las naciones; ¡tuyos serán los confines de la tierra!",
+          "reference": "Salmo 2:8",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Peça, e eu lhe darei as nações por herança e as extremidades da terra por sua possessão.",
+          "reference": "Salmos 2:8",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Demande-moi et je te donnerai les nations pour héritage, Les extrémités de la terre pour possession;",
+          "reference": "Psaumes 2, 8",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "проси у Меня, и дам народы в наследие Тебе и пределы земли во владение Тебе;",
+          "reference": "Псалтирь 2:8",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "اسْأَلْنِي فَأُعْطِيَكَ الأُمَمَ مِيرَاثًا لَكَ، وَأَقَاصِيَ الأَرْضِ مُلْكًا لَكَ.",
+          "reference": "مزمور 2:8",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Erbitte von mir, so will ich dir die Heidenvölker zum Erbe geben und die Enden der Erde zu deinem Eigentum.",
+          "reference": "Psalm 2,8",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "मुझ से माँग, और मैं जाति जाति के लोगों को तेरी सम्पत्ति होने के लिये, और दूर दूर के देशों को तेरी निज भूमि बनने के लिये दे दूँगा।",
+          "reference": "भजन संहिता 2:8",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Chiedimi, io ti darò in eredità le nazioni e in possesso le estremità della terra.",
+          "reference": "Salmi 2:8",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Cere‑Mi și‑Ți voi da neamurile drept moștenire și marginile pământului în stăpânire!",
+          "reference": "Psalmii 2:8",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "你求我，我就将列国赐你为基业，将地极赐你为田产。",
+          "reference": "诗篇 2:8",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Ano minulta, niin minä annan pakanakansat sinun perinnöksesi ja maan ääret sinun omiksesi.",
+          "reference": "Psalmit 2:8",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "After these things I looked, and behold, a great multitude which no one could number, of all nations, tribes, peoples, and tongues, standing before the throne and before the Lamb, clothed with white robes, with palm branches in their hands,",
+          "reference": "Revelation 7:9",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Después de esto miré, y apareció una multitud tomada de todas las naciones, tribus, pueblos y lenguas; era tan grande que nadie podía contarla. Estaban de pie delante del trono y del Cordero, vestidos de túnicas blancas y con ramas de palma en la mano.",
+          "reference": "Apocalipsis 7:9",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Depois destas coisas, vi, e eis grande multidão que ninguém podia contar, de todas as nações, tribos, povos e línguas, em pé diante do trono e diante do Cordeiro, vestidos de vestes brancas, com ramos de palmeira nas mãos.",
+          "reference": "Apocalipse 7:9",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Après cela, je regardai, et voici, il y avait une grande foule, que personne ne pouvait compter, de toute nation, de toute tribu, de tout peuple, et de toute langue. Ils se tenaient devant le trône et devant l’agneau, revêtus de robes blanches, et des palmes dans leurs mains.",
+          "reference": "Apocalypse 7, 9",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "После сего взглянул я, и вот, великое множество людей, которого никто не мог перечесть, из всех племен и колен, и народов и языков, стояло пред престолом и пред Агнцем в белых одеждах и с пальмовыми ветвями в руках своих.",
+          "reference": "Откровение 7:9",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "بَعْدَ هذَا نَظَرْتُ وَإِذَا جَمْعٌ كَثِيرٌ لَمْ يَسْتَطِعْ أَحَدٌ أَنْ يَعُدَّهُ، مِنْ كُلِّ الأُمَمِ وَالْقَبَائِلِ وَالشُّعُوبِ وَالأَلْسِنَةِ، وَاقِفُونَ أَمَامَ الْعَرْشِ وَأَمَامَ الْخَرُوفِ، مُتَسَرْبِلِينَ بِثِيَابٍ بِيضٍ وَفِي أَيْدِيهِمْ سَعَفُ النَّخْلِ",
+          "reference": "رؤيا 7:9",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Nach diesem sah ich, und siehe, eine große Schar, die niemand zählen konnte, aus allen Nationen und Stämmen und Völkern und Sprachen; die standen vor dem Thron und vor dem Lamm, bekleidet mit weißen Kleidern, und Palmzweige waren in ihren Händen.",
+          "reference": "Offenbarung 7,9",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "PHBiLz7gpIfgpLjgpJXgpYcg4KSs4KS+4KSmIOCkruCliOCkgiDgpKjgpYcg4KSm4KWD4KS34KWN4oCN4KSf4KS/IOCkleClgCwg4KSU4KSwIOCkpuClh+CkluCliywg4KS54KSwIOCkj+CklSDgpJzgpL7gpKTgpL8g4KSU4KSwIOCkleClgeCksiDgpJTgpLAg4KSy4KWL4KSXIOCklOCksCDgpK3gpL7gpLfgpL4g4KSu4KWH4KSCIOCkuOClhyDgpI/gpJUg4KSQ4KS44KWAIOCkrOCkoeCkvOClgCDgpK3gpYDgpKHgpLwsIOCknOCkv+CkuOClhyDgpJXgpYvgpIgg4KSX4KS/4KSoIOCkqOCkueClgOCkgiDgpLjgpJXgpKTgpL4g4KSl4KS+LCDgpLbgpY3igI3gpLXgpYfgpKQg4KS14KS44KWN4KSk4KWN4KSwwp0g4KSq4KS54KS/4KSo4KWHIOCklOCksCDgpIXgpKrgpKjgpYcg4KS54KS+4KSl4KWL4KSCIOCkruClh+CkgiDgpJbgpJzgpYLgpLAg4KSV4KWAIOCkoeCkvuCksuCkv+Ckr+CkvuCkgSDgpLLgpL/gpK/gpYcg4KS54KWB4KSPIOCkuOCkv+CkguCkueCkvuCkuOCkqCDgpJXgpYcg4KS44KS+4KSu4KSo4KWHIOCklOCksCDgpK7gpYfgpK7gpY3gpKjgpYcg4KSV4KWHIOCkuOCkvuCkruCkqOClhyDgpJbgpKHgpLzgpYAg4KS54KWILA==",
+          "reference": "प्रकाशितवाक्य 7:9",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Dopo queste cose guardai e vidi una folla immensa che nessuno poteva contare, proveniente da tutte le nazioni, tribù, popoli e lingue, che stava in piedi davanti al trono e davanti all'Agnello, vestiti di bianche vesti e con delle palme in mano.",
+          "reference": "Apocalisse 7:9",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "După toate acestea, m‑am uitat și iată că era o mare mulțime, pe care nimeni n‑o putea număra, din toate neamurile, semințiile, popoarele și limbile. Stăteau înaintea tronului și înaintea Mielului, erau îmbrăcați în robe albe și aveau ramuri de palmier în mâini.",
+          "reference": "Apocalipsa 7:9",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "此后，我观看，见有许多的人，没有人能数过来，是从各国、各族、各民、各方来的，站在宝座和羔羊面前，身穿白衣，手拿棕树枝，",
+          "reference": "启示录 7:9",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Tämän jälkeen minä näin, ja katso, oli suuri joukko, jota ei kukaan voinut lukea, kaikista kansanheimoista ja sukukunnista ja kansoista ja kielistä, ja ne seisoivat valtaistuimen edessä ja Karitsan edessä puettuina pitkiin valkeihin vaatteisiin, ja heillä oli palmut käsissään,",
+          "reference": "Ilmestyskirja 7:9",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Therefore pray the Lord of the harvest to send out laborers into His harvest.”",
+          "reference": "Matthew 9:38",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Pídanle, por tanto, al Señor de la cosecha que envíe obreros a su campo».",
+          "reference": "Mateo 9:38",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Por isso, peçam ao Senhor da seara que mande trabalhadores para a sua seara.",
+          "reference": "Mateus 9:38",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Priez donc le maître de la moisson d’envoyer des ouvriers dans sa moisson.",
+          "reference": "Matthieu 9, 38",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "итак молите Господина жатвы, чтобы выслал делателей на жатву Свою.",
+          "reference": "Матфея 9:38",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "فَاطْلُبُوا مِنْ رَبِّ الْحَصَادِ أَنْ يُرْسِلَ فَعَلَةً إِلَى حَصَادِهِ».",
+          "reference": "متى 9:38",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Darum bittet den Herrn der Ernte, dass er Arbeiter in seine Ernte aussende!",
+          "reference": "Matthäus 9,38",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "इसलिये खेत के स्वामी से विनती करो कि वह अपने खेत काटने के लिए मजदूर भेज दे।”",
+          "reference": "मत्ती 9:38",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Pregate dunque il Signore della mèsse che mandi degli operai nella sua mèsse».",
+          "reference": "Matteo 9:38",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Deci, rugați‑L fierbinte pe Domnul secerișului să trimită lucrători la secerișul Său!“",
+          "reference": "Matei 9:38",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "所以，你们当求庄稼的主打发工人出去收他的庄稼。”",
+          "reference": "马太福音 9:38",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Rukoilkaa siis elon Herraa, että hän lähettäisi työmiehiä elonkorjuuseensa.\"",
+          "reference": "Matteus 9:38",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "God be merciful to us and bless us, And cause His face to shine upon us, That Your way may be known on earth, Your salvation among all nations.",
+          "reference": "Psalm 67:1-2",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Dios nos tenga compasión y nos bendiga; Dios haga resplandecer su rostro sobre nosotros, para que se conozcan en la tierra sus caminos, y entre todas las naciones su salvación.",
+          "reference": "Salmo 67:1-2",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Seja Deus gracioso para conosco, e nos abençoe, e faça resplandecer sobre nós o seu rosto; para que se conheça na terra o teu caminho e, em todas as nações, a tua salvação.",
+          "reference": "Salmos 67:1-2",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Que Dieu ait pitié de nous et qu’il nous bénisse, Qu’il fasse luire sur nous sa face, Afin que l’on connaisse sur la terre ta voie, Et parmi toutes les nations ton salut!",
+          "reference": "Psaumes 67, 2-3",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Боже! будь милостив к нам и благослови нас, освети нас лицем Твоим, дабы познали на земле путь Твой, во всех народах спасение Твое.",
+          "reference": "Псалтирь 66:2–3",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "لِيَتَحَنَّنِ اللهُ عَلَيْنَا وَلْيُبَارِكْنَا. لِيُنِرْ بِوَجْهِهِ عَلَيْنَا. لِكَيْ يُعْرَفَ فِي الأَرْضِ طَرِيقُكَ، وَفِي كُلِّ الأُمَمِ خَلاَصُكَ.",
+          "reference": "مزمور 67:1-2",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Gott sei uns gnädig und segne uns; er lasse sein Angesicht leuchten über uns, damit man auf Erden deinen Weg erkenne, unter allen Heidenvölkern dein Heil.",
+          "reference": "Psalm 67,2-3",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "परमेश्‍वर हम पर अनुग्रह करे, और हम को आशीष दे; वह हम पर अपने मुख का प्रकाश चमकाए, जिससे तेरी गति पृथ्वी पर, और तेरा किया हुआ उद्धार सारी जातियों में जाना जाए।",
+          "reference": "भजन संहिता 67:1-2",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Dio abbia pietà di noi e ci benedica, faccia egli risplendere il suo volto su di noi, affinché la tua via sia conosciuta sulla terra e la tua salvezza fra tutte le genti.",
+          "reference": "Salmi 67:1-2",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Dumnezeu să‑Și arate bunăvoința față de noi și să ne binecuvânteze, să facă să strălucească fața Sa peste noi! Să se cunoască astfel pe pământ căile Tale și izbăvirea Ta — printre toate neamurile.",
+          "reference": "Psalmii 67:1-2",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "愿神怜悯我们，赐福与我们，用脸光照我们，好叫世界得知你的道路，万国得知你的救恩。",
+          "reference": "诗篇 67:1-2",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Jumala olkoon meille armollinen ja siunatkoon meitä, hän valistakoon kasvonsa meille, että maan päällä tunnettaisiin sinun tiesi, kaikissa pakanakansoissa sinun apusi.",
+          "reference": "Psalmit 67:1-2",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "For the earth will be filled With the knowledge of the glory of the LORD, As the waters cover the sea.",
+          "reference": "Habakkuk 2:14",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Porque así como las aguas cubren los mares, así también se llenará la tierra del conocimiento de la gloria del SEÑOR.",
+          "reference": "Habacuc 2:14",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Porque a terra se encherá do conhecimento da glória do SENHOR, como as águas cobrem o mar.",
+          "reference": "Habacuque 2:14",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Car la terre sera remplie de la connaissance de la gloire de l’Éternel, Comme le fond de la mer par les eaux qui le couvrent.",
+          "reference": "Habacuc 2, 14",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Ибо земля наполнится познанием славы Господа, как воды наполняют море.",
+          "reference": "Аввакум 2:14",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "لأَنَّ الأَرْضَ تَمْتَلِئُ مِنْ مَعْرِفَةِ مَجْدِ الرَّبِّ كَمَا تُغَطِّي الْمِيَاهُ الْبَحْرَ.",
+          "reference": "حبقوق 2:14",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Denn die Erde wird erfüllt werden von der Erkenntnis der Herrlichkeit des Herrn, gleichwie die Wasser den Meeresgrund bedecken.",
+          "reference": "Habakuk 2,14",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "क्योंकि पृथ्वी यहोवा की महिमा के ज्ञान से ऐसी भर जाएगी जैसे समुद्र जल से भर जाता है।",
+          "reference": "हबक्कूक 2:14",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Poiché la conoscenza della gloria del SIGNORE riempirà la terra come le acque coprono il fondo del mare.",
+          "reference": "Abacuc 2:14",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Căci pământul va fi umplut de cunoștința slavei DOMNULUI, așa cum apele acoperă fundul mării.",
+          "reference": "Habacuc 2:14",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "认识耶和华荣耀的知识要充满遍地，好像水充满洋海一般。",
+          "reference": "哈巴谷书 2:14",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Sillä maa on oleva täynnä Herran kunnian tuntemusta, niinkuin vedet peittävät meren.",
+          "reference": "Habakuk 2:14",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "How then shall they call on Him in whom they have not believed? And how shall they believe in Him of whom they have not heard? And how shall they hear without a preacher?",
+          "reference": "Romans 10:14",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Ahora bien, ¿cómo invocarán a aquel en quien no han creído? ¿Y cómo creerán en aquel de quien no han oído? ¿Y cómo oirán si no hay quien les predique?",
+          "reference": "Romanos 10:14",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Como, porém, invocarão aquele em quem não creram? E como crerão naquele de quem nada ouviram? E como ouvirão, se não há quem pregue?",
+          "reference": "Romanos 10:14",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Comment donc invoqueront-ils celui en qui ils n’ont pas cru? Et comment croiront-ils en celui dont ils n’ont pas entendu parler? Et comment en entendront-ils parler, s’il n’y a personne qui prêche?",
+          "reference": "Romains 10, 14",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Но как призывать Того, в Кого не уверовали? как веровать в Того, о Ком не слыхали? как слышать без проповедующего?",
+          "reference": "Римлянам 10:14",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "فَكَيْفَ يَدْعُونَ بِمَنْ لَمْ يُؤْمِنُوا بِهِ؟ وَكَيْفَ يُؤْمِنُونَ بِمَنْ لَمْ يَسْمَعُوا بِهِ؟ وَكَيْفَ يَسْمَعُونَ بِلاَ كَارِزٍ؟",
+          "reference": "رومية 10:14",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Wie sollen sie aber den anrufen, an den sie nicht geglaubt haben? Wie sollen sie aber an den glauben, von dem sie nichts gehört haben? Wie sollen sie aber hören ohne einen Verkündiger?",
+          "reference": "Römer 10,14",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "फिर जिस पर उन्होंने विश्‍वास नहीं किया, वे उसका नाम कैसे लें? और जिसके विषय सुना नहीं उस पर कैसे विश्‍वास करें? और प्रचारक बिना कैसे सुनें?",
+          "reference": "रोमियों 10:14",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Ora, come invocheranno colui nel quale non hanno creduto? E come crederanno in colui del quale non hanno sentito parlare? E come potranno sentirne parlare, se non c'è chi lo annunzi?",
+          "reference": "Romani 10:14",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Așadar, cum Îl vor chema pe Cel în Care n‑au crezut? Și cum vor crede în Cel despre Care n‑au auzit? Și cum vor auzi, fără să le predice cineva?",
+          "reference": "Romani 10:14",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "然而，人未曾信他，怎能求他呢？未曾听见他，怎能信他呢？没有传道的，怎能听见呢？",
+          "reference": "罗马书 10:14",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Mutta kuinka he huutavat avuksensa sitä, johon eivät usko? Ja kuinka he voivat uskoa siihen, josta eivät ole kuulleet? Ja kuinka he voivat kuulla, ellei ole julistajaa?",
+          "reference": "Roomalaiskirje 10:14",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "meanwhile praying also for us, that God would open to us a door for the word, to speak the mystery of Christ, for which I am also in chains,",
+          "reference": "Colossians 4:3",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "y, al mismo tiempo, intercedan por nosotros a fin de que Dios nos abra las puertas para proclamar la palabra, el misterio de Cristo por el cual estoy preso.",
+          "reference": "Colosenses 4:3",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Ao mesmo tempo, orem também por nós, para que Deus nos abra uma porta à palavra, a fim de falarmos do mistério de Cristo, pelo qual também estou algemado.",
+          "reference": "Colossenses 4:3",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Priez en même temps pour nous, afin que Dieu nous ouvre une porte pour la parole, en sorte que je puisse annoncer le mystère de Christ, pour lequel je suis dans les chaînes,",
+          "reference": "Colossiens 4, 3",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Молитесь также и о нас, чтобы Бог отверз нам дверь для слова, возвещать тайну Христову, за которую я и в узах,",
+          "reference": "Колоссянам 4:3",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "مُصَلِّينَ فِي ذلِكَ لأَجْلِنَا نَحْنُ أَيْضًا، لِيَفْتَحَ الرَّبُّ لَنَا بَابًا لِلْكَلاَمِ، لِنَتَكَلَّمَ بِسِرِّ الْمَسِيحِ، الَّذِي مِنْ أَجْلِهِ أَنَا مُوثَقٌ أَيْضًا،",
+          "reference": "كولوسي 4:3",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Betet zugleich auch für uns, damit Gott uns eine Tür öffne für das Wort, um das Geheimnis des Christus auszusprechen, um dessentwillen ich auch gefesselt bin,",
+          "reference": "Kolosser 4,3",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "और इसके साथ ही साथ हमारे लिये भी प्रार्थना करते रहो कि परमेश्‍वर हमारे लिये वचन सुनाने का ऐसा द्वार खोल दे, कि हम मसीह के उस भेद का वर्णन कर सकें जिसके कारण मैं कैद में हूँ,",
+          "reference": "कुलुस्सियों 4:3",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Pregate nello stesso tempo anche per noi, affinché Dio ci apra una porta per la parola, perché possiamo annunziare il mistero di Cristo, a motivo del quale mi trovo prigioniero,",
+          "reference": "Colossesi 4:3",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Rugați‑vă în același timp și pentru noi, ca Dumnezeu să deschidă o ușă pentru Cuvânt, să putem vorbi despre taina lui Cristos, din cauza căreia sunt închis,",
+          "reference": "Coloseni 4:3",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "也要为我们祷告，求神给我们开传道的门，能以讲基督的奥秘（我为此被捆锁），",
+          "reference": "歌罗西书 4:3",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "rukoillen samalla meidänkin edestämme, että Jumala avaisi meille sanan oven puhuaksemme Kristuksen salaisuutta, jonka tähden minä myös olen sidottuna,",
+          "reference": "Kolossalaiskirje 4:3",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "who desires all men to be saved and to come to the knowledge of the truth.",
+          "reference": "1 Timothy 2:4",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "pues él quiere que todos sean salvos y lleguen a conocer la verdad.",
+          "reference": "1 Timoteo 2:4",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "que deseja que todos sejam salvos e cheguem ao pleno conhecimento da verdade.",
+          "reference": "1 Timóteo 2:4",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "qui veut que tous les hommes soient sauvés et parviennent à la connaissance de la vérité.",
+          "reference": "1 Timothée 2, 4",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Который хочет, чтобы все люди спаслись и достигли познания истины.",
+          "reference": "1 Тимофею 2:4",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "الَّذِي يُرِيدُ أَنَّ جَمِيعَ النَّاسِ يَخْلُصُونَ، وَإِلَى مَعْرِفَةِ الْحَقِّ يُقْبِلُونَ.",
+          "reference": "1 تيموثاوس 2:4",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "welcher will, dass alle Menschen gerettet werden und zur Erkenntnis der Wahrheit kommen.",
+          "reference": "1. Timotheus 2,4",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "जो यह चाहता है कि सब मनुष्यों का उद्धार हो, और वे सत्य को भली भाँति पहचान लें।",
+          "reference": "1 तीमुथियस 2:4",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "il quale vuole che tutti gli uomini siano salvati e vengano alla conoscenza della verità.",
+          "reference": "1 Timoteo 2:4",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Care dorește ca toți oamenii să fie mântuiți și să vină la cunoașterea adevărului.",
+          "reference": "1 Timotei 2:4",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "他愿意万人得救，明白真道。",
+          "reference": "提摩太前书 2:4",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "joka tahtoo, että kaikki ihmiset pelastuisivat ja tulisivat tuntemaan totuuden.",
+          "reference": "1. Timoteuskirje 2:4",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "The Lord is not slack concerning His promise, as some count slackness, but is longsuffering toward us, not willing that any should perish but that all should come to repentance.",
+          "reference": "2 Peter 3:9",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "El Señor no tarda en cumplir su promesa, según entienden algunos la tardanza. Más bien, él tiene paciencia con ustedes, porque no quiere que nadie perezca, sino que todos se arrepientan.",
+          "reference": "2 Pedro 3:9",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "O Senhor não retarda a sua promessa, ainda que alguns a julguem demorada. Pelo contrário, ele é paciente com vocês, não querendo que ninguém pereça, mas que todos cheguem ao arrependimento.",
+          "reference": "2 Pedro 3:9",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Le Seigneur ne tarde pas dans l’accomplissement de la promesse, comme quelques-uns le croient; mais il use de patience envers vous, ne voulant pas qu’aucun périsse, mais voulant que tous arrivent à la repentance.",
+          "reference": "2 Pierre 3, 9",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Не медлит Господь исполнением обетования, как некоторые почитают то медлением; но долготерпит нас, не желая, чтобы кто погиб, но чтобы все пришли к покаянию.",
+          "reference": "2 Петра 3:9",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "Pلاَ يَتَبَاطَأُ الرَّبُّ عَنْ وَعْدِهِ كَمَا يَحْسِبُ قَوْمٌ التَّبَاطُؤَ، لكِنَّهُ يَتَأَنَّى عَلَيْنَا، وَهُوَ لاَ يَشَاءُ أَنْ يَهْلِكَ أُنَاسٌ، بَلْ أَنْ يُقْبِلَ الْجَمِيعُ إِلَى التَّوْبَةِ. P",
+          "reference": "2 بطرس 3:9",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Der Herr zögert nicht die Verheißung hinaus, wie etliche es für ein Hinauszögern halten, sondern er ist langmütig gegen uns, weil er nicht will, dass jemand verlorengehe, sondern dass jedermann Raum zur Buße habe.",
+          "reference": "2. Petrus 3,9",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "प्रभु अपनी प्रतिज्ञा के विषय में देर नहीं करता, जैसी देर कुछ लोग समझते हैं; पर तुम्हारे विषय में धीरज धरता है, और नहीं चाहता कि कोई नष्‍ट हो, वरन् यह कि सब को मन फिराव का अवसर मिले।",
+          "reference": "2 पतरस 3:9",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Il Signore non ritarda l'adempimento della sua promessa, come pretendono alcuni; ma è paziente verso di voi, non volendo che qualcuno perisca, ma che tutti giungano al ravvedimento.",
+          "reference": "2 Pietro 3:9",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Domnul promisiunii nu întârzie, așa cum înțeleg unii întârzierea, ci este răbdător față de voi. El nu dorește ca vreunul să piară, ci dorește ca toți să ajungă la pocăință.",
+          "reference": "2 Petru 3:9",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "主所应许的尚未成就，有人以为他是耽延，其实不是耽延，乃是宽容你们，不愿有一人沉沦，乃愿人人都悔改。",
+          "reference": "彼得后书 3:9",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Ei Herra viivytä lupauksensa täyttämistä, niinkuin muutamat pitävät sitä viivyttelemisenä, vaan hän on pitkämielinen teitä kohtaan, sillä hän ei tahdo, että kukaan hukkuu, vaan että kaikki tulevat parannukseen.",
+          "reference": "2. Pietarin kirje 3:9",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "And this gospel of the kingdom will be preached in all the world as a witness to all the nations, and then the end will come.",
+          "reference": "Matthew 24:14",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Y este evangelio del reino se predicará en todo el mundo como testimonio a todas las naciones, y entonces vendrá el fin.",
+          "reference": "Mateo 24:14",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "E será pregado este evangelho do Reino por todo o mundo, para testemunho a todas as nações. Então virá o fim.",
+          "reference": "Mateus 24:14",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Cette bonne nouvelle du royaume sera prêchée dans le monde entier, pour servir de témoignage à toutes les nations. Alors viendra la fin.",
+          "reference": "Matthieu 24, 14",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "И проповедано будет сие Евангелие Царствия по всей вселенной, во свидетельство всем народам; и тогда придет конец.",
+          "reference": "Матфея 24:14",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "وَيُكْرَزُ بِبِشَارَةِ الْمَلَكُوتِ هذِهِ فِي كُلِّ الْمَسْكُونَةِ شَهَادَةً لِجَمِيعِ الأُمَمِ. ثُمَّ يَأْتِي الْمُنْتَهَى.",
+          "reference": "متى 24:14",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Und dieses Evangelium vom Reich wird in der ganzen Welt verkündigt werden, zum Zeugnis für alle Heidenvölker, und dann wird das Ende kommen.",
+          "reference": "Matthäus 24,14",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "और राज्य का यह सुसमाचार सारे जगत में प्रचार किया जाएगा , कि सब जातियों पर गवाही हो, तब अन्त आ जाएगा।",
+          "reference": "मत्ती 24:14",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "E questo vangelo del regno sarà predicato in tutto il mondo, affinché ne sia resa testimonianza a tutte le genti; allora verrà la fine.",
+          "reference": "Matteo 24:14",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Această Evanghelie a Împărăției va fi proclamată întregii omeniri, ca o mărturie pentru toate neamurile. Și atunci va veni sfârșitul.",
+          "reference": "Matei 24:14",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "这天国的福音要传遍天下，对万民作见证，然后末期才来到。”",
+          "reference": "马太福音 24:14",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Ja tämä valtakunnan evankeliumi pitää saarnattaman kaikessa maailmassa, todistukseksi kaikille kansoille; ja sitten tulee loppu.",
+          "reference": "Matteus 24:14",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Your kingdom come. Your will be done On earth as it is in heaven.",
+          "reference": "Matthew 6:10",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "venga tu reino, hágase tu voluntad en la tierra como en el cielo.",
+          "reference": "Mateo 6:10",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "venha o teu Reino; seja feita a tua vontade, assim na terra como no céu;",
+          "reference": "Mateus 6:10",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "que ton règne vienne; que ta volonté soit faite sur la terre comme au ciel.",
+          "reference": "Matthieu 6, 10",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "да приидет Царствие Твое; да будет воля Твоя и на земле, как на небе;",
+          "reference": "Матфея 6:10",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "لِيَأْتِ مَلَكُوتُكَ. لِتَكُنْ مَشِيئَتُكَ كَمَا فِي السَّمَاءِ كَذلِكَ عَلَى الأَرْضِ.",
+          "reference": "متى 6:10",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Dein Reich komme. Dein Wille geschehe, wie im Himmel, so auch auf Erden.",
+          "reference": "Matthäus 6,10",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "‘तेरा राज्य आए। तेरी इच्छा जैसी स्वर्ग में पूरी होती है, वैसे पृथ्वी पर भी हो।",
+          "reference": "मत्ती 6:10",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "venga il tuo regno; sia fatta la tua volontà anche in terra come è fatta in cielo.",
+          "reference": "Matteo 6:10",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Vie Împărăția Ta, facă‑se voia Ta, precum în cer, așa și pe pământ!",
+          "reference": "Matei 6:10",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "愿你的国降临；愿你的旨意行在地上，如同行在天上。",
+          "reference": "马太福音 6:10",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "tulkoon sinun valtakuntasi; tapahtukoon sinun tahtosi myös maan päällä niinkuin taivaassa;",
+          "reference": "Matteus 6:10",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Also I heard the voice of the Lord, saying: “Whom shall I send, And who will go for Us?” Then I said, “Here am I! Send me.”",
+          "reference": "Isaiah 6:8",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Entonces oí la voz del Señor que decía: —¿A quién enviaré? ¿Quién irá por nosotros? Y respondí: —Aquí estoy. ¡Envíame a mí!",
+          "reference": "Isaías 6:8",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Depois disto, ouvi a voz do Senhor, que dizia: — A quem enviarei, e quem há de ir por nós? Eu respondi: — Eis-me aqui, envia-me a mim.",
+          "reference": "Isaías 6:8",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "J’entendis la voix du Seigneur, disant: Qui enverrai-je, et qui marchera pour nous? Je répondis: Me voici, envoie-moi.",
+          "reference": "Ésaïe 6, 8",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "И услышал я голос Господа, говорящего: кого Мне послать? и кто пойдет для Нас? И я сказал: вот я, пошли меня.",
+          "reference": "Исаия 6:8",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "ثُمَّ سَمِعْتُ صَوْتَ السَّيِّدِ قَائِلاً: «مَنْ أُرْسِلُ؟ وَمَنْ يَذْهَبُ مِنْ أَجْلِنَا؟» فَقُلْتُ: «هأَنَذَا أَرْسِلْنِي».",
+          "reference": "إشعياء 6:8",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Und ich hörte die Stimme des Herrn fragen: Wen soll ich senden, und wer wird für uns gehen? Da sprach ich: Hier bin ich, sende mich!",
+          "reference": "Jesaja 6,8",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "तब मैं ने प्रभु का यह वचन सुना, “मैं किसको भेजूँ, और हमारी ओर से कौन जाएगा?” तब मैं ने कहा, “मैं यहाँ हूँ! मुझे भेज।”",
+          "reference": "यशायाह 6:8",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Poi udii la voce del Signore che diceva: «Chi manderò? E chi andrà per noi?» Allora io risposi: «Eccomi, manda me!»",
+          "reference": "Isaia 6:8",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Apoi am auzit glasul Stăpânului, întrebând: — Pe cine să trimit? Cine va merge pentru Noi? Eu am zis: — Iată‑mă! Trimite‑mă!",
+          "reference": "Isaia 6:8",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "我又听见主的声音说：“我可以差遣谁呢？谁肯为我们去呢？”我说：“我在这里，请差遣我！”",
+          "reference": "以赛亚书 6:8",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Ja minä kuulin Herran äänen sanovan: \"Kenenkä minä lähetän? Kuka menee meidän puolestamme?\" Minä sanoin: \"Katso, tässä minä olen, lähetä minut\".",
+          "reference": "Jesaja 6:8",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Continue earnestly in prayer, being vigilant in it with thanksgiving;",
+          "reference": "Colossians 4:2",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Dedíquense a la oración: perseveren en ella con agradecimiento",
+          "reference": "Colosenses 4:2",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Continuem a orar, vigiando em oração com ação de graças.",
+          "reference": "Colossenses 4:2",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Persévérez dans la prière, veillez-y avec actions de grâces.",
+          "reference": "Colossiens 4, 2",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Будьте постоянны в молитве, бодрствуя в ней с благодарением.",
+          "reference": "Колоссянам 4:2",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "وَاظِبُوا عَلَى الصَّلاَةِ سَاهِرِينَ فِيهَا بِالشُّكْرِ،",
+          "reference": "كولوسي 4:2",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Seid ausdauernd im Gebet und wacht darin mit Danksagung.",
+          "reference": "Kolosser 4,2",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "प्रार्थना में लगे रहो, और धन्यवाद के साथ उस में जागृत रहो;",
+          "reference": "कुलुस्सियों 4:2",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Perseverate nella preghiera, vegliando in essa con rendimento di grazie.",
+          "reference": "Colossesi 4:2",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Stăruiți în rugăciune! Vegheați în ea cu mulțumire!",
+          "reference": "Coloseni 4:2",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "你们要恒切祷告，在此警醒感恩。",
+          "reference": "歌罗西书 4:2",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Olkaa kestäväiset rukouksessa ja siinä kiittäen valvokaa,",
+          "reference": "Kolossalaiskirje 4:2",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Those who sow in tears Shall reap in joy.",
+          "reference": "Psalm 126:5",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "El que con lágrimas siembra, con regocijo cosecha.",
+          "reference": "Salmo 126:5",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Os que com lágrimas semeiam com júbilo ceifarão.",
+          "reference": "Salmos 126:5",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Ceux qui sèment avec larmes Moissonneront avec chants d’allégresse.",
+          "reference": "Psaumes 126, 5",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Сеявшие со слезами будут пожинать с радостью.",
+          "reference": "Псалтирь 125:5",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "الَّذِينَ يَزْرَعُونَ بِالدُّمُوعِ يَحْصُدُونَ بِالابْتِهَاجِ.",
+          "reference": "مزمور 126:5",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Die mit Tränen säen, werden mit Freuden ernten.",
+          "reference": "Psalm 126,5",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "जो आँसू बहाते हुए बोते हैं, वे जयजयकार करते हुए लवने पाएँगे।",
+          "reference": "भजन संहिता 126:5",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Quelli che seminano con lacrime, mieteranno con canti di gioia.",
+          "reference": "Salmi 126:5",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Cei ce seamănă cu lacrimi, vor secera cu strigăte de bucurie.",
+          "reference": "Psalmii 126:5",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "流泪撒种的，必欢呼收割！",
+          "reference": "诗篇 126:5",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Jotka kyynelin kylvävät, ne riemuiten leikkaavat.",
+          "reference": "Psalmit 126:5",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "praying always with all prayer and supplication in the Spirit, being watchful to this end with all perseverance and supplication for all the saints—",
+          "reference": "Ephesians 6:18",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Oren en el Espíritu en todo momento, con peticiones y ruegos. Manténganse alerta y perseveren en oración por todos los santos.",
+          "reference": "Efesios 6:18",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Orem em todo tempo no Espírito, com todo tipo de oração e súplica, e para isto vigiem com toda perseverança e súplica por todos os santos.",
+          "reference": "Efésios 6:18",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Faites en tout temps par l’Esprit toutes sortes de prières et de supplications. Veillez à cela avec une entière persévérance, et priez pour tous les saints.",
+          "reference": "Éphésiens 6, 18",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Всякою молитвою и прошением молитесь во всякое время духом, и старайтесь о сем самом со всяким постоянством и молением о всех святых",
+          "reference": "Ефесянам 6:18",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "مُصَلِّينَ بِكُلِّ صَلاَةٍ وَطِلْبَةٍ كُلَّ وَقْتٍ فِي الرُّوحِ، وَسَاهِرِينَ لِهذَا بِعَيْنِهِ بِكُلِّ مُواظَبَةٍ وَطِلْبَةٍ، لأَجْلِ جَمِيعِ الْقِدِّيسِينَ،",
+          "reference": "أفسس 6:18",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "indem ihr zu jeder Zeit betet mit allem Gebet und Flehen im Geist, und wacht zu diesem Zweck in aller Ausdauer und Fürbitte für alle Heiligen,",
+          "reference": "Epheser 6,18",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "हर समय और हर प्रकार से आत्मा में प्रार्थना, और विनती करते रहो, और इसी लिये जागते रहो कि सब पवित्र लोगों के लिये लगातार विनती किया करो,",
+          "reference": "इफिसियों 6:18",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "pregate in ogni tempo, per mezzo dello Spirito, con ogni preghiera e supplica; vegliate a questo scopo con ogni perseveranza. Pregate per tutti i santi,",
+          "reference": "Efesini 6:18",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Rugați‑vă în orice vreme în Duhul, aducând tot felul de rugăciuni și cereri. Vegheați la aceasta cu toată stăruința și rugăciunea pentru toți sfinții.",
+          "reference": "Efeseni 6:18",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "靠着圣灵，随时多方祷告祈求；并要在此警醒不倦，为众圣徒祈求，",
+          "reference": "以弗所书 6:18",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Ja tehkää tämä kaikella rukouksella ja anomisella, rukoillen joka aika Hengessä ja sitä varten valvoen kaikessa kestäväisyydessä ja anomisessa kaikkien pyhien puolesta;",
+          "reference": "Efesolaiskirje 6:18",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Therefore I exhort first of all that supplications, prayers, intercessions, and giving of thanks be made for all men,",
+          "reference": "1 Timothy 2:1",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Así que recomiendo, ante todo, que se hagan plegarias, oraciones, súplicas y acciones de gracias por todos,",
+          "reference": "1 Timoteo 2:1",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Antes de tudo, peço que se façam súplicas, orações, intercessões e ações de graças em favor de todas as pessoas.",
+          "reference": "1 Timóteo 2:1",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "J’exhorte donc, avant toutes choses, à faire des prières, des supplications, des requêtes, des actions de grâces, pour tous les hommes,",
+          "reference": "1 Timothée 2, 1",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Итак прежде всего прошу совершать молитвы, прошения, моления, благодарения за всех человеков,",
+          "reference": "1 Тимофею 2:1",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "فَأَطْلُبُ أَوَّلَ كُلِّ شَيْءٍ، أَنْ تُقَامَ طَلِبَاتٌ وَصَلَوَاتٌ وَابْتِهَالاَتٌ وَتَشَكُّرَاتٌ لأَجْلِ جَمِيعِ النَّاسِ،",
+          "reference": "1 تيموثاوس 2:1",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "So ermahne ich nun, dass man vor allen Dingen Bitten, Gebete, Fürbitten und Danksagungen darbringe für alle Menschen,",
+          "reference": "1. Timotheus 2,1",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "अब मैं सबसे पहले यह आग्रह करता हूँ कि विनती, और प्रार्थना, और निवेदन, और धन्यवाद सब मनुष्यों के लिये किए जाएँ।",
+          "reference": "1 तीमुथियस 2:1",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Esorto dunque, prima di ogni altra cosa, che si facciano suppliche, preghiere, intercessioni, ringraziamenti per tutti gli uomini,",
+          "reference": "1 Timoteo 2:1",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Vă îndemn deci, înainte de toate, să faceți rugăciuni, mijlociri, cereri, mulțumiri pentru toți oamenii,",
+          "reference": "1 Timotei 2:1",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "我劝你，第一要为万人恳求、祷告、代求、祝谢；",
+          "reference": "提摩太前书 2:1",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Minä kehoitan siis ennen kaikkea anomaan, rukoilemaan, pitämään esirukouksia ja kiittämään kaikkien ihmisten puolesta,",
+          "reference": "1. Timoteuskirje 2:1",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "rejoicing in hope, patient in tribulation, continuing steadfastly in prayer;",
+          "reference": "Romans 12:12",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Alégrense en la esperanza, muestren paciencia en el sufrimiento, perseveren en la oración.",
+          "reference": "Romanos 12:12",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Alegrem-se na esperança, sejam pacientes na tribulação e perseverem na oração.",
+          "reference": "Romanos 12:12",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Réjouissez-vous en espérance. Soyez patients dans l’affliction. Persévérez dans la prière.",
+          "reference": "Romains 12, 12",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "утешайтесь надеждою; в скорби будьте терпеливы, в молитве постоянны;",
+          "reference": "Римлянам 12:12",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "فَرِحِينَ فِي الرَّجَاءِ، صَابِرِينَ فِي الضَِّيْقِ، مُواظِبِينَ عَلَى الصَّلاَةِ،",
+          "reference": "رومية 12:12",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Seid fröhlich in Hoffnung, in Bedrängnis haltet stand, seid beharrlich im Gebet!",
+          "reference": "Römer 12,12",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "आशा में आनन्दित रहो; क्लेश में स्थिर रहो; प्रार्थना में नित्य लगे रहो।",
+          "reference": "रोमियों 12:12",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "siate allegri nella speranza, pazienti nella tribolazione, perseveranti nella preghiera,",
+          "reference": "Romani 12:12",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Bucurați‑vă în speranță! Răbdați în necaz! Stăruiți în rugăciune!",
+          "reference": "Romani 12:12",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "在指望中要喜乐；在患难中要忍耐；祷告要恒切。",
+          "reference": "罗马书 12:12",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Olkaa toivossa iloiset, ahdistuksessa kärsivälliset, rukouksessa kestävät.",
+          "reference": "Roomalaiskirje 12:12",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "“So I say to you, ask, and it will be given to you; seek, and you will find; knock, and it will be opened to you.",
+          "reference": "Luke 11:9",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "»Así que yo les digo: Pidan, y se les dará; busquen, y encontrarán; llamen, y se les abrirá la puerta.",
+          "reference": "Lucas 11:9",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "— Por isso, digo a vocês: Peçam e lhes será dado; busquem e acharão; batam, e a porta será aberta para vocês.",
+          "reference": "Lucas 11:9",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Et moi, je vous dis: Demandez, et l’on vous donnera; cherchez, et vous trouverez; frappez, et l’on vous ouvrira.",
+          "reference": "Luc 11, 9",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "И Я скажу вам: просите, и дано будет вам; ищите, и найдете; стучите, и отворят вам,",
+          "reference": "Луки 11:9",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "وَأَنَا أَقُولُ لَكُمُ: اسْأَلُوا تُعْطَوْا، اُطْلُبُوا تَجِدُوا، اِقْرَعُوا يُفْتَحْ لَكُمْ.",
+          "reference": "لوقا 11:9",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Und ich sage euch: Bittet, so wird euch gegeben; sucht, so werdet ihr finden; klopft an, so wird euch aufgetan!",
+          "reference": "Lukas 11,9",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "और मैं तुम से कहता हूँ कि माँगो, तो तुम्हें दिया जाएगा; ढूँढ़ो, तो तुम पाओगे; खटखटाओ, तो तुम्हारे लिये खोला जाएगा।",
+          "reference": "लूका 11:9",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Io altresì vi dico: chiedete con perseveranza, e vi sarà dato; cercate senza stancarvi, e troverete; bussate ripetutamente, e vi sarà aperto.",
+          "reference": "Luca 11:9",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Prin urmare, vă spun: cereți și vi se va da; căutați și veți găsi; bateți și vi se va deschide!",
+          "reference": "Luca 11:9",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "我又告诉你们，你们祈求，就给你们；寻找，就寻见；叩门，就给你们开门。",
+          "reference": "路加福音 11:9",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Niinpä minäkin sanon teille: anokaa, niin teille annetaan; etsikää, niin te löydätte; kolkuttakaa, niin teille avataan.",
+          "reference": "Luukas 11:9",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "So he answered and said to me: “This is the word of the LORD to Zerubbabel: ‘Not by might nor by power, but by My Spirit,’ Says the LORD of hosts.",
+          "reference": "Zechariah 4:6",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "Así que el ángel me dijo: «Esta es la palabra del SEÑOR para Zorobabel: »“No será por la fuerza ni por ningún poder, sino por mi Espíritu —dice el SEÑOR Todopoderoso—.",
+          "reference": "Zacarías 4:6",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Ele prosseguiu e me disse: — Esta é a palavra do SENHOR a Zorobabel: “Não por força nem por poder, mas pelo meu Espírito”, diz o SENHOR dos Exércitos.",
+          "reference": "Zacarias 4:6",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Alors il reprit et me dit: C’est ici la parole que l’Éternel adresse à Zorobabel: Ce n’est ni par la puissance ni par la force, mais c’est par mon esprit, dit l’Éternel des armées.",
+          "reference": "Zacharie 4, 6",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Тогда отвечал он и сказал мне так: это слово Господа к Зоровавелю, выражающее: не воинством и не силою, но Духом Моим, говорит Господь Саваоф.",
+          "reference": "Захария 4:6",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "فَأَجَابَ وَكَلَّمَنِي قَائِلاً: «هذِهِ كَلِمَةُ الرَّبِّ إِلَى زَرُبَّابِلَ قَائِلاً: لاَ بِالْقُدْرَةِ وَلاَ بِالْقُوَّةِ، بَلْ بِرُوحِي قَالَ رَبُّ الْجُنُودِ.",
+          "reference": "زكريا 4:6",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Da antwortete er und sprach zu mir: Das ist das Wort des Herrn an Serubbabel: Nicht durch Macht und nicht durch Kraft, sondern durch meinen Geist!, spricht der Herr der Heerscharen.",
+          "reference": "Sacharja 4,6",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "तब उसने मुझे उत्तर देकर कहा, “जरुब्बाबेल के लिये यहोवा का यह वचन है : न तो बल से, और न शक्‍ति से, परन्तु मेरे आत्मा के द्वारा होगा, मुझ सेनाओं के यहोवा का यही वचन है।",
+          "reference": "जकर्याह 4:6",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Allora egli mi rispose: «È questa la parola che il SIGNORE rivolge a Zorobabele: \"Non per potenza, né per forza, ma per lo spirito mio\", dice il SIGNORE degli eserciti.",
+          "reference": "Zaccaria 4:6",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Atunci el mi‑a zis: — Acesta este Cuvântul DOMNULUI către Zerub-Babel: „Nu prin putere și nici prin tărie, ci prin Duhul Meu, zice DOMNUL Oștirilor.",
+          "reference": "Zaharia 4:6",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "他对我说：“这是耶和华指示所罗巴伯的。万军之耶和华说：不是倚靠势力，不是倚靠才能，乃是倚靠我的灵方能成事。",
+          "reference": "撒迦利亚书 4:6",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Ja hän lausui ja sanoi minulle näin: \"Tämä on Herran sana Serubbaabelille, näin kuuluva: Ei sotaväellä eikä voimalla, vaan minun Hengelläni, sanoo Herra Sebaot.",
+          "reference": "Sakarja 4:6",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "So shall My word be that goes forth from My mouth; It shall not return to Me void, But it shall accomplish what I please, And it shall prosper in the thing for which I sent it.",
+          "reference": "Isaiah 55:11",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "así es también la palabra que sale de mi boca: No volverá a mí vacía, sino que hará lo que yo deseo y cumplirá con mis propósitos.",
+          "reference": "Isaías 55:11",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "assim será a palavra que sair da minha boca: não voltará para mim vazia, mas fará o que me apraz e prosperará naquilo para que a designei.”",
+          "reference": "Isaías 55:11",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Ainsi en est-il de ma parole, qui sort de ma bouche: Elle ne retourne point à moi sans effet, Sans avoir exécuté ma volonté Et accompli mes desseins.",
+          "reference": "Ésaïe 55, 11",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "так и слово Мое, которое исходит из уст Моих, - оно не возвращается ко Мне тщетным, но исполняет то, что Мне угодно, и совершает то, для чего Я послал его.",
+          "reference": "Исаия 55:11",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "هكَذَا تَكُونُ كَلِمَتِي الَّتِي تَخْرُجُ مِنْ فَمِي. لاَ تَرْجعُ إِلَيَّ فَارِغَةً، بَلْ تَعْمَلُ مَا سُرِرْتُ بِهِ وَتَنْجَحُ فِي مَا أَرْسَلْتُهَا لَهُ.",
+          "reference": "إشعياء 55:11",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "genau so soll auch mein Wort sein, das aus meinem Mund hervorgeht: Es wird nicht leer zu mir zurückkehren, sondern es wird ausrichten, was mir gefällt, und durchführen, wozu ich es gesandt habe!",
+          "reference": "Jesaja 55,11",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "उसी प्रकार से मेरा वचन भी होगा जो मेरे मुख से निकलता है; वह व्यर्थ ठहरकर मेरे पास न लौटेगा, परन्तु जो मेरी इच्छा है उसे वह पूरा करेगा, और जिस काम के लिये मैं ने उसको भेजा है उसे वह सफल करेगा।",
+          "reference": "यशायाह 55:11",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "così è della mia parola, uscita dalla mia bocca: essa non torna a me a vuoto, senza aver compiuto ciò che io voglio e condotto a buon fine ciò per cui l'ho mandata.",
+          "reference": "Isaia 55:11",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "tot așa este și cu al Meu Cuvânt, care iese din gura Mea: nu se va întoarce la Mine fără rod, ci Îmi va împlini dorința și va reuși în lucrul pentru care l‑am trimis.",
+          "reference": "Isaia 55:11",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "我口所出的话也必如此，决不徒然返回，却要成就我所喜悦的，在我发他去成就的事上必然亨通。",
+          "reference": "以赛亚书 55:11",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "niin on myös minun sanani, joka minun suustani lähtee: ei se minun tyköni tyhjänä palaja, vaan tekee sen, mikä minulle otollista on, ja saa menestymään sen, mitä varten minä sen lähetin.",
+          "reference": "Jesaja 55:11",
+          "translation": "FIK38"
+        }
+      }
+    },
+    {
+      "locales": {
+        "en": {
+          "text": "Be anxious for nothing, but in everything by prayer and supplication, with thanksgiving, let your requests be made known to God;",
+          "reference": "Philippians 4:6",
+          "translation": "NKJV"
+        },
+        "es": {
+          "text": "No se inquieten por nada; más bien, en toda ocasión, con oración y ruego, presenten sus peticiones a Dios y denle gracias.",
+          "reference": "Filipenses 4:6",
+          "translation": "NVI"
+        },
+        "pt": {
+          "text": "Não fiquem preocupados com coisa alguma, mas, em tudo, sejam conhecidos diante de Deus os pedidos de vocês, pela oração e pela súplica, com ações de graças.",
+          "reference": "Filipenses 4:6",
+          "translation": "NAA"
+        },
+        "fr": {
+          "text": "Ne vous inquiétez de rien; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces.",
+          "reference": "Philippiens 4, 6",
+          "translation": "LSG"
+        },
+        "ru": {
+          "text": "Не заботьтесь ни о чем, но всегда в молитве и прошении с благодарением открывайте свои желания пред Богом,",
+          "reference": "Филиппийцам 4:6",
+          "translation": "SYNOD"
+        },
+        "ar": {
+          "text": "لاَ تَهْتَمُّوا بِشَيْءٍ، بَلْ فِي كُلِّ شَيْءٍ بِالصَّلاَةِ وَالدُّعَاءِ مَعَ الشُّكْرِ، لِتُعْلَمْ طِلْبَاتُكُمْ لَدَى اللهِ.",
+          "reference": "فيلبي 4:6",
+          "translation": "SVD"
+        },
+        "de": {
+          "text": "Sorgt euch um nichts; sondern in allem lasst durch Gebet und Flehen mit Danksagung eure Anliegen vor Gott kundwerden.",
+          "reference": "Philipper 4,6",
+          "translation": "SCH2000"
+        },
+        "hi": {
+          "text": "किसी भी बात की चिन्ता मत करो; परन्तु हर एक बात में तुम्हारे निवेदन, प्रार्थना और विनती के द्वारा धन्यवाद के साथ परमेश्‍वर के सम्मुख उपस्थित किए जाएँ।",
+          "reference": "फिलिप्पियों 4:6",
+          "translation": "OV"
+        },
+        "it": {
+          "text": "Non angustiatevi di nulla, ma in ogni cosa fate conoscere le vostre richieste a Dio in preghiere e suppliche, accompagnate da ringraziamenti.",
+          "reference": "Filippesi 4:6",
+          "translation": "NR06"
+        },
+        "ro": {
+          "text": "Nu vă îngrijorați de nimic, ci, în orice lucru, prin mijlocire și rugăciune, cu mulțumire, faceți cunoscute cererile voastre înaintea lui Dumnezeu.",
+          "reference": "Filipeni 4:6",
+          "translation": "NTR"
+        },
+        "zh": {
+          "text": "应当一无挂虑，只要凡事借着祷告、祈求，和感谢，将你们所要的告诉神。",
+          "reference": "腓立比书 4:6",
+          "translation": "CUNPS"
+        },
+        "fi": {
+          "text": "Älkää mistään murehtiko, vaan kaikessa saattakaa pyyntönne rukouksella ja anomisella kiitoksen kanssa Jumalalle tiettäväksi,",
+          "reference": "Filippiläiskirje 4:6",
+          "translation": "FIK38"
+        }
+      }
+    }
+  ]
+}
