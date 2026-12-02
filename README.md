@@ -11,25 +11,66 @@ Implementation of the plans in [plans/](plans/): each site is a Nuxtinator org; 
 | `apps/public` | Site domains, `api.` (app API, OpenAPI at `/v1/openapi.json`), `go.`, and `/my` — Nuxt SSR with i18n (en, es, fr, pt, ar; others fall back to English UI). |
 | `apps/worker` | Reminder sweep, job queue (thank-yous, check-ins, domain alerts, push announcements), marketing delivery, hourly/daily sweeps (closing campaigns, personal-start completion, check-ins, unverified cleanup, app inactivity, stats refresh, domain health, retention, partitions). |
 | `scripts/` | `db-setup.ts` (roles + database), `migrate.ts` (migrations without booting the admin app), `seed-dev.ts` (sample library and sites), `seed-use-cases.ts` (a site per use case in `USE_CASES.md`), `admin-shots.ts` (screenshots + console errors). |
+| `compose.yaml` | Postgres and Mailpit for local development (production's compose files are in `deploy/`). |
 | `docs/dev-context.md` | Conventions and local environment for anyone working here. |
 
 ## Local setup
 
-```bash
-bun run setup                                  # install, fetch Nuxtinator layers, install again
-bun run scripts/db-setup.ts prayer_tools_v3_with_orgs_3        # roles pt2_admin (BYPASSRLS) / pt2_app (RLS) + the dev database
-bun run scripts/db-setup.ts prayer_tools_v3_with_orgs_3_test   # the test database, named by PT_TEST_DB
-cp .env.example .env                           # PT_TEST_DB (and NUXTINATOR_SOURCE_DIR when used)
-cp apps/admin/.env.example apps/admin/.env     # fill secrets; same for apps/public and apps/worker
-bun run dev:admin                              # http://localhost:2480 (NUXT_PORT) — runs migrations on boot
-DATABASE_URL=postgres://pt2_admin:dev@localhost:5432/prayer_tools_v3_with_orgs_3 bun run scripts/seed-dev.ts
-bun run dev:public -- --port 3480              # http://<slug>.localhost:3480, http://localhost:3480/my, http://api.localhost:3480
-bun run dev:worker
-```
+Needs [Bun](https://bun.sh) and Docker (Docker Desktop, OrbStack or similar). Postgres and Mailpit run in containers from `compose.yaml`, at pinned versions; the three apps run on your machine with bun. To use a Postgres and Mailpit you already have instead, see [Without Docker](#without-docker).
+
+1. Install, and create the env files from the examples:
+
+   ```bash
+   bun run setup                                  # install, fetch Nuxtinator layers, install again
+   cp .env.example .env                           # ports, PG_SUPERUSER_URL, PT_TEST_DB (and NUXTINATOR_SOURCE_DIR when used)
+   cp apps/admin/.env.example apps/admin/.env
+   cp apps/public/.env.example apps/public/.env
+   cp apps/worker/.env.example apps/worker/.env
+   ```
+
+   In `apps/admin/.env`, fill `JWT_SECRET`, `NUXT_TENANT_FLOW_SECRET` and `OAUTH_CONSENT_COOKIE_SECRET` (`openssl rand -base64 32` each) and `NUXT_SECRET_ENCRYPTION_KEY` (`openssl rand -hex 32`). Then set `PT_SECRET` (`openssl rand -hex 32`) to one value in all three apps, and copy `NUXT_SECRET_ENCRYPTION_KEY` into `apps/worker/.env` too. Links fail to verify when `PT_SECRET` differs, and the worker stops sending mail when the encryption key does.
+
+2. **If ports 5432, 1025 or 8025 are taken** (another project's Postgres or Mailpit), pick free ones in the repo-root `.env` and use the same everywhere:
+
+   | Repo-root `.env` | Also change |
+   |---|---|
+   | `PT_PG_PORT=5433` | the port in `PG_SUPERUSER_URL` (same file), and in `DATABASE_URL` / `APP_DATABASE_URL` in `apps/admin/.env`, `apps/public/.env` and `apps/worker/.env` |
+   | `PT_SMTP_PORT=1026` | `SMTP_PORT` in `apps/admin/.env` and `apps/worker/.env` |
+   | `PT_MAILPIT_UI_PORT=8026` | nothing; the Mailpit UI is then http://localhost:8026, and the smoke test reads it from here |
+
+3. Start Postgres and Mailpit, and create the roles and databases:
+
+   ```bash
+   docker compose up -d --wait                    # waits until Postgres accepts connections
+   bun run scripts/db-setup.ts prayer_tools_v3_with_orgs_3        # roles pt2_admin (BYPASSRLS) / pt2_app (RLS) + the dev database
+   bun run scripts/db-setup.ts prayer_tools_v3_with_orgs_3_test   # the test database, named by PT_TEST_DB
+   ```
+
+   `db-setup.ts` connects as the superuser in `PG_SUPERUSER_URL` (repo-root `.env`) and prints the URLs the apps' `.env` files should hold.
+
+4. Run the apps:
+
+   ```bash
+   bun run dev:admin                              # http://localhost:2480 (NUXT_PORT) — runs migrations on boot
+   bun --env-file=apps/admin/.env run scripts/seed-dev.ts   # sample library and sites, once the admin app has migrated
+   bun run dev:public -- --port 3480              # http://<slug>.localhost:3480, http://localhost:3480/my, http://api.localhost:3480
+   bun run dev:worker
+   ```
+
+   Mail lands in Mailpit at http://localhost:8025 (or your `PT_MAILPIT_UI_PORT`). The public server only queues mail: once the admin app is running, copy the outbox public key from **Admin → Email** into `MAIL_OUTBOX_PUBLIC_KEY` in `apps/public/.env`.
+
+`docker compose down` stops the containers and keeps the database; `docker compose down -v` deletes it, after which step 3 and the seed run again. Changing Postgres' major version in `compose.yaml` needs that fresh start.
+
+### Without Docker
+
+Any Postgres 16 and Mailpit work, as long as the ports match the `.env` files.
+
+- **Postgres:** set `PG_SUPERUSER_URL` in the repo-root `.env` to a role that can create roles and databases, e.g. `postgres://postgres:<password>@localhost:5432/postgres`. With Homebrew's `postgresql@16`, your macOS user is that superuser with no password, so you can delete the line: the default is `postgres://localhost:5432/postgres`. The repo-root `.env` holds `PT_PG_PORT` for the test suites too, so set it to your server's port if that isn't 5432.
+- **Mailpit:** run it however you like (e.g. `brew install mailpit && brew services start mailpit`). `SMTP_PORT` in `apps/admin/.env` and `apps/worker/.env` must be its SMTP port, and `PT_MAILPIT_UI_PORT` in the repo-root `.env` its UI port, for the smoke test.
+
+Then continue from `db-setup.ts` in step 3.
 
 To work against a local Nuxtinator checkout instead of the tagged releases, set `NUXTINATOR_SOURCE_DIR=/path/to/nuxtinator` in `apps/admin/.env` and the repo-root `.env`: every layer in `layers.ts` then loads from that repo (`<dir>/<subdir>`), edits there show up live, and `sync-layers` fetches nothing.
-
-Mail goes to Mailpit (localhost:1025, UI :8025) in development. `PT_SECRET` must be the same for the admin app, public server and worker.
 
 ## MCP for AI clients
 
