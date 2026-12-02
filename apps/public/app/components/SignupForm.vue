@@ -2,7 +2,6 @@
 import type { SignupFormView } from '~~/shared/view'
 import { parseDate, type DateValue } from '@internationalized/date'
 import { coverageByTimeOfDay, slotsInRange, type CoverageCalendar } from '@prayertools/shared/coverage'
-import { languageFlag } from '@prayertools/shared/languages'
 import { browserTimezone, describeRule, formatMinutes, formatTime, newCommitment, timezones, type CommitmentInput } from '~/utils/commitment'
 
 // `embedded`: inside another website's frame, where this site's cookies are not
@@ -114,7 +113,7 @@ function selectCalendarDate(value: DateValue | undefined) {
   date.value = value.toString()
   dateCalendarOpen.value = false
 }
-watch([date, pickDates], () => { selectedPeriod.value = undefined })
+watch(pickDates, () => { selectedPeriod.value = undefined })
 const slotOptions = computed(() => {
   const calendar = coverage.value
   const commitment = state.commitments[0]
@@ -260,7 +259,6 @@ function useOtherEmail() {
   useAccount.value = false
 }
 
-const languageItems = computed(() => site.value.languages.map(l => ({ label: l.native, value: l.code, icon: languageFlag(l.code) })))
 
 function addCommitment() {
   state.commitments.push(blankCommitment())
@@ -552,9 +550,6 @@ async function submit() {
       </template>
       <UFormField :label="t('signup.name')" :hint="t('common.optional')" name="name">
         <UInput v-model="state.name" autocomplete="given-name" class="w-full" />
-      </UFormField>
-      <UFormField v-if="languageItems.length > 1" :label="t('signup.language')" name="language">
-        <USelect v-model="state.language" :items="languageItems" :icon="languageFlag(state.language)" class="w-full" />
       </UFormField>
       <UFormField v-for="f in form.fields" :key="f.key" :label="f.kind === 'checkbox' ? undefined : f.label" :name="`field-${f.key}`" :required="f.required">
         <UInput v-if="f.kind === 'text'" v-model="(state.answers[f.key] as string)" :required="f.required" class="w-full" :aria-label="f.label" />
