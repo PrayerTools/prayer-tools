@@ -106,6 +106,8 @@ ADMIN_URL=http://localhost:2480 DATABASE_URL=… PUBLIC_URL=http://localhost:348
 
 One image per process: `apps/<app>/Dockerfile`, built with the repo root as context. The public and worker images install only their own workspace's dependencies, plus the mail kernel fetched at the tag `layers.lock.json` pins; the public image ships just the Nitro `.output` on Node. Two DB URLs everywhere (`DATABASE_URL` BYPASSRLS, `APP_DATABASE_URL` RLS); the public server only needs the RLS one. PgBouncer in transaction mode is supported (`prepare: false`, GUCs are `SET LOCAL`). Behind a proxy, set `PT_TRUST_PROXY=true` on the public server so it reads the visitor's host and address from the forwarded headers; without it those headers are ignored.
 
+A push to `main` that changes server files (the paths in `.github/workflows/images.yml`) builds the images and deploys them to staging. Pushing a `server-*` tag on a commit in `main` deploys that commit's images to production (`.github/workflows/deploy-production.yml`); a push that only changes `apps/mobile` or docs builds nothing.
+
 The admin app and the public server answer `GET /_health/live` (the process is serving) and `GET /_health/ready` (the database answers and, on the admin app, boot migrations have finished; 503 otherwise) on any host, never cached. Both return the commit the image was built from (`PT_RELEASE`, a build argument). Each image's `HEALTHCHECK` calls the first.
 
 ## Mail
