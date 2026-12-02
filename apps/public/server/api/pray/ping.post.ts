@@ -5,6 +5,7 @@ import { prayingNow } from '@prayertools/shared/stats'
 import { useDb } from '../../utils/db'
 import { limit, readJson } from '../../utils/request'
 import { siteContext } from '../../utils/site-context'
+import { sessionUserId } from '../../utils/account-session'
 import { prayerMinutes, prayingSubscription, recordPing, visitorKey } from '../../utils/prayer'
 import { isUuid } from '../../lib/input'
 import { forwardInBackground } from '../../utils/analytics'
@@ -16,10 +17,11 @@ export default defineEventHandler(async (event) => {
   if (!isUuid(body.id) || !isUuid(body.campaign)) throw createError({ statusCode: 400 })
   const day = Number.isInteger(body.day) && (body.day as number) > 0 ? body.day as number : null
   const source = body.source === 'manage' ? 'manage' : 'porch'
+  const userId = await sessionUserId(event)
   const result = await withOrg(useDb(), ctx.orgId, async (tx) => {
     const campaign = await campaignById(tx, body.campaign)
     if (!campaign) throw createError({ statusCode: 404 })
-    const subscriptionId = await prayingSubscription(tx, event, ctx.orgId, body.p)
+    const subscriptionId = await prayingSubscription(tx, event, ctx.orgId, body.p, userId)
     const ping = await recordPing(tx, {
       id: body.id as string,
       campaignId: campaign.id,

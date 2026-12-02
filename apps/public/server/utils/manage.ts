@@ -18,9 +18,9 @@ import type { SiteContext } from './site-context'
 // The signed-in person's email subscription on this site; without a
 // sign-in, the subscription the manage cookie names, if its version is
 // still current. A sign-in wins so the page never edits someone else's
-// prayer times under the signed-in name.
-export async function managedSubscription(tx: Tx, event: H3Event, orgId: string): Promise<SubscriptionRow | null> {
-  const userId = await sessionUserId(event)
+// prayer times under the signed-in name. `userId` comes from sessionUserId,
+// called before the transaction opens: it queries its own connection.
+export async function managedSubscription(tx: Tx, event: H3Event, orgId: string, userId: string | null): Promise<SubscriptionRow | null> {
   if (userId) {
     return await tx
       .selectFrom('pt_subscription')
@@ -126,8 +126,9 @@ export async function manageView(tx: Tx, ctx: SiteContext, sub: SubscriptionRow,
 export async function withManaged<T>(event: H3Event, fn: (tx: Tx, sub: SubscriptionRow, ctx: SiteContext) => Promise<T>): Promise<T> {
   const ctx = event.context.site as SiteContext | undefined
   if (!ctx) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  const userId = await sessionUserId(event)
   return await withOrg(useDb(), ctx.orgId, async (tx) => {
-    const sub = await managedSubscription(tx, event, ctx.orgId)
+    const sub = await managedSubscription(tx, event, ctx.orgId, userId)
     if (!sub) throw createError({ statusCode: 401, statusMessage: 'Open the link from your email again' })
     return await fn(tx, sub, ctx)
   })

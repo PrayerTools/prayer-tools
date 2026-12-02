@@ -118,11 +118,11 @@ export async function prayerMinutes(tx: Tx, subscriptionId: string, campaignId: 
 
 // The subscriber a pray-page request belongs to: the personal token from a
 // reminder link, else the manage cookie set when they confirmed or managed.
-export async function prayingSubscription(tx: Tx, event: H3Event, orgId: string, token: unknown): Promise<string | null> {
+export async function prayingSubscription(tx: Tx, event: H3Event, orgId: string, token: unknown, userId: string | null): Promise<string | null> {
   const subscriptionId = typeof token === 'string' ? parsePersonalToken(token, orgId) : null
   if (subscriptionId) {
     const sub = await tx.selectFrom('pt_subscription').select('id').where('id', '=', subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
     if (sub) return sub.id
   }
-  return (await managedSubscription(tx, event, orgId))?.id ?? null
+  return (await managedSubscription(tx, event, orgId, userId))?.id ?? null
 }
