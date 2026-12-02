@@ -7,12 +7,9 @@ import { pgArray } from '@prayertools/shared/db/json'
 import { markChannelVerified, normalizeEmail, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact } from '@prayertools/shared/crm'
 import { accountByEmail, ensureAccount, linkContactToAccount, linkSubscriptionToAccount, markAccountVerified } from '@prayertools/shared/accounts'
 import { refreshReminders, VERIFY_TOKEN_DAYS, type CampaignRow } from '@prayertools/shared/subscriptions'
-import { loadSiteMailContext, verificationEmail } from '@prayertools/shared/email/templates'
-import { enqueuePtMail, PT_STREAMS } from '@prayertools/shared/email/mail'
-import { logEmails } from '@prayertools/shared/email/log'
 import { addDays, localDateOf, localTimeOf } from '@prayertools/shared/dates'
 import { DURATION_OPTIONS, durationOptions } from '@prayertools/shared/setup'
-import { hashToken, randomToken, shortCode } from '@prayertools/shared/tokens'
+import { hashToken, shortCode } from '@prayertools/shared/tokens'
 import { first, languageOf, metaOf, postsOf, table, tableExists, unserialize, wpDate, type Meta } from './wp'
 import { validTimezone } from './campaigns'
 import { answersOf, type ImportedField } from './signup-fields'
@@ -37,7 +34,6 @@ export interface SubscriberCounts {
   rulesWithoutTimes: number
   pendingSkipped: number
   pendingImported: number
-  confirmationsQueued: number
   madeMonthly: number
   remindersOff: number
   legacyKeys: number
@@ -84,15 +80,13 @@ function commitmentEnd(c: CampaignRow, lastDay: string, lastAt: Date, active: bo
 export const PENDING_DAYS = VERIFY_TOKEN_DAYS
 
 export async function importSubscribers(wp: SQL, blogId: number, tx: Tx, input: {
-  orgId: string
-  sendConfirmations: boolean
   fields: ImportedField[]
   campaigns: Map<number, CampaignRow>
   languages: string[]
   defaultLanguage: string
   now: Date
 }): Promise<{ counts: SubscriberCounts, news: NewsRequest[], warnings: string[], names: Map<string, string>, emails: Set<string> }> {
-  const counts: SubscriberCounts = { subscriptions: 0, merged: 0, noEmail: 0, invalidEmail: 0, unverified: 0, unsubscribed: 0, recurring: 0, recurringFromPicked: 0, pickedAsRules: 0, dates: 0, datesSkipped: 0, pickedDuplicates: 0, deletedRules: 0, rulesWithoutTimes: 0, pendingSkipped: 0, pendingImported: 0, confirmationsQueued: 0, madeMonthly: 0, remindersOff: 0, legacyKeys: 0 }
+  const counts: SubscriberCounts = { subscriptions: 0, merged: 0, noEmail: 0, invalidEmail: 0, unverified: 0, unsubscribed: 0, recurring: 0, recurringFromPicked: 0, pickedAsRules: 0, dates: 0, datesSkipped: 0, pickedDuplicates: 0, deletedRules: 0, rulesWithoutTimes: 0, pendingSkipped: 0, pendingImported: 0, madeMonthly: 0, remindersOff: 0, legacyKeys: 0 }
   const news: NewsRequest[] = []
   const warnings: string[] = []
   const names = new Map<string, string>()
@@ -273,18 +267,8 @@ export async function importSubscribers(wp: SQL, blogId: number, tx: Tx, input: 
     }
     await refreshReminders(tx, sub.id)
 
-    if (recentPending && !sub.verified_at) {
-      counts.pendingImported++
-      const token = randomToken(24)
-      await tx.updateTable('pt_subscription').set({ verify_token_hash: hashToken(token), verify_expires_at: new Date(input.now.getTime() + VERIFY_TOKEN_DAYS * 86_400_000) }).where('id', '=', sub.id).execute()
-      if (input.sendConfirmations) {
-        const mail = await loadSiteMailContext(tx, input.orgId)
-        const rendered = verificationEmail(mail, language, `${mail.siteUrl}/verify/${token}`)
-        await enqueuePtMail(tx, { stream: PT_STREAMS.confirmations.id, orgId: input.orgId, to: normalized, fromName: mail.fromName, fromLocal: mail.fromLocal, replyTo: mail.replyTo ?? undefined, subject: rendered.subject, html: rendered.html, text: rendered.text })
-        await logEmails(tx, [{ subscriptionId: sub.id, kind: 'verify', subject: rendered.subject }])
-        counts.confirmationsQueued++
-      }
-    }
+    // No confirmation link yet: confirmations.ts issues it with the email.
+    if (recentPending && !sub.verified_at) counts.pendingImported++
 
     for (const [kind, key] of [['manage', first(m, 'subscriptions_app_manage_magic_key')], ['fuel', first(m, 'prayer_fuel_magic_key')]] as const) {
       if (!key || seenKeys.has(`${kind}:${key}`)) continue

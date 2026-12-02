@@ -7,7 +7,6 @@
 //   [--blogs 32,92]   only these subsites
 //   [--replace]       delete and re-import sites that already exist (otherwise they're skipped)
 //   [--no-content]    skip prayer content
-//   [--send-confirmations]  queue a new confirmation email for recent unconfirmed signups (needs MAIL_OUTBOX_PUBLIC_KEY and PT_SECRET)
 // PT_LEGACY_SITE_HOSTS=pray4movement.org keeps those subsites at their WordPress address (unset: it redirects);
 // on staging, PT_LEGACY_SITE_HOSTS=staging.pray4movement.org serves them at `<name>.staging.pray4movement.org`,
 // or a host elsewhere stands in: PT_LEGACY_SITE_HOSTS=pray4movements.org with WP_LEGACY_STAND_INS=pray4movement.org=pray4movements.org
@@ -19,7 +18,6 @@ import { createDb } from '@prayertools/shared/db/connect'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { jsonb, pgArray } from '@prayertools/shared/db/json'
 import { ensureSystemUser } from '@prayertools/shared/crm'
-import { createPtMail, providePtMail } from '@prayertools/shared/email/mail'
 import { ensureAccount } from '@prayertools/shared/accounts'
 import { enableSiteApps } from '@prayertools/shared/site'
 import { slugError } from '@prayertools/shared/config'
@@ -37,7 +35,7 @@ import { createImageStore } from './images'
 import { grantNews, importSubscribers, type NewsRequest, type SubscriberCounts } from './subscribers'
 
 const { values: args } = parseArgs({
-  options: { 'blogs': { type: 'string' }, 'replace': { type: 'boolean' }, 'no-content': { type: 'boolean' }, 'send-confirmations': { type: 'boolean' } }
+  options: { 'blogs': { type: 'string' }, 'replace': { type: 'boolean' }, 'no-content': { type: 'boolean' } }
 })
 const url = process.env.DATABASE_URL
 if (!url) throw new Error('DATABASE_URL is required')
@@ -53,12 +51,6 @@ const now = new Date()
 // stays the site's address, and any other one elsewhere becomes an alias.
 const baseHost = process.env.PT_SITE_BASE_HOST?.toLowerCase() ?? null
 await ensureSystemUser(db)
-// Confirmation emails go to the mail outbox for the worker to send, as from the public server.
-if (args['send-confirmations']) {
-  if (!process.env.MAIL_OUTBOX_PUBLIC_KEY || !process.env.PT_SECRET) throw new Error('--send-confirmations needs MAIL_OUTBOX_PUBLIC_KEY and PT_SECRET (as the public server has them)')
-  const mail = createPtMail({ db, outboxPublicKey: process.env.MAIL_OUTBOX_PUBLIC_KEY })
-  providePtMail(async () => mail)
-}
 
 // Custom domains that served subsites on this server, besides their network subdomain.
 const CUSTOM_DOMAINS: Record<number, string[]> = {
@@ -306,7 +298,7 @@ async function importBlog(b: typeof blogs[number]): Promise<SiteReport> {
       const signup = await importSignupFields(wp, b.blog_id, tx, { defaultLanguage, languages })
       out.signupFields = signup.fields.length
       if (signup.skipped.length) out.warnings.push(`signup fields not imported: ${signup.skipped.join(', ')}`)
-      const res = await importSubscribers(wp, b.blog_id, tx, { orgId: org.id, sendConfirmations: !!args['send-confirmations'], fields: signup.fields, campaigns, languages, defaultLanguage, now })
+      const res = await importSubscribers(wp, b.blog_id, tx, { fields: signup.fields, campaigns, languages, defaultLanguage, now })
       news.push(...res.news)
       out.subscribers = res.counts
       out.warnings.push(...res.warnings)
@@ -412,7 +404,6 @@ const totals = {
   pendingSkipped: sum(r => r.subscribers?.pendingSkipped ?? 0),
   prayerTimesMadeMonthly: sum(r => r.subscribers?.madeMonthly ?? 0),
   pendingImported: sum(r => r.subscribers?.pendingImported ?? 0),
-  confirmationsQueued: sum(r => r.subscribers?.confirmationsQueued ?? 0),
   stories: sum(r => r.messages?.stories ?? 0),
   contactMessages: sum(r => r.messages?.contacts ?? 0),
   messagesUnparsed: sum(r => r.messages?.unparsed ?? 0),
