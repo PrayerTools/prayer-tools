@@ -1,5 +1,5 @@
 # Site domains, api., go., /my. Build context is the repo root.
-FROM oven/bun:1.3 AS build
+FROM oven/bun:1.4 AS build
 WORKDIR /app
 # The mail kernel (@nuxtinator/mail) at the Nuxtinator tag layers.lock.json pins.
 COPY apps/admin/layers.ts apps/admin/layers.lock.json apps/admin/
