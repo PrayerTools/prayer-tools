@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // The languages a site runs in and its default. Each of the site's languages is
-// a row; clicking one switches it on or off, and an enabled translated language
-// has a second half that makes it the default. Other languages are added from
-// the menu, translated ones first; content-only languages can't be the default.
+// a row, and so is each `suggested` language; clicking one switches it on or
+// off, and an enabled translated language has a second half that makes it the
+// default. Other languages are added from the menu, translated ones first;
+// content-only languages can't be the default.
 
 const languages = defineModel<string[]>({ required: true })
 const defaultLanguage = defineModel<string>('default', { required: true })
-defineProps<{ disabled?: boolean }>()
+const props = defineProps<{ disabled?: boolean, suggested?: readonly string[] }>()
 
 const { data: meta } = usePtMeta()
 const uiLanguages = computed(() => meta.value?.uiLanguages ?? [])
@@ -15,7 +16,7 @@ const byCode = computed(() => new Map((meta.value?.languages ?? []).map(l => [l.
 // A language stays listed once shown, even when unticked, so a mis-click can be undone.
 const shown = ref<string[]>([])
 watch(languages, (codes) => {
-  for (const c of codes) if (!shown.value.includes(c)) shown.value.push(c)
+  for (const c of [...codes, ...(props.suggested ?? [])]) if (!shown.value.includes(c)) shown.value.push(c)
 }, { immediate: true })
 
 const rows = computed(() => shown.value.map(code => ({
