@@ -27,5 +27,8 @@
     "domhandler": "^6.0.1",
     "htmlparser2": "^12.0.0",
     "playwright": "1.57"
+  },
+  "overrides": {
+    "kysely": "^0.29.0"
   }
 }

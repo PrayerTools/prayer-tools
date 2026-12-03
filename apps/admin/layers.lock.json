@@ -1,15 +1,15 @@
 {
   "core": {
     "pkg": "@nuxtinator/core",
-    "version": "^4",
-    "ref": "@nuxtinator/core@4.5.0",
+    "version": "^5",
+    "ref": "@nuxtinator/core@5.0.0",
     "source": "github:Nuxtinator/nuxtinator/layers/core",
     "tagPrefix": "@nuxtinator/core@"
   },
   "tenancy": {
     "pkg": "@nuxtinator/tenancy",
     "version": "latest",
-    "ref": "@nuxtinator/tenancy@3.10.2",
+    "ref": "@nuxtinator/tenancy@4.0.0",
     "source": "github:Nuxtinator/nuxtinator/layers/tenancy",
     "tagPrefix": "@nuxtinator/tenancy@"
   },
@@ -37,7 +37,7 @@
   "mcp": {
     "pkg": "@nuxtinator/mcp",
     "version": "latest",
-    "ref": "@nuxtinator/mcp@1.6.0",
+    "ref": "@nuxtinator/mcp@2.0.0",
     "source": "github:Nuxtinator/nuxtinator/layers/mcp",
     "tagPrefix": "@nuxtinator/mcp@"
   },

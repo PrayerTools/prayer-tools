@@ -13,7 +13,7 @@
 import type { LayerSpec } from './scripts/lib/resolve'
 
 export const LAYERS: readonly LayerSpec[] = [
-  { id: 'core', pkg: '@nuxtinator/core', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/core', version: '^4' },
+  { id: 'core', pkg: '@nuxtinator/core', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/core', version: '^5' },
   { id: 'tenancy', pkg: '@nuxtinator/tenancy', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/tenancy' },
   { id: 'mail', pkg: '@nuxtinator/mail', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/mail' },
   { id: 'social-auth', pkg: '@nuxtinator/social-auth', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/social-auth' },

@@ -13,6 +13,8 @@ export function withSslDefault(url: string): string {
 export function createDb<T = DB>(url: string, opts: postgres.Options<Record<string, postgres.PostgresType>> = {}): Kysely<T> {
   const pool = postgres(withSslDefault(url), {
     prepare: false,
+    // Types Date/boolean/bigint/Buffer/array parameters from their JS value, as core's pool does.
+    infer: true,
     onnotice: () => {},
     max: 10,
     idle_timeout: 20,

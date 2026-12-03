@@ -16,9 +16,9 @@
     "jose": "^6.1.0"
   },
   "peerDependencies": {
-    "kysely": "^0.28.0",
-    "kysely-postgres-js": "^2.0.0",
-    "postgres": "^3.4.7"
+    "kysely": "^0.29.0",
+    "kysely-postgres-js": "^5.1.0",
+    "postgres": "^4.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
