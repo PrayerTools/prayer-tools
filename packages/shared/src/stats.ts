@@ -8,7 +8,9 @@ import { addDays, localDateOf, todayIn } from './dates'
 import { buildGrid, campaignWindow, coverageByDay, coveragePercent } from './coverage'
 import { occurrenceCount, occurrences, type CommitmentRule } from './schedule'
 
-const NO_CAMPAIGN = '00000000-0000-0000-0000-000000000000'
+// Written into the SQL as a literal: an ON CONFLICT target must match the
+// unique index's expression even in a prepared statement's generic plan.
+const NO_CAMPAIGN = sql.lit('00000000-0000-0000-0000-000000000000')
 
 export const METRICS = ['pageviews', 'visitors', 'signups', 'verifications', 'prayers', 'prayer_seconds', 'shares', 'share_signups', 'stories', 'group_prayers'] as const
 export type Metric = typeof METRICS[number]

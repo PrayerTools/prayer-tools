@@ -1,9 +1,12 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { randomUUID } from 'node:crypto'
+import { sql } from 'kysely'
+import { createDb } from '@prayertools/shared/db/connect'
+import { bumpDim, bumpStat } from '@prayertools/shared/stats'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { todayIn } from '@prayertools/shared/dates'
 import { recordPing, type PingInput } from '@prayertools/shared/pings'
-import { cleanup, closeEnv, createCampaign, createSite, createSubscriber, testEnv, type TestEnv } from './helpers'
+import { APP_URL, cleanup, closeEnv, createCampaign, createSite, createSubscriber, testEnv, type TestEnv } from './helpers'
 
 let env: TestEnv
 beforeAll(() => { env = testEnv() })
@@ -86,5 +89,26 @@ describe('recordPing', () => {
     await ping(input(campaignId, { visitor }))
     expect((await ping(input(campaignId, { visitor })))!.prayingNow).toBe(1)
     expect((await ping(input(campaignId)))!.prayingNow).toBe(2)
+  })
+})
+
+describe('daily stats under prepared statements', () => {
+  it('bumpStat and bumpDim match their unique index in a generic plan', async () => {
+    const { orgId, campaignId } = await setup()
+    const prepared = createDb(APP_URL, { max: 1, prepare: true })
+    try {
+      for (let i = 0; i < 3; i++) {
+        await withOrg(prepared, orgId, async (tx) => {
+          await sql`select set_config('plan_cache_mode', 'force_generic_plan', true)`.execute(tx)
+          await bumpStat(tx, campaignId, '2026-12-03', 'signups')
+          await bumpStat(tx, null, '2026-12-03', 'pageviews')
+          await bumpDim(tx, campaignId, '2026-12-03', 'country', 'FR')
+        })
+      }
+      const rows = await withOrg(env.app, orgId, tx => tx.selectFrom('pt_stat_daily').select(['metric', 'value']).where('day', '=', '2026-12-03').orderBy('metric').execute())
+      expect(rows.map(r => [r.metric, Number(r.value)])).toEqual([['pageviews', 3], ['signups', 3]])
+    } finally {
+      await prepared.destroy()
+    }
   })
 })
