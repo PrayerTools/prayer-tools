@@ -6,6 +6,7 @@ import { useDb } from '../../../../utils/db'
 import { limit, readJson } from '../../../../utils/request'
 import { apiSite, appSubscription, requireDevice } from '../../../../utils/app-api'
 import { recordPing } from '@prayertools/shared/pings'
+import { prayingNowCached } from '@prayertools/shared/stats'
 import { isUuid } from '../../../../lib/input'
 import { forwardInBackground } from '../../../../utils/analytics'
 
@@ -26,10 +27,10 @@ export default defineEventHandler(async (event) => {
     if (!ping) throw createError({ statusCode: 404 })
     const campaign = ping.first && sub ? await campaignById(tx, body.campaign) : null
     if (campaign && sub) await openEntry(tx, sub.id, campaign, day)
-    return { ping }
+    return { ping, now: Math.max(1, await prayingNowCached(tx, site.orgId)) }
   })
   if (result.ping.first) {
     forwardInBackground(event, { orgId: site.orgId, slug: site.slug }, { event_type: 'prayer_fuel_viewed', anonymous_hash: device.deviceId, language, campaignId: body.campaign as string, metadata: { source: 'app', content_day: day } })
   }
-  return { ok: true, praying_now: result.ping.prayingNow }
+  return { ok: true, praying_now: result.now }
 })

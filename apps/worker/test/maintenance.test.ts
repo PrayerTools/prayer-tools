@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { randomUUID } from 'node:crypto'
 import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { createAnonymousAccount } from '@prayertools/shared/accounts'
@@ -6,7 +7,7 @@ import { jsonb } from '@prayertools/shared/db/json'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import { ANONYMIZED_NAME } from '@prayertools/shared/subscriptions'
 import type { HostnameStatus } from '@prayertools/shared/cloudflare'
-import { runRetention, partitionCutoff } from '../src/daily/retention'
+import { maintainSessionPartitions, runRetention, partitionCutoff } from '../src/daily/retention'
 import { checkDomains } from '../src/daily/domains'
 import { refreshStats } from '../src/daily/stats'
 import { drainJobs } from '../src/jobs/processor'
@@ -136,6 +137,46 @@ describe('data retention', () => {
     expect(res.signup_requests_deleted).toBeGreaterThanOrEqual(1)
     const left = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_signup_request').select('request').execute())
     expect(left.map(r => r.request)).toEqual([{ kept: true }])
+  })
+
+  it('sums a campaign\'s sessions into its daily stats before their partition is dropped', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { timezone: 'UTC' })
+    await sql`CREATE TABLE IF NOT EXISTS pt_prayer_session_200003 PARTITION OF pt_prayer_session FOR VALUES FROM ('2000-03-01') TO ('2000-04-01')`.execute(env.admin)
+    await withOrg(env.admin, orgId, tx => tx.insertInto('pt_prayer_session').values([
+      { id: randomUUID(), campaign_id: campaignId, source: 'porch', started_at: new Date('2000-03-15T10:00:00Z'), last_ping_at: new Date('2000-03-15T10:00:00Z'), seconds: 120 },
+      { id: randomUUID(), campaign_id: campaignId, source: 'porch', started_at: new Date('2000-03-15T11:00:00Z'), last_ping_at: new Date('2000-03-15T11:00:00Z'), seconds: 60 }
+    ]).execute())
+    const ctx = testCtx(env)
+    await runRetention(ctx, ctx.log)
+    const rows = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_stat_daily').select(['day', 'metric', 'value']).where('campaign_id', '=', campaignId).orderBy('metric').execute())
+    expect(rows.map(r => [String(r.day), r.metric, Number(r.value)])).toEqual([['2000-03-15', 'prayer_seconds', 180], ['2000-03-15', 'prayers', 2]])
+    const left = await sql<{ n: number }>`select count(*)::int as n from pg_class where relname = 'pt_prayer_session_200003'`.execute(env.admin)
+    expect(left.rows[0]!.n).toBe(0)
+  })
+
+  it('keeps a partition until its sessions are summed', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { timezone: 'UTC' })
+    await sql`CREATE TABLE IF NOT EXISTS pt_prayer_session_200004 PARTITION OF pt_prayer_session FOR VALUES FROM ('2000-04-01') TO ('2000-05-01')`.execute(env.admin)
+    await withOrg(env.admin, orgId, tx => tx.insertInto('pt_prayer_session').values(
+      { id: randomUUID(), campaign_id: campaignId, source: 'porch', started_at: new Date('2000-04-15T10:00:00Z'), last_ping_at: new Date('2000-04-15T10:00:00Z'), seconds: 120 }
+    ).execute())
+    const setTimezone = (timezone: string) => withOrg(env.admin, orgId, tx => tx.updateTable('pt_campaign').set({ timezone }).where('id', '=', campaignId).execute())
+    const partitions = async () => (await sql<{ n: number }>`select count(*)::int as n from pg_class where relname = 'pt_prayer_session_200004'`.execute(env.admin)).rows[0]!.n
+    const ctx = testCtx(env)
+
+    // A timezone nothing can read makes the campaign's sum fail.
+    await setTimezone('Not/A_Zone')
+    await maintainSessionPartitions(ctx, ctx.log)
+    expect(await partitions()).toBe(1)
+    expect(ctx.logs.some(l => l.msg === 'retention.partition_stats_failed')).toBe(true)
+
+    await setTimezone('UTC')
+    await maintainSessionPartitions(ctx, ctx.log)
+    expect(await partitions()).toBe(0)
+    const rows = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_stat_daily').select(['metric', 'value']).where('campaign_id', '=', campaignId).orderBy('metric').execute())
+    expect(rows.map(r => [r.metric, Number(r.value)])).toEqual([['prayer_seconds', 120], ['prayers', 1]])
   })
 
   it('computes the partition cutoff 24 months back', () => {

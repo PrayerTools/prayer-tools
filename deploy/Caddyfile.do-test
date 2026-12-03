@@ -5,6 +5,17 @@
 	tls /etc/caddy/certs/origin-do.pem /etc/caddy/certs/origin-do.key
 }
 
+# The two public server processes. Each visitor stays on one; the health check
+# uses /_health/live because /_health/ready queries the database, fails under
+# load, and would take both processes out at once.
+(public) {
+	reverse_proxy 127.0.0.1:3001 127.0.0.1:3002 {
+		lb_policy header CF-Connecting-IP
+		health_uri /_health/live
+		health_interval 5s
+	}
+}
+
 app.do.prayer.tools {
 	import origin_tls
 	encode zstd gzip
@@ -14,7 +25,7 @@ app.do.prayer.tools {
 do.prayer.tools, *.do.prayer.tools {
 	import origin_tls
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:3001
+	import public
 }
 
 # Imported pray4movement.org subsites are served on this stand-in domain
@@ -22,5 +33,5 @@ do.prayer.tools, *.do.prayer.tools {
 *.pray4movements.org {
 	tls /etc/caddy/certs/origin-p4ms.pem /etc/caddy/certs/origin-p4ms.key
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:3001
+	import public
 }

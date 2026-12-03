@@ -2,6 +2,7 @@ import { withOrg } from '@prayertools/shared/db/scope'
 import { campaignById } from '@prayertools/shared/campaigns'
 import { openEntry } from '@prayertools/shared/progress'
 import { recordPing } from '@prayertools/shared/pings'
+import { prayingNowCached } from '@prayertools/shared/stats'
 import { useDb } from '../../utils/db'
 import { limit, readJson } from '../../utils/request'
 import { siteContext } from '../../utils/site-context'
@@ -36,7 +37,8 @@ export default defineEventHandler(async (event) => {
     const position = campaign && ping.subscriptionId ? await openEntry(tx, ping.subscriptionId, campaign, day) : null
     // The prayer timer asks once for how long the person said they would pray.
     const minutes = body.minutes === true && subscriptionId ? await prayerMinutes(tx, subscriptionId, body.campaign as string) : null
-    return { ping, position, minutes }
+    // The one pinging is praying, whatever the cached count says.
+    return { ping, position, minutes, now: Math.max(1, await prayingNowCached(tx, ctx.orgId)) }
   })
   if (result.ping.first) {
     forwardInBackground(event, { orgId: ctx.orgId, slug: ctx.slug, host: ctx.host }, {
@@ -46,5 +48,5 @@ export default defineEventHandler(async (event) => {
       metadata: { source, content_day: day, subscription_id: result.ping.subscriptionId ?? undefined }
     })
   }
-  return { ok: true, praying_now: result.ping.prayingNow, position: result.position, minutes: result.minutes }
+  return { ok: true, praying_now: result.now, position: result.position, minutes: result.minutes }
 })

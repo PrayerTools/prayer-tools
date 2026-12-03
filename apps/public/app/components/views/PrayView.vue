@@ -68,12 +68,22 @@ async function lookupPosition(): Promise<Position | null> {
   }
 }
 
-// Prayer session: a client id, pinged every 30 s while the page is visible.
+// Prayer session: a client id, pinged on opening, at 30 s and 60 s, then
+// every minute while the page is visible.
 // The personal token from a reminder link rides in the URL fragment, so the
 // page itself stays shared and cacheable.
 const sessionId = ref('')
 let personal: string | null = null
-let timer: ReturnType<typeof setInterval> | null = null
+let timer: ReturnType<typeof setTimeout> | null = null
+let pingsSent = 0
+
+function schedulePing() {
+  timer = setTimeout(() => {
+    void ping()
+    pingsSent++
+    schedulePing()
+  }, pingsSent < 3 ? 30_000 : 60_000)
+}
 
 // Reloading or reopening a day within 3 hours continues the same session, so
 // it counts as one prayer.
@@ -154,7 +164,8 @@ onMounted(async () => {
   amened.value = !!stored?.amen
   if (!stored) saveSession({ id: sessionId.value, at: Date.now() })
   void ping()
-  timer = setInterval(ping, 30_000)
+  pingsSent = 1
+  schedulePing()
   document.addEventListener('visibilitychange', onVisible)
   if (joined.value && needsVerify.value) verifyPrompt.value = true
   else if ((joined.value || confirmed.value) && site.value.settings.sharePrompts) setTimeout(() => (sharePrompt.value = true), 1200)
@@ -162,7 +173,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-  if (timer) clearInterval(timer)
+  if (timer) clearTimeout(timer)
   document.removeEventListener('visibilitychange', onVisible)
 })
 

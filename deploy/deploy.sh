@@ -96,6 +96,7 @@ ready 3000 150 || rollback "the admin app did not become ready ($last)"
 log "starting the public server and the worker"
 dc up -d || rollback "the containers did not start"
 ready 3001 30 || rollback "the public server did not become ready ($last)"
+ready 3002 30 || rollback "the second public server process did not become ready ($last)"
 
 sleep 5
 [ -n "$(docker compose ps -q --status running worker)" ] || rollback "the worker is not running"

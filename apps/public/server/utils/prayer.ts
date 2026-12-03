@@ -1,11 +1,9 @@
 // Prayer helpers for the pray page and the app: visitor keys, amen, the
-// subscriber a request belongs to, and campaign and person totals. Pings
+// subscriber a request belongs to, and person totals. Pings
 // themselves are recorded by recordPing in @prayertools/shared/pings.
 import { createHmac } from 'node:crypto'
 import { sql } from 'kysely'
 import type { Tx } from '@prayertools/shared/db/scope'
-import { bumpStat } from '@prayertools/shared/stats'
-import { todayIn } from '@prayertools/shared/dates'
 import { recordActivity } from '@prayertools/shared/subscriptions'
 import { parsePersonalToken } from '@prayertools/shared/links'
 import { platformConfig } from '@prayertools/shared/config'
@@ -22,11 +20,9 @@ export function visitorKey(orgId: string, visitorId: unknown): string | null {
   return createHmac('sha256', platformConfig().secret).update(`v:${orgId}:${day}:`).update(visitorId).digest('base64url').slice(0, 22)
 }
 
-// Campaign stats and the person's own totals.
-export async function countPrayer(tx: Tx, campaignId: string, timezone: string, subscriptionId: string | null, prayers: number, seconds: number): Promise<void> {
-  const day = todayIn(timezone)
-  if (prayers) await bumpStat(tx, campaignId, day, 'prayers', prayers)
-  if (seconds) await bumpStat(tx, campaignId, day, 'prayer_seconds', seconds)
+// The person's own totals. Campaign stats are summed from sessions when read
+// (@prayertools/shared/prayer-stats).
+export async function countPrayer(tx: Tx, campaignId: string, subscriptionId: string | null, prayers: number, seconds: number): Promise<void> {
   if (!subscriptionId || (!prayers && !seconds)) return
   await sql`
     INSERT INTO pt_person_total (campaign_id, subscription_id, prayers, seconds, last_prayed_at)
