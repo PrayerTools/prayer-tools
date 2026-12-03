@@ -14,8 +14,32 @@ import en from '../../i18n/locales/en.json'
 import es from '../../i18n/locales/es.json'
 import fr from '../../i18n/locales/fr.json'
 import pt from '../../i18n/locales/pt.json'
+import de from '../../i18n/locales/de.json'
+import it from '../../i18n/locales/it.json'
+import nl from '../../i18n/locales/nl.json'
+import ro from '../../i18n/locales/ro.json'
+import ru from '../../i18n/locales/ru.json'
+import uk from '../../i18n/locales/uk.json'
+import tr from '../../i18n/locales/tr.json'
+import ur from '../../i18n/locales/ur.json'
+import hi from '../../i18n/locales/hi.json'
+import ne from '../../i18n/locales/ne.json'
+import ta from '../../i18n/locales/ta.json'
+import te from '../../i18n/locales/te.json'
+import kn from '../../i18n/locales/kn.json'
+import id from '../../i18n/locales/id.json'
+import wo from '../../i18n/locales/wo.json'
+import zhHans from '../../i18n/locales/zh-hans.json'
+import zhHant from '../../i18n/locales/zh-hant.json'
+import ko from '../../i18n/locales/ko.json'
+import vi from '../../i18n/locales/vi.json'
+import th from '../../i18n/locales/th.json'
+import az from '../../i18n/locales/az.json'
 
-const LOCALES: Record<string, unknown> = { ar, en, es, fr, pt }
+const LOCALES: Record<string, unknown> = {
+  ar, en, es, fr, pt,
+  de, it, nl, ro, ru, uk, tr, ur, hi, ne, ta, te, kn, id, wo, 'zh-hans': zhHans, 'zh-hant': zhHant, ko, vi, th, az
+}
 
 export interface LandingDraft {
   landing: CampaignLanding

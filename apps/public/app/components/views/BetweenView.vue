@@ -13,7 +13,7 @@ const showProgress = computed(() => !!props.page.stats && (props.page.stats.prog
     <CampaignHero title-id="ended-title">
       <div class="space-y-5">
         <!-- The header already shows the site name, so the band is titled with the campaign's. -->
-        <h1 id="ended-title" class="text-3xl sm:text-5xl font-bold leading-tight text-balance">{{ site.campaign?.name ?? site.name }}</h1>
+        <h1 id="ended-title" dir="auto" :lang="site.lang" class="text-3xl sm:text-5xl font-bold leading-tight text-balance">{{ site.campaign?.name ?? site.name }}</h1>
         <p v-if="site.campaign" class="text-xl sm:text-2xl font-semibold text-balance">{{ t('between.ended_short') }}</p>
       </div>
     </CampaignHero>

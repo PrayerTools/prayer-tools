@@ -1,25 +1,25 @@
 <script setup lang="ts">
-// The languages a site runs in and its default. The languages the public site
-// is translated into are always listed; others can be added for content only
-// and can't be the default. Clicking a language switches it on or off; an
-// enabled translated language has a second half that makes it the default.
+// The languages a site runs in and its default. Each of the site's languages is
+// a row, and so is each `suggested` language; clicking one switches it on or
+// off, and an enabled translated language has a second half that makes it the
+// default. Other languages are added from the menu, translated ones first;
+// content-only languages can't be the default.
 
 const languages = defineModel<string[]>({ required: true })
 const defaultLanguage = defineModel<string>('default', { required: true })
-defineProps<{ disabled?: boolean }>()
+const props = defineProps<{ disabled?: boolean, suggested?: readonly string[] }>()
 
 const { data: meta } = usePtMeta()
 const uiLanguages = computed(() => meta.value?.uiLanguages ?? [])
 const byCode = computed(() => new Map((meta.value?.languages ?? []).map(l => [l.code, l])))
 
-// Content-only languages stay listed once added, even when unticked.
-const extras = ref<string[]>([])
-watch([languages, uiLanguages], ([codes, ui]) => {
-  if (!ui.length) return
-  for (const c of codes) if (!ui.includes(c) && !extras.value.includes(c)) extras.value.push(c)
+// A language stays listed once shown, even when unticked, so a mis-click can be undone.
+const shown = ref<string[]>([])
+watch(languages, (codes) => {
+  for (const c of [...codes, ...(props.suggested ?? [])]) if (!shown.value.includes(c)) shown.value.push(c)
 }, { immediate: true })
 
-const rows = computed(() => [...uiLanguages.value, ...extras.value.filter(c => !uiLanguages.value.includes(c))].map(code => ({
+const rows = computed(() => shown.value.map(code => ({
   code,
   name: byCode.value.get(code)?.name ?? code,
   native: byCode.value.get(code)?.native,
@@ -28,9 +28,18 @@ const rows = computed(() => [...uiLanguages.value, ...extras.value.filter(c => !
   isDefault: code === defaultLanguage.value
 })))
 
-const addItems = computed(() => (meta.value?.languages ?? [])
-  .filter(l => !uiLanguages.value.includes(l.code) && !extras.value.includes(l.code))
-  .map(l => ({ label: `${l.name} — ${l.native}`, value: l.code })))
+interface AddItem { label: string, value?: string, type?: 'label' }
+
+const addItems = computed<AddItem[][]>(() => {
+  const rest = (meta.value?.languages ?? []).filter(l => !shown.value.includes(l.code))
+  const item = (l: { code: string, name: string, native: string }): AddItem => ({ label: `${l.name} — ${l.native}`, value: l.code })
+  const translated = rest.filter(l => uiLanguages.value.includes(l.code)).map(item)
+  const other = rest.filter(l => !uiLanguages.value.includes(l.code)).map(item)
+  return [
+    ...(translated.length ? [[{ type: 'label' as const, label: 'Translated' }, ...translated]] : []),
+    ...(other.length ? [[{ type: 'label' as const, label: 'Content only' }, ...other]] : [])
+  ]
+})
 
 function toggle(code: string, on: boolean) {
   if (on && !languages.value.includes(code)) languages.value = [...languages.value, code]
@@ -45,7 +54,6 @@ function makeDefault(code: string) {
 const adding = ref<string | undefined>()
 watch(adding, (code) => {
   if (!code) return
-  extras.value.push(code)
   toggle(code, true)
   nextTick(() => {
     adding.value = undefined
@@ -115,6 +123,7 @@ watch(adding, (code) => {
     >
       <template #item-leading="{ item }">
         <PtLanguageFlag
+          v-if="item.value"
           :code="item.value"
           class="size-5 shrink-0"
         />
