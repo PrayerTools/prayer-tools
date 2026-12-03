@@ -26,6 +26,9 @@ const people = Number(__ENV.PEOPLE || 3000)
 const peak = Number(__ENV.PEAK || 10000)
 const hours = Number(__ENV.HOURS || 8)
 const steps = (__ENV.STEPS || '1000,2000,3000,4000').split(',').map(Number)
+// Pings follow the prayer page: on opening, at 30 s and 60 s, then every
+// minute. PING_EVERY=<seconds> pings at that fixed interval instead.
+const pingEvery = Number(__ENV.PING_EVERY || 0)
 
 const PROFILES = {
   smoke: { pray: [{ duration: '30s', target: 20 }, { duration: '2m', target: 20 }], signups: 6, length: '150s' },
@@ -87,14 +90,15 @@ export function pray() {
     check(res, { 'page 200': r => r.status === 200 })
   }
   const session = { id: uuid(), visitor: uuid(), campaign: t.campaignId, day: t.day, language: 'en', source: 'porch', p: null }
-  const minutes = 5 + Math.floor(Math.random() * 15)
-  const pings = minutes * 2
-  // Visitors arrive spread out, not all on the same 30-second beat.
+  const seconds = (5 + Math.floor(Math.random() * 15)) * 60
+  // Visitors arrive spread out, not all on the same beat.
   sleep(Math.random() * 30)
-  for (let i = 0; i < pings; i++) {
+  for (let i = 0, elapsed = 0; elapsed < seconds; i++) {
     const res = http.post(`${base}/api/pray/ping`, JSON.stringify({ ...session, minutes: i === 0 }), { headers: h, tags: { name: 'ping' } })
     check(res, { 'ping 200': r => r.status === 200 })
-    sleep(30)
+    const gap = pingEvery || (i < 2 ? 30 : 60)
+    sleep(gap)
+    elapsed += gap
   }
   if (Math.random() < 0.7) {
     const res = http.post(`${base}/api/pray/amen`, JSON.stringify({ id: session.id }), { headers: h, tags: { name: 'amen' } })

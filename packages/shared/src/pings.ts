@@ -8,7 +8,8 @@ import type { SessionSource } from './db/schema'
 import { recordActivity } from './subscriptions'
 
 export const MAX_SESSION_SECONDS = 2 * 3600
-const MAX_PING_GAP_SECONDS = 60
+// Pings come every minute; the cap leaves room for one arriving late.
+const MAX_PING_GAP_SECONDS = 90
 
 export interface PingInput {
   id: string

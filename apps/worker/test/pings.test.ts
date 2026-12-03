@@ -45,15 +45,15 @@ describe('recordPing', () => {
     expect(await stored()).toEqual([])
   })
 
-  it('later pings add the time since the previous ping, capped at a minute', async () => {
+  it('later pings add the time since the previous ping, capped at 90 seconds', async () => {
     const { campaignId, ping, stats, age } = await setup()
     const p = input(campaignId)
     await ping(p)
     await age(p.id, 30)
     expect(await ping(p)).toMatchObject({ first: false, delta: 30 })
     await age(p.id, 600)
-    expect(await ping(p)).toMatchObject({ first: false, delta: 60 })
-    expect(await stats()).toEqual([{ day: todayIn(TZ), prayers: 1, seconds: 90 }])
+    expect(await ping(p)).toMatchObject({ first: false, delta: 90 })
+    expect(await stats()).toEqual([{ day: todayIn(TZ), prayers: 1, seconds: 120 }])
   })
 
   it('a session that said amen adds nothing more', async () => {

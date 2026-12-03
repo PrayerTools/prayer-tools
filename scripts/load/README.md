@@ -5,7 +5,7 @@ Tests the platform at ten times the launch target: 100,000 people praying a day,
 | File | What it does |
 |---|---|
 | `seed.ts` | Creates synthetic sites `load-001`… with a published 30-day campaign and verified subscribers made by `createWebSignup`. Writes `targets.json` for k6. Re-running tops the sites up. |
-| `load.js` | k6 script. Each virtual user in the `pray` scenario is one person praying: an optional page load, a ping every 30 s for 5–20 minutes, then amen. The `signup` scenario posts web signups at a fixed rate. |
+| `load.js` | k6 script. Each virtual user in the `pray` scenario is one person praying: an optional page load, pings for 5–20 minutes on the prayer page's schedule (on opening, at 30 s and 60 s, then every minute; `PING_EVERY=<seconds>` sets a fixed interval instead), then amen. The `signup` scenario posts web signups at a fixed rate. |
 | `arm.ts` | Makes every reminder on the load sites fall due in one burst. |
 | `watch.ts` | Prints the database side every few seconds: reminders due and lag, people praying, signups, the mail outbox, connections per role. |
 
@@ -19,7 +19,7 @@ Tests the platform at ten times the launch target: 100,000 people praying a day,
 | `spike` | `PEOPLE`, rising to `PEAK` (10,000) at minute 5 and held for 5 min | 180 | 12 min |
 | `soak` | `PEOPLE` | 20 | `HOURS` (8) |
 
-100,000 people a day, praying about 15 minutes each, average about 1,000 praying at once. 3,000 is a normal peak and 10,000 is a Ramadan morning, about 330 pings a second.
+100,000 people a day, praying about 15 minutes each, average about 1,000 praying at once. 3,000 is a normal peak and 10,000 is a Ramadan morning: about 170 pings a second once most people are on minute pings, 330 with a ping every 30 seconds.
 
 The step test is the one to compare changes with: the step where latency climbs is the capacity. Add `--out csv=<file>` to any run to get each request's time, so throughput and latency can be read minute by minute.
 
