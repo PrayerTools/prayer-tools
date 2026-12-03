@@ -10,7 +10,9 @@ export function useDb(): Db {
   if (!db) {
     const url = process.env.APP_DATABASE_URL
     if (!url) throw new Error('APP_DATABASE_URL is not set')
-    db = createDb(url)
+    // Prepared statements only on a direct connection: PgBouncer keeps serving
+    // a stale one after a schema change.
+    db = createDb(url, { max: Number(process.env.DB_POOL_MAX || 10), prepare: process.env.DB_PREPARE === 'true' })
   }
   return db
 }
