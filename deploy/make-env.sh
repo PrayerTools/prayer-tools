@@ -7,8 +7,9 @@
 # The admin app uses the pools. The public server and the worker connect
 # directly and reuse prepared statements, which PgBouncer can't carry across a
 # schema change; both restart after every migration. Pool sizes fit the 1 GB
-# database plan: 25 connections, about 16 left after DigitalOcean's own, with
-# the pt-app pool at 3 and pt-admin at 2.
+# database plan: 25 connections, about 16 left after DigitalOcean's own. Two
+# public processes at 4 each, the worker at 1 + 2 plus its listen connection,
+# and the pt-app and pt-admin pools at 2 each.
 # Usage: make-env.sh <site base host> <admin host>
 #   e.g. make-env.sh do.prayer.tools app.do.prayer.tools
 # Mail points at the `mailpit` service; replace those lines with a provider's
@@ -75,7 +76,7 @@ cat > public.env <<EOF
 NODE_ENV=production
 APP_DATABASE_URL=$app_direct
 DB_PREPARE=true
-DB_POOL_MAX=6
+DB_POOL_MAX=4
 PT_SECRET=$pt
 PT_SITE_BASE_HOST=$base
 PT_SITE_SCHEME=https
@@ -90,7 +91,7 @@ NODE_ENV=production
 DATABASE_URL=$admin_direct
 APP_DATABASE_URL=$app_direct
 DB_PREPARE=true
-DB_POOL_ADMIN=2
+DB_POOL_ADMIN=1
 DB_POOL_APP=2
 PT_SECRET=$pt
 PT_SITE_BASE_HOST=$base
