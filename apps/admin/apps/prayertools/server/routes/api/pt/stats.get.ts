@@ -3,33 +3,26 @@
 // countries and shares.
 // Counts only; no personal data.
 import { sql } from 'kysely'
-import { goalProgress, prayingNow, statTotals, activeRules } from '@prayertools/shared/stats'
+import { goalProgress, prayingNow, activeRules } from '@prayertools/shared/stats'
 import { buildGrid, coverageCalendar } from '@prayertools/shared/coverage'
 import { campaignStatus, displayLength, slotMinutes } from '@prayertools/shared/setup'
 import { toIsoDate } from '@prayertools/shared/dates'
 import { campaignById } from '@prayertools/shared/campaigns'
-import { unsummedPrayerDays } from '@prayertools/shared/prayer-stats'
+import { liveStatTotals } from '@prayertools/shared/prayer-stats'
 
 export default definePtHandler('pt.stats.read', async (event, tx) => {
   const q = getQuery(event)
   const site = await ptSite(tx)
   const t = ptTx(tx)
   const campaign = await campaignById(t, q.campaign, { drafts: true })
-  const totals = await statTotals(t, campaign?.id ?? null)
+  // Before the series: this sums finished days into the daily rows it reads.
+  const { totals, live: liveDays } = await liveStatTotals(t, campaign ?? null)
   const series = await tx.selectFrom('pt_stat_daily').select(['day', 'metric', 'value'])
     .$if(!!campaign, qb => qb.where('campaign_id', '=', campaign!.id))
     .where('day', '>=', sql<string>`(current_date - interval '120 days')::date`)
     .orderBy('day').execute()
   // Prayers and prayer seconds of days not yet summed into the daily rows.
-  const liveCampaigns = campaign ? [campaign] : await t.selectFrom('pt_campaign').select(['id', 'timezone', 'stats_through']).execute()
-  const live: { day: string, metric: string, value: number }[] = []
-  for (const c of liveCampaigns) {
-    for (const d of await unsummedPrayerDays(t, c)) {
-      live.push({ day: d.day, metric: 'prayers', value: d.prayers }, { day: d.day, metric: 'prayer_seconds', value: d.seconds })
-      totals.prayers = (totals.prayers ?? 0) + d.prayers
-      totals.prayer_seconds = (totals.prayer_seconds ?? 0) + d.seconds
-    }
-  }
+  const live = liveDays.flatMap(d => [{ day: d.day, metric: 'prayers', value: d.prayers }, { day: d.day, metric: 'prayer_seconds', value: d.seconds }])
   const dims = await tx.selectFrom('pt_stat_dim_daily').select(['dim', 'key', eb => eb.fn.sum<string>('value').as('total')])
     .$if(!!campaign, qb => qb.where('campaign_id', '=', campaign!.id))
     .groupBy(['dim', 'key']).execute()

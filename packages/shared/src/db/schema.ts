@@ -452,7 +452,7 @@ export interface PtCampaignTable {
   place_name: string | null
   // ISO 3166-1 alpha-2 code of the place's country.
   place_country: string | null
-  stats_through: NullableDateOnly
+  stats_until: NullableTimestamp
   place_wording: JsonDefault<SitePlaceWording>
   people_group: string | null
   latitude: number | null

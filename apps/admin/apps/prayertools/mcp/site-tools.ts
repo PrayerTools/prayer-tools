@@ -6,7 +6,8 @@ import { defineMcpTool, mcpLog } from '#mcp-layer'
 import { rateLimit } from '@prayertools/shared/rate-limit'
 import { siteUrlFor } from '@prayertools/shared/site'
 import { campaignById } from '@prayertools/shared/campaigns'
-import { goalProgress, prayingNow, statTotals } from '@prayertools/shared/stats'
+import { goalProgress, prayingNow } from '@prayertools/shared/stats'
+import { liveStatTotals } from '@prayertools/shared/prayer-stats'
 import { campaignStatus } from '@prayertools/shared/setup'
 import { parseText, textIn } from '@prayertools/shared/translatable'
 import type { TranslatableText } from '@prayertools/shared/db/schema'
@@ -182,7 +183,7 @@ const statsTool = defineMcpTool({
     const site = await ptSite(tx)
     const campaign = input.campaign ? await campaignById(t, input.campaign, { drafts: true }) : null
     if (input.campaign && !campaign) throw createError({ statusCode: 404, statusMessage: 'Campaign not found.' })
-    const totals = await statTotals(t, campaign?.id ?? null)
+    const { totals } = await liveStatTotals(t, campaign ?? null)
     const stats: Record<string, unknown> = { totals, prayingNow: await prayingNow(t) }
     if (campaign) {
       const n = await tx.selectFrom('pt_commitment').select(eb => eb.fn.countAll<string>().as('n')).where('campaign_id', '=', campaign.id).executeTakeFirst()

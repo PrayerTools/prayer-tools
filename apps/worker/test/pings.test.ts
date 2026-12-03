@@ -6,7 +6,7 @@ import { bumpDim, bumpStat, prayingNow, prayingNowCached } from '@prayertools/sh
 import { withOrg } from '@prayertools/shared/db/scope'
 import { todayIn } from '@prayertools/shared/dates'
 import { recordPing, type PingInput } from '@prayertools/shared/pings'
-import { sumFinishedDays, unsummedPrayerDays } from '@prayertools/shared/prayer-stats'
+import { countPastSession, liveStatTotals, sumFinishedDays, unsummedPrayerDays } from '@prayertools/shared/prayer-stats'
 import { APP_URL, cleanup, closeEnv, createCampaign, createSite, createSubscriber, testEnv, type TestEnv } from './helpers'
 
 let env: TestEnv
@@ -26,7 +26,7 @@ async function setup() {
   const ping = (p: PingInput) => withOrg(env.app, orgId, tx => recordPing(tx, p))
   // The campaign's prayers by day, summed from its sessions.
   const stats = () => withOrg(env.app, orgId, async (tx) => {
-    const c = await tx.selectFrom('pt_campaign').select(['id', 'timezone', 'stats_through']).where('id', '=', campaignId).executeTakeFirstOrThrow()
+    const c = await tx.selectFrom('pt_campaign').select(['id', 'timezone', 'stats_until']).where('id', '=', campaignId).executeTakeFirstOrThrow()
     return await unsummedPrayerDays(tx, c)
   })
   const stored = () => withOrg(env.app, orgId, tx => tx.selectFrom('pt_stat_daily').select('metric').where('campaign_id', '=', campaignId).execute())
@@ -144,16 +144,18 @@ describe('prayer stats summed on read', () => {
   const now = new Date('2026-06-10T03:00:00+09:00')
   const at = (iso: string, seconds: number) => ({ started_at: new Date(iso), last_ping_at: new Date(iso), seconds })
 
-  async function campaignWithSessions() {
+  async function campaignWithSessions(extra: ReturnType<typeof at>[] = []) {
     const { orgId, campaignId } = await setup()
     await withOrg(env.admin, orgId, tx => tx.insertInto('pt_prayer_session').values([
       at('2026-06-07T10:00:00+09:00', 30), at('2026-06-07T23:30:00+09:00', 50),
-      at('2026-06-09T23:00:00+09:00', 20), at('2026-06-10T01:00:00+09:00', 10)
+      at('2026-06-09T23:00:00+09:00', 20), at('2026-06-10T01:00:00+09:00', 10),
+      ...extra
     ].map(s => ({ id: randomUUID(), campaign_id: campaignId, source: 'porch', ...s }))).execute())
-    const campaign = () => withOrg(env.app, orgId, tx => tx.selectFrom('pt_campaign').select(['id', 'timezone', 'stats_through']).where('id', '=', campaignId).executeTakeFirstOrThrow())
+    const campaign = () => withOrg(env.app, orgId, tx => tx.selectFrom('pt_campaign').select(['id', 'timezone', 'stats_until']).where('id', '=', campaignId).executeTakeFirstOrThrow())
     const daily = () => withOrg(env.app, orgId, tx => tx.selectFrom('pt_stat_daily').select(['day', 'metric', 'value']).where('campaign_id', '=', campaignId).orderBy('day').orderBy('metric').execute())
       .then(rows => rows.map(r => [String(r.day), r.metric, Number(r.value)]))
-    return { orgId, campaign, daily }
+    const totals = async (at: Date) => (await withOrg(env.app, orgId, async tx => liveStatTotals(tx, await campaign(), at))).totals
+    return { orgId, campaignId, campaign, daily, totals }
   }
 
   it('sums finished days into the daily stats once and the rest live', async () => {
@@ -161,9 +163,9 @@ describe('prayer stats summed on read', () => {
     const live = await withOrg(env.app, orgId, async tx => unsummedPrayerDays(tx, await campaign(), now))
     expect(live).toEqual([{ day: '2026-06-09', prayers: 1, seconds: 20 }, { day: '2026-06-10', prayers: 1, seconds: 10 }])
     expect(await daily()).toEqual([['2026-06-07', 'prayer_seconds', 80], ['2026-06-07', 'prayers', 2]])
-    expect(String((await campaign()).stats_through)).toBe('2026-06-08')
+    expect((await campaign()).stats_until).toEqual(new Date('2026-06-09T00:00:00+09:00'))
 
-    await withOrg(env.app, orgId, async tx => sumFinishedDays(tx, { ...(await campaign()), stats_through: null }, now))
+    await withOrg(env.app, orgId, async tx => sumFinishedDays(tx, { ...(await campaign()), stats_until: null }, now))
     expect(await daily()).toEqual([['2026-06-07', 'prayer_seconds', 80], ['2026-06-07', 'prayers', 2]])
 
     const later = new Date('2026-06-11T12:00:00+09:00')
@@ -180,5 +182,39 @@ describe('prayer stats summed on read', () => {
     const stale = await campaign()
     await Promise.all([1, 2].map(() => withOrg(env.app, orgId, tx => sumFinishedDays(tx, stale, now))))
     expect(await daily()).toEqual([['2026-06-07', 'prayer_seconds', 80], ['2026-06-07', 'prayers', 2]])
+  })
+
+  it('the read that sums a day still counts it in the totals', async () => {
+    const { totals, daily } = await campaignWithSessions()
+    expect(await totals(now)).toMatchObject({ prayers: 4, prayer_seconds: 110 })
+    expect(await daily()).toHaveLength(2)
+    expect(await totals(now)).toMatchObject({ prayers: 4, prayer_seconds: 110 })
+  })
+
+  it('a timezone change neither repeats nor drops sessions', async () => {
+    // One session late on the last summed day and one early on the first live day.
+    const { orgId, totals } = await campaignWithSessions([at('2026-06-08T22:00:00+09:00', 7), at('2026-06-09T03:00:00+09:00', 3)])
+    const all = { prayers: 6, prayer_seconds: 120 }
+    expect(await totals(now)).toMatchObject(all)
+    for (const timezone of ['Pacific/Kiritimati', 'America/Los_Angeles', TZ]) {
+      await withOrg(env.admin, orgId, tx => tx.updateTable('pt_campaign').set({ timezone }).execute())
+      expect(await totals(now)).toMatchObject(all)
+    }
+    expect(await totals(new Date('2026-06-12T12:00:00+09:00'))).toMatchObject(all)
+  })
+
+  it('a session recorded late is counted whether or not its day is summed', async () => {
+    const { orgId, campaignId, daily, totals } = await campaignWithSessions()
+    expect(await totals(now)).toMatchObject({ prayers: 4, prayer_seconds: 110 })
+    const record = (iso: string, seconds: number) => withOrg(env.app, orgId, async (tx) => {
+      await tx.insertInto('pt_prayer_session').values({ id: randomUUID(), campaign_id: campaignId, source: 'app', completed: true, ...at(iso, seconds) }).execute()
+      await countPastSession(tx, campaignId, new Date(iso), seconds, now)
+    })
+    await record('2026-06-07T12:00:00+09:00', 40)
+    await record('2026-06-09T12:00:00+09:00', 15)
+    await record('2026-06-10T02:30:00+09:00', 5)
+    expect(await daily()).toEqual([['2026-06-07', 'prayer_seconds', 120], ['2026-06-07', 'prayers', 3]])
+    expect(await totals(now)).toMatchObject({ prayers: 7, prayer_seconds: 170 })
+    expect(await totals(new Date('2026-06-12T12:00:00+09:00'))).toMatchObject({ prayers: 7, prayer_seconds: 170 })
   })
 })

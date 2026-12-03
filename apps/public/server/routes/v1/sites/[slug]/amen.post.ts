@@ -6,6 +6,7 @@ import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { campaignById } from '@prayertools/shared/campaigns'
 import { openEntry } from '@prayertools/shared/progress'
+import { countPastSession } from '@prayertools/shared/prayer-stats'
 import { useDb } from '../../../../utils/db'
 import { limit, readJson } from '../../../../utils/request'
 import { apiSite, appSubscription, requireDevice } from '../../../../utils/app-api'
@@ -38,6 +39,7 @@ export default defineEventHandler(async (event) => {
       source: 'app', day, language, country: getRequestHeader(event, 'cf-ipcountry')?.slice(0, 2) ?? null,
       started_at: prayedAt, last_ping_at: new Date(prayedAt.getTime() + seconds * 1000), seconds, completed: true
     }).execute()
+    await countPastSession(tx, campaign.id, prayedAt, seconds)
     await countPrayer(tx, campaign.id, sub?.id ?? null, 1, seconds)
     if (sub) await openEntry(tx, sub.id, campaign, day)
     return true
