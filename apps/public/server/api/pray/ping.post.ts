@@ -1,12 +1,12 @@
 import { withOrg } from '@prayertools/shared/db/scope'
 import { campaignById } from '@prayertools/shared/campaigns'
 import { openEntry } from '@prayertools/shared/progress'
-import { prayingNow } from '@prayertools/shared/stats'
+import { recordPing } from '@prayertools/shared/pings'
 import { useDb } from '../../utils/db'
 import { limit, readJson } from '../../utils/request'
 import { siteContext } from '../../utils/site-context'
 import { sessionUserId } from '../../utils/account-session'
-import { prayerMinutes, prayingSubscription, recordPing, visitorKey } from '../../utils/prayer'
+import { prayerMinutes, prayingSubscription, visitorKey } from '../../utils/prayer'
 import { isUuid } from '../../lib/input'
 import { forwardInBackground } from '../../utils/analytics'
 
@@ -19,13 +19,10 @@ export default defineEventHandler(async (event) => {
   const source = body.source === 'manage' ? 'manage' : 'porch'
   const userId = await sessionUserId(event)
   const result = await withOrg(useDb(), ctx.orgId, async (tx) => {
-    const campaign = await campaignById(tx, body.campaign)
-    if (!campaign) throw createError({ statusCode: 404 })
     const subscriptionId = await prayingSubscription(tx, event, ctx.orgId, body.p, userId)
     const ping = await recordPing(tx, {
       id: body.id as string,
-      campaignId: campaign.id,
-      timezone: campaign.timezone,
+      campaignId: body.campaign as string,
       day,
       language: typeof body.language === 'string' ? body.language.slice(0, 10) : null,
       source,
@@ -34,10 +31,12 @@ export default defineEventHandler(async (event) => {
       visitor: visitorKey(ctx.orgId, body.visitor),
       country: getRequestHeader(event, 'cf-ipcountry')?.slice(0, 2) ?? null
     })
-    const position = ping.first && ping.subscriptionId ? await openEntry(tx, ping.subscriptionId, campaign, day) : null
+    if (!ping) throw createError({ statusCode: 404 })
+    const campaign = ping.first && ping.subscriptionId ? await campaignById(tx, body.campaign) : null
+    const position = campaign && ping.subscriptionId ? await openEntry(tx, ping.subscriptionId, campaign, day) : null
     // The prayer timer asks once for how long the person said they would pray.
-    const minutes = body.minutes === true && subscriptionId ? await prayerMinutes(tx, subscriptionId, campaign.id) : null
-    return { ping, position, minutes, now: await prayingNow(tx) }
+    const minutes = body.minutes === true && subscriptionId ? await prayerMinutes(tx, subscriptionId, body.campaign as string) : null
+    return { ping, position, minutes }
   })
   if (result.ping.first) {
     forwardInBackground(event, { orgId: ctx.orgId, slug: ctx.slug, host: ctx.host }, {
@@ -47,5 +46,5 @@ export default defineEventHandler(async (event) => {
       metadata: { source, content_day: day, subscription_id: result.ping.subscriptionId ?? undefined }
     })
   }
-  return { ok: true, praying_now: result.now, position: result.position, minutes: result.minutes }
+  return { ok: true, praying_now: result.ping.prayingNow, position: result.position, minutes: result.minutes }
 })
