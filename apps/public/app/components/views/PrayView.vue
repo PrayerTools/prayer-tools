@@ -239,10 +239,10 @@ async function sendGroup() {
         <p v-if="!page.blocks.length" class="px-5 py-6 sm:px-8 text-stone-700">{{ t('pray.no_content') }}</p>
         <section v-for="(b, i) in page.blocks" :key="i" :aria-labelledby="page.blocks.length > 1 ? `block-${i}` : undefined" :class="i > 0 && 'border-t border-stone-200'">
           <header v-if="page.blocks.length > 1" class="flex min-h-14 items-center border-b border-stone-200 px-5 py-3 sm:px-8">
-            <h2 :id="`block-${i}`" class="text-base font-semibold tracking-tight">{{ b.title }}</h2>
+            <h2 :id="`block-${i}`" dir="auto" :lang="site.lang" class="text-base font-semibold tracking-tight">{{ b.title }}</h2>
           </header>
           <!-- eslint-disable-next-line vue/no-v-html -->
-          <div class="pt-content pt-flush px-5 py-6 sm:px-8 sm:py-8" v-html="b.html" />
+          <div dir="auto" :lang="site.lang" class="pt-content pt-flush px-5 py-6 sm:px-8 sm:py-8" v-html="b.html" />
         </section>
         <footer class="flex flex-col items-center gap-2 border-t border-stone-200 px-5 py-5 sm:px-8">
           <Transition mode="out-in" enter-active-class="transition duration-300 ease-out motion-reduce:transition-none" enter-from-class="opacity-0 scale-95">

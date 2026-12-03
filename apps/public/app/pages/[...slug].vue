@@ -34,7 +34,7 @@ useHead(() => {
   }
   const s = v.site
   return {
-    htmlAttrs: { lang: s.lang, dir: s.dir, style: `--brand:${s.brand.color};--brand-text:${s.brand.text};${brandPrimaryVars(s.brand.color)}` },
+    htmlAttrs: { lang: s.uiLang, dir: s.dir, style: `--brand:${s.brand.color};--brand-text:${s.brand.text};${brandPrimaryVars(s.brand.color)}` },
     link: v.canonical && v.cache === 'shared' ? [{ rel: 'canonical', href: v.canonical }] : [],
     meta: [
       { name: 'description', content: s.description },

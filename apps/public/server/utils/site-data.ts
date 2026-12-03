@@ -123,7 +123,7 @@ export async function buildSiteView(tx: Tx, ctx: SiteContext, data: SiteData, la
     path,
     lang,
     uiLang: uiLanguage(lang),
-    dir: languageDir(lang),
+    dir: languageDir(uiLanguage(lang)),
     defaultLanguage: def,
     languages: site.languages.map(code => ({ code, native: getLanguage(code)?.native ?? code })),
     brand: { color: bc.color, text: bc.textColor },

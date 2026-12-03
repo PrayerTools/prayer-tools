@@ -29,7 +29,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="feedback-widget-slot" v-bind="attrs">
+  <div class="feedback-widget-slot" dir="ltr" lang="en" v-bind="attrs">
     <feedback-web-component :profile-config="config" />
   </div>
 </template>
