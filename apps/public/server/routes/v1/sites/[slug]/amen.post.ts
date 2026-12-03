@@ -38,7 +38,7 @@ export default defineEventHandler(async (event) => {
       source: 'app', day, language, country: getRequestHeader(event, 'cf-ipcountry')?.slice(0, 2) ?? null,
       started_at: prayedAt, last_ping_at: new Date(prayedAt.getTime() + seconds * 1000), seconds, completed: true
     }).execute()
-    await countPrayer(tx, campaign.id, campaign.timezone, sub?.id ?? null, 1, seconds)
+    await countPrayer(tx, campaign.id, sub?.id ?? null, 1, seconds)
     if (sub) await openEntry(tx, sub.id, campaign, day)
     return true
   })

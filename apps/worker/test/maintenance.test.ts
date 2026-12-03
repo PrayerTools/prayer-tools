@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { randomUUID } from 'node:crypto'
 import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { createAnonymousAccount } from '@prayertools/shared/accounts'
@@ -136,6 +137,22 @@ describe('data retention', () => {
     expect(res.signup_requests_deleted).toBeGreaterThanOrEqual(1)
     const left = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_signup_request').select('request').execute())
     expect(left.map(r => r.request)).toEqual([{ kept: true }])
+  })
+
+  it('sums a campaign\'s sessions into its daily stats before their partition is dropped', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { timezone: 'UTC' })
+    await sql`CREATE TABLE IF NOT EXISTS pt_prayer_session_200003 PARTITION OF pt_prayer_session FOR VALUES FROM ('2000-03-01') TO ('2000-04-01')`.execute(env.admin)
+    await withOrg(env.admin, orgId, tx => tx.insertInto('pt_prayer_session').values([
+      { id: randomUUID(), campaign_id: campaignId, source: 'porch', started_at: new Date('2000-03-15T10:00:00Z'), last_ping_at: new Date('2000-03-15T10:00:00Z'), seconds: 120 },
+      { id: randomUUID(), campaign_id: campaignId, source: 'porch', started_at: new Date('2000-03-15T11:00:00Z'), last_ping_at: new Date('2000-03-15T11:00:00Z'), seconds: 60 }
+    ]).execute())
+    const ctx = testCtx(env)
+    await runRetention(ctx, ctx.log)
+    const rows = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_stat_daily').select(['day', 'metric', 'value']).where('campaign_id', '=', campaignId).orderBy('metric').execute())
+    expect(rows.map(r => [String(r.day), r.metric, Number(r.value)])).toEqual([['2000-03-15', 'prayer_seconds', 180], ['2000-03-15', 'prayers', 2]])
+    const left = await sql<{ n: number }>`select count(*)::int as n from pg_class where relname = 'pt_prayer_session_200003'`.execute(env.admin)
+    expect(left.rows[0]!.n).toBe(0)
   })
 
   it('computes the partition cutoff 24 months back', () => {

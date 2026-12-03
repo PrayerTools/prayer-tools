@@ -3,6 +3,7 @@
 // log, account codes and expired sign-ins on the admin connection.
 import { sql } from 'kysely'
 import { forEachOrg } from '@prayertools/shared/db/scope'
+import { sumFinishedDays } from '@prayertools/shared/prayer-stats'
 import { anonymizeSubscription } from '@prayertools/shared/subscriptions'
 import { accountInUse, deleteAccountIfUnused } from '@prayertools/shared/accounts'
 import { NOTIFY_CONFIRM_DAYS } from '@prayertools/shared/notify-requests'
@@ -144,7 +145,21 @@ export function partitionCutoff(now: Date, months = SESSION_RETENTION_MONTHS): s
 }
 
 // Monthly partitions wholly older than 24 months are dropped; upcoming months
-// are created ahead of time.
+// are created ahead of time. Campaign stats are summed from a partition's
+// sessions before it goes (prayer-stats).
+// Sums the finished days of every campaign with sessions in the partition
+// that aren't summed yet.
+async function sumPartitionStats(ctx: WorkerContext, partition: string, log: Logger): Promise<void> {
+  const res = await sql<{ id: string, org_id: string, timezone: string, stats_through: string | null }>`
+    SELECT DISTINCT k.id::text AS id, k.org_id::text AS org_id, k.timezone, k.stats_through::text AS stats_through
+      FROM ${sql.table(partition)} s JOIN pt_campaign k ON k.id = s.campaign_id
+  `.execute(ctx.admin)
+  const byOrg = groupBy(res.rows, r => r.org_id)
+  await forEachOrg(ctx.app, byOrg.keys(), async (tx, orgId) => {
+    for (const c of byOrg.get(orgId)!) await sumFinishedDays(tx, c, ctx.now())
+  }, (orgId, err) => log.error('retention.partition_stats_failed', { site: orgId, partition, err }))
+}
+
 export async function maintainSessionPartitions(ctx: WorkerContext, log: Logger): Promise<{ dropped: number }> {
   const cutoff = partitionCutoff(ctx.now())
   const parts = await sql<{ name: string }>`
@@ -155,6 +170,7 @@ export async function maintainSessionPartitions(ctx: WorkerContext, log: Logger)
   let dropped = 0
   for (const { name } of parts.rows) {
     if (name.slice(-6) >= cutoff) continue
+    await sumPartitionStats(ctx, name, log)
     await sql`DROP TABLE IF EXISTS ${sql.table(name)}`.execute(ctx.admin)
     dropped++
     log.info('retention.partition_dropped', { partition: name })

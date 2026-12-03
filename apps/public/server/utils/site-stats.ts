@@ -2,6 +2,7 @@ import type { Tx } from '@prayertools/shared/db/scope'
 import { addDays, addMonths, todayIn } from '@prayertools/shared/dates'
 import { campaignEndDate, campaignStatus, displayLength } from '@prayertools/shared/setup'
 import { dailyGoalPercents, goalProgress, minutesCommitted, prayingNowCached, signupsCount, statTotals } from '@prayertools/shared/stats'
+import { unsummedPrayerTotals } from '@prayertools/shared/prayer-stats'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
 import type { CampaignRunView, GoalProgressView, StatsView } from '../../shared/view'
 
@@ -34,11 +35,12 @@ export async function runFor(tx: Tx, c: CampaignRow, defaultMinutes: number): Pr
 
 export async function statsFor(tx: Tx, c: CampaignRow, defaultMinutes: number): Promise<StatsView> {
   const ended = campaignStatus(c) === 'ended'
-  const [progress, signedUp, committed, totals, now, commitments] = [
+  const [progress, signedUp, committed, totals, live, now, commitments] = [
     await progressFor(tx, c, defaultMinutes),
     await signedUpFor(tx, c),
     ended ? await minutesCommitted(tx, c, defaultMinutes) : null,
     await statTotals(tx, c.id),
+    await unsummedPrayerTotals(tx, c),
     await prayingNowCached(tx, c.org_id),
     await tx
       .selectFrom('pt_commitment as cm')
@@ -54,8 +56,8 @@ export async function statsFor(tx: Tx, c: CampaignRow, defaultMinutes: number): 
     progress,
     signedUp,
     commitments: Number(commitments?.n ?? 0),
-    prayers: totals.prayers ?? 0,
-    prayerMinutes: Math.round((totals.prayer_seconds ?? 0) / 60),
+    prayers: (totals.prayers ?? 0) + live.prayers,
+    prayerMinutes: Math.round(((totals.prayer_seconds ?? 0) + live.prayer_seconds) / 60),
     minutesCommitted: committed,
     groupPrayers: totals.group_prayers ?? 0,
     prayingNow: now

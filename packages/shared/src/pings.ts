@@ -29,12 +29,13 @@ export interface PingResult {
 }
 
 // One statement, as pings are the busiest request: the campaign check, the
-// session update or insert, the day's stats in the campaign's timezone, the
-// person's totals. Null when the campaign isn't published on this site.
+// session update or insert and the person's totals. Campaign stats are summed
+// from sessions when read (prayer-stats). Null when the campaign isn't
+// published on this site.
 export async function recordPing(tx: Tx, p: PingInput): Promise<PingResult | null> {
   const res = await sql<{ first: boolean, delta: number, subscription_id: string | null }>`
     WITH c AS (
-      SELECT id, timezone FROM pt_campaign WHERE id = ${p.campaignId}::uuid AND published_at IS NOT NULL
+      SELECT id FROM pt_campaign WHERE id = ${p.campaignId}::uuid AND published_at IS NOT NULL
     ), o AS (
       SELECT s.id, s.started_at, s.seconds AS old
         FROM pt_prayer_session s, c
@@ -58,13 +59,6 @@ export async function recordPing(tx: Tx, p: PingInput): Promise<PingResult | nul
       SELECT EXISTS (SELECT 1 FROM ins) AS first,
              coalesce((SELECT max(delta) FROM upd), 0)::int AS delta,
              coalesce((SELECT subscription_id FROM upd), (SELECT subscription_id FROM ins)) AS subscription_id
-    ), stats AS (
-      INSERT INTO pt_stat_daily (campaign_id, day, metric, value)
-      SELECT c.id, (now() AT TIME ZONE c.timezone)::date, m.metric, m.value
-        FROM c, r, LATERAL (VALUES ('prayers', CASE WHEN r.first THEN 1 ELSE 0 END), ('prayer_seconds', r.delta)) AS m(metric, value)
-       WHERE m.value > 0
-      ON CONFLICT (org_id, (coalesce(campaign_id, '00000000-0000-0000-0000-000000000000'::uuid)), day, metric)
-      DO UPDATE SET value = pt_stat_daily.value + EXCLUDED.value
     ), totals AS (
       INSERT INTO pt_person_total (campaign_id, subscription_id, prayers, seconds, last_prayed_at)
       SELECT c.id, r.subscription_id, CASE WHEN r.first THEN 1 ELSE 0 END, r.delta, now()
