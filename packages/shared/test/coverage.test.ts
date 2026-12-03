@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildGrid, campaignWindow, coverageByDay, coverageByTimeOfDay, coverageCalendar, coveragePercent, openingCoverageDay, openOccurrences, slotsByClockHour, slotsInRange } from '../src/coverage'
+import { buildGrid, campaignWindow, coverageByDay, coverageByTimeOfDay, coverageCalendar, coveragePercent, openingCoverageDay, slotsByClockHour, slotsInRange } from '../src/coverage'
 import type { CommitmentRule } from '../src/schedule'
 
 const NY = 'America/New_York'
@@ -109,17 +109,10 @@ describe('coverage by time of day', () => {
     expect(rows).toEqual([{ minute: 720, total: 3, covered: 2, minPeople: 0, maxPeople: 3 }])
   })
 
-  it('skips slots before now and keeps only the chosen weekdays', () => {
+  it('skips slots before now', () => {
     expect(coverageByTimeOfDay(counts, NY, new Date('2026-03-09T04:00:00Z')).find(r => r.minute === 420)!.total).toBe(2)
-    // 2026-03-08 is a Sunday.
-    expect(coverageByTimeOfDay(counts, NY, from, [0]).find(r => r.minute === 420)!.total).toBe(1)
   })
 
-  it('an occurrence is open when any slot of its length has nobody', () => {
-    expect(openOccurrences(counts, NY, from, 420, 30)).toEqual({ total: 4, open: 0 })
-    expect(openOccurrences(counts, NY, from, 420, 45)).toEqual({ total: 4, open: 4 })
-    expect(openOccurrences(counts, NY, from, 6 * 60 + 45, 30)).toEqual({ total: 4, open: 4 })
-  })
 })
 
 describe('a day\'s slots', () => {

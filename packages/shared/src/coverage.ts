@@ -169,9 +169,8 @@ export function openingCoverageDay(days: { date: string, percent: number }[], to
 }
 
 // Coming slots (starting at or after `from`) with their local minute of the
-// day in `tz`, keeping only the given local weekdays (0 = Sunday; all when
-// empty). Offsets are looked up once per 15 minutes of real time.
-function comingSlots(c: SlotCounts, tz: string, from: Date, weekdays: number[]): { index: number, minute: number }[] {
+// day in `tz`. Offsets are looked up once per 15 minutes of real time.
+function comingSlots(c: SlotCounts, tz: string, from: Date): { index: number, minute: number }[] {
   const start = new Date(c.start).getTime()
   const slotMs = c.slotMinutes * 60_000
   const first = Math.max(0, Math.ceil((from.getTime() - start) / slotMs))
@@ -187,7 +186,6 @@ function comingSlots(c: SlotCounts, tz: string, from: Date, weekdays: number[]):
       offsets.set(bucket, offset)
     }
     const local = at + offset
-    if (weekdays.length && !weekdays.includes(new Date(local).getUTCDay())) continue
     out.push({ index: i, minute: Math.floor((((local % 86_400_000) + 86_400_000) % 86_400_000) / 60_000) })
   }
   return out
@@ -195,9 +193,9 @@ function comingSlots(c: SlotCounts, tz: string, from: Date, weekdays: number[]):
 
 // How covered each time of day is from now to the campaign's end, as a
 // recurring commitment at that time would meet it.
-export function coverageByTimeOfDay(c: SlotCounts, tz: string, from: Date, weekdays: number[] = []): TimeOfDayCoverage[] {
+export function coverageByTimeOfDay(c: SlotCounts, tz: string, from: Date): TimeOfDayCoverage[] {
   const byMinute = new Map<number, TimeOfDayCoverage>()
-  for (const s of comingSlots(c, tz, from, weekdays)) {
+  for (const s of comingSlots(c, tz, from)) {
     const count = c.slots[s.index] ?? 0
     let row = byMinute.get(s.minute)
     if (!row) {
@@ -210,24 +208,4 @@ export function coverageByTimeOfDay(c: SlotCounts, tz: string, from: Date, weekd
     row.maxPeople = Math.max(row.maxPeople, count)
   }
   return [...byMinute.values()].sort((a, b) => a.minute - b.minute)
-}
-
-// For a recurring commitment starting at `minute` and lasting `minutes`: the
-// coming occurrences, and how many of them still have a slot nobody covers.
-export function openOccurrences(c: SlotCounts, tz: string, from: Date, minute: number, minutes: number, weekdays: number[] = []): { total: number, open: number } {
-  const span = Math.max(1, Math.ceil(minutes / c.slotMinutes))
-  let total = 0
-  let open = 0
-  for (const s of comingSlots(c, tz, from, weekdays)) {
-    if (s.minute !== minute) continue
-    total++
-    const end = Math.min(c.slots.length, s.index + span)
-    for (let i = s.index; i < end; i++) {
-      if ((c.slots[i] ?? 0) === 0) {
-        open++
-        break
-      }
-    }
-  }
-  return { total, open }
 }

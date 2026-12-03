@@ -15,7 +15,6 @@ const route = useRoute()
 const campaign = computed(() => site.value.campaign!)
 const isCoverage = computed(() => campaign.value.goal === 'coverage')
 const showPrayerOptions = computed(() => isCoverage.value && campaign.value.cadence !== 'monthly')
-const defaultReminderTime = '07:00'
 
 const { data: coverage, status: coverageStatus, execute: loadCoverage } = useFetch<CoverageCalendar>('/api/coverage.json', {
   query: { campaign: campaign.value.id },
@@ -35,7 +34,6 @@ const state = reactive({
   language: site.value.lang,
   timezone: 'UTC',
   prayerOption: 'daily' as 'daily' | 'dates',
-  reminderOnly: false,
   commitments: [blankCommitment()] as CommitmentInput[],
   picks: [] as string[],
   siteUpdates: false,
@@ -62,7 +60,6 @@ const recurringCommitments = computed(() => {
   if (showPrayerOptions.value || (state.picks.length && state.commitments.length === 1 && !state.commitments[0]?.time)) return []
   return state.commitments
 })
-const flexible = computed(() => showPrayerOptions.value && state.reminderOnly)
 const prayerOptions = computed(() => [
   { value: 'daily', label: t('signup.daily_time') },
   { value: 'dates', label: t('signup.dates_and_times') }
@@ -73,6 +70,7 @@ const step = ref(1)
 const stepHeadingId = useId()
 const stepHeading = ref<HTMLHeadingElement | null>(null)
 const stepTitles = ['signup.commitment_title', 'signup.when_title', 'signup.contact_info']
+const showContact = computed(() => !isCoverage.value || step.value === 3)
 const selectedDate = ref<string>()
 const dateCalendarOpen = ref(false)
 const selectedPeriod = ref<number>()
@@ -116,10 +114,8 @@ function selectCalendarDate(value: DateValue | undefined) {
 watch(pickDates, () => { selectedPeriod.value = undefined })
 const slotOptions = computed(() => {
   const calendar = coverage.value
-  const commitment = state.commitments[0]
-  if (calendar && !pickDates.value && commitment) {
-    const weekdays = commitment.frequency === 'weekly' ? commitment.days_of_week : []
-    return coverageByTimeOfDay(calendar, state.timezone, new Date(), weekdays).map(slot => {
+  if (calendar && !pickDates.value && state.commitments.length) {
+    return coverageByTimeOfDay(calendar, state.timezone, new Date()).map(slot => {
       const value = `${String(Math.floor(slot.minute / 60)).padStart(2, '0')}:${String(slot.minute % 60).padStart(2, '0')}`
       const count = slot.minPeople === slot.maxPeople ? n(slot.minPeople) : `${n(slot.minPeople)}–${n(slot.maxPeople)}`
       return { value, count, covered: slot.covered === slot.total, label: formatTime(value, site.value.lang), period: Math.floor(slot.minute / 360) }
@@ -199,12 +195,13 @@ const appleUrl = computed(() => props.form.signIn.apple ? `${signInUrl.value}&wi
 
 // Google / Apple sign-in leaves the page; what was filled in waits in this tab.
 const draftKey = computed(() => `pt-signup-draft:${campaign.value.id}`)
-const DRAFT_FIELDS = ['email', 'name', 'language', 'timezone', 'prayerOption', 'reminderOnly', 'commitments', 'picks', 'siteUpdates', 'platformNews', 'custom', 'answers'] as const
+const DRAFT_FIELDS = ['email', 'name', 'language', 'timezone', 'commitments', 'picks', 'siteUpdates', 'platformNews', 'custom', 'answers'] as const
 
 function saveDraft() {
   try {
     sessionStorage.setItem(draftKey.value, JSON.stringify({
       ...Object.fromEntries(DRAFT_FIELDS.map(k => [k, state[k]])),
+      prayerOption: state.prayerOption,
       step: step.value
     }))
   } catch {
@@ -220,15 +217,14 @@ function restoreDraft() {
     const draft = JSON.parse(raw) as Partial<Omit<typeof state, 'prayerOption'>> & { step?: number, prayerOption?: string }
     for (const k of DRAFT_FIELDS) if (draft[k] !== undefined) Object.assign(state, { [k]: draft[k] })
     if (showPrayerOptions.value) {
-      state.reminderOnly ||= draft.prayerOption === 'flexible'
-      state.prayerOption = draft.reminderOnly !== undefined
-        ? (draft.prayerOption === 'dates' ? 'dates' : 'daily')
+      state.prayerOption = draft.prayerOption === 'daily' || draft.prayerOption === 'dates'
+        ? draft.prayerOption
         : (state.picks.length ? 'dates' : 'daily')
       const previous = state.commitments[0]
       state.commitments = [{ ...blankCommitment(), duration_min: previous?.duration_min ?? campaign.value.defaultDuration, time: previous?.frequency === 'daily' ? previous.time : '', frequency: 'daily' }]
-      if (!state.reminderOnly && scheduleError()) return
+      if (scheduleError()) return
     }
-    if (draft.step === 2 || draft.step === 3) step.value = 3
+    if (isCoverage.value && (draft.step === 2 || draft.step === 3)) step.value = 3
   } catch {
     // storage unavailable
   }
@@ -238,7 +234,7 @@ onMounted(async () => {
   state.timezone = browserTimezone()
   const slots = typeof route.query.slots === 'string' ? route.query.slots.split(',') : []
   state.picks = slots.filter(s => !Number.isNaN(Date.parse(s))).slice(0, 100)
-  if (state.picks.length) {
+  if (isCoverage.value && state.picks.length) {
     state.prayerOption = 'dates'
     if (!showPrayerOptions.value) {
       state.commitments = []
@@ -258,7 +254,6 @@ onMounted(async () => {
 function useOtherEmail() {
   useAccount.value = false
 }
-
 
 function addCommitment() {
   state.commitments.push(blankCommitment())
@@ -292,8 +287,8 @@ function pickLabel(iso: string): string {
 }
 
 function frequencyError() {
-  if (campaign.value.durationRule === 'required' && state.commitments.some((c, i) => (!flexible.value || i === 0) && c.duration_min === null)) return 'commitment'
-  if (!flexible.value && recurringCommitments.value.some(c => c.frequency === 'weekly' && !c.days_of_week.length)) return 'commitment'
+  if (campaign.value.durationRule === 'required' && state.commitments.some(c => c.duration_min === null)) return 'commitment'
+  if (recurringCommitments.value.some(c => c.frequency === 'weekly' && !c.days_of_week.length)) return 'commitment'
 }
 
 function scheduleError() {
@@ -312,7 +307,6 @@ function contactError() {
 
 async function showStep(number: number) {
   error.value = null
-  if (number < 3) state.reminderOnly = false
   step.value = number
   await nextTick()
   stepHeading.value?.focus()
@@ -324,21 +318,20 @@ async function submit() {
   if (step.value === 1 && showPrayerOptions.value && state.commitments[0]) {
     state.commitments[0].frequency = 'daily'
   }
-  const invalid = step.value === 1 ? frequencyError() : step.value === 2 ? scheduleError() : contactError()
+  const invalid = isCoverage.value
+    ? (step.value === 1 ? frequencyError() : step.value === 2 ? scheduleError() : contactError())
+    : frequencyError() ?? scheduleError() ?? contactError()
   if (invalid) {
     error.value = t(`errors.${invalid}`)
     return
   }
-  if (step.value < stepTitles.length) {
+  if (isCoverage.value && step.value < stepTitles.length) {
     await showStep(step.value + 1)
     return
   }
   sending.value = true
   try {
-    const commitments: Record<string, unknown>[] = flexible.value ? [{
-      kind: 'recurring', frequency: 'daily', time: defaultReminderTime, reminder_only: true,
-      duration_min: prayerDuration.value
-    }] : recurringCommitments.value.map(c => ({
+    const commitments: Record<string, unknown>[] = recurringCommitments.value.map(c => ({
       kind: 'recurring',
       frequency: c.frequency,
       days_of_week: c.frequency === 'weekly' || (c.frequency === 'monthly' && !c.day_of_month) ? c.days_of_week : [],
@@ -346,7 +339,7 @@ async function submit() {
       time: c.time,
       duration_min: c.duration_min
     }))
-    if (!flexible.value && pickDates.value && state.picks.length) {
+    if (pickDates.value && state.picks.length) {
       commitments.push({ kind: 'dates', dates: state.picks, time: wallTime(state.picks[0]!), duration_min: prayerDuration.value })
     }
     const res = await $fetch<{ ok: true, verify: boolean, referral_code: string | null }>('/api/signup', {
@@ -373,7 +366,7 @@ async function submit() {
     else await navigateTo(`${link('pray', [], { lang: state.language })}?joined=1${res.verify ? '&verify=1' : ''}`)
   } catch (err) {
     const msg = (err as { data?: { statusMessage?: string } }).data?.statusMessage ?? 'generic'
-    if (!flexible.value && ['commitment', 'commitments', 'time', 'timezone'].includes(msg)) await showStep(2)
+    if (isCoverage.value && ['commitment', 'commitments', 'time', 'timezone'].includes(msg)) await showStep(2)
     error.value = t(`errors.${msg}`) === `errors.${msg}` ? t('errors.generic') : t(`errors.${msg}`)
     turnstile.value?.reset()
   } finally {
@@ -384,14 +377,15 @@ async function submit() {
 
 <template>
   <form class="mx-auto max-w-2xl space-y-6" novalidate @submit.prevent="submit">
-    <div class="space-y-2">
+    <div v-if="isCoverage" class="space-y-2">
       <p class="text-sm text-stone-600">{{ t('signup.step_progress', { step: n(step), total: n(stepTitles.length) }) }}</p>
       <div class="grid grid-cols-3 gap-2" aria-hidden="true">
         <span v-for="number in stepTitles.length" :key="number" class="h-1 rounded-full" :class="number <= step ? 'bg-(--brand)' : 'bg-stone-200'" />
       </div>
       <h2 :id="stepHeadingId" ref="stepHeading" tabindex="-1" class="scroll-mt-16 text-lg font-semibold">{{ t(stepTitles[step - 1]!) }}</h2>
     </div>
-    <fieldset v-if="step <= 2" :aria-labelledby="stepHeadingId" class="space-y-4">
+    <fieldset v-if="!isCoverage || step <= 2" :aria-labelledby="isCoverage ? stepHeadingId : undefined" class="space-y-4">
+      <legend v-if="!isCoverage" class="text-lg font-semibold">{{ t('signup.commitment_title') }}</legend>
       <template v-if="step === 1 && showPrayerOptions">
         <CommitmentFields v-if="state.commitments[0] && campaign.durationRule !== 'hidden'" v-model="state.commitments[0]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c0`" :lang="site.lang" section="duration" />
         <fieldset class="space-y-2">
@@ -408,7 +402,7 @@ async function submit() {
       </template>
       <template v-for="(_, i) in state.commitments" :key="i">
         <div v-if="!showPrayerOptions" class="rounded-lg border border-stone-200 bg-white p-4 space-y-3">
-          <CommitmentFields v-model="state.commitments[i]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c${i}`" :lang="site.lang" :cadence="campaign.cadence" :section="step === 2 ? 'time' : 'schedule'" />
+          <CommitmentFields v-model="state.commitments[i]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c${i}`" :lang="site.lang" :cadence="campaign.cadence" :section="!isCoverage ? undefined : step === 2 ? 'time' : 'schedule'" />
           <UButton v-if="step === 1 && (state.commitments.length > 1 || state.picks.length)" variant="link" color="neutral" icon="i-lucide-x" :label="t('commitment.remove')" @click="state.commitments.splice(i, 1)" />
         </div>
       </template>
@@ -444,7 +438,7 @@ async function submit() {
                 v-for="period in periods"
                 :key="period.value"
                 type="button"
-                class="min-h-12 justify-center text-center"
+                class="min-h-12 justify-center pb-2.5 text-center"
                 :color="activePeriod === period.value ? 'primary' : 'neutral'"
                 :variant="activePeriod === period.value ? 'solid' : 'outline'"
                 :aria-pressed="activePeriod === period.value"
@@ -497,7 +491,7 @@ async function submit() {
           </li>
         </ul>
       </div>
-      <div v-if="step === 2" class="flex flex-wrap items-baseline gap-x-2 text-sm">
+      <div v-if="!isCoverage || step === 2" class="flex flex-wrap items-baseline gap-x-2 text-sm">
         <span class="font-medium">{{ t('signup.timezone') }}</span>
         <UModal v-model:open="timezoneOpen" :title="t('signup.timezone')">
           <UButton type="button" variant="link" class="px-0 underline underline-offset-2" :label="state.timezone.replaceAll('_', ' ')" />
@@ -508,24 +502,22 @@ async function submit() {
       </div>
     </fieldset>
 
-    <fieldset v-else :aria-labelledby="stepHeadingId" class="space-y-4">
-      <div class="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-4">
+    <fieldset v-if="showContact" :aria-labelledby="isCoverage ? stepHeadingId : undefined" class="space-y-4">
+      <legend v-if="!isCoverage" class="text-lg font-semibold">{{ t('signup.contact_info') }}</legend>
+      <div v-if="isCoverage" class="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-4">
         <h3 class="font-semibold">{{ t('signup.schedule_summary') }}</h3>
-        <p v-if="flexible" class="text-sm">{{ t('signup.path_flexible_help', { time: formatTime(defaultReminderTime, site.lang) }) }}</p>
-        <template v-else>
-          <ul v-if="recurringCommitments.length" class="space-y-1 text-sm">
-            <li v-for="(commitment, index) in recurringCommitments" :key="index">
-              {{ describeRule(commitment, site.lang, t) }}
-              <span v-if="commitment.duration_min" class="text-stone-600">· {{ formatMinutes(commitment.duration_min, site.lang) }}</span>
-            </li>
-          </ul>
-          <ul v-if="pickDates && state.picks.length" class="max-h-40 space-y-1 overflow-y-auto text-sm" :tabindex="state.picks.length > 6 ? 0 : undefined">
-            <li v-for="pick in state.picks" :key="pick">
-              {{ pickLabel(pick) }}
-              <span class="text-stone-600">· {{ formatMinutes(prayerDuration, site.lang) }}</span>
-            </li>
-          </ul>
-        </template>
+        <ul v-if="recurringCommitments.length" class="space-y-1 text-sm">
+          <li v-for="(commitment, index) in recurringCommitments" :key="index">
+            {{ describeRule(commitment, site.lang, t) }}
+            <span v-if="commitment.duration_min" class="text-stone-600">· {{ formatMinutes(commitment.duration_min, site.lang) }}</span>
+          </li>
+        </ul>
+        <ul v-if="pickDates && state.picks.length" class="max-h-40 space-y-1 overflow-y-auto text-sm" :tabindex="state.picks.length > 6 ? 0 : undefined">
+          <li v-for="pick in state.picks" :key="pick">
+            {{ pickLabel(pick) }}
+            <span class="text-stone-600">· {{ formatMinutes(prayerDuration, site.lang) }}</span>
+          </li>
+        </ul>
         <p class="text-xs text-stone-600">{{ t('coverage.times_in', { tz: state.timezone.replaceAll('_', ' ') }) }}</p>
       </div>
       <template v-if="useAccount && account">
@@ -558,7 +550,7 @@ async function submit() {
       </UFormField>
     </fieldset>
 
-    <fieldset v-if="step === 3" class="space-y-3">
+    <fieldset v-if="showContact" class="space-y-3">
       <legend class="font-medium">{{ t('signup.consent_title') }}</legend>
       <UCheckbox v-model="state.siteUpdates" :label="t('consent.site_updates', { site: site.name })" />
       <UCheckbox v-model="state.platformNews" :label="t('consent.platform_news')" />
@@ -572,15 +564,15 @@ async function submit() {
       <p class="text-xs text-stone-500">{{ t('signup.reminders_note') }}</p>
     </fieldset>
 
-    <div v-if="site.turnstileSiteKey" v-show="step === 3">
+    <div v-if="site.turnstileSiteKey" v-show="showContact">
       <TurnstileWidget ref="turnstile" v-model="state.turnstile" :site-key="site.turnstileSiteKey" />
     </div>
 
     <UAlert v-if="error" color="error" variant="soft" icon="i-lucide-circle-alert" :title="error" role="alert" />
 
     <div class="flex items-center justify-end gap-3">
-      <UButton v-if="step > 1" type="button" color="neutral" variant="outline" size="lg" :disabled="sending" :label="t('signup.step_back')" @click="showStep(step - 1)" />
-      <UButton type="submit" size="lg" :loading="sending" :label="step === stepTitles.length ? st('landing.signup.title') : t('signup.step_continue')" />
+      <UButton v-if="isCoverage && step > 1" type="button" color="neutral" variant="outline" size="lg" :disabled="sending" :label="t('signup.step_back')" @click="showStep(step - 1)" />
+      <UButton type="submit" size="lg" :loading="sending" :label="showContact ? st('landing.signup.title') : t('signup.step_continue')" />
     </div>
   </form>
 </template>
