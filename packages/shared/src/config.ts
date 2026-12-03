@@ -53,8 +53,7 @@ export interface PlatformConfig {
 
 let cached: PlatformConfig | null = null
 
-// Read once per process: the environment doesn't change while it runs, and
-// rebuilding this on every call cost each request dozens of environment reads.
+// Read once per process: the environment doesn't change while it runs.
 export function platformConfig(): PlatformConfig {
   return cached ??= readPlatformConfig()
 }
