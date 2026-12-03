@@ -1,5 +1,6 @@
 // Scheduled jobs (croner, UTC), idempotent and runnable with `--run <name>`. Jobs that depend on
 // a local date in some timezone run hourly so they land within an hour of local midnight.
+import { randomUUID } from 'node:crypto'
 import { sql } from 'kysely'
 import type { WorkerContext } from '../context'
 import { runId, type Logger } from '../log'
@@ -39,14 +40,32 @@ export function scheduledJob(name: string): ScheduledJob | undefined {
   return SCHEDULED_JOBS.find(j => j.name === name)
 }
 
-// One run of a scheduled job at a time across worker instances: a
-// transaction-scoped advisory lock held for the job's duration.
-async function withJobLock<T>(c: WorkerContext, name: string, fn: () => Promise<T>): Promise<{ ran: true, value: T } | { ran: false }> {
-  return await c.admin.transaction().execute(async (tx) => {
-    const got = await sql<{ ok: boolean }>`select pg_try_advisory_xact_lock(hashtext(${`pt-worker:${name}`})) as ok`.execute(tx)
-    if (!got.rows[0]?.ok) return { ran: false as const }
-    return { ran: true as const, value: await fn() }
-  })
+const LEASE_SECONDS = 120
+const RENEW_MS = 30_000
+
+// One run of a scheduled job at a time across worker instances: a lease row
+// claimed at the start, renewed while the job runs and released at the end.
+// It holds no connection, so the job's own queries can use the whole pool.
+// A worker that dies mid-run leaves a lease that expires.
+export async function withJobLock<T>(c: WorkerContext, name: string, fn: () => Promise<T>): Promise<{ ran: true, value: T } | { ran: false }> {
+  const holder = randomUUID()
+  const claimed = await sql<{ holder: string }>`
+    INSERT INTO pt_worker_lease (name, holder, until) VALUES (${name}, ${holder}, now() + make_interval(secs => ${LEASE_SECONDS}))
+    ON CONFLICT (name) DO UPDATE SET holder = EXCLUDED.holder, until = EXCLUDED.until
+     WHERE pt_worker_lease.until < now()
+    RETURNING holder
+  `.execute(c.admin)
+  if (!claimed.rows.length) return { ran: false }
+  const renew = setInterval(() => {
+    void sql`UPDATE pt_worker_lease SET until = now() + make_interval(secs => ${LEASE_SECONDS}) WHERE name = ${name} AND holder = ${holder}`
+      .execute(c.admin).catch(() => {})
+  }, RENEW_MS)
+  try {
+    return { ran: true, value: await fn() }
+  } finally {
+    clearInterval(renew)
+    await sql`DELETE FROM pt_worker_lease WHERE name = ${name} AND holder = ${holder}`.execute(c.admin)
+  }
 }
 
 export async function runScheduled(c: WorkerContext, job: ScheduledJob, base: Logger): Promise<void> {

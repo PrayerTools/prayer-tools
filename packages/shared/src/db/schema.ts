@@ -662,6 +662,12 @@ export interface PtPersonTotalTable {
   last_prayed_at: NullableTimestamp
 }
 
+export interface PtWorkerLeaseTable {
+  name: string
+  holder: string
+  until: Timestamp
+}
+
 export interface PtStatDailyTable {
   org_id: Generated<string>
   campaign_id: string | null
@@ -794,6 +800,7 @@ export interface PtTables {
   pt_prayer_session: PtPrayerSessionTable
   pt_person_total: PtPersonTotalTable
   pt_stat_daily: PtStatDailyTable
+  pt_worker_lease: PtWorkerLeaseTable
   pt_stat_dim_daily: PtStatDimDailyTable
   pt_stat_visitor_day: PtStatVisitorDayTable
   pt_event: PtEventTable
