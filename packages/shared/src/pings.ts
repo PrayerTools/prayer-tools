@@ -9,8 +9,6 @@ import { recordActivity } from './subscriptions'
 
 export const MAX_SESSION_SECONDS = 2 * 3600
 const MAX_PING_GAP_SECONDS = 60
-// How recently a session must have pinged to count as praying now.
-const PRAYING_NOW_SECONDS = 90
 
 export interface PingInput {
   id: string
@@ -28,17 +26,13 @@ export interface PingResult {
   first: boolean
   delta: number
   subscriptionId: string | null
-  // People praying on the site now, this one included.
-  prayingNow: number
 }
 
 // One statement, as pings are the busiest request: the campaign check, the
 // session update or insert, the day's stats in the campaign's timezone, the
-// person's totals and the praying-now count. Null when the campaign isn't
-// published on this site.
+// person's totals. Null when the campaign isn't published on this site.
 export async function recordPing(tx: Tx, p: PingInput): Promise<PingResult | null> {
-  const self = p.visitor ?? p.userId ?? p.id
-  const res = await sql<{ first: boolean, delta: number, subscription_id: string | null, praying_now: number }>`
+  const res = await sql<{ first: boolean, delta: number, subscription_id: string | null }>`
     WITH c AS (
       SELECT id, timezone FROM pt_campaign WHERE id = ${p.campaignId}::uuid AND published_at IS NOT NULL
     ), o AS (
@@ -81,18 +75,11 @@ export async function recordPing(tx: Tx, p: PingInput): Promise<PingResult | nul
             seconds = pt_person_total.seconds + EXCLUDED.seconds,
             last_prayed_at = now()
     )
-    SELECT r.first, r.delta, r.subscription_id,
-           (SELECT count(DISTINCT k)::int FROM (
-              SELECT coalesce(visitor, user_id::text, id::text) AS k
-                FROM pt_prayer_session
-               WHERE last_ping_at > now() - make_interval(secs => ${PRAYING_NOW_SECONDS})
-                 AND started_at > now() - interval '6 hours' AND NOT completed
-              UNION ALL SELECT ${self}::text
-           ) AS x) AS praying_now
+    SELECT r.first, r.delta, r.subscription_id
       FROM r, c
   `.execute(tx)
   const row = res.rows[0]
   if (!row) return null
   if (row.first && row.subscription_id) await recordActivity(tx, row.subscription_id)
-  return { first: row.first, delta: row.delta, subscriptionId: row.subscription_id, prayingNow: row.praying_now }
+  return { first: row.first, delta: row.delta, subscriptionId: row.subscription_id }
 }

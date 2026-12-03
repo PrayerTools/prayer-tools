@@ -6,7 +6,7 @@ import { accountById } from '@prayertools/shared/accounts'
 import { parseSitePath, sitePath } from '@prayertools/shared/paths'
 import { landingStories, visibleSections } from '@prayertools/shared/landing'
 import { landingDoc } from '@prayertools/shared/i18n/landing'
-import { prayingNow } from '@prayertools/shared/stats'
+import { prayingNowCached } from '@prayertools/shared/stats'
 import { entryDate } from '@prayertools/shared/schedule'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import { parseLink } from '@prayertools/shared/links'
@@ -260,7 +260,7 @@ async function landingPage(tx: Parameters<typeof loadSiteData>[0], event: H3Even
     today,
     stories: stories.map(s => ({ id: s.id, body: s.body, name: s.use_name ? s.name : null })),
     custom,
-    prayingNow: data.settings.show_praying_now ? await prayingNow(tx) : 0,
+    prayingNow: data.settings.show_praying_now ? await prayingNowCached(tx, ctx.orgId) : 0,
     form: await signupForm(tx, data, lang, !!campaign),
     placeholders,
     side: side ? [] : sideCampaigns(data)

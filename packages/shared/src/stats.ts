@@ -208,7 +208,8 @@ export function dailyPercents(c: Pick<CampaignForCount, 'goal' | 'goal_target' |
 }
 
 // People, not sessions: one person can have several day pages or tabs open.
-export async function prayingNow(tx: Tx, windowSeconds = 90): Promise<number> {
+// Counts everyone who pinged in the last five minutes.
+export async function prayingNow(tx: Tx, windowSeconds = 300): Promise<number> {
   const row = await tx
     .selectFrom('pt_prayer_session')
     .select(sql<string>`count(DISTINCT coalesce(visitor, user_id::text, id::text))`.as('n'))
@@ -217,6 +218,24 @@ export async function prayingNow(tx: Tx, windowSeconds = 90): Promise<number> {
     .where('completed', '=', false)
     .executeTakeFirst()
   return Number(row?.n ?? 0)
+}
+
+const PRAYING_NOW_TTL_MS = 60_000
+const prayingNowCache = new Map<string, { value: Promise<number>, expires: number }>()
+
+// prayingNow for a site, kept for a minute in this process, so pings and
+// pages share one count per site instead of each running it. `tx` must be
+// scoped to `orgId`.
+export async function prayingNowCached(tx: Tx, orgId: string, now = Date.now()): Promise<number> {
+  const hit = prayingNowCache.get(orgId)
+  if (hit && hit.expires > now) return await hit.value
+  if (prayingNowCache.size > 10_000) {
+    for (const [key, entry] of prayingNowCache) if (entry.expires <= now) prayingNowCache.delete(key)
+  }
+  const value = prayingNow(tx)
+  prayingNowCache.set(orgId, { value, expires: now + PRAYING_NOW_TTL_MS })
+  value.catch(() => prayingNowCache.delete(orgId))
+  return await value
 }
 
 export async function statTotals(tx: Tx, campaignId: string | null, from?: string, to?: string): Promise<Record<string, number>> {

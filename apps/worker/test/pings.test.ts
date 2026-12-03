@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import { sql } from 'kysely'
 import { createDb } from '@prayertools/shared/db/connect'
-import { bumpDim, bumpStat } from '@prayertools/shared/stats'
+import { bumpDim, bumpStat, prayingNow, prayingNowCached } from '@prayertools/shared/stats'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { todayIn } from '@prayertools/shared/dates'
 import { recordPing, type PingInput } from '@prayertools/shared/pings'
@@ -35,7 +35,7 @@ describe('recordPing', () => {
   it('the first ping starts a session and counts a prayer on the campaign\'s day', async () => {
     const { campaignId, ping, stats } = await setup()
     const p = input(campaignId)
-    expect(await ping(p)).toEqual({ first: true, delta: 0, subscriptionId: null, prayingNow: 1 })
+    expect(await ping(p)).toEqual({ first: true, delta: 0, subscriptionId: null })
     expect(await stats()).toEqual({ prayers: { value: 1, day: todayIn(TZ) } })
   })
 
@@ -83,13 +83,6 @@ describe('recordPing', () => {
     expect(sub.last_activity_at!.getTime()).toBeGreaterThan(Date.now() - 60_000)
   })
 
-  it('counts people praying now once per visitor, including the one pinging', async () => {
-    const { campaignId, ping } = await setup()
-    const visitor = randomUUID()
-    await ping(input(campaignId, { visitor }))
-    expect((await ping(input(campaignId, { visitor })))!.prayingNow).toBe(1)
-    expect((await ping(input(campaignId)))!.prayingNow).toBe(2)
-  })
 })
 
 describe('daily stats under prepared statements', () => {
@@ -110,5 +103,32 @@ describe('daily stats under prepared statements', () => {
     } finally {
       await prepared.destroy()
     }
+  })
+})
+
+describe('praying now', () => {
+  it('counts each visitor once among sessions that pinged in the last five minutes', async () => {
+    const { orgId, campaignId, ping, age } = await setup()
+    const visitor = randomUUID()
+    await ping(input(campaignId, { visitor }))
+    await ping(input(campaignId, { visitor }))
+    await ping(input(campaignId))
+    const quiet = input(campaignId)
+    await ping(quiet)
+    await age(quiet.id, 4 * 60)
+    const gone = input(campaignId)
+    await ping(gone)
+    await age(gone.id, 6 * 60)
+    expect(await withOrg(env.app, orgId, tx => prayingNow(tx))).toBe(3)
+  })
+
+  it('the cached count is kept for a minute per site', async () => {
+    const { orgId, campaignId, ping } = await setup()
+    const t = Date.now()
+    await ping(input(campaignId))
+    expect(await withOrg(env.app, orgId, tx => prayingNowCached(tx, orgId, t))).toBe(1)
+    await ping(input(campaignId))
+    expect(await withOrg(env.app, orgId, tx => prayingNowCached(tx, orgId, t + 59_000))).toBe(1)
+    expect(await withOrg(env.app, orgId, tx => prayingNowCached(tx, orgId, t + 61_000))).toBe(2)
   })
 })
