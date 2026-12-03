@@ -53,7 +53,11 @@ export const LANGUAGES: readonly Language[] = [...MAIN_LANGUAGES, ...MORE_LANGUA
 
 // Languages the public site's interface and emails are translated into. A site
 // can run in any of LANGUAGES; the others fall back to English for interface text.
-export const UI_LANGUAGES: readonly string[] = ['en', 'es', 'fr', 'pt', 'ar']
+export const UI_LANGUAGES: readonly string[] = [
+  'en', 'es', 'fr', 'pt', 'de', 'it', 'nl', 'ro', 'ru', 'uk',
+  'tr', 'ar', 'ur', 'hi', 'ne', 'ta', 'te', 'kn', 'id', 'wo',
+  'zh-hans', 'zh-hant', 'ko', 'vi', 'az', 'th'
+]
 
 // Only these can be a site's default language, so nobody lands on a site whose
 // buttons, forms and emails are in a language other than its content's.
