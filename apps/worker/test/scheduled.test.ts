@@ -60,4 +60,29 @@ describe('scheduled jobs', () => {
     const left = await env.admin.selectFrom('pt_worker_lease').select('name').where('name', '=', 'test-fail').execute()
     expect(left).toEqual([])
   })
+
+  it('a lease taken over while the job runs is reported and left with its new holder', async () => {
+    const ctx = testCtx(env)
+    let release!: () => void
+    const run = withJobLock(ctx, 'test-lost', () => new Promise<void>(r => (release = r)), 20)
+    await new Promise(r => setTimeout(r, 50))
+    await env.admin.updateTable('pt_worker_lease').set({ holder: 'other' }).where('name', '=', 'test-lost').execute()
+    await new Promise(r => setTimeout(r, 150))
+    release()
+    expect(await run).toEqual({ ran: true, value: undefined })
+    expect(ctx.logs.filter(l => l.msg === 'scheduled.lease_lost')).toHaveLength(1)
+    const left = await env.admin.selectFrom('pt_worker_lease').select('holder').where('name', '=', 'test-lost').execute()
+    expect(left).toEqual([{ holder: 'other' }])
+  })
+
+  it('a job keeps its result when the lease can\'t be released', async () => {
+    const admin = createDb(ADMIN_URL, { max: 1 })
+    const ctx = testCtx(env, { admin })
+    const res = await withJobLock(ctx, 'test-release', async () => {
+      await admin.destroy()
+      return 'done'
+    })
+    expect(res).toEqual({ ran: true, value: 'done' })
+    expect(ctx.logs.some(l => l.msg === 'scheduled.lease_release_failed')).toBe(true)
+  })
 })

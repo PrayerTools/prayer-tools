@@ -40,14 +40,16 @@ export function scheduledJob(name: string): ScheduledJob | undefined {
   return SCHEDULED_JOBS.find(j => j.name === name)
 }
 
-const LEASE_SECONDS = 120
+// The lease outlasts many missed renewals: they share the admin pool with the
+// job's own queries and can wait behind them.
+const LEASE_SECONDS = 600
 const RENEW_MS = 30_000
 
 // One run of a scheduled job at a time across worker instances: a lease row
 // claimed at the start, renewed while the job runs and released at the end.
 // It holds no connection, so the job's own queries can use the whole pool.
 // A worker that dies mid-run leaves a lease that expires.
-export async function withJobLock<T>(c: WorkerContext, name: string, fn: () => Promise<T>): Promise<{ ran: true, value: T } | { ran: false }> {
+export async function withJobLock<T>(c: WorkerContext, name: string, fn: () => Promise<T>, renewMs = RENEW_MS): Promise<{ ran: true, value: T } | { ran: false }> {
   const holder = randomUUID()
   const claimed = await sql<{ holder: string }>`
     INSERT INTO pt_worker_lease (name, holder, until) VALUES (${name}, ${holder}, now() + make_interval(secs => ${LEASE_SECONDS}))
@@ -56,15 +58,30 @@ export async function withJobLock<T>(c: WorkerContext, name: string, fn: () => P
     RETURNING holder
   `.execute(c.admin)
   if (!claimed.rows.length) return { ran: false }
-  const renew = setInterval(() => {
-    void sql`UPDATE pt_worker_lease SET until = now() + make_interval(secs => ${LEASE_SECONDS}) WHERE name = ${name} AND holder = ${holder}`
-      .execute(c.admin).catch(() => {})
-  }, RENEW_MS)
+  let renewing = false
+  const renew = setInterval(async () => {
+    if (renewing) return
+    renewing = true
+    try {
+      const res = await sql`UPDATE pt_worker_lease SET until = now() + make_interval(secs => ${LEASE_SECONDS}) WHERE name = ${name} AND holder = ${holder}`.execute(c.admin)
+      if (!Number(res.numAffectedRows ?? 0)) {
+        // The job can't be stopped from here; another worker may now run it too.
+        clearInterval(renew)
+        c.log.error('scheduled.lease_lost', { job: name })
+      }
+    } catch (err) {
+      c.log.warn('scheduled.lease_renew_failed', { job: name, err })
+    } finally {
+      renewing = false
+    }
+  }, renewMs)
   try {
     return { ran: true, value: await fn() }
   } finally {
     clearInterval(renew)
+    // A failed release leaves the lease to expire; the job's own result stands.
     await sql`DELETE FROM pt_worker_lease WHERE name = ${name} AND holder = ${holder}`.execute(c.admin)
+      .catch(err => c.log.warn('scheduled.lease_release_failed', { job: name, err }))
   }
 }
 
