@@ -19,6 +19,9 @@ FROM node:22-slim
 WORKDIR /app
 COPY --from=build /app/apps/public/.output .output
 ENV NODE_ENV=production
+# A ceiling on the JavaScript heap, so one process can't take the droplet's
+# memory; Docker restarts it if it's ever reached.
+ENV NODE_OPTIONS=--max-old-space-size=1024
 EXPOSE 3000
 # The commit this image was built from, reported by the health routes.
 ARG PT_RELEASE=""
