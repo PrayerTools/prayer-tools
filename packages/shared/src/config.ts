@@ -51,7 +51,15 @@ export interface PlatformConfig {
   inbox: { slugAddresses: boolean }
 }
 
+let cached: PlatformConfig | null = null
+
+// Read once per process: the environment doesn't change while it runs, and
+// rebuilding this on every call cost each request dozens of environment reads.
 export function platformConfig(): PlatformConfig {
+  return cached ??= readPlatformConfig()
+}
+
+function readPlatformConfig(): PlatformConfig {
   const siteBaseHost = env('PT_SITE_BASE_HOST', 'localhost:3380')
   const siteScheme = env('PT_SITE_SCHEME', siteBaseHost.startsWith('localhost') ? 'http' : 'https') as 'https' | 'http'
   const platformHost = env('PT_PLATFORM_HOST', siteBaseHost)
