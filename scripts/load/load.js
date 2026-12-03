@@ -4,8 +4,9 @@
 //
 // k6 run -e PROFILE=steady -e TARGETS=targets.json [-e ORIGIN=10.136.0.4] [-e SCHEME=https] scripts/load/load.js
 //
-// PROFILE   smoke | steady | spike | soak
+// PROFILE   smoke | steady | step | spike | soak
 // PEOPLE    people praying at once (steady and soak; default 3000)
+// STEPS     people praying at once at each step of the step test (default 1000,2000,3000,4000)
 // PEAK      people praying at once at the top of the spike (default 10000)
 // HOURS     soak length (default 8)
 // SIGNUPS   signups per minute (default depends on the profile)
@@ -24,11 +25,14 @@ const profile = __ENV.PROFILE || 'smoke'
 const people = Number(__ENV.PEOPLE || 3000)
 const peak = Number(__ENV.PEAK || 10000)
 const hours = Number(__ENV.HOURS || 8)
+const steps = (__ENV.STEPS || '1000,2000,3000,4000').split(',').map(Number)
 
 const PROFILES = {
   smoke: { pray: [{ duration: '30s', target: 20 }, { duration: '2m', target: 20 }], signups: 6, length: '150s' },
-  steady: { pray: [{ duration: '5m', target: people }, { duration: '30m', target: people }, { duration: '2m', target: 0 }], signups: 30, length: '37m' },
-  spike: { pray: [{ duration: '2m', target: people }, { duration: '8m', target: peak }, { duration: '15m', target: peak }, { duration: '5m', target: people }], signups: 180, length: '30m' },
+  steady: { pray: [{ duration: '4m', target: people }, { duration: '4m', target: people }], signups: 30, length: '8m' },
+  // Each step ramps for a minute and holds for a minute: pings come every 30 s, so a level needs about a minute to settle.
+  step: { pray: steps.flatMap(n => [{ duration: '1m', target: n }, { duration: '1m', target: n }]), signups: 30, length: `${steps.length * 2}m` },
+  spike: { pray: [{ duration: '2m', target: people }, { duration: '3m', target: peak }, { duration: '5m', target: peak }, { duration: '2m', target: people }], signups: 180, length: '12m' },
   soak: { pray: [{ duration: '5m', target: people }, { duration: `${hours * 60}m`, target: people }], signups: 20, length: `${hours * 60 + 5}m` }
 }
 const p = PROFILES[profile]

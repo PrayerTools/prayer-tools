@@ -14,11 +14,14 @@ Tests the platform at ten times the launch target: 100,000 people praying a day,
 | Profile | People praying at once | Signups / min | Length |
 |---|---|---|---|
 | `smoke` | 20 | 6 | 2.5 min |
-| `steady` | `PEOPLE` (3,000) | 30 | 37 min |
-| `spike` | `PEOPLE`, rising to `PEAK` (10,000) at minute 10 and held for 15 min | 180 | 30 min |
+| `steady` | `PEOPLE` (3,000), reached at minute 4 | 30 | 8 min |
+| `step` | Each of `STEPS` (1,000, 2,000, 3,000, 4,000) for 2 minutes | 30 | 8 min |
+| `spike` | `PEOPLE`, rising to `PEAK` (10,000) at minute 5 and held for 5 min | 180 | 12 min |
 | `soak` | `PEOPLE` | 20 | `HOURS` (8) |
 
 100,000 people a day, praying about 15 minutes each, average about 1,000 praying at once. 3,000 is a normal peak and 10,000 is a Ramadan morning, about 330 pings a second.
+
+The step test is the one to compare changes with: the step where latency climbs is the capacity. Add `--out csv=<file>` to any run to get each request's time, so throughput and latency can be read minute by minute.
 
 `PAGE_RATE` (default 0.1) is the share of sessions that load the prayer page from the origin. In production Cloudflare serves the rest.
 
@@ -67,6 +70,7 @@ and `docker stats` in another. Then, from the generator:
 ```sh
 k6 run -e PROFILE=smoke -e ORIGIN=10.136.0.4 load.js
 k6 run -e PROFILE=steady -e ORIGIN=10.136.0.4 load.js
+k6 run -e PROFILE=step -e ORIGIN=10.136.0.4 --out csv=step.csv load.js
 k6 run -e PROFILE=spike -e ORIGIN=10.136.0.4 load.js
 k6 run -e PROFILE=soak -e ORIGIN=10.136.0.4 load.js
 ```
@@ -75,10 +79,10 @@ For the spike, arm the reminders right after starting k6, so they fall due at it
 
 ```sh
 docker run --rm --network prayertools_default --env-file worker.env -v /srv/wp/load:/app/scripts/load -w /app --entrypoint bun $WORKER \
-  scripts/load/arm.ts --in 10 --spread 5 --count 30000
+  scripts/load/arm.ts --in 5 --spread 2 --count 30000
 ```
 
-That makes 30,000 of the seeded reminders due 10–15 minutes from now, a Fajr burst. Without `--count` all of them are armed. Re-arm before each run that should include them.
+That makes 30,000 of the seeded reminders due 5–7 minutes from now, a Fajr burst. Five minutes of `watch.ts` give the send rate; the whole drain takes the burst size divided by that rate. Without `--count` all of them are armed. Re-arm before each run that should include them.
 
 ### 4. Basic vs Premium
 
