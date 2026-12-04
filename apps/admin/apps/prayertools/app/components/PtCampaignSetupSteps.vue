@@ -253,6 +253,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           <PtLanguagePicker
             v-model="languages"
             v-model:default="defaultLanguage"
+            :suggested="['fr', 'es', 'pt', 'ar']"
           />
         </UFormField>
       </div>

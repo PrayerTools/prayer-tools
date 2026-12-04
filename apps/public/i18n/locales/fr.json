@@ -479,7 +479,7 @@
     "reauth_email": "Pour votre sécurité, confirmez que c'est bien vous avant de changer votre adresse e-mail.",
     "reauth_sent": "Nous avons envoyé un lien à {email}. Ouvrez-le pour continuer.",
     "continue_title": "Se connecter à {site} ?",
-    "continue_body": "{site} ({host}) verra votre nom et votre adresse e-mail, {email}.",
+    "continue_shares": "{site} verra votre nom et votre adresse e-mail :",
     "continue_button": "Continuer vers {site}"
   },
   "account": {
@@ -489,17 +489,26 @@
     "manage_campaign": "Gérer cette campagne"
   },
   "home": {
-    "title": "Des campagnes de prière pour les lieux et les peuples qui vous tiennent à cœur",
-    "intro": "Créez une campagne, invitez des personnes à prier et couvrez chaque heure avec un contenu de prière quotidien et des rappels.",
+    "title": "Le discipulat par la prière",
+    "intro": "Des campagnes de prière pour les lieux et les peuples qui vous tiennent à cœur. Rassemblez votre communauté autour d’un objectif commun, guidez-la avec un contenu de prière quotidien et aidez-la à prendre un rythme régulier de prière.",
     "start": "Lancer une campagne de prière",
     "sign_in": "Se connecter",
-    "features": "Ce que vous obtenez",
-    "coverage_title": "Couverture 24h/24, 7j/7",
-    "coverage_body": "Chacun choisit ses heures de prière pour qu’aucune heure du jour ou de la nuit ne reste sans prière.",
-    "content_title": "Contenu de prière quotidien",
-    "content_body": "Une prière guidée pour chaque jour, prête à l’emploi ou rédigée par votre équipe.",
-    "reminders_title": "Rappels",
-    "reminders_body": "Chaque personne qui prie reçoit un rappel par e-mail ou dans l’application aux heures choisies."
+    "features": "Aidez les gens à commencer à prier et à continuer de grandir",
+    "coverage_title": "Mobilisez la prière",
+    "coverage_body": "Créez une campagne pour un peuple, un lieu ou une cause. Invitez les gens à choisir des heures de prière, et travaillez ensemble pour couvrir chaque heure du jour et de la nuit.",
+    "content_title": "Faites des disciples par la prière",
+    "content_body": "Donnez aux gens des guides de prière quotidiens qui les aident à savoir pour quoi prier et à grandir en priant. Utilisez un guide existant ou écrivez le vôtre.",
+    "reminders_title": "Créez une habitude régulière",
+    "reminders_body": "Aidez les gens à faire de la place pour la prière, selon un horaire qu’ils choisissent. Les rappels par e-mail ou dans l’application les ramènent et encouragent une habitude de prière durable.",
+    "how_label": "Comment ça marche",
+    "how_title": "Inspirez la prière. Ancrez une habitude. Faites des disciples.",
+    "how_intro": "Rassemblez des personnes autour des lieux et des peuples qui vous tiennent à cœur, puis aidez-les à grandir grâce à un rythme régulier de prière guidée.",
+    "step_setup_title": "Créez votre campagne",
+    "step_setup_body": "Choisissez le lieu ou le peuple pour lequel vous voulez prier, fixez les dates de votre campagne et ajoutez un contenu de prière quotidien tiré d’une bibliothèque ou écrit par vous.",
+    "step_invite_title": "Invitez d’autres personnes",
+    "step_invite_body": "Partagez le lien de votre campagne avec votre Église, vos amis ou votre réseau. Chacun choisit une heure de prière qui convient à sa journée, ce qui vous aide à couvrir toutes les heures, jour et nuit.",
+    "step_pray_title": "Continuez à prier ensemble",
+    "step_pray_body": "Les participants reçoivent des rappels aux heures choisies et suivent votre contenu de prière quotidien. Vous voyez quelles heures sont couvertes et pouvez inviter d’autres personnes à combler les vides."
   },
   "embed": {
     "open_site": "Ouvrir le site de la campagne"

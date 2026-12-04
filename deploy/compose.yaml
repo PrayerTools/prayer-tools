@@ -1,9 +1,19 @@
-# The three prayer.tools processes on one droplet. Caddy on the host forwards
-# to the two published ports; each service reads its own env file.
+# The prayer.tools processes on one droplet: the admin app, two public server
+# processes and the worker. Caddy on the host forwards to the published ports
+# and splits visitors between the public processes; each service reads its own
+# env file.
 # IMAGE_PREFIX selects where images come from: unset, they are the ones built
 # on the droplet from ./src; set to a registry path ending in "/", e.g.
 # ghcr.io/prayertools/prayer-tools/, they are pulled from there.
 name: prayertools
+
+# Both public server processes run this.
+x-public: &public
+  image: ${IMAGE_PREFIX:-prayertools-}public:${TAG:-latest}
+  env_file: public.env
+  environment:
+    PORT: "3000"
+  restart: unless-stopped
 
 services:
   admin:
@@ -22,16 +32,18 @@ services:
     restart: unless-stopped
 
   public:
-    image: ${IMAGE_PREFIX:-prayertools-}public:${TAG:-latest}
+    <<: *public
     build:
       context: ./src
       dockerfile: apps/public/Dockerfile
-    env_file: public.env
-    environment:
-      PORT: "3000"
     ports:
       - "127.0.0.1:3001:3000"
-    restart: unless-stopped
+
+  # Each Node process uses about one core.
+  public2:
+    <<: *public
+    ports:
+      - "127.0.0.1:3002:3000"
 
   worker:
     image: ${IMAGE_PREFIX:-prayertools-}worker:${TAG:-latest}

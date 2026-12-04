@@ -479,7 +479,7 @@
     "reauth_email": "Para sua segurança, confirme que é você antes de mudar seu endereço de e-mail.",
     "reauth_sent": "Enviamos um link para {email}. Abra-o para continuar.",
     "continue_title": "Entrar em {site}?",
-    "continue_body": "{site} ({host}) verá seu nome e seu endereço de e-mail, {email}.",
+    "continue_shares": "{site} verá seu nome e seu endereço de e-mail:",
     "continue_button": "Continuar para {site}"
   },
   "account": {
@@ -489,17 +489,26 @@
     "manage_campaign": "Gerenciar esta campanha"
   },
   "home": {
-    "title": "Campanhas de oração pelos lugares e povos que importam para você",
-    "intro": "Crie uma campanha, convide pessoas para orar e cubra cada hora com conteúdo de oração diário e lembretes.",
+    "title": "Discipulado por meio da oração",
+    "intro": "Campanhas de oração pelos lugares e povos que importam para você. Reúna sua comunidade em torno de um propósito comum, guie-a com conteúdo de oração diário e ajude-a a criar um ritmo regular de oração.",
     "start": "Criar uma campanha de oração",
     "sign_in": "Entrar",
-    "features": "O que você recebe",
-    "coverage_title": "Cobertura 24/7",
-    "coverage_body": "As pessoas escolhem horários para orar, para que nenhuma hora do dia ou da noite fique sem cobertura.",
-    "content_title": "Conteúdo de oração diário",
-    "content_body": "Oração guiada para cada dia, pronta para usar ou escrita pela sua equipe.",
-    "reminders_title": "Lembretes",
-    "reminders_body": "Cada pessoa que ora recebe um lembrete por e-mail ou no aplicativo nos horários que escolheu."
+    "features": "Ajude as pessoas a começar a orar e a continuar crescendo",
+    "coverage_title": "Mobilize a oração",
+    "coverage_body": "Crie uma campanha por um povo, um lugar ou uma causa. Convide as pessoas a escolher horários para orar e trabalhem juntos para cobrir cada hora do dia e da noite.",
+    "content_title": "Faça discípulos por meio da oração",
+    "content_body": "Ofereça às pessoas guias de oração diários que as ajudem a saber pelo que orar e a crescer enquanto oram. Use um guia existente ou escreva o seu.",
+    "reminders_title": "Crie um hábito regular",
+    "reminders_body": "Ajude as pessoas a abrir espaço para a oração com um horário que elas escolhem. Lembretes por e-mail ou no aplicativo as trazem de volta e incentivam um hábito de oração duradouro.",
+    "how_label": "Como funciona",
+    "how_title": "Inspire oração. Crie um hábito. Faça discípulos.",
+    "how_intro": "Reúna pessoas em torno dos lugares e povos que importam para você e ajude-as a crescer com um ritmo regular de oração guiada.",
+    "step_setup_title": "Crie sua campanha",
+    "step_setup_body": "Escolha o lugar ou o povo pelo qual você quer orar, defina as datas da campanha e adicione conteúdo de oração diário de uma biblioteca ou escreva o seu.",
+    "step_invite_title": "Convide pessoas a participar",
+    "step_invite_body": "Compartilhe o link da sua campanha com sua igreja, seus amigos ou sua rede. Cada pessoa escolhe um horário de oração que se encaixe no seu dia, ajudando você a cobrir todas as horas, dia e noite.",
+    "step_pray_title": "Continuem orando juntos",
+    "step_pray_body": "Os participantes recebem lembretes nos horários escolhidos e acompanham seu conteúdo de oração diário. Você pode ver quais horários estão cobertos e convidar outras pessoas para preencher as lacunas."
   },
   "embed": {
     "open_site": "Abrir o site da campanha"

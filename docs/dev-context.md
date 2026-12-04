@@ -16,11 +16,13 @@ Monorepo for prayer.tools v3 (with orgs). Plans live in `plans/` — they are th
 
 ## Local environment
 
-- Postgres on localhost:5432. Dev DB `prayer_tools_v3_with_orgs_3`; test DB named by `PT_TEST_DB` in the repo-root `.env` (`prayer_tools_v3_with_orgs_3_test`, see `.env.example`).
-  - Admin role URL: `postgres://pt2_admin:dev@localhost:5432/<db>` (BYPASSRLS; migrations, worker sweeps)
-  - App role URL: `postgres://pt2_app:dev@localhost:5432/<db>` (RLS enforced; admin requests, public server)
+- `compose.yaml` (repo root) runs Postgres 16 and Mailpit for development, pinned to exact image versions; the apps run on the host. Host ports come from the repo-root `.env`: `PT_PG_PORT` (default 5432), `PT_SMTP_PORT` (1025), `PT_MAILPIT_UI_PORT` (8025). Change them when another project holds the defaults, and use the same ports in the apps' `.env` files. Without Docker, any Postgres 16 and Mailpit on those ports work the same.
+- Postgres on localhost:`PT_PG_PORT`. Dev DB `prayer_tools_v3_with_orgs_3`; test DB named by `PT_TEST_DB` in the repo-root `.env` (`prayer_tools_v3_with_orgs_3_test`, see `.env.example`). `scripts/db-setup.ts` creates both roles and a database, connecting as the superuser in `PG_SUPERUSER_URL` (repo-root `.env`; with compose `postgres://postgres:postgres@localhost:<PT_PG_PORT>/postgres`).
+  - Admin role URL: `postgres://pt2_admin:dev@localhost:<PT_PG_PORT>/<db>` (BYPASSRLS; migrations, worker sweeps)
+  - App role URL: `postgres://pt2_app:dev@localhost:<PT_PG_PORT>/<db>` (RLS enforced; admin requests, public server)
+  - The test suites (`scripts/test-db.ts`) build the test DB's URLs from `PT_TEST_DB` and `PT_PG_PORT`.
 - Migrations run when the admin app boots; `scripts/migrate.ts` runs the same set standalone (the test suites use it), loading layer migrations from `NUXTINATOR_SOURCE_DIR` when set.
-- Mailpit: SMTP localhost:1025, UI http://localhost:8025 (`MAIL_TRANSPORT=smtp`, `MAIL_DOMAIN=mail.localhost` in the admin app and the worker; the public server gets `MAIL_OUTBOX_PUBLIC_KEY` from Admin → Email).
+- Mailpit: SMTP localhost:`PT_SMTP_PORT` (`SMTP_PORT` in the admin app and the worker), UI http://localhost:`PT_MAILPIT_UI_PORT`, which the public smoke test also reads (`MAIL_TRANSPORT=smtp`, `MAIL_DOMAIN=mail.localhost` in the admin app and the worker; the public server gets `MAIL_OUTBOX_PUBLIC_KEY` from Admin → Email).
 - Sites in dev: `http://<slug>.localhost:3480`; platform host (My prayer) `http://localhost:3480/my`; API `http://api.localhost:3480`; go host `http://go.localhost:3480`. (`PT_SITE_BASE_HOST=localhost:3480`.) Browsers refuse `localhost` as a cookie domain, so there sites get the My prayer sign-in by hand-off. To try the sign-in shared across subdomain sites, use `PT_SITE_BASE_HOST=lvh.me:3480` and `PT_SITE_SCHEME=http` in every app, and start the public server with `--host 127.0.0.1` (`lvh.me` and its subdomains resolve to 127.0.0.1).
 
 ## RLS and scopes

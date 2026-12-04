@@ -2,7 +2,7 @@
 // current campaign's), languages, current campaign, stats and praying now.
 // Public and edge-cacheable.
 import { withOrg } from '@prayertools/shared/db/scope'
-import { goalProgress, prayingNow } from '@prayertools/shared/stats'
+import { goalProgress, prayingNowCached } from '@prayertools/shared/stats'
 import { pickCurrentCampaign } from '@prayertools/shared/setup'
 import { siteSettings, siteUrlFor } from '@prayertools/shared/site'
 import { textIn } from '@prayertools/shared/translatable'
@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
       current_campaign: current ? { ...campaignJson(current.campaign, settings.default_duration_min), state: current.state } : null,
       campaigns: campaigns.map(c => campaignJson(c, settings.default_duration_min)),
       stats: current ? await goalProgress(tx, current.campaign, settings.default_duration_min) : null,
-      praying_now: settings.show_praying_now ? await prayingNow(tx) : null,
+      praying_now: settings.show_praying_now ? await prayingNowCached(tx, site.orgId) : null,
       show_people_count: settings.show_people_count
     }
   })

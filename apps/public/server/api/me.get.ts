@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
   if (!account && !readManageCookie(event, ctx.orgId)) return { referral_code: null, email: null, name: null, account: null, campaigns: [], admin: false }
   const admin = !!account && !!(await useDb().selectFrom('memberships').select('user_id').where('user_id', '=', account.id).where('org_id', '=', ctx.orgId).executeTakeFirst())
   return await withOrg(useDb(), ctx.orgId, async (tx) => {
-    const sub = await managedSubscription(tx, event, ctx.orgId)
+    const sub = await managedSubscription(tx, event, ctx.orgId, account?.id ?? null)
     if (!sub) return { referral_code: null, email: signedIn?.email ?? null, name: signedIn?.name ?? null, account: signedIn, campaigns: [], admin }
     const email = sub.contact_id ? await primaryEmailOf(tx, sub.contact_id) : null
     const contact = sub.contact_id ? await tx.selectFrom('records_entries').select('name').where('id', '=', sub.contact_id).executeTakeFirst() : null

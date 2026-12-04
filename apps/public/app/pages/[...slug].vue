@@ -12,7 +12,7 @@ function brandPrimaryVars(color: string): string {
 
 const route = useRoute()
 const event = import.meta.server ? useRequestEvent() : null
-const { setLocale } = useI18n()
+const { setLocale, localeProperties } = useI18n()
 
 const { data: view, error } = await useAsyncData(`view:${route.path}`, () => {
   if (import.meta.server) return Promise.resolve(event!.context.ptView as ViewResponse)
@@ -30,11 +30,11 @@ useEditorBridge(view)
 useHead(() => {
   const v = view.value!
   if (v.host !== 'site') {
-    return { htmlAttrs: { lang: v.lang, dir: v.lang === 'ar' ? 'rtl' : 'ltr' }, meta: [{ name: 'robots', content: 'noindex' }] }
+    return { htmlAttrs: { lang: v.lang, dir: localeProperties.value.dir ?? 'ltr' }, meta: [{ name: 'robots', content: 'noindex' }] }
   }
   const s = v.site
   return {
-    htmlAttrs: { lang: s.lang, dir: s.dir, style: `--brand:${s.brand.color};--brand-text:${s.brand.text};${brandPrimaryVars(s.brand.color)}` },
+    htmlAttrs: { lang: s.uiLang, dir: s.dir, style: `--brand:${s.brand.color};--brand-text:${s.brand.text};${brandPrimaryVars(s.brand.color)}` },
     link: v.canonical && v.cache === 'shared' ? [{ rel: 'canonical', href: v.canonical }] : [],
     meta: [
       { name: 'description', content: s.description },

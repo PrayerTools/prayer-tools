@@ -1,7 +1,8 @@
 import type { Tx } from '@prayertools/shared/db/scope'
 import { addDays, addMonths, todayIn } from '@prayertools/shared/dates'
 import { campaignEndDate, campaignStatus, displayLength } from '@prayertools/shared/setup'
-import { dailyGoalPercents, goalProgress, minutesCommitted, prayingNow, signupsCount, statTotals } from '@prayertools/shared/stats'
+import { dailyGoalPercents, goalProgress, minutesCommitted, prayingNowCached, signupsCount } from '@prayertools/shared/stats'
+import { liveStatTotals } from '@prayertools/shared/prayer-stats'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
 import type { CampaignRunView, GoalProgressView, StatsView } from '../../shared/view'
 
@@ -34,12 +35,12 @@ export async function runFor(tx: Tx, c: CampaignRow, defaultMinutes: number): Pr
 
 export async function statsFor(tx: Tx, c: CampaignRow, defaultMinutes: number): Promise<StatsView> {
   const ended = campaignStatus(c) === 'ended'
-  const [progress, signedUp, committed, totals, now, commitments] = [
+  const [progress, signedUp, committed, { totals }, now, commitments] = [
     await progressFor(tx, c, defaultMinutes),
     await signedUpFor(tx, c),
     ended ? await minutesCommitted(tx, c, defaultMinutes) : null,
-    await statTotals(tx, c.id),
-    await prayingNow(tx),
+    await liveStatTotals(tx, c),
+    await prayingNowCached(tx, c.org_id),
     await tx
       .selectFrom('pt_commitment as cm')
       .innerJoin('pt_subscription as s', 's.id', 'cm.subscription_id')

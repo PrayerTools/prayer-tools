@@ -19,8 +19,8 @@ const emit = defineEmits<{ select: [] }>()
       {{ title }}
     </h2>
     <span
-      class="hidden lg:flex items-center gap-1.5 text-sm"
-      :class="previewed ? 'text-(--ui-primary)' : 'text-(--ui-text-muted) hover:text-(--ui-text-highlighted)'"
+      class="hidden lg:flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium ring ring-inset transition-colors"
+      :class="previewed ? 'bg-(--ui-primary)/10 text-(--ui-primary) ring-(--ui-primary)/25' : 'ring-(--ui-border-accented) text-(--ui-text) hover:bg-(--ui-bg-elevated)'"
     >
       <UIcon
         name="i-lucide-eye"

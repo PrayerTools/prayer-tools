@@ -2,10 +2,23 @@ name: Build and deploy
 
 # Builds the admin, public and worker images from the repo root, pushes them
 # to GitHub Container Registry tagged with the commit and `latest`, then has
-# the droplet deploy that commit.
+# the staging droplet deploy that commit. Runs only when a push changes what
+# goes into the images; production deploys from tags (deploy-production.yml).
 on:
   push:
     branches: [main]
+    paths:
+      - apps/admin/**
+      - apps/public/**
+      - apps/worker/**
+      - apps/cli/package.json
+      - packages/**
+      - scripts/**
+      - package.json
+      - bun.lock
+      - bunfig.toml
+      - .dockerignore
+      - .github/workflows/images.yml
   workflow_dispatch:
 
 permissions:

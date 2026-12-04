@@ -20,13 +20,13 @@ useHead({ title: () => `${t('nav.about')} · ${name.value}` })
       <section v-if="page.about" aria-labelledby="about-title" class="text-center">
         <LandingHeading :title="aboutTitle(page.template)" title-id="about-title" />
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <div class="pt-content pt-centered mx-auto max-w-prose" v-html="page.about" />
+        <div dir="auto" :lang="site.lang" class="pt-content pt-centered mx-auto max-w-prose" v-html="page.about" />
       </section>
 
       <section v-if="page.together" aria-labelledby="together-title" class="text-center">
         <LandingHeading :title="t('about.together_title')" title-id="together-title" />
         <!-- eslint-disable-next-line vue/no-v-html -->
-        <div class="pt-content pt-centered mx-auto max-w-prose" v-html="page.together" />
+        <div dir="auto" :lang="site.lang" class="pt-content pt-centered mx-auto max-w-prose" v-html="page.together" />
       </section>
 
       <section aria-labelledby="prayertools-title" class="text-center">

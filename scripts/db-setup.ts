@@ -2,11 +2,13 @@
 //   <prefix>_admin — BYPASSRLS, owns the schema; migrations and worker sweeps
 //   <prefix>_app   — RLS-enforced; admin requests and the public server
 // Usage: bun run scripts/db-setup.ts <dbname>
-// Env: PG_SUPERUSER_URL (default postgres://localhost:5432/postgres),
+// Env: PG_SUPERUSER_URL (process env, else the repo-root .env; default
+//      postgres://localhost:5432/postgres, i.e. your OS user with no password),
 //      PT_DB_ROLE_PREFIX (default pt2), PT_DB_PASSWORD (default "dev")
 import postgres from 'postgres'
+import { rootEnv } from './root-env'
 
-const superUrl = process.env.PG_SUPERUSER_URL || 'postgres://localhost:5432/postgres'
+const superUrl = rootEnv('PG_SUPERUSER_URL') || 'postgres://localhost:5432/postgres'
 const prefix = process.env.PT_DB_ROLE_PREFIX || 'pt2'
 const password = process.env.PT_DB_PASSWORD || 'dev'
 const dbName = process.argv[2]
@@ -50,5 +52,8 @@ await inDb.unsafe(`ALTER DEFAULT PRIVILEGES FOR ROLE ${admin} IN SCHEMA public G
 await inDb.unsafe(`ALTER DEFAULT PRIVILEGES FOR ROLE ${admin} IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO ${app}`)
 await inDb.end()
 
-console.log(`DATABASE_URL=postgres://${admin}:${password}@localhost:5432/${dbName}`)
-console.log(`APP_DATABASE_URL=postgres://${app}:${password}@localhost:5432/${dbName}`)
+// The roles' URLs on the same server the superuser URL points at.
+const { hostname, port } = new URL(superUrl)
+const hostPort = `${hostname || 'localhost'}:${port || '5432'}`
+console.log(`DATABASE_URL=postgres://${admin}:${password}@${hostPort}/${dbName}`)
+console.log(`APP_DATABASE_URL=postgres://${app}:${password}@${hostPort}/${dbName}`)

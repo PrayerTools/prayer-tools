@@ -16,7 +16,7 @@ import { escapeHtml } from './tiptap'
 // under slug addresses. Null while no domain can receive. Runs inside the
 // site's org.
 export async function siteInboxAddress(tx: Tx, orgId: string, slug: string): Promise<string | null> {
-  const sender = await (await ptMail()).resolveSender('inbox', orgId)
+  const sender = await (await ptMail()).resolveSender('inbox', orgId, { tx })
   if (!sender) return null
   const domain = sender.domain.toLowerCase()
   if (sender.domainOrgId === null && platformConfig().inbox.slugAddresses) return `${slug}@${domain}`

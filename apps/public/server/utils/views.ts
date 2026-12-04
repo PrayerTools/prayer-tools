@@ -2,10 +2,11 @@
 // picks the campaign and loads what the page shows, all inside the site's org.
 import type { H3Event } from 'h3'
 import { withOrg } from '@prayertools/shared/db/scope'
+import { accountById } from '@prayertools/shared/accounts'
 import { parseSitePath, sitePath } from '@prayertools/shared/paths'
 import { landingStories, visibleSections } from '@prayertools/shared/landing'
 import { landingDoc } from '@prayertools/shared/i18n/landing'
-import { prayingNow } from '@prayertools/shared/stats'
+import { prayingNowCached } from '@prayertools/shared/stats'
 import { entryDate } from '@prayertools/shared/schedule'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import { parseLink } from '@prayertools/shared/links'
@@ -28,7 +29,7 @@ import { contentBlocks, contentVars, docHtml, formatDate, visibleEntries } from 
 import { progressFor, runFor, signedUpFor, statsFor } from './site-stats'
 import { managedSubscription, manageView } from './manage'
 import { socialProviders } from './social-sign-in'
-import { sessionAccount } from './account-session'
+import { sessionUserId } from './account-session'
 import { withDraftStrings, type LandingDraft } from './editor'
 
 const PRIVATE_PAGES = new Set(['manage', 'm', 'u', 'l', 'verify', 'add', 'notice', 'checkin'])
@@ -44,6 +45,8 @@ export function appAvailable(): boolean {
 
 export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPath: string, draft?: LandingDraft): Promise<SiteResponse> {
   const url = new URL(fullPath, 'http://x')
+  // Before the transaction: the session lookup queries its own connection.
+  const userId = await sessionUserId(event)
   return await withOrg(useDb(), ctx.orgId, async (tx) => {
     const data = await loadSiteData(tx, { drafts: ctx.preview || ctx.editor })
     const parsed = parseSitePath(url.pathname, data.site.languages, data.campaigns.map(c => c.slug))
@@ -79,14 +82,14 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
     } else {
       switch (pageName) {
         case '':
-          page = parsed.rest.length ? { kind: 'not_found' } : await landingPage(tx, event, ctx, data, campaign, lang)
+          page = parsed.rest.length ? { kind: 'not_found' } : await landingPage(tx, event, ctx, data, campaign, lang, userId)
           break
         case 'pray':
           page = await prayPage(tx, ctx, data, campaign, lang, parsed.rest)
           break
         case 'signup':
           page = cv && (cv.state === 'between' || cv.state === 'ended')
-            ? await betweenPage(tx, event, ctx, data, campaign!, lang)
+            ? await betweenPage(tx, event, ctx, data, campaign!, lang, userId)
             : { kind: 'signup', form: await signupForm(tx, data, lang, !!cv && (cv.state === 'upcoming' || cv.state === 'active')) }
           break
         case 'stats':
@@ -115,8 +118,8 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
           page = { kind: 'stories' }
           break
         case 'manage': {
-          const sub = await managedSubscription(tx, event, ctx.orgId)
-          const account = sub ? null : await sessionAccount(event)
+          const sub = await managedSubscription(tx, event, ctx.orgId, userId)
+          const account = sub || !userId ? null : await accountById(tx, userId)
           page = { kind: 'manage', manage: sub ? await manageView(tx, ctx, sub, data.campaigns, data.settings.default_duration_min, lang, def) : null, signedInAs: account?.email ?? null }
           break
         }
@@ -185,11 +188,11 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
   })
 }
 
-async function landingPage(tx: Parameters<typeof loadSiteData>[0], event: H3Event, ctx: SiteContext, data: SiteData, campaign: CampaignRow | null, lang: string): Promise<PageView> {
+async function landingPage(tx: Parameters<typeof loadSiteData>[0], event: H3Event, ctx: SiteContext, data: SiteData, campaign: CampaignRow | null, lang: string, userId: string | null): Promise<PageView> {
   const def = data.site.default_language
   if (campaign) {
     const state = stateOf(data, campaign)
-    if (state === 'between' || state === 'ended') return await betweenPage(tx, event, ctx, data, campaign, lang)
+    if (state === 'between' || state === 'ended') return await betweenPage(tx, event, ctx, data, campaign, lang, userId)
   }
   const landing = (campaign?.landing ?? {}) as CampaignLanding
   const templateKey = campaign?.template_key ?? null
@@ -257,7 +260,7 @@ async function landingPage(tx: Parameters<typeof loadSiteData>[0], event: H3Even
     today,
     stories: stories.map(s => ({ id: s.id, body: s.body, name: s.use_name ? s.name : null })),
     custom,
-    prayingNow: data.settings.show_praying_now ? await prayingNow(tx) : 0,
+    prayingNow: data.settings.show_praying_now ? await prayingNowCached(tx, ctx.orgId) : 0,
     form: await signupForm(tx, data, lang, !!campaign),
     placeholders,
     side: side ? [] : sideCampaigns(data)
@@ -279,10 +282,10 @@ function aboutPage(ctx: SiteContext, data: SiteData, campaign: CampaignRow, lang
 
 // The person is known only from a manage session or a sign-in; anyone else
 // gets the invitation to the next campaign.
-async function betweenPage(tx: Parameters<typeof loadSiteData>[0], event: H3Event, ctx: SiteContext, data: SiteData, campaign: CampaignRow, lang: string): Promise<PageView> {
+async function betweenPage(tx: Parameters<typeof loadSiteData>[0], event: H3Event, ctx: SiteContext, data: SiteData, campaign: CampaignRow, lang: string, userId: string | null): Promise<PageView> {
   const def = data.site.default_language
   const main = nextStepCampaign(campaign, data.campaigns)
-  const sub = main ? await managedSubscription(tx, event, ctx.orgId) : null
+  const sub = main ? await managedSubscription(tx, event, ctx.orgId, userId) : null
   const praying = !!sub && (await prayingIn(tx, main!.id, [sub.id])).has(sub.id)
   const offer = await notifyOffer(tx, data.site, campaign)
   return {

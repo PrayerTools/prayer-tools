@@ -7,7 +7,7 @@ export function jsonb<T>(value: T): RawBuilder<T> {
 }
 
 // Postgres array literal for text[] / smallint[] columns.
-export function pgArray<T extends string | number>(values: readonly T[], type: 'text' | 'smallint' | 'integer' | 'uuid' | 'timestamptz' = 'text'): RawBuilder<T[]> {
+export function pgArray<T extends string | number>(values: readonly T[], type: 'text' | 'smallint' | 'integer' | 'uuid' = 'text'): RawBuilder<T[]> {
   const literal = `{${values.map(v => typeof v === 'number' ? String(v) : `"${String(v).replace(/(["\\])/g, '\\$1')}"`).join(',')}}`
   return sql<T[]>`${literal}::${sql.raw(type)}[]`
 }

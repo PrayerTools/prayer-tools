@@ -116,8 +116,8 @@ function onJoined(verify: boolean) {
     <CampaignHero title-id="top-title">
       <div class="space-y-5">
         <!-- The header already shows the site name, so the hero is titled with the campaign's. -->
-        <h1 id="top-title" class="text-3xl sm:text-5xl font-bold leading-tight">{{ campaign?.name ?? site.name }}</h1>
-        <p v-if="page.subtitle" class="text-xl sm:text-2xl font-semibold text-balance">{{ page.subtitle }}</p>
+        <h1 id="top-title" dir="auto" :lang="site.lang" class="text-3xl sm:text-5xl font-bold leading-tight">{{ campaign?.name ?? site.name }}</h1>
+        <p v-if="page.subtitle" dir="auto" :lang="site.lang" class="text-xl sm:text-2xl font-semibold text-balance">{{ page.subtitle }}</p>
         <div class="flex flex-wrap justify-center gap-3">
           <UButton v-if="subscribed" :to="link('manage')" size="xl" class="pt-cta px-7" :label="t('landing.manage_times')" />
           <UButton v-else to="#signup" size="xl" class="pt-cta px-7" :label="st('landing.signup.title')" />
@@ -211,13 +211,13 @@ function onJoined(verify: boolean) {
             <section v-else-if="s.key === 'why'" aria-labelledby="why-title" class="text-center" data-pt-section="why">
               <LandingHeading :title="st('landing.why.title')" title-id="why-title" />
               <!-- eslint-disable-next-line vue/no-v-html -->
-              <div v-reveal:content class="pt-content pt-centered mx-auto max-w-prose" v-html="page.why" />
+              <div v-reveal:content dir="auto" :lang="site.lang" class="pt-content pt-centered mx-auto max-w-prose" v-html="page.why" />
             </section>
 
             <section v-else-if="s.key === 'about'" aria-labelledby="about-title" class="text-center" data-pt-section="about">
               <LandingHeading :title="aboutTitle(page.template)" title-id="about-title" />
               <!-- eslint-disable-next-line vue/no-v-html -->
-              <div v-reveal:content class="pt-content pt-centered mx-auto max-w-prose" v-html="page.about" />
+              <div v-reveal:content dir="auto" :lang="site.lang" class="pt-content pt-centered mx-auto max-w-prose" v-html="page.about" />
             </section>
 
             <section v-else-if="s.custom" :aria-labelledby="`custom-${s.custom.id}`" :data-pt-custom="s.custom.id" class="space-y-4 text-center">
@@ -228,7 +228,7 @@ function onJoined(verify: boolean) {
                 <iframe :src="s.custom.video.src" :title="s.custom.heading" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="absolute inset-0 size-full border-0" />
               </div>
               <!-- eslint-disable-next-line vue/no-v-html -->
-              <div v-reveal:content class="pt-content pt-centered mx-auto max-w-prose" v-html="s.custom.html" />
+              <div v-reveal:content dir="auto" :lang="site.lang" class="pt-content pt-centered mx-auto max-w-prose" v-html="s.custom.html" />
               <UButton v-if="s.custom.buttonUrl && s.custom.buttonLabel" :to="s.custom.buttonUrl" target="_blank" :label="s.custom.buttonLabel" trailing-icon="i-lucide-external-link" />
             </section>
 
@@ -262,7 +262,7 @@ function onJoined(verify: boolean) {
               <div v-reveal class="rounded-xl border border-stone-200 bg-white shadow-[0_1px_3px_rgb(28_25_23/0.05)]">
                 <div class="max-h-96 overflow-hidden px-5 pt-6 pb-6 sm:px-8 sm:pt-8 [mask-image:linear-gradient(to_bottom,#000_calc(100%_-_4rem),transparent)]">
                   <!-- eslint-disable-next-line vue/no-v-html -->
-                  <div class="pt-content pt-flush" v-html="page.today.html" />
+                  <div dir="auto" :lang="site.lang" class="pt-content pt-flush" v-html="page.today.html" />
                 </div>
                 <div class="flex justify-center border-t border-stone-200 px-5 py-5 sm:px-8">
                   <UButton :to="todayLink" size="lg" :label="t('landing.continue_praying')" trailing-icon="i-lucide-arrow-right" :ui="{ trailingIcon: 'rtl:rotate-180' }" class="w-full justify-center sm:w-auto" />

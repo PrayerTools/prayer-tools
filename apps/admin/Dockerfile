@@ -1,5 +1,5 @@
 # app.prayer.tools (runs migrations on boot). Build context is the repo root.
-FROM oven/bun:1.3
+FROM oven/bun:1.4
 WORKDIR /app
 COPY . .
 # Layers first: shared depends on the fetched mail layer as a workspace.

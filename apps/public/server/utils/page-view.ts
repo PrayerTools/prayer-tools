@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3'
 import { negotiateLanguage } from '@prayertools/shared/languages'
 import { platformConfig } from '@prayertools/shared/config'
-import type { PlatformResponse, ViewResponse } from '../../shared/view'
+import type { MyConfirmSiteView, PlatformResponse, ViewResponse } from '../../shared/view'
 import { buildSiteResponse } from './views'
 import { buildMyView } from './my'
 import { sessionUserId } from './account-session'
@@ -13,6 +13,10 @@ import type { SiteContext } from './site-context'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, SHARED_CACHE, setCache } from './request'
 
 const NOTICES = new Set(['link_invalid', 'link_sent', 'signed_out', 'deleted', 'deleted_kept_operator', 'deleted_kept_team', 'deleted_kept_app', 'deleted_kept_admin_sign_in', 'deleted_kept_records', 'stopped_reminders', 'stopped_all', 'email_changed', 'email_taken', 'email_kept', 'reauth', 'social_failed'])
+
+function confirmSiteView(host: string, name: string, returnTo: string): MyConfirmSiteView {
+  return { host, name, returnTo, siteUrl: `${platformConfig().siteScheme}://${host}${returnTo}` }
+}
 
 export async function buildPlatformResponse(event: H3Event, fullPath: string): Promise<PlatformResponse> {
   const url = new URL(fullPath, 'http://x')
@@ -36,7 +40,7 @@ export async function buildPlatformResponse(event: H3Event, fullPath: string): P
       my: await buildMyView(userId),
       notice: notice && NOTICES.has(notice) ? notice : null,
       continueTo: continueTo.startsWith('/my/') ? continueTo : null,
-      confirmSite: confirm ? { host: confirm.host, name: confirm.name, returnTo: safeReturnPath(url.searchParams.get('return')) } : null,
+      confirmSite: confirm ? confirmSiteView(confirm.host, confirm.name, safeReturnPath(url.searchParams.get('return'))) : null,
       signIn: socialProviders(),
       feedback: feedbackConfig()
     },
