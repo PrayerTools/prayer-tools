@@ -103,7 +103,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     appRouter.routerDelegate.addListener(_onRouteChanged);
-    _date = widget.initialDate ?? DateTime.now();
+    _date = _dateOnly(widget.initialDate ?? DateTime.now());
     if (widget.isActive()) {
       _startSession();
     }
@@ -120,14 +120,14 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
       if (_canGoPrevious) {
         prefetchPrayer(
           slug: widget.slug,
-          date: date.subtract(const Duration(days: 1)),
+          date: _addDays(date, -1),
           language: widget.language,
         );
       }
       if (_canGoNext) {
         prefetchPrayer(
           slug: widget.slug,
-          date: date.add(const Duration(days: 1)),
+          date: _addDays(date, 1),
           language: widget.language,
         );
       }
@@ -151,17 +151,25 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   /// cards above the prayer stay exactly as they were mid-swipe, and only the
   /// prayer fades. The old group's session ends here as it would have on
   /// dispose, and the new group's starts; the day on show stays.
+  ///
+  /// A new [PrayerSessionView.initialDate] (a dated deep link) moves to that
+  /// day. When it goes back to null — the one-visit override has cleared — the
+  /// view returns to today rather than staying on the linked day.
   @override
   void didUpdateWidget(PrayerSessionView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final date = widget.initialDate;
-    if (date != null && date != oldWidget.initialDate) {
-      _date = date;
-    }
-    if (widget.slug == oldWidget.slug) return;
+    final dateChanged = widget.initialDate != oldWidget.initialDate;
+    final slugChanged = widget.slug != oldWidget.slug;
+    if (!dateChanged && !slugChanged) return;
+    // The session that ends belongs to the old group and the old day, so it
+    // is recorded before either moves on.
     if (_sessionActive) _endSession(slug: oldWidget.slug);
     _cancelSessionPings();
-    if (widget.isActive()) _startSession();
+    if (dateChanged) {
+      _date = _dateOnly(widget.initialDate ?? DateTime.now());
+      _dayDirection = 0;
+    }
+    if (widget.isActive()) _startSession(refreshCount: slugChanged);
     _prefetchNeighbouringDays();
   }
 
@@ -189,7 +197,9 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     }
   }
 
-  void _startSession() {
+  /// [refreshCount] is false for a change of day, which is a new session but
+  /// not a new visit, so the praying-now count isn't refetched for it.
+  void _startSession({bool refreshCount = true}) {
     _openedAt = DateTime.now();
     // Generated up front, not at the end: every report a session makes upserts
     // on this id, so the open report, the pings and the final Amen all land on
@@ -202,7 +212,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     // thing that moves the number: the Pray tab sits in an IndexedStack, so the
     // banner is never disposed and cannot refetch on mount. Fires on first open,
     // on app resume, and whenever the tab becomes current.
-    unawaited(refreshPrayingNow());
+    if (refreshCount) unawaited(refreshPrayingNow());
     developer.log('Session started at: $_openedAt', name: 'pray_screen');
   }
 
@@ -321,10 +331,17 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
         forceRefresh: forceRefresh,
       );
 
-  /// Repaints for the new [_date]. The load itself is driven by
+  /// Moves to [date] and repaints. The load itself is driven by
   /// [CachedDataBuilder] keying on the date, so stepping back to a day already
   /// read shows it immediately, with no skeleton.
-  void _showCurrentDate() {
+  ///
+  /// Stepping to another day is a new prayer session, not a continuation, as
+  /// it is on the web where changing day is a full page navigation. The day
+  /// being left is recorded first (unless Amen already did), and the new day
+  /// gets a fresh session with its own id, so Amen works again there.
+  void _showDate(DateTime date, {required int direction}) {
+    if (_sessionActive) _endSession();
+    _cancelSessionPings();
     // Back to the top for the new day, gliding rather than jumping.
     if (_scroll.hasClients && _scroll.offset > 0) {
       _scroll.animateTo(
@@ -333,21 +350,22 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
         curve: Curves.easeOutCubic,
       );
     }
-    _prefetchNeighbouringDays();
     setState(() {
-      if (_sessionActive) {
-        // Stepping to another day is a new prayer session, not a continuation —
-        // a fresh id keeps the two days on separate rows, as they are on the web
-        // where changing day is a full page navigation.
-        _openedAt = DateTime.now();
-        _sessionId = _generateId();
-        _scheduleSessionPings();
-      }
+      _dayDirection = direction;
+      _date = _dateOnly(date);
+      if (widget.isActive()) _startSession(refreshCount: false);
     });
+    _prefetchNeighbouringDays();
   }
 
   /// Date-only value (midnight local), for day-boundary comparisons.
   DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// [d] moved by whole calendar days. Built from the date's parts rather than
+  /// adding a Duration, which is 24 real hours and lands on the wrong day
+  /// across a daylight-saving change.
+  DateTime _addDays(DateTime d, int days) =>
+      DateTime(d.year, d.month, d.day + days);
 
   bool get _canGoNext => _dateOnly(_date).isBefore(_dateOnly(DateTime.now()));
 
@@ -358,16 +376,12 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
 
   void _goToPreviousDay() {
     if (!_canGoPrevious) return;
-    _dayDirection = -1;
-    _date = _date.subtract(const Duration(days: 1));
-    _showCurrentDate();
+    _showDate(_addDays(_date, -1), direction: -1);
   }
 
   void _goToNextDay() {
     if (!_canGoNext) return;
-    _dayDirection = 1;
-    _date = _date.add(const Duration(days: 1));
-    _showCurrentDate();
+    _showDate(_addDays(_date, 1), direction: 1);
   }
 
   /// How far back the calendar reaches when the campaign's start isn't known
@@ -390,9 +404,10 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     );
     if (!mounted || picked == null) return;
     if (_dateOnly(picked) == _dateOnly(_date)) return;
-    _dayDirection = _dateOnly(picked).isAfter(_dateOnly(_date)) ? 1 : -1;
-    _date = picked;
-    _showCurrentDate();
+    _showDate(
+      picked,
+      direction: _dateOnly(picked).isAfter(_dateOnly(_date)) ? 1 : -1,
+    );
   }
 
   /// Capture the campaign start date from a resolved response so the previous

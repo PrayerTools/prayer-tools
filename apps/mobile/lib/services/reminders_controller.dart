@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -106,16 +107,28 @@ Future<void> loadReminders() async {
   if (raw == null) {
     remindersController.value = const Reminders(list: []);
   } else {
-    final json = jsonDecode(raw) as List<dynamic>;
-    // Runs after loadCampaigns(), so a reminder stored before this feature
-    // adopts the group its owner was praying for.
-    remindersController.value = Reminders.fromJson(
-      json,
-      fallbackSlug: activeCampaign?.slug ?? '',
-    );
-    // Persist the adopted slugs so the migration only happens once.
-    if (json.any((r) => (r as Map<String, dynamic>)['slug'] == null)) {
-      await _persist(remindersController.value!.list);
+    try {
+      final json = jsonDecode(raw) as List<dynamic>;
+      // Runs after loadCampaigns(), so a reminder stored before this feature
+      // adopts the group its owner was praying for.
+      remindersController.value = Reminders.fromJson(
+        json,
+        fallbackSlug: activeCampaign?.slug ?? '',
+      );
+      // Persist the adopted slugs so the migration only happens once.
+      if (json.any((r) => (r as Map<String, dynamic>)['slug'] == null)) {
+        await _persist(remindersController.value!.list);
+      }
+    } catch (e) {
+      // This runs before runApp, so a corrupt blob must not wedge startup —
+      // better to start with no reminders than to hang on the splash screen
+      // on every launch; the user can set them again.
+      developer.log(
+        'failed to decode reminders',
+        name: 'reminders_controller',
+        error: e,
+      );
+      remindersController.value = const Reminders(list: []);
     }
   }
   await rescheduleAllReminders(remindersController.value!.list);
@@ -214,9 +227,10 @@ NextReminder? findNextReminder(List<Reminder> all, {DateTime? now}) {
 }
 
 DateTime _nextOccurrence(DateTime now, int weekday, int hour, int minute) {
-  var dt = DateTime(now.year, now.month, now.day, hour, minute);
-  while (dt.weekday != weekday || !dt.isAfter(now)) {
-    dt = dt.add(const Duration(days: 1));
+  // Built from the calendar date rather than by adding 24-hour Durations,
+  // which shift the wall-clock time across a DST change.
+  for (var i = 0; ; i++) {
+    final dt = DateTime(now.year, now.month, now.day + i, hour, minute);
+    if (dt.weekday == weekday && dt.isAfter(now)) return dt;
   }
-  return dt;
 }

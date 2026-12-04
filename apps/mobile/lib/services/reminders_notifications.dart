@@ -305,7 +305,27 @@ Future<bool> promptEnableExactAlarms() async {
 /// at the same time still collapse into a single alert — they mean the same
 /// thing. Two *different* groups at the same time do not: each names its own
 /// group and deep-links into its own prayer, so both are delivered.
-Future<void> rescheduleAllReminders(List<Reminder> all) async {
+///
+/// Runs one at a time: each call waits for the one before it, and a call that
+/// a newer one has overtaken by the time its turn comes does nothing, since
+/// the newer list supersedes it. Without this two runs interleave across their
+/// awaits and an older run can schedule its stale slots after a newer run's
+/// cancelAll, so a reminder just turned off keeps firing.
+Future<void> rescheduleAllReminders(List<Reminder> all) {
+  final generation = ++_rescheduleGeneration;
+  final run = _rescheduleQueue.then((_) async {
+    if (generation != _rescheduleGeneration) return;
+    await _rescheduleAllReminders(all);
+  });
+  // Keep the queue going after a failed run; the caller still sees the error.
+  _rescheduleQueue = run.catchError((Object _) {});
+  return run;
+}
+
+Future<void> _rescheduleQueue = Future<void>.value();
+int _rescheduleGeneration = 0;
+
+Future<void> _rescheduleAllReminders(List<Reminder> all) async {
   if (!_initialized) await initRemindersNotifications();
   await _plugin.cancelAll();
 
@@ -428,10 +448,11 @@ int _slugHash(String slug) {
   return hash & 0x1fff;
 }
 
-/// Fixed id for the debug test notification, well outside the small
-/// (weekday, hour, minute) slot-id range so it never collides with a real
-/// reminder. See [scheduleTestReminderNotification].
-const int _testNotificationId = 999999;
+/// Fixed id for the debug test notification. Slot ids stay under 2^27 (see
+/// [_notificationId]), so the largest positive 32-bit id can never be one and
+/// the test never replaces a real reminder. See
+/// [scheduleTestReminderNotification].
+const int _testNotificationId = 0x7fffffff;
 
 /// DEBUG ONLY: schedules a one-off reminder-style notification [inSeconds] out
 /// so the notification-tap → Pray-tab routing can be exercised without waiting
@@ -479,17 +500,21 @@ Future<void> scheduleTestReminderNotification({int inSeconds = 10}) async {
 
 tz.TZDateTime _nextInstanceOf(int weekday, int hour, int minute) {
   final now = tz.TZDateTime.now(tz.local);
-  var scheduled = tz.TZDateTime(
-    tz.local,
-    now.year,
-    now.month,
-    now.day,
-    hour,
-    minute,
-  );
-  // Advance day-by-day until we land on the target weekday in the future.
-  while (scheduled.weekday != weekday || !scheduled.isAfter(now)) {
-    scheduled = scheduled.add(const Duration(days: 1));
+  // Each candidate is built from the calendar date, not by adding a Duration:
+  // a day is 23 or 25 hours across a DST change, so adding 24 hours would
+  // shift the wall-clock time, and dayOfWeekAndTime would repeat that wrong
+  // hour every week. Today plus the next seven days always holds a match.
+  for (var i = 0; ; i++) {
+    final candidate = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day + i,
+      hour,
+      minute,
+    );
+    if (candidate.weekday == weekday && candidate.isAfter(now)) {
+      return candidate;
+    }
   }
-  return scheduled;
 }
