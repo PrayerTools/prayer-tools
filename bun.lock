@@ -115,6 +115,22 @@
         "zod": "^4.1.8",
       },
     },
+    "apps/admin/_layers/feedback": {
+      "name": "@nuxtinator/feedback",
+      "version": "1.14.0",
+      "dependencies": {
+        "zod": "^4.1.8",
+      },
+      "optionalDependencies": {
+        "@nuxtinator/core": "*",
+      },
+      "peerDependencies": {
+        "h3": "^1.0.0",
+        "kysely": "^0.28.0 || ^0.29.0",
+        "nuxt": "^4.0.0",
+        "vue": "^3.0.0",
+      },
+    },
     "apps/admin/_layers/inbox": {
       "name": "@nuxtinator/inbox",
       "version": "1.0.5",
@@ -704,6 +720,8 @@
     "@nuxtinator/core": ["@nuxtinator/core@workspace:apps/admin/_layers/core"],
 
     "@nuxtinator/crm": ["@nuxtinator/crm@workspace:apps/admin/_layers/crm"],
+
+    "@nuxtinator/feedback": ["@nuxtinator/feedback@workspace:apps/admin/_layers/feedback"],
 
     "@nuxtinator/inbox": ["@nuxtinator/inbox@workspace:apps/admin/_layers/inbox"],
 

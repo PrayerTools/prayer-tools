@@ -8,7 +8,7 @@
 //
 // Load order: core, tenancy (its multi-mode kernel overrides core's), the
 // mail kernel, social-auth, oauth, mcp, ai, records (the record kernel crm
-// builds on), crm, inbox.
+// builds on), crm, inbox, feedback.
 
 import type { LayerSpec } from './scripts/lib/resolve'
 
@@ -22,5 +22,6 @@ export const LAYERS: readonly LayerSpec[] = [
   { id: 'ai', pkg: '@nuxtinator/ai', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/ai' },
   { id: 'records', pkg: '@nuxtinator/records', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/records' },
   { id: 'crm', pkg: '@nuxtinator/crm', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/apps/crm' },
-  { id: 'inbox', pkg: '@nuxtinator/inbox', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/apps/inbox', version: '^1' }
+  { id: 'inbox', pkg: '@nuxtinator/inbox', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/apps/inbox', version: '^1' },
+  { id: 'feedback', pkg: '@nuxtinator/feedback', repo: 'Nuxtinator/nuxtinator', subdir: 'layers/apps/feedback' }
 ]

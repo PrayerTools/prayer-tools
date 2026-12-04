@@ -68,5 +68,12 @@
     "ref": "@nuxtinator/inbox@1.0.5",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/inbox",
     "tagPrefix": "@nuxtinator/inbox@"
+  },
+  "feedback": {
+    "pkg": "@nuxtinator/feedback",
+    "version": "latest",
+    "ref": "@nuxtinator/feedback@1.14.0",
+    "source": "github:Nuxtinator/nuxtinator/layers/apps/feedback",
+    "tagPrefix": "@nuxtinator/feedback@"
   }
 }

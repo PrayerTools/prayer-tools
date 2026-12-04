@@ -11,7 +11,7 @@ import { accountById, linkContactToAccount } from '@prayertools/shared/accounts'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { jsonb, pgArray } from '@prayertools/shared/db/json'
 import { forwardEvent } from '@prayertools/shared/statinator'
-import { enableSiteApps, settingsOverrides } from '@prayertools/shared/site'
+import { enableSiteApps, setStaffOrgApps, settingsOverrides } from '@prayertools/shared/site'
 import { randomToken } from '@prayertools/shared/tokens'
 import { previewKey } from '@prayertools/shared/links'
 import { randomBrandColor } from '@prayertools/shared/colors'
@@ -122,7 +122,7 @@ export async function ptStaffOrgId(): Promise<string> {
   await db.insertInto('orgs').values({ id: crypto.randomUUID(), slug: PT_STAFF_SLUG, name: 'Prayer.Tools', created_at: now, updated_at: now })
     .onConflict(oc => oc.column('slug').doNothing()).execute()
   const row = await db.selectFrom('orgs').select('id').where('slug', '=', PT_STAFF_SLUG).executeTakeFirstOrThrow()
-  await enableSiteApps(db as never, row.id)
+  await setStaffOrgApps(db as never, row.id)
   return row.id
 }
 

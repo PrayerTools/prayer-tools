@@ -155,7 +155,7 @@ export const PT_ORG_APPS = ['site', 'crm', 'inbox', 'marketing'] as const
 // sends to several sites.
 export const PT_LIBRARY_APP = 'library'
 
-// Turns every site app on for an org (a new site, or the staff org).
+// Turns every site app on for a new site.
 export async function enableSiteApps(db: Db | Tx, orgId: string): Promise<void> {
   const apps = sql.join(PT_ORG_APPS.map(id => sql`(${id})`))
   await sql`INSERT INTO apps (id) VALUES ${apps} ON CONFLICT (id) DO NOTHING`.execute(db)
@@ -163,5 +163,24 @@ export async function enableSiteApps(db: Db | Tx, orgId: string): Promise<void> 
     INSERT INTO org_apps (org_id, app_id, enabled, source, updated_at)
     SELECT ${orgId}::uuid, id, true, 'host', now() FROM (VALUES ${apps}) AS a(id)
     ON CONFLICT (org_id, app_id) DO UPDATE SET enabled = true, source = 'host', updated_at = now()
+  `.execute(db)
+}
+
+// The staff org's app: rail links to the org settings shell, which sites don't offer.
+export const PT_STAFF_APP = 'staff'
+
+// Apps the staff org has on. It is not a site, so the Site app is off.
+export const PT_STAFF_ORG_APPS = ['crm', 'inbox', 'marketing', 'feedback', PT_STAFF_APP] as const
+
+// Sets the staff org's apps to PT_STAFF_ORG_APPS, leaving the Site app off.
+export async function setStaffOrgApps(db: Db | Tx, orgId: string): Promise<void> {
+  const apps = sql.join([...PT_STAFF_ORG_APPS, 'site'].map(id => sql`(${id})`))
+  const on = sql.join(PT_STAFF_ORG_APPS.map(id => sql`${id}`))
+  await sql`INSERT INTO apps (id) VALUES ${apps} ON CONFLICT (id) DO NOTHING`.execute(db)
+  await sql`
+    INSERT INTO org_apps (org_id, app_id, enabled, source, updated_at)
+    SELECT ${orgId}::uuid, id, id IN (${on}), 'host', now() FROM (VALUES ${apps}) AS a(id)
+    ON CONFLICT (org_id, app_id) DO UPDATE SET enabled = excluded.enabled, source = 'host', updated_at = now()
+      WHERE org_apps.enabled IS DISTINCT FROM excluded.enabled OR org_apps.source IS DISTINCT FROM 'host'
   `.execute(db)
 }
