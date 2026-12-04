@@ -13,7 +13,6 @@ export const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'monthly']
 export const MONTH_DAYS = [1, 15]
 
 export interface CommitmentRule {
-  reminder_only?: boolean
   kind: CommitmentKind
   frequency: Frequency | null
   days_of_week: number[]
@@ -104,8 +103,8 @@ export function nextOccurrence(rule: CommitmentRule, after: Date): Date | null {
 
 // When the reminder email for a commitment is next due. Paused or ended
 // commitments have none.
-export function reminderLeadMs(goal: string, reminderOnly: boolean): number {
-  return goal === 'coverage' && !reminderOnly ? 2 * 60 * 60_000 : 0
+export function reminderLeadMs(goal: string): number {
+  return goal === 'coverage' ? 2 * 60 * 60_000 : 0
 }
 
 export function nextReminderUtc(rule: CommitmentRule, after: Date = new Date(), leadMs = 0): Date | null {

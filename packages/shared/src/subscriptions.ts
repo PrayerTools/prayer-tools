@@ -37,7 +37,6 @@ export function ruleOf(c: Pick<CommitmentRow, 'kind' | 'frequency' | 'days_of_we
 }
 
 export interface RuleInput {
-  reminder_only?: boolean
   kind?: 'recurring' | 'dates'
   frequency?: 'daily' | 'weekly' | 'monthly'
   days_of_week?: number[]
@@ -78,7 +77,6 @@ export function validateRuleForCampaign(input: RuleInput, campaign: CampaignRow)
   const kind = input.kind ?? 'recurring'
   const errors = validateRule({ ...input, kind, frequency: input.frequency ?? null, days_of_week: input.days_of_week ?? [], dates: input.dates ?? [], duration_min: input.duration_min ?? null })
   if (kind === 'dates' && campaign.goal !== 'coverage') errors.push('kind')
-  if (input.reminder_only && (campaign.goal !== 'coverage' || kind !== 'recurring' || input.frequency !== 'daily')) errors.push('reminder_only')
   if (kind === 'recurring' && !frequencyOptions(campaign.cadence).includes(input.frequency ?? 'daily')) errors.push('frequency')
   const rule = durationRule(campaign.goal, campaign.track_time)
   if (rule === 'required' && !input.duration_min) errors.push('duration_min')
@@ -102,7 +100,7 @@ export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: C
       if (entries && existing.entries_done >= entries) {
         await tx.updateTable('pt_commitment').set({ entries_done: 0, advanced_on: null, finished_at: null, starts_on: todayIn(input.timezone || existing.timezone) }).where('id', '=', existing.id).execute()
       }
-      return (await updateCommitment(tx, sub, existing.id, { ...input, reminder_only: input.reminder_only ?? false }))!
+      return (await updateCommitment(tx, sub, existing.id, input))!
     }
   }
   const tz = input.timezone || sub.timezone
@@ -119,13 +117,12 @@ export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: C
     time: input.time,
     timezone: tz,
     duration_min: rule === 'hidden' ? null : (input.duration_min ?? null),
-    reminder_only: input.reminder_only ?? false,
     dates: kind === 'dates' ? (input.dates ?? []).map(d => new Date(d)) : [],
     starts_on: window.starts_on,
     ends_on: window.ends_on
   }
   const next = remindersOn(sub) && !campaign.ended_at
-    ? nextReminderUtc({ ...values, paused: false } as CommitmentRule, undefined, reminderLeadMs(campaign.goal, values.reminder_only))
+    ? nextReminderUtc({ ...values, paused: false } as CommitmentRule, undefined, reminderLeadMs(campaign.goal))
     : null
   return await tx
     .insertInto('pt_commitment')
@@ -150,8 +147,7 @@ export async function updateCommitment(tx: Tx, sub: SubscriptionRow, commitmentI
   if (merged.frequency !== 'monthly') merged.day_of_month = null
   if (!usesWeekdays(merged)) merged.days_of_week = []
   const campaign = await tx.selectFrom('pt_campaign').select(['ended_at', 'goal']).where('id', '=', existing.campaign_id).executeTakeFirstOrThrow()
-  const reminderOnly = patch.reminder_only ?? existing.reminder_only
-  const next = remindersOn(sub) && !campaign.ended_at ? nextReminderUtc(merged, undefined, reminderLeadMs(campaign.goal, reminderOnly)) : null
+  const next = remindersOn(sub) && !campaign.ended_at ? nextReminderUtc(merged, undefined, reminderLeadMs(campaign.goal)) : null
   return await tx
     .updateTable('pt_commitment')
     .set({
@@ -161,7 +157,6 @@ export async function updateCommitment(tx: Tx, sub: SubscriptionRow, commitmentI
       time: merged.time,
       timezone: merged.timezone,
       duration_min: merged.duration_min,
-      reminder_only: reminderOnly,
       paused: merged.paused ?? false,
       next_reminder_utc: next,
       claimed_at: null,
@@ -188,7 +183,7 @@ export async function refreshReminders(tx: Tx, subscriptionId: string): Promise<
     .execute()
   for (const c of commitments) {
     const next = remindersOn(sub) && !c.campaign_ended_at
-      ? nextReminderUtc(ruleOf(c), undefined, reminderLeadMs(c.campaign_goal, c.reminder_only))
+      ? nextReminderUtc(ruleOf(c), undefined, reminderLeadMs(c.campaign_goal))
       : null
     await tx.updateTable('pt_commitment').set({ next_reminder_utc: next, claimed_at: null }).where('id', '=', c.id).execute()
   }

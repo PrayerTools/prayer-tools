@@ -17,12 +17,6 @@ describe('coverage grid', () => {
     ])
     expect(grid.slots.slice(28, 30)).toEqual([1, 2])
   })
-  it('leaves a flexible daily reminder out of coverage', () => {
-    const reminder = { ...daily('07:00', 15), reminder_only: true }
-    const grid = buildGrid('2026-03-07', '2026-03-07', NY, [reminder, daily('08:00', 15)])
-    expect(grid.slots[28]).toBe(0)
-    expect(grid.slots[32]).toBe(1)
-  })
 
   it('a normal day has 96 slots, the spring DST day 92, the autumn DST day 100', () => {
     expect(buildGrid('2026-03-07', '2026-03-07', NY, []).slots).toHaveLength(96)

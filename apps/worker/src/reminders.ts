@@ -145,7 +145,7 @@ async function prepare(tx: Tx, claimed: Claimed, now: Date, mailCtx: Map<string,
     return { outcome: 'ineligible' }
   }
   const rule = ruleOf(c)
-  const leadMs = reminderLeadMs(campaign.goal, c.reminder_only)
+  const leadMs = reminderLeadMs(campaign.goal)
   const prayerTime = new Date(occurrence.getTime() + leadMs)
   const lateFloor = new Date(now.getTime() - MAX_LATE_MS)
   const next = nextReminderUtc(rule, occurrence > lateFloor ? occurrence : lateFloor, leadMs)

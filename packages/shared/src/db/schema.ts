@@ -542,7 +542,6 @@ export interface PtCommitmentTable {
   timezone: string
   duration_min: number | null
   dates: Generated<Date[]>
-  reminder_only: Generated<boolean>
   starts_on: DateOnly
   ends_on: NullableDateOnly
   paused: Generated<boolean>

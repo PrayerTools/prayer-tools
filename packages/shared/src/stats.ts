@@ -129,7 +129,7 @@ export async function activeRules(tx: Tx, campaignId: string, opts: { ended?: bo
   const rows = await tx
     .selectFrom('pt_commitment as cm')
     .innerJoin('pt_subscription as s', 's.id', 'cm.subscription_id')
-    .select(['cm.subscription_id', 'cm.kind', 'cm.frequency', 'cm.days_of_week', 'cm.day_of_month', 'cm.time', 'cm.timezone', 'cm.duration_min', 'cm.dates', 'cm.starts_on', 'cm.ends_on', 'cm.paused', 'cm.reminder_only'])
+    .select(['cm.subscription_id', 'cm.kind', 'cm.frequency', 'cm.days_of_week', 'cm.day_of_month', 'cm.time', 'cm.timezone', 'cm.duration_min', 'cm.dates', 'cm.starts_on', 'cm.ends_on', 'cm.paused'])
     .where('cm.campaign_id', '=', campaignId)
     .where('s.status', 'in', countedStatuses(!!opts.ended))
     .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))

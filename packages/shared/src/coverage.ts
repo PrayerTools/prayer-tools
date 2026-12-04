@@ -33,7 +33,7 @@ export function buildGrid(
   const ordered = [...rules].sort((a, b) => (a.subscription_id ?? '').localeCompare(b.subscription_id ?? ''))
   const lastPerson: (string | undefined)[] = []
   for (const rule of ordered) {
-    if (rule.paused || rule.reminder_only) continue
+    if (rule.paused) continue
     const minutes = rule.duration_min ?? defaultMinutes
     // Occurrences starting just before the window can still overlap it.
     const from = new Date(start.getTime() - minutes * 60_000)
