@@ -1,0 +1,37 @@
+# Production droplet (prayer.tools). Cloudflare proxies every host here, and
+# Caddy presents a Cloudflare origin certificate for each zone.
+
+# The two public server processes. Each visitor stays on one; the health check
+# uses /_health/live because /_health/ready queries the database, fails under
+# load, and would take both processes out at once.
+(public) {
+	reverse_proxy 127.0.0.1:3001 127.0.0.1:3002 {
+		lb_policy header CF-Connecting-IP
+		health_uri /_health/live
+		health_interval 5s
+	}
+}
+
+(prayer_tools_tls) {
+	tls /etc/caddy/certs/origin-prayer-tools.pem /etc/caddy/certs/origin-prayer-tools.key
+}
+
+app.prayer.tools {
+	import prayer_tools_tls
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+prayer.tools, *.prayer.tools {
+	import prayer_tools_tls
+	encode zstd gzip
+	import public
+}
+
+# Subsites imported from pray4movement.org keep their address there
+# (PT_LEGACY_SITE_HOSTS=pray4movement.org).
+*.pray4movement.org {
+	tls /etc/caddy/certs/origin-p4m.pem /etc/caddy/certs/origin-p4m.key
+	encode zstd gzip
+	import public
+}
