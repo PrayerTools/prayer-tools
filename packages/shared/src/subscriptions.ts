@@ -8,7 +8,7 @@ import { todayIn, toIsoDate } from './dates'
 import { nextReminderUtc, reminderLeadMs, usesWeekdays, validateRule, type CommitmentRule } from './schedule'
 import { campaignEntries } from './content'
 import { hashToken, randomToken, shortCode } from './tokens'
-import { consentHistory, consentState, deleteChannelIfUnused, markChannelVerified, primaryEmailOf, setConsent, upsertContact, type ConsentCapture } from './crm'
+import { consentHistory, consentState, deleteChannelIfUnused, markChannelVerified, normalizeEmail, primaryEmailOf, setConsent, upsertContact, type ConsentCapture } from './crm'
 import { ensureAccount, linkSubscriptionToAccount, markAccountVerified } from './accounts'
 import { bumpStat } from './stats'
 import { durationOptions, durationRule, frequencyOptions } from './setup'
@@ -89,9 +89,32 @@ function remindersOn(sub: Pick<SubscriptionRow, 'status' | 'delivery' | 'verifie
   return sub.status === 'active' && sub.delivery === 'email' && !!sub.verified_at
 }
 
+// The most prayer times one person holds in one campaign. Coverage and people
+// counts are computed from every commitment, so the number is bounded.
+export const MAX_COMMITMENTS_PER_CAMPAIGN = 24
+
+export class CommitmentLimitError extends Error {
+  statusCode = 409
+  statusMessage = 'commitment_limit'
+  constructor() {
+    super('commitment_limit')
+  }
+}
+
+type RuleFields = Pick<CommitmentRow, 'kind' | 'frequency' | 'day_of_month' | 'timezone' | 'duration_min'> & { time: string, days_of_week: readonly (number | string)[] | null, dates: readonly (Date | string)[] | null }
+
+function ruleKey(c: RuleFields): string {
+  return JSON.stringify([
+    c.kind, c.frequency, (c.days_of_week ?? []).map(Number).sort(), c.day_of_month ?? null, String(c.time).slice(0, 5), c.timezone, c.duration_min ?? null,
+    (c.dates ?? []).map(d => new Date(d).getTime()).sort()
+  ])
+}
+
 // A person has one commitment per personal-start campaign, because it carries
 // their progress: adding another updates its prayer time instead, and
-// restarts the campaign when they had finished it.
+// restarts the campaign when they had finished it. Elsewhere, adding a prayer
+// time the person already has returns that one, and one past
+// MAX_COMMITMENTS_PER_CAMPAIGN throws CommitmentLimitError.
 export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: CampaignRow, input: RuleInput): Promise<CommitmentRow> {
   if (campaign.start_mode === 'join') {
     const existing = await tx.selectFrom('pt_commitment').select(['id', 'entries_done', 'timezone']).where('subscription_id', '=', sub.id).where('campaign_id', '=', campaign.id).where('left_at', 'is', null).executeTakeFirst()
@@ -121,6 +144,10 @@ export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: C
     starts_on: window.starts_on,
     ends_on: window.ends_on
   }
+  const held = await tx.selectFrom('pt_commitment').selectAll().where('subscription_id', '=', sub.id).where('campaign_id', '=', campaign.id).where('left_at', 'is', null).execute()
+  const same = held.find(c => ruleKey(c) === ruleKey(values))
+  if (same) return same
+  if (held.length >= MAX_COMMITMENTS_PER_CAMPAIGN) throw new CommitmentLimitError()
   const next = remindersOn(sub) && !campaign.ended_at
     ? nextReminderUtc({ ...values, paused: false } as CommitmentRule, undefined, reminderLeadMs(campaign.goal))
     : null
@@ -303,7 +330,7 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
     verifyToken = randomToken(24)
     sub = await tx
       .updateTable('pt_subscription')
-      .set({ verify_token_hash: hashToken(verifyToken), verify_expires_at: new Date(Date.now() + VERIFY_TOKEN_DAYS * 86_400_000) })
+      .set({ verify_token_hash: hashToken(verifyToken), verify_expires_at: new Date(Date.now() + VERIFY_TOKEN_DAYS * 86_400_000), verify_email: normalizeEmail(input.email).normalized })
       .where('id', '=', sub.id)
       .returningAll()
       .executeTakeFirstOrThrow()
@@ -315,7 +342,12 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
     userId = account.id
     sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', sub.id).executeTakeFirstOrThrow()
   }
-  for (const c of input.commitments) await insertCommitment(tx, sub, input.campaign, c)
+  // A signup past the limit keeps the prayer times the person has.
+  for (const c of input.commitments) {
+    await insertCommitment(tx, sub, input.campaign, c).catch((err) => {
+      if (!(err instanceof CommitmentLimitError)) throw err
+    })
+  }
 
   const capture = (key: string, label?: string): ConsentCapture => ({ ...input.capture, wording: label ? { label } : { key } })
   if (input.consents.siteUpdates) await setConsent(tx, contact.channelId, 'site_updates', true, capture('consent.site_updates'))
@@ -336,18 +368,19 @@ export async function verifySubscription(tx: Tx, token: string): Promise<Subscri
   const sub = await tx.selectFrom('pt_subscription').selectAll().where('verify_token_hash', '=', hashToken(token)).executeTakeFirst()
   if (!sub) return null
   if (sub.verify_expires_at && new Date(sub.verify_expires_at) < new Date()) return null
+  // The link proves the address it was mailed to, so it stops working once the
+  // contact's address is another one.
   const email = sub.contact_id ? await primaryEmailOf(tx, sub.contact_id) : null
-  if (email) await markChannelVerified(tx, email.channelId)
+  if (!email || !sub.verify_email || normalizeEmail(email.email).normalized !== sub.verify_email) return null
+  await markChannelVerified(tx, email.channelId)
   await tx
     .updateTable('pt_subscription')
-    .set({ verified_at: sub.verified_at ?? new Date(), verify_token_hash: null, verify_expires_at: null, updated_at: new Date() })
+    .set({ verified_at: sub.verified_at ?? new Date(), verify_token_hash: null, verify_expires_at: null, verify_email: null, updated_at: new Date() })
     .where('id', '=', sub.id)
     .execute()
-  if (email) {
-    const account = await ensureAccount(tx, email.email)
-    await markAccountVerified(tx, account.id)
-    await linkSubscriptionToAccount(tx, sub.id, { ...account, verified: true })
-  }
+  const account = await ensureAccount(tx, sub.verify_email)
+  await markAccountVerified(tx, account.id)
+  await linkSubscriptionToAccount(tx, sub.id, { ...account, verified: true })
   const updated = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', sub.id).executeTakeFirstOrThrow()
   await refreshReminders(tx, sub.id)
   if (!sub.verified_at) {
@@ -461,6 +494,7 @@ export async function anonymizeSubscription(tx: Tx, subscriptionId: string, now:
       user_id: null,
       verify_token_hash: null,
       verify_expires_at: null,
+      verify_email: null,
       joined_from: null,
       updated_at: now
     })

@@ -1,7 +1,7 @@
 // Imported signups still waiting for their confirmation email: finding them
 // across sites, and queuing the email for one inside its site.
 import type { Db, Tx } from '@prayertools/shared/db/scope'
-import { primaryEmailOf } from '@prayertools/shared/crm'
+import { normalizeEmail, primaryEmailOf } from '@prayertools/shared/crm'
 import { VERIFY_TOKEN_DAYS } from '@prayertools/shared/subscriptions'
 import { verificationEmail, type SiteMailContext } from '@prayertools/shared/email/templates'
 import { enqueuePtMail, PT_STREAMS } from '@prayertools/shared/email/mail'
@@ -76,7 +76,7 @@ export async function queueConfirmation(tx: Tx, mail: SiteMailContext, subscript
   if (!sub || !email) return false
   const token = randomToken(24)
   const claimed = await tx.updateTable('pt_subscription')
-    .set({ verify_token_hash: hashToken(token), verify_expires_at: new Date(now.getTime() + WINDOW_MS) })
+    .set({ verify_token_hash: hashToken(token), verify_expires_at: new Date(now.getTime() + WINDOW_MS), verify_email: normalizeEmail(email.email).normalized })
     .where('id', '=', subscriptionId)
     .where('verified_at', 'is', null)
     .where('verify_token_hash', 'is', null)

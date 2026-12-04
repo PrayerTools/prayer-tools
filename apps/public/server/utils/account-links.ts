@@ -6,7 +6,7 @@ import type { H3Event } from 'h3'
 import { platformConfig, platformOrigin } from '@prayertools/shared/config'
 import { classifyHost, isLegacySiteHost } from '@prayertools/shared/site'
 import { HANDOFF_SECONDS, issueAuthCode, safeReturnPath, takeAuthCode } from '@prayertools/shared/auth-codes'
-import { accountByEmail, accountById, markAccountVerified, resetAdminAccess, syncAccountContacts } from '@prayertools/shared/accounts'
+import { accountByEmail, accountById, isOperator, markAccountVerified, resetAdminAccess, syncAccountContacts } from '@prayertools/shared/accounts'
 import { useDb } from './db'
 import { endAllAccountSessions, sessionSignedInAt, sessionUserId, startAccountSession } from './account-session'
 import { accountSiteIds, personSubscriptions } from './my'
@@ -44,7 +44,7 @@ export async function exchangeSignInLink(event: H3Event, code: string) {
 export async function confirmEmailChange(event: H3Event, code: string) {
   const db = useDb()
   const row = await takeAuthCode(db, code, 'email_change')
-  if (!row?.email) return myRedirect(event, { notice: 'link_invalid' })
+  if (!row?.email || await isOperator(db, row.user_id)) return myRedirect(event, { notice: 'link_invalid' })
   return myRedirect(event, { notice: (await setAccountEmail(row.user_id, row.email)) ? 'email_changed' : 'email_taken' })
 }
 
@@ -55,7 +55,7 @@ export async function confirmEmailChange(event: H3Event, code: string) {
 export async function undoEmailChange(event: H3Event, code: string) {
   const db = useDb()
   const row = await takeAuthCode(db, code, 'email_undo')
-  if (!row?.email) return myRedirect(event, { notice: 'link_invalid' })
+  if (!row?.email || await isOperator(db, row.user_id)) return myRedirect(event, { notice: 'link_invalid' })
   await db.updateTable('pt_auth_code').set({ used_at: new Date() }).where('user_id', '=', row.user_id).where('purpose', '=', 'email_change').where('used_at', 'is', null).execute()
   if (!(await setAccountEmail(row.user_id, row.email))) return myRedirect(event, { notice: 'email_taken' })
   await endAllAccountSessions(row.user_id)
@@ -131,13 +131,15 @@ export async function continueToSite(event: H3Event) {
 // `/my/admin?to=<admin path>`: opens the admin app signed in as the person.
 // Only a sign-in from the last day opens it; an older one asks for a fresh
 // email link first. The admin session keeps the sign-in's time, so it counts
-// as recently authenticated only as long as that sign-in does.
+// as recently authenticated only as long as that sign-in does. An operator
+// gets no hand-off: the link opens the admin app, which asks for its own sign-in.
 export async function continueToAdmin(event: H3Event) {
   const userId = await sessionUserId(event)
   if (!userId) return continueLater(event)
+  const to = safeReturnPath(getQuery(event).to)
+  if (await isOperator(useDb(), userId)) return sendRedirect(event, `${new URL(platformConfig().adminUrl).origin}${to}`, 302)
   if (!(await signedInWithin(event, ADMIN_SIGN_IN_HOURS * 3_600_000))) return myRedirect(event, { notice: 'reauth', continue: event.path })
   const code = await issueAuthCode(useDb(), { userId, purpose: 'handoff', host: adminHost(), ttlMs: HANDOFF_SECONDS * 1000, authenticatedAt: await sessionSignedInAt(event) })
-  const to = safeReturnPath(getQuery(event).to)
   return sendRedirect(event, `${new URL(platformConfig().adminUrl).origin}/api/pt/handoff?code=${encodeURIComponent(code)}&to=${encodeURIComponent(to)}`, 302)
 }
 

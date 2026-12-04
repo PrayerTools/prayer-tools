@@ -515,6 +515,8 @@ export interface PtSubscriptionTable {
   verified_at: NullableTimestamp
   verify_token_hash: string | null
   verify_expires_at: NullableTimestamp
+  // The normalized address the confirmation link was mailed to.
+  verify_email: string | null
   // "News from Prayer.Tools" asked for before the address was verified.
   platform_news_requested_at: NullableTimestamp
   manage_version: Generated<number>

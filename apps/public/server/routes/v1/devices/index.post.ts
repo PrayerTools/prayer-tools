@@ -9,6 +9,7 @@ import { limit, readJson, str } from '../../../utils/request'
 
 export default defineEventHandler(async (event) => {
   limit(event, 'v1-register', 10, 60_000)
+  limit(event, 'v1-register-hour', 100, 3_600_000)
   const body = await readJson(event, 4096)
   const credential = randomToken(32)
   const db = useDb()

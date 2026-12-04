@@ -1,5 +1,5 @@
 // Adds a prayer time for an intercessor in a campaign.
-import { insertCommitment, validateRuleForCampaign, type RuleInput } from '@prayertools/shared/subscriptions'
+import { CommitmentLimitError, insertCommitment, MAX_COMMITMENTS_PER_CAMPAIGN, validateRuleForCampaign, type RuleInput } from '@prayertools/shared/subscriptions'
 
 export default definePtHandler('pt.intercessors.write', async (event, tx) => {
   const id = getRouterParam(event, 'id')!
@@ -10,6 +10,9 @@ export default definePtHandler('pt.intercessors.write', async (event, tx) => {
   if (!campaign) ptNotFound('Campaign not found.')
   const errors = validateRuleForCampaign(b, campaign)
   if (errors.length) ptBadRequest('Please check the prayer time.', { errors })
-  const c = await insertCommitment(ptTx(tx), sub, campaign, b)
+  const c = await insertCommitment(ptTx(tx), sub, campaign, b).catch((err) => {
+    if (err instanceof CommitmentLimitError) throw createError({ statusCode: 409, statusMessage: `A person can have up to ${MAX_COMMITMENTS_PER_CAMPAIGN} prayer times in a campaign.` })
+    throw err
+  })
   return { id: c.id }
 })

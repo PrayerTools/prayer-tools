@@ -49,6 +49,15 @@ export function limit(event: H3Event, bucket: string, max: number, windowMs: num
   }
 }
 
+// Like `limit`, for a caller known by a credential (a device) instead of its address.
+export function limitBy(event: H3Event, bucket: string, who: string, max: number, windowMs: number): void {
+  const r = rateLimit(`${bucket}:${who}`, max, windowMs)
+  if (!r.ok) {
+    setResponseHeader(event, 'retry-after', r.retryAfter)
+    throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
+  }
+}
+
 export async function requireTurnstile(event: H3Event, token: unknown): Promise<void> {
   if (!(await verifyTurnstile(typeof token === 'string' ? token : null, clientIp(event)))) {
     throw createError({ statusCode: 400, statusMessage: 'turnstile' })

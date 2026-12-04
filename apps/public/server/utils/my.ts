@@ -4,7 +4,7 @@
 // at a time.
 import type { H3Event } from 'h3'
 import { withOrg, withPerson, type Tx } from '@prayertools/shared/db/scope'
-import { accountById, syncAccountContacts } from '@prayertools/shared/accounts'
+import { accountById, isOperator, syncAccountContacts } from '@prayertools/shared/accounts'
 import { campaignStatus, defaultDuration, durationOptions, durationRule, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { primaryEmailOf, PURPOSE_SITE_UPDATES } from '@prayertools/shared/crm'
 import { siteSettings, siteUrlFor } from '@prayertools/shared/site'
@@ -126,7 +126,7 @@ export async function buildMyView(userId: string | null): Promise<MyView> {
   }
   return {
     signedIn: true,
-    account: { name: account.display_name, email: account.email, avatar: account.avatar || null },
+    account: { name: account.display_name, email: account.email, avatar: account.avatar || null, canChangeEmail: !(await isOperator(useDb(), account.id)) },
     news: await platformNewsGranted(account.id, account.email),
     sites,
     managing: await managedSites(account.id),

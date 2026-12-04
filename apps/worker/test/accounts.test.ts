@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { accountByEmail, deleteAccountIfUnused, deleteAccountOnRequest, syncAccountContacts } from '@prayertools/shared/accounts'
-import { primaryEmailOf, setConsent } from '@prayertools/shared/crm'
+import { claimEmailChannel, primaryEmailOf, setConsent } from '@prayertools/shared/crm'
 import { createWebSignup, verifySubscription } from '@prayertools/shared/subscriptions'
 import { syncLinkedContacts } from '../src/daily/accounts'
 import { deleteUnusedAccounts, expireIdleDevices } from '../src/daily/retention'
@@ -50,6 +50,30 @@ describe('accounts', () => {
     expect(account).toMatchObject({ verified: true, display_name: 'Ruth' })
     expect(verified!.user_id).toBe(account!.id)
     expect((await contactOf(orgId, res.contactId)).row.user_id).toBe(account!.id)
+  })
+
+  it('refuses a confirmation link once the contact has another address than the one it was mailed to', async () => {
+    const other = await createSite(env)
+    const owner = testEmail(env, 'owner')
+    await signUp(other.orgId, await createCampaign(env, other.orgId, { endMode: 'none' }), owner)
+    const account = (await accountByEmail(env.admin, owner))!
+
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { endMode: 'none' })
+    const res = await withOrg(env.app, orgId, async (tx) => {
+      const campaign = await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow()
+      return await createWebSignup(tx, { campaign, email: testEmail(env), name: 'Ruth', language: 'en', timezone: 'UTC', commitments: [], consents: {}, capture: { surface: 'test', source: 'test' } })
+    })
+    // The site's team gives the unverified contact the owner's address, as a CRM edit does.
+    await withOrg(env.app, orgId, async (tx) => {
+      const channel = await claimEmailChannel(tx, owner)
+      await tx.updateTable('crm_contact_channels').set({ channel_id: channel.id }).where('record_id', '=', res.contactId).execute()
+    })
+
+    expect(await withOrg(env.app, orgId, tx => verifySubscription(tx, res.verifyToken!))).toBeNull()
+    const sub = await withOrg(env.app, orgId, tx => tx.selectFrom('pt_subscription').select(['verified_at', 'user_id']).where('id', '=', res.subscription.id).executeTakeFirstOrThrow())
+    expect(sub).toEqual({ verified_at: null, user_id: null })
+    expect(await env.admin.selectFrom('pt_subscription').select('id').where('user_id', '=', account.id).where('org_id', '=', orgId).execute()).toEqual([])
   })
 
   it('gives the same address one account across sites and copies its name and address to every contact', async () => {

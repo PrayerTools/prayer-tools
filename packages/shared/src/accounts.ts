@@ -27,6 +27,13 @@ export async function accountByEmail(db: Db | Tx, email: string): Promise<Accoun
   return await db.selectFrom('users').select(COLUMNS).where(sql`lower(email)`, '=', normalized).executeTakeFirst() ?? null
 }
 
+// Platform operators sign in on the admin app itself: a sign-in made on the
+// public server never opens it for them, and their address changes only there.
+export async function isOperator(db: Db | Tx, userId: string): Promise<boolean> {
+  const row = await db.selectFrom('users').select('is_admin').where('id', '=', userId).executeTakeFirst()
+  return !!row?.is_admin
+}
+
 // The account for an address, created unverified and nameless when there is
 // none. It takes a name once a verified subscription links its contact.
 export async function ensureAccount(db: Db | Tx, email: string): Promise<Account> {

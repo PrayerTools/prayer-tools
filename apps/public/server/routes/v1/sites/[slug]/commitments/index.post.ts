@@ -6,13 +6,16 @@ import { campaignStatus, defaultDuration, pickCurrentCampaign } from '@prayertoo
 import { isValidTimezone } from '@prayertools/shared/dates'
 import { siteSettings } from '@prayertools/shared/site'
 import { useDb } from '../../../../../utils/db'
-import { readJson } from '../../../../../utils/request'
+import { limit, limitBy, readJson } from '../../../../../utils/request'
+import { commitmentLimit } from '../../../../../utils/sub-actions'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
 import { apiSite, commitmentJson, ensureAppSubscription, requireDevice } from '../../../../../utils/app-api'
 import { parseRuleInput } from '../../../../../lib/input'
 
 export default defineEventHandler(async (event) => {
   const device = await requireDevice(event)
+  limit(event, 'v1-commit', 30, 60_000)
+  limitBy(event, 'v1-commit-device', device.userId, 60, 3_600_000)
   const site = await apiSite(getRouterParam(event, 'slug'))
   const body = await readJson(event, 16_384)
   const rule = parseRuleInput(body)
@@ -29,7 +32,7 @@ export default defineEventHandler(async (event) => {
     if (errors.length) throw createError({ statusCode: 400, statusMessage: 'commitment', data: { errors } })
     const sub = await ensureAppSubscription(tx, device.userId, { timezone: rule.timezone ?? null, language: typeof body.language === 'string' ? body.language : null })
     if (sub.status === 'unsubscribed') throw createError({ statusCode: 409, statusMessage: 'Unsubscribed' })
-    return await insertCommitment(tx, sub, campaign, rule)
+    return await insertCommitment(tx, sub, campaign, rule).catch(commitmentLimit)
   })
   setResponseStatus(event, 201)
   return commitmentJson(row)

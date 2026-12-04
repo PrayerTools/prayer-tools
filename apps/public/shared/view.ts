@@ -255,7 +255,8 @@ export interface MyManagedSiteView {
 
 export interface MyView {
   signedIn: boolean
-  account: { name: string, email: string | null, avatar: string | null } | null
+  // `canChangeEmail` is false for an operator, whose address changes in the admin app.
+  account: { name: string, email: string | null, avatar: string | null, canChangeEmail: boolean } | null
   // News from Prayer.Tools.
   news: boolean
   sites: MySiteView[]

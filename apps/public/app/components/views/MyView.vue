@@ -221,7 +221,7 @@ function languageItems(s: MySiteView) {
             <div class="space-y-2">
               <p class="text-sm"><span class="text-stone-600">{{ t('signup.email') }}:</span> {{ my.account.email }}</p>
               <UAlert v-if="emailSent" color="success" variant="soft" icon="i-lucide-mail" :title="t('my.email_sent')" role="status" />
-              <form v-else class="flex flex-wrap items-end gap-2" @submit.prevent="changeEmail">
+              <form v-else-if="my.account.canChangeEmail" class="flex flex-wrap items-end gap-2" @submit.prevent="changeEmail">
                 <UFormField :label="t('my.new_email')" name="my-new-email" class="grow sm:grow-0 sm:w-72">
                   <UInput v-model="newEmail" type="email" autocomplete="email" required class="w-full" />
                 </UFormField>

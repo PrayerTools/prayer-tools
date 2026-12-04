@@ -406,6 +406,17 @@ const staleEmail = await req(ROOT, '/api/my/email', { cookie: s2.cookie, body: {
 check('old sign-in may not change the email', staleEmail.status === 403 && staleEmail.json().data?.reauth === true, staleEmail.text)
 await req(ROOT, '/api/my/logout', { method: 'POST', cookie: s2.cookie })
 
+// An operator's sign-in here opens no hand-off and changes no address.
+await admin.updateTable('users').set({ is_admin: true }).where('id', '=', account.id).execute()
+const s3 = await signIn(e1)
+const operatorAdmin = await req(ROOT, '/my/admin?to=/orgs', { cookie: s3.cookie })
+check('operator gets no admin hand-off', operatorAdmin.status === 302 && /\/orgs$/.test(operatorAdmin.headers.get('location') ?? '') && !/handoff/.test(operatorAdmin.headers.get('location') ?? ''), operatorAdmin.headers.get('location'))
+const operatorEmail = await req(ROOT, '/api/my/email', { cookie: s3.cookie, body: { email: email('operator'), language: 'en' } })
+check('operator may not change the email here', operatorEmail.status === 403 && !operatorEmail.json().data?.reauth, operatorEmail.text)
+check('operator is shown no email change', (await req(ROOT, '/api/view?path=/my', { cookie: s3.cookie })).json().page.my.account.canChangeEmail === false)
+await admin.updateTable('users').set({ is_admin: false }).where('id', '=', account.id).execute()
+await req(ROOT, '/api/my/logout', { method: 'POST', cookie: s3.cookie })
+
 console.log('App API')
 const reg = await req(`api.${ROOT}`, '/v1/devices', { body: { platform: 'ios', app_version: '1.0.0', timezone: 'Asia/Beirut', language: 'en' } })
 const device = reg.json()

@@ -13,8 +13,9 @@ export default defineEventHandler(async (event) => {
   const host = new URL(platformConfig().adminUrl).host.toLowerCase()
   const row = await takeAuthCode(ptAppDb(db), typeof q.code === 'string' ? q.code : '', 'handoff', host)
   if (!row) return sendRedirect(event, '/login', 302)
-  const user = await db.selectFrom('users').select(['id', 'email', 'display_name']).where('id', '=', row.user_id).executeTakeFirst()
-  if (!user) return sendRedirect(event, '/login', 302)
+  const user = await db.selectFrom('users').select(['id', 'email', 'display_name', 'is_admin']).where('id', '=', row.user_id).executeTakeFirst()
+  // An operator signs in here, never through a sign-in made on the public server.
+  if (!user || user.is_admin) return sendRedirect(event, '/login', 302)
   await startSession(event, user, { authenticatedAt: row.authenticated_at ? new Date(row.authenticated_at) : undefined })
   logEvent({ eventType: 'LOGIN', userId: user.id, userAgent: getRequestHeader(event, 'user-agent') || undefined, metadata: { via: 'my_prayer' } })
   return sendRedirect(event, safeReturnPath(q.to), 302)
