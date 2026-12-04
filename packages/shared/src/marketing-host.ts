@@ -12,7 +12,7 @@ import { suppressedAmong } from './email/suppression'
 import { layout, loadOrgMailContext, loadSiteMailContext, type SiteMailContext } from './email/templates'
 import { failure, PT_STREAMS, sendPtMail } from './email/mail'
 import { emailT } from './i18n/email'
-import { getLanguage, languageFlag } from './languages'
+import { getLanguage, languageFlag, UI_LANGUAGES } from './languages'
 import { toIsoDate } from './dates'
 import { campaignStatus, pickCurrentCampaign } from './setup'
 import { loadCampaigns } from './campaigns'
@@ -169,6 +169,11 @@ async function consentMembers(tx: Tx, orgId: string, purpose: string, defaultLan
   }))
 }
 
+function marketingLanguage(code: string) {
+  const l = getLanguage(code)
+  return { code, label: l ? (l.native === l.name ? l.name : `${l.name} · ${l.native}`) : code, dir: l?.dir ?? 'ltr' as const, icon: languageFlag(code) }
+}
+
 function renderBody(mail: SiteMailContext, doc: TiptapDoc, opts: { lang: string, vars: Record<string, string> }) {
   return {
     html: tiptapToHtml(doc, { mode: 'email', vars: opts.vars, color: mail.color, lang: opts.lang }),
@@ -263,10 +268,7 @@ export const ptMarketingHost = {
   async languages(tx: Tx, orgId: string) {
     const info = await siteInfo(tx, orgId)
     return {
-      languages: info.languages.map((code) => {
-        const l = getLanguage(code)
-        return { code, label: l ? (l.native === l.name ? l.name : `${l.name} · ${l.native}`) : code, dir: l?.dir ?? 'ltr' as const, icon: languageFlag(code) }
-      }),
+      languages: info.languages.map(marketingLanguage),
       defaultLanguage: info.defaultLanguage
     }
   },
@@ -387,6 +389,10 @@ export const ptOrgMarketingOptions = {
   complaintCount: ptMarketingHost.complaintCount,
   throttlePerMinute: ptMarketingHost.throttlePerMinute,
   mcpContent: ptMarketingHost.mcpContent,
+
+  // The public site's languages: subscribers get the version in the language
+  // they opted in in.
+  languages: { languages: UI_LANGUAGES.map(marketingLanguage), defaultLanguage: 'en' },
 
   audiences() {
     return [{ key: PURPOSE_PLATFORM_NEWS, label: 'News from Prayer.Tools', description: 'Everyone who opted in to News from Prayer.Tools.', purpose: PURPOSE_PLATFORM_NEWS }]

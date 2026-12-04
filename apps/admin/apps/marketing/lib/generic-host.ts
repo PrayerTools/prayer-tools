@@ -42,14 +42,16 @@ function firstNameOf(name: string | null, address: string): string | null {
   return n.split(/\s+/)[0]!.slice(0, 60)
 }
 
-// Verified email channels of the org's contacts opted into `purpose`.
-async function consentMembers(tx: HostTx, purpose: string, language: string): Promise<AudienceMember[]> {
-  const rows: { contactId: string, channelId: string, address: string, name: string | null, grantedAt: Date | null, contactCreated: Date }[] = await tx
+// Verified email channels of the org's contacts opted into `purpose`, each in
+// the language they opted in in when the org offers it, else the default.
+async function consentMembers(tx: HostTx, purpose: string, offered: { languages: MarketingLanguage[], defaultLanguage: string }): Promise<AudienceMember[]> {
+  const codes = new Set(offered.languages.map(l => l.code))
+  const rows: { contactId: string, channelId: string, address: string, name: string | null, grantedAt: Date | null, contactCreated: Date, captureMeta: { language?: unknown } | null }[] = await tx
     .selectFrom('crm_channel_consents as k')
     .innerJoin('crm_channels as ch', 'ch.id', 'k.channel_id')
     .innerJoin('crm_contact_channels as cc', 'cc.channel_id', 'ch.id')
     .innerJoin('records_entries as r', 'r.id', 'cc.record_id')
-    .select(['r.id as contactId', 'ch.id as channelId', 'ch.value as address', 'r.name as name', 'k.granted_at as grantedAt', 'r.created_at as contactCreated'])
+    .select(['r.id as contactId', 'ch.id as channelId', 'ch.value as address', 'r.name as name', 'k.granted_at as grantedAt', 'r.created_at as contactCreated', 'k.capture_meta as captureMeta'])
     .where('k.purpose', '=', purpose)
     .where('k.status', '=', 'opt_in')
     .where('ch.channel_type', '=', 'email')
@@ -57,14 +59,17 @@ async function consentMembers(tx: HostTx, purpose: string, language: string): Pr
     .where('r.record_type', '=', 'contacts')
     .where('r.closed_at', 'is', null)
     .execute()
-  return rows.map(r => ({
-    contactId: r.contactId,
-    channelId: r.channelId,
-    address: r.address,
-    language,
-    joinedAt: new Date(r.grantedAt ?? r.contactCreated),
-    firstName: firstNameOf(r.name, r.address)
-  }))
+  return rows.map((r) => {
+    const language = r.captureMeta?.language
+    return {
+      contactId: r.contactId,
+      channelId: r.channelId,
+      address: r.address,
+      language: typeof language === 'string' && codes.has(language) ? language : offered.defaultLanguage,
+      joinedAt: new Date(r.grantedAt ?? r.contactCreated),
+      firstName: firstNameOf(r.name, r.address)
+    }
+  })
 }
 
 function plainWrap(orgName: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
@@ -90,7 +95,7 @@ export function createGenericMarketingHost(opts: GenericHostOptions): MarketingH
 
     async resolveAudience(tx, orgId, key) {
       const audience = (await audiences(tx, orgId)).find(a => a.key === key)
-      return audience ? await consentMembers(tx, audience.purpose, languages.defaultLanguage) : []
+      return audience ? await consentMembers(tx, audience.purpose, languages) : []
     },
 
     async languages() {

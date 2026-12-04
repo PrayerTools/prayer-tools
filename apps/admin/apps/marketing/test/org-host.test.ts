@@ -72,6 +72,30 @@ describe('generic host', () => {
     expect(counts.combined).toBe(1)
   })
 
+  it('gives each person the language they opted in in, when the org offers it', async () => {
+    const { orgId, email } = await createOrg()
+    const optIn = async (language: string) => {
+      const address = testEmail(env, language)
+      await withOrg(env.app, orgId, async (tx) => {
+        const { channelId } = await upsertContact(tx, { email: address, name: 'Opted In', source: 'test' })
+        await tx.updateTable('crm_channels').set({ verified: true }).where('id', '=', channelId).execute()
+        await setConsent(tx, channelId, PURPOSE_PLATFORM_NEWS, true, { wording: { key: 'consent.platform_news' }, surface: 'test', source: 'test', language })
+      })
+      return address
+    }
+    const french = await optIn('fr')
+    const unoffered = await optIn('xx')
+    const members = await withOrg(env.app, orgId, async (tx) => {
+      const out: { address: string, language: string }[] = []
+      for await (const m of ptMarketingHosts.resolveAudience(tx, orgId, PURPOSE_PLATFORM_NEWS) as AsyncIterable<{ address: string, language: string }>) out.push(m)
+      return out
+    })
+    const languageOf = (address: string) => members.find(m => m.address === address)?.language
+    expect(languageOf(french)).toBe('fr')
+    expect(languageOf(unoffered)).toBe('en')
+    expect(languageOf(email)).toBe('en')
+  })
+
   it('sends News from the org, branded as the org, with a one-click unsubscribe', async () => {
     await useInboxDomain(env)
     const { orgId, email } = await createOrg()
