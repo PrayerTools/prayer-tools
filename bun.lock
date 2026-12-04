@@ -68,7 +68,7 @@
     },
     "apps/admin/_layers/core": {
       "name": "@nuxtinator/core",
-      "version": "5.0.0",
+      "version": "5.0.1",
       "dependencies": {
         "@bradenmacdonald/s3-lite-client": "^1.0.0",
         "@nuxtjs/i18n": "^10.6.0",
@@ -250,7 +250,7 @@
     },
     "apps/admin/_layers/tenancy": {
       "name": "@nuxtinator/tenancy",
-      "version": "4.0.0",
+      "version": "4.1.0",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
       },
