@@ -16,7 +16,7 @@ export interface Language {
 // Chosen by hand, with their flags and Bible translations. MORE_LANGUAGES adds
 // every other ISO 639-1 language, for content only.
 const MAIN_LANGUAGES: readonly Language[] = [
-  { code: 'en', name: 'English', native: 'English', flag: 'lang-en', dir: 'ltr', bible: 'NIV' },
+  { code: 'en', name: 'English', native: 'English', flag: 'lang-en', dir: 'ltr', bible: 'BSB' },
   { code: 'es', name: 'Spanish', native: 'Español', flag: 'lang-es', dir: 'ltr', bible: 'NVI' },
   { code: 'fr', name: 'French', native: 'Français', flag: 'lang-fr', dir: 'ltr', bible: 'LSG' },
   { code: 'pt', name: 'Portuguese', native: 'Português', flag: 'lang-pt', dir: 'ltr', bible: 'NVIPT' },

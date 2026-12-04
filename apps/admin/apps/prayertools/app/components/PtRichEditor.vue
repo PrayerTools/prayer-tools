@@ -21,7 +21,7 @@ const doc = computed({
 })
 
 const verseOpen = ref(false)
-const verse = reactive({ reference: '', translation: '', text: '', loading: false, error: '' })
+const verse = reactive({ reference: '', translation: 'BSB', text: '', loading: false, error: '' })
 const imageOpen = ref(false)
 const audioOpen = ref(false)
 const audio = reactive({ src: '', title: '', editing: false, uploading: false })
@@ -396,7 +396,7 @@ function saveAudio() {
             <UFormField label="Translation">
               <UInput
                 v-model="verse.translation"
-                placeholder="NIV"
+                placeholder="BSB"
                 class="w-24"
               />
             </UFormField>

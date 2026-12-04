@@ -1,5 +1,5 @@
 // Scripture lookup through bolls.life: "John 3:16-18" in a translation
-// (default NIV). Returns plain verse text for the editor's Scripture block.
+// (default BSB). Returns plain verse text for the editor's Scripture block.
 import { requireAuth } from '#core/server/utils/auth'
 
 const BOOKS = [
@@ -28,10 +28,15 @@ export default defineEventHandler(async (event) => {
   const q = getQuery(event)
   const parsed = parseRef(String(q.ref ?? ''))
   if (!parsed) ptBadRequest('Write the reference like "John 3:16" or "Psalm 23".')
-  const translation = String(q.translation || 'NIV').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'NIV'
+  const translation = String(q.translation || 'BSB').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) || 'BSB'
+  const unavailable = translation === 'BSB'
+    ? 'Sorry, we couldn\'t find that passage. Check the reference, or paste the verse text instead.'
+    : `Sorry, we couldn't get that passage in the ${String(q.translation).trim().slice(0, 40)}. Try the Berean Standard Bible (BSB), or paste the verse text instead.`
   const res = await fetch(`https://bolls.life/get-text/${translation}/${parsed.book}/${parsed.chapter}/`, { signal: AbortSignal.timeout(10_000) }).catch(() => null)
   if (!res?.ok) throw createError({ statusCode: 502, statusMessage: 'Scripture lookup is unavailable right now. You can paste the text instead.' })
-  const verses = await res.json() as { verse: number, text: string }[]
+  const verses = await res.json().catch(() => null) as { verse: number, text: string }[] | null
+  // bolls.life answers a withdrawn translation with one notice repeated as every verse.
+  if (!Array.isArray(verses) || !verses.length || (verses.length > 1 && verses.every(v => v.text === verses[0]!.text))) ptNotFound(unavailable)
   const picked = verses.filter(v => parsed.from === null || (v.verse >= parsed.from && v.verse <= (parsed.to ?? parsed.from)))
   if (!picked.length) ptNotFound('Those verses were not found in this translation.')
   const text = picked.map(v => v.text.replace(/<S>\d+<\/S>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()).join(' ')
