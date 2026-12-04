@@ -2,7 +2,8 @@
 // The languages a site runs in and its default. Each of the site's languages is
 // a row, and so is each `suggested` language; clicking one switches it on or
 // off, and an enabled translated language has a second half that makes it the
-// default. Other languages are added from the menu, translated ones first;
+// default. Other languages are added from the menu, translated ones first and
+// each group alphabetical;
 // content-only languages can't be the default.
 
 const languages = defineModel<string[]>({ required: true })
@@ -31,7 +32,9 @@ const rows = computed(() => shown.value.map(code => ({
 interface AddItem { label: string, value?: string, type?: 'label' }
 
 const addItems = computed<AddItem[][]>(() => {
-  const rest = (meta.value?.languages ?? []).filter(l => !shown.value.includes(l.code))
+  const rest = (meta.value?.languages ?? [])
+    .filter(l => !shown.value.includes(l.code))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
   const item = (l: { code: string, name: string, native: string }): AddItem => ({ label: `${l.name} — ${l.native}`, value: l.code })
   const translated = rest.filter(l => uiLanguages.value.includes(l.code)).map(item)
   const other = rest.filter(l => !uiLanguages.value.includes(l.code)).map(item)
