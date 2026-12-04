@@ -9,6 +9,7 @@ import { siteSettings } from '@prayertools/shared/site'
 import { activeRules, peopleCount } from '@prayertools/shared/stats'
 import { daysBetween } from '@prayertools/shared/dates'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
+import { directoryCampaignFields } from '@prayertools/shared/directory'
 import type { WorkerContext } from '../context'
 import type { Logger } from '../log'
 import { DAY } from '../util'
@@ -38,12 +39,14 @@ async function refreshDirectory(tx: Tx, orgId: string, now: Date): Promise<boole
   if (!entry) return false
   const current = pickCurrentCampaign(await loadCampaigns(tx), now)
   const people = current ? await peopleCount(tx, current.campaign, now) : 0
+  const site = await tx.selectFrom('pt_site').select('default_language').executeTakeFirst()
   await tx
     .updateTable('pt_directory_entry')
     .set({
       people_count: people,
       campaign_name: current?.campaign.name ?? null,
       campaign_starts_on: current?.campaign.start_date ?? null,
+      ...directoryCampaignFields(current?.campaign, site?.default_language ?? 'en'),
       updated_at: now
     })
     .where('org_id', '=', orgId)

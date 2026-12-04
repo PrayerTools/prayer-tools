@@ -14,6 +14,8 @@ export default definePtHandler('pt.site.manage', async (event, tx, ctx) => {
     await tx.updateTable('pt_directory_entry').set({ status: 'unlisted', updated_at: now }).where('org_id', '=', ctx.orgId).execute()
   } else if (action === 'unarchive' || action === 'unpublish') {
     await tx.updateTable('pt_site').set({ status: action === 'unarchive' && site.published_at ? 'published' : 'draft', archived_at: null, updated_at: now }).where('org_id', '=', ctx.orgId).execute()
+    // A draft site 404s, so it leaves the directory.
+    if (action === 'unpublish') await tx.updateTable('pt_directory_entry').set({ status: 'unlisted', updated_at: now }).where('org_id', '=', ctx.orgId).execute()
   } else {
     ptBadRequest('Unknown action.')
   }
