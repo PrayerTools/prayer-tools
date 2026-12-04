@@ -5,7 +5,7 @@ import { sql, type Selectable } from 'kysely'
 import type { Tx } from './db/scope'
 import type { PtCampaignTable, PtCommitmentTable, PtSubscriptionTable } from './db/schema'
 import { todayIn, toIsoDate } from './dates'
-import { nextReminderUtc, usesWeekdays, validateRule, type CommitmentRule } from './schedule'
+import { nextReminderUtc, reminderLeadMs, usesWeekdays, validateRule, type CommitmentRule } from './schedule'
 import { campaignEntries } from './content'
 import { hashToken, randomToken, shortCode } from './tokens'
 import { consentHistory, consentState, deleteChannelIfUnused, markChannelVerified, primaryEmailOf, setConsent, upsertContact, type ConsentCapture } from './crm'
@@ -121,7 +121,9 @@ export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: C
     starts_on: window.starts_on,
     ends_on: window.ends_on
   }
-  const next = remindersOn(sub) && !campaign.ended_at ? nextReminderUtc({ ...values, paused: false } as CommitmentRule) : null
+  const next = remindersOn(sub) && !campaign.ended_at
+    ? nextReminderUtc({ ...values, paused: false } as CommitmentRule, undefined, reminderLeadMs(campaign.goal))
+    : null
   return await tx
     .insertInto('pt_commitment')
     .values({ ...values, days_of_week: sql`${`{${values.days_of_week.join(',')}}`}::smallint[]`, dates: sql`${values.dates}::timestamptz[]`, next_reminder_utc: next })
@@ -144,8 +146,8 @@ export async function updateCommitment(tx: Tx, sub: SubscriptionRow, commitmentI
   }
   if (merged.frequency !== 'monthly') merged.day_of_month = null
   if (!usesWeekdays(merged)) merged.days_of_week = []
-  const campaign = await tx.selectFrom('pt_campaign').select('ended_at').where('id', '=', existing.campaign_id).executeTakeFirst()
-  const next = remindersOn(sub) && !campaign?.ended_at ? nextReminderUtc(merged) : null
+  const campaign = await tx.selectFrom('pt_campaign').select(['ended_at', 'goal']).where('id', '=', existing.campaign_id).executeTakeFirstOrThrow()
+  const next = remindersOn(sub) && !campaign.ended_at ? nextReminderUtc(merged, undefined, reminderLeadMs(campaign.goal)) : null
   return await tx
     .updateTable('pt_commitment')
     .set({
@@ -175,12 +177,14 @@ export async function refreshReminders(tx: Tx, subscriptionId: string): Promise<
     .selectFrom('pt_commitment as c')
     .innerJoin('pt_campaign as k', 'k.id', 'c.campaign_id')
     .selectAll('c')
-    .select('k.ended_at as campaign_ended_at')
+    .select(['k.ended_at as campaign_ended_at', 'k.goal as campaign_goal'])
     .where('c.subscription_id', '=', subscriptionId)
     .where('c.left_at', 'is', null)
     .execute()
   for (const c of commitments) {
-    const next = remindersOn(sub) && !c.campaign_ended_at ? nextReminderUtc(ruleOf(c)) : null
+    const next = remindersOn(sub) && !c.campaign_ended_at
+      ? nextReminderUtc(ruleOf(c), undefined, reminderLeadMs(c.campaign_goal))
+      : null
     await tx.updateTable('pt_commitment').set({ next_reminder_utc: next, claimed_at: null }).where('id', '=', c.id).execute()
   }
 }

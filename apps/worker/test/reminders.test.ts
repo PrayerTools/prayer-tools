@@ -26,6 +26,31 @@ async function sentDates(orgId: string, commitmentId: string): Promise<string[]>
 }
 
 describe('reminder sweep', () => {
+  it('reminds for both booked slots on the same day, using the prayer date across midnight', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { goal: 'coverage', startDate: '2026-03-07', endDate: '2026-03-20' })
+    const { subscriptionId, email } = await createSubscriber(env, orgId, campaignId)
+    const id = await withOrg(env.admin, orgId, tx => tx.insertInto('pt_commitment').values({
+      subscription_id: subscriptionId, campaign_id: campaignId, kind: 'dates', frequency: null, day_of_month: null,
+      time: '00:30', timezone: 'America/New_York', duration_min: 15, starts_on: '2026-03-07', ends_on: '2026-03-20',
+      dates: sql`ARRAY['2026-03-08T05:30:00Z', '2026-03-08T07:30:00Z']::timestamptz[]`,
+      next_reminder_utc: new Date('2026-03-08T03:30:00Z')
+    }).returning('id').executeTakeFirstOrThrow()).then(row => row.id)
+    const ctx = testCtx(env)
+    ctx.setNow(new Date('2026-03-08T03:29:59Z'))
+    expect((await runReminderSweep(ctx, ctx.log)).claimed).toBe(0)
+    ctx.setNow(new Date('2026-03-08T03:30:00Z'))
+    expect((await runReminderSweep(ctx, ctx.log)).outcomes.sent).toBe(1)
+    expect((await commitmentRow(orgId, id)).next_reminder_utc?.toISOString()).toBe('2026-03-08T05:30:00.000Z')
+    ctx.setNow(new Date('2026-03-08T05:30:00Z'))
+    expect((await runReminderSweep(ctx, ctx.log)).outcomes.sent).toBe(1)
+    expect(mailsTo(ctx.mails, email).map(mail => mail.text)).toEqual([expect.stringContaining('/pray/2'), expect.stringContaining('/pray/2')])
+    const [early] = mailsTo(ctx.mails, email)
+    expect(early!.text).toMatch(/Your prayer time is at 12:30\s?AM/)
+    expect(early!.text).toContain('(America/New_York)')
+    expect(early!.text).not.toContain('It is time to pray')
+    expect(await sentDates(orgId, id)).toEqual(['2026-03-08', '2026-03-08'])
+  })
   it('sends a New York 07:00 daily reminder across the March DST change and advances it', async () => {
     const { orgId } = await createSite(env)
     const campaignId = await createCampaign(env, orgId, { startDate: '2026-03-01', endDate: '2026-03-20' })

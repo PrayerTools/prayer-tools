@@ -66,6 +66,14 @@ describe('daily rules', () => {
     expect(nextReminderUtc(rule({ paused: true }), new Date('2026-03-01T00:00:00Z'))).toBeNull()
     expect(nextReminderUtc(rule({}), new Date('2026-03-01T00:00:00Z'))?.toISOString()).toBe('2026-03-01T12:00:00.000Z')
   })
+
+  it('schedules a two-hour lead across midnight, already due for a prayer less than two hours away', () => {
+    const midnight = rule({ time: '00:30', starts_on: '2026-03-08' })
+    const lead = 2 * 60 * 60_000
+    expect(nextReminderUtc(midnight, new Date('2026-03-07T00:00:00Z'), lead)?.toISOString()).toBe('2026-03-08T03:30:00.000Z')
+    expect(nextReminderUtc(midnight, new Date('2026-03-08T04:00:00Z'), lead)?.toISOString()).toBe('2026-03-08T03:30:00.000Z')
+    expect(nextReminderUtc(midnight, new Date('2026-03-08T05:30:00Z'), lead)?.toISOString()).toBe('2026-03-09T02:30:00.000Z')
+  })
 })
 
 describe('weekly rules', () => {

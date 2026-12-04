@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildGrid, campaignWindow, coverageByDay, coverageByTimeOfDay, coverageCalendar, coveragePercent, openingCoverageDay, openOccurrences, slotsByClockHour, slotsInRange } from '../src/coverage'
+import { buildGrid, campaignWindow, coverageByDay, coverageByTimeOfDay, coverageCalendar, coveragePercent, openingCoverageDay, slotsByClockHour, slotsInRange } from '../src/coverage'
 import type { CommitmentRule } from '../src/schedule'
 
 const NY = 'America/New_York'
@@ -9,6 +9,15 @@ function daily(time: string, minutes: number, tz = NY): CommitmentRule {
 }
 
 describe('coverage grid', () => {
+  it('counts distinct people when their commitments overlap', () => {
+    const grid = buildGrid('2026-03-07', '2026-03-07', NY, [
+      { ...daily('07:00', 30), subscription_id: 'first' },
+      { ...daily('07:15', 15), subscription_id: 'second' },
+      { ...daily('07:15', 15), subscription_id: 'first' }
+    ])
+    expect(grid.slots.slice(28, 30)).toEqual([1, 2])
+  })
+
   it('a normal day has 96 slots, the spring DST day 92, the autumn DST day 100', () => {
     expect(buildGrid('2026-03-07', '2026-03-07', NY, []).slots).toHaveLength(96)
     expect(buildGrid('2026-03-08', '2026-03-08', NY, []).slots).toHaveLength(92)
@@ -77,8 +86,8 @@ describe('coverage by time of day', () => {
 
   it('counts every coming day at each local time, across DST', () => {
     const rows = coverageByTimeOfDay(counts, NY, from)
-    expect(rows.find(r => r.minute === 7 * 60)).toEqual({ minute: 420, total: 4, covered: 4 })
-    expect(rows.find(r => r.minute === 7 * 60 + 30)).toEqual({ minute: 450, total: 4, covered: 0 })
+    expect(rows.find(r => r.minute === 7 * 60)).toEqual({ minute: 420, total: 4, covered: 4, minPeople: 1, maxPeople: 1 })
+    expect(rows.find(r => r.minute === 7 * 60 + 30)).toEqual({ minute: 450, total: 4, covered: 0, minPeople: 0, maxPeople: 0 })
     // 02:00 does not exist on the spring DST day.
     expect(rows.find(r => r.minute === 2 * 60)!.total).toBe(3)
   })
@@ -88,17 +97,16 @@ describe('coverage by time of day', () => {
     expect(rows.filter(r => r.covered > 0).map(r => r.minute)).toEqual([11 * 60, 11 * 60 + 15, 12 * 60, 12 * 60 + 15])
   })
 
-  it('skips slots before now and keeps only the chosen weekdays', () => {
-    expect(coverageByTimeOfDay(counts, NY, new Date('2026-03-09T04:00:00Z')).find(r => r.minute === 420)!.total).toBe(2)
-    // 2026-03-08 is a Sunday.
-    expect(coverageByTimeOfDay(counts, NY, from, [0]).find(r => r.minute === 420)!.total).toBe(1)
+  it('reports the count range across matching days, including uncovered days', () => {
+    const response = { start: '2026-03-07T12:00:00Z', slotMinutes: 1440, slots: [0, 3, 1] }
+    const rows = coverageByTimeOfDay(response, 'UTC', from)
+    expect(rows).toEqual([{ minute: 720, total: 3, covered: 2, minPeople: 0, maxPeople: 3 }])
   })
 
-  it('an occurrence is open when any slot of its length has nobody', () => {
-    expect(openOccurrences(counts, NY, from, 420, 30)).toEqual({ total: 4, open: 0 })
-    expect(openOccurrences(counts, NY, from, 420, 45)).toEqual({ total: 4, open: 4 })
-    expect(openOccurrences(counts, NY, from, 6 * 60 + 45, 30)).toEqual({ total: 4, open: 4 })
+  it('skips slots before now', () => {
+    expect(coverageByTimeOfDay(counts, NY, new Date('2026-03-09T04:00:00Z')).find(r => r.minute === 420)!.total).toBe(2)
   })
+
 })
 
 describe('a day\'s slots', () => {

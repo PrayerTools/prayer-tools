@@ -1,9 +1,9 @@
 // Global reminder sweep: claims due commitments with SKIP LOCKED plus a 5-minute lease, then
-// handles each inside its org; `pt_reminder_sent` is reserved before sending so a day is never sent twice.
+// handles each inside its org and reserves each reminder before sending.
 import { sql } from 'kysely'
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
 import { daysBetween, localDateOf, toIsoDate } from '@prayertools/shared/dates'
-import { entryNumber, nextReminderUtc } from '@prayertools/shared/schedule'
+import { entryNumber, nextReminderUtc, reminderLeadMs } from '@prayertools/shared/schedule'
 import { ruleOf } from '@prayertools/shared/subscriptions'
 import { campaignSegment, loadCampaigns, normalizeCampaign } from '@prayertools/shared/campaigns'
 import { isSideCampaign, pickCurrentCampaign } from '@prayertools/shared/setup'
@@ -101,6 +101,7 @@ interface Prepared {
   mail: OutgoingMail
   sent: EmailLogEntry
   localDate: string
+  slotKey: string
   next: Date | null
 }
 
@@ -144,9 +145,11 @@ async function prepare(tx: Tx, claimed: Claimed, now: Date, mailCtx: Map<string,
     return { outcome: 'ineligible' }
   }
   const rule = ruleOf(c)
+  const leadMs = reminderLeadMs(campaign.goal)
+  const prayerTime = new Date(occurrence.getTime() + leadMs)
   const lateFloor = new Date(now.getTime() - MAX_LATE_MS)
-  const next = nextReminderUtc(rule, occurrence > lateFloor ? occurrence : lateFloor)
-  if (occurrence < lateFloor) {
+  const next = nextReminderUtc(rule, new Date((occurrence > lateFloor ? occurrence : lateFloor).getTime() + leadMs), leadMs)
+  if (occurrence < lateFloor || (leadMs && now >= prayerTime)) {
     await advance(tx, c.id, occurrence, next)
     return { outcome: 'stale' }
   }
@@ -154,10 +157,11 @@ async function prepare(tx: Tx, claimed: Claimed, now: Date, mailCtx: Map<string,
     await advance(tx, c.id, occurrence, next)
     return { outcome: 'ineligible' }
   }
-  const localDate = localDateOf(occurrence, c.timezone)
+  const localDate = localDateOf(prayerTime, c.timezone)
+  const slotKey = leadMs && c.kind === 'dates' ? prayerTime.toISOString() : ''
   let day: number | null
   if (campaign.start_mode === 'join') {
-    const pos = positionOf(c, campaign.cadence, await campaignEntries(tx, normalizeCampaign(campaign)), occurrence)
+    const pos = positionOf(c, campaign.cadence, await campaignEntries(tx, normalizeCampaign(campaign)), prayerTime)
     if (pos.finished) {
       await advance(tx, c.id, occurrence, null)
       return { outcome: 'finished' }
@@ -186,7 +190,7 @@ async function prepare(tx: Tx, claimed: Claimed, now: Date, mailCtx: Map<string,
   }
   const reserved = await tx
     .insertInto('pt_reminder_sent')
-    .values({ commitment_id: c.id, local_date: localDate, sent_at: now })
+    .values({ commitment_id: c.id, local_date: localDate, slot_key: slotKey, sent_at: now })
     .onConflict(oc => oc.doNothing())
     .returning('commitment_id')
     .executeTakeFirst()
@@ -212,6 +216,7 @@ async function prepare(tx: Tx, claimed: Claimed, now: Date, mailCtx: Map<string,
     cadence: campaign.cadence,
     day,
     minutes: c.duration_min,
+    prayerAt: leadMs ? { at: prayerTime, timezone: c.timezone } : null,
     prayUrl: prayUrl(ctx.siteUrl, campaignSegment(campaign, current), day, lang === site.default_language ? null : lang, claimed.org_id, sub.id),
     manageUrl: links.manageUrl,
     unsubscribeUrl: links.unsubscribeUrl,
@@ -220,13 +225,13 @@ async function prepare(tx: Tx, claimed: Claimed, now: Date, mailCtx: Map<string,
   })
   const sent: EmailLogEntry = { subscriptionId: sub.id, kind: 'reminder', subject: rendered.subject, campaignId: campaign.id, day, sentAt: now }
   // A mail client's one-click unsubscribe on a reminder leaves only its campaign.
-  return { outcome: 'send', prepared: { mail: siteMail(ctx, email.email, rendered, leave), sent, localDate, next } }
+  return { outcome: 'send', prepared: { mail: siteMail(ctx, email.email, rendered, leave), sent, localDate, slotKey, next } }
 }
 
 async function handleOne(ctx: WorkerContext, claimed: Claimed, now: Date, mailCtx: Map<string, Promise<SiteMailContext>>, log: Logger): Promise<Outcome> {
   const step = await withOrg(ctx.app, claimed.org_id, tx => prepare(tx, claimed, now, mailCtx))
   if (step.outcome !== 'send') return step.outcome
-  const { mail, sent, localDate, next } = step.prepared
+  const { mail, sent, localDate, slotKey, next } = step.prepared
   try {
     const res = await ctx.sendMail(mail)
     if (res.status === 'suppressed') {
@@ -234,8 +239,8 @@ async function handleOne(ctx: WorkerContext, claimed: Claimed, now: Date, mailCt
       return 'suppressed'
     }
   } catch (err) {
-    // Release the day so the retry after the lease expires can send it.
-    await withOrg(ctx.app, claimed.org_id, tx => tx.deleteFrom('pt_reminder_sent').where('commitment_id', '=', claimed.id).where('local_date', '=', localDate).execute())
+    // Release the reservation so the retry after the lease expires can send it.
+    await withOrg(ctx.app, claimed.org_id, tx => tx.deleteFrom('pt_reminder_sent').where('commitment_id', '=', claimed.id).where('local_date', '=', localDate).where('slot_key', '=', slotKey).execute())
     log.error('reminders.send_failed', { site: claimed.org_id, commitment: claimed.id, err })
     return 'failed'
   }
