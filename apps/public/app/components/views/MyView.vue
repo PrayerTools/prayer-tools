@@ -136,7 +136,7 @@ async function deleteAll() {
 async function setNews(grant: boolean) {
   busy.value = true
   try {
-    await $fetch('/api/my/news', { method: 'POST', body: { grant } })
+    await $fetch('/api/my/news', { method: 'POST', body: { grant, language: props.lang } })
     toast.add({ title: t('manage.saved'), color: 'success', icon: 'i-lucide-check' })
     await refreshNuxtData(`view:${route.path}`)
   } catch {

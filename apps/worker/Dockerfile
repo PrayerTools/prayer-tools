@@ -12,6 +12,7 @@ COPY apps/public/package.json apps/public/
 COPY apps/cli/package.json apps/cli/
 COPY packages/shared packages/shared
 COPY apps/admin/apps/marketing/lib apps/admin/apps/marketing/lib
+COPY apps/admin/server/marketing-hosts.ts apps/admin/server/
 COPY apps/worker apps/worker
 RUN bun install --omit=dev --filter @prayertools/worker
 ENV NODE_ENV=production

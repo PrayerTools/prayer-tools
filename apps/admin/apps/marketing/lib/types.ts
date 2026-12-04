@@ -241,6 +241,13 @@ export interface MarketingVariable {
   label: string
 }
 
+export interface MarketingCopy {
+  title: string
+  intro: string
+  // Under the audience picker: who is counted and emailed.
+  audienceNote: string
+}
+
 export interface MarketingMail {
   to: string
   fromName: string
@@ -282,17 +289,26 @@ export interface MarketingHost {
 
   languages(tx: HostTx, orgId: string): Promise<{ languages: MarketingLanguage[], defaultLanguage: string }>
   variableList: MarketingVariable[]
+  // The org's placeholders when they differ from `variableList`.
+  variableListFor?(tx: HostTx, orgId: string): Promise<MarketingVariable[]>
   // Placeholder values for one recipient (null: a preview or test send).
   variables(tx: HostTx, orgId: string, lang: string, recipient: MarketingRecipient | null): Promise<Record<string, string>>
   renderContent(tx: HostTx, orgId: string, doc: TiptapDoc, opts: { lang: string, vars: Record<string, string> }): Promise<{ html: string, text: string }>
   // Branding and footer around the body.
   wrap(tx: HostTx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }): Promise<{ html: string, text: string }>
   sender(tx: HostTx, orgId: string): Promise<MarketingSender>
+  // The Email pages' wording for the org; missing parts use the layer's.
+  copy?(tx: HostTx, orgId: string): Promise<Partial<MarketingCopy>>
+  // Whether the org can be one of the orgs in a send to several orgs (default true).
+  multiOrgSends?(tx: HostTx, orgId: string): Promise<boolean>
 
   // Lowercased addresses the org may not mail.
   suppressedAmong(tx: HostTx, orgId: string, addresses: string[]): Promise<Set<string>>
   // Channel ids opted into `purpose`. Defaults to the CRM consent state.
   consentedAmong?(tx: HostTx, channelIds: string[], purpose: string): Promise<Set<string>>
+  // Purposes that reach everyone in the audience unless they opted out,
+  // instead of only those who opted in (used when `consentedAmong` is absent).
+  optOutPurposes?: string[]
   // The org's email channel for an address, if any.
   findChannel?(tx: HostTx, orgId: string, address: string): Promise<string | null>
   withdrawConsent(tx: HostTx, channelId: string, purpose: string, capture: ConsentWithdrawal): Promise<boolean>

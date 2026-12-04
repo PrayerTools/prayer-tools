@@ -39,6 +39,29 @@ export async function defaultConsentedAmong(tx: MarketingTx, channelIds: string[
   return out
 }
 
+// Channel ids without an opt-out from `purpose`.
+async function defaultNotOptedOut(tx: MarketingTx, channelIds: string[], purpose: string): Promise<Set<string>> {
+  const out = new Set(channelIds)
+  for (let i = 0; i < channelIds.length; i += 5000) {
+    const rows = await tx
+      .selectFrom('crm_channel_consents')
+      .select('channel_id')
+      .where('purpose', '=', purpose)
+      .where('status', '=', 'opt_out')
+      .where(sql<boolean>`channel_id = any(${uuidArray(channelIds.slice(i, i + 5000))})`)
+      .execute()
+    for (const r of rows) out.delete(r.channel_id)
+  }
+  return out
+}
+
+// Channel ids that may be emailed for `purpose`.
+export async function consentedFor(host: MarketingHost, tx: MarketingTx, channelIds: string[], purpose: string): Promise<Set<string>> {
+  if (host.consentedAmong) return await host.consentedAmong(tx, channelIds, purpose)
+  if (host.optOutPurposes?.includes(purpose)) return await defaultNotOptedOut(tx, channelIds, purpose)
+  return await defaultConsentedAmong(tx, channelIds, purpose)
+}
+
 export async function defaultFindChannel(tx: MarketingTx, orgId: string, address: string): Promise<string | null> {
   const row = await tx
     .selectFrom('crm_channels')
@@ -76,7 +99,7 @@ export async function collectRecipients(host: MarketingHost, tx: MarketingTx, or
   const purposes = new Set([...byChannel.values()].flatMap(c => c.purposes))
   for (const purpose of purposes) {
     const ids = [...byChannel.values()].filter(c => c.purposes.includes(purpose)).map(c => c.channelId)
-    consented.set(purpose, host.consentedAmong ? await host.consentedAmong(tx, ids, purpose) : await defaultConsentedAmong(tx, ids, purpose))
+    consented.set(purpose, await consentedFor(host, tx, ids, purpose))
   }
 
   const out: Recipients = { eligible: [], noConsent: [], suppressed: [] }

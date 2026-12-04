@@ -5,7 +5,7 @@
 // never cause a second send; a claim left behind by a crash is failed, not
 // retried.
 import { sql, type Kysely } from 'kysely'
-import { collectRecipients, defaultConsentedAmong } from './audiences'
+import { collectRecipients, consentedFor } from './audiences'
 import { inOrg } from './db'
 import { renderEmail } from './render'
 import { addressFingerprint, signToken, unsubscribeUrls } from './tokens'
@@ -396,7 +396,7 @@ async function claimBatch(host: MarketingHost, tx: MarketingTx, orgId: string, e
   const purposes = new Set(rows.map(r => r.purpose).filter((p): p is string => !!p))
   for (const purpose of purposes) {
     const ids = rows.filter(r => r.purpose === purpose && r.channel_id).map(r => r.channel_id!)
-    const ok = host.consentedAmong ? await host.consentedAmong(tx, ids, purpose) : await defaultConsentedAmong(tx, ids, purpose)
+    const ok = await consentedFor(host, tx, ids, purpose)
     for (const r of rows) if (r.purpose === purpose && r.channel_id && !ok.has(r.channel_id) && !skip.has(r.id)) skip.set(r.id, 'no_consent')
   }
   const suppressed = await host.suppressedAmong(tx, orgId, rows.filter(r => r.address).map(r => r.address!.trim().toLowerCase()))

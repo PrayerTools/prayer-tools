@@ -53,6 +53,27 @@ export async function loadSiteMailContext(tx: Tx, orgId: string): Promise<SiteMa
   }
 }
 
+// The same for an org that isn't a site (the staff org): its name, the
+// platform's address, the default brand colour and its inbox as reply-to.
+export async function loadOrgMailContext(tx: Tx, orgId: string): Promise<SiteMailContext> {
+  const org = await tx.selectFrom('orgs').select(['slug', 'name']).where('id', '=', orgId).executeTakeFirstOrThrow()
+  const bc = brandColor(null)
+  return {
+    orgId,
+    slug: org.slug,
+    siteName: org.name,
+    siteUrl: platformOrigin(),
+    color: bc.color,
+    textOnColor: bc.textColor,
+    logoUrl: null,
+    fromName: org.name,
+    fromLocal: org.slug,
+    replyTo: await siteInboxAddress(tx, orgId, org.slug),
+    signature: {},
+    defaultLanguage: 'en'
+  }
+}
+
 export interface Rendered {
   subject: string
   html: string

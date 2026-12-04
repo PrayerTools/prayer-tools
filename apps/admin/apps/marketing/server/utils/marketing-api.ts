@@ -135,7 +135,13 @@ export interface MarketingSite {
 // Every site where the user may send site email.
 export async function marketingSendableSites(userId: string): Promise<MarketingSite[]> {
   const orgs = await listUserOrgs(userId, { permission: 'marketing.send' as never, appId: 'marketing' })
-  return orgs.map(o => ({ id: o.id, slug: o.slug, name: o.name }))
+  const host = marketingHost()
+  const sendable: MarketingSite[] = []
+  for (const o of orgs) {
+    if (host.multiOrgSends && !await marketingInOrg(o.id, tx => host.multiOrgSends!(tx, o.id))) continue
+    sendable.push({ id: o.id, slug: o.slug, name: o.name })
+  }
+  return sendable
 }
 
 export function marketingClientIp(event: H3Event): string | null {

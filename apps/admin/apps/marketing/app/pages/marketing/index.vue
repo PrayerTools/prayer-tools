@@ -26,7 +26,7 @@ const moreItems = [
 ]
 
 const emails = ref<Row[]>([])
-const meta = ref<{ site: { name: string }, canSend: boolean } | null>(null)
+const meta = ref<{ site: { name: string }, copy: { title: string, intro: string }, canSend: boolean, multiOrg: boolean } | null>(null)
 const loading = ref(true)
 const error = ref('')
 
@@ -35,7 +35,7 @@ async function load() {
   try {
     const [list, m] = await Promise.all([
       $fetch<{ emails: Row[] }>('/api/marketing/emails'),
-      $fetch<{ site: { name: string }, canSend: boolean }>('/api/marketing/meta')
+      $fetch<{ site: { name: string }, copy: { title: string, intro: string }, canSend: boolean, multiOrg: boolean }>('/api/marketing/meta')
     ])
     emails.value = list.emails
     meta.value = m
@@ -60,10 +60,10 @@ function when(e: Row): string {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-2xl font-semibold">
-          Site email
+          {{ meta?.copy.title ?? 'Email' }}
         </h1>
         <p class="text-sm text-(--ui-text-muted)">
-          Emails to people who opted in to hear from {{ meta?.site.name ?? 'this site' }}. Prayer reminders are separate and never affected.
+          {{ meta?.copy.intro }}
         </p>
       </div>
       <div
@@ -76,7 +76,7 @@ function when(e: Row): string {
           to="/marketing/new"
         />
         <UDropdownMenu
-          v-if="severalSites"
+          v-if="severalSites && meta?.multiOrg"
           :items="moreItems"
         >
           <UButton

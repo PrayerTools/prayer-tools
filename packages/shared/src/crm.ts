@@ -19,6 +19,11 @@ export const CONTACT_EMAIL_FIELD = 'contact_email'
 // `custom:<key>`.
 export const PURPOSE_SITE_UPDATES = 'site_updates'
 export const PURPOSE_PLATFORM_NEWS = 'platform_news'
+// Prayer.Tools updates to champions, held in the staff org. Opt-out: every
+// champion gets them until they unsubscribe.
+export const PURPOSE_CHAMPION_UPDATES = 'champion_updates'
+export const OPT_OUT_PURPOSES = [PURPOSE_CHAMPION_UPDATES]
+export const CHAMPION_TAG = 'champion'
 export const customPurpose = (key: string) => `custom:${key}`
 
 // Wording shown with each consent box, versioned so the proof log records
@@ -185,14 +190,15 @@ export interface ConsentCapture {
 }
 
 // Grant or withdraw one purpose. Idempotent: re-asserting the current state
-// writes no event.
+// writes no event. A withdrawal with nothing granted is a no-op, except for an
+// opt-out purpose, where it records the opt-out.
 export async function setConsent(tx: Tx, channelId: string, purpose: string, grant: boolean, capture: ConsentCapture): Promise<boolean> {
   const channel = await tx.selectFrom('crm_channels').select(['id', 'channel_type', 'value', 'normalized_value']).where('id', '=', channelId).executeTakeFirst()
   if (!channel) return false
   const status = grant ? 'opt_in' : 'opt_out'
   const existing = await tx.selectFrom('crm_channel_consents').selectAll().where('channel_id', '=', channelId).where('purpose', '=', purpose).executeTakeFirst()
   if (existing?.status === status) return false
-  if (!existing && !grant) return false
+  if (!existing && !grant && !OPT_OUT_PURPOSES.includes(purpose)) return false
   const now = new Date()
   const meta = {
     wording_key: capture.wording.key ?? null,
