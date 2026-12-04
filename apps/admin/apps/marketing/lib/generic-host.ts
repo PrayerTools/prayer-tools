@@ -1,0 +1,124 @@
+// A host for any org with a CRM: audiences are CRM consent purposes, the name
+// and sender come from the org, and the placeholders are the person's first
+// name and the org's name. Sending, suppressions, consent writes and turning
+// the body into HTML are the install's services, passed in.
+import type { AudienceMember, HostTx, MarketingHost, MarketingLanguage, MarketingSender, MarketingVariable } from './types'
+import { escapeHtml } from './render'
+
+export interface GenericAudience {
+  key: string
+  label: string
+  description?: string
+  // CRM consent purpose the audience is everyone opted into.
+  purpose: string
+}
+
+type Services = Pick<MarketingHost,
+  'personalAppId' | 'secret' | 'unsubscribeBaseUrl' | 'renderContent' | 'suppressedAmong'
+  | 'withdrawConsent' | 'send' | 'complaintCount' | 'throttlePerMinute'
+> & Partial<Pick<MarketingHost, 'consentedAmong' | 'findChannel' | 'complaintPauseRate' | 'mcpContent' | 'copy'>>
+
+export interface GenericHostOptions extends Services {
+  audiences(tx: HostTx, orgId: string): Promise<GenericAudience[]> | GenericAudience[]
+  languages?: { languages: MarketingLanguage[], defaultLanguage: string }
+  sender?(tx: HostTx, orgId: string): Promise<MarketingSender>
+  wrap?: MarketingHost['wrap']
+}
+
+const ENGLISH = { languages: [{ code: 'en', label: 'English', dir: 'ltr' as const }], defaultLanguage: 'en' }
+
+const VARIABLES: MarketingVariable[] = [
+  { key: 'first_name', label: 'First name' },
+  { key: 'org_name', label: 'Organization name' }
+]
+
+async function orgOf(tx: HostTx, orgId: string): Promise<{ slug: string, name: string }> {
+  return await tx.selectFrom('orgs').select(['slug', 'name']).where('id', '=', orgId).executeTakeFirstOrThrow()
+}
+
+function firstNameOf(name: string | null, address: string): string | null {
+  const n = (name ?? '').trim()
+  if (!n || n === address.split('@')[0]) return null
+  return n.split(/\s+/)[0]!.slice(0, 60)
+}
+
+// Verified email channels of the org's contacts opted into `purpose`.
+async function consentMembers(tx: HostTx, purpose: string, language: string): Promise<AudienceMember[]> {
+  const rows: { contactId: string, channelId: string, address: string, name: string | null, grantedAt: Date | null, contactCreated: Date }[] = await tx
+    .selectFrom('crm_channel_consents as k')
+    .innerJoin('crm_channels as ch', 'ch.id', 'k.channel_id')
+    .innerJoin('crm_contact_channels as cc', 'cc.channel_id', 'ch.id')
+    .innerJoin('records_entries as r', 'r.id', 'cc.record_id')
+    .select(['r.id as contactId', 'ch.id as channelId', 'ch.value as address', 'r.name as name', 'k.granted_at as grantedAt', 'r.created_at as contactCreated'])
+    .where('k.purpose', '=', purpose)
+    .where('k.status', '=', 'opt_in')
+    .where('ch.channel_type', '=', 'email')
+    .where('ch.verified', '=', true)
+    .where('r.record_type', '=', 'contacts')
+    .where('r.closed_at', 'is', null)
+    .execute()
+  return rows.map(r => ({
+    contactId: r.contactId,
+    channelId: r.channelId,
+    address: r.address,
+    language,
+    joinedAt: new Date(r.grantedAt ?? r.contactCreated),
+    firstName: firstNameOf(r.name, r.address)
+  }))
+}
+
+function plainWrap(orgName: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
+  const reason = `You are receiving this because you agreed to receive emails from ${orgName}.`
+  const unsubscribe = opts.unsubscribeUrl ? ` <a href="${escapeHtml(opts.unsubscribeUrl)}">Unsubscribe</a>` : ''
+  const banner = opts.test ? '<p style="background:#fef3c7;padding:8px;">Test email</p>' : ''
+  const text = [opts.test ? 'Test email\n' : '', body.text, '', '—', reason]
+  if (opts.unsubscribeUrl) text.push(`Unsubscribe: ${opts.unsubscribeUrl}`)
+  return {
+    html: `<!doctype html><html><body>${banner}${body.html}<hr><p style="font-size:12px;color:#52525b;">${escapeHtml(reason)}${unsubscribe}</p></body></html>`,
+    text: text.join('\n').trimStart()
+  }
+}
+
+export function createGenericMarketingHost(opts: GenericHostOptions): MarketingHost {
+  const { audiences, languages = ENGLISH, sender, wrap, ...services } = opts
+  return {
+    ...services,
+
+    async listAudiences(tx, orgId) {
+      return (await audiences(tx, orgId)).map(a => ({ key: a.key, label: a.label, description: a.description, purpose: a.purpose }))
+    },
+
+    async resolveAudience(tx, orgId, key) {
+      const audience = (await audiences(tx, orgId)).find(a => a.key === key)
+      return audience ? await consentMembers(tx, audience.purpose, languages.defaultLanguage) : []
+    },
+
+    async languages() {
+      return languages
+    },
+
+    variableList: VARIABLES,
+
+    async variableListFor() {
+      return VARIABLES
+    },
+
+    async variables(tx, orgId, _lang, recipient) {
+      return { first_name: recipient?.firstName || 'friend', org_name: (await orgOf(tx, orgId)).name }
+    },
+
+    async wrap(tx, orgId, lang, body, o) {
+      return wrap ? await wrap(tx, orgId, lang, body, o) : plainWrap((await orgOf(tx, orgId)).name, body, o)
+    },
+
+    async sender(tx, orgId) {
+      if (sender) return await sender(tx, orgId)
+      const org = await orgOf(tx, orgId)
+      return { fromName: org.name, fromLocal: org.slug, replyTo: null }
+    },
+
+    async multiOrgSends() {
+      return false
+    }
+  }
+}

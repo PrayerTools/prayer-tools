@@ -4,7 +4,7 @@ import { MARKETING_FAILED_REASONS, MARKETING_PAUSE_REASONS, MARKETING_SKIP_REASO
 
 definePageMeta({ middleware: 'auth' })
 
-interface Meta { site: { id: string, slug: string, name: string }, languages: MarketingLanguage[], defaultLanguage: string, variables: MarketingVariable[], canSend: boolean }
+interface Meta { site: { id: string, slug: string, name: string }, languages: MarketingLanguage[], defaultLanguage: string, variables: MarketingVariable[], copy: { audienceNote: string }, canSend: boolean }
 interface Email {
   id: string
   parent_id: string | null
@@ -343,7 +343,7 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
             Who gets it
           </h2>
           <p class="text-sm text-(--ui-text-muted)">
-            Only people who opted in on this site are counted and emailed. Addresses that bounced or complained anywhere are left out.
+            {{ meta?.copy.audienceNote }}
           </p>
           <div class="grid sm:grid-cols-2 gap-2">
             <UCheckbox

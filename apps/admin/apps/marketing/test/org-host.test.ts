@@ -1,0 +1,101 @@
+// The generic host for orgs that aren't campaign sites (the staff org), and
+// the routing that sends each org to its host.
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { withOrg } from '@prayertools/shared/db/scope'
+import { ensureSystemUser, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact } from '@prayertools/shared/crm'
+import { isCampaignSite, ptOrgMarketingOptions } from '@prayertools/shared/marketing-host'
+import { audienceCounts } from '../lib/audiences'
+import { processMarketing } from '../lib/deliver'
+import { createGenericMarketingHost } from '../lib/generic-host'
+import { routeMarketingHost } from '../lib/route-host'
+import { ptMarketingHosts } from '../../../server/marketing-hosts'
+import { addPerson, captureHost, cleanup, closeEnv, createEmail, createSite, emailRow, testEmail, testEnv, uid, useInboxDomain, type TestEnv } from './helpers'
+
+let env: TestEnv
+beforeAll(() => {
+  env = testEnv()
+})
+afterEach(async () => {
+  await cleanup(env)
+})
+afterAll(async () => {
+  await closeEnv(env)
+})
+
+// An org with no pt_site and one verified contact opted into News.
+async function createOrg(): Promise<{ orgId: string, email: string }> {
+  await ensureSystemUser(env.admin)
+  const slug = `o-${uid()}`
+  const org = await env.admin.insertInto('orgs').values({ slug, name: 'Prayer.Tools Test', created_at: new Date(), updated_at: new Date() }).returning('id').executeTakeFirstOrThrow()
+  env.orgs.push(org.id)
+  const email = testEmail(env, 'news')
+  await withOrg(env.app, org.id, async (tx) => {
+    const { channelId } = await upsertContact(tx, { email, name: 'Ruth Reader', source: 'test' })
+    await tx.updateTable('crm_channels').set({ verified: true }).where('id', '=', channelId).execute()
+    await setConsent(tx, channelId, PURPOSE_PLATFORM_NEWS, true, { wording: { key: 'consent.platform_news' }, surface: 'test', source: 'test' })
+  })
+  return { orgId: org.id, email }
+}
+
+function capturingHosts() {
+  const campaign = captureHost()
+  const org = createGenericMarketingHost({ ...ptOrgMarketingOptions, send: campaign.send })
+  return { mails: campaign.mails, host: routeMarketingHost({ shared: campaign, pick: async (tx, orgId) => await isCampaignSite(tx, orgId) ? campaign : org }) }
+}
+
+describe('routing', () => {
+  it('gives a campaign site its campaign audiences and any other org News', async () => {
+    const site = await createSite(env)
+    const { orgId } = await createOrg()
+    const siteKeys = await withOrg(env.app, site.orgId, async tx => (await ptMarketingHosts.listAudiences(tx, site.orgId)).map(a => a.key))
+    const orgAudiences = await withOrg(env.app, orgId, tx => ptMarketingHosts.listAudiences(tx, orgId))
+    expect(siteKeys).toContain('consented_updates')
+    expect(orgAudiences.map(a => [a.key, a.purpose])).toEqual([[PURPOSE_PLATFORM_NEWS, PURPOSE_PLATFORM_NEWS]])
+  })
+
+  it('leaves orgs that aren\'t sites out of sends to several orgs', async () => {
+    const site = await createSite(env)
+    const { orgId } = await createOrg()
+    expect(await withOrg(env.app, site.orgId, tx => ptMarketingHosts.multiOrgSends!(tx, site.orgId))).toBe(true)
+    expect(await withOrg(env.app, orgId, tx => ptMarketingHosts.multiOrgSends!(tx, orgId))).toBe(false)
+  })
+})
+
+describe('generic host', () => {
+  it('counts verified contacts opted into the audience\'s purpose', async () => {
+    const { orgId } = await createOrg()
+    await withOrg(env.app, orgId, async (tx) => {
+      const { channelId } = await upsertContact(tx, { email: testEmail(env, 'out'), name: 'Not Opted', source: 'test' })
+      await tx.updateTable('crm_channels').set({ verified: true }).where('id', '=', channelId).execute()
+    })
+    const counts = await withOrg(env.app, orgId, tx => audienceCounts(ptMarketingHosts, tx as never, orgId, [PURPOSE_PLATFORM_NEWS]))
+    expect(counts.combined).toBe(1)
+  })
+
+  it('sends News from the org, branded as the org, with a one-click unsubscribe', async () => {
+    await useInboxDomain(env)
+    const { orgId, email } = await createOrg()
+    const { host, mails } = capturingHosts()
+    const emailId = await createEmail(env, orgId, { audiences: [PURPOSE_PLATFORM_NEWS] })
+    await processMarketing({ adminDb: env.admin, appDb: env.app, host, now: new Date(), limit: 100, log: () => {} })
+    expect(mails).toHaveLength(1)
+    const mail = mails[0]!
+    expect(mail.to).toBe(email)
+    expect(mail.orgId).toBe(orgId)
+    expect(mail.fromName).toBe('Prayer.Tools Test')
+    expect(mail.subject).toBe('Hello Ruth')
+    expect(mail.html).toContain('Prayer.Tools Test')
+    expect(mail.unsubscribeUrl).toBeTruthy()
+    expect((await emailRow(env, orgId, emailId)).sent).toBe(1)
+  })
+
+  it('keeps campaign sites on the campaign host', async () => {
+    const site = await createSite(env)
+    await addPerson(env, site)
+    const { host, mails } = capturingHosts()
+    await createEmail(env, site.orgId)
+    await processMarketing({ adminDb: env.admin, appDb: env.app, host, now: new Date(), limit: 100, log: () => {} })
+    expect(mails).toHaveLength(1)
+    expect(mails[0]!.replyTo).toBe('champion@test.example')
+  })
+})
