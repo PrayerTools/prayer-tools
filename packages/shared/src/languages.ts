@@ -87,7 +87,7 @@ export function languageDir(code: string): 'ltr' | 'rtl' {
 
 // Picks the language to serve: the wanted one when the site offers it,
 // otherwise the site's default.
-export function pickLanguage(wanted: string | null | undefined, siteLanguages: string[], siteDefault: string): string {
+export function pickLanguage(wanted: string | null | undefined, siteLanguages: readonly string[], siteDefault: string): string {
   if (wanted && siteLanguages.includes(wanted)) return wanted
   if (wanted) {
     const base = wanted.toLowerCase().split(/[-_]/)[0]
@@ -98,7 +98,7 @@ export function pickLanguage(wanted: string | null | undefined, siteLanguages: s
 }
 
 // Best match from an Accept-Language header among the site's languages.
-export function negotiateLanguage(acceptLanguage: string | null | undefined, siteLanguages: string[], siteDefault: string): string {
+export function negotiateLanguage(acceptLanguage: string | null | undefined, siteLanguages: readonly string[], siteDefault: string): string {
   if (!acceptLanguage) return siteDefault
   const wanted = acceptLanguage
     .split(',')

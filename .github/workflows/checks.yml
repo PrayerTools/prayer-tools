@@ -1,0 +1,47 @@
+name: Checks
+
+# Typecheck and tests. Runs on pull requests, and images.yml calls it before
+# building, so no image (staging or production) is built from a failing commit.
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16.16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      PT_TEST_DB: pt_test
+      PT_PG_PORT: '5432'
+      PG_SUPERUSER_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun run setup
+
+      - run: bun run typecheck
+
+      - name: Create the test database
+        run: bun run scripts/db-setup.ts "$PT_TEST_DB"
+
+      - run: bun run test

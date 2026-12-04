@@ -10,7 +10,7 @@
     "build": "nuxt build",
     "start": "node .output/server/index.mjs",
     "preview": "nuxt preview",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "bun scripts/typecheck.ts",
     "lint": "eslint ."
   },
   "dependencies": {

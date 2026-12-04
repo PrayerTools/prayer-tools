@@ -25,7 +25,7 @@ DATABASE_URL=… bun run scripts/migrate.ts    # migrations without booting the 
 bun pt --help                         # CLI for platform libraries (apps/cli): login, libraries push/pull/publish/delete
 
 bun run test        # shared, worker (test DB), public, marketing (test DB)
-bun run typecheck   # packages/shared only; apps: bun run --cwd apps/admin typecheck / --cwd apps/public typecheck
+bun run typecheck   # shared, public, admin (admin skips errors inside Nuxtinator layers); one app: bun run --cwd apps/<app> typecheck
 bun run --cwd apps/admin lint
 bun run smoke       # e2e against running dev servers; needs ADMIN_URL, DATABASE_URL, PUBLIC_URL, ADMIN_DATABASE_URL
 ```
