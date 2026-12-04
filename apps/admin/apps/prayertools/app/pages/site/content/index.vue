@@ -3,7 +3,7 @@
 // it falls on) and a language, then write what each section shows that day.
 // A section is a site library: a ready-made prayer guide the site follows
 // (the first edit gives the site its own copy), or content written for the site.
-import { campaignLength } from '@prayertools/shared/setup'
+import { campaignLength, contentTemplateKey } from '@prayertools/shared/setup'
 import { entryDate, entryNumber } from '@prayertools/shared/schedule'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import { tiptapToHtml } from '@prayertools/shared/tiptap'
@@ -787,7 +787,7 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
       <template #body>
         <div class="space-y-5">
           <PtLibraryCatalog
-            :template="campaign?.template_key"
+            :template="campaign ? contentTemplateKey(campaign) : null"
             :cadence="campaign?.cadence"
             :length="campaign ? ptCampaignEntries(campaign) : null"
             :site-languages="site?.site.languages ?? []"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyTemplate, campaignEndDate, campaignLength, handOnCampaign, offeredTemplates, suggestedStartDate, campaignStatus, campaignType, campaignsOverlap, defaultDuration, displayLength, durationOptions, durationRule, frequencyOptions, goalTarget, monthlyStartDate, overlappingCampaign, pickCurrentCampaign, slotMinutes, suggestCampaignSlug, suggestSideSlug, validateSetup, type CampaignDates } from '../src/setup'
+import { applyTemplate, campaignEndDate, contentTemplateKey, campaignLength, handOnCampaign, offeredTemplates, suggestedStartDate, campaignStatus, campaignType, campaignsOverlap, defaultDuration, displayLength, durationOptions, durationRule, frequencyOptions, goalTarget, monthlyStartDate, overlappingCampaign, pickCurrentCampaign, slotMinutes, suggestCampaignSlug, suggestSideSlug, validateSetup, type CampaignDates } from '../src/setup'
 
 const NY = 'America/New_York'
 
@@ -128,14 +128,28 @@ describe('side campaigns', () => {
 })
 
 describe('offeredTemplates', () => {
-  it('offers Ramadan in the months before it starts, and building your own and the crisis template always', () => {
-    expect(offeredTemplates('2026-10-28')).toEqual(['generic', 'ramadan', 'disaster_4'])
-    expect(offeredTemplates('2026-03-01')).toEqual(['generic', 'disaster_4'])
+  it('offers Ramadan in the months before it starts, and building your own, the crisis and ongoing templates always', () => {
+    expect(offeredTemplates('2026-10-28')).toEqual(['generic', 'ramadan', 'disaster_4', 'ongoing'])
+    expect(offeredTemplates('2026-03-01')).toEqual(['generic', 'disaster_4', 'ongoing'])
   })
 
   it('starts a 4-day crisis campaign tomorrow', () => {
     expect(suggestedStartDate('disaster_4', '2026-11-16')).toBe('2026-11-17')
     expect(suggestedStartDate('generic', '2026-11-16')).toBeNull()
+  })
+})
+
+describe('contentTemplateKey', () => {
+  const dated = { start_mode: 'date' as const, end_mode: 'date' as const }
+  it('suggests Ramadan content for a campaign without a template whose dates fall in Ramadan', () => {
+    expect(contentTemplateKey({ ...dated, template_key: 'generic', start_date: '2027-02-08', end_date: '2027-03-09' })).toBe('ramadan')
+    expect(contentTemplateKey({ ...dated, template_key: null, start_date: '2027-03-01', end_date: '2027-03-20' })).toBe('ramadan')
+    expect(contentTemplateKey({ ...dated, template_key: 'generic', start_date: '2027-04-01', end_date: '2027-04-30' })).toBe('generic')
+  })
+
+  it('keeps a template with topics, and campaigns without both dates', () => {
+    expect(contentTemplateKey({ ...dated, template_key: 'disaster_4', start_date: '2027-02-10', end_date: '2027-02-13' })).toBe('disaster_4')
+    expect(contentTemplateKey({ start_mode: 'date', end_mode: 'none', template_key: 'ongoing', start_date: '2027-02-08', end_date: null })).toBe('ongoing')
   })
 })
 

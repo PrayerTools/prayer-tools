@@ -1,4 +1,4 @@
-import { SETUP_DEFAULTS, suggestedStartDate } from '@prayertools/shared/setup'
+import { SETUP_DEFAULTS, getTemplate, suggestedStartDate, type CampaignPurpose } from '@prayertools/shared/setup'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import type { SitePlaceWording } from '@prayertools/shared/place'
 import type { PersonalTemplateSetup } from '@prayertools/shared/db/schema'
@@ -10,6 +10,8 @@ import type { PtCampaign } from '../utils/pt-campaign-ui'
 // campaign, the campaign page), edited with PtCampaignFields.
 export interface PtCampaignDraft {
   templateKey: string
+  // What the campaign is for; null on a new campaign until the champion answers.
+  purpose: CampaignPurpose | null
   // One of the champion's own (or shared) templates the campaign starts from.
   personalTemplateId: string | null
   name: string
@@ -38,6 +40,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
   const { data: meta } = usePtMeta()
   const draft = ref<PtCampaignDraft>({
     templateKey: 'generic',
+    purpose: null,
     personalTemplateId: null,
     name: '',
     setup: { start_mode: 'date', start_date: null, end_mode: 'date', end_date: null, length_days: null, goal: null, cadence: 'daily', track_time: SETUP_DEFAULTS.track_time, goal_target: null, slot_min: null },
@@ -55,6 +58,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
   function fillFrom(c: PtCampaign, { dates = true } = {}) {
     draft.value = {
       templateKey: c.template_key ?? 'generic',
+      purpose: getTemplate(c.template_key).purpose,
       personalTemplateId: null,
       name: c.name,
       setup: { start_mode: c.start_mode, start_date: dates ? c.start_date : null, end_mode: c.end_mode, end_date: dates ? c.end_date : null, length_days: c.length_days, goal: c.goal, cadence: c.cadence, track_time: c.track_time, goal_target: c.goal_target, slot_min: c.slot_min ?? null },
@@ -70,6 +74,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
   function chooseTemplate(key: string) {
     const d = draft.value
     d.templateKey = key
+    d.purpose = getTemplate(key).purpose
     d.personalTemplateId = null
     personalLength.value = null
     const t = meta.value?.templates.find(x => x.key === key)
@@ -89,6 +94,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
   function choosePersonalTemplate(t: PtPersonalTemplateOption) {
     const d = draft.value
     d.templateKey = t.template_key ?? 'generic'
+    d.purpose = null
     d.personalTemplateId = t.id
     const { length_days, ...answers } = t.setup
     d.setup = { ...d.setup, ...answers }

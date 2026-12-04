@@ -47,8 +47,14 @@ export const SETUP_DEFAULTS: SetupAnswers = {
   track_time: true
 }
 
+// What a campaign is for, asked before anything else when one is created;
+// each template answers one of them.
+export type CampaignPurpose = 'season' | 'crisis' | 'place' | 'other'
+export const CAMPAIGN_PURPOSES: readonly CampaignPurpose[] = ['season', 'crisis', 'place', 'other']
+
 export interface CampaignTemplate {
   key: string
+  purpose: CampaignPurpose
   // Pre-filled answers. `length_days` with a date start becomes an end date
   // `length_days - 1` days after the chosen start.
   setup: Partial<SetupAnswers>
@@ -67,6 +73,7 @@ export interface CampaignTemplate {
 export const TEMPLATES: readonly CampaignTemplate[] = [
   {
     key: 'generic',
+    purpose: 'other',
     setup: {},
     open: ['start_mode', 'start_date', 'end_mode', 'end_date', 'length_days', 'goal', 'cadence', 'track_time'],
     topics: [],
@@ -75,6 +82,7 @@ export const TEMPLATES: readonly CampaignTemplate[] = [
   },
   {
     key: 'ramadan',
+    purpose: 'season',
     setup: { start_mode: 'date', end_mode: 'date', length_days: 30, cadence: 'daily' },
     open: ['start_date', 'goal', 'track_time'],
     topics: ['ramadan'],
@@ -84,6 +92,7 @@ export const TEMPLATES: readonly CampaignTemplate[] = [
   },
   {
     key: 'disaster_4',
+    purpose: 'crisis',
     setup: { start_mode: 'date', end_mode: 'date', length_days: 4, cadence: 'daily' },
     open: ['start_date', 'goal', 'track_time'],
     topics: ['crisis'],
@@ -91,7 +100,17 @@ export const TEMPLATES: readonly CampaignTemplate[] = [
     cta: 'next_campaign'
   },
   {
+    key: 'ongoing',
+    purpose: 'place',
+    setup: { start_mode: 'date', end_mode: 'none' },
+    open: ['start_mode', 'start_date', 'end_mode', 'end_date', 'length_days', 'goal', 'cadence', 'track_time'],
+    topics: [],
+    hiddenSections: [],
+    cta: 'none'
+  },
+  {
     key: 'anytime',
+    purpose: 'place',
     setup: { start_mode: 'join', end_mode: 'days', length_days: null, cadence: 'daily' },
     open: ['cadence', 'goal', 'track_time'],
     topics: [],
@@ -129,10 +148,19 @@ export function monthlyStartDate(date: string, today: string): string {
 export const RAMADAN_OFFER_DAYS = 180
 
 // Templates a new campaign can start from on `today`; "generic" (build your own)
-// is always first, and the crisis template is always offered.
+// is always first, and the crisis and ongoing templates are always offered.
 export function offeredTemplates(today: string): string[] {
   const ramadan = suggestedStartDate('ramadan', today)
-  return ['generic', ...(ramadan && daysBetween(today, ramadan) <= RAMADAN_OFFER_DAYS ? ['ramadan'] : []), 'disaster_4']
+  return ['generic', ...(ramadan && daysBetween(today, ramadan) <= RAMADAN_OFFER_DAYS ? ['ramadan'] : []), 'disaster_4', 'ongoing']
+}
+
+// The template whose prayer content suits a campaign: its own, or for a
+// campaign from a template without topics, Ramadan when its dates fall in Ramadan.
+export function contentTemplateKey(c: { template_key: string | null, start_mode: StartMode, start_date: string | null, end_mode: EndMode, end_date: string | null }): string {
+  const key = c.template_key ?? 'generic'
+  if (getTemplate(key).topics.length || c.start_mode !== 'date' || c.end_mode !== 'date' || !c.start_date || !c.end_date) return key
+  const { start_date: start, end_date: end } = c
+  return RAMADAN_START_DATES.some(d => start <= addDays(d, 29) && end >= d) ? 'ramadan' : key
 }
 
 // A built-in template with the answers of a champion's own template laid
