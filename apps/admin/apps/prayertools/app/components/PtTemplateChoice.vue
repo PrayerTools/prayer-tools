@@ -87,24 +87,23 @@ const optionClass = (selected: boolean) => selected ? 'border-(--ui-primary) rin
               <span class="flex-1 min-w-0">
                 <span class="flex items-center justify-between gap-2">
                   <span class="font-medium">{{ t.label }}</span>
-                  <UBadge
+                  <span
                     v-if="t.startsIn"
-                    :label="t.startsIn"
-                    variant="subtle"
-                    size="sm"
-                  />
+                    class="shrink-0 rounded-full border border-(--ui-primary)/45 bg-(--ui-primary)/10 px-2 py-0.5 text-xs text-(--ui-primary)"
+                  >{{ t.startsIn }}</span>
                 </span>
                 <span class="block text-sm text-(--ui-text-muted) mt-0.5">{{ t.description }}</span>
                 <span class="flex flex-wrap gap-1.5 mt-2">
-                  <UBadge
+                  <span
                     v-for="f in t.facts"
                     :key="f.label"
-                    :icon="f.icon"
-                    :label="f.label"
-                    color="neutral"
-                    variant="outline"
-                    size="sm"
-                  />
+                    class="inline-flex items-center gap-1 rounded-full border border-(--ui-border) px-2 py-0.5 text-xs text-(--ui-text-muted)"
+                  >
+                    <UIcon
+                      :name="f.icon"
+                      class="size-3.5 shrink-0"
+                    />{{ f.label }}
+                  </span>
                 </span>
               </span>
             </span>
