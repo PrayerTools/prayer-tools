@@ -17,10 +17,15 @@ export const PT_LABELS = {
     anytime: 'Start anytime'
   } as Record<string, string>,
   templateDescription: {
-    generic: 'You choose the dates, goal and rhythm.',
+    generic: 'Nothing filled in. You choose the dates, goal, rhythm and content.',
     ramadan: 'About 30 days of daily prayer through the month of Ramadan.',
     disaster_4: 'A short, urgent campaign after a disaster.',
     anytime: 'No start date. Each person begins at day 1 when they sign up.'
+  } as Record<string, string>,
+  // The prayer content a template suggests first in the content step.
+  templateContent: {
+    ramadan: 'Ramadan prayer guides',
+    disaster_4: 'Crisis prayer guides'
   } as Record<string, string>,
   goalDescription: {
     people: 'Count how many people commit to pray. The easiest goal to picture and share, such as "100 people praying 15 minutes".',

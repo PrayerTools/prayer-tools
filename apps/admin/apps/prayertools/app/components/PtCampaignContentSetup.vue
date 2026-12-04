@@ -9,7 +9,7 @@
 // wizard calls it on Continue.
 import type { SetupState } from './PtSetupForm.vue'
 import { todayIn } from '@prayertools/shared/dates'
-import { monthlyStartDate } from '@prayertools/shared/setup'
+import { contentTemplateKey, monthlyStartDate } from '@prayertools/shared/setup'
 
 const props = defineProps<{
   campaign: { id: string, cadence: SetupState['cadence'], goal: SetupState['goal'], timezone: string, start_mode: SetupState['start_mode'], start_date: string | null, end_mode: SetupState['end_mode'], end_date: string | null, length_days: number | null }
@@ -119,7 +119,9 @@ const hasOwn = computed(() => (content.value?.libraries ?? []).some(l => !l.libr
 // Writing one's own comes first; a campaign without content of its own opens
 // on the catalog when it already uses a library or its template suggests some.
 const hasLibrary = computed(() => (content.value?.libraries ?? []).some(l => l.libraryId))
-const suggestsLibraries = computed(() => !!meta.value?.templates.find(x => x.key === props.templateKey)?.topics.length)
+// The catalog suggests by the campaign's content template: its own, or Ramadan for a campaign whose dates fall in it.
+const catalogTemplate = computed(() => contentTemplateKey({ ...props.campaign, template_key: props.templateKey }))
+const suggestsLibraries = computed(() => !!meta.value?.templates.find(x => x.key === catalogTemplate.value)?.topics.length)
 const source = ref<'existing' | 'own'>('own')
 watch([hasOwn, hasLibrary, suggestsLibraries], ([own, library, suggests]) => {
   if (!own && (library || suggests)) source.value = 'existing'
@@ -252,7 +254,7 @@ defineExpose({ save })
       />
       <PtLibraryCatalog
         v-if="source === 'existing'"
-        :template="templateKey"
+        :template="catalogTemplate"
         :cadence="cadence"
         :length="ptCampaignEntries({ ...campaign, cadence })"
         :site-languages="site?.site.languages ?? []"

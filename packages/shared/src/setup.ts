@@ -135,6 +135,19 @@ export function offeredTemplates(today: string): string[] {
   return ['generic', ...(ramadan && daysBetween(today, ramadan) <= RAMADAN_OFFER_DAYS ? ['ramadan'] : []), 'disaster_4']
 }
 
+// Whether dates from `start` to `end` overlap the 30 days from a Ramadan start.
+export function overlapsRamadan(start: string, end: string): boolean {
+  return RAMADAN_START_DATES.some(d => start <= addDays(d, 29) && end >= d)
+}
+
+// The template whose prayer content suits a campaign: its own, or for a
+// campaign from a template without topics, Ramadan when its dates fall in Ramadan.
+export function contentTemplateKey(c: { template_key: string | null, start_mode: StartMode, start_date: string | null, end_mode: EndMode, end_date: string | null }): string {
+  const key = c.template_key ?? 'generic'
+  if (getTemplate(key).topics.length || c.start_mode !== 'date' || c.end_mode !== 'date' || !c.start_date || !c.end_date) return key
+  return overlapsRamadan(c.start_date, c.end_date) ? 'ramadan' : key
+}
+
 // A built-in template with the answers of a champion's own template laid
 // over it (`length_days` of a dated campaign is its length, as in TEMPLATES).
 export function withPersonalSetup(key: string | null, setup: Partial<SetupAnswers>): CampaignTemplate {

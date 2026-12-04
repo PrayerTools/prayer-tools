@@ -5,11 +5,14 @@
 // and timezone.
 // The draft comes from usePtCampaignDraft; choosing a template emits `choose`
 // for its chooseTemplate, and one of the champion's own (`withPersonal`)
-// `choosePersonal` for its choosePersonalTemplate.
+// `choosePersonal` for its choosePersonalTemplate. A blank campaign whose name
+// or dates point to Ramadan is offered the Ramadan template.
+import { offeredTemplates, overlapsRamadan, suggestedStartDate } from '@prayertools/shared/setup'
+import { todayIn } from '@prayertools/shared/dates'
 import type { PtCampaignDraft, PtPersonalTemplateOption } from '../composables/usePtCampaignDraft'
 import { PT_PEOPLE_GROUP_HELP } from '../utils/pt-campaign-ui'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   withTemplate?: boolean
   withPersonal?: boolean
   withPlaceWording?: boolean
@@ -23,6 +26,15 @@ withDefaults(defineProps<{
 }>(), { withTemplate: false, withPersonal: false, withPlaceWording: false, withPeopleGroup: false, withCadence: true, withLength: true, lockTemplate: false, dated: false, languages: () => [], disabled: false })
 const draft = defineModel<PtCampaignDraft>({ required: true })
 const emit = defineEmits<{ choose: [key: string], choosePersonal: [template: PtPersonalTemplateOption] }>()
+
+const keepBlank = ref(false)
+const ramadanStart = computed(() => offeredTemplates(todayIn(draft.value.timezone)).includes('ramadan') ? suggestedStartDate('ramadan', todayIn(draft.value.timezone)) : null)
+const looksLikeRamadan = computed(() => {
+  const d = draft.value
+  if (!props.withTemplate || keepBlank.value || !ramadanStart.value || d.templateKey !== 'generic' || d.personalTemplateId) return false
+  const { start_mode, end_mode, start_date, end_date } = d.setup
+  return /ramadan|ramazan|ramadhan|رمضان/i.test(d.name) || (start_mode === 'date' && end_mode === 'date' && !!start_date && !!end_date && overlapsRamadan(start_date, end_date))
+})
 </script>
 
 <template>
@@ -51,6 +63,16 @@ const emit = defineEmits<{ choose: [key: string], choosePersonal: [template: PtP
       <UInput
         v-model="draft.name"
         class="w-full"
+      />
+      <UAlert
+        v-if="looksLikeRamadan"
+        color="primary"
+        variant="subtle"
+        icon="i-lucide-lightbulb"
+        title="This sounds like a Ramadan campaign"
+        :description="`The Ramadan template sets the dates for Ramadan ${ramadanStart!.slice(0, 4)} and suggests Ramadan prayer guides.`"
+        :actions="[{ label: 'Use the Ramadan template', onClick: () => emit('choose', 'ramadan') }, { label: 'Keep it blank', color: 'neutral', variant: 'outline', onClick: () => (keepBlank = true) }]"
+        class="mt-3"
       />
     </UFormField>
     <slot name="after-name" />
