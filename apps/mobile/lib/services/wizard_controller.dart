@@ -8,6 +8,7 @@ import '../models/campaign.dart';
 import 'app_log.dart';
 import 'locale_controller.dart';
 import 'news_signup_service.dart';
+import 'campaign_subscription_flow.dart';
 import 'campaigns_service.dart';
 import 'prayer_need_ranking.dart';
 import 'referral_controller.dart';
@@ -47,8 +48,10 @@ class WizardController extends ChangeNotifier {
   // Groups already offered this session, so "Pick another group" walks down
   // the ranking instead of offering the same one again.
   final Set<String> _offeredSlugs = {};
-  // The auto-pick the user continued with, so it can be swapped out if they
-  // come back and pick another rather than ending up following both.
+  // The group this wizard subscribed the user to (an auto-pick they continued
+  // with, or a group they confirmed from the list), so it can be swapped out if
+  // they come back and choose another rather than ending up following both.
+  // Null when the group they chose was already followed before the wizard.
   String? _subscribedPickSlug;
   // Whether the reminder step was reached through the auto-pick, for back().
   bool _reminderFromAutoPick = false;
@@ -280,22 +283,41 @@ class WizardController extends ChangeNotifier {
   }
 
   /// "Continue with this group": follows the picked group and moves on to
-  /// reminders. Replaces an earlier auto-pick the user continued with and
-  /// then came back from, so they don't end up following both.
+  /// reminders.
   Future<void> continueWithPickedGroup() async {
     final g = _pickedGroup;
     if (g == null) return;
-    final previous = _subscribedPickSlug;
-    if (previous != null && previous != g.slug) {
-      await removeCampaign(previous);
-    }
-    await addCampaign(
-      SubscribedCampaign(slug: g.slug, name: g.name, imageUrl: g.imageUrl),
-    );
-    _subscribedPickSlug = g.slug;
+    await _subscribe(g);
     if (_disposed) return;
     _reminderFromAutoPick = true;
     _set(WizardStep.reminder);
+  }
+
+  /// The confirm step's Continue: follows the candidate group and moves on to
+  /// reminders.
+  Future<void> confirmCandidateCampaign() async {
+    final g = _candidateCampaign;
+    if (g == null) return;
+    await _subscribe(g);
+    if (_disposed) return;
+    next();
+  }
+
+  /// Follows [g], first dropping a different group this wizard subscribed to
+  /// earlier — along with any reminders the user set for it on the reminder
+  /// step — so going back and choosing again replaces the first choice.
+  Future<void> _subscribe(Campaign g) async {
+    final previous = _subscribedPickSlug;
+    if (previous != null && previous != g.slug) {
+      await removeCampaignAndReminders(previous);
+      _subscribedPickSlug = null;
+    }
+    final added = await addCampaign(
+      SubscribedCampaign(slug: g.slug, name: g.name, imageUrl: g.imageUrl),
+    );
+    // Only a group this wizard added is the wizard's to swap out later; one
+    // the user already followed stays followed.
+    if (added) _subscribedPickSlug = g.slug;
   }
 
   /// Picks the neediest group not yet offered (nor already followed) into

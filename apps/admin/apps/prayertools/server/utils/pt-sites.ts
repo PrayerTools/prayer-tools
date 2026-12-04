@@ -153,6 +153,7 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
     if (name.length < 2 || name.length > 80) ptBadRequest('Name must be 2–80 characters.')
     if (containsBlockedWord(name)) ptBadRequest('Please choose another name.')
     await tx.updateTable('orgs').set({ name, updated_at: new Date().toISOString() }).where('id', '=', ctx.orgId).execute()
+    await tx.updateTable('pt_directory_entry').set({ name }).where('org_id', '=', ctx.orgId).execute()
   }
   if ('timezone' in b) {
     if (!isValidTimezone(b.timezone)) ptBadRequest('Unknown timezone.')
@@ -166,6 +167,7 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
     if (def !== site.default_language && !isUiLanguage(def)) ptBadRequest(DEFAULT_LANGUAGE_ERROR)
     patch.languages = pgArray(languages)
     patch.default_language = def
+    if (Array.isArray(b.languages)) await tx.updateTable('pt_directory_entry').set({ languages: pgArray(languages) } as never).where('org_id', '=', ctx.orgId).execute()
   }
   if ('branding' in b) patch.branding = jsonb(ptBranding(b.branding))
   if ('email_identity' in b) {

@@ -3,7 +3,6 @@ import 'package:mobile_prayer_tools/layouts/page_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
-import '../../services/subscribed_campaigns_controller.dart';
 import '../../services/wizard_controller.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -18,14 +17,8 @@ class WizardStepCampaignConfirm extends StatelessWidget {
 
   final WizardController controller;
 
-  Future<void> _onContinue(BuildContext context) async {
-    final g = controller.candidateCampaign;
-    if (g == null) return;
-    await addCampaign(
-      SubscribedCampaign(slug: g.slug, name: g.name, imageUrl: g.imageUrl),
-    );
-    controller.next();
-  }
+  Future<void> _onContinue(BuildContext context) =>
+      controller.confirmCandidateCampaign();
 
   @override
   Widget build(BuildContext context) {

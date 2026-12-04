@@ -40,7 +40,8 @@ final ValueNotifier<Set<String>> prayedTodayController =
     ValueNotifier<Set<String>>(<String>{});
 
 bool _isToday(String isoTimestamp) {
-  final when = DateTime.parse(isoTimestamp).toLocal();
+  final when = DateTime.tryParse(isoTimestamp)?.toLocal();
+  if (when == null) return false;
   final now = DateTime.now();
   return when.year == now.year &&
       when.month == now.month &&
@@ -61,10 +62,21 @@ Future<List<PrayerRecord>> loadPrayerHistory() async {
   final prefs = SharedPreferencesAsync();
   final raw = await prefs.getString(_historyKey);
   if (raw == null) return [];
-  final list = jsonDecode(raw) as List<dynamic>;
-  return list
-      .map((e) => PrayerRecord.fromJson(e as Map<String, dynamic>))
-      .toList();
+  try {
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list
+        .map((e) => PrayerRecord.fromJson(e as Map<String, dynamic>))
+        .toList();
+  } catch (e) {
+    // Reached before runApp (through refreshPrayedToday), so a corrupt blob
+    // must not wedge startup. Losing the local history is the lesser harm.
+    developer.log(
+      'failed to decode prayer history',
+      name: 'prayer_history_service',
+      error: e,
+    );
+    return [];
+  }
 }
 
 Future<void> clearPrayerHistory() async {

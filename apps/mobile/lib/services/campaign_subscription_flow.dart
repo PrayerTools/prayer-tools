@@ -27,7 +27,7 @@ Future<bool> addCampaignFlow(
   if (current.isFull) {
     final dropped = await showSwapCampaignModal(context, incomingName: name);
     if (dropped == null) return false;
-    await _removeCampaign(dropped);
+    await removeCampaignAndReminders(dropped);
   } else {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -76,7 +76,7 @@ Future<bool> removeCampaignFlow(
   );
   if (!confirmed) return false;
 
-  await _removeCampaign(slug);
+  await removeCampaignAndReminders(slug);
   return true;
 }
 
@@ -84,7 +84,7 @@ Future<bool> removeCampaignFlow(
 /// reminders (which reschedules notifications), forget the subscription, and
 /// tell the server. Reminders go first so a failure leaves the user with a
 /// group they can still see rather than alarms for one they cannot.
-Future<void> _removeCampaign(String slug) async {
+Future<void> removeCampaignAndReminders(String slug) async {
   final group = campaignsController.value.bySlug(slug);
   if (group == null) return;
   await deleteRemindersForGroup(slug);
