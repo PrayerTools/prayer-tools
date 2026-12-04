@@ -45,6 +45,10 @@ describe('reminder sweep', () => {
     ctx.setNow(new Date('2026-03-08T05:30:00Z'))
     expect((await runReminderSweep(ctx, ctx.log)).outcomes.sent).toBe(1)
     expect(mailsTo(ctx.mails, email).map(mail => mail.text)).toEqual([expect.stringContaining('/pray/2'), expect.stringContaining('/pray/2')])
+    const [early] = mailsTo(ctx.mails, email)
+    expect(early!.text).toMatch(/Your prayer time is at 12:30\s?AM/)
+    expect(early!.text).toContain('(America/New_York)')
+    expect(early!.text).not.toContain('It is time to pray')
     expect(await sentDates(orgId, id)).toEqual(['2026-03-08', '2026-03-08'])
   })
   it('sends a New York 07:00 daily reminder across the March DST change and advances it', async () => {

@@ -20,7 +20,8 @@
     "or": "o",
     "save": "Guardar",
     "cancel": "Cancelar",
-    "ok": "Aceptar"
+    "ok": "Aceptar",
+    "retry": "Reintentar"
   },
   "preview": {
     "banner": "Vista previa: este sitio aún no está publicado. Solo las personas con el enlace de vista previa pueden verlo.",

@@ -101,15 +101,17 @@ export function nextOccurrence(rule: CommitmentRule, after: Date): Date | null {
   return null
 }
 
-// When the reminder email for a commitment is next due. Paused or ended
-// commitments have none.
+// How long before a prayer time its reminder email goes out.
 export function reminderLeadMs(goal: string): number {
   return goal === 'coverage' ? 2 * 60 * 60_000 : 0
 }
 
+// When the reminder email for the first prayer time after `after` is due.
+// Within the lead it is already past, and the worker sends it right away.
+// Paused or ended commitments have none.
 export function nextReminderUtc(rule: CommitmentRule, after: Date = new Date(), leadMs = 0): Date | null {
   if (rule.paused) return null
-  const prayer = nextOccurrence(rule, new Date(after.getTime() + leadMs))
+  const prayer = nextOccurrence(rule, after)
   return prayer ? new Date(prayer.getTime() - leadMs) : null
 }
 

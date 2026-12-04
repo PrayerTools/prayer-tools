@@ -148,7 +148,7 @@ async function prepare(tx: Tx, claimed: Claimed, now: Date, mailCtx: Map<string,
   const leadMs = reminderLeadMs(campaign.goal)
   const prayerTime = new Date(occurrence.getTime() + leadMs)
   const lateFloor = new Date(now.getTime() - MAX_LATE_MS)
-  const next = nextReminderUtc(rule, occurrence > lateFloor ? occurrence : lateFloor, leadMs)
+  const next = nextReminderUtc(rule, new Date((occurrence > lateFloor ? occurrence : lateFloor).getTime() + leadMs), leadMs)
   if (occurrence < lateFloor || (leadMs && now >= prayerTime)) {
     await advance(tx, c.id, occurrence, next)
     return { outcome: 'stale' }
@@ -216,6 +216,7 @@ async function prepare(tx: Tx, claimed: Claimed, now: Date, mailCtx: Map<string,
     cadence: campaign.cadence,
     day,
     minutes: c.duration_min,
+    prayerAt: leadMs ? { at: prayerTime, timezone: c.timezone } : null,
     prayUrl: prayUrl(ctx.siteUrl, campaignSegment(campaign, current), day, lang === site.default_language ? null : lang, claimed.org_id, sub.id),
     manageUrl: links.manageUrl,
     unsubscribeUrl: links.unsubscribeUrl,

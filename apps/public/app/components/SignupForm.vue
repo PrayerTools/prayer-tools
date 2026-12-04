@@ -70,6 +70,8 @@ const step = ref(1)
 const stepHeadingId = useId()
 const stepHeading = ref<HTMLHeadingElement | null>(null)
 const stepTitles = ['signup.commitment_title', 'signup.when_title', 'signup.contact_info']
+// Rule errors the server reports that only step 1 can fix; the rest belong to step 2.
+const STEP_ONE_FIELDS = ['duration_min', 'frequency', 'days_of_week', 'day_of_month', 'kind']
 const showContact = computed(() => !isCoverage.value || step.value === 3)
 const selectedDate = ref<string>()
 const dateCalendarOpen = ref(false)
@@ -106,8 +108,8 @@ const lastCalendarDate = computed(() => {
 })
 const selectedDateLabel = computed(() => dateOptions.value.find(option => option.value === date.value)?.label)
 
-function selectCalendarDate(value: DateValue | undefined) {
-  if (!value) return
+function selectCalendarDate(value: DateValue | DateValue[] | { start?: DateValue, end?: DateValue } | null | undefined) {
+  if (!value || Array.isArray(value) || !('calendar' in value)) return
   date.value = value.toString()
   dateCalendarOpen.value = false
 }
@@ -365,8 +367,12 @@ async function submit() {
     if (campaign.value.state === 'upcoming' || props.embedded) emit('joined', res.verify)
     else await navigateTo(`${link('pray', [], { lang: state.language })}?joined=1${res.verify ? '&verify=1' : ''}`)
   } catch (err) {
-    const msg = (err as { data?: { statusMessage?: string } }).data?.statusMessage ?? 'generic'
-    if (isCoverage.value && ['commitment', 'commitments', 'time', 'timezone'].includes(msg)) await showStep(2)
+    const data = (err as { data?: { statusMessage?: string, data?: { fields?: string[] } } }).data
+    const msg = data?.statusMessage ?? 'generic'
+    if (isCoverage.value) {
+      if (data?.data?.fields?.some(f => STEP_ONE_FIELDS.includes(f))) await showStep(1)
+      else if (['commitment', 'commitments', 'time', 'timezone'].includes(msg)) await showStep(2)
+    }
     error.value = t(`errors.${msg}`) === `errors.${msg}` ? t('errors.generic') : t(`errors.${msg}`)
     turnstile.value?.reset()
   } finally {
@@ -411,7 +417,10 @@ async function submit() {
         <section v-if="step === 2 && isCoverage" class="space-y-3 rounded-lg border border-stone-200 bg-white p-4">
           <h3 class="font-medium">{{ t(pickDates ? 'signup.pick_slots' : 'signup.pick_time') }}</h3>
           <p v-if="coverageStatus === 'pending' || coverageStatus === 'idle'" role="status">{{ t('common.loading') }}</p>
-          <p v-else-if="coverageStatus === 'error'" role="alert">{{ t('errors.generic') }}</p>
+          <div v-else-if="coverageStatus === 'error'" class="space-y-2">
+          <p role="alert">{{ t('errors.generic') }}</p>
+          <UButton type="button" variant="outline" color="neutral" icon="i-lucide-refresh-cw" :label="t('common.retry')" @click="loadCoverage()" />
+        </div>
           <p v-else-if="!slotOptions.length" role="status">{{ t('signup.no_date_times') }}</p>
           <template v-else>
             <p class="text-sm text-stone-600">{{ t('coverage.times_in', { tz: state.timezone }) }}</p>

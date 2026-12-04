@@ -20,7 +20,8 @@
     "or": "ou",
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Réessayer"
   },
   "preview": {
     "banner": "Aperçu — ce site n'est pas encore publié. Seules les personnes disposant du lien d'aperçu peuvent le voir.",

@@ -23,7 +23,8 @@
     "or": "or",
     "save": "Save",
     "cancel": "Cancel",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Try again"
   },
   "preview": {
     "banner": "Preview — this site is not published yet. Only people with the preview link can see it.",
