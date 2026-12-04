@@ -2,14 +2,17 @@
 // the routing that sends each org to its host.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { withOrg } from '@prayertools/shared/db/scope'
-import { ensureSystemUser, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact } from '@prayertools/shared/crm'
+import { sql } from 'kysely'
+import { jsonb } from '@prayertools/shared/db/json'
+import { CHAMPION_TAG, ensureSystemUser, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact } from '@prayertools/shared/crm'
+import { unsubscribeInSite } from '@prayertools/shared/unsubscribe-all'
 import { isCampaignSite, ptOrgMarketingOptions } from '@prayertools/shared/marketing-host'
 import { audienceCounts } from '../lib/audiences'
 import { processMarketing } from '../lib/deliver'
 import { createGenericMarketingHost } from '../lib/generic-host'
 import { routeMarketingHost } from '../lib/route-host'
 import { ptMarketingHosts } from '../../../server/marketing-hosts'
-import { addPerson, captureHost, cleanup, closeEnv, createEmail, createSite, emailRow, testEmail, testEnv, uid, useInboxDomain, type TestEnv } from './helpers'
+import { addPerson, captureHost, cleanup, closeEnv, createEmail, createSite, createUser, emailRow, testEmail, testEnv, uid, useInboxDomain, type TestEnv } from './helpers'
 
 let env: TestEnv
 beforeAll(() => {
@@ -50,7 +53,7 @@ describe('routing', () => {
     const siteKeys = await withOrg(env.app, site.orgId, async tx => (await ptMarketingHosts.listAudiences(tx, site.orgId)).map(a => a.key))
     const orgAudiences = await withOrg(env.app, orgId, tx => ptMarketingHosts.listAudiences(tx, orgId))
     expect(siteKeys).toContain('consented_updates')
-    expect(orgAudiences.map(a => [a.key, a.purpose])).toEqual([[PURPOSE_PLATFORM_NEWS, PURPOSE_PLATFORM_NEWS]])
+    expect(orgAudiences.map(a => [a.key, a.purpose])).toEqual([[PURPOSE_PLATFORM_NEWS, PURPOSE_PLATFORM_NEWS], ['champions', PURPOSE_CHAMPION_UPDATES]])
   })
 
   it('leaves orgs that aren\'t sites out of sends to several orgs', async () => {
@@ -121,5 +124,38 @@ describe('generic host', () => {
     await processMarketing({ adminDb: env.admin, appDb: env.app, host, now: new Date(), limit: 100, log: () => {} })
     expect(mails).toHaveLength(1)
     expect(mails[0]!.replyTo).toBe('champion@test.example')
+  })
+})
+
+describe('champions', () => {
+  // A verified contact tagged champion, with no consent on record.
+  async function addChampion(orgId: string): Promise<{ channelId: string, contactId: string }> {
+    return await withOrg(env.app, orgId, async (tx) => {
+      const { channelId, contactId } = await upsertContact(tx, { email: testEmail(env, 'champ'), name: 'Cleo Champion', source: 'test' })
+      await tx.updateTable('crm_channels').set({ verified: true }).where('id', '=', channelId).execute()
+      await sql`INSERT INTO records_field_entries (record_id, field_key, payload, normalized_value) VALUES (${contactId}, 'tags', ${jsonb({ value: CHAMPION_TAG })}, ${CHAMPION_TAG})`.execute(tx)
+      return { channelId, contactId }
+    })
+  }
+
+  const count = (orgId: string) => withOrg(env.app, orgId, async tx => (await audienceCounts(ptMarketingHosts, tx as never, orgId, ['champions'])).combined)
+
+  it('reaches every champion until they unsubscribe', async () => {
+    const { orgId } = await createOrg()
+    const { channelId } = await addChampion(orgId)
+    expect(await count(orgId)).toBe(1)
+    await withOrg(env.app, orgId, tx => ptMarketingHosts.withdrawConsent(tx, channelId, PURPOSE_CHAMPION_UPDATES, { source: 'test', surface: 'unsubscribe' }))
+    expect(await count(orgId)).toBe(0)
+  })
+
+  it('opts a champion out when they stop all email', async () => {
+    const { orgId } = await createOrg()
+    const { contactId } = await addChampion(orgId)
+    const userId = await createUser(env)
+    await withOrg(env.app, orgId, async (tx) => {
+      await tx.updateTable('records_entries').set({ user_id: userId }).where('id', '=', contactId).execute()
+      await unsubscribeInSite(tx, userId, { wording: { key: 'my.stop_all' }, surface: 'test', source: 'test' })
+    })
+    expect(await count(orgId)).toBe(0)
   })
 })

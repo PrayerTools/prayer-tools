@@ -1,7 +1,7 @@
-// A host for any org with a CRM: audiences are CRM consent purposes, the name
-// and sender come from the org, and the placeholders are the person's first
-// name and the org's name. Sending, suppressions, consent writes and turning
-// the body into HTML are the install's services, passed in.
+// A host for any org with a CRM: audiences are CRM consent purposes or CRM
+// tags, the name and sender come from the org, and the placeholders are the
+// person's first name and the org's name. Sending, suppressions, consent
+// writes and turning the body into HTML are the install's services, passed in.
 import type { AudienceMember, HostTx, MarketingHost, MarketingLanguage, MarketingSender, MarketingVariable } from './types'
 import { escapeHtml } from './render'
 
@@ -9,14 +9,18 @@ export interface GenericAudience {
   key: string
   label: string
   description?: string
-  // CRM consent purpose the audience is everyone opted into.
+  // CRM consent purpose a recipient needs: opted in, or for one of the host's
+  // `optOutPurposes`, not opted out.
   purpose: string
+  // The audience is the contacts with this CRM tag, instead of everyone opted
+  // into `purpose`.
+  tag?: string
 }
 
 type Services = Pick<MarketingHost,
   'personalAppId' | 'secret' | 'unsubscribeBaseUrl' | 'renderContent' | 'suppressedAmong'
   | 'withdrawConsent' | 'send' | 'complaintCount' | 'throttlePerMinute'
-> & Partial<Pick<MarketingHost, 'consentedAmong' | 'findChannel' | 'complaintPauseRate' | 'mcpContent' | 'copy'>>
+> & Partial<Pick<MarketingHost, 'consentedAmong' | 'optOutPurposes' | 'findChannel' | 'complaintPauseRate' | 'mcpContent' | 'copy'>>
 
 export interface GenericHostOptions extends Services {
   audiences(tx: HostTx, orgId: string): Promise<GenericAudience[]> | GenericAudience[]
@@ -72,6 +76,32 @@ async function consentMembers(tx: HostTx, purpose: string, offered: { languages:
   })
 }
 
+// Verified email channels of the org's open contacts with `tag`, in the
+// default language. Consent to the audience's purpose is checked by the layer.
+async function taggedMembers(tx: HostTx, tag: string, language: string): Promise<AudienceMember[]> {
+  const rows: { contactId: string, channelId: string, address: string, name: string | null, contactCreated: Date }[] = await tx
+    .selectFrom('records_field_entries as t')
+    .innerJoin('records_entries as r', 'r.id', 't.record_id')
+    .innerJoin('crm_contact_channels as cc', 'cc.record_id', 'r.id')
+    .innerJoin('crm_channels as ch', 'ch.id', 'cc.channel_id')
+    .select(['r.id as contactId', 'ch.id as channelId', 'ch.value as address', 'r.name as name', 'r.created_at as contactCreated'])
+    .where('t.field_key', '=', 'tags')
+    .where('t.normalized_value', '=', tag.trim().toLowerCase())
+    .where('ch.channel_type', '=', 'email')
+    .where('ch.verified', '=', true)
+    .where('r.record_type', '=', 'contacts')
+    .where('r.closed_at', 'is', null)
+    .execute()
+  return rows.map(r => ({
+    contactId: r.contactId,
+    channelId: r.channelId,
+    address: r.address,
+    language,
+    joinedAt: new Date(r.contactCreated),
+    firstName: firstNameOf(r.name, r.address)
+  }))
+}
+
 function plainWrap(orgName: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
   const reason = `You are receiving this because you agreed to receive emails from ${orgName}.`
   const unsubscribe = opts.unsubscribeUrl ? ` <a href="${escapeHtml(opts.unsubscribeUrl)}">Unsubscribe</a>` : ''
@@ -95,7 +125,8 @@ export function createGenericMarketingHost(opts: GenericHostOptions): MarketingH
 
     async resolveAudience(tx, orgId, key) {
       const audience = (await audiences(tx, orgId)).find(a => a.key === key)
-      return audience ? await consentMembers(tx, audience.purpose, languages) : []
+      if (!audience) return []
+      return audience.tag ? await taggedMembers(tx, audience.tag, languages.defaultLanguage) : await consentMembers(tx, audience.purpose, languages)
     },
 
     async languages() {

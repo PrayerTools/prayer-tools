@@ -306,6 +306,9 @@ export interface MarketingHost {
   suppressedAmong(tx: HostTx, orgId: string, addresses: string[]): Promise<Set<string>>
   // Channel ids opted into `purpose`. Defaults to the CRM consent state.
   consentedAmong?(tx: HostTx, channelIds: string[], purpose: string): Promise<Set<string>>
+  // Purposes that reach everyone in the audience unless they opted out,
+  // instead of only those who opted in (used when `consentedAmong` is absent).
+  optOutPurposes?: string[]
   // The org's email channel for an address, if any.
   findChannel?(tx: HostTx, orgId: string, address: string): Promise<string | null>
   withdrawConsent(tx: HostTx, channelId: string, purpose: string, capture: ConsentWithdrawal): Promise<boolean>

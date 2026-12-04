@@ -28,6 +28,7 @@ export function routeMarketingHost({ shared, pick }: RouteHostOptions): Marketin
     mcpContent: shared.mcpContent,
     complaintPauseRate: shared.complaintPauseRate,
     consentedAmong: shared.consentedAmong ? (tx, ids, purpose) => shared.consentedAmong!(tx, ids, purpose) : undefined,
+    optOutPurposes: shared.optOutPurposes,
     withdrawConsent: (tx, channelId, purpose, capture) => shared.withdrawConsent(tx, channelId, purpose, capture),
     send: mail => shared.send(mail),
     throttlePerMinute: orgId => shared.throttlePerMinute(orgId),
