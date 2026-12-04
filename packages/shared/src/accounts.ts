@@ -7,6 +7,7 @@
 import { sql } from 'kysely'
 import { withOrg, type Db, type Tx } from './db/scope'
 import { normalizeEmail, primaryEmailOf, replaceContactEmail, setContactName } from './crm'
+import { isLanguage } from './languages'
 
 export interface Account {
   id: string
@@ -14,9 +15,10 @@ export interface Account {
   display_name: string
   verified: boolean
   avatar: string
+  language: string | null
 }
 
-const COLUMNS = ['id', 'email', 'display_name', 'verified', 'avatar'] as const
+const COLUMNS = ['id', 'email', 'display_name', 'verified', 'avatar', 'language'] as const
 
 export async function accountById(db: Db | Tx, userId: string): Promise<Account | null> {
   return await db.selectFrom('users').select(COLUMNS).where('id', '=', userId).executeTakeFirst() ?? null
@@ -34,23 +36,35 @@ export async function isOperator(db: Db | Tx, userId: string): Promise<boolean> 
   return !!row?.is_admin
 }
 
+const knownLanguage = (language: string | null | undefined): string | null => isLanguage(language) ? language : null
+
 // The account for an address, created unverified and nameless when there is
-// none. It takes a name once a verified subscription links its contact.
-export async function ensureAccount(db: Db | Tx, email: string): Promise<Account> {
+// none. It takes a name once a verified subscription links its contact, and
+// `language` when it has none yet.
+export async function ensureAccount(db: Db | Tx, email: string, language?: string | null): Promise<Account> {
   const { normalized } = normalizeEmail(email)
   const existing = await accountByEmail(db, normalized)
-  if (existing) return existing
+  if (existing) return await withAccountLanguage(db, existing, language)
   await db
     .insertInto('users')
-    .values({ email: normalized, display_name: '', verified: false })
+    .values({ email: normalized, display_name: '', verified: false, language: knownLanguage(language) })
     .onConflict(oc => oc.doNothing())
     .execute()
   return (await accountByEmail(db, normalized))!
 }
 
+// Records `language` on an account that has none; a language already there
+// is the person's and stays.
+export async function withAccountLanguage(db: Db | Tx, account: Account, language: string | null | undefined): Promise<Account> {
+  const code = knownLanguage(language)
+  if (account.language || !code) return account
+  await db.updateTable('users').set({ language: code }).where('id', '=', account.id).where('language', 'is', null).execute()
+  return (await accountById(db, account.id)) ?? account
+}
+
 // An account with no address, for an app install.
-export async function createAnonymousAccount(db: Db | Tx): Promise<string> {
-  const row = await db.insertInto('users').values({ email: null, display_name: '' }).returning('id').executeTakeFirstOrThrow()
+export async function createAnonymousAccount(db: Db | Tx, language?: string | null): Promise<string> {
+  const row = await db.insertInto('users').values({ email: null, display_name: '', language: knownLanguage(language) }).returning('id').executeTakeFirstOrThrow()
   return row.id
 }
 
@@ -84,8 +98,9 @@ export interface IdentityProfile {
 // opens: the one its identity is linked to, else the account for that
 // address (now proved, so verified), else a new verified account. The
 // identity is linked unless the account already has one from that provider;
-// linking it fills an empty avatar with the provider's photo.
-export async function accountForIdentity(db: Db, provider: 'google' | 'apple', profile: IdentityProfile): Promise<Account> {
+// linking it fills an empty avatar with the provider's photo. `language`, the
+// page's, goes on an account that has none.
+export async function accountForIdentity(db: Db, provider: 'google' | 'apple', profile: IdentityProfile, language?: string | null): Promise<Account> {
   return await db.transaction().execute(async (tx) => {
     const linked = await tx
       .updateTable('user_identities')
@@ -94,7 +109,7 @@ export async function accountForIdentity(db: Db, provider: 'google' | 'apple', p
       .where('subject', '=', profile.subject)
       .returning('user_id')
       .executeTakeFirst()
-    if (linked) return (await accountById(tx, linked.user_id))!
+    if (linked) return await withAccountLanguage(tx, (await accountById(tx, linked.user_id))!, language)
     const { normalized } = normalizeEmail(profile.email)
     const name = (profile.name ?? '').slice(0, 200)
     const existing = await accountByEmail(tx, normalized)
@@ -102,9 +117,9 @@ export async function accountForIdentity(db: Db, provider: 'google' | 'apple', p
       await markAccountVerified(tx, existing.id)
       if (!existing.display_name && name) await tx.updateTable('users').set({ display_name: name, updated: new Date() }).where('id', '=', existing.id).execute()
     } else {
-      await tx.insertInto('users').values({ email: normalized, display_name: name, verified: true }).onConflict(oc => oc.doNothing()).execute()
+      await tx.insertInto('users').values({ email: normalized, display_name: name, verified: true, language: knownLanguage(language) }).onConflict(oc => oc.doNothing()).execute()
     }
-    const account = (await accountByEmail(tx, normalized))!
+    const account = await withAccountLanguage(tx, (await accountByEmail(tx, normalized))!, language)
     const linkedNow = await tx.insertInto('user_identities').values({ user_id: account.id, provider, subject: profile.subject, email: normalized }).onConflict(oc => oc.doNothing()).returning('id').executeTakeFirst()
     if (linkedNow && profile.picture && !account.avatar) {
       await tx.updateTable('users').set({ avatar: profile.picture, updated: new Date() }).where('id', '=', account.id).where('avatar', '=', '').execute()

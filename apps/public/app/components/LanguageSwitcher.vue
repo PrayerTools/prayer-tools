@@ -19,7 +19,14 @@ const items = computed(() => site.value.languages.map(l => ({
   to: pathFor(l.code),
   lang: l.code,
   active: l.code === site.value.lang,
-  onSelect: () => trackEvent('language_switched', { from: site.value.lang, to: l.code })
+  onSelect: () => {
+    try {
+      localStorage.setItem(CHOSEN_LANGUAGE_KEY, l.code)
+    } catch {
+      // storage blocked: the browser language applies again next visit
+    }
+    trackEvent('language_switched', { from: site.value.lang, to: l.code })
+  }
 })))
 </script>
 

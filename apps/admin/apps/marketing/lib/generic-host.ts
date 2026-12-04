@@ -25,11 +25,17 @@ type Services = Pick<MarketingHost,
 export interface GenericHostOptions extends Services {
   audiences(tx: HostTx, orgId: string): Promise<GenericAudience[]> | GenericAudience[]
   languages?: { languages: MarketingLanguage[], defaultLanguage: string }
+  // The language each user account chose, by user id. A contact linked to an
+  // account gets its account's language when the org offers it.
+  accountLanguages?(tx: HostTx, userIds: string[]): Promise<Map<string, string>>
   sender?(tx: HostTx, orgId: string): Promise<MarketingSender>
   wrap?: MarketingHost['wrap']
 }
 
 const ENGLISH = { languages: [{ code: 'en', label: 'English', dir: 'ltr' as const }], defaultLanguage: 'en' }
+
+type Offered = { languages: MarketingLanguage[], defaultLanguage: string }
+type AccountLanguages = GenericHostOptions['accountLanguages']
 
 const VARIABLES: MarketingVariable[] = [
   { key: 'first_name', label: 'First name' },
@@ -46,16 +52,31 @@ function firstNameOf(name: string | null, address: string): string | null {
   return n.split(/\s+/)[0]!.slice(0, 60)
 }
 
-// Verified email channels of the org's contacts opted into `purpose`, each in
-// the language they opted in in when the org offers it, else the default.
-async function consentMembers(tx: HostTx, purpose: string, offered: { languages: MarketingLanguage[], defaultLanguage: string }): Promise<AudienceMember[]> {
+// Each contact's account language, by contact id, where the org offers it.
+async function linkedLanguages(tx: HostTx, rows: { contactId: string, userId: string | null }[], offered: Offered, lookup: AccountLanguages): Promise<Map<string, string>> {
+  const userIds = [...new Set(rows.map(r => r.userId).filter((id): id is string => !!id))]
+  if (!lookup || !userIds.length) return new Map()
+  const byUser = await lookup(tx, userIds)
   const codes = new Set(offered.languages.map(l => l.code))
-  const rows: { contactId: string, channelId: string, address: string, name: string | null, grantedAt: Date | null, contactCreated: Date, captureMeta: { language?: unknown } | null }[] = await tx
+  const out = new Map<string, string>()
+  for (const r of rows) {
+    const language = r.userId ? byUser.get(r.userId) : undefined
+    if (language && codes.has(language)) out.set(r.contactId, language)
+  }
+  return out
+}
+
+// Verified email channels of the org's contacts opted into `purpose`, each in
+// their account's language, else the language they opted in in, when the org
+// offers it, else the default.
+async function consentMembers(tx: HostTx, purpose: string, offered: Offered, lookup: AccountLanguages): Promise<AudienceMember[]> {
+  const codes = new Set(offered.languages.map(l => l.code))
+  const rows: { contactId: string, userId: string | null, channelId: string, address: string, name: string | null, grantedAt: Date | null, contactCreated: Date, captureMeta: { language?: unknown } | null }[] = await tx
     .selectFrom('crm_channel_consents as k')
     .innerJoin('crm_channels as ch', 'ch.id', 'k.channel_id')
     .innerJoin('crm_contact_channels as cc', 'cc.channel_id', 'ch.id')
     .innerJoin('records_entries as r', 'r.id', 'cc.record_id')
-    .select(['r.id as contactId', 'ch.id as channelId', 'ch.value as address', 'r.name as name', 'k.granted_at as grantedAt', 'r.created_at as contactCreated', 'k.capture_meta as captureMeta'])
+    .select(['r.id as contactId', 'r.user_id as userId', 'ch.id as channelId', 'ch.value as address', 'r.name as name', 'k.granted_at as grantedAt', 'r.created_at as contactCreated', 'k.capture_meta as captureMeta'])
     .where('k.purpose', '=', purpose)
     .where('k.status', '=', 'opt_in')
     .where('ch.channel_type', '=', 'email')
@@ -63,28 +84,30 @@ async function consentMembers(tx: HostTx, purpose: string, offered: { languages:
     .where('r.record_type', '=', 'contacts')
     .where('r.closed_at', 'is', null)
     .execute()
+  const accounts = await linkedLanguages(tx, rows, offered, lookup)
   return rows.map((r) => {
     const language = r.captureMeta?.language
     return {
       contactId: r.contactId,
       channelId: r.channelId,
       address: r.address,
-      language: typeof language === 'string' && codes.has(language) ? language : offered.defaultLanguage,
+      language: accounts.get(r.contactId) ?? (typeof language === 'string' && codes.has(language) ? language : offered.defaultLanguage),
       joinedAt: new Date(r.grantedAt ?? r.contactCreated),
       firstName: firstNameOf(r.name, r.address)
     }
   })
 }
 
-// Verified email channels of the org's open contacts with `tag`, in the
-// default language. Consent to the audience's purpose is checked by the layer.
-async function taggedMembers(tx: HostTx, tag: string, language: string): Promise<AudienceMember[]> {
-  const rows: { contactId: string, channelId: string, address: string, name: string | null, contactCreated: Date }[] = await tx
+// Verified email channels of the org's open contacts with `tag`, in their
+// account's language when the org offers it, else the default. Consent to the
+// audience's purpose is checked by the layer.
+async function taggedMembers(tx: HostTx, tag: string, offered: Offered, lookup: AccountLanguages): Promise<AudienceMember[]> {
+  const rows: { contactId: string, userId: string | null, channelId: string, address: string, name: string | null, contactCreated: Date }[] = await tx
     .selectFrom('records_field_entries as t')
     .innerJoin('records_entries as r', 'r.id', 't.record_id')
     .innerJoin('crm_contact_channels as cc', 'cc.record_id', 'r.id')
     .innerJoin('crm_channels as ch', 'ch.id', 'cc.channel_id')
-    .select(['r.id as contactId', 'ch.id as channelId', 'ch.value as address', 'r.name as name', 'r.created_at as contactCreated'])
+    .select(['r.id as contactId', 'r.user_id as userId', 'ch.id as channelId', 'ch.value as address', 'r.name as name', 'r.created_at as contactCreated'])
     .where('t.field_key', '=', 'tags')
     .where('t.normalized_value', '=', tag.trim().toLowerCase())
     .where('ch.channel_type', '=', 'email')
@@ -92,11 +115,12 @@ async function taggedMembers(tx: HostTx, tag: string, language: string): Promise
     .where('r.record_type', '=', 'contacts')
     .where('r.closed_at', 'is', null)
     .execute()
+  const accounts = await linkedLanguages(tx, rows, offered, lookup)
   return rows.map(r => ({
     contactId: r.contactId,
     channelId: r.channelId,
     address: r.address,
-    language,
+    language: accounts.get(r.contactId) ?? offered.defaultLanguage,
     joinedAt: new Date(r.contactCreated),
     firstName: firstNameOf(r.name, r.address)
   }))
@@ -115,7 +139,7 @@ function plainWrap(orgName: string, body: { html: string, text: string }, opts: 
 }
 
 export function createGenericMarketingHost(opts: GenericHostOptions): MarketingHost {
-  const { audiences, languages = ENGLISH, sender, wrap, ...services } = opts
+  const { audiences, languages = ENGLISH, accountLanguages, sender, wrap, ...services } = opts
   return {
     ...services,
 
@@ -126,7 +150,7 @@ export function createGenericMarketingHost(opts: GenericHostOptions): MarketingH
     async resolveAudience(tx, orgId, key) {
       const audience = (await audiences(tx, orgId)).find(a => a.key === key)
       if (!audience) return []
-      return audience.tag ? await taggedMembers(tx, audience.tag, languages.defaultLanguage) : await consentMembers(tx, audience.purpose, languages)
+      return audience.tag ? await taggedMembers(tx, audience.tag, languages, accountLanguages) : await consentMembers(tx, audience.purpose, languages, accountLanguages)
     },
 
     async languages() {

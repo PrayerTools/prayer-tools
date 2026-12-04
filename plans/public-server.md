@@ -128,6 +128,7 @@ One place where a person manages their account and every campaign they pray in.
 - Per-site strings and prayer content come from the database.
 - Dates, times and numbers are formatted per language with `Intl`.
 - Each site serves only its chosen languages; the default language is used when a visitor's language isn't one of them.
+- A site page opened without a language prefix switches, in the browser before it paints, to the first of the browser's languages the site offers, unless the visitor has picked a language with the switcher on that site. The page stays one cached copy per URL.
 
 ## Sharing
 

@@ -469,6 +469,8 @@
     "account_help": "Tên và địa chỉ email của bạn giống nhau trên mọi chiến dịch bạn cầu nguyện cùng.",
     "name": "Tên",
     "save_name": "Lưu tên",
+    "language_help": "Prayer.Tools sẽ viết cho bạn bằng ngôn ngữ này. Mỗi chiến dịch bên dưới có ngôn ngữ riêng.",
+    "language_placeholder": "Chọn ngôn ngữ",
     "new_email": "Địa chỉ email mới",
     "change_email": "Đổi email",
     "email_sent": "Nếu chưa có ai khác dùng địa chỉ này, chúng tôi đã gửi liên kết đến đó. Hãy mở liên kết để hoàn tất việc thay đổi.",

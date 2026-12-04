@@ -469,6 +469,8 @@
     "account_help": "您在每個參與的禱告活動中都使用同一個名字和電子郵件地址。",
     "name": "名字",
     "save_name": "儲存名字",
+    "language_help": "Prayer.Tools 會用這種語言與你聯繫。下面每個活動都有自己的語言。",
+    "language_placeholder": "選擇語言",
     "new_email": "新的電子郵件地址",
     "change_email": "更改電子郵件",
     "email_sent": "如果沒有其他人使用此地址，我們已將連結寄出。請開啟連結以完成更改。",

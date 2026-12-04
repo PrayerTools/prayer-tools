@@ -469,6 +469,8 @@
     "account_help": "Nama dan alamat email Anda sama di setiap kampanye tempat Anda berdoa.",
     "name": "Nama",
     "save_name": "Simpan nama",
+    "language_help": "Prayer.Tools menulis kepada Anda dalam bahasa ini. Setiap kampanye memiliki bahasanya sendiri di bawah.",
+    "language_placeholder": "Pilih bahasa",
     "new_email": "Alamat email baru",
     "change_email": "Ubah email",
     "email_sent": "Jika tidak ada orang lain yang menggunakan alamat ini, kami telah mengirimkan tautan ke alamat tersebut. Buka tautan itu untuk menyelesaikan perubahan.",

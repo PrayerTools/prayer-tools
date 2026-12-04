@@ -828,6 +828,8 @@ export interface UsersTable {
   verified: Generated<boolean>
   // Image URL, '' for none.
   avatar: Generated<string>
+  // Language code for mail that isn't from one site; null when not known.
+  language: string | null
 }
 
 // The social-auth layer's Google / Apple accounts linked to a user.

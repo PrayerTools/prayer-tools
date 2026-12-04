@@ -469,6 +469,8 @@
     "account_help": "您的名字和电子邮箱在您参与的所有活动中都相同。",
     "name": "名字",
     "save_name": "保存名字",
+    "language_help": "Prayer.Tools 会用这种语言与你联系。下面每个活动都有自己的语言。",
+    "language_placeholder": "选择语言",
     "new_email": "新的电子邮箱",
     "change_email": "更改邮箱",
     "email_sent": "如果这个邮箱没有被别人使用，我们已向它发送了链接。打开链接即可完成更改。",

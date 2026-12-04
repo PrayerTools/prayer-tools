@@ -15,10 +15,10 @@ afterEach(async () => { await cleanup(env) })
 afterAll(async () => { await closeEnv(env) })
 
 // A verified web signup on the RLS connection, as the public server makes it.
-async function signUp(orgId: string, campaignId: string, email: string) {
+async function signUp(orgId: string, campaignId: string, email: string, language = 'en') {
   return await withOrg(env.app, orgId, async (tx) => {
     const campaign = await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow()
-    const res = await createWebSignup(tx, { campaign, email, name: 'Ruth', language: 'en', timezone: 'UTC', commitments: [], consents: {}, preVerified: true, capture: { surface: 'test', source: 'test' } })
+    const res = await createWebSignup(tx, { campaign, email, name: 'Ruth', language, timezone: 'UTC', commitments: [], consents: {}, preVerified: true, capture: { surface: 'test', source: 'test' } })
     return { subscriptionId: res.subscription.id, contactId: res.contactId }
   })
 }
@@ -47,9 +47,18 @@ describe('accounts', () => {
 
     const verified = await withOrg(env.app, orgId, tx => verifySubscription(tx, res.verifyToken!))
     account = await accountByEmail(env.admin, email)
-    expect(account).toMatchObject({ verified: true, display_name: 'Ruth' })
+    expect(account).toMatchObject({ verified: true, display_name: 'Ruth', language: 'en' })
     expect(verified!.user_id).toBe(account!.id)
     expect((await contactOf(orgId, res.contactId)).row.user_id).toBe(account!.id)
+  })
+
+  it('keeps the language of the signup that created the account', async () => {
+    const a = await createSite(env)
+    const b = await createSite(env)
+    const email = testEmail(env)
+    await signUp(a.orgId, await createCampaign(env, a.orgId, { endMode: 'none' }), email, 'fr')
+    await signUp(b.orgId, await createCampaign(env, b.orgId, { endMode: 'none' }), email, 'de')
+    expect((await accountByEmail(env.admin, email))!.language).toBe('fr')
   })
 
   it('refuses a confirmation link once the contact has another address than the one it was mailed to', async () => {

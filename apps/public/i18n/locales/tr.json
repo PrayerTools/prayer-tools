@@ -469,6 +469,8 @@
     "account_help": "Adınız ve e-posta adresiniz dua ettiğiniz her kampanyada aynıdır.",
     "name": "Ad",
     "save_name": "Adı kaydet",
+    "language_help": "Prayer.Tools size bu dilde yazar. Aşağıdaki her kampanyanın kendi dili vardır.",
+    "language_placeholder": "Bir dil seçin",
     "new_email": "Yeni e-posta adresi",
     "change_email": "E-postayı değiştir",
     "email_sent": "Bu adresi başka kimse kullanmıyorsa ona bir bağlantı gönderdik. Değişikliği tamamlamak için bağlantıyı açın.",

@@ -469,6 +469,8 @@
     "account_help": "Uw naam en e-mailadres zijn hetzelfde bij elke campagne waarmee u meebidt.",
     "name": "Naam",
     "save_name": "Naam opslaan",
+    "language_help": "Prayer.Tools schrijft je in deze taal. Elke campagne heeft hieronder een eigen taal.",
+    "language_placeholder": "Kies een taal",
     "new_email": "Nieuw e-mailadres",
     "change_email": "E-mailadres wijzigen",
     "email_sent": "Als niemand anders dit adres gebruikt, hebben we er een link naartoe gestuurd. Open die om de wijziging af te ronden.",

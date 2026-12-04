@@ -99,6 +99,19 @@ describe('generic host', () => {
     expect(languageOf(email)).toBe('en')
   })
 
+  it('gives a person linked to an account the account\'s language over the one they opted in in', async () => {
+    const { orgId, email } = await createOrg()
+    const userId = await createUser(env)
+    await env.admin.updateTable('users').set({ language: 'es' }).where('id', '=', userId).execute()
+    await withOrg(env.app, orgId, tx => tx.updateTable('records_entries').set({ user_id: userId }).where('record_type', '=', 'contacts').execute())
+    const members = await withOrg(env.app, orgId, async (tx) => {
+      const out: { address: string, language: string }[] = []
+      for await (const m of ptMarketingHosts.resolveAudience(tx, orgId, PURPOSE_PLATFORM_NEWS) as AsyncIterable<{ address: string, language: string }>) out.push(m)
+      return out
+    })
+    expect(members).toEqual([expect.objectContaining({ address: email, language: 'es' })])
+  })
+
   it('sends News from the org, branded as the org, with a one-click unsubscribe', async () => {
     await useInboxDomain(env)
     const { orgId, email } = await createOrg()
@@ -146,6 +159,20 @@ describe('champions', () => {
     expect(await count(orgId)).toBe(1)
     await withOrg(env.app, orgId, tx => ptMarketingHosts.withdrawConsent(tx, channelId, PURPOSE_CHAMPION_UPDATES, { source: 'test', surface: 'unsubscribe' }))
     expect(await count(orgId)).toBe(0)
+  })
+
+  it('writes to a champion in their account\'s language', async () => {
+    const { orgId } = await createOrg()
+    const { contactId } = await addChampion(orgId)
+    const userId = await createUser(env)
+    await env.admin.updateTable('users').set({ language: 'fr' }).where('id', '=', userId).execute()
+    await withOrg(env.app, orgId, tx => tx.updateTable('records_entries').set({ user_id: userId }).where('id', '=', contactId).execute())
+    const members = await withOrg(env.app, orgId, async (tx) => {
+      const out: { contactId: string | null, language: string }[] = []
+      for await (const m of ptMarketingHosts.resolveAudience(tx, orgId, 'champions') as AsyncIterable<{ contactId: string | null, language: string }>) out.push(m)
+      return out
+    })
+    expect(members.find(m => m.contactId === contactId)?.language).toBe('fr')
   })
 
   it('opts a champion out when they stop all email', async () => {

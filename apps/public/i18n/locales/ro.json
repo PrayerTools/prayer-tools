@@ -469,6 +469,8 @@
     "account_help": "Numele și adresa de e-mail sunt aceleași în toate campaniile în care vă rugați.",
     "name": "Nume",
     "save_name": "Salvați numele",
+    "language_help": "Prayer.Tools îți scrie în această limbă. Fiecare campanie are mai jos propria limbă.",
+    "language_placeholder": "Alege o limbă",
     "new_email": "Adresă de e-mail nouă",
     "change_email": "Schimbați e-mailul",
     "email_sent": "Dacă nimeni altcineva nu folosește această adresă, i-am trimis un link. Deschideți-l pentru a finaliza schimbarea.",

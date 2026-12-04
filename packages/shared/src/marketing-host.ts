@@ -392,9 +392,14 @@ export const ptOrgMarketingOptions = {
   mcpContent: ptMarketingHost.mcpContent,
   optOutPurposes: ptMarketingHost.optOutPurposes,
 
-  // The public site's languages: subscribers get the version in the language
-  // they opted in in.
+  // The public site's languages: subscribers get the version in their
+  // account's language, else the language they opted in in.
   languages: { languages: UI_LANGUAGES.map(marketingLanguage), defaultLanguage: 'en' },
+
+  async accountLanguages(tx: Tx, userIds: string[]) {
+    const rows = await tx.selectFrom('users').select(['id', 'language']).where('id', 'in', userIds).where('language', 'is not', null).execute()
+    return new Map(rows.map(r => [r.id, r.language!]))
+  },
 
   audiences() {
     return [

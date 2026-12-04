@@ -186,7 +186,7 @@ export async function importSubscribers(wp: SQL, blogId: number, tx: Tx, input: 
 
     if (verified) {
       await markChannelVerified(tx, contact.channelId)
-      const account = await ensureAccount(tx, normalized)
+      const account = await ensureAccount(tx, normalized, first(m, 'lang') ? language : null)
       if (!account.display_name && name) await tx.updateTable('users').set({ display_name: name }).where('id', '=', account.id).where('display_name', '=', '').execute()
       await markAccountVerified(tx, account.id)
       await linkSubscriptionToAccount(tx, sub.id, { ...account, display_name: account.display_name || name || '', verified: true })

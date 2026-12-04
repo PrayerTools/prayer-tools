@@ -33,9 +33,11 @@ useHead(() => {
     return { htmlAttrs: { lang: v.lang, dir: localeProperties.value.dir ?? 'ltr' }, meta: [{ name: 'robots', content: 'noindex' }] }
   }
   const s = v.site
+  const followBrowser = import.meta.server && v.cache === 'shared' && v.page.kind !== 'embed' && !s.preview && !s.editor && s.languages.length > 1 && s.lang === s.defaultLanguage
   return {
     htmlAttrs: { lang: s.uiLang, dir: s.dir, style: `--brand:${s.brand.color};--brand-text:${s.brand.text};${brandPrimaryVars(s.brand.color)}` },
     link: v.canonical && v.cache === 'shared' ? [{ rel: 'canonical', href: v.canonical }] : [],
+    script: followBrowser ? [{ key: 'browser-language', tagPriority: 'critical' as const, innerHTML: browserLanguageScript(s.languages.map(l => l.code), s.defaultLanguage) }] : [],
     meta: [
       { name: 'description', content: s.description },
       { name: 'theme-color', content: s.brand.color },

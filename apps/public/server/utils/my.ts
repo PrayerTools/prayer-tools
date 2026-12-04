@@ -126,7 +126,7 @@ export async function buildMyView(userId: string | null): Promise<MyView> {
   }
   return {
     signedIn: true,
-    account: { name: account.display_name, email: account.email, avatar: account.avatar || null, canChangeEmail: !(await isOperator(useDb(), account.id)) },
+    account: { name: account.display_name, email: account.email, avatar: account.avatar || null, language: account.language, canChangeEmail: !(await isOperator(useDb(), account.id)) },
     news: await platformNewsGranted(account.id, account.email),
     championUpdates: await championUpdatesGranted(account.id, account.email),
     sites,

@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
   const credential = randomToken(32)
   const db = useDb()
   const result = await db.transaction().execute(async (tx) => {
-    const userId = await createAnonymousAccount(tx)
+    const userId = await createAnonymousAccount(tx, str(body.language, 10))
     const tz = str(body.timezone, 64)
     const device = await tx.insertInto('pt_user_device').values({
       user_id: userId,

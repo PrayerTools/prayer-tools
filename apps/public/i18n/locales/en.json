@@ -469,6 +469,8 @@
     "account_help": "Your name and email address are the same on every campaign you pray with.",
     "name": "Name",
     "save_name": "Save name",
+    "language_help": "Prayer.Tools writes to you in this language. Each campaign has its own language below.",
+    "language_placeholder": "Choose a language",
     "new_email": "New email address",
     "change_email": "Change email",
     "email_sent": "If no one else uses this address, we have sent a link to it. Open it to finish the change.",

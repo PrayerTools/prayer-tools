@@ -336,7 +336,7 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
       .executeTakeFirstOrThrow()
   } else {
     await markChannelVerified(tx, contact.channelId)
-    const account = await ensureAccount(tx, input.email)
+    const account = await ensureAccount(tx, input.email, input.language)
     await markAccountVerified(tx, account.id)
     await linkSubscriptionToAccount(tx, sub.id, { ...account, verified: true })
     userId = account.id
@@ -378,7 +378,7 @@ export async function verifySubscription(tx: Tx, token: string): Promise<Subscri
     .set({ verified_at: sub.verified_at ?? new Date(), verify_token_hash: null, verify_expires_at: null, verify_email: null, updated_at: new Date() })
     .where('id', '=', sub.id)
     .execute()
-  const account = await ensureAccount(tx, sub.verify_email)
+  const account = await ensureAccount(tx, sub.verify_email, sub.language)
   await markAccountVerified(tx, account.id)
   await linkSubscriptionToAccount(tx, sub.id, { ...account, verified: true })
   const updated = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', sub.id).executeTakeFirstOrThrow()
