@@ -376,203 +376,208 @@ async function submit() {
 </script>
 
 <template>
-  <form class="mx-auto max-w-2xl space-y-6" novalidate @submit.prevent="submit">
-    <div v-if="isCoverage" class="space-y-2">
-      <p class="text-sm text-stone-600">{{ t('signup.step_progress', { step: n(step), total: n(stepTitles.length) }) }}</p>
-      <div class="grid grid-cols-3 gap-2" aria-hidden="true">
-        <span v-for="number in stepTitles.length" :key="number" class="h-1 rounded-full" :class="number <= step ? 'bg-(--brand)' : 'bg-stone-200'" />
-      </div>
-      <h2 :id="stepHeadingId" ref="stepHeading" tabindex="-1" class="scroll-mt-16 text-lg font-semibold">{{ t(stepTitles[step - 1]!) }}</h2>
-    </div>
-    <fieldset v-if="!isCoverage || step <= 2" :aria-labelledby="isCoverage ? stepHeadingId : undefined" class="space-y-4">
-      <legend v-if="!isCoverage" class="text-lg font-semibold">{{ t('signup.commitment_title') }}</legend>
-      <template v-if="step === 1 && showPrayerOptions">
-        <CommitmentFields v-if="state.commitments[0] && campaign.durationRule !== 'hidden'" v-model="state.commitments[0]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c0`" :lang="site.lang" section="duration" />
-        <fieldset class="space-y-2">
-          <legend class="text-sm font-medium">{{ t('commitment.how_often') }}</legend>
-          <div v-for="option in prayerOptions" :key="option.value" class="rounded-lg border" :class="state.prayerOption === option.value ? 'border-primary bg-primary/10 ring-1 ring-primary' : 'border-default bg-default'">
-            <label class="flex cursor-pointer items-start gap-3 p-3">
-              <input v-model="state.prayerOption" type="radio" :name="`${stepHeadingId}-frequency`" :value="option.value" class="mt-0.5 size-4 shrink-0 accent-(--ui-primary)">
-              <span class="text-sm">
-                <span class="block font-medium">{{ option.label }}</span>
-              </span>
-            </label>
-          </div>
-        </fieldset>
-      </template>
-      <template v-for="(_, i) in state.commitments" :key="i">
-        <div v-if="!showPrayerOptions" class="rounded-lg border border-stone-200 bg-white p-4 space-y-3">
-          <CommitmentFields v-model="state.commitments[i]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c${i}`" :lang="site.lang" :cadence="campaign.cadence" :section="!isCoverage ? undefined : step === 2 ? 'time' : 'schedule'" />
-          <UButton v-if="step === 1 && (state.commitments.length > 1 || state.picks.length)" variant="link" color="neutral" icon="i-lucide-x" :label="t('commitment.remove')" @click="state.commitments.splice(i, 1)" />
+  <form class="@container" novalidate @submit.prevent="submit">
+    <div :class="isCoverage ? 'mx-auto max-w-2xl space-y-6' : 'grid gap-8 @2xl:grid-cols-2 @2xl:gap-10'">
+      <div v-if="isCoverage" class="space-y-2">
+        <p class="text-sm text-stone-600">{{ t('signup.step_progress', { step: n(step), total: n(stepTitles.length) }) }}</p>
+        <div class="grid grid-cols-3 gap-2" aria-hidden="true">
+          <span v-for="number in stepTitles.length" :key="number" class="h-1 rounded-full" :class="number <= step ? 'bg-(--brand)' : 'bg-stone-200'" />
         </div>
-      </template>
-      <UButton v-if="step === 1 && !showPrayerOptions && (campaign.startMode !== 'join' || !state.commitments.length)" variant="soft" icon="i-lucide-plus" :label="t('signup.add_time')" :ui="{ label: 'whitespace-normal text-start' }" @click="addCommitment" />
-      <section v-if="step === 2 && isCoverage" class="space-y-3 rounded-lg border border-stone-200 bg-white p-4">
-        <h3 class="font-medium">{{ t(pickDates ? 'signup.pick_slots' : 'signup.pick_time') }}</h3>
-        <p v-if="coverageStatus === 'pending' || coverageStatus === 'idle'" role="status">{{ t('common.loading') }}</p>
-        <p v-else-if="coverageStatus === 'error'" role="alert">{{ t('errors.generic') }}</p>
-        <p v-else-if="!slotOptions.length" role="status">{{ t('signup.no_date_times') }}</p>
-        <template v-else>
-          <p class="text-sm text-stone-600">{{ t('coverage.times_in', { tz: state.timezone }) }}</p>
-          <UFormField v-if="pickDates" :label="t('signup.pick_date')">
-            <UPopover v-model:open="dateCalendarOpen" :content="{ align: 'start' }">
-              <UButton type="button" variant="outline" color="neutral" icon="i-lucide-calendar" :label="selectedDateLabel ?? t('common.choose')" />
-              <template #content>
-                <UCalendar
-                  :model-value="dateCalendarValue"
-                  :min-value="firstCalendarDate"
-                  :max-value="lastCalendarDate"
-                  :is-date-unavailable="value => !dateOptions.some(option => option.value === value.toString())"
-                  :locale="site.lang"
-                  prevent-deselect
-                  class="p-2"
-                  @update:model-value="selectCalendarDate"
-                />
-              </template>
-            </UPopover>
-          </UFormField>
-          <fieldset v-if="periods.length > 1">
-            <legend class="mb-1.5 text-sm font-medium">{{ t('signup.time_of_day') }}</legend>
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <UButton
-                v-for="period in periods"
-                :key="period.value"
-                type="button"
-                class="min-h-12 justify-center pb-2.5 text-center"
-                :color="activePeriod === period.value ? 'primary' : 'neutral'"
-                :variant="activePeriod === period.value ? 'solid' : 'outline'"
-                :aria-pressed="activePeriod === period.value"
-                @click="selectedPeriod = period.value"
-              >
-                <span>
-                  <span class="block font-semibold">{{ t(period.label) }}</span>
-                  <span class="block text-xs">{{ period.range }}</span>
+        <h2 :id="stepHeadingId" ref="stepHeading" tabindex="-1" class="scroll-mt-16 text-lg font-semibold">{{ t(stepTitles[step - 1]!) }}</h2>
+      </div>
+      <fieldset v-if="!isCoverage || step <= 2" :aria-labelledby="isCoverage ? stepHeadingId : undefined" class="space-y-4">
+        <legend v-if="!isCoverage" class="text-lg font-semibold">{{ t('signup.commitment_title') }}</legend>
+        <template v-if="step === 1 && showPrayerOptions">
+          <CommitmentFields v-if="state.commitments[0] && campaign.durationRule !== 'hidden'" v-model="state.commitments[0]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c0`" :lang="site.lang" section="duration" />
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-medium">{{ t('commitment.how_often') }}</legend>
+            <div v-for="option in prayerOptions" :key="option.value" class="rounded-lg border" :class="state.prayerOption === option.value ? 'border-primary bg-primary/10 ring-1 ring-primary' : 'border-default bg-default'">
+              <label class="flex cursor-pointer items-start gap-3 p-3">
+                <input v-model="state.prayerOption" type="radio" :name="`${stepHeadingId}-frequency`" :value="option.value" class="mt-0.5 size-4 shrink-0 accent-(--ui-primary)">
+                <span class="text-sm">
+                  <span class="block font-medium">{{ option.label }}</span>
                 </span>
-              </UButton>
+              </label>
             </div>
           </fieldset>
-          <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-700">
-            <li v-for="style in slotStyles" :key="style.label" class="flex items-center gap-1.5">
-              <span aria-hidden="true" class="size-3 rounded-sm border" :class="style.class" />
-              {{ t(style.label) }}
-            </li>
-            <li class="flex items-center gap-1.5">
-              <UIcon name="i-lucide-user-round" aria-hidden="true" class="size-3" />
-              {{ t('signup.slot_count_key') }}
-            </li>
-          </ul>
-          <div class="grid grid-cols-3 gap-1.5 sm:grid-cols-4" role="group" :aria-label="t('signup.pick_time')">
-            <button
-              v-for="slot in visibleSlots"
-              :key="slot.value"
-              type="button"
-              class="flex min-h-9 flex-wrap items-center justify-center gap-x-1.5 rounded-md border px-1 py-1 text-center text-xs font-medium tabular-nums sm:text-sm enabled:hover:ring-1 enabled:hover:ring-stone-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--brand) disabled:opacity-50"
-              :class="slotStyle(slot).class"
-              :aria-pressed="slotSelected(slot.value)"
-              :disabled="pickDates && state.picks.length >= 100 && !slotSelected(slot.value)"
-              @click="togglePick(slot.value)"
-            >
-              <span>{{ slot.label }}</span>
-              <span aria-hidden="true" class="inline-flex items-center gap-0.5 rounded bg-current/10 px-1 text-xs">
-                <UIcon name="i-lucide-user-round" class="size-3" />
-                {{ slot.count }}
-              </span>
-              <span class="sr-only">, {{ t(slotStyle(slot).label) }}, {{ t('coverage.people_in_slot', { n: slot.count }) }}</span>
-            </button>
+        </template>
+        <template v-for="(_, i) in state.commitments" :key="i">
+          <div v-if="!showPrayerOptions" class="rounded-lg border border-stone-200 bg-white p-4 space-y-3">
+            <CommitmentFields v-model="state.commitments[i]!" :duration-rule="campaign.durationRule" :durations="campaign.durations" :id-prefix="`c${i}`" :lang="site.lang" :cadence="campaign.cadence" :section="!isCoverage ? undefined : step === 2 ? 'time' : 'schedule'" />
+            <UButton v-if="step === 1 && (state.commitments.length > 1 || state.picks.length)" variant="link" color="neutral" icon="i-lucide-x" :label="t('commitment.remove')" @click="state.commitments.splice(i, 1)" />
           </div>
         </template>
-      </section>
-      <div v-if="step === 2 && pickDates && state.picks.length" class="rounded-lg border border-stone-200 bg-white p-4">
-        <p class="font-medium">{{ t('signup.picked_times') }}</p>
-        <ul class="mt-2 space-y-1">
-          <li v-for="p in state.picks" :key="p" class="flex items-center gap-2">
-            <span>{{ pickLabel(p) }}</span>
-            <UButton size="xs" variant="ghost" color="neutral" icon="i-lucide-x" :aria-label="t('commitment.remove')" @click="removePick(p)" />
-          </li>
-        </ul>
-      </div>
-      <div v-if="!isCoverage || step === 2" class="flex flex-wrap items-baseline gap-x-2 text-sm">
-        <span class="font-medium">{{ t('signup.timezone') }}</span>
-        <UModal v-model:open="timezoneOpen" :title="t('signup.timezone')">
-          <UButton type="button" variant="link" class="px-0 underline underline-offset-2" :label="state.timezone.replaceAll('_', ' ')" />
-          <template #body>
-            <UCommandPalette :groups="timezoneGroups" :fuse="{ resultLimit: availableTimezones.length + 1 }" class="h-72" />
+        <UButton v-if="step === 1 && !showPrayerOptions && (campaign.startMode !== 'join' || !state.commitments.length)" variant="soft" icon="i-lucide-plus" :label="t('signup.add_time')" :ui="{ label: 'whitespace-normal text-start' }" @click="addCommitment" />
+        <section v-if="step === 2 && isCoverage" class="space-y-3 rounded-lg border border-stone-200 bg-white p-4">
+          <h3 class="font-medium">{{ t(pickDates ? 'signup.pick_slots' : 'signup.pick_time') }}</h3>
+          <p v-if="coverageStatus === 'pending' || coverageStatus === 'idle'" role="status">{{ t('common.loading') }}</p>
+          <p v-else-if="coverageStatus === 'error'" role="alert">{{ t('errors.generic') }}</p>
+          <p v-else-if="!slotOptions.length" role="status">{{ t('signup.no_date_times') }}</p>
+          <template v-else>
+            <p class="text-sm text-stone-600">{{ t('coverage.times_in', { tz: state.timezone }) }}</p>
+            <UFormField v-if="pickDates" :label="t('signup.pick_date')">
+              <UPopover v-model:open="dateCalendarOpen" :content="{ align: 'start' }">
+                <UButton type="button" variant="outline" color="neutral" icon="i-lucide-calendar" :label="selectedDateLabel ?? t('common.choose')" />
+                <template #content>
+                  <UCalendar
+                    :model-value="dateCalendarValue"
+                    :min-value="firstCalendarDate"
+                    :max-value="lastCalendarDate"
+                    :is-date-unavailable="value => !dateOptions.some(option => option.value === value.toString())"
+                    :locale="site.lang"
+                    prevent-deselect
+                    class="p-2"
+                    @update:model-value="selectCalendarDate"
+                  />
+                </template>
+              </UPopover>
+            </UFormField>
+            <fieldset v-if="periods.length > 1">
+              <legend class="mb-1.5 text-sm font-medium">{{ t('signup.time_of_day') }}</legend>
+              <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <UButton
+                  v-for="period in periods"
+                  :key="period.value"
+                  type="button"
+                  class="min-h-12 justify-center pb-2.5 text-center"
+                  :color="activePeriod === period.value ? 'primary' : 'neutral'"
+                  :variant="activePeriod === period.value ? 'solid' : 'outline'"
+                  :aria-pressed="activePeriod === period.value"
+                  @click="selectedPeriod = period.value"
+                >
+                  <span>
+                    <span class="block font-semibold">{{ t(period.label) }}</span>
+                    <span class="block text-xs">{{ period.range }}</span>
+                  </span>
+                </UButton>
+              </div>
+            </fieldset>
+            <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone-700">
+              <li v-for="style in slotStyles" :key="style.label" class="flex items-center gap-1.5">
+                <span aria-hidden="true" class="size-3 rounded-sm border" :class="style.class" />
+                {{ t(style.label) }}
+              </li>
+              <li class="flex items-center gap-1.5">
+                <UIcon name="i-lucide-user-round" aria-hidden="true" class="size-3" />
+                {{ t('signup.slot_count_key') }}
+              </li>
+            </ul>
+            <div class="grid grid-cols-3 gap-1.5 sm:grid-cols-4" role="group" :aria-label="t('signup.pick_time')">
+              <button
+                v-for="slot in visibleSlots"
+                :key="slot.value"
+                type="button"
+                class="flex min-h-9 flex-wrap items-center justify-center gap-x-1.5 rounded-md border px-1 py-1 text-center text-xs font-medium tabular-nums sm:text-sm enabled:hover:ring-1 enabled:hover:ring-stone-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--brand) disabled:opacity-50"
+                :class="slotStyle(slot).class"
+                :aria-pressed="slotSelected(slot.value)"
+                :disabled="pickDates && state.picks.length >= 100 && !slotSelected(slot.value)"
+                @click="togglePick(slot.value)"
+              >
+                <span>{{ slot.label }}</span>
+                <span aria-hidden="true" class="inline-flex items-center gap-0.5 rounded bg-current/10 px-1 text-xs">
+                  <UIcon name="i-lucide-user-round" class="size-3" />
+                  {{ slot.count }}
+                </span>
+                <span class="sr-only">, {{ t(slotStyle(slot).label) }}, {{ t('coverage.people_in_slot', { n: slot.count }) }}</span>
+              </button>
+            </div>
           </template>
-        </UModal>
+        </section>
+        <div v-if="step === 2 && pickDates && state.picks.length" class="rounded-lg border border-stone-200 bg-white p-4">
+          <p class="font-medium">{{ t('signup.picked_times') }}</p>
+          <ul class="mt-2 space-y-1">
+            <li v-for="p in state.picks" :key="p" class="flex items-center gap-2">
+              <span>{{ pickLabel(p) }}</span>
+              <UButton size="xs" variant="ghost" color="neutral" icon="i-lucide-x" :aria-label="t('commitment.remove')" @click="removePick(p)" />
+            </li>
+          </ul>
+        </div>
+        <div v-if="!isCoverage || step === 2" class="flex flex-wrap items-baseline gap-x-2 text-sm">
+          <span class="font-medium">{{ t('signup.timezone') }}</span>
+          <UModal v-model:open="timezoneOpen" :title="t('signup.timezone')">
+            <UButton type="button" variant="link" class="px-0 underline underline-offset-2" :label="state.timezone.replaceAll('_', ' ')" />
+            <template #body>
+              <UCommandPalette :groups="timezoneGroups" :fuse="{ resultLimit: availableTimezones.length + 1 }" class="h-72" />
+            </template>
+          </UModal>
+        </div>
+      </fieldset>
+
+      <div :class="isCoverage ? 'space-y-6' : 'space-y-8'">
+        <fieldset v-if="showContact" :aria-labelledby="isCoverage ? stepHeadingId : undefined" class="space-y-4">
+          <legend v-if="!isCoverage" class="text-lg font-semibold">{{ t('signup.contact_info') }}</legend>
+          <div v-if="isCoverage" class="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-4">
+            <h3 class="font-semibold">{{ t('signup.schedule_summary') }}</h3>
+            <ul v-if="recurringCommitments.length" class="space-y-1 text-sm">
+              <li v-for="(commitment, index) in recurringCommitments" :key="index">
+                {{ describeRule(commitment, site.lang, t) }}
+                <span v-if="commitment.duration_min" class="text-stone-600">· {{ formatMinutes(commitment.duration_min, site.lang) }}</span>
+              </li>
+            </ul>
+            <ul v-if="pickDates && state.picks.length" class="max-h-40 space-y-1 overflow-y-auto text-sm" :tabindex="state.picks.length > 6 ? 0 : undefined">
+              <li v-for="pick in state.picks" :key="pick">
+                {{ pickLabel(pick) }}
+                <span class="text-stone-600">· {{ formatMinutes(prayerDuration, site.lang) }}</span>
+              </li>
+            </ul>
+            <p class="text-xs text-stone-600">{{ t('coverage.times_in', { tz: state.timezone.replaceAll('_', ' ') }) }}</p>
+          </div>
+          <template v-if="useAccount && account">
+            <UAlert color="success" variant="soft" icon="i-lucide-badge-check" :title="t('signup.account_as', { email: account.email })" />
+            <UButton variant="link" color="neutral" size="sm" class="px-0" :label="t('signup.use_other_email')" @click="useOtherEmail" />
+          </template>
+          <template v-else>
+            <SignInButtons
+              v-if="!embedded && (googleUrl || appleUrl)"
+              :google-href="googleUrl"
+              :google-label="t('signup.google')"
+              :apple-href="appleUrl"
+              :apple-label="t('signup.apple')"
+              @leave="saveDraft"
+            />
+            <UFormField :label="t('signup.email')" name="email" required>
+              <UInput v-model="state.email" type="email" autocomplete="email" inputmode="email" required class="w-full" />
+            </UFormField>
+            <p v-if="!account && !embedded" class="text-sm text-stone-600">
+              {{ t('signup.sign_in_prompt') }} <a :href="signInUrl" class="underline" @click="saveDraft">{{ t('signup.sign_in') }}</a>
+            </p>
+          </template>
+          <UFormField :label="t('signup.name')" :hint="t('common.optional')" name="name">
+            <UInput v-model="state.name" autocomplete="given-name" class="w-full" />
+          </UFormField>
+          <UFormField v-for="f in form.fields" :key="f.key" :label="f.kind === 'checkbox' ? undefined : f.label" :name="`field-${f.key}`" :required="f.required">
+            <UInput v-if="f.kind === 'text'" v-model="(state.answers[f.key] as string)" :required="f.required" class="w-full" :aria-label="f.label" />
+            <USelect v-else-if="f.kind === 'select'" v-model="(state.answers[f.key] as string)" :items="f.options.map(o => ({ label: o.label, value: o.key }))" :placeholder="t('common.choose')" class="w-full" :aria-label="f.label" />
+            <UCheckbox v-else v-model="(state.answers[f.key] as boolean)" :label="f.label" :required="f.required" />
+          </UFormField>
+        </fieldset>
+
+        <fieldset v-if="showContact" class="space-y-3">
+          <legend class="font-medium">{{ t('signup.consent_title') }}</legend>
+          <UCheckbox v-model="state.siteUpdates" :label="t('consent.site_updates', { site: site.name })" />
+          <UCheckbox v-model="state.platformNews" :label="t('consent.platform_news')" />
+          <UCheckbox
+            v-for="o in form.consentOptions"
+            :key="o.key"
+            :model-value="state.custom.includes(o.key)"
+            :label="o.label"
+            @update:model-value="v => v ? state.custom.push(o.key) : state.custom.splice(state.custom.indexOf(o.key), 1)"
+          />
+          <p class="text-xs text-stone-500">{{ t('signup.reminders_note') }}</p>
+        </fieldset>
+
+        <div v-if="site.turnstileSiteKey" v-show="showContact">
+          <TurnstileWidget ref="turnstile" v-model="state.turnstile" :site-key="site.turnstileSiteKey" />
+        </div>
+
+        <UAlert v-if="error" color="error" variant="soft" icon="i-lucide-circle-alert" :title="error" role="alert" />
+
+        <div v-if="isCoverage" class="flex items-center justify-end gap-3">
+          <UButton v-if="step > 1" type="button" color="neutral" variant="outline" size="lg" :disabled="sending" :label="t('signup.step_back')" @click="showStep(step - 1)" />
+          <UButton type="submit" size="lg" :loading="sending" :label="showContact ? st('landing.signup.title') : t('signup.step_continue')" />
+        </div>
+        <UButton v-else type="submit" size="xl" block :loading="sending" :label="st('landing.signup.title')" />
       </div>
-    </fieldset>
-
-    <fieldset v-if="showContact" :aria-labelledby="isCoverage ? stepHeadingId : undefined" class="space-y-4">
-      <legend v-if="!isCoverage" class="text-lg font-semibold">{{ t('signup.contact_info') }}</legend>
-      <div v-if="isCoverage" class="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-4">
-        <h3 class="font-semibold">{{ t('signup.schedule_summary') }}</h3>
-        <ul v-if="recurringCommitments.length" class="space-y-1 text-sm">
-          <li v-for="(commitment, index) in recurringCommitments" :key="index">
-            {{ describeRule(commitment, site.lang, t) }}
-            <span v-if="commitment.duration_min" class="text-stone-600">· {{ formatMinutes(commitment.duration_min, site.lang) }}</span>
-          </li>
-        </ul>
-        <ul v-if="pickDates && state.picks.length" class="max-h-40 space-y-1 overflow-y-auto text-sm" :tabindex="state.picks.length > 6 ? 0 : undefined">
-          <li v-for="pick in state.picks" :key="pick">
-            {{ pickLabel(pick) }}
-            <span class="text-stone-600">· {{ formatMinutes(prayerDuration, site.lang) }}</span>
-          </li>
-        </ul>
-        <p class="text-xs text-stone-600">{{ t('coverage.times_in', { tz: state.timezone.replaceAll('_', ' ') }) }}</p>
-      </div>
-      <template v-if="useAccount && account">
-        <UAlert color="success" variant="soft" icon="i-lucide-badge-check" :title="t('signup.account_as', { email: account.email })" />
-        <UButton variant="link" color="neutral" size="sm" class="px-0" :label="t('signup.use_other_email')" @click="useOtherEmail" />
-      </template>
-      <template v-else>
-        <SignInButtons
-          v-if="!embedded && (googleUrl || appleUrl)"
-          :google-href="googleUrl"
-          :google-label="t('signup.google')"
-          :apple-href="appleUrl"
-          :apple-label="t('signup.apple')"
-          @leave="saveDraft"
-        />
-        <UFormField :label="t('signup.email')" name="email" required>
-          <UInput v-model="state.email" type="email" autocomplete="email" inputmode="email" required class="w-full" />
-        </UFormField>
-        <p v-if="!account && !embedded" class="text-sm text-stone-600">
-          {{ t('signup.sign_in_prompt') }} <a :href="signInUrl" class="underline" @click="saveDraft">{{ t('signup.sign_in') }}</a>
-        </p>
-      </template>
-      <UFormField :label="t('signup.name')" :hint="t('common.optional')" name="name">
-        <UInput v-model="state.name" autocomplete="given-name" class="w-full" />
-      </UFormField>
-      <UFormField v-for="f in form.fields" :key="f.key" :label="f.kind === 'checkbox' ? undefined : f.label" :name="`field-${f.key}`" :required="f.required">
-        <UInput v-if="f.kind === 'text'" v-model="(state.answers[f.key] as string)" :required="f.required" class="w-full" :aria-label="f.label" />
-        <USelect v-else-if="f.kind === 'select'" v-model="(state.answers[f.key] as string)" :items="f.options.map(o => ({ label: o.label, value: o.key }))" :placeholder="t('common.choose')" class="w-full" :aria-label="f.label" />
-        <UCheckbox v-else v-model="(state.answers[f.key] as boolean)" :label="f.label" :required="f.required" />
-      </UFormField>
-    </fieldset>
-
-    <fieldset v-if="showContact" class="space-y-3">
-      <legend class="font-medium">{{ t('signup.consent_title') }}</legend>
-      <UCheckbox v-model="state.siteUpdates" :label="t('consent.site_updates', { site: site.name })" />
-      <UCheckbox v-model="state.platformNews" :label="t('consent.platform_news')" />
-      <UCheckbox
-        v-for="o in form.consentOptions"
-        :key="o.key"
-        :model-value="state.custom.includes(o.key)"
-        :label="o.label"
-        @update:model-value="v => v ? state.custom.push(o.key) : state.custom.splice(state.custom.indexOf(o.key), 1)"
-      />
-      <p class="text-xs text-stone-500">{{ t('signup.reminders_note') }}</p>
-    </fieldset>
-
-    <div v-if="site.turnstileSiteKey" v-show="showContact">
-      <TurnstileWidget ref="turnstile" v-model="state.turnstile" :site-key="site.turnstileSiteKey" />
-    </div>
-
-    <UAlert v-if="error" color="error" variant="soft" icon="i-lucide-circle-alert" :title="error" role="alert" />
-
-    <div class="flex items-center justify-end gap-3">
-      <UButton v-if="isCoverage && step > 1" type="button" color="neutral" variant="outline" size="lg" :disabled="sending" :label="t('signup.step_back')" @click="showStep(step - 1)" />
-      <UButton type="submit" size="lg" :loading="sending" :label="showContact ? st('landing.signup.title') : t('signup.step_continue')" />
     </div>
   </form>
 </template>
