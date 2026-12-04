@@ -258,20 +258,26 @@ describe('custom-domain health check', () => {
 
 describe('stats refresh', () => {
   it('updates the directory entry of an active site and caches coverage of a long 24/7 campaign', async () => {
-    const { orgId, slug } = await createSite(env)
+    const { orgId, slug } = await createSite(env, { languages: ['fr', 'en'] })
     const today = todayIn(TZ)
     const campaignId = await createCampaign(env, orgId, { name: 'Year of prayer', goal: 'coverage', startDate: addDays(today, -10), endDate: addDays(today, 80) })
+    await withOrg(env.admin, orgId, tx => tx.updateTable('pt_campaign').set({
+      description: jsonb({ source: 'en', values: { en: 'A year of prayer', fr: 'Une année de prière' } }),
+      branding: jsonb({ image_url: 'https://img.test.example/hero.jpg' })
+    }).where('id', '=', campaignId).execute())
     for (let i = 0; i < 2; i++) {
       const s = await createSubscriber(env, orgId, campaignId)
       await addCommitment(env, orgId, s.subscriptionId, campaignId, { startsOn: addDays(today, -10), endsOn: addDays(today, 80), time: i ? '10:00' : '09:00', durationMin: 30 })
     }
-    await env.admin.insertInto('pt_directory_entry').values({ org_id: orgId, slug, name: 'Test', status: 'listed', updated_at: new Date() }).execute()
+    await env.admin.insertInto('pt_directory_entry').values({ org_id: orgId, slug, name: 'Test', description: 'Old', image_url: 'https://img.test.example/old.jpg', status: 'listed', updated_at: new Date() }).execute()
     const ctx = testCtx(env)
     await refreshStats(ctx, ctx.log)
     const entry = await env.admin.selectFrom('pt_directory_entry').selectAll().where('org_id', '=', orgId).executeTakeFirstOrThrow()
     expect(entry.people_count).toBe(2)
     expect(entry.campaign_name).toBe('Year of prayer')
     expect(entry.campaign_starts_on).toBe(addDays(today, -10))
+    expect(entry.description).toBe('Une année de prière')
+    expect(entry.image_url).toBe('https://img.test.example/hero.jpg')
     const cache = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_coverage_cache').selectAll().where('campaign_id', '=', campaignId).executeTakeFirstOrThrow())
     expect(cache.slots.length).toBeGreaterThan(90 * 90)
     expect(cache.slots.filter(n => n > 0).length).toBeGreaterThan(0)
