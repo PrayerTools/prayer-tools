@@ -252,7 +252,8 @@
   },
   "consent": {
     "site_updates": "Recevoir des nouvelles de {site}",
-    "platform_news": "Recevoir des nouvelles de Prayer.Tools"
+    "platform_news": "Recevoir des nouvelles de Prayer.Tools",
+    "champion_updates": "Recevoir les nouvelles pour les responsables de campagne"
   },
   "stats": {
     "title": "La prière jusqu'ici",

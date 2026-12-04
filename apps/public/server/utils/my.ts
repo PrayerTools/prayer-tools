@@ -15,7 +15,7 @@ import type { MyManagedSiteView, MySiteView, MyView } from '../../shared/view'
 import { useDb } from './db'
 import { commitmentsOf, consentList } from './manage'
 import { requireSessionUser } from './account-session'
-import { platformNewsGranted, staffOrgId } from './staff'
+import { championUpdatesGranted, platformNewsGranted, staffOrgId } from './staff'
 
 export interface PersonSubscription {
   id: string
@@ -68,7 +68,7 @@ async function managedSites(userId: string): Promise<MyManagedSiteView[]> {
 
 export async function buildMyView(userId: string | null): Promise<MyView> {
   const account = userId ? await accountById(useDb(), userId) : null
-  if (!account) return { signedIn: false, account: null, news: false, sites: [], managing: [], createUrl: null }
+  if (!account) return { signedIn: false, account: null, news: false, championUpdates: null, sites: [], managing: [], createUrl: null }
   const subs = await personSubscriptions(account.id)
   const sites: MySiteView[] = []
   for (const s of subs) {
@@ -128,6 +128,7 @@ export async function buildMyView(userId: string | null): Promise<MyView> {
     signedIn: true,
     account: { name: account.display_name, email: account.email, avatar: account.avatar || null, canChangeEmail: !(await isOperator(useDb(), account.id)) },
     news: await platformNewsGranted(account.id, account.email),
+    championUpdates: await championUpdatesGranted(account.id, account.email),
     sites,
     managing: await managedSites(account.id),
     createUrl: `/my/admin?to=${encodeURIComponent('/orgs/new')}`

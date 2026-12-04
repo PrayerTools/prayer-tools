@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "मुझे {site} से अपडेट भेजें",
-    "platform_news": "मुझे Prayer.Tools से समाचार भेजें"
+    "platform_news": "मुझे Prayer.Tools से समाचार भेजें",
+    "champion_updates": "मुझे अभियान अगुवों के लिए अपडेट भेजें"
   },
   "stats": {
     "title": "अब तक की प्रार्थना",

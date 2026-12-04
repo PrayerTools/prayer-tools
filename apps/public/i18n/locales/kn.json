@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "{site} ನಿಂದ ನನಗೆ ಹೊಸ ಮಾಹಿತಿ ಕಳುಹಿಸಿ",
-    "platform_news": "Prayer.Tools ನಿಂದ ನನಗೆ ಸುದ್ದಿಗಳನ್ನು ಕಳುಹಿಸಿ"
+    "platform_news": "Prayer.Tools ನಿಂದ ನನಗೆ ಸುದ್ದಿಗಳನ್ನು ಕಳುಹಿಸಿ",
+    "champion_updates": "ಅಭಿಯಾನ ನಾಯಕರಿಗಾಗಿ ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ನನಗೆ ಕಳುಹಿಸಿ"
   },
   "stats": {
     "title": "ಇಲ್ಲಿಯವರೆಗಿನ ಪ್ರಾರ್ಥನೆ",

@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Bana {site} ile ilgili güncellemeler gönderin",
-    "platform_news": "Bana Prayer.Tools haberlerini gönderin"
+    "platform_news": "Bana Prayer.Tools haberlerini gönderin",
+    "champion_updates": "Kampanya liderleri için güncellemeleri bana gönderin"
   },
   "stats": {
     "title": "Şimdiye kadarki dualar",

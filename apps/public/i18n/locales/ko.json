@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "{site}의 소식 받기",
-    "platform_news": "Prayer.Tools의 소식 받기"
+    "platform_news": "Prayer.Tools의 소식 받기",
+    "champion_updates": "캠페인 리더를 위한 소식 받기"
   },
   "stats": {
     "title": "지금까지의 기도",

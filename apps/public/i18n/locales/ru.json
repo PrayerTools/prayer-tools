@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Присылать мне новости от {site}",
-    "platform_news": "Присылать мне новости от Prayer.Tools"
+    "platform_news": "Присылать мне новости от Prayer.Tools",
+    "champion_updates": "Присылать мне новости для руководителей кампаний"
   },
   "stats": {
     "title": "Сколько мы уже помолились",

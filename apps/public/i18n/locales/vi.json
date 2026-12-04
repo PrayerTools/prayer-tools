@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Gửi cho tôi tin tức cập nhật từ {site}",
-    "platform_news": "Gửi cho tôi tin tức từ Prayer.Tools"
+    "platform_news": "Gửi cho tôi tin tức từ Prayer.Tools",
+    "champion_updates": "Gửi cho tôi tin cập nhật dành cho người lãnh đạo chiến dịch"
   },
   "stats": {
     "title": "Sự cầu nguyện cho đến nay",

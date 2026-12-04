@@ -252,7 +252,8 @@
   },
   "consent": {
     "site_updates": "Quero receber novidades de {site}",
-    "platform_news": "Quero receber notícias do Prayer.Tools"
+    "platform_news": "Quero receber notícias do Prayer.Tools",
+    "champion_updates": "Quero receber novidades para líderes de campanha"
   },
   "stats": {
     "title": "A oração até agora",

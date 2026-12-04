@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "मलाई {site} बाट अपडेटहरू पठाउनुहोस्",
-    "platform_news": "मलाई Prayer.Tools बाट समाचार पठाउनुहोस्"
+    "platform_news": "मलाई Prayer.Tools बाट समाचार पठाउनुहोस्",
+    "champion_updates": "मलाई अभियान अगुवाहरूका लागि अपडेटहरू पठाउनुहोस्"
   },
   "stats": {
     "title": "अहिलेसम्मको प्रार्थना",

@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "مجھے {site} کی خبریں بھیجیں",
-    "platform_news": "مجھے Prayer.Tools کی خبریں بھیجیں"
+    "platform_news": "مجھے Prayer.Tools کی خبریں بھیجیں",
+    "champion_updates": "مجھے مہم کے رہنماؤں کے لیے تازہ معلومات بھیجیں"
   },
   "stats": {
     "title": "اب تک کی دعا",

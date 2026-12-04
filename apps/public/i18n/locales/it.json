@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Inviami aggiornamenti da {site}",
-    "platform_news": "Inviami notizie da Prayer.Tools"
+    "platform_news": "Inviami notizie da Prayer.Tools",
+    "champion_updates": "Inviami gli aggiornamenti per i responsabili di campagna"
   },
   "stats": {
     "title": "La preghiera finora",

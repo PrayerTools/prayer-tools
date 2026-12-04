@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "{site} saytının yeniliklərini mənə göndərin",
-    "platform_news": "Prayer.Tools xəbərlərini mənə göndərin"
+    "platform_news": "Prayer.Tools xəbərlərini mənə göndərin",
+    "champion_updates": "Kampaniya rəhbərləri üçün yenilikləri mənə göndərin"
   },
   "stats": {
     "title": "İndiyədək edilən dualar",

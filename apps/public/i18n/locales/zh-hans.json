@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "给我发送 {site} 的最新消息",
-    "platform_news": "给我发送 Prayer.Tools 的消息"
+    "platform_news": "给我发送 Prayer.Tools 的消息",
+    "champion_updates": "给我发送面向活动负责人的更新"
   },
   "stats": {
     "title": "祷告进展",

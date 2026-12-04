@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Ich möchte Neuigkeiten von {site} erhalten",
-    "platform_news": "Ich möchte Neuigkeiten von Prayer.Tools erhalten"
+    "platform_news": "Ich möchte Neuigkeiten von Prayer.Tools erhalten",
+    "champion_updates": "Ich möchte Neuigkeiten für Kampagnenleiter erhalten"
   },
   "stats": {
     "title": "Bisheriges Gebet",

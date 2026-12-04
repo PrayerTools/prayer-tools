@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Kirimi saya kabar terbaru dari {site}",
-    "platform_news": "Kirimi saya berita dari Prayer.Tools"
+    "platform_news": "Kirimi saya berita dari Prayer.Tools",
+    "champion_updates": "Kirimi saya kabar terbaru untuk pemimpin kampanye"
   },
   "stats": {
     "title": "Doa sejauh ini",

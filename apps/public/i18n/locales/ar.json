@@ -252,7 +252,8 @@
   },
   "consent": {
     "site_updates": "أرسلوا إليّ آخر أخبار {site}",
-    "platform_news": "أرسلوا إليّ أخبار Prayer.Tools"
+    "platform_news": "أرسلوا إليّ أخبار Prayer.Tools",
+    "champion_updates": "أرسلوا إليّ تحديثات لقادة الحملات"
   },
   "stats": {
     "title": "الصلاة حتى الآن",

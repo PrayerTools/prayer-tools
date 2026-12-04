@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Stuur mij nieuws van {site}",
-    "platform_news": "Stuur mij nieuws van Prayer.Tools"
+    "platform_news": "Stuur mij nieuws van Prayer.Tools",
+    "champion_updates": "Stuur mij updates voor campagneleiders"
   },
   "stats": {
     "title": "Gebed tot nu toe",

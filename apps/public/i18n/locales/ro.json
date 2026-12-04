@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Trimiteți-mi noutăți de la {site}",
-    "platform_news": "Trimiteți-mi știri de la Prayer.Tools"
+    "platform_news": "Trimiteți-mi știri de la Prayer.Tools",
+    "champion_updates": "Trimiteți-mi noutăți pentru liderii de campanie"
   },
   "stats": {
     "title": "Rugăciunea de până acum",

@@ -259,6 +259,8 @@ export interface MyView {
   account: { name: string, email: string | null, avatar: string | null, canChangeEmail: boolean } | null
   // News from Prayer.Tools.
   news: boolean
+  // Updates for champions; null when the account hasn't created a site.
+  championUpdates: boolean | null
   sites: MySiteView[]
   managing: MyManagedSiteView[]
   createUrl: string | null

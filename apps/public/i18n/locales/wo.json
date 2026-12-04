@@ -255,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Yónne ma xibaar yu {site}",
-    "platform_news": "Yónne ma xibaar yu Prayer.Tools"
+    "platform_news": "Yónne ma xibaar yu Prayer.Tools",
+    "champion_updates": "Yónne ma xibaar yu ñiy jiite kampaañ yi"
   },
   "stats": {
     "title": "Ñaan yi ba leegi",
