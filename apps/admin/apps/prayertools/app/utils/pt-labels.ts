@@ -14,27 +14,18 @@ export const PT_LABELS = {
     generic: 'Start from scratch',
     ramadan: 'Ramadan',
     disaster_4: 'Natural disaster — 4 days',
-    ongoing: 'Ongoing',
     anytime: 'Start anytime'
   } as Record<string, string>,
   templateDescription: {
-    generic: 'You choose the dates, goal and rhythm.',
+    generic: 'Nothing filled in. You choose the dates, goal, rhythm and content.',
     ramadan: 'About 30 days of daily prayer through the month of Ramadan.',
     disaster_4: 'A short, urgent campaign after a disaster.',
-    ongoing: 'Starts on a date and keeps going.',
     anytime: 'No start date. Each person begins at day 1 when they sign up.'
   } as Record<string, string>,
-  purpose: {
-    season: 'A season or holy day',
-    crisis: 'A crisis',
-    place: 'A place or people group',
-    other: 'Something else'
-  } as Record<string, string>,
-  purposeDescription: {
-    season: 'Pray through a time of year, like Ramadan.',
-    crisis: 'A disaster, war or urgent need. Short, and starts soon.',
-    place: 'Prayer that keeps going, for a city, country or people group.',
-    other: 'Answer every question yourself.'
+  // The prayer content a template suggests first in the content step.
+  templateContent: {
+    ramadan: 'Ramadan prayer guides',
+    disaster_4: 'Crisis prayer guides'
   } as Record<string, string>,
   goalDescription: {
     people: 'Count how many people commit to pray. The easiest goal to picture and share, such as "100 people praying 15 minutes".',
@@ -88,15 +79,7 @@ export const PT_TEMPLATE_ICONS: Record<string, string> = {
   generic: 'i-lucide-sparkles',
   ramadan: 'i-lucide-moon-star',
   disaster_4: 'i-lucide-siren',
-  ongoing: 'i-lucide-infinity',
   anytime: 'i-lucide-play'
-}
-
-export const PT_PURPOSE_ICONS: Record<string, string> = {
-  season: 'i-lucide-moon-star',
-  crisis: 'i-lucide-siren',
-  place: 'i-lucide-map-pin',
-  other: 'i-lucide-sliders-horizontal'
 }
 
 export const PT_CAMPAIGN_TYPE_ICONS: Record<string, string> = {

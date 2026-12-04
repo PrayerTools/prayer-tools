@@ -1,37 +1,40 @@
 <script setup lang="ts">
-// "What is this campaign for?": each purpose presets a template from those on
-// offer today; a purpose with several (seasons) lists them with their dates.
-// With `withPersonal`, the champion's own templates and those shared with them follow.
-import { CAMPAIGN_PURPOSES, getTemplate, offeredTemplates, suggestedStartDate, type CampaignPurpose } from '@prayertools/shared/setup'
-import { addDays, todayIn } from '@prayertools/shared/dates'
+// "How do you want to start?": the templates on offer today, each with the
+// dates, length and content it fills in, the champion's own templates
+// (`withPersonal`), then "Blank campaign" (the generic template).
+import { getTemplate, offeredTemplates, suggestedStartDate } from '@prayertools/shared/setup'
+import { addDays, daysBetween, todayIn } from '@prayertools/shared/dates'
 import type { PtPersonalTemplateOption } from '../composables/usePtCampaignDraft'
 
 const props = defineProps<{ timezone?: string, withPersonal?: boolean }>()
 const model = defineModel<string>({ required: true })
-const purpose = defineModel<CampaignPurpose | null>('purpose', { default: null })
 const personalId = defineModel<string | null>('personal', { default: null })
 const emit = defineEmits<{ choose: [key: string], choosePersonal: [template: PtPersonalTemplateOption] }>()
 
 const today = computed(() => todayIn(props.timezone ?? 'UTC'))
-const purposes = computed(() => {
-  const keys = offeredTemplates(today.value)
-  return CAMPAIGN_PURPOSES
-    .map(p => ({ key: p, templates: keys.filter(k => getTemplate(k).purpose === p) }))
-    .filter(p => p.templates.length)
-})
+const keys = computed(() => offeredTemplates(today.value))
 
-// A dated template's next dates and length, e.g. "Ramadan 2027", "Feb 8 – Mar 9, 2027 · 30 days".
-function templateOption(key: string) {
+// What a template fills in, e.g. "Ramadan 2027" with "Feb 8 – Mar 9, 2027", "Daily · 30 days", "Ramadan prayer guides".
+const templates = computed(() => keys.value.filter(k => k !== 'generic').map((key) => {
+  const t = getTemplate(key)
   const start = suggestedStartDate(key, today.value)
-  const days = getTemplate(key).setup.length_days
-  const label = PT_LABELS.template[key] ?? key
-  if (!start || !days) return { key, label, detail: PT_LABELS.templateDescription[key] ?? '' }
+  const days = t.setup.length_days
+  const facts: { icon: string, label: string }[] = []
+  if (start && days) {
+    const label = start === addDays(today.value, 1) ? 'Starts tomorrow' : `${ptFormatDate(start)} – ${ptFormatDate(addDays(start, days - 1))}`
+    facts.push({ icon: 'i-lucide-calendar', label })
+  }
+  if (t.setup.cadence && days) facts.push({ icon: 'i-lucide-repeat', label: `${PT_LABELS.cadence[t.setup.cadence]} · ${days} days` })
+  if (PT_LABELS.templateContent[key]) facts.push({ icon: 'i-lucide-book-open', label: PT_LABELS.templateContent[key]! })
+  const startsIn = t.seasonal && start ? daysBetween(today.value, start) : null
   return {
     key,
-    label: getTemplate(key).purpose === 'season' ? `${label} ${start.slice(0, 4)}` : label,
-    detail: `${ptFormatDate(start)} – ${ptFormatDate(addDays(start, days - 1))} · ${days} days`
+    label: t.seasonal && start ? `${PT_LABELS.template[key] ?? key} ${start.slice(0, 4)}` : PT_LABELS.template[key] ?? key,
+    description: PT_LABELS.templateDescription[key],
+    facts,
+    startsIn: startsIn && startsIn > 0 ? `Starts in ${ptPlural(startsIn, 'day', 'days')}` : null
   }
-}
+}))
 
 type PersonalOption = PtPersonalTemplateOption & { role: 'owner' | 'editor' | 'viewer', owner_name: string, libraries: number }
 const { data: personal } = useFetch<{ templates: PersonalOption[] }>('/api/pt/campaign-templates', { key: 'pt-campaign-template-choice', immediate: !!props.withPersonal, server: false })
@@ -39,73 +42,73 @@ const personalTemplates = computed(() => props.withPersonal ? personal.value?.te
 
 function choose(key: string) {
   model.value = key
-  purpose.value = getTemplate(key).purpose
   personalId.value = null
   emit('choose', key)
 }
 
-// A purpose keeps its chosen template, or starts on its first.
-function choosePurpose(p: { key: CampaignPurpose, templates: string[] }) {
-  if (purpose.value === p.key && !personalId.value && p.templates.includes(model.value)) return
-  choose(p.templates[0]!)
-}
-
 function choosePersonal(t: PersonalOption) {
   personalId.value = t.id
-  purpose.value = null
   emit('choosePersonal', t)
 }
 
-const chosenPurpose = (p: CampaignPurpose) => !personalId.value && purpose.value === p
 const optionClass = (selected: boolean) => selected ? 'border-(--ui-primary) ring-1 ring-(--ui-primary) bg-(--ui-bg-elevated)' : 'border-(--ui-border) hover:bg-(--ui-bg-elevated)'
 </script>
 
 <template>
   <UFormField
-    label="What is this campaign for?"
-    description="Your answer fills in what it can. You can change any of it below."
+    v-if="keys.length > 1 || personalTemplates.length"
+    label="How do you want to start?"
+    description="A template fills in the dates, length and prayer content for you. You can change anything afterwards."
     :ui="{ label: 'text-base font-semibold', description: 'mb-3' }"
   >
     <div class="space-y-4">
-      <div class="space-y-3">
-        <div
-          v-for="p in purposes"
-          :key="p.key"
-          class="rounded-lg border transition"
-          :class="optionClass(chosenPurpose(p.key))"
-        >
+      <div
+        v-if="templates.length"
+        class="space-y-2"
+      >
+        <p class="text-xs font-medium uppercase tracking-wide text-(--ui-text-muted)">
+          Templates
+        </p>
+        <div class="space-y-3">
           <button
+            v-for="t in templates"
+            :key="t.key"
             type="button"
-            class="w-full text-start p-3 rounded-lg focus-visible:ring-2 focus-visible:ring-(--ui-primary)"
-            :aria-pressed="chosenPurpose(p.key)"
-            @click="choosePurpose(p)"
+            class="w-full text-start rounded-lg border p-3 transition focus-visible:ring-2 focus-visible:ring-(--ui-primary)"
+            :class="optionClass(!personalId && model === t.key)"
+            :aria-pressed="!personalId && model === t.key"
+            @click="choose(t.key)"
           >
-            <span class="flex items-center gap-2">
+            <span class="flex items-start gap-2">
               <UIcon
-                :name="PT_PURPOSE_ICONS[p.key] ?? 'i-lucide-sparkles'"
-                class="size-5 shrink-0 text-(--ui-primary)"
+                :name="PT_TEMPLATE_ICONS[t.key] ?? 'i-lucide-sparkles'"
+                class="size-5 shrink-0 text-(--ui-primary) mt-0.5"
               />
-              <span class="font-medium">{{ PT_LABELS.purpose[p.key] }}</span>
+              <span class="flex-1 min-w-0">
+                <span class="flex items-center justify-between gap-2">
+                  <span class="font-medium">{{ t.label }}</span>
+                  <UBadge
+                    v-if="t.startsIn"
+                    :label="t.startsIn"
+                    variant="subtle"
+                    size="sm"
+                  />
+                </span>
+                <span class="block text-sm text-(--ui-text-muted) mt-0.5">{{ t.description }}</span>
+                <span class="flex flex-wrap gap-1.5 mt-2">
+                  <UBadge
+                    v-for="f in t.facts"
+                    :key="f.label"
+                    :icon="f.icon"
+                    :label="f.label"
+                    color="neutral"
+                    variant="outline"
+                    size="sm"
+                  />
+                </span>
+              </span>
             </span>
-            <span class="block text-sm text-(--ui-text-muted) mt-1 ps-7">{{ PT_LABELS.purposeDescription[p.key] }}</span>
           </button>
-          <div
-            v-if="chosenPurpose(p.key) && (p.key === 'season' || p.templates.length > 1)"
-            class="grid sm:grid-cols-2 gap-2 px-3 pb-3 ps-10"
-          >
-            <button
-              v-for="t in p.templates.map(templateOption)"
-              :key="t.key"
-              type="button"
-              class="text-start rounded-md border px-3 py-2 transition focus-visible:ring-2 focus-visible:ring-(--ui-primary)"
-              :class="optionClass(model === t.key)"
-              :aria-pressed="model === t.key"
-              @click="choose(t.key)"
-            >
-              <span class="block text-sm font-medium">{{ t.label }}</span>
-              <span class="block text-xs text-(--ui-text-muted)">{{ t.detail }}</span>
-            </button>
-          </div>
         </div>
       </div>
       <div
@@ -138,6 +141,23 @@ const optionClass = (selected: boolean) => selected ? 'border-(--ui-primary) rin
           </button>
         </div>
       </div>
+      <USeparator label="or" />
+      <button
+        type="button"
+        class="w-full text-start rounded-lg border p-3 transition focus-visible:ring-2 focus-visible:ring-(--ui-primary)"
+        :class="optionClass(!personalId && model === 'generic')"
+        :aria-pressed="!personalId && model === 'generic'"
+        @click="choose('generic')"
+      >
+        <span class="flex items-center gap-2">
+          <UIcon
+            name="i-lucide-square-dashed"
+            class="size-5 shrink-0 text-(--ui-primary)"
+          />
+          <span class="font-medium">Blank campaign</span>
+        </span>
+        <span class="block text-sm text-(--ui-text-muted) mt-1 ps-7">{{ PT_LABELS.templateDescription.generic }}</span>
+      </button>
     </div>
   </UFormField>
 </template>

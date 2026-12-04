@@ -225,7 +225,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           <span
             v-if="!draft.setup.goal"
             class="text-sm text-(--ui-text-muted)"
-          >{{ draft.purpose ? 'Choose a goal to continue.' : 'Choose what this campaign is for to continue.' }}</span>
+          >Choose a goal to continue.</span>
           <UButton
             :label="campaign ? 'Continue' : 'Save and continue'"
             :loading="campaign ? moving : creatingCampaign"

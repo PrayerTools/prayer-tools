@@ -128,9 +128,9 @@ describe('side campaigns', () => {
 })
 
 describe('offeredTemplates', () => {
-  it('offers Ramadan in the months before it starts, and building your own, the crisis and ongoing templates always', () => {
-    expect(offeredTemplates('2026-10-28')).toEqual(['generic', 'ramadan', 'disaster_4', 'ongoing'])
-    expect(offeredTemplates('2026-03-01')).toEqual(['generic', 'disaster_4', 'ongoing'])
+  it('offers Ramadan in the months before it starts, and building your own and the crisis template always', () => {
+    expect(offeredTemplates('2026-10-28')).toEqual(['generic', 'ramadan', 'disaster_4'])
+    expect(offeredTemplates('2026-03-01')).toEqual(['generic', 'disaster_4'])
   })
 
   it('starts a 4-day crisis campaign tomorrow', () => {
@@ -149,7 +149,7 @@ describe('contentTemplateKey', () => {
 
   it('keeps a template with topics, and campaigns without both dates', () => {
     expect(contentTemplateKey({ ...dated, template_key: 'disaster_4', start_date: '2027-02-10', end_date: '2027-02-13' })).toBe('disaster_4')
-    expect(contentTemplateKey({ start_mode: 'date', end_mode: 'none', template_key: 'ongoing', start_date: '2027-02-08', end_date: null })).toBe('ongoing')
+    expect(contentTemplateKey({ start_mode: 'date', end_mode: 'none', template_key: 'generic', start_date: '2027-02-08', end_date: null })).toBe('generic')
   })
 })
 
