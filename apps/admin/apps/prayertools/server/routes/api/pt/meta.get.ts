@@ -21,6 +21,7 @@ export default defineEventHandler(() => {
     siteScheme: c.siteScheme,
     donateUrl: c.donateUrl,
     fallbackOrigin: c.cloudflare.fallbackOrigin,
+    customDomains: c.customDomains,
     turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '',
     feedback: c.feedback
   }

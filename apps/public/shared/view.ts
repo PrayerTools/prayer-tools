@@ -44,6 +44,7 @@ export interface FeedbackView {
   scriptUrl: string
   projectId: string
   apiBase: string
+  mode: string
 }
 
 export interface SiteView {
@@ -228,6 +229,8 @@ export interface MyConfirmSiteView {
   host: string
   name: string
   returnTo: string
+  // The site at returnTo, for leaving without signing in.
+  siteUrl: string
 }
 
 export interface MySiteView {

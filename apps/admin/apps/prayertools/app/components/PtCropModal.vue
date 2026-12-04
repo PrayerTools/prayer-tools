@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// Crops an image for a logo (any shape) or a share image (1200 × 630) and saves
+// Crops an image for a logo or hero image (any shape) or a share image (1200 × 630) and saves
 // the cropped file. `done` gives the new file's URL with the source and crop it
 // was made from, so the crop can be changed later.
 import type { ImageCrop } from '@prayertools/shared/db/schema'
 
-const props = defineProps<{ src: string | null, use: 'logo' | 'share', crop?: ImageCrop | null }>()
+const props = defineProps<{ src: string | null, use: 'logo' | 'share' | 'hero', crop?: ImageCrop | null }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ done: [{ url: string, sourceUrl: string, crop: ImageCrop }] }>()
 const toast = usePtToast()
@@ -33,7 +33,7 @@ async function save() {
 <template>
   <UModal
     v-model:open="open"
-    :title="use === 'logo' ? 'Crop the logo' : 'Crop the share image'"
+    :title="use === 'logo' ? 'Crop the logo' : use === 'hero' ? 'Crop the hero image' : 'Crop the share image'"
     :ui="{ content: 'sm:max-w-3xl' }"
   >
     <template #body>

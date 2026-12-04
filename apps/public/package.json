@@ -19,10 +19,10 @@
     "@nuxtjs/i18n": "^10.4.0",
     "@prayertools/shared": "workspace:*",
     "jose": "^6.1.0",
-    "kysely": "^0.28.0",
-    "kysely-postgres-js": "^2.0.0",
+    "kysely": "^0.29.0",
+    "kysely-postgres-js": "^5.1.0",
     "nuxt": "^4.4.2",
-    "postgres": "^3.4.7",
+    "postgres": "^4.2.0",
     "qrcode": "^1.5.4",
     "tailwindcss": "^4.2.4",
     "vue": "^3.0.0"

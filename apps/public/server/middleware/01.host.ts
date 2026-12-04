@@ -14,6 +14,7 @@ import { buildSiteContext, resolveSiteCached } from '../utils/site-context'
 import { PREVIEW_COOKIE, previewCookieMatches, setPreviewCookie } from '../utils/cookies'
 import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, unsubscribePost, verifyLink } from '../utils/actions'
 import { isLegacyPath } from '../utils/legacy-paths'
+import { isHealthPath } from '../lib/health'
 import { siteAliasTarget } from '../utils/site-alias'
 import { editorAccess } from '../utils/editor'
 import { setFrameHeaders } from '../utils/framing'
@@ -56,7 +57,7 @@ function marketingUrl(): string {
 
 export default defineEventHandler(async (event) => {
   const pathname = event.path.split('?')[0]!
-  if (isAsset(pathname)) return
+  if (isAsset(pathname) || isHealthPath(pathname)) return
   const host = requestHost(event)
   const kind = classifyHost(host)
   event.context.hostKind = kind.kind
@@ -140,6 +141,11 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, `${new URL(platformConfig().adminUrl).origin}/@${resolved.slug}/site`, 302)
   }
 
+  // Signing in comes before the draft gate: the hand-off carries no preview key,
+  // and the page it returns to still passes the gate.
+  if (isGet && segs[0] === 'account' && segs.length === 2 && segs[1] === 'sign-in') return signInFromSite(event, ctx)
+  if (isGet && segs[0] === 'account' && segs.length === 3 && segs[1] === 'claim') return await claimHandoff(event, ctx, segs[2]!)
+
   ctx.editor = editorAccess(event, ctx.orgId)
   if (ctx.editor) {
     ctx.preview = true
@@ -176,8 +182,6 @@ export default defineEventHandler(async (event) => {
     return await leaveCampaignPost(event, ctx, second)
   }
   if (!isGet) return
-  if (first === 'account' && second === 'sign-in' && segs.length === 2) return signInFromSite(event, ctx)
-  if (first === 'account' && second === 'claim' && third && segs.length === 3) return await claimHandoff(event, ctx, third)
   if (first === 'm' && second && segs.length === 2) return await exchangeManageLink(event, ctx, second)
   if (first === 'verify' && second && segs.length === 2) return await verifyLink(event, ctx, second)
   if (first === 'add' && second && segs.length === 2) return await addTimesLink(event, ctx, second)

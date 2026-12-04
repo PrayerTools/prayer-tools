@@ -11,7 +11,7 @@ import { accountById, linkContactToAccount } from '@prayertools/shared/accounts'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { jsonb, pgArray } from '@prayertools/shared/db/json'
 import { forwardEvent } from '@prayertools/shared/statinator'
-import { enableSiteApps, settingsOverrides } from '@prayertools/shared/site'
+import { enableSiteApps, setStaffOrgApps, settingsOverrides } from '@prayertools/shared/site'
 import { randomToken } from '@prayertools/shared/tokens'
 import { previewKey } from '@prayertools/shared/links'
 import { randomBrandColor } from '@prayertools/shared/colors'
@@ -122,7 +122,7 @@ export async function ptStaffOrgId(): Promise<string> {
   await db.insertInto('orgs').values({ id: crypto.randomUUID(), slug: PT_STAFF_SLUG, name: 'Prayer.Tools', created_at: now, updated_at: now })
     .onConflict(oc => oc.column('slug').doNothing()).execute()
   const row = await db.selectFrom('orgs').select('id').where('slug', '=', PT_STAFF_SLUG).executeTakeFirstOrThrow()
-  await enableSiteApps(db as never, row.id)
+  await setStaffOrgApps(db as never, row.id)
   return row.id
 }
 
@@ -153,6 +153,7 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
     if (name.length < 2 || name.length > 80) ptBadRequest('Name must be 2–80 characters.')
     if (containsBlockedWord(name)) ptBadRequest('Please choose another name.')
     await tx.updateTable('orgs').set({ name, updated_at: new Date().toISOString() }).where('id', '=', ctx.orgId).execute()
+    await tx.updateTable('pt_directory_entry').set({ name }).where('org_id', '=', ctx.orgId).execute()
   }
   if ('timezone' in b) {
     if (!isValidTimezone(b.timezone)) ptBadRequest('Unknown timezone.')
@@ -166,6 +167,7 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
     if (def !== site.default_language && !isUiLanguage(def)) ptBadRequest(DEFAULT_LANGUAGE_ERROR)
     patch.languages = pgArray(languages)
     patch.default_language = def
+    if (Array.isArray(b.languages)) await tx.updateTable('pt_directory_entry').set({ languages: pgArray(languages) } as never).where('org_id', '=', ctx.orgId).execute()
   }
   if ('branding' in b) patch.branding = jsonb(ptBranding(b.branding))
   if ('email_identity' in b) {

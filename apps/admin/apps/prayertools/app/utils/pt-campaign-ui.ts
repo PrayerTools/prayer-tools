@@ -4,7 +4,7 @@ import type { SitePlaceWording } from '@prayertools/shared/place'
 import type { SetupState } from '../components/PtSetupForm.vue'
 import { campaignEndDate, DEFAULT_GOAL_TARGET } from '@prayertools/shared/setup'
 import { entryNumber } from '@prayertools/shared/schedule'
-import { addMonths } from '@prayertools/shared/dates'
+import { addDays, addMonths, daysBetween } from '@prayertools/shared/dates'
 
 export type PtCampaignSummary = Pick<SetupState, 'start_mode' | 'start_date' | 'end_mode' | 'end_date' | 'length_days' | 'goal' | 'cadence'>
 
@@ -15,6 +15,24 @@ export const PT_CADENCE_ITEMS = [
   { value: 'weekly', label: 'Weekly' },
   { value: 'monthly', label: 'Monthly' }
 ]
+
+// A campaign with an end date needs at least two weeks for a weekly cadence
+// and two months for a monthly one.
+export function ptCadenceTooShort(c: Pick<SetupState, 'start_mode' | 'start_date' | 'end_mode' | 'end_date'>, cadence: SetupState['cadence']): boolean {
+  if (c.start_mode !== 'date' || c.end_mode !== 'date' || !c.start_date || !c.end_date) return false
+  if (cadence === 'weekly') return daysBetween(c.start_date, c.end_date) + 1 < 14
+  if (cadence === 'monthly') return c.end_date < addDays(addMonths(c.start_date, 2), -1)
+  return false
+}
+
+// Why the cadences a campaign is too short for are greyed out.
+export function ptCadenceShortHelp(c: Pick<SetupState, 'start_mode' | 'start_date' | 'end_mode' | 'end_date'>): string | undefined {
+  const weekly = ptCadenceTooShort(c, 'weekly')
+  const monthly = ptCadenceTooShort(c, 'monthly')
+  if (weekly) return 'Weekly needs a campaign of two weeks or more, and monthly two months or more.'
+  if (monthly) return 'Monthly needs a campaign of two months or more.'
+  return undefined
+}
 
 export interface PtGoalProgress {
   goal: string

@@ -126,7 +126,7 @@ export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: C
     : null
   return await tx
     .insertInto('pt_commitment')
-    .values({ ...values, days_of_week: sql`${`{${values.days_of_week.join(',')}}`}::smallint[]`, dates: sql`${`{${values.dates.map(d => `"${d.toISOString()}"`).join(',')}}`}::timestamptz[]`, next_reminder_utc: next })
+    .values({ ...values, days_of_week: sql`${`{${values.days_of_week.join(',')}}`}::smallint[]`, dates: sql`${values.dates}::timestamptz[]`, next_reminder_utc: next })
     .returningAll()
     .executeTakeFirstOrThrow()
 }
@@ -206,7 +206,7 @@ export async function leaveCampaign(tx: Tx, subscriptionId: string, campaignId: 
       .updateTable('pt_commitment')
       .set({
         ends_on: todayIn(c.timezone, now),
-        ...(c.kind === 'dates' ? { dates: sql`${`{${past.map(d => `"${d.toISOString()}"`).join(',')}}`}::timestamptz[]` } : {}),
+        ...(c.kind === 'dates' ? { dates: sql`${past}::timestamptz[]` } : {}),
         left_at: now,
         next_reminder_utc: null,
         claimed_at: null,

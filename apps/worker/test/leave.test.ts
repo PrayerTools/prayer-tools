@@ -74,7 +74,7 @@ describe('leaving one campaign', () => {
       time: '07:00',
       timezone: TZ,
       duration_min: 15,
-      dates: sql`${`{"${past.toISOString()}","${future.toISOString()}"}`}::timestamptz[]`,
+      dates: sql`${[past, future]}::timestamptz[]`,
       starts_on: addDays(today, -5),
       ends_on: addDays(today, 20),
       next_reminder_utc: future

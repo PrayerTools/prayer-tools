@@ -484,7 +484,7 @@
     "reauth_email": "For your security, confirm it's you before changing your email address.",
     "reauth_sent": "We sent a link to {email}. Open it to continue.",
     "continue_title": "Sign in to {site}?",
-    "continue_body": "{site} ({host}) will see your name and email address, {email}.",
+    "continue_shares": "{site} will see your name and email address:",
     "continue_button": "Continue to {site}"
   },
   "account": {

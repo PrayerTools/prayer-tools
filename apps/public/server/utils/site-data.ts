@@ -94,7 +94,7 @@ export function feedbackConfig(): SiteView['feedback'] {
   const f = platformConfig().feedback
   if (!f.projectId || !f.apiBase) return null
   const apiBase = f.apiBase.replace(/\/$/, '')
-  return { scriptUrl: `${apiBase}/js/feedback-web-component.iife.js`, projectId: f.projectId, apiBase }
+  return { scriptUrl: `${apiBase}/js/feedback-web-component.iife.js`, projectId: f.projectId, apiBase, mode: f.mode }
 }
 
 // Library hero images take their alt text from code unless the site wrote its own.
@@ -123,7 +123,7 @@ export async function buildSiteView(tx: Tx, ctx: SiteContext, data: SiteData, la
     path,
     lang,
     uiLang: uiLanguage(lang),
-    dir: languageDir(lang),
+    dir: languageDir(uiLanguage(lang)),
     defaultLanguage: def,
     languages: site.languages.map(code => ({ code, native: getLanguage(code)?.native ?? code })),
     brand: { color: bc.color, text: bc.textColor },

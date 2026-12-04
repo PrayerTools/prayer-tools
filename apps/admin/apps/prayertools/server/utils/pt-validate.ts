@@ -61,6 +61,8 @@ export function ptCampaignBranding(input: unknown): CampaignBranding {
     image_asset_id: str(b.image_asset_id, 40),
     image_alt: parseText(b.image_alt) ?? undefined,
     image_credit: str(b.image_credit, 200),
+    image_source_url: url(b.image_source_url),
+    image_crop: ptImageCrop(b.image_crop),
     focal_x: unit(b.focal_x),
     focal_y: unit(b.focal_y),
     tint: b.tint === false ? false : undefined,

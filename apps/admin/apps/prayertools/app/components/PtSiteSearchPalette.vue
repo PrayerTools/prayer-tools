@@ -53,11 +53,13 @@ const groups = computed<CommandPaletteGroup[]>(() => [
 // Pages and Settings of the open site, filtered by what the user may open there.
 function useOpenSiteGroups() {
   const { can, isOwner } = usePtSite()
+  const { data: meta } = usePtMeta()
   const { id: campaignId, campaign } = usePtCampaign()
 
   function allowed(e: PtSearchEntry) {
     if (e.perm && !can(e.perm)) return false
     if (e.ownerOnly && !isOwner.value) return false
+    if (e.customDomains && !meta.value?.customDomains) return false
     return !e.campaign || !!campaignId.value
   }
 

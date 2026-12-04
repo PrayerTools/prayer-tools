@@ -21,7 +21,7 @@ export const PT_LANDING_SECTION_INFO: Record<string, { title: string, descriptio
 )
 
 // The editor block for the selected section.
-export const PT_LANDING_SELECTED = 'ring-2 ring-(--ui-primary) bg-(--ui-primary)/5 dark:ring-amber-400 dark:bg-amber-400/10'
+export const PT_LANDING_SELECTED = 'ring-2 ring-(--ui-primary) dark:ring-amber-400'
 
 // The site's own wording for each section's standard text (pt_site_string
 // keys); the first field is the section heading.

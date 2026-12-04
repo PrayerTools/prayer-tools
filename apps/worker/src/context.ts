@@ -28,13 +28,16 @@ export function createContext(overrides: Partial<WorkerContext> = {}): WorkerCon
   const appUrl = process.env.APP_DATABASE_URL
   if (!overrides.admin && !adminUrl) throw new Error('DATABASE_URL is required')
   if (!overrides.app && !appUrl) throw new Error('APP_DATABASE_URL is required')
-  const admin = overrides.admin ?? createDb(adminUrl!, { max: Number(process.env.DB_POOL_ADMIN || 8) })
+  // Prepared statements only on direct connections: PgBouncer keeps serving a
+  // stale one after a schema change. The worker restarts after every migration.
+  const prepare = process.env.DB_PREPARE === 'true'
+  const admin = overrides.admin ?? createDb(adminUrl!, { max: Number(process.env.DB_POOL_ADMIN || 8), prepare })
   const log = overrides.log ?? createLogger({ process: 'worker' })
   const mail = overrides.mail ?? workerMail(admin, log)
   providePtMail(async () => mail)
   return {
     admin,
-    app: overrides.app ?? createDb(appUrl!, { max: Number(process.env.DB_POOL_APP || 15) }),
+    app: overrides.app ?? createDb(appUrl!, { max: Number(process.env.DB_POOL_APP || 15), prepare }),
     log,
     mail,
     sendMail: overrides.sendMail ?? (async (m) => {

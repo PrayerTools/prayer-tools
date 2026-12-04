@@ -14,7 +14,8 @@ The main goal of prayer.tools is **Discipleship Through Prayer**. Champions crea
 
 ```bash
 bun run setup                         # install, fetch Nuxtinator layers into apps/admin/_layers, install again
-bun run scripts/db-setup.ts <db>      # roles pt2_admin (BYPASSRLS) / pt2_app (RLS) + a database
+docker compose up -d --wait          # Postgres 16 + Mailpit (compose.yaml; ports from the repo-root .env)
+bun run scripts/db-setup.ts <db>      # roles pt2_admin (BYPASSRLS) / pt2_app (RLS) + a database, as PG_SUPERUSER_URL
 bun run dev:admin                     # admin SPA (NUXT_PORT; runs migrations on boot)
 bun run dev:public -- --port <port>   # public SSR server
 bun run dev:worker                    # worker (bun --watch)
@@ -37,20 +38,20 @@ Single tests:
 
 Worker and marketing tests use the database named by `PT_TEST_DB` in the repo-root `.env`; their global setup migrates it with `scripts/migrate.ts`. Run one scheduled worker job once: `cd apps/worker && bun src/index.ts --run <name>`.
 
-Ports come from each app's `.env`: `NUXT_PORT` for admin, `--port` for public, and `PT_SITE_BASE_HOST` / `PT_ADMIN_URL` must point at them in all three apps. Sites are `http://<slug>.localhost:<public>`, plus `api.localhost`, `go.localhost`, and `localhost:<public>/my`. Mail goes to Mailpit (SMTP :1025, UI :8025). `PT_SECRET` must match across admin, public and worker.
+Ports come from each app's `.env`: `NUXT_PORT` for admin, `--port` for public, and `PT_SITE_BASE_HOST` / `PT_ADMIN_URL` must point at them in all three apps. Sites are `http://<slug>.localhost:<public>`, plus `api.localhost`, `go.localhost`, and `localhost:<public>/my`. Postgres 16 and Mailpit run from `compose.yaml` (`docker compose up -d --wait`); their host ports are `PT_PG_PORT` / `PT_SMTP_PORT` / `PT_MAILPIT_UI_PORT` in the repo-root `.env` (defaults 5432 / 1025 / 8025), and the apps' `.env` files must use the same ones. Mail goes to Mailpit. `PT_SECRET` must match across admin, public and worker.
 
 ## Architecture
 
 Three processes on one Postgres, one Docker image each (`apps/<app>/Dockerfile`, built from the repo root):
 
 - **`packages/shared`** (`@prayertools/shared`, imported as `@prayertools/shared/<file>`, e.g. `@prayertools/shared/db/scope`): all domain logic: DB types (`src/db/schema.ts`), connections and RLS scopes, campaign setup, commitment schedules and DST-exact coverage, subscriptions/signup, CRM and inbox adapters, mail streams on the Nuxtinator mail kernel (`email/mail.ts`) and email templates with email i18n, signed links, stats. Shared functions take the shared `Tx` type; the admin app casts its transaction with `ptTx()` (`apps/admin/apps/prayertools/server/utils/pt-context.ts`).
-- **`apps/admin`**: Nuxtinator host (SPA). `layers.ts` lists the fetched Nuxtinator layers (core, tenancy, mail, social-auth, oauth, mcp, ai, records, crm, inbox), each locked to its newest released tag in `layers.lock.json` by `layers:update` and fetched into `_layers/`. **Never edit `_layers/`.** `NUXTINATOR_SOURCE_DIR` loads every layer from a local Nuxtinator checkout instead; `NUXTINATOR_<ID>_PATH` overrides one layer. Develop with `NUXTINATOR_SOURCE_DIR` set when changing Nuxtinator alongside the app. prayer.tools' own layers are globbed from `apps/admin/apps/*`:
+- **`apps/admin`**: Nuxtinator host (SPA). `layers.ts` lists the fetched Nuxtinator layers (core, tenancy, mail, social-auth, oauth, mcp, ai, records, crm, inbox, feedback), each locked to its newest released tag in `layers.lock.json` by `layers:update` and fetched into `_layers/`. **Never edit `_layers/`.** `NUXTINATOR_SOURCE_DIR` loads every layer from a local Nuxtinator checkout instead; `NUXTINATOR_<ID>_PATH` overrides one layer. Develop with `NUXTINATOR_SOURCE_DIR` set when changing Nuxtinator alongside the app. prayer.tools' own layers are globbed from `apps/admin/apps/*`:
   - `prayertools`: sites, campaigns, content, libraries, landing page, stats, domains, team, operator (`/admin/pt/*`) screens. `server/plugins/register-pt.ts` registers permissions, roles, apps, rail items and admin sections with Nuxtinator's registries.
   - `marketing`: site email, templates, multi-site sends, one-click unsubscribe. Written to move into Nuxtinator later.
   - The admin app **owns every migration** (`apps/admin/apps/*/migrations/`). Tenancy-retrofit migrations are named `*_T<NNN>_*` and run after all regular ones.
-- **`apps/public`**: Nuxt SSR with i18n (en, es, fr, pt, ar; `i18n/locales/`). `server/middleware/01.host.ts` classifies the host (`api.` → app API under `/v1` only, OpenAPI at `/v1/openapi.json`; `go.` → short links; platform host → `/my`; any other host must resolve to a site or 404). `02.view.ts` builds a view model (`shared/view.ts`) server-side; the single catch-all page `app/pages/[...slug].vue` renders it, and client navigation fetches the same model from `/api/view`. Uses only the RLS role (`APP_DATABASE_URL`).
+- **`apps/public`**: Nuxt SSR with i18n (26 languages, listed in `UI_LANGUAGES` in `packages/shared/src/languages.ts`; `i18n/locales/`). `server/middleware/01.host.ts` classifies the host (`api.` → app API under `/v1` only, OpenAPI at `/v1/openapi.json`; `go.` → short links; platform host → `/my`; any other host must resolve to a site or 404). `02.view.ts` builds a view model (`shared/view.ts`) server-side; the single catch-all page `app/pages/[...slug].vue` renders it, and client navigation fetches the same model from `/api/view`. Uses only the RLS role (`APP_DATABASE_URL`).
 - **`apps/worker`**: plain TS run by bun. Global reminder sweep (`FOR UPDATE SKIP LOCKED` on `next_reminder_utc`), Postgres job queue (`src/jobs/`), marketing delivery, and croner-scheduled sweeps (`src/daily/`). Nothing loops over every site; set-based queries find due work on the BYPASSRLS connection, then per-site writes run inside that site's org on the RLS role.
-- The mobile app is a separate codebase.
+- **`apps/mobile`**: the Flutter app (iOS and Android), a client of the public server's `/v1` app API. Dart, built with `flutter`, not bun; not a bun workspace and excluded from the Docker images (`.dockerignore`). A change to the `/v1` API and the matching app change can land in one PR.
 
 ### Tenancy and RLS (summary; full rules in `docs/dev-context.md`)
 

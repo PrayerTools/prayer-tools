@@ -1,0 +1,80 @@
+// Prayer sessions, upserted from pings (web and app): the first ping counts a
+// prayer, later pings add the time since the previous ping, capped so a gap
+// with the page closed or hidden isn't counted. Sessions are partitioned by
+// start time, so a session is only continued within 6 hours of its start.
+import { sql } from 'kysely'
+import type { Tx } from './db/scope'
+import type { SessionSource } from './db/schema'
+import { recordActivity } from './subscriptions'
+
+export const MAX_SESSION_SECONDS = 2 * 3600
+// Pings come every minute; the cap leaves room for one arriving late.
+const MAX_PING_GAP_SECONDS = 90
+
+export interface PingInput {
+  id: string
+  campaignId: string
+  day: number | null
+  language: string | null
+  source: SessionSource
+  subscriptionId: string | null
+  userId: string | null
+  visitor?: string | null
+  country: string | null
+}
+
+export interface PingResult {
+  first: boolean
+  delta: number
+  subscriptionId: string | null
+}
+
+// One statement, as pings are the busiest request: the campaign check, the
+// session update or insert and the person's totals. Campaign stats are summed
+// from sessions when read (prayer-stats). Null when the campaign isn't
+// published on this site.
+export async function recordPing(tx: Tx, p: PingInput): Promise<PingResult | null> {
+  const res = await sql<{ first: boolean, delta: number, subscription_id: string | null }>`
+    WITH c AS (
+      SELECT id FROM pt_campaign WHERE id = ${p.campaignId}::uuid AND published_at IS NOT NULL
+    ), o AS (
+      SELECT s.id, s.started_at, s.seconds AS old
+        FROM pt_prayer_session s, c
+       WHERE s.id = ${p.id}::uuid AND s.started_at > now() - interval '6 hours'
+         FOR UPDATE OF s
+    ), upd AS (
+      UPDATE pt_prayer_session s
+         SET last_ping_at = now(),
+             seconds = LEAST(s.seconds + LEAST(GREATEST(extract(epoch from now() - s.last_ping_at), 0), ${MAX_PING_GAP_SECONDS})::int, ${MAX_SESSION_SECONDS})
+        FROM o
+       WHERE s.id = o.id AND s.started_at = o.started_at AND NOT s.completed
+      RETURNING s.seconds - o.old AS delta, s.subscription_id
+    ), ins AS (
+      INSERT INTO pt_prayer_session (id, campaign_id, subscription_id, user_id, visitor, source, day, language, country)
+      SELECT ${p.id}::uuid, c.id, ${p.subscriptionId}::uuid, ${p.userId}::uuid, ${p.visitor ?? null}::text,
+             ${p.source}::text, ${p.day}::int, ${p.language}::text, ${p.country}::text
+        FROM c
+       WHERE NOT EXISTS (SELECT 1 FROM o)
+      RETURNING subscription_id
+    ), r AS (
+      SELECT EXISTS (SELECT 1 FROM ins) AS first,
+             coalesce((SELECT max(delta) FROM upd), 0)::int AS delta,
+             coalesce((SELECT subscription_id FROM upd), (SELECT subscription_id FROM ins)) AS subscription_id
+    ), totals AS (
+      INSERT INTO pt_person_total (campaign_id, subscription_id, prayers, seconds, last_prayed_at)
+      SELECT c.id, r.subscription_id, CASE WHEN r.first THEN 1 ELSE 0 END, r.delta, now()
+        FROM c, r
+       WHERE r.subscription_id IS NOT NULL AND (r.first OR r.delta > 0)
+      ON CONFLICT (campaign_id, subscription_id) DO UPDATE
+        SET prayers = pt_person_total.prayers + EXCLUDED.prayers,
+            seconds = pt_person_total.seconds + EXCLUDED.seconds,
+            last_prayed_at = now()
+    )
+    SELECT r.first, r.delta, r.subscription_id
+      FROM r, c
+  `.execute(tx)
+  const row = res.rows[0]
+  if (!row) return null
+  if (row.first && row.subscription_id) await recordActivity(tx, row.subscription_id)
+  return { first: row.first, delta: row.delta, subscriptionId: row.subscription_id }
+}

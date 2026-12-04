@@ -13,6 +13,7 @@ export interface PtSearchEntry {
   keywords?: string
   perm?: string
   ownerOnly?: boolean
+  customDomains?: boolean
   campaign?: boolean
 }
 
@@ -41,7 +42,7 @@ export const PT_SEARCH_PAGES: PtSearchEntry[] = [
   { label: 'Contact form', where: 'Settings', to: '/site/settings', query: { tab: 'contact' }, icon: 'i-lucide-message-square', keywords: 'contact page questions notify', perm: 'pt.setup.read' },
   { label: 'Wording', where: 'Settings', to: '/site/settings', query: { tab: 'wording' }, icon: 'i-lucide-type', keywords: 'text translation strings', perm: 'pt.setup.read' },
   { label: 'Status', where: 'Settings', to: '/site/settings', query: { tab: 'status' }, icon: 'i-lucide-power', keywords: 'publish archive delete directory', perm: 'pt.site.manage' },
-  { label: 'Domains', where: 'Settings', to: '/site/settings/domains', icon: 'i-lucide-globe', keywords: 'custom domain dns address url', perm: 'pt.site.manage' }
+  { label: 'Domains', where: 'Settings', to: '/site/settings/domains', icon: 'i-lucide-globe', keywords: 'custom domain dns address url', perm: 'pt.site.manage', customDomains: true }
 ]
 
 const GENERAL: PtSearchEntry[] = [
@@ -76,7 +77,7 @@ const OTHER_SETTINGS: PtSearchEntry[] = [
   { label: 'Prayer.Tools directory', where: 'Settings › Status', to: '/site/settings', query: { tab: 'status' }, icon: 'i-lucide-list-plus', keywords: 'listing list app find', perm: 'pt.site.manage' },
   { label: 'Intercessor exports', where: 'Settings › Status', to: '/site/settings', query: { tab: 'status' }, icon: 'i-lucide-file-down', keywords: 'download csv export log', perm: 'pt.site.manage' },
   { label: 'Delete site', where: 'Settings › Status', to: '/site/settings', query: { tab: 'status' }, icon: 'i-lucide-trash-2', keywords: 'remove', perm: 'pt.site.manage', ownerOnly: true },
-  { label: 'Add a custom domain', where: 'Settings › Domains', to: '/site/settings/domains', icon: 'i-lucide-globe', keywords: 'dns address url own domain', perm: 'pt.site.manage' },
+  { label: 'Add a custom domain', where: 'Settings › Domains', to: '/site/settings/domains', icon: 'i-lucide-globe', keywords: 'dns address url own domain', perm: 'pt.site.manage', customDomains: true },
   { label: 'Color', where: 'Landing page › Look', to: '/site/landing/look', icon: 'i-lucide-palette', keywords: 'brand colour theme', perm: 'pt.setup.read' },
   { label: 'Logo', where: 'Landing page › Look', to: '/site/landing/look', icon: 'i-lucide-image', keywords: 'brand', perm: 'pt.setup.read' },
   { label: 'Hero image', where: LANDING, to: '/site/landing', icon: 'i-lucide-image', keywords: 'banner picture photo header', perm: 'pt.setup.read' },

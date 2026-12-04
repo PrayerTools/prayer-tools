@@ -50,10 +50,12 @@ html:has(.public-campaign) { scroll-padding-top: 3.75rem; }
 /* The page's primary colour for the light or dark background. The server renders both, since only the browser knows the color mode. */
 :is(.public-campaign, .home-page, .platform-page) { --ui-primary: var(--pt-primary-light); }
 .dark :is(.public-campaign, .home-page, .platform-page) { --ui-primary: var(--pt-primary-dark); }
-.public-campaign { --brand-foreground: var(--ui-primary); }
+:is(.public-campaign, .home-page, .platform-page) { --brand-foreground: var(--ui-primary); }
 
 /* Prayer content rendered by the shared Tiptap renderer (web mode). */
 .pt-content { font-size: 1.125rem; line-height: 1.75; }
+/* Each paragraph takes its direction from its own text, so a sentence in another script keeps its punctuation in place. */
+.pt-content :is(p, h1, h2, h3, h4, li, blockquote, td, th) { unicode-bidi: plaintext; }
 .pt-content h1, .pt-content h2, .pt-content h3 { font-weight: 700; line-height: 1.3; margin: 1.5em 0 0.5em; }
 .pt-content h1 { font-size: 1.75rem; }
 .pt-content h2 { font-size: 1.5rem; }

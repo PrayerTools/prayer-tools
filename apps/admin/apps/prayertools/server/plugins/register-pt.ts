@@ -11,7 +11,7 @@ import { getRegisteredRecordType, registerRecordType } from '#records/server'
 import { registerAiFeature } from '#ai/server'
 import { registerScope } from '#oauth/scopes'
 import { PT_LIBRARY_SHARE, PT_OPERATOR_LIBRARIES, PT_PERMISSIONS, PT_PERMISSION_META, PT_PERSONAL_PERMISSIONS, PT_STATIC_ROLES } from '../../app/utils/pt-permissions'
-import { PT_LIBRARY_APP } from '@prayertools/shared/site'
+import { PT_LIBRARY_APP, PT_STAFF_APP } from '@prayertools/shared/site'
 import { platformConfig } from '@prayertools/shared/config'
 import { PT_SHARE_TABLES } from '../utils/pt-sharing'
 
@@ -37,10 +37,12 @@ export default defineNitroPlugin(() => {
 
   // Every site has the same apps, turned on when the site is created
   // (PT_ORG_APPS); site owners can't switch them off.
-  registerApp({ id: 'site', title: 'Site', path: '/@:orgSlug/site', icon: 'i-lucide-church', requiredPermission: 'pt.access', order: 10, defaultStatus: 'host_controlled', category: 'site' })
+  registerApp({ id: 'site', title: 'Site', path: '/site', icon: 'i-lucide-church', requiredPermission: 'pt.access', order: 10, defaultStatus: 'host_controlled', category: 'site' })
   configureApp('crm', { defaultStatus: 'host_controlled', category: 'communication' })
   configureApp('inbox', { order: 60, defaultStatus: 'host_controlled', category: 'communication' })
   configureApp('marketing', { title: 'Email', order: 70, category: 'communication' })
+  configureApp('feedback', { defaultStatus: 'host_controlled', category: 'communication' })
+  registerApp({ id: PT_STAFF_APP, title: 'Staff', path: '/settings', icon: 'i-lucide-shield', requiredPermission: 'org.settings.access', order: 95, defaultStatus: 'host_controlled', category: 'manage' })
   // Sites use the record kernel only through CRM contacts; its own app (items, tasks) stays off.
   configureApp('records', { defaultStatus: 'disabled' })
   // The champion's own library (templates, images, blocks) and multi-site
@@ -62,7 +64,8 @@ export default defineNitroPlugin(() => {
     ['crm', 'Intercessors', '/@:orgSlug/crm/contacts', 'i-lucide-users', 'crm.contacts.read', 50],
     ['site', 'Stats', '/@:orgSlug/site/stats', 'i-lucide-chart-line', 'pt.stats.read', 80, 'prayer'],
     ['site', 'Team', '/@:orgSlug/site/team', 'i-lucide-user-cog', 'org.members.read', 90, 'manage'],
-    ['site', 'Settings', '/@:orgSlug/site/settings', 'i-lucide-settings', 'pt.setup.read', 100, 'manage']
+    ['site', 'Settings', '/@:orgSlug/site/settings', 'i-lucide-settings', 'pt.setup.read', 100, 'manage'],
+    [PT_STAFF_APP, 'Settings', '/@:orgSlug/settings', 'i-lucide-settings', 'org.settings.access', 100, 'manage']
   ]
   for (const [appId, title, path, icon, requiredPermission, order, category] of rail) {
     registerRailItem({ appId, id: title.toLowerCase().replace(/\s+/g, '-'), title, path, icon, requiredPermission, order, category })

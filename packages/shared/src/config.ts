@@ -39,27 +39,38 @@ export interface PlatformConfig {
   statinator: { url: string, projectId: string, apiKey: string }
   turnstileSecret: string
   cloudflare: { apiToken: string, zoneId: string, fallbackOrigin: string }
+  // Champions may add their own domains to a site.
+  customDomains: boolean
   donateUrl: string
   appStoreUrl: string
   playStoreUrl: string
-  feedback: { apiBase: string, projectId: string }
+  // mode: 'testing' or 'standard' for this deployment's widgets; empty follows the board project's Testing mode switch.
+  feedback: { apiBase: string, projectId: string, mode: string }
   // The inbox layer's slug addresses: a site without its own receiving domain
   // gets `<slug>@<host inbox domain>`.
   inbox: { slugAddresses: boolean }
 }
 
+let cached: PlatformConfig | null = null
+
+// Read once per process: the environment doesn't change while it runs.
 export function platformConfig(): PlatformConfig {
+  return cached ??= readPlatformConfig()
+}
+
+function readPlatformConfig(): PlatformConfig {
   const siteBaseHost = env('PT_SITE_BASE_HOST', 'localhost:3380')
   const siteScheme = env('PT_SITE_SCHEME', siteBaseHost.startsWith('localhost') ? 'http' : 'https') as 'https' | 'http'
   const platformHost = env('PT_PLATFORM_HOST', siteBaseHost)
   const baseName = siteBaseHost.replace(/:\d+$/, '')
+  const adminUrl = env('PT_ADMIN_URL', 'http://localhost:2380')
   return {
     siteBaseHost,
     legacySiteHosts: legacySiteHosts(),
     siteScheme,
     platformHost,
     sharedSessionDomain: platformHost === siteBaseHost && baseName.includes('.') && !/^[\d.]+$/.test(baseName) ? baseName : null,
-    adminUrl: env('PT_ADMIN_URL', 'http://localhost:2380'),
+    adminUrl,
     apiHost: env('PT_API_HOST', `api.${siteBaseHost}`),
     goHost: env('PT_GO_HOST', `go.${siteBaseHost}`),
     secret: required('PT_SECRET'),
@@ -75,10 +86,11 @@ export function platformConfig(): PlatformConfig {
       zoneId: env('CLOUDFLARE_ZONE_ID'),
       fallbackOrigin: env('CLOUDFLARE_FALLBACK_ORIGIN', 'sites.prayer.tools')
     },
+    customDomains: env('PT_CUSTOM_DOMAINS') === 'true',
     donateUrl: env('PT_DONATE_URL', 'https://prayer.tools/give'),
     appStoreUrl: env('PT_APP_STORE_URL'),
     playStoreUrl: env('PT_PLAY_STORE_URL'),
-    feedback: { apiBase: env('PT_FEEDBACK_API_BASE', 'https://apps.gospelambition.org'), projectId: env('PT_FEEDBACK_PROJECT_ID') },
+    feedback: { apiBase: env('PT_FEEDBACK_API_BASE', adminUrl), projectId: env('PT_FEEDBACK_PROJECT_ID'), mode: env('PT_FEEDBACK_MODE') },
     inbox: { slugAddresses: env('INBOX_SLUG_ADDRESSES') === 'true' }
   }
 }
@@ -106,7 +118,7 @@ export function goOrigin(): string {
 export const RESERVED_SLUGS = new Set([
   'app', 'api', 'go', 'www', 'my', 'admin', 'mail', 'email', 'smtp', 'ftp', 'static', 'assets', 'cdn',
   'help', 'support', 'docs', 'blog', 'status', 'staging', 'dev', 'test', 'sites', 'site', 'prayer',
-  'prayertools', 'tools', 'give', 'donate', 'login', 'account', 'dashboard', 'statinator', 'feedback',
+  'prayertools', 'tools', 'give', 'donate', 'login', 'account', 'dashboard', 'statinator', 'feedback', 'staff',
   'news', 'webmail', 'ns1', 'ns2', 'mx', 'autodiscover', 'autoconfig', 'img', 'images', 'media',
   // Mail role addresses: a site's slug is also its inbox address on the shared inbound domain.
   'abuse', 'bounce', 'contact', 'hostmaster', 'mailer-daemon', 'no-reply', 'noreply', 'notifications', 'postmaster', 'security', 'webmaster'

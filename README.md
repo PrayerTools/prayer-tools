@@ -1,6 +1,6 @@
 # prayer.tools v3 — with orgs
 
-Implementation of the plans in [plans/](plans/): each site is a Nuxtinator org; the admin app is Nuxtinator (core, tenancy, mail, social-auth, oauth, mcp, ai, records, crm, inbox) plus a prayer.tools layer and a marketing layer; the public server and the worker are separate processes on the same Postgres. The mobile app is not part of this repo.
+Implementation of the plans in [plans/](plans/): each site is a Nuxtinator org; the admin app is Nuxtinator (core, tenancy, mail, social-auth, oauth, mcp, ai, records, crm, inbox, feedback) plus a prayer.tools layer and a marketing layer; the public server and the worker are separate processes on the same Postgres. The mobile app (Flutter) lives in `apps/mobile` and talks to the public server's app API.
 
 ## Layout
 
@@ -8,28 +8,70 @@ Implementation of the plans in [plans/](plans/): each site is a Nuxtinator org; 
 |---|---|
 | `packages/shared` | Domain logic used by every process: DB types and the two RLS scopes (site, person), campaign setup and templates, commitment schedules and 24/7 coverage (DST-exact), subscriptions and signup, CRM and inbox adapters, email transport (Mailgun / SMTP) and branded templates with email i18n, signed links, stats, Statinator relay, Cloudflare for SaaS, Turnstile, the marketing host adapter. |
 | `apps/admin` | `app.prayer.tools` — Nuxtinator host (SPA). Fetched layers in `_layers/` (see `layers.ts`, `layers.lock.json`); our layers in `apps/admin/apps/`: `prayertools` (sites, campaigns, content, libraries, landing page, intercessors, stats, domains, team, operator screens) and `marketing` (site email, templates, multi-site sends, one-click unsubscribe; written to move into Nuxtinator later). Owns every migration. |
-| `apps/public` | Site domains, `api.` (app API, OpenAPI at `/v1/openapi.json`), `go.`, and `/my` — Nuxt SSR with i18n (en, es, fr, pt, ar; others fall back to English UI). |
+| `apps/public` | Site domains, `api.` (app API, OpenAPI at `/v1/openapi.json`), `go.`, and `/my` — Nuxt SSR with i18n (the 26 languages in `UI_LANGUAGES`; others fall back to English UI). |
+| `apps/mobile` | The Flutter app for intercessors (iOS and Android), on the `api.` host's `/v1` API. Built and released with Flutter's own tooling (see `apps/mobile/README.md`), not bun; it is no bun workspace and is left out of the Docker images. Its history up to the move is that of the former `mobile-prayer-tools` repo. |
 | `apps/worker` | Reminder sweep, job queue (thank-yous, check-ins, domain alerts, push announcements), marketing delivery, hourly/daily sweeps (closing campaigns, personal-start completion, check-ins, unverified cleanup, app inactivity, stats refresh, domain health, retention, partitions). |
 | `scripts/` | `db-setup.ts` (roles + database), `migrate.ts` (migrations without booting the admin app), `seed-dev.ts` (sample library and sites), `seed-use-cases.ts` (a site per use case in `USE_CASES.md`), `admin-shots.ts` (screenshots + console errors). |
+| `compose.yaml` | Postgres and Mailpit for local development (production's compose files are in `deploy/`). |
 | `docs/dev-context.md` | Conventions and local environment for anyone working here. |
 
 ## Local setup
 
-```bash
-bun run setup                                  # install, fetch Nuxtinator layers, install again
-bun run scripts/db-setup.ts prayer_tools_v3_with_orgs_3        # roles pt2_admin (BYPASSRLS) / pt2_app (RLS) + the dev database
-bun run scripts/db-setup.ts prayer_tools_v3_with_orgs_3_test   # the test database, named by PT_TEST_DB
-cp .env.example .env                           # PT_TEST_DB (and NUXTINATOR_SOURCE_DIR when used)
-cp apps/admin/.env.example apps/admin/.env     # fill secrets; same for apps/public and apps/worker
-bun run dev:admin                              # http://localhost:2480 (NUXT_PORT) — runs migrations on boot
-DATABASE_URL=postgres://pt2_admin:dev@localhost:5432/prayer_tools_v3_with_orgs_3 bun run scripts/seed-dev.ts
-bun run dev:public -- --port 3480              # http://<slug>.localhost:3480, http://localhost:3480/my, http://api.localhost:3480
-bun run dev:worker
-```
+Needs [Bun](https://bun.sh) and Docker (Docker Desktop, OrbStack or similar). Postgres and Mailpit run in containers from `compose.yaml`, at pinned versions; the three apps run on your machine with bun. To use a Postgres and Mailpit you already have instead, see [Without Docker](#without-docker).
+
+1. Install, and create the env files from the examples:
+
+   ```bash
+   bun run setup                                  # install, fetch Nuxtinator layers, install again
+   cp .env.example .env                           # ports, PG_SUPERUSER_URL, PT_TEST_DB (and NUXTINATOR_SOURCE_DIR when used)
+   cp apps/admin/.env.example apps/admin/.env
+   cp apps/public/.env.example apps/public/.env
+   cp apps/worker/.env.example apps/worker/.env
+   ```
+
+   In `apps/admin/.env`, fill `JWT_SECRET`, `NUXT_TENANT_FLOW_SECRET` and `OAUTH_CONSENT_COOKIE_SECRET` (`openssl rand -base64 32` each) and `NUXT_SECRET_ENCRYPTION_KEY` (`openssl rand -hex 32`). Then set `PT_SECRET` (`openssl rand -hex 32`) to one value in all three apps, and copy `NUXT_SECRET_ENCRYPTION_KEY` into `apps/worker/.env` too. Links fail to verify when `PT_SECRET` differs, and the worker stops sending mail when the encryption key does.
+
+2. **If ports 5432, 1025 or 8025 are taken** (another project's Postgres or Mailpit), pick free ones in the repo-root `.env` and use the same everywhere:
+
+   | Repo-root `.env` | Also change |
+   |---|---|
+   | `PT_PG_PORT=5433` | the port in `PG_SUPERUSER_URL` (same file), and in `DATABASE_URL` / `APP_DATABASE_URL` in `apps/admin/.env`, `apps/public/.env` and `apps/worker/.env` |
+   | `PT_SMTP_PORT=1026` | `SMTP_PORT` in `apps/admin/.env` and `apps/worker/.env` |
+   | `PT_MAILPIT_UI_PORT=8026` | nothing; the Mailpit UI is then http://localhost:8026, and the smoke test reads it from here |
+
+3. Start Postgres and Mailpit, and create the roles and databases:
+
+   ```bash
+   docker compose up -d --wait                    # waits until Postgres accepts connections
+   bun run scripts/db-setup.ts prayer_tools_v3_with_orgs_3        # roles pt2_admin (BYPASSRLS) / pt2_app (RLS) + the dev database
+   bun run scripts/db-setup.ts prayer_tools_v3_with_orgs_3_test   # the test database, named by PT_TEST_DB
+   ```
+
+   `db-setup.ts` connects as the superuser in `PG_SUPERUSER_URL` (repo-root `.env`) and prints the URLs the apps' `.env` files should hold.
+
+4. Run the apps:
+
+   ```bash
+   bun run dev:admin                              # http://localhost:2480 (NUXT_PORT) — runs migrations on boot
+   bun --env-file=apps/admin/.env run scripts/seed-dev.ts   # sample library and sites, once the admin app has migrated
+   bun run dev:public -- --port 3480              # http://<slug>.localhost:3480, http://localhost:3480/my, http://api.localhost:3480
+   bun run dev:worker
+   ```
+
+   Mail lands in Mailpit at http://localhost:8025 (or your `PT_MAILPIT_UI_PORT`). The public server only queues mail: once the admin app is running, copy the outbox public key from **Admin → Email** into `MAIL_OUTBOX_PUBLIC_KEY` in `apps/public/.env`.
+
+`docker compose down` stops the containers and keeps the database; `docker compose down -v` deletes it, after which step 3 and the seed run again. Changing Postgres' major version in `compose.yaml` needs that fresh start.
+
+### Without Docker
+
+Any Postgres 16 and Mailpit work, as long as the ports match the `.env` files.
+
+- **Postgres:** set `PG_SUPERUSER_URL` in the repo-root `.env` to a role that can create roles and databases, e.g. `postgres://postgres:<password>@localhost:5432/postgres`. With Homebrew's `postgresql@16`, your macOS user is that superuser with no password, so you can delete the line: the default is `postgres://localhost:5432/postgres`. The repo-root `.env` holds `PT_PG_PORT` for the test suites too, so set it to your server's port if that isn't 5432.
+- **Mailpit:** run it however you like (e.g. `brew install mailpit && brew services start mailpit`). `SMTP_PORT` in `apps/admin/.env` and `apps/worker/.env` must be its SMTP port, and `PT_MAILPIT_UI_PORT` in the repo-root `.env` its UI port, for the smoke test.
+
+Then continue from `db-setup.ts` in step 3.
 
 To work against a local Nuxtinator checkout instead of the tagged releases, set `NUXTINATOR_SOURCE_DIR=/path/to/nuxtinator` in `apps/admin/.env` and the repo-root `.env`: every layer in `layers.ts` then loads from that repo (`<dir>/<subdir>`), edits there show up live, and `sync-layers` fetches nothing.
-
-Mail goes to Mailpit (localhost:1025, UI :8025) in development. `PT_SECRET` must be the same for the admin app, public server and worker.
 
 ## MCP for AI clients
 
@@ -64,6 +106,10 @@ ADMIN_URL=http://localhost:2480 DATABASE_URL=… PUBLIC_URL=http://localhost:348
 
 One image per process: `apps/<app>/Dockerfile`, built with the repo root as context. The public and worker images install only their own workspace's dependencies, plus the mail kernel fetched at the tag `layers.lock.json` pins; the public image ships just the Nitro `.output` on Node. Two DB URLs everywhere (`DATABASE_URL` BYPASSRLS, `APP_DATABASE_URL` RLS); the public server only needs the RLS one. PgBouncer in transaction mode is supported (`prepare: false`, GUCs are `SET LOCAL`). Behind a proxy, set `PT_TRUST_PROXY=true` on the public server so it reads the visitor's host and address from the forwarded headers; without it those headers are ignored.
 
+A push to `main` that changes server files (the paths in `.github/workflows/images.yml`) builds the images and deploys them to staging. Pushing a `server-*` tag on a commit in `main` deploys that commit's images to production (`.github/workflows/deploy-production.yml`); a push that only changes `apps/mobile` or docs builds nothing.
+
+The admin app and the public server answer `GET /_health/live` (the process is serving) and `GET /_health/ready` (the database answers and, on the admin app, boot migrations have finished; 503 otherwise) on any host, never cached. Both return the commit the image was built from (`PT_RELEASE`, a build argument). Each image's `HEALTHCHECK` calls the first.
+
 ## Mail
 
 All mail goes through Nuxtinator's mail kernel (`@nuxtinator/mail`). Provider accounts, domains, the domain each stream sends from, and suppressions are managed on the admin app's **Admin → Email**; a site can send from its own domain once it proves it owns it. prayer.tools' streams are defined once in `@prayertools/shared/email/mail`:
@@ -81,7 +127,7 @@ The public server only queues mail on the kernel's outbox (`MAIL_OUTBOX_PUBLIC_K
 
 - **Nuxtinator upgrades are done here, not upstream.** The marketing layer lives in `apps/admin/apps/marketing`; the CRM "system actor" is a no-login system user; the consent log's wording/surface/source go in the CRM event `meta`.
 - **Manage and unsubscribe links are signed tokens** (rotatable per subscription through `manage_version`, manage links expire after 400 days) rather than stored random tokens; verification, check-in and account codes (sign-in links, hand-offs, email changes) are random and stored hashed.
-- **Admin UI is English only**; the public site ships five languages.
+- **Admin UI is English only**; the public site ships 26 languages (`UI_LANGUAGES` in `packages/shared/src/languages.ts`).
 - **Site owners don't see the CRM's schema builder or permissions matrix.** `register-pt.ts` withholds `crm.schema.manage` from the `admin` role (core's `withholdFromAdmin`), so no one on a site holds it unless it is granted to them individually; operators included.
 - **Accounts stop short in a few places.** App installs can't yet add an email to their account. Apple sign-in on the public server doesn't keep Apple's refresh token, so deleting an account from My prayer doesn't revoke it at Apple; an account whose admin app Apple sign-in holds one is kept until it is deleted in the admin app, which revokes it.
 - **A crisis hands on within one site.** The 4-day crisis template's thank-you invites people to the next campaign on the same site, with `?from=<slug>` on the signup link so `joined_from` records it; a follow-up campaign on another site needs the champion's own button.

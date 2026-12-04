@@ -105,27 +105,27 @@ async function create() {
         Your <strong>site</strong> is your prayer website for one place, people group or event: its address, look, languages, team and the people who pray.
         A <strong>campaign</strong> is one round of prayer on it, with dates and a goal — like Ramadan 2026. When one ends, you can relaunch the next on the same site, and the people who prayed are invited back.
       </p>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <UCard
+      <!-- A plain list, not cards: tiles here would read as choices to click. -->
+      <ul class="grid gap-x-8 gap-y-5 py-2 sm:grid-cols-2">
+        <li
           v-for="c in introCards"
           :key="c.title"
+          class="flex gap-3"
         >
-          <div class="flex gap-3">
-            <UIcon
-              :name="c.icon"
-              class="size-6 text-(--ui-primary) shrink-0"
-            />
-            <div>
-              <p class="font-medium">
-                {{ c.title }}
-              </p>
-              <p class="text-sm text-(--ui-text-muted)">
-                {{ c.text }}
-              </p>
-            </div>
+          <UIcon
+            :name="c.icon"
+            class="size-6 text-(--ui-primary) shrink-0"
+          />
+          <div>
+            <p class="font-medium">
+              {{ c.title }}
+            </p>
+            <p class="text-sm text-(--ui-text-muted)">
+              {{ c.text }}
+            </p>
           </div>
-        </UCard>
-      </div>
+        </li>
+      </ul>
       <p class="text-sm text-(--ui-text-muted)">
         It takes a few minutes to set up. Your site stays a private draft until you publish it, and you can stop and come back at any time.
       </p>

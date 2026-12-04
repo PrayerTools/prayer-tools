@@ -1,0 +1,86 @@
+require "shellwords"
+
+# ---------------------------------------------------------------------------
+# Prayer.Tools — Android build and Play upload (package tools.prayer.app).
+#
+#   bundle exec fastlane bump                 1.0.0+1 -> 1.0.0+2
+#   bundle exec fastlane bump type:minor      1.0.0+2 -> 1.1.0+3
+#   bundle exec fastlane build                signed AAB, internal flavour
+#   bundle exec fastlane deploy               build + upload to Play internal
+#   bundle exec fastlane deploy track:production
+#
+# Internal (and alpha/beta) builds keep the Gallery and Debug screens. Only
+# the production track builds with --dart-define=APP_ENV=production, which
+# removes them (lib/build_env.dart).
+# ---------------------------------------------------------------------------
+
+FASTLANE_DIR = File.expand_path(__dir__)
+ANDROID_DIR = File.expand_path("..", FASTLANE_DIR)
+ROOT = File.expand_path("..", ANDROID_DIR)
+PUBSPEC = File.join(ROOT, "pubspec.yaml")
+KEY_PROPERTIES = File.join(ANDROID_DIR, "key.properties")
+PACKAGE = "tools.prayer.app"
+AAB = File.join(ROOT, "build", "app", "outputs", "bundle", "release", "app-release.aab")
+
+opt_out_usage
+default_platform(:android)
+
+platform :android do
+  def read_version
+    line = File.read(PUBSPEC)[/^version:\s*(.+)$/, 1]
+    m = line.to_s.strip.match(/^(\d+)\.(\d+)\.(\d+)\+(\d+)$/)
+    UI.user_error!("Unexpected pubspec version #{line.inspect} (want X.Y.Z+N)") unless m
+    { major: m[1].to_i, minor: m[2].to_i, patch: m[3].to_i, code: m[4].to_i,
+      semver: "#{m[1]}.#{m[2]}.#{m[3]}" }
+  end
+
+  desc "Bump pubspec's version. type: build (default) | patch | minor | major"
+  lane :bump do |options|
+    v = read_version
+    semver = case (options[:type] || "build").to_s
+             when "build" then v[:semver]
+             when "patch" then "#{v[:major]}.#{v[:minor]}.#{v[:patch] + 1}"
+             when "minor" then "#{v[:major]}.#{v[:minor] + 1}.0"
+             when "major" then "#{v[:major] + 1}.0.0"
+             else UI.user_error!("Unknown bump type #{options[:type].inspect}")
+             end
+    code = v[:code] + 1
+    File.write(PUBSPEC, File.read(PUBSPEC).sub(/^version:\s*.+$/, "version: #{semver}+#{code}"))
+    UI.success("Version #{v[:semver]}+#{v[:code]} -> #{semver}+#{code}")
+  end
+
+  desc "Build a signed release AAB. track: internal (default) | alpha | beta | production"
+  lane :build do |options|
+    UI.user_error!("android/key.properties is missing — release builds would be signed with the debug key. See android/key.properties.example.") unless File.exist?(KEY_PROPERTIES)
+    production = options[:track].to_s == "production"
+    define = production ? " --dart-define=APP_ENV=production" : ""
+    sh("cd #{ROOT.shellescape} && flutter build appbundle --release#{define}")
+    UI.user_error!("Expected AAB at #{AAB}") unless File.exist?(AAB)
+    UI.success("Built #{AAB} (#{read_version[:semver]}+#{read_version[:code]}, #{production ? 'production: no dev tools' : 'with Gallery/Debug'})")
+    AAB
+  end
+
+  desc "Build and upload to a Play track. track: internal (default) | alpha | beta | production"
+  lane :deploy do |options|
+    track = (options[:track] || "internal").to_s
+    json_key = ENV["PLAY_SERVICE_ACCOUNT_JSON"].to_s
+    UI.user_error!("PLAY_SERVICE_ACCOUNT_JSON is not set (see android/fastlane/.env.example)") if json_key.empty?
+    UI.user_error!("PLAY_SERVICE_ACCOUNT_JSON points to a missing file: #{json_key}") unless File.exist?(json_key)
+
+    aab = build(track: track)
+    upload_to_play_store(
+      package_name: PACKAGE,
+      track: track,
+      aab: aab,
+      json_key: json_key,
+      release_status: options[:draft] ? "draft" : "completed",
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+    v = read_version
+    UI.success("Uploaded #{v[:semver]}+#{v[:code]} to the #{track} track. Run `bundle exec fastlane bump` before the next upload.")
+  end
+end

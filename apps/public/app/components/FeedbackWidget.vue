@@ -7,7 +7,7 @@ const props = defineProps<{ feedback: FeedbackView, context?: Record<string, str
 const route = useRoute()
 const { t } = useI18n()
 
-const config = computed(() => JSON.stringify({ profile: 'chat-bubble', instanceId: 'fb-1', projectId: props.feedback.projectId, apiBase: props.feedback.apiBase, enabled: true, showByDefault: true }))
+const config = computed(() => JSON.stringify({ profile: 'chat-bubble', instanceId: 'fb-1', projectId: props.feedback.projectId, apiBase: props.feedback.apiBase, enabled: true, showByDefault: true, ...(props.feedback.mode ? { mode: props.feedback.mode } : {}) }))
 
 // The component takes no context field, so the page context rides along as
 // data attributes on the slot.
@@ -29,7 +29,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="feedback-widget-slot" v-bind="attrs">
+  <div class="feedback-widget-slot" dir="ltr" lang="en" v-bind="attrs">
     <feedback-web-component :profile-config="config" />
   </div>
 </template>

@@ -87,7 +87,7 @@ async function signOut() {
       <div class="max-w-5xl mx-auto px-4 h-15 flex items-center gap-1">
         <NuxtLink :to="link()" class="flex items-center gap-3 font-bold text-lg me-auto min-w-0">
           <img v-if="site.logoUrl" :src="site.logoUrl" alt="" class="h-9 w-auto">
-          <span class="truncate">{{ site.name }}</span>
+          <span dir="auto" class="truncate">{{ site.name }}</span>
         </NuxtLink>
         <ShareButton v-if="showShare" icon-only />
         <LanguageSwitcher />
@@ -107,7 +107,7 @@ async function signOut() {
     <footer class="border-t border-stone-200 bg-white text-sm text-stone-600">
       <div class="max-w-5xl mx-auto px-4 py-8 grid gap-6 sm:grid-cols-3">
         <div>
-          <p class="font-semibold text-stone-800">{{ site.name }}</p>
+          <p dir="auto" class="font-semibold text-stone-800">{{ site.name }}</p>
           <ul class="mt-2 space-y-1">
             <li><NuxtLink :to="link('about')" class="underline">{{ t('nav.about') }}</NuxtLink></li>
             <li><NuxtLink :to="link('contact')" class="underline">{{ st('landing.contact.title') }}</NuxtLink></li>

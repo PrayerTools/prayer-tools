@@ -1,5 +1,6 @@
 // Scheduled jobs (croner, UTC), idempotent and runnable with `--run <name>`. Jobs that depend on
 // a local date in some timezone run hourly so they land within an hour of local midnight.
+import { randomUUID } from 'node:crypto'
 import { sql } from 'kysely'
 import type { WorkerContext } from '../context'
 import { runId, type Logger } from '../log'
@@ -39,14 +40,49 @@ export function scheduledJob(name: string): ScheduledJob | undefined {
   return SCHEDULED_JOBS.find(j => j.name === name)
 }
 
-// One run of a scheduled job at a time across worker instances: a
-// transaction-scoped advisory lock held for the job's duration.
-async function withJobLock<T>(c: WorkerContext, name: string, fn: () => Promise<T>): Promise<{ ran: true, value: T } | { ran: false }> {
-  return await c.admin.transaction().execute(async (tx) => {
-    const got = await sql<{ ok: boolean }>`select pg_try_advisory_xact_lock(hashtext(${`pt-worker:${name}`})) as ok`.execute(tx)
-    if (!got.rows[0]?.ok) return { ran: false as const }
-    return { ran: true as const, value: await fn() }
-  })
+// The lease outlasts many missed renewals: they share the admin pool with the
+// job's own queries and can wait behind them.
+const LEASE_SECONDS = 600
+const RENEW_MS = 30_000
+
+// One run of a scheduled job at a time across worker instances: a lease row
+// claimed at the start, renewed while the job runs and released at the end.
+// It holds no connection, so the job's own queries can use the whole pool.
+// A worker that dies mid-run leaves a lease that expires.
+export async function withJobLock<T>(c: WorkerContext, name: string, fn: () => Promise<T>, renewMs = RENEW_MS): Promise<{ ran: true, value: T } | { ran: false }> {
+  const holder = randomUUID()
+  const claimed = await sql<{ holder: string }>`
+    INSERT INTO pt_worker_lease (name, holder, until) VALUES (${name}, ${holder}, now() + make_interval(secs => ${LEASE_SECONDS}))
+    ON CONFLICT (name) DO UPDATE SET holder = EXCLUDED.holder, until = EXCLUDED.until
+     WHERE pt_worker_lease.until < now()
+    RETURNING holder
+  `.execute(c.admin)
+  if (!claimed.rows.length) return { ran: false }
+  let renewing = false
+  const renew = setInterval(async () => {
+    if (renewing) return
+    renewing = true
+    try {
+      const res = await sql`UPDATE pt_worker_lease SET until = now() + make_interval(secs => ${LEASE_SECONDS}) WHERE name = ${name} AND holder = ${holder}`.execute(c.admin)
+      if (!Number(res.numAffectedRows ?? 0)) {
+        // The job can't be stopped from here; another worker may now run it too.
+        clearInterval(renew)
+        c.log.error('scheduled.lease_lost', { job: name })
+      }
+    } catch (err) {
+      c.log.warn('scheduled.lease_renew_failed', { job: name, err })
+    } finally {
+      renewing = false
+    }
+  }, renewMs)
+  try {
+    return { ran: true, value: await fn() }
+  } finally {
+    clearInterval(renew)
+    // A failed release leaves the lease to expire; the job's own result stands.
+    await sql`DELETE FROM pt_worker_lease WHERE name = ${name} AND holder = ${holder}`.execute(c.admin)
+      .catch(err => c.log.warn('scheduled.lease_release_failed', { job: name, err }))
+  }
 }
 
 export async function runScheduled(c: WorkerContext, job: ScheduledJob, base: Logger): Promise<void> {

@@ -1,4 +1,5 @@
-// End-to-end smoke test against the running public dev server, Mailpit (8025)
+// End-to-end smoke test against the running public dev server, Mailpit (UI on
+// PT_MAILPIT_UI_PORT from the repo-root .env, default 8025)
 // and the seeded dev database. The public server only queues mail, so the
 // worker (or the admin app) must be running to send it. Creates its own test people
 // (smoke+<run>@example.com) and removes them at the end.
@@ -11,6 +12,7 @@ import { createDb } from '@prayertools/shared/db/connect'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { hashToken, randomToken } from '@prayertools/shared/tokens'
 import { leaveToken, manageToken, previewKey, unsubscribeToken } from '@prayertools/shared/links'
+import { rootEnv } from '../../../scripts/root-env'
 
 if (!process.env.PUBLIC_URL || !process.env.ADMIN_DATABASE_URL) {
   console.error('Set PUBLIC_URL (the running public server) and ADMIN_DATABASE_URL (its database, admin role).')
@@ -18,6 +20,7 @@ if (!process.env.PUBLIC_URL || !process.env.ADMIN_DATABASE_URL) {
 }
 const BASE = process.env.PUBLIC_URL
 const PORT = new URL(BASE).port || '80'
+const MAILPIT = `http://localhost:${rootEnv('PT_MAILPIT_UI_PORT') || '8025'}`
 // The site base host: `localhost`, or a real domain (e.g. `lvh.me`) where My
 // prayer and the subdomain sites share one sign-in cookie.
 const ROOT = new URL(BASE).hostname
@@ -68,9 +71,9 @@ function cookieOf(res: Res, name: string): string {
 
 async function mailTo(address: string, pattern: RegExp, tries = 80): Promise<{ subject: string, match: string } | null> {
   for (let i = 0; i < tries; i++) {
-    const list = await (await fetch(`http://localhost:8025/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`)).json() as { messages: { ID: string, Subject: string }[] }
+    const list = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`)).json() as { messages: { ID: string, Subject: string }[] }
     for (const m of list.messages ?? []) {
-      const msg = await (await fetch(`http://localhost:8025/api/v1/message/${m.ID}`)).json() as { Text: string }
+      const msg = await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json() as { Text: string }
       const found = msg.Text.match(pattern)
       if (found) return { subject: m.Subject, match: found[0] }
     }
@@ -311,10 +314,10 @@ let mailSince = Date.now()
 // section made, and not used yet.
 async function freshLink(address: string, pattern: RegExp): Promise<string | null> {
   for (let i = 0; i < 80; i++) {
-    const list = await (await fetch(`http://localhost:8025/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`)).json() as { messages: { ID: string, Created: string }[] }
+    const list = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`)).json() as { messages: { ID: string, Created: string }[] }
     for (const m of list.messages ?? []) {
       if (new Date(m.Created).getTime() < mailSince) continue
-      const found = ((await (await fetch(`http://localhost:8025/api/v1/message/${m.ID}`)).json()) as { Text: string }).Text.match(pattern)
+      const found = ((await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json()) as { Text: string }).Text.match(pattern)
       if (found && !mailSeen.has(found[0])) {
         mailSeen.add(found[0])
         return new URL(found[0]).pathname
@@ -427,6 +430,7 @@ check('collect app_open', (await req(`api.${ROOT}`, '/v1/collect', { headers: au
 check('unsubscribe', (await req(`api.${ROOT}`, '/v1/sites/demo-247/subscription', { method: 'DELETE', headers: auth })).json().status === 'unsubscribed')
 check('unauthenticated calls refused', (await req(`api.${ROOT}`, '/v1/me/subscriptions')).status === 401)
 check('OpenAPI served', (await req(`api.${ROOT}`, '/v1/openapi.json')).json().openapi?.startsWith('3.'))
+check('health routes answer on a host that is no site', (await req('nobody-here.example', '/_health/live')).json().status === 'ok' && (await req('nobody-here.example', '/_health/ready')).json().status === 'ok')
 
 console.log('Clean-up')
 for (const org of [ramadan, beirut, await orgId('staff')]) {

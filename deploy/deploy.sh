@@ -62,29 +62,23 @@ rollback() {
   fail "release $tag was rolled back"
 }
 
-# The admin app has no readiness route, so the outcome of its boot migrations
-# is read from its log, and its front page must then answer.
-admin_ready() {
-  local out code
-  for _ in $(seq 1 90); do
-    out=$(docker compose logs --no-log-prefix admin 2>&1 || true)
-    if grep -q 'Migration failed' <<< "$out"; then return 1; fi
-    if grep -qE 'Migrations complete|Migrations already up-to-date' <<< "$out"; then
-      code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' http://127.0.0.1:3000/ || true)
-      [ "$code" = 200 ] && return 0
+# Polls a process's readiness route until it answers ready from this release:
+# ready <port> <tries>, two seconds apart. A reported migration failure ends
+# the wait at once. `last` keeps the final answer for the log.
+last=
+ready() {
+  local out code body release
+  for _ in $(seq 1 "$2"); do
+    out=$(curl -s -m 5 -w '\n%{http_code}' "http://127.0.0.1:$1/_health/ready" || true)
+    code=${out##*$'\n'}
+    body=$(tr -d ' \n' <<< "${out%$'\n'*}")
+    last="$code $body"
+    if [ "$code" = 200 ]; then
+      # Images built without a release report none; any other release is an older container.
+      release=$(grep -o '"release":"[^"]*"' <<< "$body" | cut -d'"' -f4 || true)
+      if [ -z "$release" ] || [[ $release == "$tag"* ]]; then return 0; fi
     fi
-    sleep 2
-  done
-  return 1
-}
-
-public_ready() {
-  local base host code
-  base=$(grep -E '^PT_SITE_BASE_HOST=' public.env | cut -d= -f2-)
-  host=$(grep -E '^PT_API_HOST=' public.env | cut -d= -f2-)
-  for _ in $(seq 1 30); do
-    code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' -H "Host: ${host:-api.$base}" http://127.0.0.1:3001/v1/openapi.json || true)
-    [ "$code" = 200 ] && return 0
+    if grep -q '"reason":"migrations_failed"' <<< "$body"; then return 1; fi
     sleep 2
   done
   return 1
@@ -95,14 +89,14 @@ set_tag "$tag"
 log "stopping the worker"
 dc stop worker
 
-# A fresh container every time, so its log holds this boot only.
 log "starting the admin app"
-dc up -d --force-recreate admin || rollback "the admin app did not start"
-admin_ready || rollback "the admin app did not become ready"
+dc up -d admin || rollback "the admin app did not start"
+ready 3000 150 || rollback "the admin app did not become ready ($last)"
 
 log "starting the public server and the worker"
 dc up -d || rollback "the containers did not start"
-public_ready || rollback "the public server did not become ready"
+ready 3001 30 || rollback "the public server did not become ready ($last)"
+ready 3002 30 || rollback "the second public server process did not become ready ($last)"
 
 sleep 5
 [ -n "$(docker compose ps -q --status running worker)" ] || rollback "the worker is not running"
