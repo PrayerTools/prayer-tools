@@ -169,6 +169,7 @@
     "check_email_body_not_started": "Wir haben dir eine E-Mail mit einem Link geschickt. Klicke darauf, um deine Adresse zu bestätigen – danach beginnen deine Erinnerungen.",
     "not_started_title": "Das Gebet beginnt am {date}",
     "not_started_body": "Der Gebetsleitfaden wird am ersten Tag der Kampagne freigeschaltet. Komm dann wieder und bete mit uns.",
+    "not_started_starting": "Ab {date}",
     "verify_prompt_title": "Prüfe deine E-Mails, um die Anmeldung abzuschließen",
     "verify_prompt_body": "Wir haben dir einen Bestätigungslink geschickt. Klicke darauf, um deine Adresse zu bestätigen – erst dann beginnen deine Gebetserinnerungen.",
     "verify_prompt_body_email": "Wir haben einen Bestätigungslink an {email} geschickt. Klicke darauf, um deine Adresse zu bestätigen – erst dann beginnen deine Gebetserinnerungen.",

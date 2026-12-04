@@ -169,6 +169,7 @@
     "check_email_body_not_started": "We hebben u een e-mail met een link gestuurd. Klik erop om uw adres te bevestigen — daarna beginnen uw herinneringen.",
     "not_started_title": "Het gebed begint op {date}",
     "not_started_body": "De gebedsgids opent op de eerste dag van de campagne. Kom dan terug om met ons te bidden.",
+    "not_started_starting": "Vanaf {date}",
     "verify_prompt_title": "Kijk in uw e-mail om uw aanmelding af te ronden",
     "verify_prompt_body": "We hebben u een bevestigingslink gestuurd. Klik erop om uw adres te bevestigen — pas dan beginnen uw gebedsherinneringen.",
     "verify_prompt_body_email": "We hebben een bevestigingslink naar {email} gestuurd. Klik erop om uw adres te bevestigen — pas dan beginnen uw gebedsherinneringen.",

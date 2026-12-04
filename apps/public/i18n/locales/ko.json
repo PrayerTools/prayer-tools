@@ -169,6 +169,7 @@
     "check_email_body_not_started": "링크가 담긴 이메일을 보내 드렸습니다. 링크를 클릭해 주소를 확인하시면 알림이 시작됩니다.",
     "not_started_title": "기도는 {date}에 시작됩니다",
     "not_started_body": "기도 가이드는 캠페인 첫날에 열립니다. 그때 다시 오셔서 함께 기도해 주세요.",
+    "not_started_starting": "{date}부터 시작",
     "verify_prompt_title": "이메일을 확인하여 신청을 완료하세요",
     "verify_prompt_body": "확인 링크를 보내 드렸습니다. 링크를 클릭해 주소를 확인하셔야 기도 알림이 시작됩니다.",
     "verify_prompt_body_email": "{email}(으)로 확인 링크를 보내 드렸습니다. 링크를 클릭해 주소를 확인하셔야 기도 알림이 시작됩니다.",

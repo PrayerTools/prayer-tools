@@ -169,6 +169,7 @@
     "check_email_body_not_started": "Yónne nanu la ab email ak ab lien. Bësal ci ngir dëggal sa adrees — say fàttali dinañu tàmbali bu ko defee.",
     "not_started_title": "Ñaan bi dina tàmbali {date}",
     "not_started_body": "Gindikaayu ñaan bi dina ubbiku bés bu jëkk bu kampaañ bi. Ñëwaatal booba ngir ñaan ak nun.",
+    "not_started_starting": "Dina tàmbali {date}",
     "verify_prompt_title": "Xoolal sa email ngir mottali sa bindu",
     "verify_prompt_body": "Yónne nanu la ab lien ngir dëggal. Bësal ci ngir dëggal sa adrees — say fàttali ñaan dinañu tàmbali rekk bu nga ko defee.",
     "verify_prompt_body_email": "Yónne nanu ab lien ngir dëggal ci {email}. Bësal ci ngir dëggal sa adrees — say fàttali ñaan dinañu tàmbali rekk bu nga ko defee.",

@@ -169,6 +169,7 @@
     "check_email_body_not_started": "我们给您发了一封带链接的邮件。请点击链接验证您的邮箱，验证后提醒才会开始。",
     "not_started_title": "祷告将于 {date} 开始",
     "not_started_body": "祷告指南会在活动第一天开放。到时欢迎回来与我们一起祷告。",
+    "not_started_starting": "{date} 开始",
     "verify_prompt_title": "请查收邮件以完成报名",
     "verify_prompt_body": "我们给您发了一个验证链接。请点击链接验证您的邮箱，验证后祷告提醒才会开始。",
     "verify_prompt_body_email": "我们已将验证链接发送到 {email}。请点击链接验证您的邮箱，验证后祷告提醒才会开始。",

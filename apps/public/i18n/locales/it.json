@@ -169,6 +169,7 @@
     "check_email_body_not_started": "Ti abbiamo inviato un'email con un link. Cliccalo per confermare il tuo indirizzo — i promemoria inizieranno subito dopo.",
     "not_started_title": "La preghiera inizia il {date}",
     "not_started_body": "La guida di preghiera si apre il primo giorno della campagna. Torna allora per pregare con noi.",
+    "not_started_starting": "Dal {date}",
     "verify_prompt_title": "Controlla la tua email per completare l'iscrizione",
     "verify_prompt_body": "Ti abbiamo inviato un link di conferma. Cliccalo per confermare il tuo indirizzo — i promemoria di preghiera inizieranno solo dopo.",
     "verify_prompt_body_email": "Abbiamo inviato un link di conferma a {email}. Cliccalo per confermare il tuo indirizzo — i promemoria di preghiera inizieranno solo dopo.",

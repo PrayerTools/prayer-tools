@@ -169,6 +169,7 @@
     "check_email_body_not_started": "Kami telah mengirimkan email berisi tautan. Klik tautan itu untuk mengonfirmasi alamat Anda — pengingat Anda dimulai setelah itu.",
     "not_started_title": "Doa dimulai pada {date}",
     "not_started_body": "Panduan doa dibuka pada hari pertama kampanye. Datanglah kembali saat itu untuk berdoa bersama kami.",
+    "not_started_starting": "Mulai {date}",
     "verify_prompt_title": "Periksa email Anda untuk menyelesaikan pendaftaran",
     "verify_prompt_body": "Kami telah mengirimkan tautan konfirmasi. Klik tautan itu untuk mengonfirmasi alamat Anda — pengingat doa Anda baru dimulai setelah itu.",
     "verify_prompt_body_email": "Kami telah mengirimkan tautan konfirmasi ke {email}. Klik tautan itu untuk mengonfirmasi alamat Anda — pengingat doa Anda baru dimulai setelah itu.",

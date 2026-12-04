@@ -169,6 +169,7 @@
     "check_email_body_not_started": "Sizə linki olan e-poçt göndərdik. Ünvanınızı təsdiqləmək üçün linkə klikləyin — xatırlatmalarınız bundan sonra başlayacaq.",
     "not_started_title": "Dua {date} tarixində başlayır",
     "not_started_body": "Dua mövzuları kampaniyanın ilk günü açılır. O zaman qayıdın və bizimlə dua edin.",
+    "not_started_starting": "{date} tarixindən başlayır",
     "verify_prompt_title": "Qeydiyyatı bitirmək üçün e-poçtunuzu yoxlayın",
     "verify_prompt_body": "Sizə təsdiq linki göndərdik. Ünvanınızı təsdiqləmək üçün linkə klikləyin — dua xatırlatmalarınız yalnız bundan sonra başlayacaq.",
     "verify_prompt_body_email": "{email} ünvanına təsdiq linki göndərdik. Ünvanınızı təsdiqləmək üçün linkə klikləyin — dua xatırlatmalarınız yalnız bundan sonra başlayacaq.",

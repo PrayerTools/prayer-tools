@@ -169,6 +169,7 @@
     "check_email_body_not_started": "Chúng tôi đã gửi cho bạn một email có liên kết. Hãy nhấp vào đó để xác nhận địa chỉ — lời nhắc sẽ bắt đầu sau khi bạn xác nhận.",
     "not_started_title": "Cầu nguyện bắt đầu vào {date}",
     "not_started_body": "Hướng dẫn cầu nguyện sẽ mở vào ngày đầu tiên của chiến dịch. Hãy quay lại lúc đó để cầu nguyện cùng chúng tôi.",
+    "not_started_starting": "Bắt đầu từ {date}",
     "verify_prompt_title": "Kiểm tra email để hoàn tất đăng ký",
     "verify_prompt_body": "Chúng tôi đã gửi cho bạn một liên kết xác nhận. Hãy nhấp vào đó để xác nhận địa chỉ — lời nhắc cầu nguyện chỉ bắt đầu sau khi bạn xác nhận.",
     "verify_prompt_body_email": "Chúng tôi đã gửi liên kết xác nhận đến {email}. Hãy nhấp vào đó để xác nhận địa chỉ — lời nhắc cầu nguyện chỉ bắt đầu sau khi bạn xác nhận.",

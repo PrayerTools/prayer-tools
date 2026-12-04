@@ -169,6 +169,7 @@
     "check_email_body_not_started": "V-am trimis un e-mail cu un link. Faceți clic pe el pentru a vă confirma adresa — mementourile încep după aceea.",
     "not_started_title": "Rugăciunea începe pe {date}",
     "not_started_body": "Ghidul de rugăciune se deschide în prima zi a campaniei. Reveniți atunci ca să vă rugați cu noi.",
+    "not_started_starting": "Începând cu {date}",
     "verify_prompt_title": "Verificați e-mailul pentru a finaliza înscrierea",
     "verify_prompt_body": "V-am trimis un link de confirmare. Faceți clic pe el pentru a vă confirma adresa — mementourile de rugăciune încep doar după aceea.",
     "verify_prompt_body_email": "Am trimis un link de confirmare la {email}. Faceți clic pe el pentru a vă confirma adresa — mementourile de rugăciune încep doar după aceea.",

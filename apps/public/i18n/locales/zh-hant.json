@@ -169,6 +169,7 @@
     "check_email_body_not_started": "我們已寄給您一封附有連結的郵件。請點擊連結確認您的地址，確認後提醒就會開始。",
     "not_started_title": "禱告將於 {date} 開始",
     "not_started_body": "禱告指引會在禱告活動的第一天開放。屆時歡迎回來和我們一起禱告。",
+    "not_started_starting": "{date} 開始",
     "verify_prompt_title": "請查看電子郵件以完成報名",
     "verify_prompt_body": "我們已寄給您一個確認連結。請點擊連結確認您的地址，確認後禱告提醒才會開始。",
     "verify_prompt_body_email": "我們已將確認連結寄到 {email}。請點擊連結確認您的地址，確認後禱告提醒才會開始。",

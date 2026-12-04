@@ -166,6 +166,7 @@
     "check_email_body_not_started": "Nous vous avons envoyé un e-mail avec un lien. Cliquez dessus pour confirmer votre adresse — vos rappels commenceront ensuite.",
     "not_started_title": "La prière commence le {date}",
     "not_started_body": "Le guide de prière ouvre le premier jour de la campagne. Revenez à ce moment-là pour prier avec nous.",
+    "not_started_starting": "À partir du {date}",
     "verify_prompt_title": "Consultez vos e-mails pour terminer votre inscription",
     "verify_prompt_body": "Nous vous avons envoyé un lien de confirmation. Cliquez dessus pour confirmer votre adresse — vos rappels de prière ne commenceront qu'après.",
     "verify_prompt_body_email": "Nous avons envoyé un lien de confirmation à {email}. Cliquez dessus pour confirmer votre adresse — vos rappels de prière ne commenceront qu'après.",
