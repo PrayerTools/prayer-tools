@@ -49,8 +49,10 @@ String formatReminderDays(BuildContext context, Reminder r) {
 String formatNextReminderWhen(BuildContext context, DateTime firesAt) {
   final l = AppStrings.of(context);
   final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final fireDay = DateTime(firesAt.year, firesAt.month, firesAt.day);
+  // Compared as UTC dates so every day is exactly 24 hours: local midnights
+  // are 23 hours apart across a spring-forward, and inDays would round down.
+  final today = DateTime.utc(now.year, now.month, now.day);
+  final fireDay = DateTime.utc(firesAt.year, firesAt.month, firesAt.day);
   final daysAhead = fireDay.difference(today).inDays;
   final time = TimeOfDay(
     hour: firesAt.hour,
