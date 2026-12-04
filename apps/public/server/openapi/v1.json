@@ -447,7 +447,7 @@
         "tags": ["Subscriptions"],
         "operationId": "createCommitment",
         "summary": "Add a prayer commitment",
-        "description": "Adds a prayer time in a campaign, creating the device's app subscription on the site if needed. When `duration_min` is null or omitted and the campaign goal is not `people`, the site's default duration is used. The commitment's date window (`starts_on` / `ends_on`) is derived from the campaign. App commitments never get server reminders; the app schedules them locally.",
+        "description": "Adds a prayer time in a campaign, creating the device's app subscription on the site if needed. When `duration_min` is null or omitted and the campaign goal is not `people`, the site's default duration is used. The commitment's date window (`starts_on` / `ends_on`) is derived from the campaign. App commitments never get server reminders; the app schedules them locally. Adding a prayer time the device already has in the campaign returns that commitment. A device holds at most 24 prayer times per campaign, and may add 60 per hour.",
         "security": [{ "device": [] }],
         "parameters": [{ "$ref": "#/components/parameters/Slug" }],
         "requestBody": {
@@ -478,7 +478,7 @@
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" },
           "409": {
-            "description": "`Campaign is not open` (no such campaign, or it has ended) or `Unsubscribed` (the device's subscription on this site is unsubscribed; resubscribe with PUT subscription first).",
+            "description": "`Campaign is not open` (no such campaign, or it has ended), `Unsubscribed` (the device's subscription on this site is unsubscribed; resubscribe with PUT subscription first) or `commitment_limit` (the device already holds the most prayer times a campaign allows).",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
           },
           "413": { "$ref": "#/components/responses/PayloadTooLarge" }

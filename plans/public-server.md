@@ -95,6 +95,7 @@ One place where a person manages their account and every campaign they pray in.
 - **What it shows:** the account (name; email change, confirmed from a link sent to the new address and then copied to every site), the sites the person helps run, and a card per site they pray with: current campaigns — reminder times (add, change, pause, remove), language, timezone, consent and unsubscribe for that site — and past campaigns with their own prayer totals. Download my data and delete my data cover every site.
 - **Email change safety:** changing the address needs a sign-in from the last 15 minutes (otherwise a fresh email link first), and confirming the new address doesn't sign in whoever opened the link. The old address is told at once, with a link valid for 7 days that keeps or restores it, cancels pending changes, signs out every other session (public and admin) and removes the admin password, Google / Apple links and pending password resets.
 - **Admin app:** the hand-off opens it only from a sign-in made in the last 24 hours; an older one asks for a fresh email link first. The admin session keeps that sign-in's time, so it counts as recently authenticated only as long as the sign-in does.
+- **Operators:** a Prayer.Tools operator's account is kept out of this path. The hand-off never opens the admin app for it (the link leads to the admin app's own sign-in), and its address can't be changed from My prayer, only in the admin app. A sign-in on the public server therefore never becomes operator access.
 - **Cross-site writes:** every `*.prayer.tools` host is the same site to the browser, so non-GET `/api/*` requests must come from the host's own pages (`Sec-Fetch-Site: same-origin`, or a matching `Origin`).
 - **Only verified emails:** a site's subscription appears only once the email was verified on that site, so a signup made with someone else's address never shows on the owner's page.
 - **Scoping:** the page runs as the person (their user id); every change is applied inside that site's org, one site at a time.
@@ -127,6 +128,7 @@ One place where a person manages their account and every campaign they pray in.
 - Per-site strings and prayer content come from the database.
 - Dates, times and numbers are formatted per language with `Intl`.
 - Each site serves only its chosen languages; the default language is used when a visitor's language isn't one of them.
+- A site page opened without a language prefix switches, in the browser before it paints, to the first of the browser's languages the site offers, unless the visitor has picked a language with the switcher on that site. The page stays one cached copy per URL.
 
 ## Sharing
 

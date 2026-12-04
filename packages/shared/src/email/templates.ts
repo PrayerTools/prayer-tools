@@ -53,6 +53,27 @@ export async function loadSiteMailContext(tx: Tx, orgId: string): Promise<SiteMa
   }
 }
 
+// The same for an org that isn't a site (the staff org): its name, the
+// platform's address, the default brand colour and its inbox as reply-to.
+export async function loadOrgMailContext(tx: Tx, orgId: string): Promise<SiteMailContext> {
+  const org = await tx.selectFrom('orgs').select(['slug', 'name']).where('id', '=', orgId).executeTakeFirstOrThrow()
+  const bc = brandColor(null)
+  return {
+    orgId,
+    slug: org.slug,
+    siteName: org.name,
+    siteUrl: platformOrigin(),
+    color: bc.color,
+    textOnColor: bc.textColor,
+    logoUrl: null,
+    fromName: org.name,
+    fromLocal: org.slug,
+    replyTo: await siteInboxAddress(tx, orgId, org.slug),
+    signature: {},
+    defaultLanguage: 'en'
+  }
+}
+
 export interface Rendered {
   subject: string
   html: string
@@ -267,6 +288,8 @@ export interface ReminderDetails {
   cadence: Cadence
   day: number | null
   minutes: number | null
+  // Set when the reminder goes out ahead of the prayer time, which it then names.
+  prayerAt?: { at: Date, timezone: string } | null
   prayUrl: string
   manageUrl: string
   unsubscribeUrl: string
@@ -274,23 +297,34 @@ export interface ReminderDetails {
   emailText: CampaignEmailText | null
 }
 
+function formatClock(at: Date, timezone: string, lang: string): string {
+  try {
+    return new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(at)
+  } catch {
+    return at.toISOString().slice(11, 16)
+  }
+}
+
 // Reminders link to the day's prayer content; they never contain it.
 export function reminderEmail(ctx: SiteMailContext, lang: string, d: ReminderDetails, opts: { test?: boolean } = {}): Rendered {
-  const vars = { site: ctx.siteName, campaign: d.campaignName }
+  const k = (key: string) => `reminder.${d.prayerAt ? 'upcoming_' : ''}${key}`
+  const vars: Record<string, string> = d.prayerAt
+    ? { site: ctx.siteName, campaign: d.campaignName, time: formatClock(d.prayerAt.at, d.prayerAt.timezone, lang), timezone: d.prayerAt.timezone }
+    : { site: ctx.siteName, campaign: d.campaignName }
   const meta = [
     d.day ? emailT(lang, d.cadence === 'monthly' ? 'reminder.month' : d.cadence === 'weekly' ? 'reminder.week' : 'reminder.day', { day: d.day }) : null,
     d.minutes ? emailT(lang, 'reminder.duration', { minutes: d.minutes }) : null
   ].filter(Boolean).join(' · ')
   const note = docIn(d.emailText?.reminder, lang, ctx.defaultLanguage)
-  const body = heading(emailT(lang, 'reminder.heading'))
-    + paragraph(emailT(lang, 'reminder.body', vars))
+  const body = heading(emailT(lang, k('heading'), vars))
+    + paragraph(emailT(lang, k('body'), vars))
     + (note ? tiptapToHtml(note, { mode: 'email', color: ctx.color }) : '')
     + (meta ? `<p style="margin:0 0 8px;color:#52525b;font-size:14px;">${escapeHtml(meta)}</p>` : '')
-    + button(ctx, d.prayUrl, emailT(lang, 'reminder.button'))
+    + button(ctx, d.prayUrl, emailT(lang, k('button')))
   return {
-    subject: emailT(lang, 'reminder.subject', vars),
+    subject: emailT(lang, k('subject'), vars),
     html: layout(ctx, lang, body, { manageUrl: d.manageUrl, leaveUrl: d.leaveUrl, unsubscribeUrl: d.unsubscribeUrl }, opts),
-    text: `${emailT(lang, 'reminder.heading')}\n\n${emailT(lang, 'reminder.body', vars)}${note ? `\n\n${tiptapToText(note)}` : ''}${meta ? `\n${meta}` : ''}\n\n${emailT(lang, 'reminder.button')}: ${d.prayUrl}${footerText(ctx, lang, { manageUrl: d.manageUrl, leaveUrl: d.leaveUrl, unsubscribeUrl: d.unsubscribeUrl })}`
+    text: `${emailT(lang, k('heading'), vars)}\n\n${emailT(lang, k('body'), vars)}${note ? `\n\n${tiptapToText(note)}` : ''}${meta ? `\n${meta}` : ''}\n\n${emailT(lang, k('button'))}: ${d.prayUrl}${footerText(ctx, lang, { manageUrl: d.manageUrl, leaveUrl: d.leaveUrl, unsubscribeUrl: d.unsubscribeUrl })}`
   }
 }
 

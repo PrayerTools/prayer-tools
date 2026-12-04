@@ -20,7 +20,8 @@
     "or": "o",
     "save": "Guardar",
     "cancel": "Cancelar",
-    "ok": "Aceptar"
+    "ok": "Aceptar",
+    "retry": "Reintentar"
   },
   "preview": {
     "banner": "Vista previa: este sitio aún no está publicado. Solo las personas con el enlace de vista previa pueden verlo.",
@@ -165,6 +166,7 @@
     "check_email_body_not_started": "Te enviamos un correo con un enlace. Haz clic en él para confirmar tu dirección; tus recordatorios empezarán cuando lo hagas.",
     "not_started_title": "La oración comienza el {date}",
     "not_started_body": "La guía de oración se abre el primer día de la campaña. Vuelve ese día para orar con nosotros.",
+    "not_started_starting": "A partir del {date}",
     "verify_prompt_title": "Revisa tu correo para terminar tu inscripción",
     "verify_prompt_body": "Te enviamos un enlace de confirmación. Haz clic en él para confirmar tu dirección; tus recordatorios de oración solo comenzarán cuando lo hagas.",
     "verify_prompt_body_email": "Enviamos un enlace de confirmación a {email}. Haz clic en él para confirmar tu dirección; tus recordatorios de oración solo comenzarán cuando lo hagas.",
@@ -180,18 +182,35 @@
     "prompt_body": "¿Conoces a alguien que también quiera orar? Envíale el enlace."
   },
   "signup": {
+    "schedule_summary": "Tu horario de oración",
+    "daily_time": "Cada día",
+    "dates_and_times": "Elegir fechas y horas",
+    "duration_title": "Oraré durante",
+    "commitment_title": "Compromiso de oración",
+    "contact_info": "Datos de contacto",
+    "slot_count_key": "Personas inscritas",
+    "slot_open": "Sin cubrir",
+    "slot_covered": "Cubierto",
+    "slot_selected": "Tu selección",
+    "pick_date": "Fecha",
+    "pick_time": "Hora",
+    "time_of_day": "Momento del día",
+    "overnight": "Madrugada",
+    "morning": "Mañana",
+    "afternoon": "Tarde",
+    "evening": "Noche",
+    "no_date_times": "No hay horarios de oración próximos disponibles.",
+    "step_progress": "Paso {step} de {total}",
+    "step_back": "Atrás",
+    "step_continue": "Continuar",
     "email": "Correo electrónico",
     "name": "Nombre",
     "language": "Idioma",
     "timezone": "Zona horaria",
     "when_title": "¿Cuándo vas a orar?",
-    "when_help": "Elige cuándo quieres que te lo recordemos. Puedes agregar más de un horario de oración.",
-    "when_help_coverage": "Elige un horario que necesite a alguien. Puedes añadir más de un horario de oración.",
-    "contact_title": "Tus datos",
     "add_time": "Agregar otro horario de oración",
     "pick_slots": "Elegir fechas concretas en el calendario de oración",
     "picked_times": "Horarios que elegiste en el calendario",
-    "about_you": "Sobre ti",
     "consent_title": "Mantengámonos en contacto (opcional)",
     "reminders_note": "Tus recordatorios de oración se envían aunque no marques estas casillas.",
     "starts_on": "Esta campaña comienza el {date}. Tus recordatorios empezarán ese día.",
@@ -207,7 +226,7 @@
     "sign_in": "Inicia sesión"
   },
   "commitment": {
-    "how_often": "Con qué frecuencia",
+    "how_often": "¿Con qué frecuencia?",
     "daily": "Todos los días",
     "weekly": "Algunos días de la semana",
     "days": "Qué días",
@@ -233,7 +252,8 @@
   },
   "consent": {
     "site_updates": "Envíenme novedades de {site}",
-    "platform_news": "Envíenme noticias de Prayer.Tools"
+    "platform_news": "Envíenme noticias de Prayer.Tools",
+    "champion_updates": "Envíenme novedades para líderes de campaña"
   },
   "stats": {
     "title": "La oración hasta ahora",
@@ -257,21 +277,6 @@
     "picked": "{n} horario seleccionado | {n} horarios seleccionados",
     "signup_picked": "Inscribirme en estos horarios",
     "clear": "Borrar"
-  },
-  "picker": {
-    "title": "¿A qué hora?",
-    "need_title": "Horarios que necesitan a alguien",
-    "nobody": "nadie todavía",
-    "mostly_open": "casi libre",
-    "some_gaps": "algunos huecos",
-    "show_more": "Ver más",
-    "legend_none": "Nadie todavía",
-    "legend_some": "Algunos días cubiertos",
-    "legend_full": "Todos los días cubiertos",
-    "hour_label": "{hour}: {percent}% cubierto",
-    "time_label": "{time}: {percent}% cubierto",
-    "open_on": "{time}: todavía libre {open} de {total} días",
-    "all_covered": "{time}: ya hay alguien orando todos los días que quedan"
   },
   "about": {
     "together_title": "Por qué oramos juntos",
@@ -461,6 +466,8 @@
     "account_help": "Tu nombre y tu correo son los mismos en todas las campañas con las que oras.",
     "name": "Nombre",
     "save_name": "Guardar nombre",
+    "language_help": "Prayer.Tools te escribe en este idioma. Cada campaña tiene su propio idioma más abajo.",
+    "language_placeholder": "Elige un idioma",
     "new_email": "Nuevo correo electrónico",
     "change_email": "Cambiar correo",
     "email_sent": "Si nadie más usa esta dirección, te enviamos un enlace. Ábrelo para terminar el cambio.",

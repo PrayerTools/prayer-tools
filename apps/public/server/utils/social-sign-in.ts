@@ -9,6 +9,7 @@ import { platformConfig, platformOrigin } from '@prayertools/shared/config'
 import { randomToken, signJson, verifySignedJson } from '@prayertools/shared/tokens'
 import { safeReturnPath } from '@prayertools/shared/auth-codes'
 import { accountForIdentity, type IdentityProfile } from '@prayertools/shared/accounts'
+import { isLanguage } from '@prayertools/shared/languages'
 import { useDb } from './db'
 import { startAccountSession } from './account-session'
 import { limit, requestScheme } from './request'
@@ -29,6 +30,8 @@ interface Flow {
   nonce: string
   verifier: string
   next: string
+  // The page's language when the person started.
+  lang: string | null
   expires: number
 }
 
@@ -60,11 +63,12 @@ function myPath(value: unknown): string {
   return path.startsWith('/my') ? path : '/my'
 }
 
-// `/my/<provider>?continue=<path>`
+// `/my/<provider>?continue=<path>&lang=<code>`
 export function startSocialSignIn(event: H3Event, provider: SocialProvider) {
   const next = myPath(getQuery(event).continue)
+  const lang = getQuery(event).lang
   if (!socialProviders()[provider]) return sendRedirect(event, next, 302)
-  const flow: Flow = { provider, state: randomToken(16), nonce: randomToken(16), verifier: randomToken(32), next, expires: Date.now() + FLOW_SECONDS * 1000 }
+  const flow: Flow = { provider, state: randomToken(16), nonce: randomToken(16), verifier: randomToken(32), next, lang: isLanguage(lang) ? lang : null, expires: Date.now() + FLOW_SECONDS * 1000 }
   setCookie(event, FLOW_COOKIE, signJson(flow, platformConfig().secret), { ...cookieOptions(event, provider), maxAge: FLOW_SECONDS })
   if (provider === 'google') {
     const q = new URLSearchParams({
@@ -109,7 +113,7 @@ export async function finishSocialSignIn(event: H3Event, provider: SocialProvide
   if (typeof params.code !== 'string' || params.state !== flow.state) return backToMy(event, flow.next, 'social_failed')
   const profile = await (provider === 'google' ? googleProfile(params.code, flow) : appleProfile(params.code, params.user, flow)).catch(() => null)
   if (!profile) return backToMy(event, flow.next, 'social_failed')
-  const account = await accountForIdentity(useDb(), provider, profile)
+  const account = await accountForIdentity(useDb(), provider, profile, flow.lang)
   await startAccountSession(event, account.id)
   return sendRedirect(event, flow.next, 302)
 }

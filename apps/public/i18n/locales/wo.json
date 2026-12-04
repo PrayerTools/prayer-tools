@@ -23,7 +23,8 @@
     "or": "walla",
     "save": "Denc",
     "cancel": "Neenal",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Jéemaat"
   },
   "preview": {
     "banner": "Xool bu jëkk — site bii génnagul. Ñi am lien bu xool bu jëkk rekk ñoo ko mën a gis.",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "Yónne nanu la ab email ak ab lien. Bësal ci ngir dëggal sa adrees — say fàttali dinañu tàmbali bu ko defee.",
     "not_started_title": "Ñaan bi dina tàmbali {date}",
     "not_started_body": "Gindikaayu ñaan bi dina ubbiku bés bu jëkk bu kampaañ bi. Ñëwaatal booba ngir ñaan ak nun.",
+    "not_started_starting": "Dina tàmbali {date}",
     "verify_prompt_title": "Xoolal sa email ngir mottali sa bindu",
     "verify_prompt_body": "Yónne nanu la ab lien ngir dëggal. Bësal ci ngir dëggal sa adrees — say fàttali ñaan dinañu tàmbali rekk bu nga ko defee.",
     "verify_prompt_body_email": "Yónne nanu ab lien ngir dëggal ci {email}. Bësal ci ngir dëggal sa adrees — say fàttali ñaan dinañu tàmbali rekk bu nga ko defee.",
@@ -183,18 +185,35 @@
     "prompt_body": "Xam nga ku mën a ñaan itam? Yónne ko lien bi."
   },
   "signup": {
+    "schedule_summary": "Say waxtu ñaan",
+    "daily_time": "Bés bu nekk",
+    "dates_and_times": "Tànn ay bés ak ay waxtu",
+    "duration_title": "Dinaa ñaan",
+    "commitment_title": "Dige ñaan",
+    "contact_info": "Xibaar ngir jokkoo",
+    "slot_count_key": "Ñi bindu",
+    "slot_open": "Soxla na kenn",
+    "slot_covered": "Am na ñaan",
+    "slot_selected": "Sa tànn",
+    "pick_date": "Bés",
+    "pick_time": "Waxtu",
+    "time_of_day": "Waxtu ci bés bi",
+    "overnight": "Guddi",
+    "morning": "Suba",
+    "afternoon": "Bëccëg",
+    "evening": "Ngoon",
+    "no_date_times": "Amul benn waxtu ñaan bu ñëw.",
+    "step_progress": "Jéego {step} ci {total}",
+    "step_back": "Dellu",
+    "step_continue": "Wéyal",
     "email": "Email",
     "name": "Tur",
     "language": "Làkk",
     "timezone": "Waxtu bérab",
     "when_title": "Kañ ngay ñaan?",
-    "when_help": "Tànnal kañ lañu lay fàttali. Mën nga yokk lu ëpp benn waxtu ñaan.",
-    "when_help_coverage": "Tànnal ab waxtu bu soxla kenn. Mën nga yokk lu ëpp benn waxtu ñaan.",
-    "contact_title": "Say xibaar",
     "add_time": "Yokk beneen waxtu ñaan",
     "pick_slots": "Tànn ay bés ci arminaatu ñaan bi",
     "picked_times": "Waxtu yi nga tànn ci arminaat bi",
-    "about_you": "Lu jëm ci yow",
     "consent_title": "Nanu wéy di jokkoo (bu la neexee)",
     "reminders_note": "Say fàttali ñaan dinañu la agsi, bu nga tànnee lii walla nga tànnul.",
     "starts_on": "Kampaañ bii dina tàmbali {date}. Say fàttali dinañu tàmbali booba.",
@@ -210,7 +229,7 @@
     "sign_in": "Dugg"
   },
   "commitment": {
-    "how_often": "Ñaata yoon",
+    "how_often": "Ñaata yoon?",
     "daily": "Bés bu nekk",
     "weekly": "Yenn bés ci ayu-bés bi",
     "days": "Ban bés",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Yónne ma xibaar yu {site}",
-    "platform_news": "Yónne ma xibaar yu Prayer.Tools"
+    "platform_news": "Yónne ma xibaar yu Prayer.Tools",
+    "champion_updates": "Yónne ma xibaar yu ñiy jiite kampaañ yi"
   },
   "stats": {
     "title": "Ñaan yi ba leegi",
@@ -260,21 +280,6 @@
     "picked": "Tànn nga {n} waxtu | Tànn nga {n} waxtu",
     "signup_picked": "Bindu ci waxtu yii",
     "clear": "Far"
-  },
-  "picker": {
-    "title": "Ci ban waxtu?",
-    "need_title": "Waxtu yi soxla kenn",
-    "nobody": "kenn amagul",
-    "mostly_open": "lu ëpp ubbi na",
-    "some_gaps": "am na ay bérab yu des",
-    "show_more": "Wone lu ëpp",
-    "legend_none": "Kenn amagul",
-    "legend_some": "Yenn bés am nañu ñaan",
-    "legend_full": "Bés bu nekk am na ñaan",
-    "hour_label": "{hour}: {percent}% am na ñaan",
-    "time_label": "{time}: {percent}% am na ñaan",
-    "open_on": "{time}: ubbi na ba tey ci {open} ci {total} bés",
-    "all_covered": "{time}: am na ku ciy ñaan ci bés yépp yiy ñëw"
   },
   "about": {
     "together_title": "Lu tax nuy ñaanandoo",
@@ -464,6 +469,8 @@
     "account_help": "Sa tur ak sa adrees email benn lañu ci kampaañ yépp yi ngay ñaan.",
     "name": "Tur",
     "save_name": "Denc tur bi",
+    "language_help": "Prayer.Tools dina la bind ci làkk wii. Kampaañ bu nekk am na làkkam ci suuf.",
+    "language_placeholder": "Tànnal benn làkk",
     "new_email": "Adrees email bu bees",
     "change_email": "Soppi email",
     "email_sent": "Su kenn jëfandikoowul adrees bii, yónne nanu ci ab lien. Ubbil ko ngir mottali coppite gi.",

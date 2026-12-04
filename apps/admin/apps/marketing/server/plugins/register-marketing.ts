@@ -9,7 +9,7 @@ export default defineNitroPlugin(() => {
 
   registerApp({
     id: 'marketing',
-    title: 'Site email',
+    title: 'Email',
     path: '/marketing',
     icon: 'i-lucide-mail',
     requiredPermission: 'marketing.access',

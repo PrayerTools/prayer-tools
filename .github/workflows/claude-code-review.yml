@@ -1,0 +1,106 @@
+name: Claude Code Review
+
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+
+jobs:
+  claude-review:
+    # Only trusted contributors; pull_request_target runs with this repo's secrets, fork PRs included.
+    if: |
+      github.event.pull_request.author_association == 'OWNER' ||
+      github.event.pull_request.author_association == 'MEMBER' ||
+      github.event.pull_request.author_association == 'COLLABORATOR' ||
+      github.event.pull_request.author_association == 'CONTRIBUTOR'
+
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+
+    steps:
+      # Checks out the base branch, so a PR cannot change the CLAUDE.md or .claude/ settings the review runs with.
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code Review
+        id: claude-review
+        uses: anthropics/claude-code-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_non_write_users: "rtendesign"
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            ## Before reviewing
+
+            1. Run `gh pr diff ${{ github.event.pull_request.number }}` to get the full diff.
+            2. Run `gh pr view ${{ github.event.pull_request.number }} --comments` to read existing comments. Do NOT repeat issues that have already been raised.
+            3. The checkout is the base branch, not the PR. For each changed file, read the surrounding code in the checkout to understand how the change fits; for files the PR adds, use `gh api repos/${{ github.repository }}/contents/<path>?ref=${{ github.event.pull_request.head.sha }}` (the content is base64).
+            4. Use grep/glob to trace callers, imports, and dependencies of changed functions to verify nothing is broken.
+            5. Read CLAUDE.md, and docs/dev-context.md when the PR touches the database, RLS, or tenancy.
+
+            ## What to check
+
+            ### Correctness
+            - Logic errors, off-by-one mistakes, missing edge cases
+            - Null/undefined handling
+            - Broken callers: if a function signature, return type, or API response shape changed, check that all call sites are updated (shared code in packages/shared is used by admin, public and worker)
+            - Time zones and DST in commitment schedules, coverage and reminders
+            - Dead code left behind (unused imports, unreachable branches, orphaned functions)
+
+            ### Security
+            - SQL injection (raw `sql` fragments in Kysely), XSS (`v-html`, unescaped email template values), command injection
+            - Authentication/authorization bypasses: missing permission checks on admin server routes, public routes that trust ids from the client
+            - Signed manage/unsubscribe links and stored-hashed codes: verification, expiry, `manage_version` rotation
+            - Exposed secrets or credentials; unsafe user input handling
+
+            ### Tenancy and RLS
+            - Site data read or written outside `withOrg` / `withOrgScope`, or more than one site in one transaction
+            - Inserts that set `org_id` by hand, or queries that rely on a client-supplied org
+            - The BYPASSRLS connection (`DATABASE_URL`) used for per-site request work; the public server must use only the RLS role
+            - A new table with `org_id` and no `tenant_isolation` policy; user-owned tables without `user_isolation`
+
+            ### Database
+            - Destructive migrations (DROP, column removal) that could lose data; migrations outside apps/admin/apps/*/migrations
+            - jsonb written without `jsonb()`, arrays without `pgArray()`, DATE columns not normalized with `toIsoDate`
+            - Defaults or display labels persisted in the DB (the DB stores only explicit overrides; defaults and labels live in code or i18n)
+            - Query performance: missing indexes, N+1 queries, sweeps that loop over every site instead of a set-based query
+            - Transaction safety under concurrency (reminder sweep and job queue rely on `FOR UPDATE SKIP LOCKED`)
+
+            ### Breaking changes
+            - `/v1` app API contract changes (fields added/removed/renamed) without the matching change in apps/mobile
+            - Changed schema that other code depends on; removed or renamed exports from @prayertools/shared
+
+            ### Project patterns
+            - Public-site user-facing strings go through i18n with keys in apps/public/i18n/locales; email strings through the email i18n. The admin UI is English only.
+            - Mail goes through the mail kernel (`ptMail()`), not a direct transport.
+            - No edits under apps/admin/_layers/ (fetched Nuxtinator layers).
+            - Nuxt UI `USelect` / `USelectMenu` items must not include an option with `value: ''`.
+
+            ## Severity: only report High and Medium
+
+            **High**: Will cause bugs, data loss, security vulnerabilities, cross-site data leaks, or broken functionality.
+            **Medium**: May cause problems under certain conditions, hurt maintainability, or deviate from established patterns.
+
+            Skip nitpicks, style issues, and low-severity items entirely.
+
+            ## Rules
+            - Do NOT suggest changes beyond what the PR is trying to do. Review the changes; don't expand scope.
+            - Do NOT flag things that are intentionally removed or refactored as "missing". Understand the intent.
+            - Be specific. Reference `file_path:line_number`. Explain what the issue is and what would trigger it.
+            - Read surrounding code before flagging; the answer may already be handled nearby.
+
+            ## Output
+
+            Group findings by severity (High, then Medium). End with a one-sentence summary of whether the PR looks ready to merge.
+
+            Use `gh pr comment` with your Bash tool to leave your review as a comment on the PR.
+
+          claude_args: '--allowed-tools "Bash(gh issue view:*),Bash(gh search:*),Bash(gh issue list:*),Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh api:*)"'

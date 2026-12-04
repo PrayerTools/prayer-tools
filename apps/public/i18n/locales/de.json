@@ -23,7 +23,8 @@
     "or": "oder",
     "save": "Speichern",
     "cancel": "Abbrechen",
-    "ok": "Ok"
+    "ok": "Ok",
+    "retry": "Erneut versuchen"
   },
   "preview": {
     "banner": "Vorschau – diese Seite ist noch nicht veröffentlicht. Nur wer den Vorschau-Link hat, kann sie sehen.",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "Wir haben dir eine E-Mail mit einem Link geschickt. Klicke darauf, um deine Adresse zu bestätigen – danach beginnen deine Erinnerungen.",
     "not_started_title": "Das Gebet beginnt am {date}",
     "not_started_body": "Der Gebetsleitfaden wird am ersten Tag der Kampagne freigeschaltet. Komm dann wieder und bete mit uns.",
+    "not_started_starting": "Ab {date}",
     "verify_prompt_title": "Prüfe deine E-Mails, um die Anmeldung abzuschließen",
     "verify_prompt_body": "Wir haben dir einen Bestätigungslink geschickt. Klicke darauf, um deine Adresse zu bestätigen – erst dann beginnen deine Gebetserinnerungen.",
     "verify_prompt_body_email": "Wir haben einen Bestätigungslink an {email} geschickt. Klicke darauf, um deine Adresse zu bestätigen – erst dann beginnen deine Gebetserinnerungen.",
@@ -183,18 +185,35 @@
     "prompt_body": "Kennst du jemanden, der auch beten würde? Schick ihm oder ihr den Link."
   },
   "signup": {
+    "schedule_summary": "Dein Gebetsplan",
+    "daily_time": "Täglich",
+    "dates_and_times": "Tage und Uhrzeiten auswählen",
+    "duration_title": "Ich bete",
+    "commitment_title": "Gebetszusage",
+    "contact_info": "Kontaktdaten",
+    "slot_count_key": "Angemeldete Personen",
+    "slot_open": "Noch offen",
+    "slot_covered": "Abgedeckt",
+    "slot_selected": "Deine Wahl",
+    "pick_date": "Datum",
+    "pick_time": "Uhrzeit",
+    "time_of_day": "Tageszeit",
+    "overnight": "Nacht",
+    "morning": "Morgen",
+    "afternoon": "Nachmittag",
+    "evening": "Abend",
+    "no_date_times": "Es sind keine kommenden Gebetszeiten verfügbar.",
+    "step_progress": "Schritt {step} von {total}",
+    "step_back": "Zurück",
+    "step_continue": "Weiter",
     "email": "E-Mail",
     "name": "Vorname",
     "language": "Sprache",
     "timezone": "Zeitzone",
     "when_title": "Wann wirst du beten?",
-    "when_help": "Wähle, wann wir dich erinnern sollen. Du kannst mehr als eine Gebetszeit hinzufügen.",
-    "when_help_coverage": "Wähle eine Zeit, für die noch jemand gebraucht wird. Du kannst mehr als eine Gebetszeit hinzufügen.",
-    "contact_title": "Deine Angaben",
     "add_time": "Weitere Gebetszeit hinzufügen",
     "pick_slots": "Bestimmte Tage im Gebetskalender auswählen",
     "picked_times": "Im Kalender ausgewählte Zeiten",
-    "about_you": "Über dich",
     "consent_title": "In Kontakt bleiben (optional)",
     "reminders_note": "Deine Gebetserinnerungen bekommst du unabhängig davon, ob du diese Kästchen ankreuzt.",
     "starts_on": "Diese Kampagne beginnt am {date}. Dann beginnen auch deine Erinnerungen.",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Ich möchte Neuigkeiten von {site} erhalten",
-    "platform_news": "Ich möchte Neuigkeiten von Prayer.Tools erhalten"
+    "platform_news": "Ich möchte Neuigkeiten von Prayer.Tools erhalten",
+    "champion_updates": "Ich möchte Neuigkeiten für Kampagnenleiter erhalten"
   },
   "stats": {
     "title": "Bisheriges Gebet",
@@ -260,21 +280,6 @@
     "picked": "{n} Zeit ausgewählt | {n} Zeiten ausgewählt",
     "signup_picked": "Für diese Zeiten anmelden",
     "clear": "Zurücksetzen"
-  },
-  "picker": {
-    "title": "Um wie viel Uhr?",
-    "need_title": "Zeiten, für die noch jemand gebraucht wird",
-    "nobody": "noch niemand",
-    "mostly_open": "größtenteils frei",
-    "some_gaps": "einige Lücken",
-    "show_more": "Mehr anzeigen",
-    "legend_none": "Noch niemand",
-    "legend_some": "Einige Tage abgedeckt",
-    "legend_full": "Jeder Tag abgedeckt",
-    "hour_label": "{hour}: {percent} % abgedeckt",
-    "time_label": "{time}: {percent} % abgedeckt",
-    "open_on": "{time}: an {open} von {total} Tagen noch frei",
-    "all_covered": "{time}: an jedem kommenden Tag betet schon jemand"
   },
   "about": {
     "together_title": "Warum wir gemeinsam beten",
@@ -464,6 +469,8 @@
     "account_help": "Dein Name und deine E-Mail-Adresse sind bei jeder Kampagne, mit der du betest, dieselben.",
     "name": "Name",
     "save_name": "Name speichern",
+    "language_help": "Prayer.Tools schreibt dir in dieser Sprache. Jede Kampagne hat unten ihre eigene Sprache.",
+    "language_placeholder": "Sprache wählen",
     "new_email": "Neue E-Mail-Adresse",
     "change_email": "E-Mail-Adresse ändern",
     "email_sent": "Wenn niemand sonst diese Adresse nutzt, haben wir einen Link an sie geschickt. Öffne ihn, um die Änderung abzuschließen.",

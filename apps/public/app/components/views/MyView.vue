@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FeedbackView, MyConfirmSiteView, MyView, MySiteView, SignInProvidersView } from '~~/shared/view'
-import { languageFlag } from '@prayertools/shared/languages'
+import { getLanguage, languageFlag, UI_LANGUAGES } from '@prayertools/shared/languages'
 import { timezones, type CommitmentInput } from '~/utils/commitment'
 
 const props = defineProps<{ my: MyView, notice: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, lang: string, donateUrl: string, feedback: FeedbackView | null }>()
@@ -18,9 +18,9 @@ const stopping = ref<'reminders' | 'all' | null>(null)
 const leaveOpen = ref(false)
 const leaving = ref<{ site: MySiteView, id: string, name: string } | null>(null)
 const tzItems = timezones()
-const continueQuery = computed(() => props.continueTo ? `?continue=${encodeURIComponent(props.continueTo)}` : '')
-const googleUrl = computed(() => props.signIn.google ? `/my/google${continueQuery.value}` : null)
-const appleUrl = computed(() => props.signIn.apple ? `/my/apple${continueQuery.value}` : null)
+const socialQuery = computed(() => `?${new URLSearchParams({ ...(props.continueTo ? { continue: props.continueTo } : {}), lang: props.lang })}`)
+const googleUrl = computed(() => props.signIn.google ? `/my/google${socialQuery.value}` : null)
+const appleUrl = computed(() => props.signIn.apple ? `/my/apple${socialQuery.value}` : null)
 
 async function requestLink() {
   busy.value = true
@@ -51,6 +51,27 @@ const newEmail = ref('')
 const emailSent = ref(false)
 // Set when an action needs a fresh sign-in (an email change after a while).
 const reauthNeeded = ref(false)
+
+// The site languages, plus the account's own when it is another one.
+const accountLanguageItems = computed(() => {
+  const own = props.my.account?.language
+  const codes = own && !UI_LANGUAGES.includes(own) ? [...UI_LANGUAGES, own] : [...UI_LANGUAGES]
+  return codes.map(code => ({ label: getLanguage(code)?.native ?? code, value: code, icon: languageFlag(code) }))
+    .sort((a, b) => a.label.localeCompare(b.label))
+})
+
+async function saveAccountLanguage(language: string) {
+  busy.value = true
+  try {
+    await $fetch('/api/my/account', { method: 'POST', body: { language } })
+    toast.add({ title: t('manage.saved'), color: 'success', icon: 'i-lucide-check' })
+    await refreshNuxtData(`view:${route.path}`)
+  } catch {
+    toast.add({ title: t('errors.generic'), color: 'error' })
+  } finally {
+    busy.value = false
+  }
+}
 
 async function saveName() {
   busy.value = true
@@ -133,10 +154,10 @@ async function deleteAll() {
   }
 }
 
-async function setNews(grant: boolean) {
+async function setNews(grant: boolean, path = '/api/my/news') {
   busy.value = true
   try {
-    await $fetch('/api/my/news', { method: 'POST', body: { grant } })
+    await $fetch(path, { method: 'POST', body: { grant, language: props.lang } })
     toast.add({ title: t('manage.saved'), color: 'success', icon: 'i-lucide-check' })
     await refreshNuxtData(`view:${route.path}`)
   } catch {
@@ -218,10 +239,22 @@ function languageItems(s: MySiteView) {
               </UFormField>
               <UButton type="submit" variant="outline" :loading="busy" :disabled="!name.trim() || name.trim() === my.account.name" :label="t('my.save_name')" />
             </form>
+            <UFormField :label="t('signup.language')" :help="t('my.language_help')" name="my-language" class="sm:w-72">
+              <USelectMenu
+                :model-value="my.account.language ?? undefined"
+                :items="accountLanguageItems"
+                value-key="value"
+                :icon="my.account.language ? languageFlag(my.account.language) : 'i-lucide-languages'"
+                :placeholder="t('my.language_placeholder')"
+                :disabled="busy"
+                class="w-full"
+                @update:model-value="v => v && saveAccountLanguage(v)"
+              />
+            </UFormField>
             <div class="space-y-2">
               <p class="text-sm"><span class="text-stone-600">{{ t('signup.email') }}:</span> {{ my.account.email }}</p>
               <UAlert v-if="emailSent" color="success" variant="soft" icon="i-lucide-mail" :title="t('my.email_sent')" role="status" />
-              <form v-else class="flex flex-wrap items-end gap-2" @submit.prevent="changeEmail">
+              <form v-else-if="my.account.canChangeEmail" class="flex flex-wrap items-end gap-2" @submit.prevent="changeEmail">
                 <UFormField :label="t('my.new_email')" name="my-new-email" class="grow sm:grow-0 sm:w-72">
                   <UInput v-model="newEmail" type="email" autocomplete="email" required class="w-full" />
                 </UFormField>
@@ -304,6 +337,7 @@ function languageItems(s: MySiteView) {
             <h2 id="my-emails" class="text-xl font-semibold tracking-tight">{{ t('my.emails_title') }}</h2>
             <div class="my-card rounded-lg bg-white p-6 space-y-2">
               <USwitch :model-value="my.news" :label="t('consent.platform_news')" @update:model-value="v => setNews(!!v)" />
+              <USwitch v-if="my.championUpdates !== null" :model-value="my.championUpdates" :label="t('consent.champion_updates')" @update:model-value="v => setNews(!!v, '/api/my/champion-updates')" />
               <template v-for="s in my.sites" :key="s.subscriptionId">
                 <USwitch :model-value="s.siteUpdates" :label="t('consent.site_updates', { site: s.name })" @update:model-value="v => call(s, 'consent', 'POST', { purpose: 'site_updates', grant: !!v })" />
                 <USwitch v-for="c in s.customConsents" :key="c.key" :model-value="c.granted" :label="`${s.name}: ${c.label}`" @update:model-value="v => call(s, 'consent', 'POST', { purpose: c.key, grant: !!v })" />

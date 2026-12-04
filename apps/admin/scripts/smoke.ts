@@ -2,6 +2,7 @@
 // creation, campaigns, content copy-on-edit, roles, invitations and
 // cross-site isolation.
 // Usage: ADMIN_URL=http://localhost:<port> DATABASE_URL=<admin role URL of its database> node apps/admin/scripts/smoke.ts
+import { createHash, randomBytes } from 'node:crypto'
 import postgres from 'postgres'
 
 if (!process.env.ADMIN_URL || !process.env.DATABASE_URL) {
@@ -79,9 +80,13 @@ check('first edit freezes a site copy', after.json?.libraries?.[0]?.follows === 
 const fr = await api(owner, 'GET', `/api/pt/content/entry?siteLibrary=${sl}&day=1&lang=fr`, undefined, slugA)
 check('other languages marked out of date', fr.json?.stale === true, fr.json)
 
-// Roles: invite the other user to site A as a viewer.
+// Roles: invite the other user to site A as a viewer. They have an account,
+// and still join only by accepting.
 const inv = await api(owner, 'POST', `/api/o/${slugA}/invite`, { email: `other-${run}@example.com`, roles: ['pt-viewer'] }, slugA)
-check('viewer added to site A', inv.status === 200, inv.json)
+check('inviting an existing account leaves an invitation pending', inv.status === 200 && inv.json?.status === 'pending' && !inv.json?.user, inv.json)
+check('the invited account is not on the team yet', (await api(other, 'GET', '/api/pt/stats', undefined, slugA)).status !== 200)
+const otherInvite = (await api(other, 'GET', '/api/pt/sites')).json?.invites?.find((i: { sites: { slug: string }[] }) => i.sites.some(x => x.slug === slugA))
+check('viewer added to site A on accepting', (await api(other, 'POST', `/api/pt/invites/${otherInvite?.id}/accept`)).status === 200, otherInvite)
 check('viewer can read stats', (await api(other, 'GET', '/api/pt/stats', undefined, slugA)).status === 200)
 check('viewer cannot read an intercessor', (await api(other, 'GET', '/api/pt/contacts/00000000-0000-4000-8000-000000000000/subscription', undefined, slugA)).status === 403)
 check('viewer cannot edit the site', (await api(other, 'PATCH', '/api/pt/site', { name: 'Hacked' }, slugA)).status === 403)
@@ -109,6 +114,21 @@ check('declining removes the invitation', (await api(fourth, 'POST', `/api/pt/in
   && (await sql`select 1 from invites where id = ${toDecline?.id}`).length === 0)
 check('the new member can read site A stats', (await api(third, 'GET', '/api/pt/stats', undefined, slugA)).status === 200)
 check('the personal library opens for every user', (await api(third, 'GET', '/api/pt/assets')).status === 200 && (await api(third, 'GET', '/api/marketing/templates')).status === 200)
+
+// Hand-off from My prayer: a code opens the admin app for an account, never for an operator.
+async function handoff(userId: string) {
+  const code = randomBytes(24).toString('base64url')
+  await sql`insert into pt_auth_code (user_id, purpose, code_hash, host, expires_at) values (${userId}, 'handoff', ${createHash('sha256').update(code).digest('hex')}, ${new URL(base).host}, now() + interval '2 minutes')`
+  const res = await fetch(`${base}/api/pt/handoff?code=${code}&to=/orgs`, { redirect: 'manual' })
+  return { location: res.headers.get('location'), signedIn: res.headers.getSetCookie().some(c => /auth-token=/.test(c)) }
+}
+const thirdId = (await sql`select id from users where email = ${thirdEmail}`)[0]!.id
+const handed = await handoff(thirdId)
+check('a hand-off code signs the account in', handed.location === '/orgs' && handed.signedIn, handed)
+await sql`update users set is_admin = true where id = ${thirdId}`
+const refused = await handoff(thirdId)
+check('a hand-off code never signs an operator in', refused.location === '/login' && !refused.signedIn, refused)
+await sql`update users set is_admin = false where id = ${thirdId}`
 
 const ownerId = (await sql`select id from users where email = ${`owner-${run}@example.com`}`)[0]!.id
 check('last owner cannot leave', (await api(owner, 'DELETE', `/api/o/${slugA}/members/${ownerId}`, undefined, slugA)).status === 409)

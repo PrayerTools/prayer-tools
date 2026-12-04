@@ -23,7 +23,8 @@
     "or": "sau",
     "save": "Salvați",
     "cancel": "Anulați",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Încercați din nou"
   },
   "preview": {
     "banner": "Previzualizare — acest site nu este încă publicat. Doar persoanele cu linkul de previzualizare îl pot vedea.",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "V-am trimis un e-mail cu un link. Faceți clic pe el pentru a vă confirma adresa — mementourile încep după aceea.",
     "not_started_title": "Rugăciunea începe pe {date}",
     "not_started_body": "Ghidul de rugăciune se deschide în prima zi a campaniei. Reveniți atunci ca să vă rugați cu noi.",
+    "not_started_starting": "Începând cu {date}",
     "verify_prompt_title": "Verificați e-mailul pentru a finaliza înscrierea",
     "verify_prompt_body": "V-am trimis un link de confirmare. Faceți clic pe el pentru a vă confirma adresa — mementourile de rugăciune încep doar după aceea.",
     "verify_prompt_body_email": "Am trimis un link de confirmare la {email}. Faceți clic pe el pentru a vă confirma adresa — mementourile de rugăciune încep doar după aceea.",
@@ -183,18 +185,35 @@
     "prompt_body": "Cunoașteți pe cineva care s-ar ruga și el? Trimiteți-i linkul."
   },
   "signup": {
+    "schedule_summary": "Programul dumneavoastră de rugăciune",
+    "daily_time": "Zilnic",
+    "dates_and_times": "Alegeți date și ore",
+    "duration_title": "Mă voi ruga timp de",
+    "commitment_title": "Angajament de rugăciune",
+    "contact_info": "Date de contact",
+    "slot_count_key": "Persoane înscrise",
+    "slot_open": "E nevoie de cineva",
+    "slot_covered": "Acoperit",
+    "slot_selected": "Alegerea dumneavoastră",
+    "pick_date": "Data",
+    "pick_time": "Ora",
+    "time_of_day": "Momentul zilei",
+    "overnight": "Noaptea",
+    "morning": "Dimineața",
+    "afternoon": "După-amiaza",
+    "evening": "Seara",
+    "no_date_times": "Nu sunt disponibile ore de rugăciune în perioada următoare.",
+    "step_progress": "Pasul {step} din {total}",
+    "step_back": "Înapoi",
+    "step_continue": "Continuați",
     "email": "E-mail",
     "name": "Prenume",
     "language": "Limbă",
     "timezone": "Fus orar",
     "when_title": "Când vă veți ruga?",
-    "when_help": "Alegeți când să vă trimitem mementoul. Puteți adăuga mai multe ore de rugăciune.",
-    "when_help_coverage": "Alegeți o oră la care este nevoie de cineva. Puteți adăuga mai multe ore de rugăciune.",
-    "contact_title": "Datele dumneavoastră",
     "add_time": "Adăugați încă o oră de rugăciune",
     "pick_slots": "Alegeți anumite date în calendarul de rugăciune",
     "picked_times": "Orele alese în calendar",
-    "about_you": "Despre dumneavoastră",
     "consent_title": "Rămâneți în legătură (opțional)",
     "reminders_note": "Mementourile de rugăciune vă sunt trimise indiferent dacă bifați sau nu aceste căsuțe.",
     "starts_on": "Această campanie începe pe {date}. Mementourile încep atunci.",
@@ -210,7 +229,7 @@
     "sign_in": "Autentificați-vă"
   },
   "commitment": {
-    "how_often": "Cât de des",
+    "how_often": "Cât de des?",
     "daily": "În fiecare zi",
     "weekly": "Anumite zile ale săptămânii",
     "days": "În ce zile",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Trimiteți-mi noutăți de la {site}",
-    "platform_news": "Trimiteți-mi știri de la Prayer.Tools"
+    "platform_news": "Trimiteți-mi știri de la Prayer.Tools",
+    "champion_updates": "Trimiteți-mi noutăți pentru liderii de campanie"
   },
   "stats": {
     "title": "Rugăciunea de până acum",
@@ -260,21 +280,6 @@
     "picked": "{n} oră selectată | Ore selectate: {n}",
     "signup_picked": "Înscrieți-vă pentru aceste ore",
     "clear": "Ștergeți"
-  },
-  "picker": {
-    "title": "La ce oră?",
-    "need_title": "Ore la care este nevoie de cineva",
-    "nobody": "încă nimeni",
-    "mostly_open": "în mare parte libere",
-    "some_gaps": "câteva goluri",
-    "show_more": "Arătați mai multe",
-    "legend_none": "Încă nimeni",
-    "legend_some": "Unele zile acoperite",
-    "legend_full": "Fiecare zi acoperită",
-    "hour_label": "{hour}: {percent}% acoperit",
-    "time_label": "{time}: {percent}% acoperit",
-    "open_on": "{time}: zile încă libere: {open} din {total}",
-    "all_covered": "{time}: cineva se roagă deja în fiecare dintre zilele următoare"
   },
   "about": {
     "together_title": "De ce ne rugăm împreună",
@@ -464,6 +469,8 @@
     "account_help": "Numele și adresa de e-mail sunt aceleași în toate campaniile în care vă rugați.",
     "name": "Nume",
     "save_name": "Salvați numele",
+    "language_help": "Prayer.Tools îți scrie în această limbă. Fiecare campanie are mai jos propria limbă.",
+    "language_placeholder": "Alege o limbă",
     "new_email": "Adresă de e-mail nouă",
     "change_email": "Schimbați e-mailul",
     "email_sent": "Dacă nimeni altcineva nu folosește această adresă, i-am trimis un link. Deschideți-l pentru a finaliza schimbarea.",

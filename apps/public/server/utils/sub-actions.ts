@@ -1,7 +1,7 @@
 // Changes a person makes to their own subscription, from the manage page or
 // My prayer. Every function runs inside the subscription's org.
 import type { Tx } from '@prayertools/shared/db/scope'
-import { insertCommitment, leaveCampaign, refreshReminders, setSubscriptionStatus, updateCommitment, validateRuleForCampaign, type CampaignRow, type SubscriptionRow } from '@prayertools/shared/subscriptions'
+import { CommitmentLimitError, insertCommitment, leaveCampaign, refreshReminders, setSubscriptionStatus, updateCommitment, validateRuleForCampaign, type CampaignRow, type SubscriptionRow } from '@prayertools/shared/subscriptions'
 import { campaignStatus, defaultDuration, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { campaignById, loadCampaigns } from '@prayertools/shared/campaigns'
 import { customPurpose, primaryEmailOf, PURPOSE_SITE_UPDATES, setConsent, type ConsentCapture } from '@prayertools/shared/crm'
@@ -28,7 +28,13 @@ export async function addCommitment(tx: Tx, sub: SubscriptionRow, campaignId: st
     rule.duration_min = defaultDuration(campaign, siteSettings(site.settings).default_duration_min)
   }
   if (validateRuleForCampaign(rule, campaign).length) bad('commitment')
-  await insertCommitment(tx, sub, campaign, rule)
+  await insertCommitment(tx, sub, campaign, rule).catch(commitmentLimit)
+}
+
+// The 409 a caller gets for a prayer time past the limit per campaign.
+export function commitmentLimit(err: unknown): never {
+  if (err instanceof CommitmentLimitError) throw createError({ statusCode: 409, statusMessage: 'commitment_limit' })
+  throw err
 }
 
 export async function patchCommitment(tx: Tx, sub: SubscriptionRow, id: string, raw: Record<string, unknown>): Promise<void> {

@@ -23,7 +23,8 @@
     "or": "oppure",
     "save": "Salva",
     "cancel": "Annulla",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Riprova"
   },
   "preview": {
     "banner": "Anteprima — questo sito non è ancora pubblicato. Solo chi ha il link di anteprima può vederlo.",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "Ti abbiamo inviato un'email con un link. Cliccalo per confermare il tuo indirizzo — i promemoria inizieranno subito dopo.",
     "not_started_title": "La preghiera inizia il {date}",
     "not_started_body": "La guida di preghiera si apre il primo giorno della campagna. Torna allora per pregare con noi.",
+    "not_started_starting": "Dal {date}",
     "verify_prompt_title": "Controlla la tua email per completare l'iscrizione",
     "verify_prompt_body": "Ti abbiamo inviato un link di conferma. Cliccalo per confermare il tuo indirizzo — i promemoria di preghiera inizieranno solo dopo.",
     "verify_prompt_body_email": "Abbiamo inviato un link di conferma a {email}. Cliccalo per confermare il tuo indirizzo — i promemoria di preghiera inizieranno solo dopo.",
@@ -183,18 +185,35 @@
     "prompt_body": "Conosci qualcuno che vorrebbe pregare anche lui? Inviagli il link."
   },
   "signup": {
+    "schedule_summary": "Il tuo programma di preghiera",
+    "daily_time": "Ogni giorno",
+    "dates_and_times": "Scegli date e orari",
+    "duration_title": "Pregherò per",
+    "commitment_title": "Impegno di preghiera",
+    "contact_info": "Dati di contatto",
+    "slot_count_key": "Persone iscritte",
+    "slot_open": "Serve qualcuno",
+    "slot_covered": "Coperto",
+    "slot_selected": "La tua scelta",
+    "pick_date": "Data",
+    "pick_time": "Orario",
+    "time_of_day": "Momento della giornata",
+    "overnight": "Notte",
+    "morning": "Mattina",
+    "afternoon": "Pomeriggio",
+    "evening": "Sera",
+    "no_date_times": "Non ci sono prossimi orari di preghiera disponibili.",
+    "step_progress": "Passo {step} di {total}",
+    "step_back": "Indietro",
+    "step_continue": "Continua",
     "email": "Email",
     "name": "Nome",
     "language": "Lingua",
     "timezone": "Fuso orario",
     "when_title": "Quando pregherai?",
-    "when_help": "Scegli quando vuoi ricevere il promemoria. Puoi aggiungere più di un intervallo di preghiera.",
-    "when_help_coverage": "Scegli un orario in cui c'è bisogno di qualcuno. Puoi aggiungere più di un intervallo di preghiera.",
-    "contact_title": "I tuoi dati",
     "add_time": "Aggiungi un altro intervallo di preghiera",
     "pick_slots": "Scegli date precise sul calendario di preghiera",
     "picked_times": "Orari scelti sul calendario",
-    "about_you": "Su di te",
     "consent_title": "Restiamo in contatto (facoltativo)",
     "reminders_note": "Riceverai i promemoria di preghiera anche se non selezioni queste caselle.",
     "starts_on": "Questa campagna inizia il {date}. I tuoi promemoria partiranno da quel giorno.",
@@ -210,7 +229,7 @@
     "sign_in": "Accedi"
   },
   "commitment": {
-    "how_often": "Quanto spesso",
+    "how_often": "Quanto spesso?",
     "daily": "Ogni giorno",
     "weekly": "Alcuni giorni della settimana",
     "days": "Quali giorni",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Inviami aggiornamenti da {site}",
-    "platform_news": "Inviami notizie da Prayer.Tools"
+    "platform_news": "Inviami notizie da Prayer.Tools",
+    "champion_updates": "Inviami gli aggiornamenti per i responsabili di campagna"
   },
   "stats": {
     "title": "La preghiera finora",
@@ -260,21 +280,6 @@
     "picked": "{n} orario selezionato | {n} orari selezionati",
     "signup_picked": "Iscriviti per questi orari",
     "clear": "Cancella"
-  },
-  "picker": {
-    "title": "A che ora?",
-    "need_title": "Orari in cui serve qualcuno",
-    "nobody": "ancora nessuno",
-    "mostly_open": "quasi tutto libero",
-    "some_gaps": "qualche vuoto",
-    "show_more": "Mostra altro",
-    "legend_none": "Ancora nessuno",
-    "legend_some": "Alcuni giorni coperti",
-    "legend_full": "Ogni giorno coperto",
-    "hour_label": "{hour}: {percent}% coperto",
-    "time_label": "{time}: {percent}% coperto",
-    "open_on": "{time}: ancora libero in {open} giorni su {total}",
-    "all_covered": "{time}: qualcuno sta già pregando in ognuno dei prossimi giorni"
   },
   "about": {
     "together_title": "Perché preghiamo insieme",
@@ -464,6 +469,8 @@
     "account_help": "Il tuo nome e il tuo indirizzo email sono gli stessi in tutte le campagne con cui preghi.",
     "name": "Nome",
     "save_name": "Salva il nome",
+    "language_help": "Prayer.Tools ti scrive in questa lingua. Ogni campagna ha la sua lingua qui sotto.",
+    "language_placeholder": "Scegli una lingua",
     "new_email": "Nuovo indirizzo email",
     "change_email": "Cambia email",
     "email_sent": "Se nessun altro usa questo indirizzo, gli abbiamo inviato un link. Aprilo per completare la modifica.",

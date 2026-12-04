@@ -23,7 +23,8 @@
     "or": "hoặc",
     "save": "Lưu",
     "cancel": "Hủy",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Thử lại"
   },
   "preview": {
     "banner": "Xem trước — trang này chưa được xuất bản. Chỉ những người có liên kết xem trước mới thấy được.",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "Chúng tôi đã gửi cho bạn một email có liên kết. Hãy nhấp vào đó để xác nhận địa chỉ — lời nhắc sẽ bắt đầu sau khi bạn xác nhận.",
     "not_started_title": "Cầu nguyện bắt đầu vào {date}",
     "not_started_body": "Hướng dẫn cầu nguyện sẽ mở vào ngày đầu tiên của chiến dịch. Hãy quay lại lúc đó để cầu nguyện cùng chúng tôi.",
+    "not_started_starting": "Bắt đầu từ {date}",
     "verify_prompt_title": "Kiểm tra email để hoàn tất đăng ký",
     "verify_prompt_body": "Chúng tôi đã gửi cho bạn một liên kết xác nhận. Hãy nhấp vào đó để xác nhận địa chỉ — lời nhắc cầu nguyện chỉ bắt đầu sau khi bạn xác nhận.",
     "verify_prompt_body_email": "Chúng tôi đã gửi liên kết xác nhận đến {email}. Hãy nhấp vào đó để xác nhận địa chỉ — lời nhắc cầu nguyện chỉ bắt đầu sau khi bạn xác nhận.",
@@ -183,18 +185,35 @@
     "prompt_body": "Bạn biết ai cũng muốn cầu nguyện không? Hãy gửi liên kết cho họ."
   },
   "signup": {
+    "schedule_summary": "Lịch cầu nguyện của bạn",
+    "daily_time": "Hằng ngày",
+    "dates_and_times": "Chọn ngày và giờ",
+    "duration_title": "Tôi sẽ cầu nguyện trong",
+    "commitment_title": "Cam kết cầu nguyện",
+    "contact_info": "Thông tin liên hệ",
+    "slot_count_key": "Số người đã đăng ký",
+    "slot_open": "Cần người",
+    "slot_covered": "Đã bao phủ",
+    "slot_selected": "Lựa chọn của bạn",
+    "pick_date": "Ngày",
+    "pick_time": "Giờ",
+    "time_of_day": "Thời điểm trong ngày",
+    "overnight": "Ban đêm",
+    "morning": "Buổi sáng",
+    "afternoon": "Buổi chiều",
+    "evening": "Buổi tối",
+    "no_date_times": "Không có thời gian cầu nguyện sắp tới nào.",
+    "step_progress": "Bước {step}/{total}",
+    "step_back": "Quay lại",
+    "step_continue": "Tiếp tục",
     "email": "Email",
     "name": "Tên",
     "language": "Ngôn ngữ",
     "timezone": "Múi giờ",
     "when_title": "Bạn sẽ cầu nguyện khi nào?",
-    "when_help": "Chọn thời điểm chúng tôi nên nhắc bạn. Bạn có thể thêm nhiều thời gian cầu nguyện.",
-    "when_help_coverage": "Chọn một thời gian đang cần người cầu nguyện. Bạn có thể thêm nhiều thời gian cầu nguyện.",
-    "contact_title": "Thông tin của bạn",
     "add_time": "Thêm thời gian cầu nguyện khác",
     "pick_slots": "Chọn ngày cụ thể trên lịch cầu nguyện",
     "picked_times": "Thời gian bạn đã chọn trên lịch",
-    "about_you": "Về bạn",
     "consent_title": "Giữ liên lạc (không bắt buộc)",
     "reminders_note": "Lời nhắc cầu nguyện vẫn được gửi dù bạn có đánh dấu các ô này hay không.",
     "starts_on": "Chiến dịch này bắt đầu vào {date}. Lời nhắc của bạn sẽ bắt đầu từ lúc đó.",
@@ -210,7 +229,7 @@
     "sign_in": "Đăng nhập"
   },
   "commitment": {
-    "how_often": "Bao lâu một lần",
+    "how_often": "Bao lâu một lần?",
     "daily": "Mỗi ngày",
     "weekly": "Một số ngày trong tuần",
     "days": "Những ngày nào",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Gửi cho tôi tin tức cập nhật từ {site}",
-    "platform_news": "Gửi cho tôi tin tức từ Prayer.Tools"
+    "platform_news": "Gửi cho tôi tin tức từ Prayer.Tools",
+    "champion_updates": "Gửi cho tôi tin cập nhật dành cho người lãnh đạo chiến dịch"
   },
   "stats": {
     "title": "Sự cầu nguyện cho đến nay",
@@ -260,21 +280,6 @@
     "picked": "Đã chọn {n} thời gian | Đã chọn {n} thời gian",
     "signup_picked": "Đăng ký những thời gian này",
     "clear": "Bỏ chọn"
-  },
-  "picker": {
-    "title": "Vào lúc mấy giờ?",
-    "need_title": "Thời gian đang cần người cầu nguyện",
-    "nobody": "chưa có ai",
-    "mostly_open": "phần lớn còn trống",
-    "some_gaps": "còn vài chỗ trống",
-    "show_more": "Xem thêm",
-    "legend_none": "Chưa có ai",
-    "legend_some": "Đã bao phủ một số ngày",
-    "legend_full": "Đã bao phủ mọi ngày",
-    "hour_label": "{hour}: đã bao phủ {percent}%",
-    "time_label": "{time}: đã bao phủ {percent}%",
-    "open_on": "{time}: còn trống {open} trên {total} ngày",
-    "all_covered": "{time}: đã có người cầu nguyện vào mọi ngày sắp tới"
   },
   "about": {
     "together_title": "Vì sao chúng ta cùng nhau cầu nguyện",
@@ -464,6 +469,8 @@
     "account_help": "Tên và địa chỉ email của bạn giống nhau trên mọi chiến dịch bạn cầu nguyện cùng.",
     "name": "Tên",
     "save_name": "Lưu tên",
+    "language_help": "Prayer.Tools sẽ viết cho bạn bằng ngôn ngữ này. Mỗi chiến dịch bên dưới có ngôn ngữ riêng.",
+    "language_placeholder": "Chọn ngôn ngữ",
     "new_email": "Địa chỉ email mới",
     "change_email": "Đổi email",
     "email_sent": "Nếu chưa có ai khác dùng địa chỉ này, chúng tôi đã gửi liên kết đến đó. Hãy mở liên kết để hoàn tất việc thay đổi.",

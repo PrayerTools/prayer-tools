@@ -2,9 +2,10 @@
 // new one, and nothing changes until it is opened. It needs a sign-in from
 // the last few minutes, so a stolen long-lived session can't move the account. The current address is
 // told, with a link that keeps it. An address another account already uses
-// gets no link; the answer is the same either way.
+// gets no link; the answer is the same either way. An operator's address
+// changes only in the admin app.
 import { normalizeEmail } from '@prayertools/shared/crm'
-import { accountByEmail, accountById } from '@prayertools/shared/accounts'
+import { accountByEmail, accountById, isOperator } from '@prayertools/shared/accounts'
 import { EMAIL_CHANGE_MINUTES, EMAIL_UNDO_DAYS, issueAuthCode } from '@prayertools/shared/auth-codes'
 import { emailChangeEmail, emailChangeNoticeEmail } from '@prayertools/shared/email/templates'
 import { platformOrigin } from '@prayertools/shared/config'
@@ -18,6 +19,7 @@ import { EMAIL_CHANGE_SIGN_IN_MINUTES, signedInWithin } from '../../utils/accoun
 export default defineEventHandler(async (event) => {
   limit(event, 'my-email', 5, 3_600_000)
   const userId = await requireSessionUser(event)
+  if (await isOperator(useDb(), userId)) throw createError({ statusCode: 403, statusMessage: 'operator' })
   if (!(await signedInWithin(event, EMAIL_CHANGE_SIGN_IN_MINUTES * 60_000))) {
     throw createError({ statusCode: 403, statusMessage: 'Sign in again', data: { reauth: true } })
   }

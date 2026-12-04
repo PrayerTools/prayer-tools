@@ -23,7 +23,8 @@
     "or": "或",
     "save": "保存",
     "cancel": "取消",
-    "ok": "好的"
+    "ok": "好的",
+    "retry": "重试"
   },
   "preview": {
     "banner": "预览：本网站尚未发布，只有持有预览链接的人才能看到。",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "我们给您发了一封带链接的邮件。请点击链接验证您的邮箱，验证后提醒才会开始。",
     "not_started_title": "祷告将于 {date} 开始",
     "not_started_body": "祷告指南会在活动第一天开放。到时欢迎回来与我们一起祷告。",
+    "not_started_starting": "{date} 开始",
     "verify_prompt_title": "请查收邮件以完成报名",
     "verify_prompt_body": "我们给您发了一个验证链接。请点击链接验证您的邮箱，验证后祷告提醒才会开始。",
     "verify_prompt_body_email": "我们已将验证链接发送到 {email}。请点击链接验证您的邮箱，验证后祷告提醒才会开始。",
@@ -183,18 +185,35 @@
     "prompt_body": "认识也愿意祷告的人吗？把链接发给他们吧。"
   },
   "signup": {
+    "schedule_summary": "您的祷告时间表",
+    "daily_time": "每天",
+    "dates_and_times": "选择日期和时间",
+    "duration_title": "我将祷告",
+    "commitment_title": "祷告承诺",
+    "contact_info": "联系方式",
+    "slot_count_key": "已报名人数",
+    "slot_open": "需要有人",
+    "slot_covered": "已覆盖",
+    "slot_selected": "您的选择",
+    "pick_date": "日期",
+    "pick_time": "时间",
+    "time_of_day": "时段",
+    "overnight": "凌晨",
+    "morning": "上午",
+    "afternoon": "下午",
+    "evening": "晚上",
+    "no_date_times": "暂无即将到来的祷告时间。",
+    "step_progress": "第 {step} 步，共 {total} 步",
+    "step_back": "返回",
+    "step_continue": "继续",
     "email": "电子邮件",
     "name": "名字",
     "language": "语言",
     "timezone": "时区",
     "when_title": "您什么时候祷告？",
-    "when_help": "选择我们提醒您的时间。您可以添加多个祷告时间。",
-    "when_help_coverage": "选择一个还需要人祷告的时间。您可以添加多个祷告时间。",
-    "contact_title": "您的信息",
     "add_time": "再添加一个祷告时间",
     "pick_slots": "在祷告日历上选择具体日期",
     "picked_times": "您在日历上选择的时间",
-    "about_you": "关于您",
     "consent_title": "保持联系（选填）",
     "reminders_note": "无论是否勾选这些选项，您都会收到祷告提醒。",
     "starts_on": "本活动将于 {date} 开始，您的提醒也将从那天开始。",
@@ -210,7 +229,7 @@
     "sign_in": "登录"
   },
   "commitment": {
-    "how_often": "频率",
+    "how_often": "多久一次？",
     "daily": "每天",
     "weekly": "每周的某几天",
     "days": "哪几天",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "给我发送 {site} 的最新消息",
-    "platform_news": "给我发送 Prayer.Tools 的消息"
+    "platform_news": "给我发送 Prayer.Tools 的消息",
+    "champion_updates": "给我发送面向活动负责人的更新"
   },
   "stats": {
     "title": "祷告进展",
@@ -260,21 +280,6 @@
     "picked": "已选 {n} 个时间 | 已选 {n} 个时间",
     "signup_picked": "报名这些时间",
     "clear": "清除"
-  },
-  "picker": {
-    "title": "在什么时间？",
-    "need_title": "需要人祷告的时间",
-    "nobody": "还没有人",
-    "mostly_open": "大多空缺",
-    "some_gaps": "部分空缺",
-    "show_more": "显示更多",
-    "legend_none": "还没有人",
-    "legend_some": "部分日子已覆盖",
-    "legend_full": "每天都已覆盖",
-    "hour_label": "{hour}：已覆盖 {percent}%",
-    "time_label": "{time}：已覆盖 {percent}%",
-    "open_on": "{time}：{total} 天中还有 {open} 天空缺",
-    "all_covered": "{time}：接下来每天都已有人祷告"
   },
   "about": {
     "together_title": "我们为何一起祷告",
@@ -464,6 +469,8 @@
     "account_help": "您的名字和电子邮箱在您参与的所有活动中都相同。",
     "name": "名字",
     "save_name": "保存名字",
+    "language_help": "Prayer.Tools 会用这种语言与你联系。下面每个活动都有自己的语言。",
+    "language_placeholder": "选择语言",
     "new_email": "新的电子邮箱",
     "change_email": "更改邮箱",
     "email_sent": "如果这个邮箱没有被别人使用，我们已向它发送了链接。打开链接即可完成更改。",

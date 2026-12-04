@@ -23,7 +23,8 @@
     "or": "atau",
     "save": "Simpan",
     "cancel": "Batal",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Coba lagi"
   },
   "preview": {
     "banner": "Pratinjau — situs ini belum diterbitkan. Hanya orang yang memiliki tautan pratinjau yang dapat melihatnya.",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "Kami telah mengirimkan email berisi tautan. Klik tautan itu untuk mengonfirmasi alamat Anda — pengingat Anda dimulai setelah itu.",
     "not_started_title": "Doa dimulai pada {date}",
     "not_started_body": "Panduan doa dibuka pada hari pertama kampanye. Datanglah kembali saat itu untuk berdoa bersama kami.",
+    "not_started_starting": "Mulai {date}",
     "verify_prompt_title": "Periksa email Anda untuk menyelesaikan pendaftaran",
     "verify_prompt_body": "Kami telah mengirimkan tautan konfirmasi. Klik tautan itu untuk mengonfirmasi alamat Anda — pengingat doa Anda baru dimulai setelah itu.",
     "verify_prompt_body_email": "Kami telah mengirimkan tautan konfirmasi ke {email}. Klik tautan itu untuk mengonfirmasi alamat Anda — pengingat doa Anda baru dimulai setelah itu.",
@@ -183,18 +185,35 @@
     "prompt_body": "Kenal seseorang yang mau ikut berdoa? Kirimkan tautan ini kepadanya."
   },
   "signup": {
+    "schedule_summary": "Jadwal doa Anda",
+    "daily_time": "Setiap hari",
+    "dates_and_times": "Pilih tanggal dan waktu",
+    "duration_title": "Saya akan berdoa selama",
+    "commitment_title": "Komitmen doa",
+    "contact_info": "Info kontak",
+    "slot_count_key": "Orang yang mendaftar",
+    "slot_open": "Butuh pendoa",
+    "slot_covered": "Terisi",
+    "slot_selected": "Pilihan Anda",
+    "pick_date": "Tanggal",
+    "pick_time": "Jam",
+    "time_of_day": "Waktu dalam sehari",
+    "overnight": "Dini hari",
+    "morning": "Pagi",
+    "afternoon": "Siang",
+    "evening": "Malam",
+    "no_date_times": "Tidak ada waktu doa mendatang yang tersedia.",
+    "step_progress": "Langkah {step} dari {total}",
+    "step_back": "Kembali",
+    "step_continue": "Lanjut",
     "email": "Email",
     "name": "Nama depan",
     "language": "Bahasa",
     "timezone": "Zona waktu",
     "when_title": "Kapan Anda akan berdoa?",
-    "when_help": "Pilih kapan kami perlu mengingatkan Anda. Anda dapat menambahkan lebih dari satu waktu doa.",
-    "when_help_coverage": "Pilih waktu yang masih membutuhkan pendoa. Anda dapat menambahkan lebih dari satu waktu doa.",
-    "contact_title": "Data Anda",
     "add_time": "Tambah waktu doa lainnya",
     "pick_slots": "Pilih tanggal tertentu di kalender doa",
     "picked_times": "Waktu yang Anda pilih di kalender",
-    "about_you": "Tentang Anda",
     "consent_title": "Tetap terhubung (opsional)",
     "reminders_note": "Pengingat doa Anda tetap dikirim, baik Anda mencentang kotak-kotak ini maupun tidak.",
     "starts_on": "Kampanye ini dimulai pada {date}. Pengingat Anda dimulai saat itu.",
@@ -210,7 +229,7 @@
     "sign_in": "Masuk"
   },
   "commitment": {
-    "how_often": "Seberapa sering",
+    "how_often": "Seberapa sering?",
     "daily": "Setiap hari",
     "weekly": "Beberapa hari dalam seminggu",
     "days": "Hari apa saja",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Kirimi saya kabar terbaru dari {site}",
-    "platform_news": "Kirimi saya berita dari Prayer.Tools"
+    "platform_news": "Kirimi saya berita dari Prayer.Tools",
+    "champion_updates": "Kirimi saya kabar terbaru untuk pemimpin kampanye"
   },
   "stats": {
     "title": "Doa sejauh ini",
@@ -260,21 +280,6 @@
     "picked": "{n} waktu dipilih | {n} waktu dipilih",
     "signup_picked": "Daftar untuk waktu-waktu ini",
     "clear": "Hapus pilihan"
-  },
-  "picker": {
-    "title": "Pada waktu kapan?",
-    "need_title": "Waktu yang membutuhkan pendoa",
-    "nobody": "belum ada",
-    "mostly_open": "sebagian besar kosong",
-    "some_gaps": "ada yang kosong",
-    "show_more": "Tampilkan lebih banyak",
-    "legend_none": "Belum ada",
-    "legend_some": "Sebagian hari terisi",
-    "legend_full": "Setiap hari terisi",
-    "hour_label": "{hour}: {percent}% terisi",
-    "time_label": "{time}: {percent}% terisi",
-    "open_on": "{time}: masih kosong pada {open} dari {total} hari",
-    "all_covered": "{time}: sudah ada yang berdoa pada setiap hari mendatang"
   },
   "about": {
     "together_title": "Mengapa kita berdoa bersama",
@@ -464,6 +469,8 @@
     "account_help": "Nama dan alamat email Anda sama di setiap kampanye tempat Anda berdoa.",
     "name": "Nama",
     "save_name": "Simpan nama",
+    "language_help": "Prayer.Tools menulis kepada Anda dalam bahasa ini. Setiap kampanye memiliki bahasanya sendiri di bawah.",
+    "language_placeholder": "Pilih bahasa",
     "new_email": "Alamat email baru",
     "change_email": "Ubah email",
     "email_sent": "Jika tidak ada orang lain yang menggunakan alamat ini, kami telah mengirimkan tautan ke alamat tersebut. Buka tautan itu untuk menyelesaikan perubahan.",

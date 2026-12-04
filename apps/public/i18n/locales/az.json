@@ -23,7 +23,8 @@
     "or": "və ya",
     "save": "Yadda saxlayın",
     "cancel": "Ləğv edin",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Yenidən cəhd edin"
   },
   "preview": {
     "banner": "Önizləmə — bu sayt hələ dərc olunmayıb. Onu yalnız önizləmə linki olanlar görə bilər.",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "Sizə linki olan e-poçt göndərdik. Ünvanınızı təsdiqləmək üçün linkə klikləyin — xatırlatmalarınız bundan sonra başlayacaq.",
     "not_started_title": "Dua {date} tarixində başlayır",
     "not_started_body": "Dua mövzuları kampaniyanın ilk günü açılır. O zaman qayıdın və bizimlə dua edin.",
+    "not_started_starting": "{date} tarixindən başlayır",
     "verify_prompt_title": "Qeydiyyatı bitirmək üçün e-poçtunuzu yoxlayın",
     "verify_prompt_body": "Sizə təsdiq linki göndərdik. Ünvanınızı təsdiqləmək üçün linkə klikləyin — dua xatırlatmalarınız yalnız bundan sonra başlayacaq.",
     "verify_prompt_body_email": "{email} ünvanına təsdiq linki göndərdik. Ünvanınızı təsdiqləmək üçün linkə klikləyin — dua xatırlatmalarınız yalnız bundan sonra başlayacaq.",
@@ -183,18 +185,35 @@
     "prompt_body": "Dua edəcək birini tanıyırsınız? Ona linki göndərin."
   },
   "signup": {
+    "schedule_summary": "Dua cədvəliniz",
+    "daily_time": "Hər gün",
+    "dates_and_times": "Tarix və vaxtları seçin",
+    "duration_title": "Dua müddətim",
+    "commitment_title": "Dua öhdəliyi",
+    "contact_info": "Əlaqə məlumatları",
+    "slot_count_key": "Qeydiyyatdan keçənlər",
+    "slot_open": "Dua edənə ehtiyac var",
+    "slot_covered": "Əhatə olunub",
+    "slot_selected": "Seçiminiz",
+    "pick_date": "Tarix",
+    "pick_time": "Saat",
+    "time_of_day": "Günün vaxtı",
+    "overnight": "Gecə",
+    "morning": "Səhər",
+    "afternoon": "Günortadan sonra",
+    "evening": "Axşam",
+    "no_date_times": "Qarşıdakı heç bir dua vaxtı mövcud deyil.",
+    "step_progress": "Addım {step}/{total}",
+    "step_back": "Geri",
+    "step_continue": "Davam edin",
     "email": "E-poçt",
     "name": "Ad",
     "language": "Dil",
     "timezone": "Saat qurşağı",
     "when_title": "Nə vaxt dua edəcəksiniz?",
-    "when_help": "Sizə nə vaxt xatırladacağımızı seçin. Birdən çox dua vaxtı əlavə edə bilərsiniz.",
-    "when_help_coverage": "Dua edənə ehtiyacı olan bir vaxt seçin. Birdən çox dua vaxtı əlavə edə bilərsiniz.",
-    "contact_title": "Məlumatlarınız",
     "add_time": "Başqa dua vaxtı əlavə edin",
     "pick_slots": "Dua təqvimində konkret tarixlər seçin",
     "picked_times": "Təqvimdə seçdiyiniz vaxtlar",
-    "about_you": "Özünüz haqqında",
     "consent_title": "Əlaqədə qalaq (istəyə bağlı)",
     "reminders_note": "Bu qutuları işarələsəniz də, işarələməsəniz də dua xatırlatmalarınız göndəriləcək.",
     "starts_on": "Bu kampaniya {date} tarixində başlayır. Xatırlatmalarınız o zaman başlayacaq.",
@@ -210,7 +229,7 @@
     "sign_in": "Daxil olun"
   },
   "commitment": {
-    "how_often": "Nə qədər tez-tez",
+    "how_often": "Nə qədər tez-tez?",
     "daily": "Hər gün",
     "weekly": "Həftənin bəzi günləri",
     "days": "Hansı günlər",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "{site} saytının yeniliklərini mənə göndərin",
-    "platform_news": "Prayer.Tools xəbərlərini mənə göndərin"
+    "platform_news": "Prayer.Tools xəbərlərini mənə göndərin",
+    "champion_updates": "Kampaniya rəhbərləri üçün yenilikləri mənə göndərin"
   },
   "stats": {
     "title": "İndiyədək edilən dualar",
@@ -260,21 +280,6 @@
     "picked": "{n} vaxt seçilib | {n} vaxt seçilib",
     "signup_picked": "Bu vaxtlar üçün qeydiyyatdan keçin",
     "clear": "Təmizləyin"
-  },
-  "picker": {
-    "title": "Saat neçədə?",
-    "need_title": "Dua edənə ehtiyacı olan vaxtlar",
-    "nobody": "hələ heç kim",
-    "mostly_open": "əsasən boş",
-    "some_gaps": "bəzi boşluqlar",
-    "show_more": "Daha çox göstərin",
-    "legend_none": "Hələ heç kim",
-    "legend_some": "Bəzi günlər əhatə olunub",
-    "legend_full": "Hər gün əhatə olunub",
-    "hour_label": "{hour}: {percent}% əhatə olunub",
-    "time_label": "{time}: {percent}% əhatə olunub",
-    "open_on": "{time}: {total} gündən {open} günü hələ boşdur",
-    "all_covered": "{time}: qarşıdakı hər gün artıq kimsə dua edir"
   },
   "about": {
     "together_title": "Niyə birlikdə dua edirik",
@@ -464,6 +469,8 @@
     "account_help": "Adınız və e-poçt ünvanınız dua etdiyiniz bütün kampaniyalarda eynidir.",
     "name": "Ad",
     "save_name": "Adı yadda saxlayın",
+    "language_help": "Prayer.Tools sizə bu dildə yazır. Hər kampaniyanın aşağıda öz dili var.",
+    "language_placeholder": "Dil seçin",
     "new_email": "Yeni e-poçt ünvanı",
     "change_email": "E-poçtu dəyişin",
     "email_sent": "Bu ünvandan başqa heç kim istifadə etmirsə, ona link göndərmişik. Dəyişikliyi tamamlamaq üçün linki açın.",

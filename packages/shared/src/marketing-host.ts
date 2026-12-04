@@ -5,14 +5,14 @@
 // app registers it at boot; the worker passes it to `processMarketing`.
 import { sql } from 'kysely'
 import { platformConfig } from './config'
-import { customPurpose, PURPOSE_SITE_UPDATES, setConsent } from './crm'
+import { CHAMPION_TAG, customPurpose, OPT_OUT_PURPOSES, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, PURPOSE_SITE_UPDATES, setConsent } from './crm'
 import type { PtCampaignTable, TiptapDoc } from './db/schema'
 import type { Tx } from './db/scope'
 import { suppressedAmong } from './email/suppression'
-import { layout, loadSiteMailContext, type SiteMailContext } from './email/templates'
+import { layout, loadOrgMailContext, loadSiteMailContext, type SiteMailContext } from './email/templates'
 import { failure, PT_STREAMS, sendPtMail } from './email/mail'
 import { emailT } from './i18n/email'
-import { getLanguage, languageFlag } from './languages'
+import { getLanguage, languageFlag, UI_LANGUAGES } from './languages'
 import { toIsoDate } from './dates'
 import { campaignStatus, pickCurrentCampaign } from './setup'
 import { loadCampaigns } from './campaigns'
@@ -169,8 +169,31 @@ async function consentMembers(tx: Tx, orgId: string, purpose: string, defaultLan
   }))
 }
 
+function marketingLanguage(code: string) {
+  const l = getLanguage(code)
+  return { code, label: l ? (l.native === l.name ? l.name : `${l.name} · ${l.native}`) : code, dir: l?.dir ?? 'ltr' as const, icon: languageFlag(code) }
+}
+
+function renderBody(mail: SiteMailContext, doc: TiptapDoc, opts: { lang: string, vars: Record<string, string> }) {
+  return {
+    html: tiptapToHtml(doc, { mode: 'email', vars: opts.vars, color: mail.color, lang: opts.lang }),
+    text: tiptapToText(doc, opts.vars)
+  }
+}
+
+function wrapEmail(mail: SiteMailContext, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
+  const reason = (REASON[lang] ?? REASON.en!).replace('{site}', mail.siteName)
+  const text = [body.text, '', '—', reason]
+  if (opts.unsubscribeUrl) text.push(`${emailT(lang, 'footer.unsubscribe')}: ${opts.unsubscribeUrl}`)
+  return {
+    html: layout(mail, lang, body.html, { unsubscribeUrl: opts.unsubscribeUrl, reason }, { test: opts.test }),
+    text: (opts.test ? `${emailT(lang, 'test.banner')}\n\n` : '') + text.join('\n')
+  }
+}
+
 export const ptMarketingHost = {
   personalAppId: PT_LIBRARY_APP,
+  optOutPurposes: OPT_OUT_PURPOSES,
 
   secret(): string {
     return platformConfig().secret
@@ -246,10 +269,7 @@ export const ptMarketingHost = {
   async languages(tx: Tx, orgId: string) {
     const info = await siteInfo(tx, orgId)
     return {
-      languages: info.languages.map((code) => {
-        const l = getLanguage(code)
-        return { code, label: l ? (l.native === l.name ? l.name : `${l.name} · ${l.native}`) : code, dir: l?.dir ?? 'ltr' as const, icon: languageFlag(code) }
-      }),
+      languages: info.languages.map(marketingLanguage),
       defaultLanguage: info.defaultLanguage
     }
   },
@@ -280,27 +300,25 @@ export const ptMarketingHost = {
   },
 
   async renderContent(tx: Tx, orgId: string, doc: TiptapDoc, opts: { lang: string, vars: Record<string, string> }) {
-    const info = await siteInfo(tx, orgId)
-    return {
-      html: tiptapToHtml(doc, { mode: 'email', vars: opts.vars, color: info.mail.color, lang: opts.lang }),
-      text: tiptapToText(doc, opts.vars)
-    }
+    return renderBody((await siteInfo(tx, orgId)).mail, doc, opts)
   },
 
   async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
-    const info = await siteInfo(tx, orgId)
-    const reason = (REASON[lang] ?? REASON.en!).replace('{site}', info.mail.siteName)
-    const text = [body.text, '', '—', reason]
-    if (opts.unsubscribeUrl) text.push(`${emailT(lang, 'footer.unsubscribe')}: ${opts.unsubscribeUrl}`)
-    return {
-      html: layout(info.mail, lang, body.html, { unsubscribeUrl: opts.unsubscribeUrl, reason }, { test: opts.test }),
-      text: (opts.test ? `${emailT(lang, 'test.banner')}\n\n` : '') + text.join('\n')
-    }
+    return wrapEmail((await siteInfo(tx, orgId)).mail, lang, body, opts)
   },
 
   async sender(tx: Tx, orgId: string) {
     const { mail } = await siteInfo(tx, orgId)
     return { fromName: mail.fromName, fromLocal: mail.fromLocal, replyTo: mail.replyTo }
+  },
+
+  async copy(tx: Tx, orgId: string) {
+    const { mail } = await siteInfo(tx, orgId)
+    return {
+      title: 'Site email',
+      intro: `Emails to people who opted in to hear from ${mail.siteName}. Prayer reminders are separate and never affected.`,
+      audienceNote: 'Only people who opted in on this site are counted and emailed. Addresses that bounced or complained anywhere are left out.'
+    }
   },
 
   async suppressedAmong(tx: Tx, orgId: string, addresses: string[]): Promise<Set<string>> {
@@ -351,5 +369,55 @@ export const ptMarketingHost = {
 
   throttlePerMinute(_orgId: string): number {
     return Number(process.env.MARKETING_THROTTLE_PER_MINUTE) || 300
+  }
+}
+
+// Campaign sites use ptMarketingHost; any other org (the staff org) uses the
+// marketing layer's generic host with ptOrgMarketingOptions.
+export async function isCampaignSite(tx: Tx, orgId: string): Promise<boolean> {
+  return !!await tx.selectFrom('pt_site').select('org_id').where('org_id', '=', orgId).executeTakeFirst()
+}
+
+// prayer.tools' services for the generic host, News from Prayer.Tools and
+// champions as the audiences, and the Prayer.Tools look.
+export const ptOrgMarketingOptions = {
+  personalAppId: ptMarketingHost.personalAppId,
+  secret: ptMarketingHost.secret,
+  unsubscribeBaseUrl: ptMarketingHost.unsubscribeBaseUrl,
+  suppressedAmong: ptMarketingHost.suppressedAmong,
+  withdrawConsent: ptMarketingHost.withdrawConsent,
+  send: ptMarketingHost.send,
+  complaintCount: ptMarketingHost.complaintCount,
+  throttlePerMinute: ptMarketingHost.throttlePerMinute,
+  mcpContent: ptMarketingHost.mcpContent,
+  optOutPurposes: ptMarketingHost.optOutPurposes,
+
+  // The public site's languages: subscribers get the version in their
+  // account's language, else the language they opted in in.
+  languages: { languages: UI_LANGUAGES.map(marketingLanguage), defaultLanguage: 'en' },
+
+  async accountLanguages(tx: Tx, userIds: string[]) {
+    const rows = await tx.selectFrom('users').select(['id', 'language']).where('id', 'in', userIds).where('language', 'is not', null).execute()
+    return new Map(rows.map(r => [r.id, r.language!]))
+  },
+
+  audiences() {
+    return [
+      { key: PURPOSE_PLATFORM_NEWS, label: 'News from Prayer.Tools', description: 'Everyone who opted in to News from Prayer.Tools.', purpose: PURPOSE_PLATFORM_NEWS },
+      { key: 'champions', label: 'Champions', description: 'Everyone who has created a site, unless they unsubscribed from updates for champions.', purpose: PURPOSE_CHAMPION_UPDATES, tag: CHAMPION_TAG }
+    ]
+  },
+
+  async renderContent(tx: Tx, orgId: string, doc: TiptapDoc, opts: { lang: string, vars: Record<string, string> }) {
+    return renderBody(await loadOrgMailContext(tx, orgId), doc, opts)
+  },
+
+  async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
+    return wrapEmail(await loadOrgMailContext(tx, orgId), lang, body, opts)
+  },
+
+  async sender(tx: Tx, orgId: string) {
+    const mail = await loadOrgMailContext(tx, orgId)
+    return { fromName: mail.fromName, fromLocal: mail.fromLocal, replyTo: mail.replyTo }
   }
 }

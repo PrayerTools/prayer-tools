@@ -23,7 +23,8 @@
     "or": "or",
     "save": "Save",
     "cancel": "Cancel",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Try again"
   },
   "preview": {
     "banner": "Preview — this site is not published yet. Only people with the preview link can see it.",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "We sent you an email with a link. Click it to confirm your address — your reminders start once you do.",
     "not_started_title": "Prayer starts on {date}",
     "not_started_body": "The prayer guide opens on the first day of the campaign. Come back then to pray with us.",
+    "not_started_starting": "Starting {date}",
     "verify_prompt_title": "Check your email to finish signing up",
     "verify_prompt_body": "We sent you a confirmation link. Click it to confirm your address — your prayer reminders only start once you do.",
     "verify_prompt_body_email": "We sent a confirmation link to {email}. Click it to confirm your address — your prayer reminders only start once you do.",
@@ -183,18 +185,35 @@
     "prompt_body": "Know someone who would pray too? Send them the link."
   },
   "signup": {
+    "schedule_summary": "Your prayer schedule",
+    "daily_time": "Daily",
+    "dates_and_times": "Pick dates and times",
+    "duration_title": "I will pray for",
+    "commitment_title": "Prayer commitment",
+    "contact_info": "Contact info",
+    "slot_count_key": "People signed up",
+    "slot_open": "Needs someone",
+    "slot_covered": "Covered",
+    "slot_selected": "Your choice",
+    "pick_date": "Date",
+    "pick_time": "Time",
+    "time_of_day": "Time of day",
+    "overnight": "Overnight",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "no_date_times": "No upcoming prayer times are available.",
+    "step_progress": "Step {step} of {total}",
+    "step_back": "Back",
+    "step_continue": "Continue",
     "email": "Email",
     "name": "First name",
     "language": "Language",
     "timezone": "Time zone",
     "when_title": "When will you pray?",
-    "when_help": "Choose when we should remind you. You can add more than one prayer time.",
-    "when_help_coverage": "Choose a time that needs someone. You can add more than one prayer time.",
-    "contact_title": "Your details",
     "add_time": "Add another prayer time",
     "pick_slots": "Pick specific dates on the prayer calendar",
     "picked_times": "Times you picked on the calendar",
-    "about_you": "About you",
     "consent_title": "Stay in touch (optional)",
     "reminders_note": "Your prayer reminders are sent whether or not you tick these boxes.",
     "starts_on": "This campaign starts on {date}. Your reminders begin then.",
@@ -210,7 +229,7 @@
     "sign_in": "Sign in"
   },
   "commitment": {
-    "how_often": "How often",
+    "how_often": "How often?",
     "daily": "Every day",
     "weekly": "Some days of the week",
     "days": "Which days",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Send me updates from {site}",
-    "platform_news": "Send me news from Prayer.Tools"
+    "platform_news": "Send me news from Prayer.Tools",
+    "champion_updates": "Send me updates for campaign leaders"
   },
   "stats": {
     "title": "Prayer so far",
@@ -260,21 +280,6 @@
     "picked": "{n} time selected | {n} times selected",
     "signup_picked": "Sign up for these times",
     "clear": "Clear"
-  },
-  "picker": {
-    "title": "At what time?",
-    "need_title": "Times that need someone",
-    "nobody": "nobody yet",
-    "mostly_open": "mostly open",
-    "some_gaps": "some gaps",
-    "show_more": "Show more",
-    "legend_none": "Nobody yet",
-    "legend_some": "Some days covered",
-    "legend_full": "Every day covered",
-    "hour_label": "{hour}: {percent}% covered",
-    "time_label": "{time}: {percent}% covered",
-    "open_on": "{time}: still open on {open} of {total} days",
-    "all_covered": "{time}: someone is already praying on every coming day"
   },
   "about": {
     "together_title": "Why we pray together",
@@ -464,6 +469,8 @@
     "account_help": "Your name and email address are the same on every campaign you pray with.",
     "name": "Name",
     "save_name": "Save name",
+    "language_help": "Prayer.Tools writes to you in this language. Each campaign has its own language below.",
+    "language_placeholder": "Choose a language",
     "new_email": "New email address",
     "change_email": "Change email",
     "email_sent": "If no one else uses this address, we have sent a link to it. Open it to finish the change.",

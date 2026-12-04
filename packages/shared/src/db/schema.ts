@@ -515,6 +515,8 @@ export interface PtSubscriptionTable {
   verified_at: NullableTimestamp
   verify_token_hash: string | null
   verify_expires_at: NullableTimestamp
+  // The normalized address the confirmation link was mailed to.
+  verify_email: string | null
   // "News from Prayer.Tools" asked for before the address was verified.
   platform_news_requested_at: NullableTimestamp
   manage_version: Generated<number>
@@ -565,6 +567,7 @@ export interface PtReminderSentTable {
   commitment_id: string
   org_id: Generated<string>
   local_date: DateOnly
+  slot_key: Generated<string>
   sent_at: Timestamp
 }
 
@@ -825,6 +828,8 @@ export interface UsersTable {
   verified: Generated<boolean>
   // Image URL, '' for none.
   avatar: Generated<string>
+  // Language code for mail that isn't from one site; null when not known.
+  language: string | null
 }
 
 // The social-auth layer's Google / Apple accounts linked to a user.

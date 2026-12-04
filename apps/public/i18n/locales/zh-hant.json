@@ -23,7 +23,8 @@
     "or": "或",
     "save": "儲存",
     "cancel": "取消",
-    "ok": "好的"
+    "ok": "好的",
+    "retry": "重試"
   },
   "preview": {
     "banner": "預覽：此網站尚未發佈，只有持預覽連結的人才能看到。",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "我們已寄給您一封附有連結的郵件。請點擊連結確認您的地址，確認後提醒就會開始。",
     "not_started_title": "禱告將於 {date} 開始",
     "not_started_body": "禱告指引會在禱告活動的第一天開放。屆時歡迎回來和我們一起禱告。",
+    "not_started_starting": "{date} 開始",
     "verify_prompt_title": "請查看電子郵件以完成報名",
     "verify_prompt_body": "我們已寄給您一個確認連結。請點擊連結確認您的地址，確認後禱告提醒才會開始。",
     "verify_prompt_body_email": "我們已將確認連結寄到 {email}。請點擊連結確認您的地址，確認後禱告提醒才會開始。",
@@ -183,18 +185,35 @@
     "prompt_body": "認識也願意禱告的人嗎？把連結傳給他們吧。"
   },
   "signup": {
+    "schedule_summary": "您的禱告時間表",
+    "daily_time": "每天",
+    "dates_and_times": "選擇日期和時間",
+    "duration_title": "我將禱告",
+    "commitment_title": "禱告承諾",
+    "contact_info": "聯絡方式",
+    "slot_count_key": "已報名人數",
+    "slot_open": "需要有人",
+    "slot_covered": "已覆蓋",
+    "slot_selected": "您的選擇",
+    "pick_date": "日期",
+    "pick_time": "時間",
+    "time_of_day": "時段",
+    "overnight": "凌晨",
+    "morning": "上午",
+    "afternoon": "下午",
+    "evening": "晚上",
+    "no_date_times": "暫無即將到來的禱告時間。",
+    "step_progress": "第 {step} 步，共 {total} 步",
+    "step_back": "返回",
+    "step_continue": "繼續",
     "email": "電子郵件",
     "name": "名字",
     "language": "語言",
     "timezone": "時區",
     "when_title": "您什麼時候禱告？",
-    "when_help": "選擇我們提醒您的時間。您可以新增多個禱告時間。",
-    "when_help_coverage": "選擇一個還需要人禱告的時間。您可以新增多個禱告時間。",
-    "contact_title": "您的資料",
     "add_time": "新增另一個禱告時間",
     "pick_slots": "在禱告日曆上選擇特定日期",
     "picked_times": "您在日曆上選擇的時間",
-    "about_you": "關於您",
     "consent_title": "保持聯繫（選填）",
     "reminders_note": "無論是否勾選這些選項，我們都會寄送您的禱告提醒。",
     "starts_on": "此禱告活動將於 {date} 開始，您的提醒也會從那時開始。",
@@ -210,7 +229,7 @@
     "sign_in": "登入"
   },
   "commitment": {
-    "how_often": "頻率",
+    "how_often": "多久一次？",
     "daily": "每天",
     "weekly": "每週的某幾天",
     "days": "哪幾天",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "寄給我 {site} 的最新消息",
-    "platform_news": "寄給我 Prayer.Tools 的消息"
+    "platform_news": "寄給我 Prayer.Tools 的消息",
+    "champion_updates": "寄給我給活動負責人的更新"
   },
   "stats": {
     "title": "目前的禱告",
@@ -260,21 +280,6 @@
     "picked": "已選擇 {n} 個時間 | 已選擇 {n} 個時間",
     "signup_picked": "報名這些時間",
     "clear": "清除"
-  },
-  "picker": {
-    "title": "在什麼時間？",
-    "need_title": "需要人禱告的時間",
-    "nobody": "尚無人",
-    "mostly_open": "大多空缺",
-    "some_gaps": "部分空缺",
-    "show_more": "顯示更多",
-    "legend_none": "尚無人",
-    "legend_some": "部分日子已覆蓋",
-    "legend_full": "每天都已覆蓋",
-    "hour_label": "{hour}：已覆蓋 {percent}%",
-    "time_label": "{time}：已覆蓋 {percent}%",
-    "open_on": "{time}：{total} 天中仍有 {open} 天空缺",
-    "all_covered": "{time}：接下來每一天都已有人禱告"
   },
   "about": {
     "together_title": "我們為何一起禱告",
@@ -464,6 +469,8 @@
     "account_help": "您在每個參與的禱告活動中都使用同一個名字和電子郵件地址。",
     "name": "名字",
     "save_name": "儲存名字",
+    "language_help": "Prayer.Tools 會用這種語言與你聯繫。下面每個活動都有自己的語言。",
+    "language_placeholder": "選擇語言",
     "new_email": "新的電子郵件地址",
     "change_email": "更改電子郵件",
     "email_sent": "如果沒有其他人使用此地址，我們已將連結寄出。請開啟連結以完成更改。",

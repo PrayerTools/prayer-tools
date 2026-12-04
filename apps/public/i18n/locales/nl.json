@@ -23,7 +23,8 @@
     "or": "of",
     "save": "Opslaan",
     "cancel": "Annuleren",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Opnieuw proberen"
   },
   "preview": {
     "banner": "Voorbeeld — deze site is nog niet gepubliceerd. Alleen mensen met de voorbeeldlink kunnen hem zien.",
@@ -168,6 +169,7 @@
     "check_email_body_not_started": "We hebben u een e-mail met een link gestuurd. Klik erop om uw adres te bevestigen — daarna beginnen uw herinneringen.",
     "not_started_title": "Het gebed begint op {date}",
     "not_started_body": "De gebedsgids opent op de eerste dag van de campagne. Kom dan terug om met ons te bidden.",
+    "not_started_starting": "Vanaf {date}",
     "verify_prompt_title": "Kijk in uw e-mail om uw aanmelding af te ronden",
     "verify_prompt_body": "We hebben u een bevestigingslink gestuurd. Klik erop om uw adres te bevestigen — pas dan beginnen uw gebedsherinneringen.",
     "verify_prompt_body_email": "We hebben een bevestigingslink naar {email} gestuurd. Klik erop om uw adres te bevestigen — pas dan beginnen uw gebedsherinneringen.",
@@ -183,18 +185,35 @@
     "prompt_body": "Kent u iemand die ook zou willen bidden? Stuur de link door."
   },
   "signup": {
+    "schedule_summary": "Uw gebedsrooster",
+    "daily_time": "Dagelijks",
+    "dates_and_times": "Kies data en tijden",
+    "duration_title": "Ik bid",
+    "commitment_title": "Gebedstoezegging",
+    "contact_info": "Contactgegevens",
+    "slot_count_key": "Aangemelde personen",
+    "slot_open": "Nog iemand nodig",
+    "slot_covered": "Gedekt",
+    "slot_selected": "Uw keuze",
+    "pick_date": "Datum",
+    "pick_time": "Tijd",
+    "time_of_day": "Moment van de dag",
+    "overnight": "Nacht",
+    "morning": "Ochtend",
+    "afternoon": "Middag",
+    "evening": "Avond",
+    "no_date_times": "Er zijn geen komende gebedstijden beschikbaar.",
+    "step_progress": "Stap {step} van {total}",
+    "step_back": "Terug",
+    "step_continue": "Doorgaan",
     "email": "E-mail",
     "name": "Voornaam",
     "language": "Taal",
     "timezone": "Tijdzone",
     "when_title": "Wanneer gaat u bidden?",
-    "when_help": "Kies wanneer we u een herinnering sturen. U kunt meer dan één gebedstijd toevoegen.",
-    "when_help_coverage": "Kies een tijd waarvoor nog iemand nodig is. U kunt meer dan één gebedstijd toevoegen.",
-    "contact_title": "Uw gegevens",
     "add_time": "Nog een gebedstijd toevoegen",
     "pick_slots": "Kies specifieke data in de gebedskalender",
     "picked_times": "Tijden die u in de kalender hebt gekozen",
-    "about_you": "Over u",
     "consent_title": "Blijf op de hoogte (optioneel)",
     "reminders_note": "U ontvangt uw gebedsherinneringen, of u deze vakjes nu aanvinkt of niet.",
     "starts_on": "Deze campagne begint op {date}. Dan beginnen ook uw herinneringen.",
@@ -210,7 +229,7 @@
     "sign_in": "Inloggen"
   },
   "commitment": {
-    "how_often": "Hoe vaak",
+    "how_often": "Hoe vaak?",
     "daily": "Elke dag",
     "weekly": "Op bepaalde dagen van de week",
     "days": "Welke dagen",
@@ -236,7 +255,8 @@
   },
   "consent": {
     "site_updates": "Stuur mij nieuws van {site}",
-    "platform_news": "Stuur mij nieuws van Prayer.Tools"
+    "platform_news": "Stuur mij nieuws van Prayer.Tools",
+    "champion_updates": "Stuur mij updates voor campagneleiders"
   },
   "stats": {
     "title": "Gebed tot nu toe",
@@ -260,21 +280,6 @@
     "picked": "{n} tijd geselecteerd | {n} tijden geselecteerd",
     "signup_picked": "Meld u aan voor deze tijden",
     "clear": "Wissen"
-  },
-  "picker": {
-    "title": "Om welke tijd?",
-    "need_title": "Tijden waarvoor nog iemand nodig is",
-    "nobody": "nog niemand",
-    "mostly_open": "grotendeels open",
-    "some_gaps": "enkele gaten",
-    "show_more": "Meer tonen",
-    "legend_none": "Nog niemand",
-    "legend_some": "Sommige dagen gedekt",
-    "legend_full": "Elke dag gedekt",
-    "hour_label": "{hour}: {percent}% gedekt",
-    "time_label": "{time}: {percent}% gedekt",
-    "open_on": "{time}: nog open op {open} van {total} dagen",
-    "all_covered": "{time}: op elke komende dag bidt er al iemand"
   },
   "about": {
     "together_title": "Waarom we samen bidden",
@@ -464,6 +469,8 @@
     "account_help": "Uw naam en e-mailadres zijn hetzelfde bij elke campagne waarmee u meebidt.",
     "name": "Naam",
     "save_name": "Naam opslaan",
+    "language_help": "Prayer.Tools schrijft je in deze taal. Elke campagne heeft hieronder een eigen taal.",
+    "language_placeholder": "Kies een taal",
     "new_email": "Nieuw e-mailadres",
     "change_email": "E-mailadres wijzigen",
     "email_sent": "Als niemand anders dit adres gebruikt, hebben we er een link naartoe gestuurd. Open die om de wijziging af te ronden.",

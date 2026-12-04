@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // One prayer time: daily at a time, or chosen weekdays at a time, or in a
 // monthly campaign a day of the month at a time, with a duration when the
-// campaign's goal uses it. `timeless` leaves the time to a picker next to it.
+// campaign's goal uses it. Signup collects the frequency and time separately.
 import type { Cadence } from '@prayertools/shared/db/schema'
 import { MONTH_DAYS } from '@prayertools/shared/schedule'
 import type { CommitmentInput } from '~/utils/commitment'
 
 const model = defineModel<CommitmentInput>({ required: true })
-const props = defineProps<{ durationRule: 'required' | 'optional' | 'hidden', durations: number[], idPrefix: string, lang: string, timeless?: boolean, cadence?: Cadence }>()
+const props = defineProps<{ durationRule: 'required' | 'optional' | 'hidden', durations: number[], idPrefix: string, lang: string, section?: 'schedule' | 'duration' | 'time', cadence?: Cadence }>()
 const { t } = useI18n()
 
 const frequencies = computed(() => [
@@ -46,25 +46,29 @@ const duration = computed({
 })
 
 const durationItems = computed(() => props.durations.map(d => ({ label: formatMinutes(d, props.lang), value: d })))
+const showFrequency = computed(() => !props.section || props.section === 'schedule')
 </script>
 
 <template>
   <!-- Two columns only when this box has room for them (28rem), wherever it sits on the page.
        The grid sizes its own columns: a container query here stops rendering in Chrome when another box is added beside it. -->
   <div class="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,max(13.5rem,50%_-_0.5rem)),1fr))]">
-    <UFormField v-if="cadence === 'monthly'" :label="t('commitment.month_day')" :name="`${idPrefix}-month-day`" required>
+    <UFormField v-if="(section === 'schedule' || section === 'duration') && durationRule !== 'hidden'" :label="t('signup.duration_title')" :name="`${idPrefix}-duration`" :required="durationRule === 'required'">
+      <USelect v-model="duration" :items="durationItems" :placeholder="t('commitment.duration_placeholder')" class="w-full max-w-48" />
+    </UFormField>
+    <UFormField v-if="showFrequency && cadence === 'monthly'" :label="t('commitment.month_day')" :name="`${idPrefix}-month-day`" required>
       <USelect v-model="monthDay" :items="monthDayItems" class="w-full" />
     </UFormField>
-    <UFormField v-else :label="t('commitment.how_often')" :name="`${idPrefix}-frequency`">
+    <UFormField v-else-if="showFrequency" :label="t('commitment.how_often')" :name="`${idPrefix}-frequency`">
       <URadioGroup v-model="model.frequency" :items="frequencies" orientation="horizontal" :ui="{ fieldset: 'flex-wrap gap-y-2' }" />
     </UFormField>
-    <UFormField v-if="!timeless" :label="t('commitment.time')" :name="`${idPrefix}-time`" required>
+    <UFormField v-if="!section || section === 'time'" :label="t(section === 'time' ? 'signup.pick_time' : 'commitment.time')" :name="`${idPrefix}-time`" required>
       <TimePicker :id="`${idPrefix}-time`" v-model="model.time" :lang="lang" required class="w-40" />
     </UFormField>
-    <UFormField v-if="model.frequency === 'weekly'" :label="t('commitment.days')" :name="`${idPrefix}-days`" class="col-span-full" required>
+    <UFormField v-if="showFrequency && model.frequency === 'weekly'" :label="t('commitment.days')" :name="`${idPrefix}-days`" class="col-span-full" required>
       <UCheckboxGroup v-model="days" :items="weekdays" orientation="horizontal" :ui="{ fieldset: 'flex-wrap gap-y-2' }" />
     </UFormField>
-    <UFormField v-if="durationRule !== 'hidden'" :label="t('commitment.duration')" :name="`${idPrefix}-duration`" :required="durationRule === 'required'">
+    <UFormField v-if="!section && durationRule !== 'hidden'" :label="t('commitment.duration')" :name="`${idPrefix}-duration`" :required="durationRule === 'required'">
       <USelect v-model="duration" :items="durationItems" :placeholder="t('commitment.duration_placeholder')" class="w-full max-w-48" />
     </UFormField>
   </div>
