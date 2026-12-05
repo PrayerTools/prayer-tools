@@ -112,7 +112,7 @@ The admin app and the public server answer `GET /_health/live` (the process is s
 
 ## Mail
 
-All mail goes through Nuxtinator's mail kernel (`@nuxtinator/mail`). Provider accounts, domains, the domain each stream sends from, and suppressions are managed on the admin app's **Admin → Email**; a site can send from its own domain once it proves it owns it. prayer.tools' streams are defined once in `@prayertools/shared/email/mail`:
+All mail goes through Nuxtinator's mail kernel (`@nuxtinator/mail`). Provider accounts, domains, the domain each stream sends from, and suppressions are managed on the admin app's **Admin → Email**; a site can send from its own domain once it proves it owns it, except on `confirmations`, which always goes out through the platform's own account. prayer.tools' streams are defined once in `@prayertools/shared/email/mail`:
 
 | Stream | Carries |
 |---|---|
