@@ -75,7 +75,7 @@ To work against a local Nuxtinator checkout instead of the tagged releases, set 
 
 ## MCP for AI clients
 
-The admin app is an MCP server at `<NUXT_PUBLIC_SITE_URL>/mcp`, so champions can add prayer.tools to claude.ai or ChatGPT as a custom connector and sign in through OAuth (set `OAUTH_CONSENT_COOKIE_SECRET` and `OAUTH_ALLOW_DCR=true`). The prayer.tools tools (`apps/admin/apps/prayertools/mcp/`) create sites and campaigns, edit the landing page and signup form, and stack, write and translate prayer content; the site email tools (`apps/admin/apps/marketing/mcp/`) save drafts only. Content goes in and out as a flat block list (`@prayertools/shared/content-blocks`), not Tiptap JSON. Publishing, sending, ending a campaign, deleting and domains stay in the admin. Tools never return intercessors' personal data, except the inbox layer's tools; the CRM layer's MCP tools are turned off (`mcpDisabledApps`).
+The admin app is an MCP server at `<NUXT_PUBLIC_SITE_URL>/mcp`, so champions can add prayer.tools to claude.ai or ChatGPT as a custom connector and sign in through OAuth (set `OAUTH_CONSENT_COOKIE_SECRET` and `OAUTH_ALLOW_DCR=true`). The prayer.tools tools (`apps/admin/apps/prayertools/mcp/`) create sites and campaigns, edit the landing page and signup form, and stack, write and translate prayer content; the site email tools (`apps/admin/apps/marketing/mcp/`) save drafts only. Content goes in and out as a flat block list (`@prayertools/shared/content-blocks`), not Tiptap JSON. Publishing, sending, ending a campaign, deleting and domains stay in the admin. Tools never return intercessors' personal data, except the inbox layer's tools; the CRM layer's MCP tools are turned off (`mcpDisabledApps`). Recovering an account (its address proved while the account was unverified, or an email change undone from the old address) disconnects its connected apps, along with clearing its password, admin sign-ins, Google / Apple links and a change of address pending in the admin app (`resetAdminAccess`).
 
 ## CLI for platform libraries
 
@@ -116,7 +116,7 @@ All mail goes through Nuxtinator's mail kernel (`@nuxtinator/mail`). Provider ac
 
 | Stream | Carries |
 |---|---|
-| `confirmations` | links the person just asked for (verification, manage links, sign-in links, address changes); reaches even a suppressed address |
+| `confirmations` | links the person just asked for (verification, manage links, sign-in links, Google / Apple sign-in confirmations, address changes); reaches even a suppressed address |
 | `site` | a site's mail to its intercessors: reminders, welcomes, check-ins, thank-yous |
 | `marketing` | site marketing, delivered from the marketing layer's own queue |
 | `platform` | Prayer.Tools' notices to site teams and accounts |
@@ -126,7 +126,7 @@ The public server only queues mail on the kernel's outbox (`MAIL_OUTBOX_PUBLIC_K
 ## Where this differs from the plans, or stops short
 
 - **Nuxtinator upgrades are done here, not upstream.** The marketing layer lives in `apps/admin/apps/marketing`; the CRM "system actor" is a no-login system user; the consent log's wording/surface/source go in the CRM event `meta`.
-- **Manage and unsubscribe links are signed tokens** (rotatable per subscription through `manage_version`, manage links expire after 400 days) rather than stored random tokens; verification, check-in and account codes (sign-in links, hand-offs, email changes) are random and stored hashed.
+- **Manage and unsubscribe links are signed tokens** (rotatable per subscription through `manage_version`, manage links expire after 400 days) rather than stored random tokens; verification, check-in and account codes (sign-in links, Google / Apple sign-in confirmations, hand-offs, email changes) are random and stored hashed.
 - **Admin UI is English only**; the public site ships 26 languages (`UI_LANGUAGES` in `packages/shared/src/languages.ts`).
 - **Site owners don't see the CRM's schema builder or permissions matrix.** `register-pt.ts` withholds `crm.schema.manage` from the `admin` role (core's `withholdFromAdmin`), so no one on a site holds it unless it is granted to them individually; operators included.
 - **Accounts stop short in a few places.** App installs can't yet add an email to their account. Apple sign-in on the public server doesn't keep Apple's refresh token, so deleting an account from My prayer doesn't revoke it at Apple; an account whose admin app Apple sign-in holds one is kept until it is deleted in the admin app, which revokes it.

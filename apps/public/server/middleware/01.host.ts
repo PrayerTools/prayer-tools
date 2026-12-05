@@ -18,7 +18,7 @@ import { isHealthPath } from '../lib/health'
 import { siteAliasTarget } from '../utils/site-alias'
 import { editorAccess } from '../utils/editor'
 import { setFrameHeaders } from '../utils/framing'
-import { claimHandoff, confirmEmailChange, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
+import { claimHandoff, confirmEmailChange, confirmSocialSignIn, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
 import { finishSocialSignIn, startSocialSignIn } from '../utils/social-sign-in'
 
 const ASSET_PREFIXES = ['/_nuxt/', '/__nuxt', '/@', '/node_modules/', '/_fonts/', '/__vite', '/api/_nuxt_icon/', '/_i18n/']
@@ -99,10 +99,11 @@ export default defineEventHandler(async (event) => {
     // With PT_MARKETING_URL set, the marketing site owns "/"; otherwise the landing view renders.
     if ((pathname === '/' || pathname === '') && process.env.PT_MARKETING_URL) return sendRedirect(event, marketingUrl(), 302)
     if (pathname === '/' || pathname === '' || pathname === '/robots.txt' || pathname === '/privacy' || pathname === '/terms') return
-    const m = pathname.match(/^\/my\/(login|email|email-undo)\/([^/]+)$/)
+    const m = pathname.match(/^\/my\/(login|confirm|email|email-undo)\/([^/]+)$/)
     if (m && isGet) {
       const code = decodeURIComponent(m[2]!)
       if (m[1] === 'login') return await exchangeSignInLink(event, code)
+      if (m[1] === 'confirm') return await confirmSocialSignIn(event, code)
       return m[1] === 'email' ? await confirmEmailChange(event, code) : await undoEmailChange(event, code)
     }
     if (pathname === '/my/continue' && isGet) return await continueToSite(event)

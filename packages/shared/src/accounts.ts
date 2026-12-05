@@ -6,6 +6,7 @@
 // lookup here is by an explicit id or address.
 import { sql } from 'kysely'
 import { withOrg, type Db, type Tx } from './db/scope'
+import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, takeAuthCode, type AuthCode } from './auth-codes'
 import { normalizeEmail, primaryEmailOf, replaceContactEmail, setContactName } from './crm'
 import { isLanguage } from './languages'
 
@@ -77,13 +78,20 @@ export async function markAccountVerified(db: Db | Tx, userId: string): Promise<
 }
 
 // Removes every way into the admin app someone else may have set up on the
-// account: its password, admin sign-ins, Google / Apple links and pending
-// password resets. The owner gets back in by email (forgot password, My prayer).
+// account: its password, admin sign-ins, Google / Apple links, pending
+// password resets, a pending change of address and connected apps. The owner
+// gets back in by email (forgot password, My prayer).
 export async function resetAdminAccess(db: Db | Tx, userId: string): Promise<void> {
-  await db.updateTable('users').set({ password: null, updated: new Date() }).where('id', '=', userId).execute()
+  await db.updateTable('users').set({ password: null, pending_email: null, email_change_token: null, updated: new Date() }).where('id', '=', userId).execute()
   await db.deleteFrom('sessions').where('user_id', '=', userId).execute()
   await db.deleteFrom('user_identities').where('user_id', '=', userId).execute()
   await sql`DELETE FROM password_reset_requests WHERE user_id = ${userId}`.execute(db)
+  // Connected apps (the oauth layer): a revoked family refuses its tokens and issues no more.
+  await sql`UPDATE oauth_token_families SET revoked = true, revoked_reason = 'access_reset', revoked_at = now() WHERE user_id = ${userId} AND NOT revoked`.execute(db)
+  await sql`UPDATE oauth_access_tokens SET revoked = true, revoked_reason = 'access_reset' WHERE user_id = ${userId} AND NOT revoked`.execute(db)
+  await sql`UPDATE oauth_refresh_tokens SET revoked = true, revoked_reason = 'access_reset' WHERE user_id = ${userId} AND NOT revoked`.execute(db)
+  // Consents are per site under RLS: only those the caller's scope shows are revoked.
+  await sql`UPDATE oauth_consents SET revoked = true, updated = now() WHERE user_id = ${userId} AND NOT revoked`.execute(db)
 }
 
 export interface IdentityProfile {
@@ -94,13 +102,31 @@ export interface IdentityProfile {
   picture: string | null
 }
 
+// What a Google / Apple sign-in comes to: the account it opens, or with
+// `confirm` the account whose address must first open an emailed link.
+export interface IdentitySignIn {
+  account: Account
+  confirm: boolean
+}
+
+// True when the account reaches more than its own prayer: it has a password,
+// is on a site's team or is an operator.
+async function hasAdminAccess(db: Db | Tx, userId: string): Promise<boolean> {
+  const row = await sql<{ yes: boolean }>`
+    SELECT (u.password IS NOT NULL OR ${USES.operator} OR ${USES.team}) AS yes FROM users u WHERE u.id = ${userId}
+  `.execute(db)
+  return !!row.rows[0]?.yes
+}
+
 // The account a Google / Apple sign-in with a provider-verified address
 // opens: the one its identity is linked to, else the account for that
 // address (now proved, so verified), else a new verified account. The
 // identity is linked unless the account already has one from that provider;
 // linking it fills an empty avatar with the provider's photo. `language`, the
-// page's, goes on an account that has none.
-export async function accountForIdentity(db: Db, provider: 'google' | 'apple', profile: IdentityProfile, language?: string | null): Promise<Account> {
+// page's, goes on an account that has none. An account with admin access
+// that the identity isn't linked to yet is returned untouched with `confirm`:
+// the admin app takes a linked identity as a sign-in, so its address confirms first.
+export async function accountForIdentity(db: Db, provider: 'google' | 'apple', profile: IdentityProfile, language?: string | null): Promise<IdentitySignIn> {
   return await db.transaction().execute(async (tx) => {
     const linked = await tx
       .updateTable('user_identities')
@@ -109,10 +135,11 @@ export async function accountForIdentity(db: Db, provider: 'google' | 'apple', p
       .where('subject', '=', profile.subject)
       .returning('user_id')
       .executeTakeFirst()
-    if (linked) return await withAccountLanguage(tx, (await accountById(tx, linked.user_id))!, language)
+    if (linked) return { account: await withAccountLanguage(tx, (await accountById(tx, linked.user_id))!, language), confirm: false }
     const { normalized } = normalizeEmail(profile.email)
     const name = (profile.name ?? '').slice(0, 200)
     const existing = await accountByEmail(tx, normalized)
+    if (existing && await hasAdminAccess(tx, existing.id)) return { account: existing, confirm: true }
     if (existing) {
       await markAccountVerified(tx, existing.id)
       if (!existing.display_name && name) await tx.updateTable('users').set({ display_name: name, updated: new Date() }).where('id', '=', existing.id).execute()
@@ -123,9 +150,46 @@ export async function accountForIdentity(db: Db, provider: 'google' | 'apple', p
     const linkedNow = await tx.insertInto('user_identities').values({ user_id: account.id, provider, subject: profile.subject, email: normalized }).onConflict(oc => oc.doNothing()).returning('id').executeTakeFirst()
     if (linkedNow && profile.picture && !account.avatar) {
       await tx.updateTable('users').set({ avatar: profile.picture, updated: new Date() }).where('id', '=', account.id).where('avatar', '=', '').execute()
-      return { ...account, avatar: profile.picture }
+      return { account: { ...account, avatar: profile.picture }, confirm: false }
     }
-    return account
+    return { account, confirm: false }
+  })
+}
+
+// The code for the link that confirms a Google / Apple sign-in to `account`,
+// carrying the identity to link and the address the link is mailed to. Null
+// once the account was sent its share of these links for the hour.
+export async function issueIdentityLink(db: Db, account: Account, provider: 'google' | 'apple', subject: string, returnTo: string): Promise<string | null> {
+  if (!account.email) return null
+  const email = normalizeEmail(account.email).normalized
+  return await db.transaction().execute(async (tx) => {
+    // Holds the account's row so sign-ins arriving together count each other's codes.
+    await tx.selectFrom('users').select('id').where('id', '=', account.id).forUpdate().execute()
+    const sent = await tx
+      .selectFrom('pt_auth_code')
+      .select(eb => eb.fn.countAll<string>().as('n'))
+      .where('user_id', '=', account.id)
+      .where('purpose', '=', 'identity_link')
+      .where('created_at', '>', new Date(Date.now() - 3_600_000))
+      .executeTakeFirstOrThrow()
+    if (Number(sent.n) >= IDENTITY_LINKS_PER_HOUR) return null
+    return await issueAuthCode(tx, { userId: account.id, purpose: 'identity_link', ttlMs: IDENTITY_LINK_MINUTES * 60_000, email, provider, subject, returnTo })
+  })
+}
+
+// Uses up the emailed code: its account's address is proved, the identity it
+// carries is linked, and the code's row comes back for the sign-in. Null for
+// a code that doesn't work, or once the account has another address than the
+// one the link was mailed to.
+export async function confirmIdentityLink(db: Db, code: string): Promise<AuthCode | null> {
+  return await db.transaction().execute(async (tx) => {
+    const row = await takeAuthCode(tx, code, 'identity_link')
+    if (!row?.provider || !row.subject || !row.email) return null
+    const account = await accountById(tx, row.user_id)
+    if (!account?.email || normalizeEmail(account.email).normalized !== row.email) return null
+    await markAccountVerified(tx, account.id)
+    await tx.insertInto('user_identities').values({ user_id: account.id, provider: row.provider, subject: row.subject, email: row.email }).onConflict(oc => oc.doNothing()).execute()
+    return row
   })
 }
 

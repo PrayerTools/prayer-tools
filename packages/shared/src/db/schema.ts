@@ -73,7 +73,7 @@ export interface PtUserDeviceTable {
   last_seen_at: Timestamp
 }
 
-export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo'
+export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo' | 'identity_link'
 
 export interface PtAuthCodeTable {
   id: Generated<string>
@@ -82,8 +82,12 @@ export interface PtAuthCodeTable {
   code_hash: string
   // handoff: the host the code may be redeemed on.
   host: string | null
-  // email_change: the new address; email_undo: the address to go back to.
+  // email_change: the new address; email_undo: the address to go back to;
+  // identity_link: the address the link was mailed to.
   email: string | null
+  // identity_link: the Google / Apple identity the code links to the account.
+  provider: string | null
+  subject: string | null
   return_to: string | null
   // handoff: when the person signed in, carried to the session it starts.
   authenticated_at: NullableTimestamp
@@ -830,6 +834,9 @@ export interface UsersTable {
   avatar: Generated<string>
   // Language code for mail that isn't from one site; null when not known.
   language: string | null
+  // An address change asked for in the admin app, waiting for its emailed link.
+  pending_email: string | null
+  email_change_token: string | null
 }
 
 // The social-auth layer's Google / Apple accounts linked to a user.

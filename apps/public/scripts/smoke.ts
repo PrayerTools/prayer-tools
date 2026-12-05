@@ -11,6 +11,7 @@ import { sql } from 'kysely'
 import { createDb } from '@prayertools/shared/db/connect'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { hashToken, randomToken } from '@prayertools/shared/tokens'
+import { accountById, issueIdentityLink } from '@prayertools/shared/accounts'
 import { leaveToken, manageToken, previewKey, unsubscribeToken } from '@prayertools/shared/links'
 import { rootEnv } from '../../../scripts/root-env'
 
@@ -416,6 +417,17 @@ check('operator may not change the email here', operatorEmail.status === 403 && 
 check('operator is shown no email change', (await req(ROOT, '/api/view?path=/my', { cookie: s3.cookie })).json().page.my.account.canChangeEmail === false)
 await admin.updateTable('users').set({ is_admin: false }).where('id', '=', account.id).execute()
 await req(ROOT, '/api/my/logout', { method: 'POST', cookie: s3.cookie })
+
+// The link mailed for a Google / Apple sign-in to an account with admin access.
+const identitySubject = `smoke-${run}`
+const identityCode = await issueIdentityLink(app, (await accountById(app, account.id))!, 'google', identitySubject, '/my?lang=fr')
+const linked = await req(ROOT, `/my/confirm/${identityCode}`)
+const identity = await admin.selectFrom('user_identities').select('id').where('user_id', '=', account.id).where('provider', '=', 'google').where('subject', '=', identitySubject).executeTakeFirst()
+check('confirmation link signs in and links the identity', linked.status === 302 && linked.headers.get('location') === '/my?lang=fr' && !!cookieOf(linked, 'pt_session') && !!identity, linked.headers.get('location'))
+const linkedAgain = await req(ROOT, `/my/confirm/${identityCode}`)
+check('confirmation link works once', linkedAgain.headers.get('location') === '/my?notice=link_invalid' && !cookieOf(linkedAgain, 'pt_session'), linkedAgain.headers.get('location'))
+await admin.deleteFrom('user_identities').where('user_id', '=', account.id).execute()
+await req(ROOT, '/api/my/logout', { method: 'POST', cookie: cookieOf(linked, 'pt_session') })
 
 console.log('App API')
 const reg = await req(`api.${ROOT}`, '/v1/devices', { body: { platform: 'ios', app_version: '1.0.0', timezone: 'Asia/Beirut', language: 'en' } })

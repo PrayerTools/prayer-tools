@@ -1,12 +1,13 @@
-// Account link targets. On the platform host: emailed sign-in links, new
-// address confirmations, and hand-offs of the sign-in to a site's host or the
-// admin app. On a site's host: starting a sign-in (sent to the platform host)
-// and redeeming the hand-off code it comes back with.
+// Account link targets. On the platform host: emailed sign-in links, Google /
+// Apple sign-in confirmations, new address confirmations, and hand-offs of
+// the sign-in to a site's host or the admin app. On a site's host: starting
+// a sign-in (sent to the platform host) and redeeming the hand-off code it
+// comes back with.
 import type { H3Event } from 'h3'
 import { platformConfig, platformOrigin } from '@prayertools/shared/config'
 import { classifyHost, isLegacySiteHost } from '@prayertools/shared/site'
 import { HANDOFF_SECONDS, issueAuthCode, safeReturnPath, takeAuthCode } from '@prayertools/shared/auth-codes'
-import { accountByEmail, accountById, isOperator, markAccountVerified, resetAdminAccess, syncAccountContacts } from '@prayertools/shared/accounts'
+import { accountByEmail, accountById, confirmIdentityLink, isOperator, markAccountVerified, resetAdminAccess, syncAccountContacts } from '@prayertools/shared/accounts'
 import { useDb } from './db'
 import { endAllAccountSessions, sessionSignedInAt, sessionUserId, startAccountSession } from './account-session'
 import { accountSiteIds, personSubscriptions } from './my'
@@ -33,6 +34,17 @@ export async function exchangeSignInLink(event: H3Event, code: string) {
   const row = await takeAuthCode(useDb(), code, 'sign_in')
   if (!row) return myRedirect(event, { notice: 'link_invalid' })
   await markAccountVerified(useDb(), row.user_id)
+  await startAccountSession(event, row.user_id)
+  const next = safeReturnPath(row.return_to, '/my')
+  return sendRedirect(event, next.startsWith('/my') ? next : '/my', 302)
+}
+
+// `/my/confirm/<code>`: the emailed link that finishes a Google / Apple
+// sign-in to an account with admin access. Opening it proves the address,
+// links the identity to the account and signs the person in.
+export async function confirmSocialSignIn(event: H3Event, code: string) {
+  const row = await confirmIdentityLink(useDb(), code)
+  if (!row) return myRedirect(event, { notice: 'link_invalid' })
   await startAccountSession(event, row.user_id)
   const next = safeReturnPath(row.return_to, '/my')
   return sendRedirect(event, next.startsWith('/my') ? next : '/my', 302)

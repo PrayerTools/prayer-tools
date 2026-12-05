@@ -509,3 +509,20 @@ export function emailChangeEmail(lang: string, url: string, minutes: number): Re
   }
 }
 
+// The link that finishes a Google / Apple sign-in to an account with admin
+// access; a platform email like the My prayer link. `provider` is the brand name.
+export function identityLinkEmail(lang: string, url: string, provider: string, minutes: number): Rendered {
+  const ctx: SiteMailContext = {
+    orgId: '', slug: '', siteName: 'Prayer.Tools', siteUrl: platformOrigin(), color: '#2f6f5e', textOnColor: '#ffffff',
+    logoUrl: null, fromName: 'Prayer.Tools', fromLocal: 'my', replyTo: null, signature: {}, defaultLanguage: 'en'
+  }
+  const vars = { provider, minutes }
+  const bodyText = emailT(lang, 'identity_link.body', vars)
+  const body = heading(emailT(lang, 'identity_link.heading')) + paragraph(bodyText) + button(ctx, url, emailT(lang, 'identity_link.button'))
+  return {
+    subject: emailT(lang, 'identity_link.subject', vars),
+    html: layout(ctx, lang, body, { reason: bodyText, hideMy: true }),
+    text: `${emailT(lang, 'identity_link.heading')}\n\n${bodyText}\n\n${url}`
+  }
+}
+
