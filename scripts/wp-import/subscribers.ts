@@ -5,7 +5,7 @@ import type { SQL } from 'bun'
 import type { Tx } from '@prayertools/shared/db/scope'
 import { pgArray } from '@prayertools/shared/db/json'
 import { markChannelVerified, normalizeEmail, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact } from '@prayertools/shared/crm'
-import { accountByEmail, ensureAccount, linkContactToAccount, linkSubscriptionToAccount, markAccountVerified } from '@prayertools/shared/accounts'
+import { accountByEmail, ensureAccount, linkContactToAccount, linkSubscriptionToAccount } from '@prayertools/shared/accounts'
 import { refreshReminders, VERIFY_TOKEN_DAYS, type CampaignRow } from '@prayertools/shared/subscriptions'
 import { addDays, localDateOf, localTimeOf } from '@prayertools/shared/dates'
 import { DURATION_OPTIONS, durationOptions } from '@prayertools/shared/setup'
@@ -14,6 +14,7 @@ import { first, languageOf, metaOf, postsOf, table, tableExists, unserialize, wp
 import { validTimezone } from './campaigns'
 import { answersOf, type ImportedField } from './signup-fields'
 import { pickedPlan, ruleRuns, toMonthly, type RulePlan } from './times'
+import { verifySubscriberAccount, type ClearedAccount } from './accounts'
 
 export const IMPORT_SOURCE = 'WordPress import'
 
@@ -85,14 +86,15 @@ export async function importSubscribers(wp: SQL, blogId: number, tx: Tx, input: 
   languages: string[]
   defaultLanguage: string
   now: Date
-}): Promise<{ counts: SubscriberCounts, news: NewsRequest[], warnings: string[], names: Map<string, string>, emails: Set<string> }> {
+}): Promise<{ counts: SubscriberCounts, news: NewsRequest[], warnings: string[], names: Map<string, string>, emails: Set<string>, cleared: ClearedAccount[] }> {
   const counts: SubscriberCounts = { subscriptions: 0, merged: 0, noEmail: 0, invalidEmail: 0, unverified: 0, unsubscribed: 0, recurring: 0, recurringFromPicked: 0, pickedAsRules: 0, dates: 0, datesSkipped: 0, pickedDuplicates: 0, deletedRules: 0, rulesWithoutTimes: 0, pendingSkipped: 0, pendingImported: 0, madeMonthly: 0, remindersOff: 0, legacyKeys: 0 }
   const news: NewsRequest[] = []
   const warnings: string[] = []
   const names = new Map<string, string>()
   const emails = new Set<string>()
+  const cleared: ClearedAccount[] = []
   const posts = await postsOf(wp, blogId, 'subscriptions')
-  if (!posts.length) return { counts, news, warnings, names, emails }
+  if (!posts.length) return { counts, news, warnings, names, emails, cleared }
   const meta = await metaOf(wp, blogId, posts.map(p => p.ID))
 
   const links = await wp.unsafe(`SELECT p2p_from, p2p_to FROM ${table(blogId, 'p2p')} WHERE p2p_type = 'campaigns_to_subscriptions'`) as { p2p_from: number, p2p_to: number }[]
@@ -188,7 +190,8 @@ export async function importSubscribers(wp: SQL, blogId: number, tx: Tx, input: 
       await markChannelVerified(tx, contact.channelId)
       const account = await ensureAccount(tx, normalized, first(m, 'lang') ? language : null)
       if (!account.display_name && name) await tx.updateTable('users').set({ display_name: name }).where('id', '=', account.id).where('display_name', '=', '').execute()
-      await markAccountVerified(tx, account.id)
+      const clearedAccount = await verifySubscriberAccount(tx, account)
+      if (clearedAccount) cleared.push(clearedAccount)
       await linkSubscriptionToAccount(tx, sub.id, { ...account, display_name: account.display_name || name || '', verified: true })
     }
     if (first(m, 'receive_prayer_tools_news') === '1') {
@@ -279,7 +282,7 @@ export async function importSubscribers(wp: SQL, blogId: number, tx: Tx, input: 
     }
   }
   if (counts.datesSkipped) warnings.push(`${counts.datesSkipped} picked prayer times in campaigns without 24/7 coverage were not imported`)
-  return { counts, news, warnings, names, emails }
+  return { counts, news, warnings, names, emails, cleared }
 }
 
 export async function grantNews(tx: Tx, requests: NewsRequest[]): Promise<number> {
