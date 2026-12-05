@@ -31,7 +31,7 @@ One entry a month, for newsletters and content people open rarely.
 - **Site:** draft → published → archived. New sites start as drafts and are seen through a preview link until published. Archived sites show a short "this campaign has ended" page with no signup and no reminders, and can be un-archived. There is no paused state.
 - **Campaign:** upcoming → active → ended. It ends when its end date passes, or when the champion ends it from the campaign list: any running campaign can be ended there, and that is how one with no end date ends. Ending keeps the setup answers (a relaunch starts from them), the day it ended is its last day, and an ended campaign is not reopened. Personal-start campaigns have no end date; each person finishes on their own.
 - **Before a campaign starts** signup is open and reminders begin on the start date.
-- **Between campaigns** the site shows the final results and the end-of-campaign call to action, and offers "Notify me when this campaign runs again" (the site-updates consent) in place of signup; those people are the audience for the relaunch invitation.
+- **Between campaigns** the site shows the final results and the end-of-campaign call to action, and offers "Notify me when this campaign runs again" (the site-updates consent, recorded once the person confirms from the emailed link) in place of signup; those who confirmed are the audience for the relaunch invitation, each at the address that confirmed.
 
 ## Main and side campaigns
 

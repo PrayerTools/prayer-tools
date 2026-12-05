@@ -428,6 +428,27 @@ export function notifyConfirmEmail(ctx: SiteMailContext, lang: string, d: { camp
   }
 }
 
+// Sent by a site's team to someone who unsubscribed themselves and asked to
+// start again: reminders restart only once the person uses the link.
+export function restartEmail(ctx: SiteMailContext, lang: string, d: { restartUrl: string }): Rendered {
+  const vars = { site: ctx.siteName }
+  const html = heading(emailT(lang, 'restart.heading'))
+    + paragraph(emailT(lang, 'restart.body', vars))
+    + button(ctx, d.restartUrl, emailT(lang, 'restart.button'))
+    + `<p style="margin:0;font-size:13px;color:#71717a;">${escapeHtml(emailT(lang, 'restart.ignore'))}</p>`
+  const text = [
+    emailT(lang, 'restart.heading'),
+    emailT(lang, 'restart.body', vars),
+    `${emailT(lang, 'restart.button')}: ${d.restartUrl}`,
+    emailT(lang, 'restart.ignore')
+  ].join('\n\n')
+  return {
+    subject: emailT(lang, 'restart.subject', vars),
+    html: layout(ctx, lang, html, { hideMy: true }),
+    text: text + footerText(ctx, lang, { hideMy: true })
+  }
+}
+
 // Sent once to a confirmed "notify me" request when the next run is published.
 export function runsAgainEmail(ctx: SiteMailContext, lang: string, d: { campaignName: string, startsOn: string | null, signupUrl: string }): Rendered {
   const vars = { site: ctx.siteName, campaign: d.campaignName }

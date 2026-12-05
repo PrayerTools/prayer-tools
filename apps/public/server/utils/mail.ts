@@ -7,6 +7,7 @@ import { loadSiteMailContext, type Rendered, type SiteMailContext } from '@praye
 import { isSuppressed } from '@prayertools/shared/email/suppression'
 import { enqueuePtMail, PT_STREAMS } from '@prayertools/shared/email/mail'
 import { logEmails } from '@prayertools/shared/email/log'
+import { normalizeEmail } from '@prayertools/shared/crm'
 import { useDb } from './db'
 
 // Kinds that answer the person's own request.
@@ -21,7 +22,11 @@ export interface PendingMail {
   unsubscribeUrl?: string | null
 }
 
-export async function prepareSiteMail(tx: Tx, orgId: string, to: string, kind: string, render: (ctx: SiteMailContext) => Rendered, subscriptionId: string | null = null): Promise<PendingMail | null> {
+// `address` is reduced to its plain form, which the block list is checked
+// with and the mail is sent to.
+export async function prepareSiteMail(tx: Tx, orgId: string, address: string, kind: string, render: (ctx: SiteMailContext) => Rendered, subscriptionId: string | null = null): Promise<PendingMail | null> {
+  const { normalized: to, valid } = normalizeEmail(address)
+  if (!valid) return null
   if (!CONFIRMATIONS.has(kind) && await isSuppressed(tx, to, orgId)) return null
   const ctx = await loadSiteMailContext(tx, orgId)
   return { ctx, to, rendered: render(ctx), kind, subscriptionId }

@@ -16,6 +16,7 @@ import { getLanguage, languageFlag, UI_LANGUAGES } from './languages'
 import { toIsoDate } from './dates'
 import { campaignStatus, pickCurrentCampaign } from './setup'
 import { loadCampaigns } from './campaigns'
+import { countedRequests } from './notify-requests'
 import { PT_LIBRARY_APP } from './site'
 import { tiptapToHtml, tiptapToText } from './tiptap'
 import { blocksToDoc, BLOCKS_FORMAT_HELP, docToBlocks, type ContentBlock } from './content-blocks'
@@ -107,7 +108,7 @@ function members(tx: Tx, orgId: string) {
     .innerJoin('records_entries as r', 'r.id', 's.contact_id')
     .innerJoin('crm_contact_channels as cc', 'cc.record_id', 'r.id')
     .innerJoin('crm_channels as ch', 'ch.id', 'cc.channel_id')
-    .select(['r.id as contactId', 'ch.id as channelId', 'ch.value as address', 's.language as language', 's.created_at as joinedAt', 'r.name as name'])
+    .select(['r.id as contactId', 'ch.id as channelId', 'ch.normalized_value as address', 's.language as language', 's.created_at as joinedAt', 'r.name as name'])
     .where('s.org_id', '=', orgId)
     .where('ch.channel_type', '=', 'email')
     .where('ch.verified', '=', true)
@@ -121,24 +122,16 @@ async function campaignMembers(tx: Tx, orgId: string, campaignId: string): Promi
   return rows.map(r => ({ contactId: r.contactId, channelId: r.channelId, address: r.address, language: r.language, joinedAt: new Date(r.joinedAt), firstName: firstNameOf(r.name, r.address) }))
 }
 
-// Confirmed "notify me" requests made on the campaign and not yet answered,
-// at each contact's primary address.
+// "Notify me" requests made on the campaign that count and are not yet
+// answered, each at the address that confirmed it.
 async function waitingMembers(tx: Tx, orgId: string, campaignId: string): Promise<Member[]> {
-  const rows = await tx
-    .selectFrom('pt_notify_request as n')
+  const rows = await countedRequests(tx)
     .innerJoin('records_entries as r', 'r.id', 'n.contact_id')
-    .innerJoin('crm_contact_channels as cc', 'cc.record_id', 'r.id')
-    .innerJoin('crm_channels as ch', 'ch.id', 'cc.channel_id')
-    .distinctOn('r.id')
-    .select(['r.id as contactId', 'ch.id as channelId', 'ch.value as address', 'n.language as language', 'n.created_at as joinedAt', 'r.name as name'])
+    .innerJoin('crm_channels as ch', join => join.onRef('ch.normalized_value', '=', 'n.confirmed_email').on('ch.channel_type', '=', 'email'))
+    .select(['r.id as contactId', 'ch.id as channelId', 'ch.normalized_value as address', 'n.language as language', 'n.created_at as joinedAt', 'r.name as name'])
     .where('n.org_id', '=', orgId)
+    .where('ch.org_id', '=', orgId)
     .where('n.campaign_id', '=', campaignId)
-    .where('n.confirmed_at', 'is not', null)
-    .where('n.notified_at', 'is', null)
-    .where('ch.channel_type', '=', 'email')
-    .orderBy('r.id')
-    .orderBy('cc.is_primary', 'desc')
-    .orderBy('cc.sort_order', 'asc')
     .execute()
   return rows.map(r => ({ contactId: r.contactId, channelId: r.channelId, address: r.address, language: r.language, joinedAt: new Date(r.joinedAt), firstName: firstNameOf(r.name, r.address) }))
 }
@@ -150,7 +143,7 @@ async function consentMembers(tx: Tx, orgId: string, purpose: string, defaultLan
     .innerJoin('crm_contact_channels as cc', 'cc.channel_id', 'ch.id')
     .innerJoin('records_entries as r', 'r.id', 'cc.record_id')
     .leftJoin('pt_subscription as s', 's.contact_id', 'r.id')
-    .select(['r.id as contactId', 'ch.id as channelId', 'ch.value as address', 's.language as language', 's.created_at as subCreated', 'r.created_at as contactCreated', 'r.name as name'])
+    .select(['r.id as contactId', 'ch.id as channelId', 'ch.normalized_value as address', 's.language as language', 's.created_at as subCreated', 'r.created_at as contactCreated', 'r.name as name'])
     .where('k.org_id', '=', orgId)
     .where('k.purpose', '=', purpose)
     .where('k.status', '=', 'opt_in')
@@ -223,13 +216,10 @@ export const ptMarketingHost = {
       description: 'Everyone who agreed to updates from this site, in any campaign.',
       purpose: PURPOSE_SITE_UPDATES
     })
-    const waiting = new Set((await tx
-      .selectFrom('pt_notify_request')
-      .select('campaign_id')
+    const waiting = new Set((await countedRequests(tx)
+      .select('n.campaign_id')
       .distinct()
-      .where('org_id', '=', orgId)
-      .where('confirmed_at', 'is not', null)
-      .where('notified_at', 'is', null)
+      .where('n.org_id', '=', orgId)
       .execute()).map(r => r.campaign_id))
     for (const c of named.filter(c => waiting.has(c.id))) {
       audiences.push({

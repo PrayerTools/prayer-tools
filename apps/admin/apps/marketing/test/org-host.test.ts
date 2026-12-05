@@ -112,6 +112,23 @@ describe('generic host', () => {
     expect(members).toEqual([expect.objectContaining({ address: email, language: 'es' })])
   })
 
+  it('mails the plain address, whatever text the channel stores', async () => {
+    const { orgId, email } = await createOrg()
+    await withOrg(env.app, orgId, async (tx) => {
+      const contact = await tx.selectFrom('records_entries').select('id').where('record_type', '=', 'contacts').executeTakeFirstOrThrow()
+      await sql`INSERT INTO records_field_entries (record_id, field_key, payload, normalized_value) VALUES (${contact.id}, 'tags', ${jsonb({ value: CHAMPION_TAG })}, ${CHAMPION_TAG})`.execute(tx)
+      await tx.updateTable('crm_channels').set({ value: `Ruth Reader <${email.toUpperCase()}>` }).where('normalized_value', '=', email).execute()
+    })
+    for (const audience of [PURPOSE_PLATFORM_NEWS, 'champions']) {
+      const addresses = await withOrg(env.app, orgId, async (tx) => {
+        const out: string[] = []
+        for await (const m of ptMarketingHosts.resolveAudience(tx, orgId, audience) as AsyncIterable<{ address: string }>) out.push(m.address)
+        return out
+      })
+      expect(addresses).toEqual([email])
+    }
+  })
+
   it('sends News from the org, branded as the org, with a one-click unsubscribe', async () => {
     await useInboxDomain(env)
     const { orgId, email } = await createOrg()

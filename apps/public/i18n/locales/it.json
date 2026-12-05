@@ -396,6 +396,11 @@
     "body": "Smettere di pregare con {campaign} e interromperne i promemoria? Le tue altre campagne con {site} continuano.",
     "confirm": "Interrompi i promemoria per {campaign}"
   },
+  "restart": {
+    "title": "Riattiva i tuoi promemoria",
+    "body": "Riattivare i tuoi promemoria di preghiera da {site}?",
+    "confirm": "Riattiva i miei promemoria"
+  },
   "notice": {
     "checkin_yes": "Grazie per avercelo detto! Continua a pregare — i tuoi promemoria continuano.",
     "checkin_sometimes": "Grazie! I tuoi promemoria continuano. Prega quando puoi.",
@@ -408,7 +413,8 @@
     "verify_invalid": "Questo link di conferma non è valido o è scaduto. Iscriviti di nuovo.",
     "deleted": "I tuoi dati sono stati eliminati.",
     "not_found": "Non abbiamo trovato quello che cercavi.",
-    "notify_confirmed": "Grazie! Ti scriveremo una volta quando questa campagna ripartirà."
+    "notify_confirmed": "Grazie! Ti scriveremo una volta quando questa campagna ripartirà.",
+    "restarted": "I tuoi promemoria sono di nuovo attivi"
   },
   "notfound": {
     "title": "Pagina non trovata",

@@ -1,8 +1,9 @@
 // "Notify me when this campaign runs again": once the next run in a campaign's
-// series is published, each confirmed request is claimed and emailed once. The
-// claim commits before the send, so a crash or retry never emails twice; a send
-// that fails is released for the next sweep. Requests whose address is
-// suppressed or no longer accepts site updates keep waiting.
+// series is published, each confirmed request is claimed and emailed once, at
+// the address that confirmed it and only while that is the contact's primary
+// email. The claim commits before the send, so a crash or retry never emails
+// twice; a send that fails is released for the next sweep. Requests whose
+// address is suppressed or no longer accepts site updates keep waiting.
 import { sql } from 'kysely'
 import { forEachOrg } from '@prayertools/shared/db/scope'
 import { campaignSegment, loadCampaigns } from '@prayertools/shared/campaigns'
@@ -11,7 +12,7 @@ import { todayIn } from '@prayertools/shared/dates'
 import { suppressedAmong } from '@prayertools/shared/email/suppression'
 import { loadSiteMailContext, runsAgainEmail } from '@prayertools/shared/email/templates'
 import type { OutgoingMail } from '@prayertools/shared/email/mail'
-import { nextRun } from '@prayertools/shared/notify-requests'
+import { countedRequests, nextRun } from '@prayertools/shared/notify-requests'
 import { sitePath } from '@prayertools/shared/paths'
 import { pickCurrentCampaign } from '@prayertools/shared/setup'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
@@ -46,12 +47,9 @@ export async function announceRunsAgain(ctx: WorkerContext, log: Logger): Promis
   const claimed = await forEachOrg(ctx.app, due.rows.map(r => r.org_id), async (tx, orgId) => {
     const site = await siteRow(tx)
     if (site?.status !== 'published') return []
-    const requests = await tx
-      .selectFrom('pt_notify_request')
-      .select(['id', 'contact_id', 'campaign_id', 'language'])
-      .where('confirmed_at', 'is not', null)
-      .where('notified_at', 'is', null)
-      .orderBy('id')
+    const requests = await countedRequests(tx)
+      .select(['n.id', 'n.contact_id', 'n.campaign_id', 'n.language', 'n.confirmed_email'])
+      .orderBy('n.id')
       .execute()
     const next = new Map<string, CampaignRow | null>()
     for (const id of new Set(requests.map(r => r.campaign_id))) next.set(id, await nextRun(tx, id, now))
@@ -61,7 +59,7 @@ export async function announceRunsAgain(ctx: WorkerContext, log: Logger): Promis
     const emails = new Map<string, { channelId: string, email: string }>()
     for (const r of answered) {
       const e = await primaryEmailOf(tx, r.contact_id)
-      if (e) emails.set(r.id, e)
+      if (e && e.email === r.confirmed_email) emails.set(r.id, e)
     }
     const channelIds = [...new Set([...emails.values()].map(e => e.channelId))]
     const consented = new Set(channelIds.length
@@ -75,7 +73,7 @@ export async function announceRunsAgain(ctx: WorkerContext, log: Logger): Promis
     const told = new Set<string>()
     for (const r of answered) {
       const to = emails.get(r.id)
-      if (!to || !consented.has(to.channelId) || suppressed.has(to.email.trim().toLowerCase())) {
+      if (!to || !consented.has(to.channelId) || suppressed.has(to.email)) {
         skipped++
         continue
       }

@@ -22,6 +22,8 @@ export type Cadence = 'daily' | 'weekly' | 'monthly'
 // Stored only for side campaigns; NULL is the site's main campaign.
 export type CampaignKind = 'side'
 export type SubscriptionStatus = 'active' | 'inactive' | 'completed' | 'unsubscribed'
+// Who set a subscription to unsubscribed.
+export type UnsubscribedBy = 'person' | 'staff'
 export type Delivery = 'email' | 'app'
 export type CommitmentKind = 'recurring' | 'dates'
 export type Frequency = 'daily' | 'weekly' | 'monthly'
@@ -530,6 +532,11 @@ export interface PtSubscriptionTable {
   last_activity_at: NullableTimestamp
   checkin_cycle_started_at: NullableTimestamp
   unsubscribed_at: NullableTimestamp
+  // Set while the status is unsubscribed; null there counts as the person.
+  unsubscribed_by: UnsubscribedBy | null
+  // The emailed link that restarts reminders the person stopped, and when it was sent.
+  restart_token_hash: string | null
+  restart_sent_at: NullableTimestamp
   inactive_at: NullableTimestamp
   completed_at: NullableTimestamp
   anonymized_at: NullableTimestamp
@@ -609,8 +616,12 @@ export interface PtNotifyRequestTable {
   campaign_id: string
   language: string
   token_hash: string | null
+  // The normalized address the confirmation link was mailed to.
+  mailed_email: string | null
   created_at: Timestamp
   confirmed_at: NullableTimestamp
+  // The normalized address that confirmed; the request counts while it is the contact's.
+  confirmed_email: string | null
   notified_at: NullableTimestamp
   // The run the person was told about.
   notified_campaign_id: string | null

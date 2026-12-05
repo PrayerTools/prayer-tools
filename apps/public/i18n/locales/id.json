@@ -396,6 +396,11 @@
     "body": "Berhenti berdoa bersama {campaign} dan hentikan pengingatnya? Kampanye Anda yang lain bersama {site} tetap berlanjut.",
     "confirm": "Hentikan pengingat untuk {campaign}"
   },
+  "restart": {
+    "title": "Aktifkan lagi pengingat Anda",
+    "body": "Aktifkan lagi pengingat doa Anda dari {site}?",
+    "confirm": "Aktifkan lagi pengingat saya"
+  },
   "notice": {
     "checkin_yes": "Terima kasih atas kabarnya! Teruslah berdoa — pengingat Anda tetap berlanjut.",
     "checkin_sometimes": "Terima kasih! Pengingat Anda tetap berlanjut. Berdoalah kapan pun Anda bisa.",
@@ -408,7 +413,8 @@
     "verify_invalid": "Tautan konfirmasi ini tidak valid atau sudah kedaluwarsa. Silakan mendaftar lagi.",
     "deleted": "Data Anda telah dihapus.",
     "not_found": "Kami tidak dapat menemukan yang Anda cari.",
-    "notify_confirmed": "Terima kasih! Kami akan mengirimkan email satu kali saat kampanye ini diadakan lagi."
+    "notify_confirmed": "Terima kasih! Kami akan mengirimkan email satu kali saat kampanye ini diadakan lagi.",
+    "restarted": "Pengingat Anda aktif kembali"
   },
   "notfound": {
     "title": "Halaman tidak ditemukan",

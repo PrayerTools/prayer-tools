@@ -1,5 +1,6 @@
-// Deletes web signups unverified after 7 days; app subscriptions quiet for 30
-// days (100 when they pray with a monthly campaign) become inactive.
+// Deletes web signups still unverified once their confirmation link has
+// expired; app subscriptions quiet for 30 days (100 when they pray with a
+// monthly campaign) become inactive.
 import { sql } from 'kysely'
 import { forEachOrg } from '@prayertools/shared/db/scope'
 import { VERIFY_TOKEN_DAYS, deleteSubscriptionData, refreshReminders } from '@prayertools/shared/subscriptions'
@@ -20,19 +21,26 @@ function quietSince(cutoff: Date, monthlyCutoff: Date) {
   ) THEN ${monthlyCutoff}::timestamptz ELSE ${cutoff}::timestamptz END`
 }
 
+// An unverified email signup whose latest confirmation link has expired; one
+// that holds no link counts from the day it was created.
+function confirmationExpired(now: Date) {
+  return sql<boolean>`verified_at IS NULL AND delivery = 'email'
+    AND coalesce(verify_expires_at, created_at + make_interval(days => ${VERIFY_TOKEN_DAYS}::int)) < ${now}::timestamptz`
+}
+
 export async function deleteUnverified(ctx: WorkerContext, log: Logger): Promise<Record<string, number>> {
-  const cutoff = new Date(ctx.now().getTime() - VERIFY_TOKEN_DAYS * DAY)
+  const now = ctx.now()
   const due = await sql<{ id: string, org_id: string }>`
     SELECT id::text AS id, org_id::text AS org_id FROM pt_subscription
-    WHERE verified_at IS NULL AND delivery = 'email' AND created_at < ${cutoff}::timestamptz
+    WHERE ${confirmationExpired(now)}
     ORDER BY created_at
     LIMIT 5000
   `.execute(ctx.admin)
   let deleted = 0
   await forEachOrg(ctx.app, groupBy(due.rows, r => r.org_id).keys(), async (tx, orgId) => {
     for (const { id } of due.rows.filter(r => r.org_id === orgId)) {
-      const sub = await tx.selectFrom('pt_subscription').select(['verified_at', 'created_at']).where('id', '=', id).executeTakeFirst()
-      if (!sub || sub.verified_at || sub.created_at >= cutoff) continue
+      const sub = await tx.selectFrom('pt_subscription').select('id').where('id', '=', id).where(confirmationExpired(now)).executeTakeFirst()
+      if (!sub) continue
       await deleteSubscriptionData(tx, id)
       deleted++
     }

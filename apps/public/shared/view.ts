@@ -289,6 +289,8 @@ export type PageView =
   | { kind: 'unsubscribe', token: string, valid: boolean, account: boolean }
   // `campaign` is null when the link is not valid.
   | { kind: 'leave', token: string, campaign: string | null }
+  // The page of a restart link: one button that restarts the person's reminders.
+  | { kind: 'restart', token: string, valid: boolean }
   | { kind: 'notice', key: string }
   | { kind: 'embed', progress: GoalProgressView | null, form: SignupFormView | null }
   | { kind: 'not_found' }

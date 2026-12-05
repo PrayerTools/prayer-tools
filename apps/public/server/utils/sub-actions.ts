@@ -116,6 +116,6 @@ export async function setSubscriptionConsent(tx: Tx, sub: SubscriptionRow, purpo
 export async function setOwnStatus(tx: Tx, sub: SubscriptionRow, status: unknown): Promise<void> {
   if (status !== 'active' && status !== 'unsubscribed') bad('status')
   if (sub.status === status) return
-  await setSubscriptionStatus(tx, sub.id, status)
+  await setSubscriptionStatus(tx, sub.id, status, 'person')
 }
 

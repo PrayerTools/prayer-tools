@@ -209,17 +209,22 @@ export async function syncContactFromAccount(tx: Tx, contactId: string, account:
   if (account.email) await replaceContactEmail(tx, contactId, account.email, account.verified)
 }
 
-// Links a verified subscription, and its contact, to the account.
-export async function linkSubscriptionToAccount(tx: Tx, subscriptionId: string, account: Account): Promise<void> {
+// Links a verified subscription, and its contact, to the account. A
+// subscription linked to another account stays there: false, nothing changes.
+export async function linkSubscriptionToAccount(tx: Tx, subscriptionId: string, account: Account): Promise<boolean> {
   const sub = await tx.selectFrom('pt_subscription').select(['id', 'user_id', 'contact_id']).where('id', '=', subscriptionId).executeTakeFirst()
-  if (!sub) return
-  if (sub.user_id !== account.id) {
-    await tx.updateTable('pt_subscription').set({ user_id: account.id, updated_at: new Date() }).where('id', '=', sub.id).execute()
+  if (!sub || (sub.user_id && sub.user_id !== account.id)) return false
+  if (!sub.user_id) {
+    await tx.updateTable('pt_subscription').set({ user_id: account.id, updated_at: new Date() }).where('id', '=', sub.id).where('user_id', 'is', null).execute()
   }
   if (sub.contact_id) await linkContactToAccount(tx, sub.contact_id, account)
+  return true
 }
 
 export async function linkContactToAccount(tx: Tx, contactId: string, account: Account): Promise<void> {
+  // A contact linked to another account stays that account's.
+  const contact = await tx.selectFrom('records_entries').select('user_id').where('id', '=', contactId).executeTakeFirst()
+  if (!contact || (contact.user_id && contact.user_id !== account.id)) return
   // One linked contact per account in a site: another contact holding the link keeps it.
   const holder = await tx
     .selectFrom('records_entries')
@@ -229,7 +234,7 @@ export async function linkContactToAccount(tx: Tx, contactId: string, account: A
     .where('org_id', '=', eb => eb.selectFrom('records_entries as c').select('c.org_id').where('c.id', '=', contactId))
     .executeTakeFirst()
   if (holder && holder.id !== contactId) return
-  if (!holder) await tx.updateTable('records_entries').set({ user_id: account.id }).where('id', '=', contactId).execute()
+  if (!holder) await tx.updateTable('records_entries').set({ user_id: account.id }).where('id', '=', contactId).where('user_id', 'is', null).execute()
   await syncContactFromAccount(tx, contactId, account)
 }
 

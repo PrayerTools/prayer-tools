@@ -396,6 +396,11 @@
     "body": "Stoppen met bidden voor {campaign} en de herinneringen stopzetten? Uw andere campagnes bij {site} gaan gewoon door.",
     "confirm": "Herinneringen voor {campaign} stoppen"
   },
+  "restart": {
+    "title": "Uw herinneringen weer aanzetten",
+    "body": "Uw gebedsherinneringen van {site} weer aanzetten?",
+    "confirm": "Mijn herinneringen weer aanzetten"
+  },
   "notice": {
     "checkin_yes": "Bedankt dat u het ons laat weten! Blijf bidden — uw herinneringen gaan door.",
     "checkin_sometimes": "Dank u! Uw herinneringen gaan door. Bid wanneer u kunt.",
@@ -408,7 +413,8 @@
     "verify_invalid": "Deze bevestigingslink is ongeldig of verlopen. Meld u opnieuw aan.",
     "deleted": "Uw gegevens zijn verwijderd.",
     "not_found": "We konden niet vinden wat u zocht.",
-    "notify_confirmed": "Dank u! We mailen u één keer zodra deze campagne opnieuw van start gaat."
+    "notify_confirmed": "Dank u! We mailen u één keer zodra deze campagne opnieuw van start gaat.",
+    "restarted": "Uw herinneringen staan weer aan"
   },
   "notfound": {
     "title": "Pagina niet gevonden",

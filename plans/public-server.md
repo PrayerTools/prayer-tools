@@ -29,7 +29,7 @@ Host middleware resolves the site from the hostname (`site_domain`), runs inside
 - Calendar feed (webcal subscription) and one-off `.ics`
 - Embeddable signup / coverage widget for external sites (replaces the WordPress shortcodes)
 - Before a campaign starts: signup is open and reminders begin on the start date.
-- Between campaigns (the last campaign has ended, no new one yet): final results, the end-of-campaign call to action, and "Notify me when this campaign runs again" (the site-updates consent) in place of signup.
+- Between campaigns (the last campaign has ended, no new one yet): final results, the end-of-campaign call to action, and "Notify me when this campaign runs again" in place of signup. Sending the form changes no consent: the request counts, and the address gets the site-updates consent, once the person confirms from the emailed link (at once for a signed-in account's own verified address). A request counts only for the address that confirmed it, while that is still the contact's address.
 - An ended campaign at its own address (a past run, or a side campaign such as `/ramadan-2026`): the same page. "Notify me" is offered while no other run of its series is upcoming or running; once one is, the page links to that run instead.
 - Archived sites: a short "this campaign has ended" page; no signup.
 - Drafts: reachable only through the champion's preview link, never cached.
@@ -62,14 +62,14 @@ While a side campaign is upcoming or running, the site's landing page shows a ca
 ## Signup (web)
 
 - The signup page offers two ways in: sign up on the web, or use the app (store link / QR that deep-links into this site).
-- Web signup uses email, verified by the email link, or Google / Apple sign-in, which gives an already-verified email. Apple's "Hide My Email" gives a relay address, so the same person typing their real email later becomes a second person.
-- After signing up, the person lands on today's prayer content with a note to confirm their email. No reminders are sent until the email is verified; unverified signups are deleted after 7 days.
-- An address already confirmed on the site, e.g. someone in the main campaign joining a side campaign, gets its chosen times by email: "Add these prayer times?", one button, valid 7 days, single use. Confirming adds them and lands on that campaign. A browser that already holds the address's manage cookie adds them at once. The form shows the same "check your email" message either way.
+- Web signup uses email, verified by the email link, or Google / Apple sign-in, which gives an already-verified email (an account with admin access confirms by email the first time, see My prayer). Apple's "Hide My Email" gives a relay address, so the same person typing their real email later becomes a second person.
+- After signing up, the person lands on today's prayer content with a note to confirm their email. No reminders are sent until the email is verified; an unverified signup is deleted once its confirmation link has expired, 7 days after the last one was sent.
+- An address already confirmed on the site, e.g. someone in the main campaign joining a side campaign, gets its chosen times by email: "Add these prayer times?", one button, valid 7 days, single use. Confirming adds them and lands on that campaign. A browser that already holds the address's manage cookie adds them at once. The form shows the same "check your email" message either way. A confirmed subscription vouches only for its own address: its account's, or, while it has no account, its contact's primary email when that address is flagged verified on the site. A signup with any other address is new and unconfirmed and gets the confirmation email.
 - Every commitment has days and a reminder time; duration depends on the campaign's goal (see [campaign-setup.md](campaign-setup.md)).
 - On 24/7 campaigns each recurring prayer time is chosen on a coverage picker: the hours that most need someone are listed first, then a grid of the 24 hours shaded by how covered each is from now to the campaign's end (only the chosen weekdays for weekly), then the slots of the chosen hour. One line gives the numbers for the selected time ("still open on 12 of 30 days"). Specific dates are picked on the prayer calendar page. Other goals ask for a plain reminder time.
 - Consent boxes, unchecked: updates from this site, news from Prayer.Tools, and any custom options the champion added.
 - Turnstile and rate limiting on public endpoints.
-- Creates or reuses the site's CRM contact by email, inside the site's org; a subscription on the site; commitments in the current campaign as recurring rules. The address's account is created (unverified) if there is none. Once the email is verified, the subscription and the contact are linked to that account. A person signed in to Prayer.Tools on the site who signs up with their account's address is verified at once.
+- Creates or reuses the site's CRM contact whose primary email is the address, inside the site's org; a subscription on the site; commitments in the current campaign as recurring rules. The address's account is created (unverified) if there is none. Once the email is verified, the subscription and the contact are linked to that account; one already linked to another account is never moved. A person signed in to Prayer.Tools on the site who signs up with their account's address is verified at once.
 - Contact channels and delivery are typed so SMS or WhatsApp signup can be added later.
 - Custom signup fields added by the champion are asked on the web form.
 - The page after signup invites people to share the campaign (see Sharing).
@@ -82,6 +82,7 @@ While a side campaign is upcoming or running, the site's landing page shows a ca
 - Manage: add / change / pause / remove prayer times, profile, language, timezone, unsubscribe, delete data, download my data (profile, reminder times, consent history and custom answers for this site).
 - The manage page shows the current site only; a forwarded reminder email never opens the person's other sites. Its footer points to the My prayer page.
 - Check-in responses: the three buttons in a check-in email (still praying / sometimes / no longer praying) land on a confirmation page on the site's domain, authenticated by the link token.
+- Restart link: someone who unsubscribed themselves and asks the site's team to start again is emailed a link to a page with one button. Pressing it restarts their reminders; opening the page changes nothing. Single use, valid 7 days.
 
 ## My prayer (all sites)
 

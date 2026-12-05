@@ -396,6 +396,11 @@
     "body": "{campaign} ile dua etmeyi bırakıp hatırlatmalarını durdurmak istiyor musunuz? {site} ile diğer kampanyalarınız devam eder.",
     "confirm": "{campaign} hatırlatmalarını durdur"
   },
+  "restart": {
+    "title": "Hatırlatmalarınızı yeniden başlatın",
+    "body": "{site} dua hatırlatmalarınız yeniden başlatılsın mı?",
+    "confirm": "Hatırlatmalarımı yeniden başlat"
+  },
   "notice": {
     "checkin_yes": "Bize bildirdiğiniz için teşekkür ederiz! Dua etmeye devam edin — hatırlatmalarınız sürüyor.",
     "checkin_sometimes": "Teşekkürler! Hatırlatmalarınız sürüyor. Fırsat buldukça dua edin.",
@@ -408,7 +413,8 @@
     "verify_invalid": "Bu onay bağlantısı geçerli değil veya süresi dolmuş. Lütfen yeniden kaydolun.",
     "deleted": "Verileriniz silindi.",
     "not_found": "Aradığınızı bulamadık.",
-    "notify_confirmed": "Teşekkürler! Bu kampanya yeniden başladığında size bir kez e-posta göndereceğiz."
+    "notify_confirmed": "Teşekkürler! Bu kampanya yeniden başladığında size bir kez e-posta göndereceğiz.",
+    "restarted": "Hatırlatmalarınız yeniden açık"
   },
   "notfound": {
     "title": "Sayfa bulunamadı",

@@ -5,8 +5,8 @@
 // the welcome email instead. An address already confirmed on the site gets an
 // email to confirm the chosen times before they are added.
 import { withOrg } from '@prayertools/shared/db/scope'
-import { createWebSignup, validateRuleForCampaign, type RuleInput } from '@prayertools/shared/subscriptions'
-import { findContactByEmail, normalizeEmail } from '@prayertools/shared/crm'
+import { createWebSignup, signupTarget, validateRuleForCampaign, type RuleInput } from '@prayertools/shared/subscriptions'
+import { normalizeEmail } from '@prayertools/shared/crm'
 import { isValidTimezone } from '@prayertools/shared/dates'
 import { defaultDuration } from '@prayertools/shared/setup'
 import { recordEvent } from '@prayertools/shared/stats'
@@ -92,11 +92,11 @@ export default defineEventHandler(async (event) => {
     // An address already verified on this site never gets commitments or a
     // reactivation from a form anyone can fill in without its owner's say:
     // the browser holding its manage cookie adds them at once, anyone else
-    // gets them by email to confirm.
+    // gets them by email to confirm. Only the subscription that answers for
+    // this exact address counts; any other address signs up unconfirmed.
     let ownerHere = false
     if (!preVerified) {
-      const existing = await findContactByEmail(tx, normalized)
-      const sub = existing ? await tx.selectFrom('pt_subscription').selectAll().where('contact_id', '=', existing.contactId).executeTakeFirst() : null
+      const { subscription: sub } = await signupTarget(tx, normalized)
       if (sub?.verified_at) {
         const cookie = readManageCookie(event, ctx.orgId)
         ownerHere = cookie?.subscriptionId === sub.id && cookie.version === sub.manage_version

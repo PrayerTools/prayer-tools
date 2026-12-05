@@ -6,7 +6,7 @@ import { createDb } from '@prayertools/shared/db/connect'
 import { withOrg, type Db } from '@prayertools/shared/db/scope'
 import { jsonb } from '@prayertools/shared/db/json'
 import { ensureSystemUser } from '@prayertools/shared/crm'
-import { createWebSignup } from '@prayertools/shared/subscriptions'
+import { createWebSignup, VERIFY_TOKEN_DAYS } from '@prayertools/shared/subscriptions'
 import type { OutgoingMail } from '@prayertools/shared/email/mail'
 import type { Cadence, CampaignCta, EndMode, Goal, StartMode, SubscriptionStatus, TranslatableText } from '@prayertools/shared/db/schema'
 import { createContext, type WorkerContext } from '../src/context'
@@ -162,6 +162,8 @@ export async function createSubscriber(env: TestEnv, orgId: string, campaignId: 
     const patch = {
       ...(o.status ? { status: o.status, unsubscribed_at: o.status === 'unsubscribed' ? new Date() : null } : {}),
       ...(o.createdAt ? { created_at: o.createdAt } : {}),
+      // A signup made in the past holds the confirmation link issued then.
+      ...(o.createdAt && o.verified === false ? { verify_expires_at: new Date(o.createdAt.getTime() + VERIFY_TOKEN_DAYS * 86_400_000) } : {}),
       ...(o.lastActivityAt !== undefined ? { last_activity_at: o.lastActivityAt } : {}),
       ...(o.cycleStartedAt !== undefined ? { checkin_cycle_started_at: o.cycleStartedAt } : {})
     }

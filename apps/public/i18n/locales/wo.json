@@ -396,6 +396,11 @@
     "body": "Dakkal ñaan ak {campaign} ak fàttali yi mu am? Say yeneen kampaañ ak {site} dinañu wéy.",
     "confirm": "Dakkal fàttali yu {campaign}"
   },
+  "restart": {
+    "title": "Tàmbaliwaat say fàttali",
+    "body": "Tàmbaliwaat say fàttali ñaan yu {site}?",
+    "confirm": "Tàmbaliwaat samay fàttali"
+  },
   "notice": {
     "checkin_yes": "Jërëjëf ci li nga nu yëgal! Wéyal ñaan — say fàttali dinañu wéy.",
     "checkin_sometimes": "Jërëjëf! Say fàttali dinañu wéy. Ñaanal saa yoo ko mënee.",
@@ -408,7 +413,8 @@
     "verify_invalid": "Lien bii ngir dëggal baaxul walla jeex na. Binduwaatal.",
     "deleted": "Say xibaar far nañu leen.",
     "not_found": "Gisunu li ngay wut.",
-    "notify_confirmed": "Jërëjëf! Dinañu la yónne benn email bu kampaañ bii tàmbaliwaatee."
+    "notify_confirmed": "Jërëjëf! Dinañu la yónne benn email bu kampaañ bii tàmbaliwaatee.",
+    "restarted": "Say fàttali tàmbaliwaat nañu"
   },
   "notfound": {
     "title": "Gisunu xët wi",

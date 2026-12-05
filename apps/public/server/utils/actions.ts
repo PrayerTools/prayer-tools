@@ -1,11 +1,11 @@
 // Link targets that act and then redirect: manage links, email verification,
-// check-in answers, draft previews and the WordPress-era URL shapes.
+// check-in answers, restart links, draft previews and the WordPress-era URL shapes.
 import type { H3Event } from 'h3'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { parseLink, personalToken } from '@prayertools/shared/links'
 import { hashToken } from '@prayertools/shared/tokens'
-import { createWebSignup, leaveCampaign, recordActivity, setSubscriptionStatus, verifySubscription } from '@prayertools/shared/subscriptions'
-import { findContactByEmail, primaryEmailOf } from '@prayertools/shared/crm'
+import { createWebSignup, leaveCampaign, recordActivity, restartSubscription, setSubscriptionStatus, signupTarget, verifySubscription } from '@prayertools/shared/subscriptions'
+import { primaryEmailOf } from '@prayertools/shared/crm'
 import { recordEvent } from '@prayertools/shared/stats'
 import { sitePath } from '@prayertools/shared/paths'
 import { campaignSegment } from '@prayertools/shared/campaigns'
@@ -104,8 +104,7 @@ export async function addTimesLink(event: H3Event, ctx: SiteContext, token: stri
     const campaign = data.campaigns.find(c => c.id === taken.campaignId)
     const state = campaign ? stateOf(data, campaign) : null
     if (!campaign || (state !== 'active' && state !== 'upcoming') || data.site.status === 'archived') return null
-    const contact = await findContactByEmail(tx, taken.request.email)
-    const owner = contact ? await tx.selectFrom('pt_subscription').select('id').where('contact_id', '=', contact.contactId).executeTakeFirst() : null
+    const { subscription: owner } = await signupTarget(tx, taken.request.email)
     if (owner?.id !== taken.subscriptionId) return null
     const res = await createWebSignup(tx, { ...taken.request, campaign, preVerified: true })
     return {
@@ -126,10 +125,26 @@ export async function addTimesLink(event: H3Event, ctx: SiteContext, token: stri
   return sendRedirect(event, `${path}?confirmed=1`, 302)
 }
 
-// Confirm link from the "notify me" email: the request starts counting.
+// Confirm link from the "notify me" email: the request starts counting, and
+// the address that opened it gets the site-updates consent.
 export async function notifyLink(event: H3Event, ctx: SiteContext, token: string) {
-  const ok = await withOrg(useDb(), ctx.orgId, async tx => !!(await confirmNotify(tx, token)))
+  const capture = { surface: 'notify_form', source: ctx.host, ip: clientIp(event), userAgent: getRequestHeader(event, 'user-agent') ?? null }
+  const ok = await withOrg(useDb(), ctx.orgId, async tx => !!(await confirmNotify(tx, token, capture)))
   return sendRedirect(event, ok ? '/notice/notify_confirmed' : '/notice/link_invalid', 302)
+}
+
+// The button on /restart/<token>, from the link a site's team emails to
+// someone who unsubscribed themselves: the person's own press restarts their
+// reminders. Opening the page (a GET) changes nothing.
+export async function restartPost(event: H3Event, ctx: SiteContext, token: string) {
+  const path = await withOrg(useDb(), ctx.orgId, async (tx) => {
+    const site = await tx.selectFrom('pt_site').select(['status', 'languages', 'default_language']).executeTakeFirst()
+    if (!site || site.status === 'archived') return null
+    const sub = await restartSubscription(tx, token)
+    if (!sub) return null
+    return sitePath({ lang: site.languages.includes(sub.language) ? sub.language : null, defaultLang: site.default_language, page: 'notice', rest: ['restarted'] })
+  })
+  return sendRedirect(event, path ?? '/notice/link_invalid', 303)
 }
 
 const ANSWERS: CheckinResponse[] = ['yes', 'sometimes', 'no']
@@ -144,7 +159,7 @@ export async function checkinAnswer(event: H3Event, ctx: SiteContext, token: str
     const sub = await tx.selectFrom('pt_subscription').select(['status']).where('id', '=', checkin.subscription_id).executeTakeFirst()
     if (!sub) return false
     if (answer === 'no') {
-      if (sub.status !== 'unsubscribed') await setSubscriptionStatus(tx, checkin.subscription_id, 'unsubscribed')
+      if (sub.status !== 'unsubscribed') await setSubscriptionStatus(tx, checkin.subscription_id, 'unsubscribed', 'person')
     } else {
       await tx.updateTable('pt_subscription').set({ checkin_cycle_started_at: now, last_activity_at: now, updated_at: now }).where('id', '=', checkin.subscription_id).execute()
       if (sub.status === 'inactive') await recordActivity(tx, checkin.subscription_id)
@@ -204,7 +219,7 @@ export async function unsubscribePost(event: H3Event, ctx: SiteContext, token: s
     ? await withOrg(useDb(), ctx.orgId, async (tx) => {
       const sub = await tx.selectFrom('pt_subscription').select(['id', 'status', 'user_id']).where('id', '=', link.subscriptionId).executeTakeFirst()
       if (!sub) return null
-      if (sub.status !== 'unsubscribed') await setSubscriptionStatus(tx, sub.id, 'unsubscribed')
+      if (sub.status !== 'unsubscribed') await setSubscriptionStatus(tx, sub.id, 'unsubscribed', 'person')
       return { userId: sub.user_id }
     })
     : null

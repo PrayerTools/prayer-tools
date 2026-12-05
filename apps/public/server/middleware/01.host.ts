@@ -12,7 +12,7 @@ import { useDb } from '../utils/db'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, limit, requestHost, setCache } from '../utils/request'
 import { buildSiteContext, resolveSiteCached } from '../utils/site-context'
 import { PREVIEW_COOKIE, previewCookieMatches, setPreviewCookie } from '../utils/cookies'
-import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, unsubscribePost, verifyLink } from '../utils/actions'
+import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, restartPost, unsubscribePost, verifyLink } from '../utils/actions'
 import { isLegacyPath } from '../utils/legacy-paths'
 import { isHealthPath } from '../lib/health'
 import { siteAliasTarget } from '../utils/site-alias'
@@ -181,6 +181,10 @@ export default defineEventHandler(async (event) => {
   if (event.method === 'POST' && first === 'l' && second && segs.length === 2) {
     limit(event, 'unsubscribe', 30, 60_000)
     return await leaveCampaignPost(event, ctx, second)
+  }
+  if (event.method === 'POST' && first === 'restart' && second && segs.length === 2) {
+    limit(event, 'restart', 30, 60_000)
+    return await restartPost(event, ctx, second)
   }
   if (!isGet) return
   if (first === 'm' && second && segs.length === 2) return await exchangeManageLink(event, ctx, second)
