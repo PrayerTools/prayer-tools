@@ -35,7 +35,8 @@ export async function ptSite(tx: Transaction<Database>) {
 }
 
 // BYPASSRLS connection for operator-only cross-site views (search all sites,
-// read all stories, review directory listings, retry jobs).
+// read all stories, review directory listings, retry jobs) and for checking
+// whether another site already sends its email from an address.
 let _adminDb: SharedDb | null = null
 export function ptAdminDb(): SharedDb {
   if (!_adminDb) {

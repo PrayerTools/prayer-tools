@@ -139,6 +139,44 @@ check('signup question created with CRM field', field.status === 200 && (await s
 const exported = await fetch(`${base}/api/pt/export.csv`, { headers: { cookie: owner, 'x-active-org': slugA } })
 check('export CSV downloads and is logged', exported.ok && (await sql`select 1 from pt_export_log where org_id = ${a.json.id}`).length === 1)
 
+// What a site may call itself: no reserved or platform names, and no address
+// another site already has or sends its email from.
+check('the platform\'s name is refused for a new site', (await api(owner, 'POST', '/api/pt/sites', { name: 'Prayer Tools', slug: `smoke-n-${run}` })).status === 400)
+check('an administrative slug is reserved', (await api(owner, 'POST', '/api/pt/sites', { name: 'Billing', slug: 'billing' })).status === 400)
+check('the platform\'s name is refused as a site name', (await api(owner, 'PATCH', '/api/pt/site', { name: 'prayer.tools' }, slugA)).status === 400)
+check('a reserved sending address is refused', (await api(owner, 'PATCH', '/api/pt/site', { email_identity: { from_local: 'noreply' } }, slugA)).status === 400)
+check('another site\'s address is refused as the sending address', (await api(owner, 'PATCH', '/api/pt/site', { email_identity: { from_local: slugB } }, slugA)).status === 400)
+check('the platform\'s name is refused as the sender name', (await api(owner, 'PATCH', '/api/pt/site', { email_identity: { from_name: 'PrayerTools' } }, slugA)).status === 400)
+const sender = `smoke-s-${run}`
+const identity = await api(owner, 'PATCH', '/api/pt/site', { email_identity: { from_local: sender, from_name: 'Smoke "A"\r\n<x>' } }, slugA)
+const stored = (await sql`select email_identity from pt_site where org_id = ${a.json.id}`)[0]?.email_identity
+check('the sender name is stored without quotes, line breaks and angle brackets', identity.status === 200 && stored?.from_local === sender && stored?.from_name === 'Smoke Ax', stored)
+check('a site\'s sending address is refused as another site\'s slug', (await api(other, 'PUT', '/api/pt/site/slug', { slug: sender }, slugB)).status === 409)
+check('a site\'s sending address is refused as a new site\'s slug', (await api(other, 'POST', '/api/pt/sites', { name: 'Taken', slug: sender })).status === 409)
+
+// A slug the tenancy route must refuse; an accepted one is put back so the later checks still find the site.
+async function slugRefused(cookie: string, current: string, slug: string): Promise<boolean> {
+  const res = await api(cookie, 'PATCH', `/api/o/${current}`, { slug }, current)
+  if (res.status === 200) await api(cookie, 'PATCH', `/api/o/${slug}`, { slug: current }, slug)
+  return res.status === 400
+}
+// The tenancy routes apply the same rules, and the directory follows a rename made there.
+check('the tenancy route refuses a reserved slug', await slugRefused(owner, slugA, 'billing'))
+check('the tenancy route refuses a slug another site sends from', await slugRefused(other, slugB, sender))
+check('the tenancy route refuses the platform\'s name', (await api(owner, 'PATCH', `/api/o/${slugA}`, { name: 'Prayer Tools' }, slugA)).status === 400)
+await sql`insert into pt_directory_entry (org_id, slug, name, status) values (${a.json.id}, ${slugA}, 'Smoke A', 'requested')`
+const slugA2 = `smoke-a2-${run}`
+const moved = await api(owner, 'PATCH', `/api/o/${slugA}`, { name: 'Smoke A renamed', slug: slugA2 }, slugA)
+const entry = (await sql`select slug, name from pt_directory_entry where org_id = ${a.json.id}`)[0]
+check('the directory follows a rename through the tenancy route', moved.status === 200 && entry?.slug === slugA2 && entry?.name === 'Smoke A renamed', { moved: moved.json, entry })
+await api(owner, 'PATCH', `/api/o/${slugA2}`, { slug: slugA }, slugA2)
+
+// Mailbox providers post one-click unsubscribes from their own origin.
+const oneClick = await fetch(`${base}/api/marketing/unsubscribe?token=invalid`, { method: 'POST', headers: { 'origin': 'https://mail.example', 'sec-fetch-site': 'cross-site', 'content-type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' })
+check('a one-click unsubscribe from another origin is accepted', oneClick.status === 200, oneClick.status)
+const crossOrigin = await fetch(`${base}/api/pt/site`, { method: 'PATCH', headers: { 'cookie': owner, 'x-active-org': slugA, 'origin': 'https://evil.example', 'sec-fetch-site': 'cross-site', 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Renamed from elsewhere' }) })
+check('a site edit from another origin is refused', crossOrigin.status === 403, crossOrigin.status)
+
 const del = await api(owner, 'DELETE', '/api/pt/site', { confirm: slugA }, slugA)
 check('owner deletes site A', del.status === 200, del.json)
 await api(other, 'DELETE', '/api/pt/site', { confirm: slugB }, slugB)
