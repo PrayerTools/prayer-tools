@@ -48,6 +48,10 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
   })
   // The name the chosen template suggested; a name the user typed stays when the template changes.
   const suggestedName = ref('')
+  // The name a template suggests for a campaign starting on `start`.
+  function templateName(key: string, start: string | null): string {
+    return key === 'ramadan' && start ? `Ramadan ${start.slice(0, 4)}` : (opts.fallbackName?.() ?? '')
+  }
   // How many days a dated campaign from the chosen personal template runs.
   const personalLength = ref<number | null>(null)
 
@@ -63,7 +67,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
       peopleGroup: c.people_group ?? '',
       placeWording: { ...c.place_wording }
     }
-    suggestedName.value = ''
+    suggestedName.value = c.name === templateName(draft.value.templateKey, c.start_date) ? c.name : ''
   }
 
   // A template fills its setup answers and suggested start date.
@@ -79,7 +83,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
     const start = d.setup.start_mode === 'date' ? suggestedStartDate(key, todayIn(d.timezone)) : null
     if (start) d.setup.start_date = start
     if (!d.name.trim() || d.name === suggestedName.value) {
-      suggestedName.value = key === 'ramadan' && start ? `Ramadan ${start.slice(0, 4)}` : (opts.fallbackName?.() ?? '')
+      suggestedName.value = templateName(key, start)
       d.name = suggestedName.value
     }
     fillEndDate()
