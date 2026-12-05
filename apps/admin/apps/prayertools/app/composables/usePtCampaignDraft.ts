@@ -12,6 +12,8 @@ export interface PtCampaignDraft {
   templateKey: string
   // One of the champion's own (or shared) templates the campaign starts from.
   personalTemplateId: string | null
+  // Set once a template is clicked or the draft comes from a campaign; the other answers wait for it.
+  templateChosen: boolean
   name: string
   setup: SetupDraft
   timezone: string
@@ -39,6 +41,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
   const draft = ref<PtCampaignDraft>({
     templateKey: 'generic',
     personalTemplateId: null,
+    templateChosen: false,
     name: '',
     setup: { start_mode: 'date', start_date: null, end_mode: 'date', end_date: null, length_days: null, goal: null, cadence: 'daily', track_time: SETUP_DEFAULTS.track_time, goal_target: null, slot_min: null },
     timezone: 'UTC',
@@ -60,6 +63,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
     draft.value = {
       templateKey: c.template_key ?? 'generic',
       personalTemplateId: null,
+      templateChosen: true,
       name: c.name,
       setup: { start_mode: c.start_mode, start_date: dates ? c.start_date : null, end_mode: c.end_mode, end_date: dates ? c.end_date : null, length_days: c.length_days, goal: c.goal, cadence: c.cadence, track_time: c.track_time, goal_target: c.goal_target, slot_min: c.slot_min ?? null },
       timezone: c.timezone,
@@ -75,6 +79,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
     const d = draft.value
     d.templateKey = key
     d.personalTemplateId = null
+    d.templateChosen = true
     personalLength.value = null
     const t = meta.value?.templates.find(x => x.key === key)
     if (!t) return
@@ -94,6 +99,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
     const d = draft.value
     d.templateKey = t.template_key ?? 'generic'
     d.personalTemplateId = t.id
+    d.templateChosen = true
     const { length_days, ...answers } = t.setup
     d.setup = { ...d.setup, ...answers }
     const dated = d.setup.start_mode === 'date' && d.setup.end_mode === 'date'

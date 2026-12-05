@@ -6,7 +6,7 @@ import { getTemplate, offeredTemplates, suggestedStartDate } from '@prayertools/
 import { addDays, daysBetween, todayIn } from '@prayertools/shared/dates'
 import type { PtPersonalTemplateOption } from '../composables/usePtCampaignDraft'
 
-const props = defineProps<{ timezone?: string, withPersonal?: boolean }>()
+const props = defineProps<{ timezone?: string, withPersonal?: boolean, chosen?: boolean }>()
 const model = defineModel<string>({ required: true })
 const personalId = defineModel<string | null>('personal', { default: null })
 const emit = defineEmits<{ choose: [key: string], choosePersonal: [template: PtPersonalTemplateOption] }>()
@@ -51,7 +51,7 @@ function choosePersonal(t: PersonalOption) {
   emit('choosePersonal', t)
 }
 
-const optionClass = (selected: boolean) => selected ? 'border-(--ui-primary) ring-1 ring-(--ui-primary) bg-(--ui-bg-elevated)' : 'border-(--ui-border) hover:bg-(--ui-bg-elevated)'
+const optionClass = (selected: boolean) => props.chosen && selected ? 'border-(--ui-primary) ring-1 ring-(--ui-primary) bg-(--ui-bg-elevated)' : 'border-(--ui-border) hover:bg-(--ui-bg-elevated)'
 </script>
 
 <template>
@@ -76,7 +76,7 @@ const optionClass = (selected: boolean) => selected ? 'border-(--ui-primary) rin
             type="button"
             class="w-full text-start rounded-lg border p-3 transition focus-visible:ring-2 focus-visible:ring-(--ui-primary)"
             :class="optionClass(!personalId && model === t.key)"
-            :aria-pressed="!personalId && model === t.key"
+            :aria-pressed="chosen && !personalId && model === t.key"
             @click="choose(t.key)"
           >
             <span class="flex items-start gap-2">
@@ -145,7 +145,7 @@ const optionClass = (selected: boolean) => selected ? 'border-(--ui-primary) rin
         type="button"
         class="w-full text-start rounded-lg border p-3 transition focus-visible:ring-2 focus-visible:ring-(--ui-primary)"
         :class="optionClass(!personalId && model === 'generic')"
-        :aria-pressed="!personalId && model === 'generic'"
+        :aria-pressed="chosen && !personalId && model === 'generic'"
         @click="choose('generic')"
       >
         <span class="flex items-center gap-2">
