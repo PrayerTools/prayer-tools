@@ -1,6 +1,15 @@
 # Production droplet (prayer.tools). Cloudflare proxies every host here, and
 # Caddy presents a Cloudflare origin certificate for each zone.
 
+# Idle connections to an app close after 4 s, before the app's own keep-alive
+# timeout (Node 5 s, Bun 10 s); otherwise Caddy can reuse one the app is
+# closing and answer 502, which it never retries for a POST.
+(idle_upstream) {
+	transport http {
+		keepalive 4s
+	}
+}
+
 # The two public server processes. Each visitor stays on one; the health check
 # uses /_health/live because /_health/ready queries the database, fails under
 # load, and would take both processes out at once.
@@ -9,6 +18,7 @@
 		lb_policy header CF-Connecting-IP
 		health_uri /_health/live
 		health_interval 5s
+		import idle_upstream
 	}
 }
 
@@ -19,7 +29,9 @@
 app.prayer.tools {
 	import prayer_tools_tls
 	encode zstd gzip
-	reverse_proxy 127.0.0.1:3000
+	reverse_proxy 127.0.0.1:3000 {
+		import idle_upstream
+	}
 }
 
 prayer.tools, *.prayer.tools {
