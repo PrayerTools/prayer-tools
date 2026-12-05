@@ -1,6 +1,7 @@
 import type { Kysely, Transaction } from 'kysely'
 import type { H3Event } from 'h3'
 import type { Database } from '#core/server/database/schema'
+import { getClientIp } from '#core/server/utils/client-ip'
 import { withOrgContext, type TenantContext } from '#tenant/server'
 import type { Db as SharedDb, Tx as SharedTx } from '@prayertools/shared/db/scope'
 import type { DB } from '@prayertools/shared/db/schema'
@@ -49,8 +50,10 @@ export function ptAppDb(db: Kysely<Database>): SharedDb {
   return db as unknown as SharedDb
 }
 
+// The visitor's address as core works it out, believing only trusted proxies.
 export function ptClientIp(event: H3Event): string | null {
-  return getHeader(event, 'cf-connecting-ip') || getHeader(event, 'x-forwarded-for')?.split(',')[0]?.trim() || getRequestIP(event) || null
+  const ip = getClientIp(event)
+  return ip === 'unknown' ? null : ip
 }
 
 // Route wrapper for site-scoped endpoints: reads the body before the org

@@ -2,6 +2,7 @@ import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
 import type { Database } from '#core/server/database/schema'
 import { db } from '#core/server/utils/database'
+import { getClientIp } from '#core/server/utils/client-ip'
 import { withUserContext } from '#core/server/utils/personal-apps'
 import { listUserOrgs, withOrgContext, withOrgScope, type TenantContext } from '#tenant/server'
 import { getMarketingHost } from '../../lib/registry'
@@ -144,8 +145,10 @@ export async function marketingSendableSites(userId: string): Promise<MarketingS
   return sendable
 }
 
+// The visitor's address as core works it out, believing only trusted proxies.
 export function marketingClientIp(event: H3Event): string | null {
-  return getHeader(event, 'cf-connecting-ip') || getHeader(event, 'x-forwarded-for')?.split(',')[0]?.trim() || getRequestIP(event) || null
+  const ip = getClientIp(event)
+  return ip === 'unknown' ? null : ip
 }
 
 // The chosen sites, each of which the user must be able to send from.

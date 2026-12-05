@@ -99,10 +99,11 @@ export async function forwardHeartbeat(eventId: string, seconds: number): Promis
 }
 
 // Visitor geo from Cloudflare's request headers, sent as a body field (never
-// forward cf-connecting-ip as a header).
+// forward cf-connecting-ip as a header). The address is read only behind a
+// trusted proxy, whose own entry is the last in X-Forwarded-For.
 export function geoFromHeaders(get: (name: string) => string | undefined | null): Geo | null {
   const geo: Geo = {}
-  const ip = get('cf-connecting-ip') || get('x-forwarded-for')?.split(',')[0]?.trim()
+  const ip = platformConfig().trustProxy ? get('cf-connecting-ip') || get('x-forwarded-for')?.split(',').at(-1)?.trim() : null
   if (ip) geo.ip = ip
   const map: [string, keyof Geo][] = [['cf-ipcountry', 'country'], ['cf-ipregion', 'region'], ['cf-ipcity', 'city'], ['cf-iplatitude', 'lat'], ['cf-iplongitude', 'lon']]
   for (const [h, k] of map) {
