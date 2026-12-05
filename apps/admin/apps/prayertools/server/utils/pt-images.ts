@@ -9,6 +9,7 @@ import sharp from 'sharp'
 import { S3Client } from '@bradenmacdonald/s3-lite-client'
 import { uploadToS3 } from '#core/server/utils/storage'
 import type { ImageCrop } from '@prayertools/shared/db/schema'
+import { AUDIO_FORMATS, VIDEO_FORMATS, audioFormat, videoFormat, type MediaFormat } from '@prayertools/shared/media-upload'
 
 const LOCAL_DIR = join(process.cwd(), '.data', 'uploads')
 
@@ -139,29 +140,25 @@ export async function ptProcessImage(input: Buffer): Promise<{ key: string, url:
   return { key: main.key, url: main.url, urlSmall: thumb.url, width: large.info.width, height: large.info.height }
 }
 
-export const PT_VIDEO_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' }
+export const PT_VIDEO_TYPES: Record<string, string> = Object.fromEntries(VIDEO_FORMATS.map(f => [f.type, f.ext]))
 
+// Stored under the accepted format's own type and extension, once the file's
+// first bytes show it is that format.
 export async function ptStoreVideo(input: Buffer, contentType: string): Promise<{ key: string, url: string }> {
-  const ext = PT_VIDEO_TYPES[contentType]
-  if (!ext) ptBadRequest('Upload an MP4, WebM or MOV video.')
-  return await store(input, `video.${ext}`, contentType, 'pt-videos')
+  const format = videoFormat(contentType)
+  if (!format) ptBadRequest('Upload an MP4, WebM or MOV video.')
+  if (!format.matches(input)) ptBadRequest('That file is not a video we can read.')
+  return await store(input, `video.${format.ext}`, format.type, 'pt-videos')
 }
 
 // Audio formats by extension: the type a file is stored and served as, and
 // the types browsers send for it.
-export const PT_AUDIO_FORMATS: Record<string, { type: string, sent: string[] }> = {
-  mp3: { type: 'audio/mpeg', sent: ['audio/mpeg', 'audio/mp3'] },
-  m4a: { type: 'audio/mp4', sent: ['audio/mp4', 'audio/x-m4a', 'audio/m4a'] },
-  ogg: { type: 'audio/ogg', sent: ['audio/ogg', 'application/ogg'] },
-  wav: { type: 'audio/wav', sent: ['audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave'] }
-}
+export const PT_AUDIO_FORMATS: Record<string, MediaFormat> = Object.fromEntries(AUDIO_FORMATS.map(f => [f.ext, f]))
 
 // A file sent without a usable type is recognised by its name's extension.
 export async function ptStoreAudio(input: Buffer, contentType: string, fileName = ''): Promise<{ key: string, url: string }> {
-  const named = fileName.split('.').pop()?.toLowerCase() ?? ''
-  const untyped = !contentType || contentType === 'application/octet-stream'
-  const ext = Object.keys(PT_AUDIO_FORMATS).find(e => PT_AUDIO_FORMATS[e]!.sent.includes(contentType))
-    ?? (untyped && named in PT_AUDIO_FORMATS ? named : null)
-  if (!ext) ptBadRequest('Upload an MP3, M4A, OGG or WAV file.')
-  return await store(input, `audio.${ext}`, PT_AUDIO_FORMATS[ext]!.type, 'pt-audio')
+  const format = audioFormat(contentType, fileName)
+  if (!format) ptBadRequest('Upload an MP3, M4A, OGG or WAV file.')
+  if (!format.matches(input)) ptBadRequest('That file is not an audio file we can read.')
+  return await store(input, `audio.${format.ext}`, format.type, 'pt-audio')
 }
