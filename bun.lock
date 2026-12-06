@@ -50,7 +50,7 @@
     },
     "apps/admin/_layers/ai": {
       "name": "@nuxtinator/ai",
-      "version": "0.10.3",
+      "version": "0.11.0",
       "dependencies": {
         "tinfoil": "^1.2.1",
       },
@@ -60,7 +60,7 @@
       "peerDependencies": {
         "@nuxt/kit": "^4.0.0",
         "h3": "^1.0.0",
-        "kysely": "^0.28.0",
+        "kysely": "^0.28.0 || ^0.29.0",
         "nuxt": "^4.0.0",
         "vue": "^3.0.0",
         "zod": "^4.1.8",
@@ -68,7 +68,7 @@
     },
     "apps/admin/_layers/core": {
       "name": "@nuxtinator/core",
-      "version": "5.0.1",
+      "version": "5.1.0",
       "dependencies": {
         "@bradenmacdonald/s3-lite-client": "^1.0.0",
         "@nuxtjs/i18n": "^10.6.0",
@@ -101,7 +101,7 @@
     },
     "apps/admin/_layers/crm": {
       "name": "@nuxtinator/crm",
-      "version": "0.6.2",
+      "version": "0.7.0",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
         "@nuxtinator/records": "*",
@@ -109,7 +109,7 @@
       "peerDependencies": {
         "@nuxt/kit": "^4.0.0",
         "h3": "^1.0.0",
-        "kysely": "^0.28.0",
+        "kysely": "^0.28.0 || ^0.29.0",
         "nuxt": "^4.0.0",
         "vue": "^3.0.0",
         "zod": "^4.1.8",
@@ -117,12 +117,14 @@
     },
     "apps/admin/_layers/feedback": {
       "name": "@nuxtinator/feedback",
-      "version": "1.14.0",
+      "version": "2.1.0",
       "dependencies": {
         "zod": "^4.1.8",
       },
       "optionalDependencies": {
         "@nuxtinator/core": "*",
+        "@nuxtinator/records": "*",
+        "@nuxtinator/views": "*",
       },
       "peerDependencies": {
         "h3": "^1.0.0",
@@ -133,7 +135,7 @@
     },
     "apps/admin/_layers/inbox": {
       "name": "@nuxtinator/inbox",
-      "version": "1.0.5",
+      "version": "1.1.0",
       "dependencies": {
         "croner": "^10.0.1",
         "dompurify": "^3.4.13",
@@ -152,7 +154,7 @@
       "peerDependencies": {
         "@nuxt/kit": "^4.0.0",
         "h3": "^1.0.0",
-        "kysely": "^0.28.0",
+        "kysely": "^0.28.0 || ^0.29.0",
         "nuxt": "^4.0.0",
         "vue": "^3.0.0",
         "zod": "^4.1.8",
@@ -160,18 +162,18 @@
     },
     "apps/admin/_layers/mail": {
       "name": "@nuxtinator/mail",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "dependencies": {
         "nodemailer": "^10.1.0",
         "postal-mime": "^4.2.1",
       },
       "peerDependencies": {
-        "kysely": "^0.28.0",
+        "kysely": "^0.28.0 || ^0.29.0",
       },
     },
     "apps/admin/_layers/mcp": {
       "name": "@nuxtinator/mcp",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.30.0",
         "zod": "^4.1.8",
@@ -198,21 +200,21 @@
     },
     "apps/admin/_layers/oauth": {
       "name": "@nuxtinator/oauth",
-      "version": "1.4.2",
+      "version": "1.5.0",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
       },
       "peerDependencies": {
         "@nuxt/ui": "^4.0.0",
         "h3": "^1.0.0",
-        "kysely": "^0.28.0",
+        "kysely": "^0.28.0 || ^0.29.0",
         "nuxt": "^4.0.0",
         "vue": "^3.0.0",
       },
     },
     "apps/admin/_layers/records": {
       "name": "@nuxtinator/records",
-      "version": "0.10.0",
+      "version": "0.12.0",
       "dependencies": {
         "fractional-indexing": "^3.2.0",
       },
@@ -222,7 +224,7 @@
       "peerDependencies": {
         "@nuxt/kit": "^4.0.0",
         "h3": "^1.0.0",
-        "kysely": "^0.28.0",
+        "kysely": "^0.28.0 || ^0.29.0",
         "nuxt": "^4.0.0",
         "vue": "^3.0.0",
         "zod": "^4.1.8",
@@ -230,7 +232,7 @@
     },
     "apps/admin/_layers/social-auth": {
       "name": "@nuxtinator/social-auth",
-      "version": "0.5.3",
+      "version": "0.6.0",
       "dependencies": {
         "jsonwebtoken": "^9.0.2",
       },
@@ -243,14 +245,14 @@
       "peerDependencies": {
         "@nuxt/ui": "^4.0.0",
         "h3": "^1.0.0",
-        "kysely": "^0.28.0",
+        "kysely": "^0.28.0 || ^0.29.0",
         "nuxt": "^4.0.0",
         "vue": "^3.0.0",
       },
     },
     "apps/admin/_layers/tenancy": {
       "name": "@nuxtinator/tenancy",
-      "version": "4.1.0",
+      "version": "4.2.0",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
       },
