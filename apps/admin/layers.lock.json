@@ -69,6 +69,13 @@
     "source": "github:Nuxtinator/nuxtinator/layers/apps/inbox",
     "tagPrefix": "@nuxtinator/inbox@"
   },
+  "views": {
+    "pkg": "@nuxtinator/views",
+    "version": "latest",
+    "ref": "@nuxtinator/views@0.9.1",
+    "source": "github:Nuxtinator/nuxtinator/layers/apps/views",
+    "tagPrefix": "@nuxtinator/views@"
+  },
   "feedback": {
     "pkg": "@nuxtinator/feedback",
     "version": "latest",

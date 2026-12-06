@@ -19,6 +19,8 @@ The alternative (Nuxtinator single-tenant, sites and teams built in prayer.tools
 | email provider | Nuxtinator, upgraded | One transport for every mail: reply-to, threading, attachments, `List-Unsubscribe`; separate sending domains for reminders / transactional and for marketing; bounce and complaint webhooks → global suppression |
 | CRM | Nuxtinator, upgraded | Each site's contacts, consent and consent proof log |
 | inbox | Nuxtinator | Each site's contact messages and stories as threads; replies by email |
+| feedback | Nuxtinator | The Prayer.Tools feedback board in the staff org: what the feedback button sends, as an inbox per project, with replies to the people who wrote |
+| views | Nuxtinator | Boards and tables over records; the feedback board's board view. Staff org only |
 | marketing | New Nuxtinator layer, ported from Doxa | Each site's campaign email, built on the CRM |
 | ai | Nuxtinator | AI translation and AI-drafted inbox replies |
 | prayer.tools | This repo | Sites, domains, campaigns, setup, content, libraries, landing page, intercessors, commitments, stats |
@@ -28,7 +30,7 @@ The public server and worker are not Nuxt layers. Logic they share with the admi
 ## Tenancy
 
 - **Org = site.** The org slug is the site slug (`{slug}.prayer.tools`); reserved names (`app`, `api`, `go`, `www`, …) are refused. Custom domains live in `site_domain`, keyed by org.
-- **Staff org** for the prayer.tools team: the platform CRM (champions, "news from Prayer.Tools" consent), platform inbox, platform email.
+- **Staff org** for the prayer.tools team: the platform CRM (champions, "news from Prayer.Tools" consent), platform inbox, platform email, and the feedback board (the Feedback and Views apps, which no site has).
 - **Roles:** owner, editor, mobilizer, translator, viewer as fixed tenancy roles (see [admin-app.md](admin-app.md)). Tenancy's custom roles and per-org role overrides are hidden.
 - **Apps:** every layer is on for every site: the apps are host-controlled and turned on when a site is created; site owners can't switch them.
 - **Invites and team screens** come from tenancy.
