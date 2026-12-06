@@ -401,6 +401,11 @@
     "body": "Riattivare i tuoi promemoria di preghiera da {site}?",
     "confirm": "Riattiva i miei promemoria"
   },
+  "confirm_identity": {
+    "title": "Conferma che sei tu",
+    "body": "Conferma l'accesso con {provider}",
+    "confirm": "Completa l'accesso"
+  },
   "notice": {
     "checkin_yes": "Grazie per avercelo detto! Continua a pregare — i tuoi promemoria continuano.",
     "checkin_sometimes": "Grazie! I tuoi promemoria continuano. Prega quando puoi.",

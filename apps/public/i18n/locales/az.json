@@ -401,6 +401,11 @@
     "body": "{site} saytından gələn dua xatırlatmalarınız yenidən başladılsın?",
     "confirm": "Xatırlatmalarımı yenidən başladın"
   },
+  "confirm_identity": {
+    "title": "Bunun siz olduğunuzu təsdiqləyin",
+    "body": "{provider} ilə daxil olmağınızı təsdiqləyin",
+    "confirm": "Daxil olmağı tamamlayın"
+  },
   "notice": {
     "checkin_yes": "Bizə bildirdiyiniz üçün təşəkkür edirik! Dua etməyə davam edin — xatırlatmalarınız davam edir.",
     "checkin_sometimes": "Təşəkkür edirik! Xatırlatmalarınız davam edir. İmkanınız olduqca dua edin.",

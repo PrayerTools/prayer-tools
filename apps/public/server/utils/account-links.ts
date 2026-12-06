@@ -39,9 +39,10 @@ export async function exchangeSignInLink(event: H3Event, code: string) {
   return sendRedirect(event, next.startsWith('/my') ? next : '/my', 302)
 }
 
-// `/my/confirm/<code>`: the emailed link that finishes a Google / Apple
-// sign-in to an account with admin access. Opening it proves the address,
-// links the identity to the account and signs the person in.
+// The button on `/my/confirm/<code>`, the page the emailed link opens to
+// finish a Google / Apple sign-in to an account with admin access. Pressing
+// it proves the address, links the identity to the account and signs the
+// person in. Opening the page (a GET, as mail scanners do) changes nothing.
 export async function confirmSocialSignIn(event: H3Event, code: string) {
   const row = await confirmIdentityLink(useDb(), code)
   if (!row) return myRedirect(event, { notice: 'link_invalid' })

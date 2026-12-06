@@ -401,6 +401,11 @@
     "body": "Bật lại lời nhắc cầu nguyện từ {site}?",
     "confirm": "Bật lại lời nhắc của tôi"
   },
+  "confirm_identity": {
+    "title": "Xác nhận đó là bạn",
+    "body": "Xác nhận đăng nhập bằng {provider}",
+    "confirm": "Hoàn tất đăng nhập"
+  },
   "notice": {
     "checkin_yes": "Cảm ơn bạn đã cho chúng tôi biết! Hãy tiếp tục cầu nguyện — lời nhắc của bạn vẫn tiếp tục.",
     "checkin_sometimes": "Cảm ơn bạn! Lời nhắc của bạn vẫn tiếp tục. Hãy cầu nguyện bất cứ khi nào bạn có thể.",

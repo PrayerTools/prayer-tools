@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { accountByEmail, accountForIdentity, confirmIdentityLink, issueIdentityLink, resetAdminAccess, type Account } from '@prayertools/shared/accounts'
-import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, takeAuthCode } from '@prayertools/shared/auth-codes'
+import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, peekAuthCode, takeAuthCode } from '@prayertools/shared/auth-codes'
 import { hashToken } from '@prayertools/shared/tokens'
 import { DAY } from '../src/util'
 import { cleanup, closeEnv, createSite, testEmail, testEnv, uid, type TestEnv } from './helpers'
@@ -88,10 +88,17 @@ describe('Google / Apple sign-in on the public server', () => {
     expect(minutes).toBeGreaterThan(IDENTITY_LINK_MINUTES - 1)
     expect(minutes).toBeLessThanOrEqual(IDENTITY_LINK_MINUTES)
 
+    // Opening the page, as a mail scanner does, links nothing and leaves the code working.
+    expect(await peekAuthCode(env.app, code, 'identity_link')).toMatchObject({ provider: 'google', used_at: null })
+    expect(await peekAuthCode(env.app, code, 'identity_link')).not.toBeNull()
+    expect(await peekAuthCode(env.app, code, 'sign_in')).toBeNull()
+    expect(await identitiesOf(account.id)).toEqual([])
+
     const row = await confirmIdentityLink(env.app, code)
     expect(row).toMatchObject({ user_id: account.id, return_to: '/my/continue?host=a.example&return=%2Fpray' })
     expect(await identitiesOf(account.id)).toEqual([{ provider: 'google', subject: profile.subject, email: account.email }])
     expect(await confirmIdentityLink(env.app, code)).toBeNull()
+    expect(await peekAuthCode(env.app, code, 'identity_link')).toBeNull()
     expect(await accountForIdentity(env.app, 'google', profile)).toMatchObject({ confirm: false, account: { id: account.id } })
     // The password someone verified stays: only an unproved account is reset.
     expect((await env.admin.selectFrom('users').select('password').where('id', '=', account.id).executeTakeFirstOrThrow()).password).toBe('hash')

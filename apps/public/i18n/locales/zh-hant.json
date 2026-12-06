@@ -401,6 +401,11 @@
     "body": "要重新開始 {site} 的禱告提醒嗎？",
     "confirm": "重新開始我的提醒"
   },
+  "confirm_identity": {
+    "title": "確認是您本人",
+    "body": "確認使用 {provider} 登入",
+    "confirm": "完成登入"
+  },
   "notice": {
     "checkin_yes": "謝謝您告訴我們！請繼續禱告，您的提醒會持續。",
     "checkin_sometimes": "謝謝！您的提醒會持續。有空時就禱告吧。",

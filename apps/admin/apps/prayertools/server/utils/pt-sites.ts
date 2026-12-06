@@ -202,7 +202,7 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
   if ('email_identity' in b) {
     ptNeed(ctx, 'pt.site.manage')
     const identity = ptIdentity(b.email_identity)
-    if (identity.from_local && await slugOfAnotherOrg(ptTx(tx), identity.from_local, ctx.orgId)) ptBadRequest('This sending address is another site\'s.')
+    if (identity.from_local && (await slugOfAnotherOrg(ptTx(tx), identity.from_local, ctx.orgId) || await ptSendingAddressTaken(identity.from_local, ctx.orgId))) ptBadRequest('This sending address is another site\'s.')
     patch.email_identity = jsonb(identity)
   }
   if ('settings' in b && b.settings && typeof b.settings === 'object') {

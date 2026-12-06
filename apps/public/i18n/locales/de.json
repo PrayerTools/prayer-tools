@@ -401,6 +401,11 @@
     "body": "Deine Gebetserinnerungen von {site} wieder starten?",
     "confirm": "Erinnerungen wieder starten"
   },
+  "confirm_identity": {
+    "title": "Bestätige, dass du es bist",
+    "body": "Bestätige das Einloggen mit {provider}",
+    "confirm": "Einloggen abschließen"
+  },
   "notice": {
     "checkin_yes": "Danke für deine Rückmeldung! Bete weiter – deine Erinnerungen laufen weiter.",
     "checkin_sometimes": "Danke! Deine Erinnerungen laufen weiter. Bete, wann immer du kannst.",

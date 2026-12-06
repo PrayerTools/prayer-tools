@@ -401,6 +401,11 @@
     "body": "Start your prayer reminders from {site} again?",
     "confirm": "Start my reminders again"
   },
+  "confirm_identity": {
+    "title": "Confirm it's you",
+    "body": "Confirm your sign-in with {provider}",
+    "confirm": "Finish signing in"
+  },
   "notice": {
     "checkin_yes": "Thank you for letting us know! Keep praying — your reminders continue.",
     "checkin_sometimes": "Thank you! Your reminders continue. Pray whenever you can.",

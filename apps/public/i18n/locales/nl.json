@@ -401,6 +401,11 @@
     "body": "Uw gebedsherinneringen van {site} weer aanzetten?",
     "confirm": "Mijn herinneringen weer aanzetten"
   },
+  "confirm_identity": {
+    "title": "Bevestig dat u het bent",
+    "body": "Bevestig het inloggen met {provider}",
+    "confirm": "Inloggen afronden"
+  },
   "notice": {
     "checkin_yes": "Bedankt dat u het ons laat weten! Blijf bidden — uw herinneringen gaan door.",
     "checkin_sometimes": "Dank u! Uw herinneringen gaan door. Bid wanneer u kunt.",

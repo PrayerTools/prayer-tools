@@ -48,6 +48,20 @@ export async function issueAuthCode(db: Db | Tx, input: {
   return code
 }
 
+// The code's row while it still works, without using it up.
+export async function peekAuthCode(db: Db | Tx, code: string, purpose: AuthCodePurpose): Promise<AuthCode | null> {
+  if (!code || code.length > 200) return null
+  const row = await db
+    .selectFrom('pt_auth_code')
+    .selectAll()
+    .where('code_hash', '=', hashToken(code))
+    .where('purpose', '=', purpose)
+    .where('used_at', 'is', null)
+    .where('expires_at', '>', new Date())
+    .executeTakeFirst()
+  return row ?? null
+}
+
 // Uses up a code. A hand-off code only works on the host it was issued for.
 export async function takeAuthCode(db: Db | Tx, code: string, purpose: AuthCodePurpose, host?: string): Promise<AuthCode | null> {
   if (!code || code.length > 200) return null

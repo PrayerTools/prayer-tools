@@ -398,6 +398,11 @@
     "body": "¿Reactivar tus recordatorios de oración de {site}?",
     "confirm": "Reactivar mis recordatorios"
   },
+  "confirm_identity": {
+    "title": "Confirma que eres tú",
+    "body": "Confirma tu inicio de sesión con {provider}",
+    "confirm": "Terminar de iniciar sesión"
+  },
   "notice": {
     "checkin_yes": "¡Gracias por avisarnos! Sigue orando: tus recordatorios continúan.",
     "checkin_sometimes": "¡Gracias! Tus recordatorios continúan. Ora cuando puedas.",

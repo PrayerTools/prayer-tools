@@ -401,6 +401,11 @@
     "body": "Reporniți mementourile de rugăciune de la {site}?",
     "confirm": "Reporniți mementourile"
   },
+  "confirm_identity": {
+    "title": "Confirmați că sunteți chiar dumneavoastră",
+    "body": "Confirmați autentificarea cu {provider}",
+    "confirm": "Încheiați autentificarea"
+  },
   "notice": {
     "checkin_yes": "Vă mulțumim că ne-ați anunțat! Continuați să vă rugați — mementourile continuă.",
     "checkin_sometimes": "Mulțumim! Mementourile continuă. Rugați-vă ori de câte ori puteți.",

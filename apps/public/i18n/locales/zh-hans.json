@@ -401,6 +401,11 @@
     "body": "重新开启 {site} 的祷告提醒？",
     "confirm": "重新开启我的提醒"
   },
+  "confirm_identity": {
+    "title": "确认是您本人",
+    "body": "确认使用 {provider} 登录",
+    "confirm": "完成登录"
+  },
   "notice": {
     "checkin_yes": "谢谢您告诉我们！请继续祷告，您的提醒会照常发送。",
     "checkin_sometimes": "谢谢！您的提醒会照常发送，有空的时候就祷告吧。",

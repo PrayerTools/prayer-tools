@@ -398,6 +398,11 @@
     "body": "Relancer vos rappels de prière de {site} ?",
     "confirm": "Relancer mes rappels"
   },
+  "confirm_identity": {
+    "title": "Confirmez que c'est vous",
+    "body": "Confirmez votre connexion avec {provider}",
+    "confirm": "Terminer la connexion"
+  },
   "notice": {
     "checkin_yes": "Merci de nous avoir répondu ! Continuez à prier — vos rappels continuent.",
     "checkin_sometimes": "Merci ! Vos rappels continuent. Priez quand vous le pouvez.",

@@ -99,11 +99,15 @@ export default defineEventHandler(async (event) => {
     // With PT_MARKETING_URL set, the marketing site owns "/"; otherwise the landing view renders.
     if ((pathname === '/' || pathname === '') && process.env.PT_MARKETING_URL) return sendRedirect(event, marketingUrl(), 302)
     if (pathname === '/' || pathname === '' || pathname === '/robots.txt' || pathname === '/privacy' || pathname === '/terms') return
-    const m = pathname.match(/^\/my\/(login|confirm|email|email-undo)\/([^/]+)$/)
+    const confirm = pathname.match(/^\/my\/confirm\/([^/]+)$/)
+    if (confirm && event.method === 'POST') {
+      limit(event, 'confirm', 30, 60_000)
+      return await confirmSocialSignIn(event, decodeURIComponent(confirm[1]!))
+    }
+    const m = pathname.match(/^\/my\/(login|email|email-undo)\/([^/]+)$/)
     if (m && isGet) {
       const code = decodeURIComponent(m[2]!)
       if (m[1] === 'login') return await exchangeSignInLink(event, code)
-      if (m[1] === 'confirm') return await confirmSocialSignIn(event, code)
       return m[1] === 'email' ? await confirmEmailChange(event, code) : await undoEmailChange(event, code)
     }
     if (pathname === '/my/continue' && isGet) return await continueToSite(event)

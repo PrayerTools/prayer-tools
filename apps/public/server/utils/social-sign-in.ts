@@ -19,6 +19,11 @@ import { background, limit, requestScheme } from './request'
 export type SocialProvider = 'google' | 'apple'
 
 const PROVIDER_NAMES: Record<SocialProvider, string> = { google: 'Google', apple: 'Apple' }
+
+export function socialProviderName(provider: SocialProvider): string {
+  return PROVIDER_NAMES[provider]
+}
+
 const FLOW_COOKIE = 'pt_social'
 const FLOW_SECONDS = 600
 const CANCELLED = new Set(['access_denied', 'user_cancelled_authorize'])

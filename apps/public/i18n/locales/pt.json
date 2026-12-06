@@ -398,6 +398,11 @@
     "body": "Retomar seus lembretes de oração de {site}?",
     "confirm": "Retomar meus lembretes"
   },
+  "confirm_identity": {
+    "title": "Confirme que é você",
+    "body": "Confirme que é você para entrar com {provider}",
+    "confirm": "Terminar de entrar"
+  },
   "notice": {
     "checkin_yes": "Obrigado por nos contar! Continue orando — seus lembretes continuam.",
     "checkin_sometimes": "Obrigado! Seus lembretes continuam. Ore sempre que puder.",

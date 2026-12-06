@@ -401,6 +401,11 @@
     "body": "Aktifkan lagi pengingat doa Anda dari {site}?",
     "confirm": "Aktifkan lagi pengingat saya"
   },
+  "confirm_identity": {
+    "title": "Pastikan bahwa ini Anda",
+    "body": "Konfirmasi proses masuk Anda dengan {provider}",
+    "confirm": "Selesaikan proses masuk"
+  },
   "notice": {
     "checkin_yes": "Terima kasih atas kabarnya! Teruslah berdoa — pengingat Anda tetap berlanjut.",
     "checkin_sometimes": "Terima kasih! Pengingat Anda tetap berlanjut. Berdoalah kapan pun Anda bisa.",

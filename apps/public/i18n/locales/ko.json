@@ -401,6 +401,11 @@
     "body": "{site}의 기도 알림을 다시 받으시겠어요?",
     "confirm": "알림 다시 받기"
   },
+  "confirm_identity": {
+    "title": "본인 확인",
+    "body": "{provider} 로그인 확인",
+    "confirm": "로그인 완료하기"
+  },
   "notice": {
     "checkin_yes": "알려 주셔서 감사합니다! 계속 기도해 주세요. 알림은 계속 발송됩니다.",
     "checkin_sometimes": "감사합니다! 알림은 계속 발송됩니다. 할 수 있을 때 기도해 주세요.",

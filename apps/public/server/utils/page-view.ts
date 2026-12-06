@@ -6,8 +6,9 @@ import { buildSiteResponse } from './views'
 import { buildMyView } from './my'
 import { sessionUserId } from './account-session'
 import { siteForHandoff } from './account-links'
-import { socialProviders } from './social-sign-in'
-import { safeReturnPath } from '@prayertools/shared/auth-codes'
+import { isSocialProvider, socialProviderName, socialProviders } from './social-sign-in'
+import { peekAuthCode, safeReturnPath } from '@prayertools/shared/auth-codes'
+import { useDb } from './db'
 import { UI_LANGUAGES, feedbackConfig } from './site-data'
 import type { SiteContext } from './site-context'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, SHARED_CACHE, setCache } from './request'
@@ -25,6 +26,14 @@ export async function buildPlatformResponse(event: H3Event, fullPath: string): P
   if (url.pathname === '/') return { host: 'platform', lang, donateUrl: platformConfig().donateUrl, page: { kind: 'home', adminUrl: platformConfig().adminUrl }, status: 200, cache: 'private', title: 'Prayer.Tools' }
   // Legal pages are written in English only.
   if (url.pathname === '/privacy' || url.pathname === '/terms') return { host: 'platform', lang: 'en', donateUrl: platformConfig().donateUrl, page: { kind: 'legal', doc: url.pathname === '/privacy' ? 'privacy' : 'terms' }, status: 200, cache: 'private', title: 'Prayer.Tools' }
+  const confirmPath = url.pathname.match(/^\/my\/confirm\/([^/]+)$/)
+  if (confirmPath) {
+    // The provider's name for a code that still works; null shows the page's invalid-link notice.
+    const code = decodeURIComponent(confirmPath[1]!)
+    const row = await peekAuthCode(useDb(), code, 'identity_link')
+    const provider = row?.provider && isSocialProvider(row.provider) ? socialProviderName(row.provider) : null
+    return { host: 'platform', lang, donateUrl: platformConfig().donateUrl, page: { kind: 'confirm_identity', code, provider }, status: 200, cache: 'private', title: 'Prayer.Tools' }
+  }
   if (url.pathname !== '/my') return { host: 'platform', lang, donateUrl: platformConfig().donateUrl, page: { kind: 'not_found' }, status: 404, cache: 'private', title: 'Prayer.Tools' }
   const notice = url.searchParams.get('notice')
   // Where to go once signed in: a hand-off to a site or the admin app.

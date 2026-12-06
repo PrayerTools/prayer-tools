@@ -401,6 +401,11 @@
     "body": "Tàmbaliwaat say fàttali ñaan yu {site}?",
     "confirm": "Tàmbaliwaat samay fàttali"
   },
+  "confirm_identity": {
+    "title": "Dëggal ne yow la",
+    "body": "Dëggal sa dugg ak {provider}",
+    "confirm": "Mottali dugg gi"
+  },
   "notice": {
     "checkin_yes": "Jërëjëf ci li nga nu yëgal! Wéyal ñaan — say fàttali dinañu wéy.",
     "checkin_sometimes": "Jërëjëf! Say fàttali dinañu wéy. Ñaanal saa yoo ko mënee.",
