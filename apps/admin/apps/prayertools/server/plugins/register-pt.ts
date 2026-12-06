@@ -42,6 +42,8 @@ export default defineNitroPlugin(() => {
   configureApp('inbox', { order: 60, defaultStatus: 'host_controlled', category: 'communication' })
   configureApp('marketing', { title: 'Email', order: 70, category: 'communication' })
   configureApp('feedback', { defaultStatus: 'host_controlled', category: 'communication' })
+  // Feedback's project board is a view, so the staff org has Views on too (PT_STAFF_ORG_APPS); sites don't.
+  configureApp('views', { defaultStatus: 'host_controlled', category: 'communication' })
   registerApp({ id: PT_STAFF_APP, title: 'Staff', path: '/settings', icon: 'i-lucide-shield', requiredPermission: 'org.settings.access', order: 95, defaultStatus: 'host_controlled', category: 'manage' })
   // Sites use the record kernel only through CRM contacts; its own app (items, tasks) stays off.
   configureApp('records', { defaultStatus: 'disabled' })

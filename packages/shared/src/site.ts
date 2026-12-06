@@ -169,8 +169,8 @@ export async function enableSiteApps(db: Db | Tx, orgId: string): Promise<void> 
 // The staff org's app: rail links to the org settings shell, which sites don't offer.
 export const PT_STAFF_APP = 'staff'
 
-// Apps the staff org has on. It is not a site, so the Site app is off.
-export const PT_STAFF_ORG_APPS = ['crm', 'inbox', 'marketing', 'feedback', PT_STAFF_APP] as const
+// Apps the staff org has on; Views holds Feedback's project boards. It is not a site, so the Site app is off.
+export const PT_STAFF_ORG_APPS = ['crm', 'inbox', 'marketing', 'feedback', 'views', PT_STAFF_APP] as const
 
 // Sets the staff org's apps to PT_STAFF_ORG_APPS, leaving the Site app off.
 export async function setStaffOrgApps(db: Db | Tx, orgId: string): Promise<void> {

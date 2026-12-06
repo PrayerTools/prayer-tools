@@ -111,8 +111,9 @@ export default defineNuxtConfig({
     s3PublicBaseUrl: process.env.S3_PUBLIC_BASE_URL || '',
     secretEncryptionKey: process.env.NUXT_SECRET_ENCRYPTION_KEY || '',
     mcpServerName: process.env.MCP_SERVER_NAME || 'Prayer.Tools',
-    // The CRM holds intercessors' contact details, which AI clients never get.
-    mcpDisabledApps: ['crm'],
+    // The CRM holds intercessors' contact details, which AI clients never get;
+    // a view can list contacts too, and the feedback tools already reach the staff org's board.
+    mcpDisabledApps: ['crm', 'views'],
     public: {
       appName: process.env.APP_TITLE || 'Prayer.Tools',
       nodeEnv: process.env.NODE_ENV || '',

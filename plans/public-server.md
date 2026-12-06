@@ -147,6 +147,7 @@ One place where a person manages their account and every campaign they pray in.
 ## Feedback
 
 - The feedback widget (the Nuxtinator feedback layer's web component) is on every site page and goes to the Prayer.Tools board: bugs, ideas, problems with the site or app, unsafe content. It says so, pointing campaign questions to Contact.
+- Someone who leaves an email address with their feedback gets an email with a private link to their own feedback page on the admin app: their open feedback and the team's replies, where they can answer. The team's replies arrive by email too. No account is needed; the link is the key.
 - The site's contact form goes to the champion's inbox: questions about the campaign, typos in its content.
 - Context attached automatically: site and campaign id, page and content day, language, browser or app version, the logged-in champion if any.
 

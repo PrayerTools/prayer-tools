@@ -270,6 +270,24 @@
         "zod",
       ],
     },
+    "apps/admin/_layers/views": {
+      "name": "@nuxtinator/views",
+      "version": "0.9.1",
+      "dependencies": {
+        "fractional-indexing": "^3.2.0",
+      },
+      "optionalDependencies": {
+        "@nuxtinator/core": "*",
+        "@nuxtinator/records": "*",
+      },
+      "peerDependencies": {
+        "h3": "^1.0.0",
+        "kysely": "^0.28.0 || ^0.29.0",
+        "nuxt": "^4.0.0",
+        "vue": "^3.0.0",
+        "zod": "^4.1.8",
+      },
+    },
     "apps/cli": {
       "name": "@prayertools/cli",
       "bin": {
@@ -739,6 +757,8 @@
     "@nuxtinator/social-auth": ["@nuxtinator/social-auth@workspace:apps/admin/_layers/social-auth"],
 
     "@nuxtinator/tenancy": ["@nuxtinator/tenancy@workspace:apps/admin/_layers/tenancy"],
+
+    "@nuxtinator/views": ["@nuxtinator/views@workspace:apps/admin/_layers/views"],
 
     "@nuxtjs/color-mode": ["@nuxtjs/color-mode@4.0.1", "", { "dependencies": { "@nuxt/kit": "^4.4.6", "exsolve": "^1.0.8", "pathe": "^2.0.3", "pkg-types": "^2.3.1", "semver": "^7.8.1" } }, "sha512-eiA7hWXi5zNHaYKyJFCGF6i0wFZtuvR7KDXZ6jiSvwxjCpRFwphrw0MOSmNfArTSSsT1wpW+/2H92cejeVfUlg=="],
 
