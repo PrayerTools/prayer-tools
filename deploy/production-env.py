@@ -46,6 +46,7 @@ ROUTES = {
     'PT_GO_CRM_URL': ['worker'],
     'PT_GO_CRM_TOKEN': ['worker'],
     'PT_GO_CRM_SITE': ['worker'],
+    'PT_GO_CRM_WEBHOOK_SECRET': ['admin'],
 }
 
 # The admin image is built without env, so these runtimeConfig keys are also

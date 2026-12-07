@@ -154,10 +154,10 @@ async function deleteAll() {
   }
 }
 
-async function setNews(grant: boolean, path = '/api/my/news') {
+async function setNews(grant: boolean, path = '/api/my/news', purpose?: string) {
   busy.value = true
   try {
-    await $fetch(path, { method: 'POST', body: { grant, language: props.lang } })
+    await $fetch(path, { method: 'POST', body: { grant, language: props.lang, ...(purpose ? { purpose } : {}) } })
     toast.add({ title: t('manage.saved'), color: 'success', icon: 'i-lucide-check' })
     await refreshNuxtData(`view:${route.path}`)
   } catch {
@@ -336,7 +336,8 @@ function languageItems(s: MySiteView) {
           <section class="space-y-3" aria-labelledby="my-emails">
             <h2 id="my-emails" class="text-xl font-semibold tracking-tight">{{ t('my.emails_title') }}</h2>
             <div class="my-card rounded-lg bg-white p-6 space-y-2">
-              <USwitch :model-value="my.news" :label="t('consent.platform_news')" @update:model-value="v => setNews(!!v)" />
+              <USwitch :model-value="my.news.platform_news" :label="t('consent.prayer_tools_news')" @update:model-value="v => setNews(!!v, '/api/my/news', 'platform_news')" />
+              <USwitch :model-value="my.news.go_news" :label="t('consent.go_news')" @update:model-value="v => setNews(!!v, '/api/my/news', 'go_news')" />
               <USwitch v-if="my.championUpdates !== null" :model-value="my.championUpdates" :label="t('consent.champion_updates')" @update:model-value="v => setNews(!!v, '/api/my/champion-updates')" />
               <template v-for="s in my.sites" :key="s.subscriptionId">
                 <USwitch :model-value="s.siteUpdates" :label="t('consent.site_updates', { site: s.name })" @update:model-value="v => call(s, 'consent', 'POST', { purpose: 'site_updates', grant: !!v })" />

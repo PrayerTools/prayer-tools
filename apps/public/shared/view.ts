@@ -258,8 +258,8 @@ export interface MyView {
   // `canChangeEmail` is false for an operator, whose address changes in the admin app.
   // `language` is the one Prayer.Tools writes to them in (null: not known).
   account: { name: string, email: string | null, avatar: string | null, language: string | null, canChangeEmail: boolean } | null
-  // News from Prayer.Tools.
-  news: boolean
+  // News from Prayer.Tools and Gospel Ambition News, by consent purpose.
+  news: { platform_news: boolean, go_news: boolean }
   // Updates for champions; null when the account hasn't created a site.
   championUpdates: boolean | null
   sites: MySiteView[]

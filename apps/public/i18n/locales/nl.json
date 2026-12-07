@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "Stuur mij nieuws van {site}",
-    "platform_news": "Ontvang nieuws van Prayer.Tools over aankomende gebedscampagnes en af en toe communicatie van GospelAmbition.org",
+    "platform_news": "Ontvang nieuws van Prayer.Tools en af en toe communicatie van GospelAmbition.org",
+    "prayer_tools_news": "Nieuws van Prayer.Tools",
+    "go_news": "Af en toe communicatie van GospelAmbition.org",
     "champion_updates": "Stuur mij updates voor campagneleiders"
   },
   "stats": {

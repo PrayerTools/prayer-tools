@@ -252,7 +252,9 @@
   },
   "consent": {
     "site_updates": "Recevoir des nouvelles de {site}",
-    "platform_news": "Recevez des nouvelles et des opportunités de Prayer.Tools, ainsi que des communications occasionnelles de GospelAmbition.org",
+    "platform_news": "Recevez des nouvelles de Prayer.Tools, ainsi que des communications occasionnelles de GospelAmbition.org",
+    "prayer_tools_news": "Nouvelles de Prayer.Tools",
+    "go_news": "Communications occasionnelles de GospelAmbition.org",
     "champion_updates": "Recevoir les nouvelles pour les responsables de campagne"
   },
   "stats": {

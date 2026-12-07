@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "{site} నుండి నాకు సమాచారం పంపండి",
-    "platform_news": "రాబోవు ప్రార్థనా క్యాంపెయిన్ లను గూర్చి Prayer.Tools నుండి సమాచారమును, GospelAmbition.org నుండి అప్పుడప్పుడు పత్రికలను పొందండి",
+    "platform_news": "Prayer.Tools నుండి సమాచారమును, GospelAmbition.org నుండి అప్పుడప్పుడు పత్రికలను పొందండి",
+    "prayer_tools_news": "Prayer.Tools నుండి సమాచారము",
+    "go_news": "GospelAmbition.org నుండి అప్పుడప్పుడు పత్రికలు",
     "champion_updates": "ప్రచార నాయకుల కోసం అప్‌డేట్‌లు నాకు పంపండి"
   },
   "stats": {

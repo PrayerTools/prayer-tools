@@ -6,6 +6,7 @@
 import { createHash } from 'node:crypto'
 import { sql } from 'kysely'
 import type { Db, Tx } from './db/scope'
+import { GO_CRM_PURPOSE_LISTS, GO_CRM_SOURCE, queueGoCrm } from './go-crm'
 
 // Records created without a logged-in user (public signups) are attributed
 // to this system account. It has no password, so it can never log in.
@@ -19,6 +20,8 @@ export const CONTACT_EMAIL_FIELD = 'contact_email'
 // `custom:<key>`.
 export const PURPOSE_SITE_UPDATES = 'site_updates'
 export const PURPOSE_PLATFORM_NEWS = 'platform_news'
+// Gospel Ambition News, held in the staff org next to News from Prayer.Tools.
+export const PURPOSE_GO_NEWS = 'go_news'
 // Prayer.Tools updates to champions, held in the staff org. Opt-out: every
 // champion gets them until they unsubscribe.
 export const PURPOSE_CHAMPION_UPDATES = 'champion_updates'
@@ -29,7 +32,7 @@ export const customPurpose = (key: string) => `custom:${key}`
 // Wording shown with each consent box, versioned so the proof log records
 // exactly what the person agreed to.
 export const CONSENT_WORDING_VERSION = '2026-09'
-// News from Prayer.Tools names Gospel Ambition's communication too.
+// Version of the News from Prayer.Tools wording, which also names Gospel Ambition's communication.
 export const PLATFORM_NEWS_WORDING_VERSION = '2026-12'
 
 export async function ensureSystemUser(db: Db | Tx): Promise<void> {
@@ -260,6 +263,11 @@ export async function setConsent(tx: Tx, channelId: string, purpose: string, gra
       meta: sql`${JSON.stringify(meta)}::text::jsonb`
     })
     .execute()
+  // A news withdrawal reaches the Gospel Ambition CRM, unless it came from there.
+  const list = GO_CRM_PURPOSE_LISTS[purpose]
+  if (list && !grant && capture.source !== GO_CRM_SOURCE) {
+    await queueGoCrm(tx, { kind: 'unsubscribe', channelId, contactId: null, lists: [list] })
+  }
   return true
 }
 

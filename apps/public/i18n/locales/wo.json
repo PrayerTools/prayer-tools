@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "Yónne ma xibaar yu {site}",
-    "platform_news": "Jot xibaar yu Prayer.Tools ci kàmpaañi ñaan yiy ñëw, ak ay bataaxal yu GospelAmbition.org",
+    "platform_news": "Jot xibaar yu Prayer.Tools, ak ay bataaxal yu GospelAmbition.org",
+    "prayer_tools_news": "Xibaar yu Prayer.Tools",
+    "go_news": "Ay bataaxal yu GospelAmbition.org",
     "champion_updates": "Yónne ma xibaar yu ñiy jiite kampaañ yi"
   },
   "stats": {

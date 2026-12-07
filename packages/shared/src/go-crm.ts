@@ -1,16 +1,17 @@
-// Sends intercessors who ask for News from Prayer.Tools, and champions, to the
-// Gospel Ambition CRM (a Disciple.Tools site), as the WordPress campaigns did.
-// The CRM adds Gospel Ambition News to anyone on Prayer.Tools News (list_23).
-// Requests go from the worker's `go_crm` job; the CRM's address and its site
-// link token live only in the worker's env.
-import { createHash } from 'node:crypto'
+// Keeps the Gospel Ambition CRM (a Disciple.Tools site) in step with News from
+// Prayer.Tools and Gospel Ambition News, and sends it champions. Requests go
+// from the worker's `go_crm` job, whose payload holds ids only; the CRM's
+// address and its site link token live only in the worker's env. The CRM tells
+// the admin app about changes made there (`verifyGoCrmSignature`).
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { addDays } from './dates'
-import { contentTemplateKey, RAMADAN_START_DATES } from './setup'
+import { RAMADAN_START_DATES } from './setup'
 import type { Db, Tx } from './db/scope'
 import { enqueue } from './jobs'
 
 export const GO_CRM_LISTS = {
   prayerToolsNews: 'list_23',
+  goNews: 'list_22',
   campaignSubscriber: 'list_29',
   ramadanSubscriber: 'list_31',
   campaignCreator: 'list_27',
@@ -23,6 +24,18 @@ export const GO_CRM_RAMADAN_YEAR_LISTS: Record<number, { subscriber: string, cha
   2026: { subscriber: 'list_43', champion: 'list_44' },
   2027: { subscriber: 'list_54', champion: 'list_55' }
 }
+
+// The CRM list each news consent purpose stands for.
+export const GO_CRM_PURPOSE_LISTS: Record<string, string> = {
+  platform_news: GO_CRM_LISTS.prayerToolsNews,
+  go_news: GO_CRM_LISTS.goNews
+}
+
+// The consent source of changes the CRM reports; these are never sent back to it.
+export const GO_CRM_SOURCE = 'Gospel Ambition CRM'
+
+// Marks requests from prayer.tools, so the CRM doesn't report their changes back.
+const ORIGIN = 'prayer.tools'
 
 export interface GoCrmConfig {
   url: string
@@ -47,40 +60,60 @@ export function goCrmTransferToken(cfg: GoCrmConfig, now: Date): string {
   return md5(md5(cfg.token + new URL(cfg.url).host + cfg.site) + hour)
 }
 
-// The Ramadan year of a campaign whose content is Ramadan's; null for other
-// campaigns. `year` is null when the dates don't place it.
-export function ramadanOf(c: Parameters<typeof contentTemplateKey>[0]): { year: number | null } | null {
-  if (contentTemplateKey(c) !== 'ramadan') return null
+export interface RamadanCampaign {
+  template_key: string | null
+  start_date: string | null
+  end_date: string | null
+}
+
+// The Ramadan a campaign made from the Ramadan template covers: the one its
+// dates overlap, else the next on or after its start. Null for other templates;
+// `year` is null without a start date.
+export function ramadanOf(c: RamadanCampaign): { year: number | null } | null {
+  if (c.template_key !== 'ramadan') return null
   const start = c.start_date
   if (!start) return { year: null }
   const end = c.end_date ?? start
   const d = RAMADAN_START_DATES.find(d => start <= addDays(d, 29) && end >= d)
+    ?? RAMADAN_START_DATES.find(d => d >= start)
   return { year: Number((d ?? start).slice(0, 4)) }
 }
 
+// A News from Prayer.Tools opt-in: the staff org's contact and the address it
+// opted in with, and the campaign it was asked for in.
 export interface GoCrmNewsJob {
   kind: 'news'
-  email: string
-  name: string | null
-  source: string
-  campaignName: string | null
-  ramadan: boolean
-  ramadanYear: number | null
+  contactId: string
+  channelId: string
+  campaignId: string | null
 }
 
+// A champion: the site's owner. Without a campaign it is the new site; with
+// one, the site's Ramadan campaign.
 export interface GoCrmChampionJob {
   kind: 'champion'
-  userId: string
   orgId: string
-  // Site creation sends the site's link; a Ramadan campaign adds the Ramadan champion lists.
-  ramadan: boolean
-  ramadanYear: number | null
+  campaignId: string | null
 }
 
-export type GoCrmJob = GoCrmNewsJob | GoCrmChampionJob
+// One news list turned on or off for an address, outside signup (My prayer,
+// unsubscribe links).
+export interface GoCrmListJob {
+  kind: 'subscribe' | 'unsubscribe'
+  channelId: string
+  contactId: string | null
+  lists: string[]
+}
+
+export type GoCrmJob = GoCrmNewsJob | GoCrmChampionJob | GoCrmListJob
 
 export async function queueGoCrm(db: Db | Tx, job: GoCrmJob, opts: { orgId?: string | null, scheduledAt?: Date } = {}): Promise<void> {
   await enqueue(db, 'go_crm', { ...job }, { orgId: opts.orgId ?? null, scheduledAt: opts.scheduledAt, maxAttempts: 5 })
+}
+
+export interface GoCrmPerson {
+  email: string
+  name: string | null
 }
 
 export interface GoCrmRequest {
@@ -89,43 +122,73 @@ export interface GoCrmRequest {
   body: Record<string, unknown>
 }
 
-// POST /wp-json/crm-email/create: subscribes the address to the lists.
-export function newsRequest(job: GoCrmNewsJob): GoCrmRequest {
-  const lists: string[] = [GO_CRM_LISTS.prayerToolsNews, GO_CRM_LISTS.campaignSubscriber]
+// POST /wp-json/crm-email/create: subscribes the address to both news lists,
+// which the signup box names, and the campaign lists.
+export function newsRequest(person: GoCrmPerson, campaign: { name: string, ramadan: { year: number | null } | null } | null): GoCrmRequest {
+  const lists: string[] = [GO_CRM_LISTS.prayerToolsNews, GO_CRM_LISTS.goNews, GO_CRM_LISTS.campaignSubscriber]
   const tags: string[] = []
-  if (job.ramadan) {
+  if (campaign?.ramadan) {
     lists.push(GO_CRM_LISTS.ramadanSubscriber)
-    const year = job.ramadanYear ? GO_CRM_RAMADAN_YEAR_LISTS[job.ramadanYear] : undefined
+    const year = campaign.ramadan.year ? GO_CRM_RAMADAN_YEAR_LISTS[campaign.ramadan.year] : undefined
     if (year) lists.push(year.subscriber)
     tags.push('p4m_ramadan_subscriber')
   }
   return {
     path: '/wp-json/crm-email/create',
     body: {
-      email: job.email,
-      name: job.name ?? '',
-      source: job.source,
+      email: person.email,
+      name: person.name ?? '',
+      source: 'p4m_campaign_signup',
       lists,
+      exact_lists: true,
+      origin: ORIGIN,
       ...(tags.length ? { tags } : {}),
-      ...(job.campaignName ? { named_tags: { p4m_campaign_name: job.campaignName } } : {})
+      ...(campaign ? { named_tags: { p4m_campaign_name: campaign.name } } : {})
     }
   }
 }
 
+// POST /wp-json/crm-email/create with only the given lists.
+export function subscribeRequest(person: GoCrmPerson, lists: string[]): GoCrmRequest {
+  return {
+    path: '/wp-json/crm-email/create',
+    body: { email: person.email, name: person.name ?? '', source: 'p4m_campaign_signup', lists, exact_lists: true, origin: ORIGIN }
+  }
+}
+
+// POST /wp-json/crm-email/unsubscribe.
+export function unsubscribeRequest(email: string, lists: string[]): GoCrmRequest {
+  return { path: '/wp-json/crm-email/unsubscribe', body: { email, lists, source: ORIGIN, origin: ORIGIN } }
+}
+
+export type GoCrmListState = 'subscribed' | 'unsubscribed' | null
+
+export interface GoCrmStatus {
+  email: string
+  lists: Record<string, GoCrmListState>
+  unsubscribed_from_all: boolean
+}
+
+// POST /wp-json/crm-email/status: the news lists of the addresses the CRM knows.
+export function statusRequest(emails: string[]): GoCrmRequest {
+  return { path: '/wp-json/crm-email/status', body: { emails, lists: Object.values(GO_CRM_PURPOSE_LISTS) } }
+}
+
 // POST /wp-json/dt-campaign/v1/contact/import: the champion's contact, tagged
-// for the CRM's champion lists.
-export function championRequest(job: GoCrmChampionJob, person: { email: string, name: string | null }, siteUrl: string | null): GoCrmRequest {
+// for the CRM's champion lists. A new site sends its link; a Ramadan campaign
+// sends the Ramadan champion tags.
+export function championRequest(person: GoCrmPerson, siteUrl: string | null, ramadan: { year: number | null } | null): GoCrmRequest {
   const tags: string[] = []
   const steps: string[] = []
   if (siteUrl) {
     tags.push(`add_to_mailing_${GO_CRM_LISTS.campaignCreator}`)
     steps.push('P4M Campaign Creator')
   }
-  if (job.ramadan) {
+  if (ramadan) {
     tags.push(`add_to_mailing_${GO_CRM_LISTS.ramadanChampion}`)
-    const year = job.ramadanYear ? GO_CRM_RAMADAN_YEAR_LISTS[job.ramadanYear] : undefined
+    const year = ramadan.year ? GO_CRM_RAMADAN_YEAR_LISTS[ramadan.year] : undefined
     if (year) tags.push(`add_to_mailing_${year.champion}`)
-    if (job.ramadanYear) tags.push(`Ramadan ${job.ramadanYear} Champion`)
+    if (ramadan.year) tags.push(`Ramadan ${ramadan.year} Champion`)
   }
   return {
     path: '/wp-json/dt-campaign/v1/contact/import',
@@ -149,4 +212,18 @@ export async function sendGoCrm(cfg: GoCrmConfig, req: GoCrmRequest, now: Date, 
     body: JSON.stringify(req.body),
     signal: AbortSignal.timeout(20_000)
   })
+}
+
+// The CRM signs what it reports with HMAC-SHA256 of `<timestamp>.<body>` and
+// the shared secret, sent as `X-GO-CRM-Timestamp` and `X-GO-CRM-Signature`.
+export function goCrmSignature(secret: string, timestamp: string, body: string): string {
+  return createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex')
+}
+
+export function verifyGoCrmSignature(secret: string, timestamp: string | undefined, signature: string | undefined, body: string, now: Date, maxSkewSeconds = 300): boolean {
+  if (!secret || !timestamp || !signature || !/^\d+$/.test(timestamp)) return false
+  if (Math.abs(now.getTime() / 1000 - Number(timestamp)) > maxSkewSeconds) return false
+  const expected = Buffer.from(goCrmSignature(secret, timestamp, body), 'hex')
+  const given = Buffer.from(signature, 'hex')
+  return given.length === expected.length && timingSafeEqual(given, expected)
 }

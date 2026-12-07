@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "مجھے {site} کی خبریں بھیجیں",
-    "platform_news": "GospelAmbition.org سے کبھی کبھار پیغامات اور آنے والی دعائیہ مہمات کے بارے میں Prayer.Tools سے خبریں حاصل کریں",
+    "platform_news": "Prayer.Tools سے خبریں اور GospelAmbition.org سے کبھی کبھار پیغامات حاصل کریں",
+    "prayer_tools_news": "Prayer.Tools سے خبریں",
+    "go_news": "GospelAmbition.org سے کبھی کبھار پیغامات",
     "champion_updates": "مجھے مہم کے رہنماؤں کے لیے تازہ معلومات بھیجیں"
   },
   "stats": {
