@@ -16,6 +16,7 @@ export type JobType =
   | 'push_announcement'
   | 'help_request_alert'
   | 'go_crm'
+  | 'revoke_oauth_consents'
 
 export interface EnqueueOptions {
   orgId?: string | null

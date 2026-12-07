@@ -6,6 +6,7 @@ import { domainAlertJob } from './domain-alert'
 import { pushAnnouncementJob } from './push-announcement'
 import { helpRequestAlertJob } from './help-request-alert'
 import { goCrmJob } from './go-crm'
+import { revokeOAuthConsentsJob } from './oauth-consents'
 
 registerJobHandler('thank_you', thankYouHandlers.thank_you)
 registerJobHandler('thank_you_person', thankYouHandlers.thank_you_person)
@@ -14,3 +15,4 @@ registerJobHandler('domain_alert', domainAlertJob)
 registerJobHandler('push_announcement', pushAnnouncementJob)
 registerJobHandler('help_request_alert', helpRequestAlertJob)
 registerJobHandler('go_crm', goCrmJob())
+registerJobHandler('revoke_oauth_consents', revokeOAuthConsentsJob)

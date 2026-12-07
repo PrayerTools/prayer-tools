@@ -9,6 +9,7 @@ import { withOrg, type Db, type Tx } from './db/scope'
 import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, takeAuthCode, type AuthCode } from './auth-codes'
 import { normalizeEmail, primaryEmailOf, replaceContactEmail, setContactName } from './crm'
 import { isLanguage } from './languages'
+import { enqueue } from './jobs'
 
 export interface Account {
   id: string
@@ -90,8 +91,27 @@ export async function resetAdminAccess(db: Db | Tx, userId: string): Promise<voi
   await sql`UPDATE oauth_token_families SET revoked = true, revoked_reason = 'access_reset', revoked_at = now() WHERE user_id = ${userId} AND NOT revoked`.execute(db)
   await sql`UPDATE oauth_access_tokens SET revoked = true, revoked_reason = 'access_reset' WHERE user_id = ${userId} AND NOT revoked`.execute(db)
   await sql`UPDATE oauth_refresh_tokens SET revoked = true, revoked_reason = 'access_reset' WHERE user_id = ${userId} AND NOT revoked`.execute(db)
-  // Consents are per site under RLS: only those the caller's scope shows are revoked.
+  // Consents are per site under RLS: the caller's scope revokes those it shows,
+  // and the worker the rest (revokeOAuthConsents). Only an account that has
+  // had a connected app can have any.
   await sql`UPDATE oauth_consents SET revoked = true, updated = now() WHERE user_id = ${userId} AND NOT revoked`.execute(db)
+  const connected = await sql<{ yes: boolean }>`SELECT EXISTS (SELECT 1 FROM oauth_token_families WHERE user_id = ${userId}) AS yes`.execute(db)
+  if (connected.rows[0]?.yes) await enqueue(db, 'revoke_oauth_consents', { userId, before: new Date().toISOString() })
+}
+
+// Revokes the account's connected-app consents on every site that were last
+// given at or before `before`, so a consent given since then stays. The sites
+// are found on the BYPASSRLS connection and each is written in its own org.
+export async function revokeOAuthConsents(adminDb: Db, appDb: Db, userId: string, before: Date): Promise<number> {
+  const orgs = await sql<{ org_id: string }>`
+    SELECT DISTINCT org_id FROM oauth_consents WHERE user_id = ${userId} AND NOT revoked AND updated <= ${before}
+  `.execute(adminDb)
+  let revoked = 0
+  for (const { org_id } of orgs.rows) {
+    const res = await withOrg(appDb, org_id, tx => sql`UPDATE oauth_consents SET revoked = true, updated = now() WHERE user_id = ${userId} AND NOT revoked AND updated <= ${before}`.execute(tx))
+    revoked += Number(res.numAffectedRows ?? 0)
+  }
+  return revoked
 }
 
 export interface IdentityProfile {
