@@ -66,6 +66,9 @@ class PrayerDocView extends StatelessWidget {
         return _Heading(node: node);
       case 'verse':
         return _Verse(node: node);
+      case 'bulletList':
+      case 'orderedList':
+        return _List(node: node, ordered: node['type'] == 'orderedList');
       case 'hardBreak':
         return const SizedBox(height: AppSpacing.sm);
       default:
@@ -88,6 +91,57 @@ class _Paragraph extends StatelessWidget {
     );
     if (spans.isEmpty) return const SizedBox.shrink();
     return Text.rich(TextSpan(style: style, children: spans));
+  }
+}
+
+/// A bulleted or numbered list; each item's paragraphs follow its marker.
+class _List extends StatelessWidget {
+  const _List({required this.node, required this.ordered});
+
+  final Map<String, dynamic> node;
+  final bool ordered;
+
+  @override
+  Widget build(BuildContext context) {
+    const style = AppTypography.bodyMedium;
+    final items = (node['content'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .where((n) => n['type'] == 'listItem')
+        .toList();
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.md,
+      children: [
+        for (final (i, item) in items.indexed)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.sm,
+            children: [
+              SizedBox(
+                width: AppSpacing.xl,
+                child: Text(ordered ? '${i + 1}.' : '•', style: style),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.sm,
+                  children: [
+                    for (final p
+                        in (item['content'] as List<dynamic>? ?? const [])
+                            .whereType<Map<String, dynamic>>())
+                      if (p['type'] == 'paragraph')
+                        _Paragraph(node: p)
+                      else if (p['type'] == 'bulletList' ||
+                          p['type'] == 'orderedList')
+                        _List(node: p, ordered: p['type'] == 'orderedList'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
   }
 }
 

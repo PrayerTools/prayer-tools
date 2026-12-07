@@ -2,11 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
 import '../../services/reminders_notifications.dart';
-import '../../theme/app_palette.dart';
-import '../../theme/app_spacing.dart';
-import '../../theme/app_typography.dart';
-import '../buttons/action_button.dart';
-import '../misc/hyphenated_text.dart';
+import '../misc/warning_banner.dart';
 
 /// Warning shown on the reminders screen when notifications are allowed but the
 /// app can't schedule *exact* alarms (Android 12+ without SCHEDULE_EXACT_ALARM).
@@ -36,39 +32,11 @@ class _Banner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: context.palette.warning.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.palette.warning),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.alarm_off, color: context.palette.warning),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: HyphenatedText(
-                    l.exactAlarmsDisabledStatus,
-                    style: AppTypography.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ActionButton.fullWidth(
-              label: l.allowExactAlarms,
-              color: ActionButtonColor.secondary,
-              onPressed: promptEnableExactAlarms,
-            ),
-          ],
-        ),
-      ),
+    return WarningBanner(
+      icon: Icons.alarm_off,
+      message: l.exactAlarmsDisabledStatus,
+      actionLabel: l.allowExactAlarms,
+      onAction: promptEnableExactAlarms,
     );
   }
 }

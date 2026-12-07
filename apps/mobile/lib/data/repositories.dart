@@ -1,44 +1,92 @@
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
-import 'sample/sample_repositories.dart';
 
-/// Where campaigns come from.
-///
-/// The app reads campaigns only through this interface. For now it is backed
-/// by bundled sample data ([SampleCampaignRepository]); the real
-/// prayer.tools client replaces it here when the data layer is designed.
+/// Where campaigns come from: the server's `/v1/directory` and
+/// `/v1/sites/<slug>`, and each campaign's pages from the site's `/api/view`.
 abstract interface class CampaignRepository {
   /// Every campaign the user can browse.
   Future<List<Campaign>> list({required String language});
 
-  /// One campaign's full profile.
+  /// One campaign's details: its landing and about pages. [slug] is the
+  /// campaign's key (`<site>~<campaign>`).
   Future<CampaignDetail> detail(String slug, {required String language});
 }
 
 /// Where each day's prayer content comes from.
 abstract interface class PrayerContentRepository {
-  /// One day's prayer content for [slug], as the raw JSON body. Raw, so a
-  /// saved prayer can keep an exact copy on the device.
+  /// Day [day]'s prayer for campaign [slug] (`<site>~<campaign>`), as the raw
+  /// JSON body. A day stored on the device is read from there, unless
+  /// [refresh] asks the server again (decision D8). Throws
+  /// `PrayerContentNotFound` when the campaign has no prayer that day.
   Future<String> dayBody({
     required String slug,
-    required DateTime date,
+    required int day,
     required String language,
+    bool refresh = false,
   });
 
-  /// How many people are praying right now, or null when unknown.
-  Future<int?> prayingNow();
-
-  /// Records a finished prayer session. Sample data: logs only.
-  Future<void> reportSession({
-    required String slug,
-    required DateTime date,
-    required Map<String, dynamic> report,
-  });
+  /// How many people are praying right now on [siteSlug], or null when the
+  /// site doesn't show it.
+  Future<int?> prayingNow(String siteSlug);
 }
 
-/// The campaign source in use.
-CampaignRepository campaignRepository = SampleCampaignRepository();
+/// The device's registration, as `POST /v1/devices` returns it.
+class DeviceRegistration {
+  const DeviceRegistration({
+    required this.deviceId,
+    required this.accountId,
+    required this.credential,
+  });
 
-/// The prayer content source in use.
-PrayerContentRepository prayerContentRepository =
-    SamplePrayerContentRepository();
+  final String deviceId;
+  final String accountId;
+  final String credential;
+}
+
+/// Everything the app sends on the person's behalf, through `/v1` with the
+/// device credential. The outbox calls these; screens never do.
+abstract interface class AccountRepository {
+  /// `POST /v1/devices`: an anonymous account for this install.
+  Future<DeviceRegistration> registerDevice(Map<String, dynamic> body);
+
+  /// `PATCH /v1/devices/me`.
+  Future<void> patchDevice(Map<String, dynamic> body);
+
+  /// `PUT /v1/sites/<site>/subscription`: joins the site or updates the
+  /// subscription's language and time zone. Returns the subscription.
+  Future<Map<String, dynamic>> putSubscription(
+    String site,
+    Map<String, dynamic> body,
+  );
+
+  /// `DELETE /v1/sites/<site>/subscription`.
+  Future<void> deleteSubscription(String site);
+
+  /// `POST /v1/sites/<site>/commitments`. Returns the commitment.
+  Future<Map<String, dynamic>> postCommitment(
+    String site,
+    Map<String, dynamic> body,
+  );
+
+  /// `PATCH /v1/sites/<site>/commitments/<id>`. Returns the commitment.
+  Future<Map<String, dynamic>> patchCommitment(
+    String site,
+    String id,
+    Map<String, dynamic> body,
+  );
+
+  /// `DELETE /v1/sites/<site>/commitments/<id>`.
+  Future<void> deleteCommitment(String site, String id);
+
+  /// `POST /v1/sites/<site>/amen`.
+  Future<void> amen(String site, Map<String, dynamic> body);
+
+  /// `POST /v1/sites/<site>/pings`. Returns how many are praying now.
+  Future<int?> ping(String site, Map<String, dynamic> body);
+
+  /// `POST /v1/collect`.
+  Future<void> collect(Map<String, dynamic> body);
+
+  /// `GET /v1/me/subscriptions`.
+  Future<Map<String, dynamic>> mySubscriptions();
+}

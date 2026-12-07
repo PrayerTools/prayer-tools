@@ -6,7 +6,7 @@ import '../../theme/app_palette.dart';
 import '../../theme/app_typography.dart';
 import '../misc/app_icon.dart';
 import '../misc/splash_transition.dart';
-import '../misc/triangle_icon.dart';
+import 'back_triangle_button.dart';
 import 'nav_bar_title.dart';
 
 class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
@@ -146,15 +146,8 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
   /// so the tree-shaker drops it entirely from production builds.
   Widget? _buildLeading(BuildContext context) {
     if (onBack != null) {
-      return IconButton(
-        icon: TriangleIcon(
-          color: context.palette.onChrome,
-          direction: Directionality.of(context) == TextDirection.rtl
-              ? TriangleDirection.right
-              : TriangleDirection.left,
-          size: 12,
-        ),
-        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      return BackTriangleButton(
+        color: context.palette.onChrome,
         onPressed: onBack,
       );
     }

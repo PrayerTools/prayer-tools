@@ -145,7 +145,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// against this palette's background (WCAG AA, 4.5:1).
   AppPalette withBrand(Color brand) {
     final primary = readableOn(brand, background);
-    final on = _onColorFor(primary);
+    final on = onColorFor(primary);
     return copyWith(
       primary: primary,
       onPrimary: on,
@@ -260,7 +260,7 @@ Color readableOn(Color color, Color background, {double minContrast = 4.5}) {
 }
 
 /// White or near-black, whichever reads better on [color].
-Color _onColorFor(Color color) =>
+Color onColorFor(Color color) =>
     contrastRatio(AppColors.white, color) >=
         contrastRatio(AppColors.darkBg, color)
     ? AppColors.white

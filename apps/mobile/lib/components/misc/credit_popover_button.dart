@@ -1,16 +1,15 @@
 import 'package:mobile_prayer_tools/strings/app_strings.dart';
-import 'package:mobile_prayer_tools/models/campaign_detail.dart';
 import 'package:mobile_prayer_tools/theme/app_palette.dart';
 import 'package:mobile_prayer_tools/theme/app_spacing.dart';
 import 'package:mobile_prayer_tools/theme/app_typography.dart';
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+/// An info button over a photo that shows who took it.
 class CreditPopoverButton extends StatefulWidget {
   const CreditPopoverButton({super.key, required this.credit});
 
-  final List<PictureCreditSegment> credit;
+  /// The photo credit, as the champion wrote it.
+  final String credit;
 
   @override
   State<CreditPopoverButton> createState() => _CreditPopoverButtonState();
@@ -21,24 +20,7 @@ class _CreditPopoverButtonState extends State<CreditPopoverButton> {
 
   @override
   Widget build(BuildContext context) {
-    final spans = <InlineSpan>[
-      for (final part in widget.credit)
-        if (part.link != null && part.link!.isNotEmpty)
-          TextSpan(
-            text: part.text,
-            recognizer: TapGestureRecognizer()
-              ..onTap = () {
-                launchUrl(Uri.parse(part.link!));
-              },
-            style: TextStyle(
-              color: context.palette.secondary,
-              decoration: TextDecoration.underline,
-              decorationColor: context.palette.secondary,
-            ),
-          )
-        else
-          TextSpan(text: part.text),
-    ];
+    final spans = <InlineSpan>[TextSpan(text: widget.credit)];
 
     return MenuAnchor(
       controller: _controller,

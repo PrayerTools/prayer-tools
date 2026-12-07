@@ -1,0 +1,781 @@
+{
+  "recorded_at": "2026-12-07T09:44:30.690Z",
+  "base_host": "localhost:3031",
+  "responses": {
+    "/v1/sites/pray-mozambique": {
+      "slug": "pray-mozambique",
+      "name": "Pray for Mozambique",
+      "status": "published",
+      "url": "http://pray-mozambique.localhost:3031",
+      "description": "Twelve days of prayer as the response moves from rescue to recovery.",
+      "language": "en",
+      "default_language": "en",
+      "languages": [
+        {
+          "code": "en",
+          "name": "English",
+          "dir": "ltr"
+        }
+      ],
+      "timezone": "Africa/Maputo",
+      "branding": {
+        "color": "#b45309",
+        "text_color": "#ffffff",
+        "logo_url": null,
+        "image_url": null,
+        "image_alt": "",
+        "image_credit": null,
+        "focal_x": 0.5,
+        "focal_y": 0.5,
+        "image_tint": true
+      },
+      "current_campaign": {
+        "id": "295b01b6-0fb8-43f5-aef9-9ae4ec7d0f71",
+        "slug": "2026-2",
+        "name": "12 days of prayer for Mozambique",
+        "kind": "main",
+        "status": "active",
+        "goal": "people",
+        "goal_target": 100,
+        "cadence": "daily",
+        "start_mode": "date",
+        "start_date": "2026-12-07",
+        "end_date": "2026-12-18",
+        "length_days": null,
+        "timezone": "Africa/Maputo",
+        "duration": "optional",
+        "duration_options": [
+          5,
+          10,
+          15,
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "default_duration_min": 15,
+        "slot_minutes": null,
+        "state": "active"
+      },
+      "campaigns": [
+        {
+          "id": "44330b7e-ec6f-4bce-93a8-2aaaff818cb2",
+          "slug": "2026",
+          "name": "Cyclone response: 4 days of prayer",
+          "kind": "main",
+          "status": "ended",
+          "goal": "people",
+          "goal_target": 100,
+          "cadence": "daily",
+          "start_mode": "date",
+          "start_date": "2026-12-03",
+          "end_date": "2026-12-06",
+          "length_days": null,
+          "timezone": "Africa/Maputo",
+          "duration": "optional",
+          "duration_options": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "default_duration_min": 15,
+          "slot_minutes": null
+        },
+        {
+          "id": "295b01b6-0fb8-43f5-aef9-9ae4ec7d0f71",
+          "slug": "2026-2",
+          "name": "12 days of prayer for Mozambique",
+          "kind": "main",
+          "status": "active",
+          "goal": "people",
+          "goal_target": 100,
+          "cadence": "daily",
+          "start_mode": "date",
+          "start_date": "2026-12-07",
+          "end_date": "2026-12-18",
+          "length_days": null,
+          "timezone": "Africa/Maputo",
+          "duration": "optional",
+          "duration_options": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "default_duration_min": 15,
+          "slot_minutes": null
+        }
+      ],
+      "stats": {
+        "goal": "people",
+        "people": 34,
+        "value": 34,
+        "target": 100,
+        "percent": 34
+      },
+      "praying_now": 0,
+      "show_people_count": true
+    },
+    "/v1/sites/pray-mozambique/content/1?campaign=2026": {
+      "campaign": {
+        "id": "44330b7e-ec6f-4bce-93a8-2aaaff818cb2",
+        "slug": "2026",
+        "name": "Cyclone response: 4 days of prayer"
+      },
+      "day": 1,
+      "language": "en",
+      "blocks": []
+    },
+    "/v1/sites/pray-mozambique/content/2?campaign=2026": {
+      "campaign": {
+        "id": "44330b7e-ec6f-4bce-93a8-2aaaff818cb2",
+        "slug": "2026",
+        "name": "Cyclone response: 4 days of prayer"
+      },
+      "day": 2,
+      "language": "en",
+      "blocks": []
+    },
+    "/v1/sites/pray-mozambique/content/3?campaign=2026": {
+      "campaign": {
+        "id": "44330b7e-ec6f-4bce-93a8-2aaaff818cb2",
+        "slug": "2026",
+        "name": "Cyclone response: 4 days of prayer"
+      },
+      "day": 3,
+      "language": "en",
+      "blocks": []
+    },
+    "/v1/sites/pray-mozambique/content/4?campaign=2026": {
+      "campaign": {
+        "id": "44330b7e-ec6f-4bce-93a8-2aaaff818cb2",
+        "slug": "2026",
+        "name": "Cyclone response: 4 days of prayer"
+      },
+      "day": 4,
+      "language": "en",
+      "blocks": []
+    },
+    "/api/view?path=/2026": {
+      "host": "site",
+      "site": {
+        "orgId": "e05828d2-af83-4b58-a895-7998589327a5",
+        "slug": "pray-mozambique",
+        "name": "Pray for Mozambique",
+        "url": "http://pray-mozambique.localhost:3031",
+        "path": "/2026",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#b45309",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Four days of prayer for those hit by the cyclone.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "44330b7e-ec6f-4bce-93a8-2aaaff818cb2",
+          "slug": "2026",
+          "name": "Cyclone response: 4 days of prayer",
+          "state": "ended",
+          "isCurrent": false,
+          "side": false,
+          "goal": "people",
+          "goalTarget": 100,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2026-12-03",
+          "endDate": "2026-12-06",
+          "timezone": "Africa/Maputo",
+          "length": 4,
+          "durationRule": "optional",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 4
+        },
+        "campaignSegment": "2026",
+        "pastCampaigns": [
+          {
+            "slug": "2026",
+            "name": "Cyclone response: 4 days of prayer"
+          }
+        ],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/pray-mozambique",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "between",
+        "template": "disaster_4",
+        "stats": {
+          "progress": {
+            "goal": "people",
+            "people": 84,
+            "value": 84,
+            "target": 100,
+            "percent": 84
+          },
+          "signedUp": null,
+          "commitments": 78,
+          "prayers": 0,
+          "prayerMinutes": 0,
+          "minutesCommitted": 5210,
+          "groupPrayers": 0,
+          "prayingNow": 0
+        },
+        "endMessage": "Thank you for praying through these first four days. The need goes on: join us for twelve more days of prayer.",
+        "hasGuide": false,
+        "next": {
+          "kind": "cta",
+          "label": "Join the 12 days of prayer",
+          "url": "http://pray-mozambique.localhost:3380/2026-2/signup"
+        },
+        "notify": true,
+        "again": null
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Mozambique",
+      "canonical": "http://pray-mozambique.localhost:3031/2026"
+    },
+    "/api/view?path=/2026/about": {
+      "host": "site",
+      "site": {
+        "orgId": "e05828d2-af83-4b58-a895-7998589327a5",
+        "slug": "pray-mozambique",
+        "name": "Pray for Mozambique",
+        "url": "http://pray-mozambique.localhost:3031",
+        "path": "/2026/about",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#b45309",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Four days of prayer for those hit by the cyclone.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "44330b7e-ec6f-4bce-93a8-2aaaff818cb2",
+          "slug": "2026",
+          "name": "Cyclone response: 4 days of prayer",
+          "state": "ended",
+          "isCurrent": false,
+          "side": false,
+          "goal": "people",
+          "goalTarget": 100,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2026-12-03",
+          "endDate": "2026-12-06",
+          "timezone": "Africa/Maputo",
+          "length": 4,
+          "durationRule": "optional",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 4
+        },
+        "campaignSegment": "2026",
+        "pastCampaigns": [
+          {
+            "slug": "2026",
+            "name": "Cyclone response: 4 days of prayer"
+          }
+        ],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/pray-mozambique",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "about",
+        "template": "disaster_4",
+        "about": "",
+        "together": "<p>When we pray together, no one carries the burden alone. One person prays in the morning, another late at night, and together we keep praying in a way none of us could on our own.</p><p>The first followers of Jesus devoted themselves to praying together (Acts 1:14), and God answered in ways that changed whole cities. Praying for the same people and places, day after day, keeps us faithful and expectant.</p><p>Prayer also changes those who pray. As we pray through the prayer guide, God shapes our hearts toward what he cares about, and we grow as disciples who know how to pray for others.</p>"
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Mozambique",
+      "canonical": "http://pray-mozambique.localhost:3031/2026/about"
+    },
+    "/v1/sites/pray-mozambique/content/1?campaign=2026-2": {
+      "campaign": {
+        "id": "295b01b6-0fb8-43f5-aef9-9ae4ec7d0f71",
+        "slug": "2026-2",
+        "name": "12 days of prayer for Mozambique"
+      },
+      "day": 1,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "12 days of prayer after the cyclone",
+          "language": "en",
+          "credit": null,
+          "license": null,
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 1: Those who mourn",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "We keep praying for Mozambique as the response moves from rescue to recovery.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "Psalm 46:1",
+                  "translation": "ESV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "God is our refuge and strength, a very present help in trouble.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "text": "Pray",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families who have lost someone.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for comfort that only God can give.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/api/view?path=/2026-2": {
+      "host": "site",
+      "site": {
+        "orgId": "e05828d2-af83-4b58-a895-7998589327a5",
+        "slug": "pray-mozambique",
+        "name": "Pray for Mozambique",
+        "url": "http://pray-mozambique.localhost:3031",
+        "path": "/2026-2",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#b45309",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Twelve days of prayer as the response moves from rescue to recovery.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "295b01b6-0fb8-43f5-aef9-9ae4ec7d0f71",
+          "slug": "2026-2",
+          "name": "12 days of prayer for Mozambique",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "people",
+          "goalTarget": 100,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2026-12-07",
+          "endDate": "2026-12-18",
+          "timezone": "Africa/Maputo",
+          "length": 12,
+          "durationRule": "optional",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 1
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [
+          {
+            "slug": "2026",
+            "name": "Cyclone response: 4 days of prayer"
+          }
+        ],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/pray-mozambique",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "landing",
+        "sections": [
+          "why",
+          "goal",
+          "how",
+          "signup",
+          "today",
+          "share",
+          "contact"
+        ],
+        "progress": {
+          "goal": "people",
+          "people": 34,
+          "value": 34,
+          "target": 100,
+          "percent": 34
+        },
+        "run": {
+          "start": "2026-12-07",
+          "end": "2026-12-18",
+          "today": "2026-12-07",
+          "calendar": {
+            "months": [
+              "2026-12-01"
+            ],
+            "days": [
+              {
+                "date": "2026-12-07",
+                "percent": null
+              },
+              {
+                "date": "2026-12-08",
+                "percent": null
+              },
+              {
+                "date": "2026-12-09",
+                "percent": null
+              },
+              {
+                "date": "2026-12-10",
+                "percent": null
+              },
+              {
+                "date": "2026-12-11",
+                "percent": null
+              },
+              {
+                "date": "2026-12-12",
+                "percent": null
+              },
+              {
+                "date": "2026-12-13",
+                "percent": null
+              },
+              {
+                "date": "2026-12-14",
+                "percent": null
+              },
+              {
+                "date": "2026-12-15",
+                "percent": null
+              },
+              {
+                "date": "2026-12-16",
+                "percent": null
+              },
+              {
+                "date": "2026-12-17",
+                "percent": null
+              },
+              {
+                "date": "2026-12-18",
+                "percent": null
+              }
+            ]
+          }
+        },
+        "signedUp": null,
+        "subtitle": "Twelve days of prayer as the response moves from rescue to recovery.",
+        "template": "generic",
+        "why": "<p>The cameras leave, the need stays. For twelve days we pray for shelter, water, health and hope as communities begin to rebuild.</p>",
+        "about": "",
+        "today": {
+          "day": 1,
+          "html": "<h2>Day 1: Those who mourn</h2><p>We keep praying for Mozambique as the response moves from rescue to recovery.</p><blockquote class=\"verse\"><p>God is our refuge and strength, a very present help in trouble.</p><cite class=\"verse-ref\">Psalm 46:1 (ESV)</cite></blockquote>",
+          "title": "12 days of prayer after the cyclone",
+          "current": true,
+          "date": "2026-12-07"
+        },
+        "stories": [],
+        "custom": [],
+        "prayingNow": 0,
+        "form": {
+          "consentOptions": [],
+          "fields": [],
+          "signIn": {
+            "google": false,
+            "apple": false
+          },
+          "open": true
+        },
+        "placeholders": [],
+        "side": []
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Mozambique",
+      "canonical": "http://pray-mozambique.localhost:3031/2026-2"
+    },
+    "/api/view?path=/2026-2/about": {
+      "host": "site",
+      "site": {
+        "orgId": "e05828d2-af83-4b58-a895-7998589327a5",
+        "slug": "pray-mozambique",
+        "name": "Pray for Mozambique",
+        "url": "http://pray-mozambique.localhost:3031",
+        "path": "/2026-2/about",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#b45309",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Twelve days of prayer as the response moves from rescue to recovery.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "295b01b6-0fb8-43f5-aef9-9ae4ec7d0f71",
+          "slug": "2026-2",
+          "name": "12 days of prayer for Mozambique",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "people",
+          "goalTarget": 100,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2026-12-07",
+          "endDate": "2026-12-18",
+          "timezone": "Africa/Maputo",
+          "length": 12,
+          "durationRule": "optional",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 1
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [
+          {
+            "slug": "2026",
+            "name": "Cyclone response: 4 days of prayer"
+          }
+        ],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/pray-mozambique",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "about",
+        "template": "generic",
+        "about": "",
+        "together": "<p>When we pray together, no one carries the burden alone. One person prays in the morning, another late at night, and together we keep praying in a way none of us could on our own.</p><p>The first followers of Jesus devoted themselves to praying together (Acts 1:14), and God answered in ways that changed whole cities. Praying for the same people and places, day after day, keeps us faithful and expectant.</p><p>Prayer also changes those who pray. As we pray through the prayer guide, God shapes our hearts toward what he cares about, and we grow as disciples who know how to pray for others.</p>"
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Mozambique",
+      "canonical": "http://pray-mozambique.localhost:3031/2026-2/about"
+    }
+  }
+}

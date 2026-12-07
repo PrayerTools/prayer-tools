@@ -514,7 +514,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
       children: [
         IconLabelButton(
           icon: const AppIcon(AppIconName.person),
-          label: 'Profile',
+          label: 'Details',
           onPressed: () {},
         ),
         IconLabelButton(
@@ -615,7 +615,6 @@ class _GalleryBodyState extends State<_GalleryBody> {
         SearchField(
           controller: _searchController,
           onChanged: (_) => setState(() {}),
-          onClear: () => setState(() => _searchController.clear()),
         ),
         TimeField(
           label: 'Reminder time',

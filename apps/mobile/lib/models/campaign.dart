@@ -1,194 +1,251 @@
 import 'dart:ui' show Color;
 
-class Campaign {
-  const Campaign({
-    required this.name,
-    required this.slug,
-    required this.imageUrl,
-    required this.countryLabel,
-    required this.religionLabel,
-    required this.peopleCommitted,
-    this.countryCode,
-    this.religionCode,
-    this.religionAlternates = const [],
-    this.primaryLanguageLabel,
-    this.population,
-    this.resourcesAvailable,
-    this.engagementStatusValue,
-    this.regionValue,
-    this.latitude,
-    this.longitude,
-    this.brandColor,
-    this.description,
+/// Where a campaign is in its run, as the server's view model says
+/// (`site.campaign.state`).
+enum CampaignState { upcoming, active, ended }
+
+/// The kind of campaign, from the template it was set up with. The server's
+/// template keys are `ramadan`, `disaster_4`, `anytime` and `generic`.
+enum CampaignTemplate { ramadan, crisis, ongoing, other }
+
+/// A campaign's goal and how far it has come (the server's
+/// `GoalProgressView`). [percent] is null when the goal has no target.
+class GoalProgress {
+  const GoalProgress({
+    required this.goal,
+    required this.people,
+    required this.value,
+    this.target,
+    this.percent,
   });
 
+  /// `people`, `prayer_time` or `coverage`.
+  final String goal;
+  final int people;
+  final num value;
+  final num? target;
+  final int? percent;
+
+  static GoalProgress? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    return GoalProgress(
+      goal: json['goal'] as String? ?? 'people',
+      people: (json['people'] as num?)?.toInt() ?? 0,
+      value: json['value'] as num? ?? 0,
+      target: json['target'] as num?,
+      percent: (json['percent'] as num?)?.toInt(),
+    );
+  }
+}
+
+/// One of a site's languages: its code and its name in itself.
+class CampaignLanguage {
+  const CampaignLanguage({required this.code, required this.name});
+
+  final String code;
+
+  /// The language's own name ("Français").
   final String name;
-  final String slug;
+}
+
+/// One campaign of one site: the main campaign, a side campaign or a past
+/// one. Each has its own landing page, so each is its own card.
+///
+/// Built from the site's `/v1/sites/<slug>` response and the campaign's
+/// landing page view (`/api/view?path=/<campaign>`).
+class Campaign {
+  const Campaign({
+    required this.siteSlug,
+    required this.campaignSlug,
+    this.campaignId,
+    required this.name,
+    required this.siteName,
+    required this.state,
+    required this.template,
+    required this.side,
+    required this.startMode,
+    required this.cadence,
+    this.subtitle,
+    this.imageUrl,
+    this.imageCredit,
+    this.logoUrl,
+    this.siteUrl,
+    this.brandColor,
+    this.startDate,
+    this.endDate,
+    this.progress,
+    this.goal = 'people',
+    this.durationRule = 'hidden',
+    this.durationOptions = const [],
+    this.defaultDuration,
+    this.defaultLanguage = 'en',
+    this.languages = const [],
+  });
+
+  final String siteSlug;
+  final String campaignSlug;
+
+  /// The server's id for the campaign, which amens and pings name.
+  final String? campaignId;
+
+  /// The campaign's own name ("Ramadan 2027", "Paris outreach team").
+  final String name;
+  final String siteName;
+  final String? subtitle;
+  final CampaignState state;
+  final CampaignTemplate template;
+
+  /// A side campaign, running alongside the site's main one.
+  final bool side;
+
+  /// `date` (everyone starts together) or `join` (each person starts when
+  /// they sign up).
+  final String startMode;
+
+  /// `daily`, `weekly` or `monthly`: how often there is a new prayer.
+  final String cadence;
   final String? imageUrl;
 
-  /// ISO country code (e.g. "MYS"). Country labels are display text; codes are
-  /// what the country filter matches on.
-  final String? countryCode;
-  final String? countryLabel;
-  final String? religionLabel;
+  /// Who took the photo, as the champion wrote it.
+  final String? imageCredit;
+  final String? logoUrl;
 
-  /// The API's religion code ("MSN", "CPR"…) — untranslated, so it's what
-  /// picks the religion's icon.
-  final String? religionCode;
+  /// The site's web address, for the pages the app links out to.
+  final String? siteUrl;
 
-  /// Other names for the religion, translated server-side (e.g. "Muslim" and
-  /// "Shiite" for "Islam - Shia"). The search box matches these as well as
-  /// the label, so typing "muslim" finds every Islam group.
-  final List<String> religionAlternates;
-  final String? primaryLanguageLabel;
-  final int? population;
-
-  /// How many outreach resources exist in the group's language (Bible, Jesus
-  /// film, radio, gospel recordings, audio scripture, Bible stories): 0–6, or
-  /// null when unknown. Onboarding's "pick a group for me" favours groups
-  /// with fewer.
-  final int? resourcesAvailable;
-
-  /// Raw API value ("engaged" / "unengaged"), not a display label.
-  final String? engagementStatusValue;
-
-  /// Raw API value ("asia", "africa", …), lowercased. Used to group the
-  /// country filter by continent.
-  final String? regionValue;
-
-  /// How many people have committed to pray for this group. Drives the pin's
-  /// colour on the map — see `models/prayer_commitment.dart`.
-  final int peopleCommitted;
-
-  /// Where the group sits on the map, in degrees. Null for a group the API has
-  /// no location for — every group has one today, but the columns are nullable
-  /// server-side, so the map button is hidden rather than assuming.
-  final double? latitude;
-  final double? longitude;
-
-  /// The campaign's own brand colour, or null to use the app's orange.
+  /// The site's brand colour, or null to use the app's orange.
   final Color? brandColor;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final GoalProgress? progress;
 
-  /// A short summary of what the campaign prays for.
-  final String? description;
+  /// `people`, `prayer_time` or `coverage`.
+  final String goal;
 
-  bool get hasLocation => latitude != null && longitude != null;
+  /// Whether a prayer time asks how long: `required`, `optional` or
+  /// `hidden`.
+  final String durationRule;
 
-  /// The API returns the coordinates as decimal *strings*
-  /// (`"5.68736400"`), not numbers — they come straight off a Postgres
-  /// NUMERIC column. Accepts either shape so a future change to the response
-  /// doesn't silently drop every pin.
-  static double? _coordinate(dynamic value) {
-    if (value is num) return value.toDouble();
-    if (value is String) return double.tryParse(value.trim());
-    return null;
-  }
+  /// The lengths a prayer time may be, in minutes.
+  final List<int> durationOptions;
 
-  /// The API's coordinates as a pair, or nulls when they can't be a real
-  /// place: out of range, not finite, or exactly 0,0 — "Null Island", which is
-  /// what an unset NUMERIC pair defaults to and would otherwise put a pin in
-  /// the Gulf of Guinea for a group that lives somewhere else entirely.
-  static (double?, double?) _location(dynamic lat, dynamic lng) {
-    final latitude = _coordinate(lat);
-    final longitude = _coordinate(lng);
-    if (latitude == null || longitude == null) return (null, null);
-    if (!latitude.isFinite || !longitude.isFinite) return (null, null);
-    if (latitude.abs() > 90 || longitude.abs() > 180) return (null, null);
-    if (latitude == 0 && longitude == 0) return (null, null);
-    return (latitude, longitude);
-  }
+  /// The length a prayer time gets when the person doesn't choose.
+  final int? defaultDuration;
 
-  /// `people_committed` comes back as a string too, for the same reason.
-  static int _count(dynamic value) {
-    if (value is num) return value.toInt();
-    if (value is String) return int.tryParse(value) ?? 0;
-    return 0;
-  }
+  /// The site's default language code.
+  final String defaultLanguage;
 
-  /// The six per-resource flags behind `imb_total_resources_available`.
-  static const resourceFlagFields = [
-    'imb_bible_available',
-    'imb_jesus_film_available',
-    'imb_radio_broadcast_available',
-    'imb_gospel_recordings_available',
-    'imb_audio_scripture_available',
-    'imb_bible_stories_available',
-  ];
+  /// The site's languages.
+  final List<CampaignLanguage> languages;
 
-  /// The API's total when it has one (a numeric string, like population);
-  /// for the ~350 groups where it's null, the count of resource flags that
-  /// are true — every group carries those. Null only if neither is present.
-  static int? _resources(Map<String, dynamic> json) {
-    final total = json['imb_total_resources_available'];
-    if (total is num) return total.toInt();
-    if (total is String && int.tryParse(total) != null) {
-      return int.parse(total);
-    }
-    final flags = [for (final f in resourceFlagFields) json[f]];
-    if (flags.every((v) => v is! bool)) return null;
-    return flags.where((v) => v == true).length;
-  }
+  /// The site's languages by their own names, as the filters list them.
+  Iterable<String> get languageNames => languages.map((l) => l.name);
+
+  /// Each person starts the campaign when they join it, rather than on a
+  /// shared date.
+  bool get personalStart => startMode == 'join';
+
+  /// [code] when the site offers it, otherwise the site's default language.
+  String languageOrDefault(String code) =>
+      languages.any((l) => l.code == code) ? code : defaultLanguage;
+
+  /// The key the app stores and routes by: one per campaign.
+  String get slug => campaignKey(siteSlug, campaignSlug);
+
+  /// How many people have signed up to pray.
+  int get peopleCommitted => progress?.people ?? 0;
+
+  /// The main campaign's name is often the site's; side and past campaigns
+  /// have their own, so the card names the site under them.
+  bool get showsSiteName => name != siteName;
+
+  static CampaignTemplate templateOf(String? key) => switch (key) {
+    'ramadan' => CampaignTemplate.ramadan,
+    'disaster_4' => CampaignTemplate.crisis,
+    'anytime' => CampaignTemplate.ongoing,
+    _ => CampaignTemplate.other,
+  };
+
+  static CampaignState stateOf(String? state) => switch (state) {
+    'active' => CampaignState.active,
+    'upcoming' => CampaignState.upcoming,
+    _ => CampaignState.ended,
+  };
 
   /// A `#RRGGBB` string as a colour; null when absent or malformed.
-  static Color? _color(dynamic value) {
+  static Color? colorOf(Object? value) {
     if (value is! String) return null;
     final hex = value.replaceFirst('#', '');
     final parsed = hex.length == 6 ? int.tryParse(hex, radix: 16) : null;
     return parsed == null ? null : Color(0xFF000000 | parsed);
   }
 
-  static Campaign fromJson(Map<String, dynamic> json) {
-    final country = json['country_code'];
-    final religion = json['religion'];
-    final primaryLanguage = json['primary_language'];
-    final engagementStatus = json['engagement_status'];
-    final region = json['region'];
-    final population = json['population'];
-    final (latitude, longitude) = _location(
-      json['latitude'],
-      json['longitude'],
-    );
+  static DateTime? dateOf(Object? value) =>
+      value is String ? DateTime.tryParse(value) : null;
+
+  /// From one campaign's landing page view (`/api/view?path=/<campaign>`),
+  /// whose `site.campaign` describes the campaign and whose `page` is either
+  /// its landing page or, once it has ended, the between-campaigns page.
+  static Campaign fromView(Map<String, dynamic> view) {
+    final site = view['site'] as Map<String, dynamic>;
+    final campaign = site['campaign'] as Map<String, dynamic>;
+    final page = view['page'] as Map<String, dynamic>;
+    final image = site['image'];
+    final progress = switch (page['kind']) {
+      'between' => (page['stats'] as Map<String, dynamic>?)?['progress'],
+      _ => page['progress'],
+    };
     return Campaign(
-      name: json['name'] as String,
-      slug: json['slug'] as String,
-      // The server's compressed copy (≤1024 px JPEG), with the original as
-      // the fallback: older or cached responses don't carry the copy.
-      imageUrl: (json['compressed_image_url'] ?? json['image_url']) as String?,
-      countryCode: country is Map<String, dynamic>
-          ? country['value'] as String?
+      siteSlug: site['slug'] as String,
+      campaignSlug: campaign['slug'] as String,
+      campaignId: campaign['id'] as String?,
+      name: campaign['name'] as String? ?? site['name'] as String,
+      siteName: site['name'] as String,
+      subtitle: (page['subtitle'] ?? site['description']) as String?,
+      state: stateOf(campaign['state'] as String?),
+      template: templateOf(page['template'] as String?),
+      side: campaign['side'] == true,
+      startMode: campaign['startMode'] as String? ?? 'date',
+      cadence: campaign['cadence'] as String? ?? 'daily',
+      imageUrl: image is Map<String, dynamic> ? image['url'] as String? : null,
+      imageCredit: image is Map<String, dynamic>
+          ? image['credit'] as String?
           : null,
-      countryLabel: country is Map<String, dynamic>
-          ? country['label'] as String?
-          : null,
-      religionLabel: religion is Map<String, dynamic>
-          ? religion['label'] as String?
-          : null,
-      religionCode: religion is Map<String, dynamic>
-          ? religion['value'] as String?
-          : null,
-      religionAlternates: religion is Map<String, dynamic>
-          ? [...?(religion['alternates'] as List?)?.whereType<String>()]
-          : const [],
-      primaryLanguageLabel: primaryLanguage is Map<String, dynamic>
-          ? primaryLanguage['label'] as String?
-          : null,
-      population: switch (population) {
-        num n => n.toInt(),
-        String s => int.tryParse(s),
-        _ => null,
-      },
-      resourcesAvailable: _resources(json),
-      engagementStatusValue: engagementStatus is Map<String, dynamic>
-          ? (engagementStatus['value'] as String?)?.toLowerCase()
-          : null,
-      regionValue: region is Map<String, dynamic>
-          ? (region['value'] as String?)?.toLowerCase()
-          : null,
-      peopleCommitted: _count(json['people_committed']),
-      latitude: latitude,
-      longitude: longitude,
-      brandColor: _color(json['brand_color']),
-      description: json['description'] as String?,
+      logoUrl: site['logoUrl'] as String?,
+      siteUrl: site['url'] as String?,
+      brandColor: colorOf((site['brand'] as Map<String, dynamic>?)?['color']),
+      startDate: dateOf(campaign['startDate']),
+      endDate: dateOf(campaign['endDate']),
+      progress: GoalProgress.fromJson(progress),
+      goal: campaign['goal'] as String? ?? 'people',
+      durationRule: campaign['durationRule'] as String? ?? 'hidden',
+      durationOptions: [
+        for (final d in campaign['durations'] as List<dynamic>? ?? const [])
+          (d as num).toInt(),
+      ],
+      defaultDuration: (campaign['defaultDuration'] as num?)?.toInt(),
+      defaultLanguage: site['defaultLanguage'] as String? ?? 'en',
+      languages: [
+        for (final l in site['languages'] as List<dynamic>? ?? const [])
+          if (l is Map<String, dynamic>)
+            CampaignLanguage(
+              code: l['code'] as String,
+              name: l['native'] as String,
+            ),
+      ],
     );
   }
+}
+
+/// The app's key for one campaign: its site and its campaign slug. Site and
+/// campaign slugs never contain `~`, and it is safe in a URL path segment.
+String campaignKey(String siteSlug, String campaignSlug) =>
+    '$siteSlug~$campaignSlug';
+
+/// The site and campaign slugs in a key from [campaignKey]; null for a key
+/// that isn't one.
+(String site, String campaign)? parseCampaignKey(String key) {
+  final i = key.indexOf('~');
+  if (i <= 0 || i == key.length - 1) return null;
+  return (key.substring(0, i), key.substring(i + 1));
 }

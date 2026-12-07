@@ -15,7 +15,15 @@ class SearchField extends StatelessWidget {
   final String hint;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
+
+  /// What the clear button does. By default it empties [controller] and
+  /// reports the empty text to [onChanged].
   final VoidCallback? onClear;
+
+  void _clear() {
+    controller?.clear();
+    onChanged?.call('');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +41,7 @@ class SearchField extends StatelessWidget {
             ? IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: AppStrings.of(context).clearSearchLabel,
-                onPressed: onClear,
+                onPressed: onClear ?? _clear,
               )
             : null,
       ),

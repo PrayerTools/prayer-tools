@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/campaign.dart';
 import '../../strings/app_strings.dart';
 import '../../services/campaign_subscription_flow.dart';
-import '../../services/subscribed_campaigns_controller.dart';
+import '../../state/app_state.dart';
+import '../../state/subscribed_campaigns.dart';
 import 'action_button.dart';
 
 /// Adds or removes a campaign from the user's subscriptions. Shown on the
@@ -14,15 +16,11 @@ import 'action_button.dart';
 class SubscribeCampaignButton extends StatelessWidget {
   const SubscribeCampaignButton({
     super.key,
-    required this.slug,
-    required this.name,
-    required this.imageUrl,
+    required this.campaign,
     this.onAdded,
   });
 
-  final String slug;
-  final String name;
-  final String? imageUrl;
+  final Campaign campaign;
 
   /// Fires after the user successfully subscribes. The wizard uses this to pop
   /// back with its selection made.
@@ -32,9 +30,9 @@ class SubscribeCampaignButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
     return ValueListenableBuilder<SubscribedCampaigns>(
-      valueListenable: campaignsController,
+      valueListenable: app.campaigns.state,
       builder: (context, groups, _) {
-        final subscribed = groups.contains(slug);
+        final subscribed = groups.contains(campaign.slug);
         // Selected, the label says so ("Selected" rather than "Deselect");
         // screen readers still hear what a tap does.
         return Semantics(
@@ -43,15 +41,10 @@ class SubscribeCampaignButton extends StatelessWidget {
             label: subscribed ? l10n.selected : l10n.select,
             onPressed: () async {
               if (subscribed) {
-                await removeCampaignFlow(context, slug: slug);
+                await removeCampaignFlow(context, slug: campaign.slug);
                 return;
               }
-              final added = await addCampaignFlow(
-                context,
-                slug: slug,
-                name: name,
-                imageUrl: imageUrl,
-              );
+              final added = await addCampaignFlow(context, campaign);
               if (added) onAdded?.call();
             },
             color: subscribed

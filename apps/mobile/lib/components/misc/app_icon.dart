@@ -22,7 +22,6 @@ enum AppIconName {
   link('link-45deg.svg'),
   calendar('calendar-week.svg'),
   fullscreen('arrows-fullscreen.svg'),
-  download('download.svg'),
   trash('trash-can.svg'),
   sun('sun-2.svg'),
   geoAlt('geo-alt.svg'),

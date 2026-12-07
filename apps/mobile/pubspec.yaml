@@ -55,6 +55,11 @@ dependencies:
     path: third_party/hyphenatorx
   cupertino_ui: ^1.1.7
   path_provider: ^2.1.6
+  flutter_widget_from_html_core: ^0.17.4
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  http: ^1.6.0
+  uuid: ^4.6.0
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +72,9 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_native_splash: ^2.4.8
+  drift_dev: ^2.35.3
+  build_runner: ^2.17.1
+  shared_preferences_platform_interface: ^2.4.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -82,8 +90,9 @@ flutter:
   assets:
     - assets/icons/
     - assets/images/
-    - assets/flags/
     - assets/sample/
+    - assets/sample/api/
+    - assets/sample/api/sites/
     - assets/thank_you_verses.json
 
   # To add assets to your application, add an assets section, like this:

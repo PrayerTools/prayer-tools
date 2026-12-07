@@ -1,0 +1,385 @@
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../data/api/api_client.dart';
+import '../data/db/app_database.dart';
+import '../models/campaign.dart';
+import 'outbox.dart';
+import 'prayer_language.dart';
+
+export '../data/db/app_database.dart' show CampaignServerState;
+
+/// The most campaigns one person may pray for at once. The cap is only
+/// user-visible at the point of adding a sixth: see the swap flow in
+/// `campaign_subscription_flow.dart`.
+const int kMaxCampaigns = 5;
+
+/// A campaign the person follows.
+@immutable
+class SubscribedCampaign {
+  const SubscribedCampaign({
+    required this.slug,
+    required this.siteSlug,
+    required this.campaignSlug,
+    required this.name,
+    required this.followedAt,
+    this.campaignId,
+    this.imageUrl,
+    this.personalStart = false,
+    this.language,
+    this.serverState = CampaignServerState.open,
+  });
+
+  /// The campaign's key, `<site>~<campaign>`.
+  final String slug;
+  final String siteSlug;
+  final String campaignSlug;
+  final String? campaignId;
+  final String name;
+  final String? imageUrl;
+
+  /// Each person starts the campaign when they join it: it has one prayer
+  /// time, and day 1 is the day they joined.
+  final bool personalStart;
+
+  /// The language picked for this campaign, or null to follow the app's
+  /// prayer language.
+  final String? language;
+
+  /// What the server last said about the campaign (decision D19).
+  final CampaignServerState serverState;
+
+  /// When the person started following it: day 1 of a personal-start
+  /// campaign without a prayer time.
+  final DateTime followedAt;
+
+  /// Still running for this person: reminders and prayer apply.
+  bool get isOpen => serverState == CampaignServerState.open;
+
+  factory SubscribedCampaign._fromRow(FollowedCampaign row) =>
+      SubscribedCampaign(
+        slug: row.key,
+        siteSlug: row.siteSlug,
+        campaignSlug: row.campaignSlug,
+        campaignId: row.campaignId,
+        name: row.name,
+        imageUrl: row.imageUrl,
+        personalStart: row.personalStart,
+        language: row.language,
+        serverState: row.serverState,
+        followedAt: row.followedAt,
+      );
+}
+
+/// Every campaign the person follows, oldest first, and the one the Pray tab
+/// opens on.
+@immutable
+class SubscribedCampaigns {
+  const SubscribedCampaigns({required this.list, this.activeSlug});
+
+  /// In the order they were added, oldest first: the order the home carousel
+  /// renders, so a card never moves once it is on screen.
+  final List<SubscribedCampaign> list;
+
+  /// The campaign the Pray tab opens on: the last one the user chose to pray
+  /// for, by any route. Null falls back to the first.
+  final String? activeSlug;
+
+  static const empty = SubscribedCampaigns(list: <SubscribedCampaign>[]);
+
+  bool get isEmpty => list.isEmpty;
+  bool get isFull => list.length >= kMaxCampaigns;
+  bool contains(String slug) => list.any((g) => g.slug == slug);
+
+  SubscribedCampaign? bySlug(String slug) {
+    for (final g in list) {
+      if (g.slug == slug) return g;
+    }
+    return null;
+  }
+
+  /// The campaigns followed on [site].
+  Iterable<SubscribedCampaign> onSite(String site) =>
+      list.where((g) => g.siteSlug == site);
+
+  /// The active campaign, resolved: the one matching [activeSlug] if it is
+  /// still followed, otherwise the first, otherwise null.
+  SubscribedCampaign? get active {
+    if (list.isEmpty) return null;
+    final slug = activeSlug;
+    if (slug != null) {
+      final match = bySlug(slug);
+      if (match != null) return match;
+    }
+    return list.first;
+  }
+}
+
+/// The campaigns the person follows (decisions D5, D13, D19). Following a
+/// campaign joins its site on the server; leaving the last campaign of a
+/// site leaves the site.
+class SubscribedCampaignsArea implements OutboxHandler {
+  SubscribedCampaignsArea({
+    required this._db,
+    required this._outbox,
+    required this._language,
+    required this._timezone,
+    SharedPreferencesAsync? prefs,
+    DateTime Function()? clock,
+  }) : _prefs = prefs ?? SharedPreferencesAsync(),
+       _clock = clock ?? DateTime.now {
+    _language.code.addListener(_onAppLanguageChanged);
+    _outbox.handle([
+      OutboxKind.putSubscription,
+      OutboxKind.deleteSubscription,
+    ], this);
+  }
+
+  final AppDatabase _db;
+  final Outbox _outbox;
+  final PrayerLanguage _language;
+  final Future<String> Function() _timezone;
+  final SharedPreferencesAsync _prefs;
+  final DateTime Function() _clock;
+
+  static const _activeKey = 'active_campaign_key';
+
+  final ValueNotifier<SubscribedCampaigns> state = ValueNotifier(
+    SubscribedCampaigns.empty,
+  );
+
+  SubscribedCampaigns get value => state.value;
+
+  /// The resolved active campaign: the single most-read thing here.
+  SubscribedCampaign? get active => state.value.active;
+
+  Future<void> load() => _reload();
+
+  Future<void> _reload() async {
+    final rows = await (_db.select(
+      _db.followedCampaigns,
+    )..orderBy([(c) => OrderingTerm.asc(c.followedAt)])).get();
+    state.value = SubscribedCampaigns(
+      list: [for (final r in rows) SubscribedCampaign._fromRow(r)],
+      activeSlug: await _prefs.getString(_activeKey),
+    );
+  }
+
+  /// The language [g] is prayed in: its own choice, or the app's prayer
+  /// language.
+  String languageOf(SubscribedCampaign g) => g.language ?? _language.code.value;
+
+  /// Follows [campaign] and makes it active. Returns false when it is
+  /// already followed or the cap is reached: callers at the cap offer the
+  /// swap flow instead.
+  Future<bool> follow(Campaign campaign) async {
+    final current = state.value;
+    if (current.contains(campaign.slug) || current.isFull) return false;
+    await _db.transaction(() async {
+      await _db
+          .into(_db.followedCampaigns)
+          .insert(
+            FollowedCampaignsCompanion.insert(
+              key: campaign.slug,
+              siteSlug: campaign.siteSlug,
+              campaignSlug: campaign.campaignSlug,
+              campaignId: Value(campaign.campaignId),
+              name: campaign.name,
+              imageUrl: Value(campaign.imageUrl),
+              personalStart: Value(campaign.personalStart),
+              serverState: Value(_stateOf(campaign)),
+              followedAt: _clock(),
+            ),
+          );
+      await _queueSubscription(
+        campaign.siteSlug,
+        campaign.languageOrDefault(_language.code.value),
+      );
+    });
+    await _prefs.setString(_activeKey, campaign.slug);
+    await _reload();
+    return true;
+  }
+
+  /// Stops following [slug]. Its prayer times go first, through
+  /// `PrayerTimesArea.removeForCampaign`; leaving the last campaign of a
+  /// site leaves the site on the server.
+  Future<void> unfollow(String slug) async {
+    final g = state.value.bySlug(slug);
+    if (g == null) return;
+    await _db.transaction(() async {
+      await (_db.delete(
+        _db.followedCampaigns,
+      )..where((c) => c.key.equals(slug))).go();
+      final others = state.value
+          .onSite(g.siteSlug)
+          .where((o) => o.slug != slug);
+      if (others.isEmpty) {
+        await _outbox.add(
+          g.siteSlug,
+          OutboxKind.deleteSubscription,
+          const {},
+          subject: g.siteSlug,
+        );
+      }
+    });
+    if (await _prefs.getString(_activeKey) == slug) {
+      await _prefs.remove(_activeKey);
+    }
+    await _reload();
+  }
+
+  Future<void> setActive(String slug) async {
+    final current = state.value;
+    if (current.activeSlug == slug || !current.contains(slug)) return;
+    await _prefs.setString(_activeKey, slug);
+    state.value = SubscribedCampaigns(list: current.list, activeSlug: slug);
+  }
+
+  /// Picks [code] as [slug]'s language, or null to follow the app's.
+  Future<void> setLanguage(String slug, String? code) async {
+    final g = state.value.bySlug(slug);
+    if (g == null || g.language == code) return;
+    await _db.transaction(() async {
+      await (_db.update(_db.followedCampaigns)
+            ..where((c) => c.key.equals(slug)))
+          .write(FollowedCampaignsCompanion(language: Value(code)));
+      await _queueSubscription(g.siteSlug, code ?? _language.code.value);
+    });
+    await _reload();
+  }
+
+  /// Every followed campaign that follows the app language moves with it.
+  void _onAppLanguageChanged() {
+    final sites = {
+      for (final g in state.value.list)
+        if (g.language == null) g.siteSlug,
+    };
+    for (final site in sites) {
+      _queueSubscription(site, _language.code.value);
+    }
+  }
+
+  /// Tells the server about [site]: joins it, or updates its language and
+  /// time zone. Always `resubscribe`, since following is the person's own
+  /// choice (A5).
+  Future<void> _queueSubscription(String site, String language) async =>
+      _outbox.add(site, OutboxKind.putSubscription, {
+        'body': {
+          'language': language,
+          'timezone': await _timezone(),
+          'resubscribe': true,
+        },
+      }, subject: site);
+
+  /// Joins every followed site again: the replay after a new account (A7)
+  /// or after the server let go of a subscription (A6).
+  Future<void> resubscribe({String? site}) async {
+    final sites = {
+      for (final g in state.value.list)
+        if (site == null || g.siteSlug == site) g.siteSlug,
+    };
+    for (final s in sites) {
+      final first = state.value.onSite(s).first;
+      await _queueSubscription(s, languageOf(first));
+    }
+  }
+
+  /// Brings each followed campaign's name, photo, id and state up to date
+  /// with the latest campaign list.
+  Future<void> refreshFrom(List<Campaign> campaigns) async {
+    final bySlug = {for (final c in campaigns) c.slug: c};
+    var changed = false;
+    for (final g in state.value.list) {
+      final c = bySlug[g.slug];
+      if (c == null) continue;
+      final serverState = g.serverState == CampaignServerState.open
+          ? _stateOf(c)
+          : g.serverState;
+      if (c.name == g.name &&
+          (c.imageUrl == null || c.imageUrl == g.imageUrl) &&
+          c.campaignId == g.campaignId &&
+          serverState == g.serverState) {
+        continue;
+      }
+      changed = true;
+      await (_db.update(
+        _db.followedCampaigns,
+      )..where((r) => r.key.equals(g.slug))).write(
+        FollowedCampaignsCompanion(
+          name: Value(c.name),
+          imageUrl: c.imageUrl == null
+              ? const Value.absent()
+              : Value(c.imageUrl),
+          campaignId: Value(c.campaignId),
+          serverState: Value(serverState),
+        ),
+      );
+    }
+    if (changed) await _reload();
+  }
+
+  /// Records what the server said about [slug] (decision D19).
+  Future<void> setServerState(String slug, CampaignServerState value) async {
+    await (_db.update(_db.followedCampaigns)..where((c) => c.key.equals(slug)))
+        .write(FollowedCampaignsCompanion(serverState: Value(value)));
+    await _reload();
+  }
+
+  /// Records what the server said about every campaign on [site].
+  Future<void> setSiteState(String site, CampaignServerState value) async {
+    await (_db.update(_db.followedCampaigns)
+          ..where((c) => c.siteSlug.equals(site)))
+        .write(FollowedCampaignsCompanion(serverState: Value(value)));
+    await _reload();
+  }
+
+  /// Records the campaign's server id, learned from the pull.
+  Future<void> setCampaignId(String slug, String id) async {
+    await (_db.update(_db.followedCampaigns)..where((c) => c.key.equals(slug)))
+        .write(FollowedCampaignsCompanion(campaignId: Value(id)));
+  }
+
+  CampaignServerState _stateOf(Campaign c) => c.state == CampaignState.ended
+      ? CampaignServerState.ended
+      : CampaignServerState.open;
+
+  /// Applies the site's subscription as the server returned it.
+  Future<void> applySubscription(String site, Map<String, dynamic> json) async {
+    final status = json['status'] as String?;
+    await _db
+        .into(_db.siteSubscriptions)
+        .insertOnConflictUpdate(
+          SiteSubscriptionsCompanion.insert(
+            siteSlug: site,
+            serverId: Value(json['id']?.toString()),
+            status: Value(status),
+          ),
+        );
+    if (status == 'completed') {
+      await setSiteState(site, CampaignServerState.finished);
+    }
+  }
+
+  @override
+  Future<void> delivered(OutboxEntry entry, Object? response) async {
+    switch (entry.kind) {
+      case OutboxKind.putSubscription when response is Map<String, dynamic>:
+        await applySubscription(entry.queue, response);
+      case OutboxKind.deleteSubscription:
+        await (_db.delete(
+          _db.siteSubscriptions,
+        )..where((s) => s.siteSlug.equals(entry.queue))).go();
+      default:
+        break;
+    }
+  }
+
+  /// A refused subscription change has nothing on the device to undo: the
+  /// campaign stays followed, and the next pull shows the server's view.
+  @override
+  Future<void> rejected(OutboxEntry entry, ApiException error) async {}
+
+  void dispose() => _language.code.removeListener(_onAppLanguageChanged);
+}

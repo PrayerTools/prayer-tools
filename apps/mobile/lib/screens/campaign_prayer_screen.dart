@@ -4,15 +4,15 @@ import '../components/misc/background_image_container.dart';
 import '../components/nav/details_nav_bar.dart';
 import '../components/nav/root_pop_scope.dart';
 import '../components/prayer_content/prayer_session_view.dart';
-import '../services/locale_controller.dart';
+import '../state/app_state.dart';
 import '../theme/campaign_theme.dart';
 import '../services/campaign_names.dart';
 
 /// Prayer content for one campaign, pushed on top of whatever opened it.
 ///
-/// The Saved prayers list opens its prayers here, on the day that was saved.
-/// It works for a group the user hasn't subscribed to — prayer history is
-/// keyed by slug, not by subscription.
+/// A campaign's details page opens its prayer here. It works for a campaign
+/// the user doesn't follow, since prayer history is keyed by campaign, not by
+/// subscription.
 class CampaignPrayerScreen extends StatelessWidget {
   const CampaignPrayerScreen({
     super.key,
@@ -23,8 +23,7 @@ class CampaignPrayerScreen extends StatelessWidget {
 
   final String slug;
 
-  /// The day to open on, when not today — a prayer reopened from the Saved
-  /// prayers list.
+  /// The day to open on, when not today.
   final DateTime? initialDate;
 
   /// Shown in the nav bar. Passed in rather than fetched: whoever pushed this
@@ -47,13 +46,12 @@ class CampaignPrayerScreen extends StatelessWidget {
               title: name,
               onBack: () => safeBack(context),
             ),
-            body: ValueListenableBuilder<Locale>(
-              valueListenable: localeController,
-              builder: (context, locale, _) {
+            body: ValueListenableBuilder<String>(
+              valueListenable: app.language.code,
+              builder: (context, language, _) {
                 return PrayerSessionView(
-                  key: ValueKey('$slug-${locale.languageCode}'),
+                  key: ValueKey('$slug-$language'),
                   slug: slug,
-                  language: locale.languageCode,
                   isActive: () => true,
                   initialDate: initialDate,
                 );

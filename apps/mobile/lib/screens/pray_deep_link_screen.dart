@@ -5,7 +5,7 @@ import '../components/buttons/action_button.dart';
 import '../components/misc/background_image_container.dart';
 import '../components/prayer_content/prayer_session_view.dart';
 import '../strings/app_strings.dart';
-import '../services/locale_controller.dart';
+import '../state/app_state.dart';
 import '../services/referral_controller.dart';
 import '../theme/app_spacing.dart';
 import '../theme/campaign_theme.dart';
@@ -35,13 +35,12 @@ class PrayDeepLinkScreen extends StatelessWidget {
       child: BackgroundImageContainer(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          body: ValueListenableBuilder<Locale>(
-            valueListenable: localeController,
-            builder: (context, locale, _) {
+          body: ValueListenableBuilder<String>(
+            valueListenable: app.language.code,
+            builder: (context, language, _) {
               return PrayerSessionView(
-                key: ValueKey('$slug-${locale.languageCode}'),
+                key: ValueKey('$slug-$language'),
                 slug: slug,
-                language: locale.languageCode,
                 initialDate: date,
                 isActive: () => true,
               );

@@ -1,0 +1,91 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../data/api/api_client.dart';
+import '../data/repositories.dart';
+
+/// Who the app is to the server (decision D4).
+sealed class IdentityState {
+  const IdentityState();
+}
+
+/// No account yet. The app registers when onboarding ends, or before the
+/// first request that needs a credential once onboarding has ended.
+final class Unregistered extends IdentityState {
+  const Unregistered();
+}
+
+/// An anonymous account with this install's credential.
+final class Registered extends IdentityState {
+  const Registered({required this.deviceId, required this.credential});
+
+  final String deviceId;
+  final String credential;
+}
+
+/// The device's registration and credential. The credential lives with the
+/// app's other local data, so a reinstall starts a new account (decision
+/// D14).
+class IdentityArea implements CredentialSource {
+  IdentityArea({
+    required this._account,
+    required this._deviceInfo,
+    SharedPreferencesAsync? prefs,
+  }) : _prefs = prefs ?? SharedPreferencesAsync();
+
+  final AccountRepository _account;
+  final Future<Map<String, dynamic>> Function() _deviceInfo;
+  final SharedPreferencesAsync _prefs;
+
+  static const _deviceIdKey = 'device_id';
+  static const _credentialKey = 'device_credential';
+
+  final ValueNotifier<IdentityState> state = ValueNotifier(
+    const Unregistered(),
+  );
+
+  Future<Registered>? _registering;
+
+  @override
+  String? get credential => switch (state.value) {
+    Registered(:final credential) => credential,
+    Unregistered() => null,
+  };
+
+  Future<void> load() async {
+    final deviceId = await _prefs.getString(_deviceIdKey);
+    final credential = await _prefs.getString(_credentialKey);
+    state.value = deviceId != null && credential != null
+        ? Registered(deviceId: deviceId, credential: credential)
+        : const Unregistered();
+  }
+
+  /// The registration, registering first when there isn't one. Concurrent
+  /// callers share one request. Throws an [ApiException] when the server
+  /// can't be reached.
+  Future<Registered> ensureRegistered() {
+    final current = state.value;
+    if (current is Registered) return Future.value(current);
+    return _registering ??= _register().whenComplete(() => _registering = null);
+  }
+
+  Future<Registered> _register() async {
+    final registration = await _account.registerDevice(await _deviceInfo());
+    await _prefs.setString(_deviceIdKey, registration.deviceId);
+    await _prefs.setString(_credentialKey, registration.credential);
+    final registered = Registered(
+      deviceId: registration.deviceId,
+      credential: registration.credential,
+    );
+    state.value = registered;
+    return registered;
+  }
+
+  /// Drops the credential: the server no longer knows it (a `401`), or the
+  /// app is being reset. The next [ensureRegistered] makes a new account.
+  Future<void> forget() async {
+    await _prefs.remove(_deviceIdKey);
+    await _prefs.remove(_credentialKey);
+    state.value = const Unregistered();
+  }
+}

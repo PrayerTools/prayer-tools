@@ -9,23 +9,22 @@ import '../components/misc/hyphenated_text.dart';
 import '../components/misc/titles.dart';
 import '../components/nav/details_nav_bar.dart';
 import '../components/nav/root_pop_scope.dart';
+import '../config/server_config.dart';
 import '../data/memory_cache.dart';
 import '../data/sample/sample_state.dart';
 import '../layouts/page_scaffold.dart';
 import '../layouts/section.dart';
 import '../services/image_cache_manager.dart';
-import '../services/prayer_history_service.dart';
 import '../services/referral_controller.dart';
-import '../services/reminders_controller.dart';
 import '../services/reminders_notifications.dart';
-import '../services/subscribed_campaigns_controller.dart';
+import '../state/app_state.dart';
+import '../state/identity.dart';
 import '../services/theme_mode_controller.dart';
 import '../services/wizard_completion_controller.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
-/// Developer tools, in debug builds only (see router.dart). Everything here
-/// works without a server: the app runs on sample data for now.
+/// Developer tools, in debug and internal builds only (see router.dart).
 class DebugScreen extends StatelessWidget {
   const DebugScreen({super.key});
 
@@ -49,6 +48,7 @@ class DebugScreen extends StatelessWidget {
                   const _VersionLine(),
                   _themeSection(context),
                   _onboardingSection(context),
+                  const _ServerSection(),
                   _prefsSection(context),
                   _notificationsSection(context),
                   const _SimulateReferralCard(),
@@ -106,28 +106,11 @@ class DebugScreen extends StatelessWidget {
   );
 
   Widget _prefsSection(BuildContext context) => Section(
-    title: 'Sample state',
+    title: 'Data on this device',
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        _clearRow(
-          context,
-          label: 'Campaigns',
-          description: 'Stops praying for all of them.',
-          onClear: clearCampaigns,
-        ),
-        _clearRow(
-          context,
-          label: 'Reminders',
-          description: 'Also cancels all scheduled notifications.',
-          onClear: clearReminders,
-        ),
-        _clearRow(
-          context,
-          label: 'Prayer history',
-          onClear: clearPrayerHistory,
-        ),
         _clearRow(
           context,
           label: 'Referred campaign',
@@ -139,7 +122,7 @@ class DebugScreen extends StatelessWidget {
         _clearRow(
           context,
           label: 'Loaded data and photos',
-          description: 'Sample data and photos load again.',
+          description: 'Campaigns, prayers and photos load again.',
           onClear: () async {
             clearMemoryCache();
             await AppImageCacheManager.clear();
@@ -151,12 +134,10 @@ class DebugScreen extends StatelessWidget {
           onPressed: () async {
             await _runClear(
               context,
-              label: 'All sample state',
+              label: 'Everything on this device',
               action: () async {
+                await app.reset();
                 await Future.wait([
-                  clearCampaigns(),
-                  clearReminders(),
-                  clearPrayerHistory(),
                   clearReferredCampaign(),
                   setThemeMode(ThemeMode.system),
                   AppImageCacheManager.clear(),
@@ -254,11 +235,12 @@ class _VersionLine extends StatelessWidget {
       future: PackageInfo.fromPlatform(),
       builder: (context, snapshot) {
         final info = snapshot.data;
+        final server = app.config.baseHost;
         return HyphenatedText(
           info == null
-              ? 'Sample data build'
+              ? server
               : '${info.appName} ${info.version} (${info.buildNumber}) '
-                    '· ${info.packageName} · sample data',
+                    '· ${info.packageName} · $server',
           style: AppTypography.caption,
         );
       },
@@ -306,10 +288,10 @@ class _SimulateReferralCardState extends State<_SimulateReferralCard> {
           ListenableBuilder(
             listenable: Listenable.merge([
               referredCampaignController,
-              campaignsController,
+              app.campaigns.state,
             ]),
             builder: (_, _) {
-              final subscribed = campaignsController.value;
+              final subscribed = app.campaigns.value;
               return HyphenatedText(
                 'Referred: ${referredCampaignController.value ?? '(none)'}\n'
                 'Praying for: '
@@ -331,6 +313,112 @@ class _SimulateReferralCardState extends State<_SimulateReferralCard> {
           ActionButton.fullWidth(
             label: 'Set referred campaign',
             onPressed: _apply,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The server the app talks to, and how its sync is doing. A change of
+/// server clears everything on the device and takes effect on the next
+/// launch (decision D17).
+class _ServerSection extends StatefulWidget {
+  const _ServerSection();
+
+  @override
+  State<_ServerSection> createState() => _ServerSectionState();
+}
+
+class _ServerSectionState extends State<_ServerSection> {
+  final _host = TextEditingController(text: app.config.baseHost);
+  int? _pending;
+
+  @override
+  void initState() {
+    super.initState();
+    _countPending();
+  }
+
+  @override
+  void dispose() {
+    _host.dispose();
+    super.dispose();
+  }
+
+  Future<void> _countPending() async {
+    final count = await app.outbox.pendingCount();
+    if (mounted) setState(() => _pending = count);
+  }
+
+  Future<void> _switch(String? baseHost) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await switchServer(baseHost);
+    messenger.showSnackBar(
+      const SnackBar(
+        content: HyphenatedText(
+          'Server changed and local data cleared. Close and reopen the app.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Section(
+      title: 'Server',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          ValueListenableBuilder(
+            valueListenable: app.identity.state,
+            builder: (_, identity, _) => HyphenatedText(
+              'Using ${app.config.baseHost}'
+              '${buildBaseHost == app.config.baseHost ? ' (build default)' : ''}\n'
+              'Device: ${switch (identity) {
+                Registered(:final deviceId) => deviceId,
+                Unregistered() => 'not registered',
+              }}\n'
+              'Waiting to send: ${_pending ?? '…'}',
+              style: AppTypography.bodySmall,
+            ),
+          ),
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              Expanded(
+                child: ActionButton(
+                  label: 'Send now',
+                  onPressed: () async {
+                    await app.outbox.retryNow();
+                    await _countPending();
+                  },
+                ),
+              ),
+              Expanded(
+                child: ActionButton(
+                  label: 'Pull now',
+                  onPressed: () async {
+                    await app.sync.pull();
+                    await _countPending();
+                  },
+                ),
+              ),
+            ],
+          ),
+          AppTextField(
+            label: 'Base host',
+            hint: 'prayer.tools, localhost:3031 or sample',
+            controller: _host,
+          ),
+          ActionButton.fullWidth(
+            label: 'Use this server',
+            onPressed: () => _switch(_host.text.trim()),
+          ),
+          ActionButton.fullWidth(
+            label: 'Use the build default ($buildBaseHost)',
+            onPressed: () => _switch(null),
           ),
         ],
       ),

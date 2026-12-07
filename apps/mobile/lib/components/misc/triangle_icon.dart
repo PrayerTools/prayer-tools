@@ -2,7 +2,11 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-enum TriangleDirection { left, right, up, down }
+import 'painted_icon.dart';
+
+/// Where the triangle points. [start] and [end] follow the reading direction:
+/// [start] is left in a left-to-right language and right in a right-to-left one.
+enum TriangleDirection { left, right, up, down, start, end }
 
 class TriangleIcon extends StatelessWidget {
   const TriangleIcon({
@@ -20,17 +24,21 @@ class TriangleIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint =
-        color ?? IconTheme.of(context).color ?? const Color(0xFF000000);
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _TrianglePainter(
-          color: tint,
-          cornerRadius: cornerRadius,
-          direction: direction,
-        ),
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final physical = switch (direction) {
+      TriangleDirection.start =>
+        rtl ? TriangleDirection.right : TriangleDirection.left,
+      TriangleDirection.end =>
+        rtl ? TriangleDirection.left : TriangleDirection.right,
+      _ => direction,
+    };
+    return PaintedIcon(
+      size: size,
+      color: color,
+      painter: (tint) => _TrianglePainter(
+        color: tint,
+        cornerRadius: cornerRadius,
+        direction: physical,
       ),
     );
   }

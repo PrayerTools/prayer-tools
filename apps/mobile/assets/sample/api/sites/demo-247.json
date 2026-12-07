@@ -1,0 +1,539 @@
+{
+  "recorded_at": "2026-12-07T09:44:30.690Z",
+  "base_host": "localhost:3031",
+  "responses": {
+    "/v1/sites/demo-247": {
+      "slug": "demo-247",
+      "name": "24/7 for Beirut",
+      "status": "published",
+      "url": "http://demo-247.localhost:3031",
+      "description": "Join us in praying for Beirut.",
+      "language": "en",
+      "default_language": "en",
+      "languages": [
+        {
+          "code": "en",
+          "name": "English",
+          "dir": "ltr"
+        }
+      ],
+      "timezone": "America/New_York",
+      "branding": {
+        "color": "#2f6f5e",
+        "text_color": "#ffffff",
+        "logo_url": null,
+        "image_url": null,
+        "image_alt": "",
+        "image_credit": null,
+        "focal_x": 0.5,
+        "focal_y": 0.5,
+        "image_tint": true
+      },
+      "current_campaign": {
+        "id": "39706d83-7be8-44f0-8abd-d5f916c69228",
+        "slug": "2026",
+        "name": "Beirut 24/7",
+        "kind": "main",
+        "status": "active",
+        "goal": "coverage",
+        "goal_target": null,
+        "cadence": "daily",
+        "start_mode": "date",
+        "start_date": "2026-12-06",
+        "end_date": "2026-12-12",
+        "length_days": null,
+        "timezone": "America/New_York",
+        "duration": "required",
+        "duration_options": [
+          15,
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "default_duration_min": 15,
+        "slot_minutes": 15,
+        "state": "active"
+      },
+      "campaigns": [
+        {
+          "id": "39706d83-7be8-44f0-8abd-d5f916c69228",
+          "slug": "2026",
+          "name": "Beirut 24/7",
+          "kind": "main",
+          "status": "active",
+          "goal": "coverage",
+          "goal_target": null,
+          "cadence": "daily",
+          "start_mode": "date",
+          "start_date": "2026-12-06",
+          "end_date": "2026-12-12",
+          "length_days": null,
+          "timezone": "America/New_York",
+          "duration": "required",
+          "duration_options": [
+            15,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "default_duration_min": 15,
+          "slot_minutes": 15
+        }
+      ],
+      "stats": {
+        "goal": "coverage",
+        "people": 0,
+        "value": 0,
+        "target": 100,
+        "percent": 0
+      },
+      "praying_now": 0,
+      "show_people_count": true
+    },
+    "/v1/sites/demo-247/content/1?campaign=2026": {
+      "campaign": {
+        "id": "39706d83-7be8-44f0-8abd-d5f916c69228",
+        "slug": "2026",
+        "name": "Beirut 24/7"
+      },
+      "day": 1,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 1: pray for Beirut",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Beirut would know God's love. This is day 1 of Beirut 24/7.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/demo-247/content/2?campaign=2026": {
+      "campaign": {
+        "id": "39706d83-7be8-44f0-8abd-d5f916c69228",
+        "slug": "2026",
+        "name": "Beirut 24/7"
+      },
+      "day": 2,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 2: pray for Beirut",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Beirut would know God's love. This is day 2 of Beirut 24/7.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/api/view?path=/2026": {
+      "host": "site",
+      "site": {
+        "orgId": "ec929807-afc8-4492-bdb9-63b830f1e14e",
+        "slug": "demo-247",
+        "name": "24/7 for Beirut",
+        "url": "http://demo-247.localhost:3031",
+        "path": "/2026",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#2f6f5e",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Join us in praying for Beirut.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "39706d83-7be8-44f0-8abd-d5f916c69228",
+          "slug": "2026",
+          "name": "Beirut 24/7",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "coverage",
+          "goalTarget": null,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2026-12-06",
+          "endDate": "2026-12-12",
+          "timezone": "America/New_York",
+          "length": 7,
+          "durationRule": "required",
+          "durations": [
+            15,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": 15,
+          "todayEntry": 2
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/demo-247",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "landing",
+        "sections": [
+          "why",
+          "goal",
+          "how",
+          "signup",
+          "today",
+          "share",
+          "contact"
+        ],
+        "progress": {
+          "goal": "coverage",
+          "people": 0,
+          "value": 0,
+          "target": 100,
+          "percent": 0
+        },
+        "run": {
+          "start": "2026-12-06",
+          "end": "2026-12-12",
+          "today": "2026-12-07",
+          "calendar": {
+            "months": [
+              "2026-12-01"
+            ],
+            "days": [
+              {
+                "date": "2026-12-06",
+                "percent": 0
+              },
+              {
+                "date": "2026-12-07",
+                "percent": 0
+              },
+              {
+                "date": "2026-12-08",
+                "percent": 0
+              },
+              {
+                "date": "2026-12-09",
+                "percent": 0
+              },
+              {
+                "date": "2026-12-10",
+                "percent": 0
+              },
+              {
+                "date": "2026-12-11",
+                "percent": 0
+              },
+              {
+                "date": "2026-12-12",
+                "percent": 0
+              }
+            ]
+          }
+        },
+        "signedUp": null,
+        "subtitle": "Join us in praying for Beirut.",
+        "template": "generic",
+        "why": "<p>Why pray for Beirut? Because every person matters to God.</p>",
+        "about": "",
+        "today": {
+          "day": 2,
+          "html": "<h2>Day 2: pray for Beirut</h2><p>Today we pray that the people of Beirut would know God&#039;s love. This is day 2 of Beirut 24/7.</p><blockquote class=\"verse\"><p>For God so loved the world that he gave his one and only Son.</p><cite class=\"verse-ref\">John 3:16 (NIV)</cite></blockquote>",
+          "title": "Ramadan 30 days (sample)",
+          "current": true,
+          "date": "2026-12-07"
+        },
+        "stories": [],
+        "custom": [],
+        "prayingNow": 0,
+        "form": {
+          "consentOptions": [],
+          "fields": [],
+          "signIn": {
+            "google": false,
+            "apple": false
+          },
+          "open": true
+        },
+        "placeholders": [],
+        "side": []
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "24/7 for Beirut",
+      "canonical": "http://demo-247.localhost:3031/2026"
+    },
+    "/api/view?path=/2026/about": {
+      "host": "site",
+      "site": {
+        "orgId": "ec929807-afc8-4492-bdb9-63b830f1e14e",
+        "slug": "demo-247",
+        "name": "24/7 for Beirut",
+        "url": "http://demo-247.localhost:3031",
+        "path": "/2026/about",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#2f6f5e",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Join us in praying for Beirut.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "39706d83-7be8-44f0-8abd-d5f916c69228",
+          "slug": "2026",
+          "name": "Beirut 24/7",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "coverage",
+          "goalTarget": null,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2026-12-06",
+          "endDate": "2026-12-12",
+          "timezone": "America/New_York",
+          "length": 7,
+          "durationRule": "required",
+          "durations": [
+            15,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": 15,
+          "todayEntry": 2
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/demo-247",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "about",
+        "template": "generic",
+        "about": "",
+        "together": "<p>When we pray together, no one carries the burden alone. One person prays in the morning, another late at night, and together we keep praying in a way none of us could on our own.</p><p>The first followers of Jesus devoted themselves to praying together (Acts 1:14), and God answered in ways that changed whole cities. Praying for the same people and places, day after day, keeps us faithful and expectant.</p><p>Prayer also changes those who pray. As we pray through the prayer guide, God shapes our hearts toward what he cares about, and we grow as disciples who know how to pray for others.</p>"
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "24/7 for Beirut",
+      "canonical": "http://demo-247.localhost:3031/2026/about"
+    }
+  }
+}

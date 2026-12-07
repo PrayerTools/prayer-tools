@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:mobile_prayer_tools/components/misc/background_image_container.dart';
@@ -12,7 +13,8 @@ import 'components/misc/hyphenated_text.dart';
 import 'components/nav/bottom_nav_bar.dart';
 import 'router.dart';
 import 'services/reminders_notifications.dart';
-import 'services/subscribed_campaigns_controller.dart';
+import 'state/app_state.dart';
+import 'data/db/app_database.dart' show OutboxKind;
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -31,6 +33,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     reminderTapPayload.addListener(_onReminderTap);
+    app.outbox.notice.addListener(_onOutboxNotice);
     // Handle a payload that was already set (cold-start from notification tap).
     developer.log(
       'AppShell.initState: pendingPayload=${reminderTapPayload.value}',
@@ -50,6 +53,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     reminderTapPayload.removeListener(_onReminderTap);
+    app.outbox.notice.removeListener(_onOutboxNotice);
     super.dispose();
   }
 
@@ -64,7 +68,27 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       refreshExactAlarmsBlocked();
       // Clear the iOS app-icon badge now the reminder has been seen.
       clearNotificationBadge();
+      // Send what's waiting, pull the server's view, store the week ahead.
+      unawaited(app.resumed());
     }
+  }
+
+  /// A change the server refused has been undone on the device (decision
+  /// D21): say so briefly.
+  void _onOutboxNotice() {
+    final notice = app.outbox.notice.value;
+    if (notice == null || !mounted) return;
+    app.outbox.notice.value = null;
+    final l = AppStrings.of(context);
+    final ended =
+        notice.kind == OutboxKind.postCommitment && notice.statusCode == 409;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: HyphenatedText(
+          ended ? l.prayerTimeNotSavedEnded : l.changeNotSaved,
+        ),
+      ),
+    );
   }
 
   Future<void> _onReminderTap() async {
@@ -79,8 +103,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     // The payload is the slug the reminder was set for, so the Pray tab opens
     // on the group the user was just reminded about. Reminders scheduled by an
     // older build carry the flat 'pray' payload and simply open the tab.
-    if (campaignsController.value.contains(payload)) {
-      await setActiveCampaign(payload);
+    if (app.campaigns.value.contains(payload)) {
+      await app.campaigns.setActive(payload);
       if (!mounted) return;
     }
     final prayIndex = AppRoute.values.indexOf(AppRoute.pray);

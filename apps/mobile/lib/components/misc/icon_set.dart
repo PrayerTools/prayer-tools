@@ -30,7 +30,6 @@ const appIcons = <AppIconEntry>[
   AppIconEntry(AppIconName.link, 'link'),
   AppIconEntry(AppIconName.calendar, 'calendar'),
   AppIconEntry(AppIconName.fullscreen, 'fullscreen'),
-  AppIconEntry(AppIconName.download, 'download'),
   AppIconEntry(AppIconName.trash, 'trash'),
   AppIconEntry(AppIconName.sun, 'sun'),
 ];

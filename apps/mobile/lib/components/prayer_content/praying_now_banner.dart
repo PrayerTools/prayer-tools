@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
-import '../../services/prayer_stats_service.dart';
+import '../../state/app_state.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 
-/// "X praying for the unengaged now" — a global count of prayer sessions in
+/// "X praying now" — a global count of prayer sessions in
 /// progress, across this app and the web prayer pages.
 ///
 /// Reads [prayingNowController] rather than fetching for itself. The Pray tab
@@ -17,8 +17,8 @@ import '../../theme/app_typography.dart';
 /// current.
 ///
 /// Self-hiding. Renders nothing before the first successful fetch or when the
-/// count is zero — an absent line reads better than "0 praying for the unengaged
-/// now" — so it can be dropped into the layout unconditionally.
+/// count is zero — an absent line reads better than "0 praying now" — so it
+/// can be dropped into the layout unconditionally.
 class PrayingNowBanner extends StatelessWidget {
   const PrayingNowBanner({super.key});
 
@@ -26,7 +26,7 @@ class PrayingNowBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
     return ValueListenableBuilder<int?>(
-      valueListenable: prayingNowController,
+      valueListenable: app.prayer.prayingNow,
       builder: (context, count, _) {
         final shown = count != null && count >= 1;
         // Eases in and out, and between counts, rather than appearing out of

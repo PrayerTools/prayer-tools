@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
-import '../../services/subscribed_campaigns_controller.dart';
+import '../../state/app_state.dart';
+import '../../state/subscribed_campaigns.dart';
 import '../inputs/select_field.dart';
 import '../misc/hyphenated_text.dart';
 
@@ -25,7 +26,7 @@ class ReminderGroupField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     return ValueListenableBuilder<SubscribedCampaigns>(
-      valueListenable: campaignsController,
+      valueListenable: app.campaigns.state,
       builder: (context, groups, _) {
         if (groups.list.length < 2) return const SizedBox.shrink();
         return SelectField<String>(

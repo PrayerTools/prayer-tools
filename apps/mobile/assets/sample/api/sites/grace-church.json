@@ -1,0 +1,753 @@
+{
+  "recorded_at": "2026-12-07T09:44:30.690Z",
+  "base_host": "localhost:3031",
+  "responses": {
+    "/v1/sites/grace-church": {
+      "slug": "grace-church",
+      "name": "Grace Church Prays",
+      "status": "published",
+      "url": "http://grace-church.localhost:3031",
+      "description": "Together, 24 hours of prayer every day for the people our church has sent.",
+      "language": "en",
+      "default_language": "en",
+      "languages": [
+        {
+          "code": "en",
+          "name": "English",
+          "dir": "ltr"
+        }
+      ],
+      "timezone": "America/Chicago",
+      "branding": {
+        "color": "#0f766e",
+        "text_color": "#ffffff",
+        "logo_url": null,
+        "image_url": null,
+        "image_alt": "",
+        "image_credit": null,
+        "focal_x": 0.5,
+        "focal_y": 0.5,
+        "image_tint": true
+      },
+      "current_campaign": {
+        "id": "68e956fc-7ab1-490d-a505-ae927d8e9eb4",
+        "slug": "2026",
+        "name": "Praying for our global partners",
+        "kind": "main",
+        "status": "active",
+        "goal": "prayer_time",
+        "goal_target": 1500,
+        "cadence": "weekly",
+        "start_mode": "date",
+        "start_date": "2026-11-13",
+        "end_date": null,
+        "length_days": null,
+        "timezone": "America/Chicago",
+        "duration": "required",
+        "duration_options": [
+          5,
+          10,
+          15,
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "default_duration_min": 15,
+        "slot_minutes": null,
+        "state": "active"
+      },
+      "campaigns": [
+        {
+          "id": "68e956fc-7ab1-490d-a505-ae927d8e9eb4",
+          "slug": "2026",
+          "name": "Praying for our global partners",
+          "kind": "main",
+          "status": "active",
+          "goal": "prayer_time",
+          "goal_target": 1500,
+          "cadence": "weekly",
+          "start_mode": "date",
+          "start_date": "2026-11-13",
+          "end_date": null,
+          "length_days": null,
+          "timezone": "America/Chicago",
+          "duration": "required",
+          "duration_options": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "default_duration_min": 15,
+          "slot_minutes": null
+        }
+      ],
+      "stats": {
+        "goal": "prayer_time",
+        "people": 45,
+        "value": 772,
+        "target": 1500,
+        "percent": 51
+      },
+      "praying_now": 0,
+      "show_people_count": true
+    },
+    "/v1/sites/grace-church/content/1?campaign=2026": {
+      "campaign": {
+        "id": "68e956fc-7ab1-490d-a505-ae927d8e9eb4",
+        "slug": "2026",
+        "name": "Praying for our global partners"
+      },
+      "day": 1,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Praying for our partners",
+          "language": "en",
+          "credit": null,
+          "license": null,
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Week 1: Our partners in Lima, Peru",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "This week we pray for our partners in Lima, Peru, and for their walk with God. A way to pray: read the verse aloud, thank God for what it says about him, then ask him to do it for the people you are praying for.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "Psalm 121:8",
+                  "translation": "ESV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "The LORD will keep your going out and your coming in from this time forth and forevermore.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "text": "Pray",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for our partners in Lima, Peru to stay close to Jesus.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for time in the Word and in prayer that is not squeezed out by the work.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/grace-church/content/2?campaign=2026": {
+      "campaign": {
+        "id": "68e956fc-7ab1-490d-a505-ae927d8e9eb4",
+        "slug": "2026",
+        "name": "Praying for our global partners"
+      },
+      "day": 2,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Praying for our partners",
+          "language": "en",
+          "credit": null,
+          "license": null,
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Week 2: Our team in Chiang Mai, Thailand",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "This week we pray for our team in Chiang Mai, Thailand, and for their walk with God. A way to pray: read the verse aloud, thank God for what it says about him, then ask him to do it for the people you are praying for.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "Psalm 121:8",
+                  "translation": "ESV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "The LORD will keep your going out and your coming in from this time forth and forevermore.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "text": "Pray",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for our team in Chiang Mai, Thailand to stay close to Jesus.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for time in the Word and in prayer that is not squeezed out by the work.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/grace-church/content/3?campaign=2026": {
+      "campaign": {
+        "id": "68e956fc-7ab1-490d-a505-ae927d8e9eb4",
+        "slug": "2026",
+        "name": "Praying for our global partners"
+      },
+      "day": 3,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Praying for our partners",
+          "language": "en",
+          "credit": null,
+          "license": null,
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Week 3: Our church planters in Lyon, France",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "This week we pray for our church planters in Lyon, France, and for their walk with God. A way to pray: read the verse aloud, thank God for what it says about him, then ask him to do it for the people you are praying for.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "Psalm 121:8",
+                  "translation": "ESV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "The LORD will keep your going out and your coming in from this time forth and forevermore.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "text": "Pray",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for our church planters in Lyon, France to stay close to Jesus.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for time in the Word and in prayer that is not squeezed out by the work.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/grace-church/content/4?campaign=2026": {
+      "campaign": {
+        "id": "68e956fc-7ab1-490d-a505-ae927d8e9eb4",
+        "slug": "2026",
+        "name": "Praying for our global partners"
+      },
+      "day": 4,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Praying for our partners",
+          "language": "en",
+          "credit": null,
+          "license": null,
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Week 4: Our medical workers in Nairobi, Kenya",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "This week we pray for our medical workers in Nairobi, Kenya, and for their walk with God. A way to pray: read the verse aloud, thank God for what it says about him, then ask him to do it for the people you are praying for.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "Psalm 121:8",
+                  "translation": "ESV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "The LORD will keep your going out and your coming in from this time forth and forevermore.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "text": "Pray",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for our medical workers in Nairobi, Kenya to stay close to Jesus.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for time in the Word and in prayer that is not squeezed out by the work.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/api/view?path=/2026": {
+      "host": "site",
+      "site": {
+        "orgId": "c71bc1eb-3674-4318-8b33-6700f7e00bd3",
+        "slug": "grace-church",
+        "name": "Grace Church Prays",
+        "url": "http://grace-church.localhost:3031",
+        "path": "/2026",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#0f766e",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Together, 24 hours of prayer every day for the people our church has sent.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "68e956fc-7ab1-490d-a505-ae927d8e9eb4",
+          "slug": "2026",
+          "name": "Praying for our global partners",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "prayer_time",
+          "goalTarget": 1500,
+          "cadence": "weekly",
+          "startMode": "date",
+          "startDate": "2026-11-13",
+          "endDate": null,
+          "timezone": "America/Chicago",
+          "length": null,
+          "durationRule": "required",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 4
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/grace-church",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "landing",
+        "sections": [
+          "why",
+          "goal",
+          "how",
+          "signup",
+          "today",
+          "share",
+          "contact"
+        ],
+        "progress": {
+          "goal": "prayer_time",
+          "people": 45,
+          "value": 772,
+          "target": 1500,
+          "percent": 51
+        },
+        "run": {
+          "start": "2026-11-13",
+          "end": null,
+          "today": "2026-12-07",
+          "calendar": null
+        },
+        "signedUp": 57,
+        "subtitle": "Together, 24 hours of prayer every day for the people our church has sent.",
+        "template": "generic",
+        "why": "<p>Our church supports partners in Peru, Thailand, France and Kenya. Each week we pray for one of them. Tell us how long you pray each day: together we are aiming for 24 hours of prayer every day, at whatever time suits you.</p>",
+        "about": "",
+        "today": {
+          "day": 4,
+          "html": "<h2>Week 4: Our medical workers in Nairobi, Kenya</h2><p>This week we pray for our medical workers in Nairobi, Kenya, and for their walk with God. A way to pray: read the verse aloud, thank God for what it says about him, then ask him to do it for the people you are praying for.</p><blockquote class=\"verse\"><p>The LORD will keep your going out and your coming in from this time forth and forevermore.</p><cite class=\"verse-ref\">Psalm 121:8 (ESV)</cite></blockquote>",
+          "title": "Praying for our partners",
+          "current": true,
+          "date": "2026-12-04"
+        },
+        "stories": [],
+        "custom": [],
+        "prayingNow": 0,
+        "form": {
+          "consentOptions": [],
+          "fields": [],
+          "signIn": {
+            "google": false,
+            "apple": false
+          },
+          "open": true
+        },
+        "placeholders": [],
+        "side": []
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Grace Church Prays",
+      "canonical": "http://grace-church.localhost:3031/2026"
+    },
+    "/api/view?path=/2026/about": {
+      "host": "site",
+      "site": {
+        "orgId": "c71bc1eb-3674-4318-8b33-6700f7e00bd3",
+        "slug": "grace-church",
+        "name": "Grace Church Prays",
+        "url": "http://grace-church.localhost:3031",
+        "path": "/2026/about",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#0f766e",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Together, 24 hours of prayer every day for the people our church has sent.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "68e956fc-7ab1-490d-a505-ae927d8e9eb4",
+          "slug": "2026",
+          "name": "Praying for our global partners",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "prayer_time",
+          "goalTarget": 1500,
+          "cadence": "weekly",
+          "startMode": "date",
+          "startDate": "2026-11-13",
+          "endDate": null,
+          "timezone": "America/Chicago",
+          "length": null,
+          "durationRule": "required",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 4
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/grace-church",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "about",
+        "template": "generic",
+        "about": "",
+        "together": "<p>When we pray together, no one carries the burden alone. One person prays in the morning, another late at night, and together we keep praying in a way none of us could on our own.</p><p>The first followers of Jesus devoted themselves to praying together (Acts 1:14), and God answered in ways that changed whole cities. Praying for the same people and places, day after day, keeps us faithful and expectant.</p><p>Prayer also changes those who pray. As we pray through the prayer guide, God shapes our hearts toward what he cares about, and we grow as disciples who know how to pray for others.</p>"
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Grace Church Prays",
+      "canonical": "http://grace-church.localhost:3031/2026/about"
+    }
+  }
+}

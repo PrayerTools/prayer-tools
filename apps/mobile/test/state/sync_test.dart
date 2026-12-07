@@ -1,0 +1,161 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_prayer_tools/data/db/app_database.dart';
+import 'package:mobile_prayer_tools/models/prayer_time.dart';
+
+import 'harness.dart';
+
+Map<String, dynamic> _site({
+  String slug = 'pray-paris',
+  String status = 'published',
+  String subscription = 'active',
+  List<Map<String, dynamic>> campaigns = const [],
+}) => {
+  'site': {'slug': slug, 'name': 'Pray for Paris', 'status': status},
+  'subscription': {'id': 'sub-7', 'status': subscription},
+  'reminders': true,
+  'campaigns': campaigns,
+};
+
+Map<String, dynamic> _campaign({
+  String status = 'active',
+  List<Map<String, dynamic>> commitments = const [],
+}) => {
+  'id': 'c-1',
+  'slug': '2027',
+  'status': status,
+  'commitments': commitments,
+};
+
+Map<String, dynamic> _commitment(String id, {String time = '08:00'}) => {
+  'id': id,
+  'campaign_id': 'c-1',
+  'kind': 'recurring',
+  'frequency': 'daily',
+  'days_of_week': <int>[],
+  'day_of_month': null,
+  'time': time,
+  'timezone': 'Europe/Paris',
+  'duration_min': null,
+  'dates': <String>[],
+  'starts_on': '2026-12-07',
+  'ends_on': null,
+  'paused': false,
+  'current_entry': 1,
+};
+
+void main() {
+  late Harness h;
+
+  setUp(() async {
+    h = await Harness.create();
+    await h.campaigns.follow(campaign());
+    await h.prayerTimes.add(
+      const PrayerTime(
+        id: 't1',
+        campaignKey: 'pray-paris~2027',
+        time: '08:00',
+        timezone: 'Europe/Paris',
+      ),
+    );
+    await h.send();
+  });
+  tearDown(() => h.close());
+
+  String serverId() => h.prayerTimes.value.single.serverId!;
+
+  test('an edit made on the server wins (A2)', () async {
+    h.account.me = {
+      'subscriptions': [
+        _site(
+          campaigns: [
+            _campaign(commitments: [_commitment(serverId(), time: '19:00')]),
+          ],
+        ),
+      ],
+    };
+    await h.sync.pull();
+    expect(h.prayerTimes.value.single.time, '19:00');
+  });
+
+  test('a prayer time removed on the server goes (A2)', () async {
+    h.account.me = {
+      'subscriptions': [_site(campaigns: const [])],
+    };
+    await h.sync.pull();
+    expect(h.prayerTimes.value, isEmpty);
+  });
+
+  test('a change still on its way is not overwritten by the pull', () async {
+    h.onboarded = false;
+    await h.prayerTimes.update(
+      h.prayerTimes.value.single.copyWith(time: '06:00'),
+    );
+    h.account.me = {
+      'subscriptions': [
+        _site(
+          campaigns: [
+            _campaign(commitments: [_commitment(serverId())]),
+          ],
+        ),
+      ],
+    };
+    await h.sync.pull();
+    expect(h.prayerTimes.value.single.time, '06:00');
+  });
+
+  test('an ended campaign and a completed subscription show on the campaign '
+      '(D19)', () async {
+    h.account.me = {
+      'subscriptions': [
+        _site(
+          campaigns: [
+            _campaign(status: 'ended', commitments: [_commitment(serverId())]),
+          ],
+        ),
+      ],
+    };
+    await h.sync.pull();
+    expect(
+      h.campaigns.value.list.single.serverState,
+      CampaignServerState.ended,
+    );
+
+    h.account.me = {
+      'subscriptions': [_site(subscription: 'completed')],
+    };
+    await h.sync.pull();
+    expect(
+      h.campaigns.value.list.single.serverState,
+      CampaignServerState.finished,
+    );
+  });
+
+  test('an unpublished site shows as unavailable', () async {
+    h.account.me = {
+      'subscriptions': [_site(status: 'archived')],
+    };
+    await h.sync.pull();
+    expect(
+      h.campaigns.value.list.single.serverState,
+      CampaignServerState.unavailable,
+    );
+  });
+
+  test('a site the server let go of is joined again and its prayer times '
+      'sent again (A6)', () async {
+    h.account.calls.clear();
+    h.account.me = {'subscriptions': <dynamic>[]};
+    await h.sync.pull();
+    await h.send();
+    expect(h.account.callsOf('putSubscription'), hasLength(1));
+    expect(h.account.callsOf('postCommitment'), hasLength(1));
+    expect(h.prayerTimes.value.single.serverId, isNotNull);
+  });
+
+  test('nothing is pulled before the device is registered', () async {
+    final fresh = await Harness.create();
+    await fresh.sync.pull();
+    expect(fresh.account.callsOf('mySubscriptions'), isEmpty);
+    await fresh.close();
+  });
+}

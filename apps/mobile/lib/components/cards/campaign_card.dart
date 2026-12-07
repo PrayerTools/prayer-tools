@@ -7,18 +7,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
-import '../misc/app_image.dart';
+import '../misc/campaign_image.dart';
 import 'elevated_card.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/check_icon.dart';
+import '../misc/status_pill.dart';
 
 class CampaignCard extends StatelessWidget {
   const CampaignCard({
     super.key,
     required this.name,
     required this.imageUrl,
+    this.logoUrl,
+    this.brandColor,
     this.prayedToday = false,
+    this.closedLabel,
     this.onPray,
+    this.onRemove,
     this.onShare,
     this.onDetails,
   });
@@ -26,11 +31,22 @@ class CampaignCard extends StatelessWidget {
   final String name;
   final String? imageUrl;
 
+  /// Shown in place of a photo the campaign doesn't have, with its brand
+  /// colour (see [CampaignImage]).
+  final String? logoUrl;
+  final Color? brandColor;
+
   /// Whether the user has already prayed for this group today. The Pray
   /// button then says so instead, and still opens the prayer, for anyone who
   /// wants to pray again.
   final bool prayedToday;
+
+  /// Why the campaign no longer runs for this person ("Ended", "Finished",
+  /// "No longer available"), or null while it does (decision D19). The card
+  /// then says so and offers [onRemove] in place of Pray.
+  final String? closedLabel;
   final VoidCallback? onPray;
+  final VoidCallback? onRemove;
 
   /// Opens the share modal, which carries both the QR code and the
   /// device's share sheet.
@@ -46,8 +62,27 @@ class CampaignCard extends StatelessWidget {
         spacing: AppSpacing.xl,
         children: [
           HyphenatedText(name, style: AppTypography.h2),
-          AppImage(url: imageUrl, size: 169.0, semanticLabel: name),
-          if (onPray != null)
+          CampaignImage(
+            name: name,
+            imageUrl: imageUrl,
+            logoUrl: logoUrl,
+            brandColor: brandColor,
+            size: 169.0,
+          ),
+          if (closedLabel case final label?) ...[
+            StatusPill(
+              label: label,
+              color: context.palette.textMuted,
+              icon: Icons.event_busy,
+            ),
+            if (onRemove != null)
+              ActionButton(
+                label: l.removeCampaign,
+                onPressed: onRemove,
+                color: ActionButtonColor.white,
+                isOutlined: true,
+              ),
+          ] else if (onPray != null)
             prayedToday
                 // Muted, with a check: today's prayer is done.
                 ? ActionButton.iconLabel(
@@ -76,7 +111,7 @@ class CampaignCard extends StatelessWidget {
                 if (onDetails != null)
                   IconLabelButton(
                     icon: const AppIcon(AppIconName.person),
-                    label: l.profile,
+                    label: l.details,
                     onPressed: onDetails,
                   ),
                 if (onShare != null)
