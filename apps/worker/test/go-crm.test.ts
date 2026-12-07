@@ -77,6 +77,19 @@ describe('go_crm job', () => {
     expect(calls).toHaveLength(0)
   })
 
+  it('waits for the CRM settings in production, keeping an unsubscribe\'s address', async () => {
+    vi.stubEnv('PT_GO_CRM_URL', '')
+    vi.stubEnv('NODE_ENV', 'production')
+    const s = await subscriber()
+    await queueGoCrm(env.admin, { kind: 'unsubscribe', channelId: s.channelId, contactId: null, lists: ['list_22'], email: s.email }, { orgId: s.orgId })
+    const [row] = await env.admin.selectFrom('pt_job').select('id').where('org_id', '=', s.orgId).execute()
+    await run()
+    const after = await env.admin.selectFrom('pt_job').select(['status', 'attempts', 'payload', 'scheduled_at']).where('id', '=', row!.id).executeTakeFirstOrThrow()
+    expect(after).toMatchObject({ status: 'pending', attempts: 0, payload: { email: s.email } })
+    expect(new Date(after.scheduled_at).getTime()).toBeGreaterThan(Date.now() + 3_000_000)
+    expect(calls).toHaveLength(0)
+  })
+
   it('subscribes a news opt-in, keeping only ids in the job', async () => {
     const s = await subscriber()
     await queueGoCrm(env.admin, { kind: 'news', contactId: s.contactId, channelId: s.channelId, campaignId: s.campaignId, campaignOrgId: s.orgId }, { orgId: s.orgId })

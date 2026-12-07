@@ -1,5 +1,6 @@
 // Sends a news opt-in, a news list change or a champion to the Gospel Ambition
-// CRM. Without the PT_GO_CRM_* env (development, tests) the job does nothing.
+// CRM. Without the PT_GO_CRM_* env the job does nothing in development and
+// tests, and waits in production until it is set.
 // People, sites and campaigns are looked up here, each site's data inside that
 // site's org, so a deleted one is skipped.
 import { sql } from 'kysely'
@@ -7,7 +8,7 @@ import { withOrg } from '@prayertools/shared/db/scope'
 import { normalizeEmail, PURPOSE_CHAMPION_UPDATES } from '@prayertools/shared/crm'
 import { championRequest, goCrmConfig, newsRequest, ramadanOf, sendGoCrm, subscribeRequest, unsubscribeRequest, type GoCrmJob, type GoCrmRequest } from '@prayertools/shared/go-crm'
 import { subdomainUrl } from '@prayertools/shared/site'
-import { JobError, type JobContext } from './registry'
+import { JobDeferred, JobError, type JobContext } from './registry'
 
 async function campaignOf(ctx: JobContext, id: string | null, orgId: string | null) {
   if (!id || !orgId) return null
@@ -107,7 +108,10 @@ async function buildRequests(ctx: JobContext, job: GoCrmJob): Promise<GoCrmReque
 
 async function send(ctx: JobContext, job: GoCrmJob, fetchImpl: typeof fetch) {
   const cfg = goCrmConfig()
-  if (!cfg) return { skipped: 'not_configured' }
+  if (!cfg) {
+    if (process.env.NODE_ENV === 'production') throw new JobDeferred(3_600_000)
+    return { skipped: 'not_configured' }
+  }
   const reqs = await buildRequests(ctx, job)
   if (typeof reqs === 'string') return { skipped: reqs }
   let status = 0
@@ -134,6 +138,7 @@ export function goCrmJob(fetchImpl: typeof fetch = fetch) {
       await forget()
       return result
     } catch (err) {
+      if (err instanceof JobDeferred) throw err
       const retryable = !(err instanceof JobError) || err.retryable
       if (!retryable || ctx.job.attempts >= ctx.job.max_attempts) await forget()
       throw err
