@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "मलाई {site} बाट अपडेटहरू पठाउनुहोस्",
-    "platform_news": "मलाई Prayer.Tools बाट समाचार पठाउनुहोस्",
+    "platform_news": "Prayer.Tools बाट समाचार र GospelAmbition.org बाट समय-समयमा सन्देशहरू प्राप्त गर्नुहोस्",
+    "prayer_tools_news": "Prayer.Tools बाट समाचार",
+    "go_news": "GospelAmbition.org बाट समय-समयमा सन्देशहरू",
     "champion_updates": "मलाई अभियान अगुवाहरूका लागि अपडेटहरू पठाउनुहोस्"
   },
   "stats": {

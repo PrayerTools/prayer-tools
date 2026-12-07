@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "{site}의 소식 받기",
-    "platform_news": "Prayer.Tools의 소식 받기",
+    "platform_news": "Prayer.Tools의 소식과 GospelAmbition.org로부터 가끔 연락을 받습니다.",
+    "prayer_tools_news": "Prayer.Tools 소식",
+    "go_news": "GospelAmbition.org로부터의 가끔 연락",
     "champion_updates": "캠페인 리더를 위한 소식 받기"
   },
   "stats": {

@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "Надсилати мені новини від {site}",
-    "platform_news": "Надсилати мені новини від Prayer.Tools",
+    "platform_news": "Отримуйте новини від Prayer.Tools та періодичні повідомлення від GospelAmbition.org",
+    "prayer_tools_news": "Новини від Prayer.Tools",
+    "go_news": "Періодичні повідомлення від GospelAmbition.org",
     "champion_updates": "Надсилати мені новини для керівників кампаній"
   },
   "stats": {

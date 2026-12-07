@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "Bana {site} ile ilgili güncellemeler gönderin",
-    "platform_news": "Bana Prayer.Tools haberlerini gönderin",
+    "platform_news": "Prayer.Tools'dan haberler ve GospelAmbition.org'dan ara sıra iletişim alın",
+    "prayer_tools_news": "Prayer.Tools'dan haberler",
+    "go_news": "GospelAmbition.org'dan ara sıra iletişim",
     "champion_updates": "Kampanya liderleri için güncellemeleri bana gönderin"
   },
   "stats": {

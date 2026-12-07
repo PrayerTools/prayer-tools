@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "给我发送 {site} 的最新消息",
-    "platform_news": "给我发送 Prayer.Tools 的消息",
+    "platform_news": "接收Prayer.Tools的最新消息，还有偶尔来自GospelAmbition.org的消息推送",
+    "prayer_tools_news": "Prayer.Tools 的最新消息",
+    "go_news": "偶尔来自 GospelAmbition.org 的消息",
     "champion_updates": "给我发送面向活动负责人的更新"
   },
   "stats": {

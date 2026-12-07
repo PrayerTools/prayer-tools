@@ -25,7 +25,7 @@ const alwaysAsked = computed(() => [
   { icon: 'i-lucide-globe', label: 'Time zone', note: 'reminders are sent at their local time' },
   { icon: 'i-lucide-alarm-clock', label: 'Prayer times', note: 'when to send reminders and for how long; they can add more than one' },
   { icon: 'i-lucide-square', label: `“Send me updates from ${site.value?.org.name ?? 'this site'}”`, note: '' },
-  { icon: 'i-lucide-square', label: '“Send me news from Prayer.Tools”', note: '' }
+  { icon: 'i-lucide-square', label: '“Receive news from Prayer.Tools and occasional communication from GospelAmbition.org”', note: '' }
 ])
 const { data: signup, refresh: refreshSignup } = useFetch<{ fields: Field[], consentOptions: Option[] }>('/api/pt/signup-fields', { key: 'pt-signup-fields' })
 const fields = computed(() => signup.value?.fields ?? [])

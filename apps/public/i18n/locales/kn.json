@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "{site} ನಿಂದ ನನಗೆ ಹೊಸ ಮಾಹಿತಿ ಕಳುಹಿಸಿ",
-    "platform_news": "Prayer.Tools ನಿಂದ ನನಗೆ ಸುದ್ದಿಗಳನ್ನು ಕಳುಹಿಸಿ",
+    "platform_news": "Prayer.Tools ನಿಂದ ಸುದ್ದಿಗಳನ್ನು ಮತ್ತು GospelAmbition.org ನಿಂದ ಸಾಂದರ್ಭಿಕ ಸಂವಹನಗಳನ್ನು ಸ್ವೀಕರಿಸಿ",
+    "prayer_tools_news": "Prayer.Tools ನಿಂದ ಸುದ್ದಿಗಳು",
+    "go_news": "GospelAmbition.org ನಿಂದ ಸಾಂದರ್ಭಿಕ ಸಂವಹನಗಳು",
     "champion_updates": "ಅಭಿಯಾನ ನಾಯಕರಿಗಾಗಿ ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ನನಗೆ ಕಳುಹಿಸಿ"
   },
   "stats": {

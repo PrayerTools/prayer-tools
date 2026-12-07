@@ -135,7 +135,7 @@ export default defineEventHandler(async (event) => {
   background(event, deliver(result.mail))
   if (result.known) return { ok: true, verify: true, referral_code: null }
   if (result.grantNews) {
-    background(event, grantPlatformNews(normalized, name, { ...capture, language: result.language }))
+    background(event, grantPlatformNews(normalized, name, { ...capture, language: result.language }, result.campaign))
   }
 
   const { res, campaign } = result

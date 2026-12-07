@@ -51,7 +51,8 @@
   <p>
     Your name, email address, password (stored only as a secure hash), profile photo if you add one, the organizations
     you belong to, and the content and settings of the sites you manage. We keep a log of actions in the admin app for
-    security and support.
+    security and support. Gospel Ambition also adds your name and email address to its own contact list as a campaign
+    organizer, unless you turn off updates for campaign leaders.
   </p>
 
   <h3>Automatically</h3>
@@ -78,7 +79,10 @@
     <li>To send the reminders, prayer content and emails you signed up for, and to verify your email address.</li>
     <li>To let you manage, pause or stop your prayer times, and to show your prayer history.</li>
     <li>To let the organizer of each site you join see who is praying and contact you about their campaign.</li>
-    <li>To send news from Prayer.Tools, and updates from a site, only if you agreed to receive them.</li>
+    <li>
+      To send news from Prayer.Tools and occasional communication from Gospel Ambition, and updates from a site, only if
+      you agreed to receive them. News from Prayer.Tools is kept in Gospel Ambition's contact list.
+    </li>
     <li>To show campaign progress and statistics, such as how many people are praying and how many hours are covered.</li>
     <li>To sign you in, keep accounts and sites secure, and prevent spam and abuse.</li>
     <li>To answer your messages, fix problems and improve Prayer.Tools.</li>

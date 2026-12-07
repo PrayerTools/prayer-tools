@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "Kirimi saya kabar terbaru dari {site}",
-    "platform_news": "Kirimi saya berita dari Prayer.Tools",
+    "platform_news": "Terima berita dari Prayer.Tools dan komunikasi sesekali dari GospelAmbition.org",
+    "prayer_tools_news": "Berita dari Prayer.Tools",
+    "go_news": "Komunikasi sesekali dari GospelAmbition.org",
     "champion_updates": "Kirimi saya kabar terbaru untuk pemimpin kampanye"
   },
   "stats": {

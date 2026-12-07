@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "Trimiteți-mi noutăți de la {site}",
-    "platform_news": "Trimiteți-mi știri de la Prayer.Tools",
+    "platform_news": "Primiți știri de la Prayer.Tools și comunicări ocazionale de la GospelAmbition.org",
+    "prayer_tools_news": "Știri de la Prayer.Tools",
+    "go_news": "Comunicări ocazionale de la GospelAmbition.org",
     "champion_updates": "Trimiteți-mi noutăți pentru liderii de campanie"
   },
   "stats": {

@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "{site} saytının yeniliklərini mənə göndərin",
-    "platform_news": "Prayer.Tools xəbərlərini mənə göndərin",
+    "platform_news": "Prayer.Tools-dan xəbərlər və bəzən GospelAmbition.org-dan məlumatlar alın",
+    "prayer_tools_news": "Prayer.Tools-dan xəbərlər",
+    "go_news": "Bəzən GospelAmbition.org-dan məlumatlar",
     "champion_updates": "Kampaniya rəhbərləri üçün yenilikləri mənə göndərin"
   },
   "stats": {

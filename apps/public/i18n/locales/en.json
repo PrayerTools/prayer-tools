@@ -255,7 +255,9 @@
   },
   "consent": {
     "site_updates": "Send me updates from {site}",
-    "platform_news": "Send me news from Prayer.Tools",
+    "platform_news": "Receive news from Prayer.Tools and occasional communication from GospelAmbition.org",
+    "prayer_tools_news": "News from Prayer.Tools",
+    "go_news": "Occasional communication from GospelAmbition.org",
     "champion_updates": "Send me updates for campaign leaders"
   },
   "stats": {

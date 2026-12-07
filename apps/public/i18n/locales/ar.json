@@ -252,7 +252,9 @@
   },
   "consent": {
     "site_updates": "أرسلوا إليّ آخر أخبار {site}",
-    "platform_news": "أرسلوا إليّ أخبار Prayer.Tools",
+    "platform_news": "تلق تحديثات Prayer.Tools والتواصل العرضي من GospelAmbition.org",
+    "prayer_tools_news": "أخبار Prayer.Tools",
+    "go_news": "تواصل عرضي من GospelAmbition.org",
     "champion_updates": "أرسلوا إليّ تحديثات لقادة الحملات"
   },
   "stats": {

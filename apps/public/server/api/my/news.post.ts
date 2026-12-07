@@ -1,10 +1,10 @@
-// Turns News from Prayer.Tools on or off for the signed-in person.
+// Turns News from Prayer.Tools or Gospel Ambition News on or off for the signed-in person.
 import { accountById } from '@prayertools/shared/accounts'
 import { isUiLanguage } from '@prayertools/shared/languages'
 import { useDb } from '../../utils/db'
 import { clientIp, limit, readJson, requestHost } from '../../utils/request'
 import { requireSessionUser } from '../../utils/account-session'
-import { grantPlatformNews, withdrawPlatformNews } from '../../utils/staff'
+import { NEWS_PURPOSES, setNews, type NewsPurpose } from '../../utils/staff'
 
 export default defineEventHandler(async (event) => {
   limit(event, 'my', 60, 60_000)
@@ -14,7 +14,8 @@ export default defineEventHandler(async (event) => {
   const body = await readJson(event)
   const language = typeof body.language === 'string' && isUiLanguage(body.language) ? body.language : undefined
   const capture = { surface: 'my_prayer', source: requestHost(event), ip: clientIp(event), userAgent: getRequestHeader(event, 'user-agent') ?? null, language }
-  if (body.grant === true) await grantPlatformNews(account.email, account.display_name, capture)
-  else await withdrawPlatformNews(userId, account.email, capture)
+  const purpose = (body.purpose ?? 'platform_news') as NewsPurpose
+  if (!NEWS_PURPOSES.includes(purpose)) throw createError({ statusCode: 400, statusMessage: 'purpose' })
+  await setNews({ ...account, email: account.email }, purpose, body.grant === true, capture)
   return { ok: true }
 })

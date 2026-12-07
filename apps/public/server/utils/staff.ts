@@ -1,10 +1,12 @@
-// "News from Prayer.Tools" and updates for champions are platform consent,
+// News from Prayer.Tools, Gospel Ambition News and updates for champions are platform consent,
 // held on contacts in the staff org's CRM. The staff org has no pt_site, so it
 // never resolves as a site.
 import { sql } from 'kysely'
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
-import { CHAMPION_TAG, normalizeEmail, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact, type ConsentCapture } from '@prayertools/shared/crm'
-import { accountByEmail, linkContactToAccount } from '@prayertools/shared/accounts'
+import { CHAMPION_TAG, normalizeEmail, PLATFORM_NEWS_WORDING_VERSION, PURPOSE_CHAMPION_UPDATES, PURPOSE_GO_NEWS, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact, withdrawNewsForRemoval, type ConsentCapture } from '@prayertools/shared/crm'
+import { accountByEmail, linkContactToAccount, type Account } from '@prayertools/shared/accounts'
+import { GO_CRM_PURPOSE_LISTS, queueGoCrm } from '@prayertools/shared/go-crm'
+import type { CampaignRow } from '@prayertools/shared/subscriptions'
 import { useDb } from './db'
 
 export const STAFF_ORG_SLUG = 'staff'
@@ -23,26 +25,35 @@ export async function staffOrgId(): Promise<string> {
   return row.id
 }
 
-// Called once the address is verified, so the contact joins the account.
-export async function grantPlatformNews(email: string, name: string | null, capture: Omit<ConsentCapture, 'wording'>): Promise<void> {
+export const NEWS_PURPOSES = [PURPOSE_PLATFORM_NEWS, PURPOSE_GO_NEWS] as const
+export type NewsPurpose = typeof NEWS_PURPOSES[number]
+
+// My prayer's switch for each list.
+const newsWording = (purpose: NewsPurpose) => ({ key: purpose === PURPOSE_PLATFORM_NEWS ? 'consent.prayer_tools_news' : 'consent.go_news', version: PLATFORM_NEWS_WORDING_VERSION })
+
+// The signup box: News from Prayer.Tools and Gospel Ambition News. Called once
+// the address is verified, so the contact joins the account. Also sends the
+// address to the Gospel Ambition CRM, with the campaign it was asked for in.
+export async function grantPlatformNews(email: string, name: string | null, capture: Omit<ConsentCapture, 'wording'>, campaign: CampaignRow | null = null): Promise<void> {
   const orgId = await staffOrgId()
   const account = await accountByEmail(useDb(), email)
   await withOrg(useDb(), orgId, async (tx) => {
     const contact = await upsertContact(tx, { email, name, source: 'site signup' })
-    await setConsent(tx, contact.channelId, PURPOSE_PLATFORM_NEWS, true, { ...capture, wording: { key: 'consent.platform_news' } })
+    for (const purpose of NEWS_PURPOSES) await setConsent(tx, contact.channelId, purpose, true, { ...capture, wording: { key: 'consent.platform_news', version: PLATFORM_NEWS_WORDING_VERSION } })
     if (account?.verified) await linkContactToAccount(tx, contact.contactId, account)
+    await queueGoCrm(tx, { kind: 'news', contactId: contact.contactId, channelId: contact.channelId, campaignId: campaign?.id ?? null, campaignOrgId: campaign?.org_id ?? null }, { orgId })
   })
 }
 
-// Staff-org channels with News granted: those of contacts linked to the
+// Staff-org channels with the purpose granted: those of contacts linked to the
 // account, and the account's own address.
-async function newsChannels(tx: Tx, userId: string, email: string | null): Promise<string[]> {
+async function newsChannels(tx: Tx, userId: string, email: string | null, purpose: NewsPurpose): Promise<string[]> {
   const rows = await tx
     .selectFrom('crm_channel_consents as c')
     .innerJoin('crm_channels as ch', 'ch.id', 'c.channel_id')
     .select('c.channel_id')
     .distinct()
-    .where('c.purpose', '=', PURPOSE_PLATFORM_NEWS)
+    .where('c.purpose', '=', purpose)
     .where('c.status', '=', 'opt_in')
     .where(eb => eb.or([
       eb('c.channel_id', 'in', eb.selectFrom('crm_contact_channels as cc')
@@ -55,13 +66,40 @@ async function newsChannels(tx: Tx, userId: string, email: string | null): Promi
   return rows.map(r => r.channel_id)
 }
 
-export async function platformNewsGranted(userId: string, email: string | null): Promise<boolean> {
-  return (await withOrg(useDb(), await staffOrgId(), tx => newsChannels(tx, userId, email))).length > 0
+export async function newsGranted(userId: string, email: string | null): Promise<Record<NewsPurpose, boolean>> {
+  return await withOrg(useDb(), await staffOrgId(), async tx => ({
+    platform_news: (await newsChannels(tx, userId, email, PURPOSE_PLATFORM_NEWS)).length > 0,
+    go_news: (await newsChannels(tx, userId, email, PURPOSE_GO_NEWS)).length > 0
+  }))
 }
 
-export async function withdrawPlatformNews(userId: string, email: string | null, capture: Omit<ConsentCapture, 'wording'>): Promise<void> {
+// One news list from My prayer. Granting records it on the account's address
+// and subscribes that address in the Gospel Ambition CRM; withdrawing covers
+// every address it was granted on, and setConsent tells the CRM.
+export async function setNews(account: Account & { email: string }, purpose: NewsPurpose, grant: boolean, capture: Omit<ConsentCapture, 'wording'>): Promise<void> {
+  const orgId = await staffOrgId()
+  await withOrg(useDb(), orgId, async (tx) => {
+    const full = { ...capture, wording: newsWording(purpose) }
+    if (!grant) {
+      for (const id of await newsChannels(tx, account.id, account.email, purpose)) await setConsent(tx, id, purpose, false, full)
+      return
+    }
+    const contact = await upsertContact(tx, { email: account.email, name: account.display_name, source: 'my prayer' })
+    if (account.verified) await linkContactToAccount(tx, contact.contactId, account)
+    if (await setConsent(tx, contact.channelId, purpose, true, full)) {
+      await queueGoCrm(tx, { kind: 'subscribe', channelId: contact.channelId, contactId: contact.contactId, lists: [GO_CRM_PURPOSE_LISTS[purpose]!] }, { orgId })
+    }
+  })
+}
+
+// Before an account is deleted: withdraws both news lists on every staff-org
+// address that holds them for the account, linked to it or not, so the Gospel
+// Ambition CRM unsubscribes each one.
+export async function withdrawNewsForAccountRemoval(userId: string, email: string | null, capture: Omit<ConsentCapture, 'wording'>): Promise<void> {
   await withOrg(useDb(), await staffOrgId(), async (tx) => {
-    for (const id of await newsChannels(tx, userId, email)) await setConsent(tx, id, PURPOSE_PLATFORM_NEWS, false, { ...capture, wording: { key: 'consent.platform_news' } })
+    const ids = new Set<string>()
+    for (const purpose of NEWS_PURPOSES) for (const id of await newsChannels(tx, userId, email, purpose)) ids.add(id)
+    for (const id of ids) await withdrawNewsForRemoval(tx, id, capture)
   })
 }
 
