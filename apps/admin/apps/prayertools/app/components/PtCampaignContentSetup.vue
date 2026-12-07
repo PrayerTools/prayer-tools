@@ -129,7 +129,6 @@ async function saveLength(length: number | null | undefined) {
     toast.fail(err)
   }
 }
-const writeUrl = computed(() => `/site/content?campaign=${props.campaign.id}`)
 const hasOwn = computed(() => (content.value?.libraries ?? []).some(l => !l.libraryId))
 // Writing one's own comes first; a campaign without content of its own opens
 // on the catalog when it already uses a library or its template suggests some.
@@ -227,12 +226,7 @@ defineExpose({ save })
             variant="soft"
             label="Not written yet"
           />
-          <UButton
-            :to="writeUrl"
-            size="xs"
-            variant="link"
-            label="Write entries"
-          />
+          <span class="text-xs text-(--ui-text-muted)">Write it after setup, under Content</span>
         </div>
         <UBadge
           v-else-if="l.missingLanguages.length"
@@ -281,7 +275,7 @@ defineExpose({ save })
         v-else
         class="text-sm text-(--ui-text-muted)"
       >
-        You will create the campaign content after setting up the campaign.
+        You write your prayer content after setup, under Content.
       </p>
     </section>
   </div>
