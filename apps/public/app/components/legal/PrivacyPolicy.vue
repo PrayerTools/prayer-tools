@@ -51,7 +51,8 @@
   <p>
     Your name, email address, password (stored only as a secure hash), profile photo if you add one, the organizations
     you belong to, and the content and settings of the sites you manage. We keep a log of actions in the admin app for
-    security and support.
+    security and support. Gospel Ambition also adds your name and email address to its own contact list as a campaign
+    organizer, unless you turn off updates for campaign leaders.
   </p>
 
   <h3>Automatically</h3>

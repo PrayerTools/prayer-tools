@@ -4,6 +4,7 @@
 // site's org, so a deleted one is skipped.
 import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
+import { normalizeEmail, PURPOSE_CHAMPION_UPDATES } from '@prayertools/shared/crm'
 import { championRequest, goCrmConfig, newsRequest, ramadanOf, sendGoCrm, subscribeRequest, unsubscribeRequest, type GoCrmJob, type GoCrmRequest } from '@prayertools/shared/go-crm'
 import { subdomainUrl } from '@prayertools/shared/site'
 import { JobError, type JobContext } from './registry'
@@ -52,6 +53,21 @@ async function memberOf(ctx: JobContext, orgId: string, userId: string) {
     .executeTakeFirst()
 }
 
+// Addresses that opted out of updates for champions in the staff org.
+async function championOptOuts(ctx: JobContext, emails: string[]): Promise<Set<string>> {
+  const staff = await ctx.admin.selectFrom('orgs').select('id').where('slug', '=', 'staff').executeTakeFirst()
+  if (!staff || !emails.length) return new Set()
+  const rows = await withOrg(ctx.app, staff.id, tx => tx
+    .selectFrom('crm_channel_consents as k')
+    .innerJoin('crm_channels as ch', 'ch.id', 'k.channel_id')
+    .select('ch.normalized_value')
+    .where('k.purpose', '=', PURPOSE_CHAMPION_UPDATES)
+    .where('k.status', '=', 'opt_out')
+    .where('ch.normalized_value', 'in', emails)
+    .execute())
+  return new Set(rows.map(r => r.normalized_value))
+}
+
 async function buildRequests(ctx: JobContext, job: GoCrmJob): Promise<GoCrmRequest[] | string> {
   if (job.kind === 'news') {
     if (!job.contactId || !job.channelId) throw new JobError('payload.contactId and channelId are required', false)
@@ -74,38 +90,53 @@ async function buildRequests(ctx: JobContext, job: GoCrmJob): Promise<GoCrmReque
     const org = await ctx.admin.selectFrom('orgs').select('slug').where('id', '=', job.orgId).executeTakeFirst()
     if (!org) return 'no_site'
     const owner = await ownerOf(ctx, job.orgId)
-    if (!job.campaignId) return owner ? [championRequest({ email: owner.email, name: owner.display_name }, subdomainUrl(org.slug), null)] : 'no_owner'
-    const campaign = await campaignOf(ctx, job.campaignId, job.orgId)
+    const campaign = job.campaignId ? await campaignOf(ctx, job.campaignId, job.orgId) : null
     const ramadan = campaign ? ramadanOf(campaign) : null
-    if (!ramadan) return 'not_ramadan'
-    const creator = job.creatorId ? await memberOf(ctx, job.orgId, job.creatorId) : null
-    const people = new Map([owner, creator].flatMap(p => p ? [[p.email.toLowerCase(), p] as const] : []))
+    if (job.campaignId && !ramadan) return 'not_ramadan'
+    const creator = job.campaignId && job.creatorId ? await memberOf(ctx, job.orgId, job.creatorId) : null
+    const people = new Map([owner, creator].flatMap(p => p ? [[normalizeEmail(p.email).normalized, p] as const] : []))
     if (!people.size) return 'no_owner'
-    return [...people.values()].map(p => championRequest({ email: p.email, name: p.display_name }, null, ramadan))
+    // A champion who turned off updates for champions isn't sent.
+    const optedOut = await championOptOuts(ctx, [...people.keys()])
+    const sent = [...people].filter(([email]) => !optedOut.has(email)).map(([, p]) => p)
+    if (!sent.length) return 'opted_out'
+    return sent.map(p => championRequest({ email: p.email, name: p.display_name }, job.campaignId ? null : subdomainUrl(org.slug), ramadan))
   }
   throw new JobError('payload.kind is unknown', false)
 }
 
+async function send(ctx: JobContext, job: GoCrmJob, fetchImpl: typeof fetch) {
+  const cfg = goCrmConfig()
+  if (!cfg) return { skipped: 'not_configured' }
+  const reqs = await buildRequests(ctx, job)
+  if (typeof reqs === 'string') return { skipped: reqs }
+  let status = 0
+  for (const req of reqs) {
+    const res = await sendGoCrm(cfg, req, ctx.now(), fetchImpl)
+    if (!res.ok) {
+      const text = (await res.text().catch(() => '')).slice(0, 300)
+      throw new JobError(`CRM answered ${res.status}: ${text}`, res.status >= 500 || res.status === 429)
+    }
+    status = res.status
+  }
+  return { status, sent: reqs.length }
+}
+
 export function goCrmJob(fetchImpl: typeof fetch = fetch) {
   return async (ctx: JobContext, payload: Record<string, unknown>) => {
-    const cfg = goCrmConfig()
-    if (!cfg) return { skipped: 'not_configured' }
     const job = payload as unknown as GoCrmJob
-    const reqs = await buildRequests(ctx, job)
-    if (typeof reqs === 'string') return { skipped: reqs }
-    let status = 0
-    for (const req of reqs) {
-      const res = await sendGoCrm(cfg, req, ctx.now(), fetchImpl)
-      if (!res.ok) {
-        const text = (await res.text().catch(() => '')).slice(0, 300)
-        throw new JobError(`CRM answered ${res.status}: ${text}`, res.status >= 500 || res.status === 429)
-      }
-      status = res.status
+    // An unsubscribe's address stays only while the job may still run again.
+    const forget = async () => {
+      if ('email' in job && job.email) await ctx.admin.updateTable('pt_job').set({ payload: sql`payload - 'email'` }).where('id', '=', ctx.job.id).execute()
     }
-    // The CRM has the address now; the job keeps only ids.
-    if ('email' in job && job.email) {
-      await ctx.admin.updateTable('pt_job').set({ payload: sql`payload - 'email'` }).where('id', '=', ctx.job.id).execute()
+    try {
+      const result = await send(ctx, job, fetchImpl)
+      await forget()
+      return result
+    } catch (err) {
+      const retryable = !(err instanceof JobError) || err.retryable
+      if (!retryable || ctx.job.attempts >= ctx.job.max_attempts) await forget()
+      throw err
     }
-    return { status, sent: reqs.length }
   }
 }

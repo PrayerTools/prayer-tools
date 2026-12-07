@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GO_CRM_SOURCE, queueGoCrm } from '@prayertools/shared/go-crm'
-import { replaceContactEmail, setConsent, withdrawNewsForRemoval } from '@prayertools/shared/crm'
+import { replaceContactEmail, setConsent, upsertContact, withdrawNewsForRemoval } from '@prayertools/shared/crm'
 import { applyGoCrmReport } from '@prayertools/shared/go-crm-report'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { sql } from 'kysely'
@@ -163,7 +163,7 @@ describe('go_crm job', () => {
       await setConsent(tx, s.channelId, 'go_news', false, { ...capture, source: GO_CRM_SOURCE })
     })
     const jobs = await env.admin.selectFrom('pt_job').select(['payload', 'org_id']).where('type', '=', 'go_crm').where(sql<string>`payload->>'channelId'`, '=', s.channelId).execute()
-    expect(jobs).toEqual([{ org_id: s.orgId, payload: { kind: 'unsubscribe', channelId: s.channelId, contactId: null, lists: ['list_23'] } }])
+    expect(jobs).toEqual([{ org_id: s.orgId, payload: { kind: 'unsubscribe', channelId: s.channelId, contactId: null, lists: ['list_23'], email: s.email } }])
     await env.admin.deleteFrom('pt_job').where('type', '=', 'go_crm').where(sql<string>`payload->>'channelId'`, '=', s.channelId).execute()
   })
 
@@ -198,6 +198,34 @@ describe('go_crm job', () => {
       ['/wp-json/crm-email/unsubscribe', s.email, ['list_23']]
     ]))
     expect(calls).toHaveLength(2)
+  })
+
+  it('leaves out a champion who turned off updates for champions', async () => {
+    const { orgId } = await createSite(env)
+    const owner = await member(orgId, 'owner', new Date('2026-01-01'))
+    await env.admin.insertInto('orgs').values({ slug: 'staff', name: 'Prayer.Tools', created_at: new Date(), updated_at: new Date() }).onConflict(oc => oc.column('slug').doNothing()).execute()
+    const staff = await env.admin.selectFrom('orgs').select('id').where('slug', '=', 'staff').executeTakeFirstOrThrow()
+    await withOrg(env.admin, staff.id, async (tx) => {
+      const contact = await upsertContact(tx, { email: owner, name: 'owner', source: 'test' })
+      await setConsent(tx, contact.channelId, 'champion_updates', false, { wording: { key: 'test' }, surface: 'test', source: 'test' })
+    })
+    await queueGoCrm(env.admin, { kind: 'champion', orgId, campaignId: null }, { orgId })
+    const [row] = await run()
+    expect(row).toMatchObject({ status: 'completed', result: { skipped: 'opted_out' } })
+    expect(calls).toHaveLength(0)
+  })
+
+  it('clears an unsubscribe\'s address when the CRM refuses it, and keeps it for a retry', async () => {
+    const s = await subscriber()
+    status = 500
+    await queueGoCrm(env.admin, { kind: 'unsubscribe', channelId: s.channelId, contactId: null, lists: ['list_22'], email: s.email }, { orgId: s.orgId })
+    let [row] = await run()
+    expect(row).toMatchObject({ status: 'pending', payload: { email: s.email } })
+    status = 403
+    await env.admin.updateTable('pt_job').set({ scheduled_at: new Date(Date.now() - 1000) }).where('org_id', '=', s.orgId).execute()
+    ;[row] = await run()
+    expect(row!.status).toBe('failed')
+    expect(row!.payload).not.toHaveProperty('email')
   })
 
   it('fails at once when the CRM refuses the request', async () => {

@@ -1,7 +1,8 @@
 // Keeps the Gospel Ambition CRM (a Disciple.Tools site) in step with News from
 // Prayer.Tools and Gospel Ambition News, and sends it champions. Requests go
-// from the worker's `go_crm` job, whose payload holds ids only; the CRM's
-// address and its site link token live only in the worker's env. The CRM tells
+// from the worker's `go_crm` job, whose payload holds ids, plus an
+// unsubscribe's address until the job ends; the CRM's address and its site
+// link token live only in the worker's env. The CRM tells
 // the admin app about changes made there (`verifyGoCrmSignature`).
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { addDays } from './dates'
@@ -100,9 +101,9 @@ export interface GoCrmChampionJob {
 }
 
 // News lists turned on or off for an address in the job's org, outside signup
-// (My prayer, unsubscribe links, email changes). An unsubscribe for an address
-// about to be removed also carries `email`, which the worker clears once the
-// CRM has it.
+// (My prayer, unsubscribe links, email changes). An unsubscribe also carries
+// `email`, since the address may be gone by the time the worker runs; the
+// worker clears it when the job ends.
 export interface GoCrmListJob {
   kind: 'subscribe' | 'unsubscribe'
   channelId: string
