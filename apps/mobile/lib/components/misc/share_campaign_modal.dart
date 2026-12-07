@@ -65,6 +65,8 @@ class ShareCampaignModal extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     return ClosableDialog(
+      // A QR code scans best dark on white, so this dialog stays light.
+      alwaysLight: true,
       builder: (context) => [
         QrImageView(
           data: url,

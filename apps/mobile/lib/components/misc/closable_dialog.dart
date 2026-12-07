@@ -4,26 +4,32 @@ import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 
-/// A white dialog with a close button in its top corner, above the content
-/// [builder] returns.
-///
-/// The dialog stays white in dark mode too, so its content is drawn with the
-/// light palette (keeping any campaign brand): otherwise dark mode's light text
-/// and lightened brand colour would barely show on the white.
+/// A dialog with a close button in its top corner, above the content
+/// [builder] returns. It follows the theme: white in light mode, the dark
+/// surface in dark mode.
 ///
 /// Scrolls when large accessibility font scales make the content taller than
 /// the dialog, and shrink-wraps otherwise.
 class ClosableDialog extends StatelessWidget {
-  const ClosableDialog({super.key, required this.builder});
+  const ClosableDialog({
+    super.key,
+    required this.builder,
+    this.alwaysLight = false,
+  });
 
   /// Builds the content under the close button. Read colours from the
-  /// context it is given, which carries the dialog's light palette.
+  /// context it is given, which carries the dialog's own palette.
   final List<Widget> Function(BuildContext context) builder;
+
+  /// Keeps the dialog white in dark mode too, drawing its content with the
+  /// light palette (keeping any campaign brand), for content that needs a
+  /// white ground, such as a QR code to scan.
+  final bool alwaysLight;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    if (!palette.isDark) return _dialog(context);
+    if (!alwaysLight || !palette.isDark) return _dialog(context);
     // Dark mode's primary is the app's orange, or a campaign brand lightened
     // for dark backgrounds; put the brand back against white.
     final onWhite = palette.primary == AppPalette.dark.primary
@@ -37,7 +43,7 @@ class ClosableDialog extends StatelessWidget {
 
   Widget _dialog(BuildContext context) {
     return Dialog(
-      backgroundColor: context.palette.white,
+      backgroundColor: context.palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.md),
       ),
