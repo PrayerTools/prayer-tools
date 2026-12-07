@@ -2,7 +2,6 @@ import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../components/buttons/action_button.dart';
 import '../components/buttons/subscribe_campaign_button.dart';
@@ -12,6 +11,8 @@ import '../components/misc/background_image_container.dart';
 import '../components/misc/cached_data_builder.dart';
 import '../components/misc/campaign_image.dart';
 import '../components/misc/credit_popover_button.dart';
+import '../components/misc/error_retry_view.dart';
+import '../components/misc/goal_progress_bar.dart';
 import '../components/misc/hyphenated_text.dart';
 import '../components/misc/share_campaign_modal.dart';
 import '../components/misc/titles.dart';
@@ -29,6 +30,7 @@ import '../services/campaign_format.dart';
 import '../services/campaign_names.dart';
 import '../services/campaigns_service.dart';
 import '../services/locale_controller.dart';
+import '../services/open_external.dart';
 import '../services/prayer_content_service.dart';
 import '../strings/app_strings.dart';
 import '../theme/app_palette.dart';
@@ -90,7 +92,7 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
                 ),
                 fetch: _load,
                 loading: (context) => const CampaignDetailsSkeleton(),
-                error: (context, retry) => _ErrorView(
+                error: (context, retry) => ErrorRetryView(
                   message: l.couldNotLoadCampaignDetailsMessage,
                   onRetry: retry,
                 ),
@@ -240,7 +242,7 @@ class _DetailBodyState extends State<_DetailBody> {
         title: l.betweenResults,
         children: [
           if (between.progress?.percent case final percent?)
-            _ProgressBar(percent: percent, label: l.goalPercent(percent)),
+            GoalProgressBar(percent: percent, label: l.goalPercent(percent)),
           HyphenatedText(
             l.nCommitments(between.commitments),
             style: AppTypography.bodyMedium,
@@ -431,8 +433,7 @@ class _Html extends StatelessWidget {
     return HtmlWidget(
       html,
       textStyle: AppTypography.bodyMedium.copyWith(color: context.palette.text),
-      onTapUrl: (url) =>
-          launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+      onTapUrl: openExternal,
     );
   }
 }
@@ -455,7 +456,7 @@ class _GoalCard extends StatelessWidget {
           style: AppTypography.titleMedium,
         ),
         if (c.progress?.percent case final percent?)
-          _ProgressBar(percent: percent, label: l.goalPercent(percent)),
+          GoalProgressBar(percent: percent, label: l.goalPercent(percent)),
         HyphenatedText(
           l.nPeopleCommitted(c.peopleCommitted),
           textAlign: TextAlign.center,
@@ -478,40 +479,6 @@ class _GoalCard extends StatelessWidget {
             style: AppTypography.bodySmall,
           ),
       ],
-    );
-  }
-}
-
-class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.percent, required this.label});
-
-  final int percent;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      label: label,
-      child: ExcludeSemantics(
-        child: Column(
-          spacing: AppSpacing.xs,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: (percent / 100).clamp(0, 1).toDouble(),
-                minHeight: AppTypography.md,
-                backgroundColor: context.palette.surfaceMuted,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  context.palette.secondary,
-                ),
-              ),
-            ),
-            Text(label, style: AppTypography.bodySmall),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -731,8 +698,7 @@ class _LinkCard extends StatelessWidget {
           child: OutlinedButton.icon(
             icon: Icon(icon),
             label: Text(label),
-            onPressed: () =>
-                launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+            onPressed: () => openExternal(url),
           ),
         ),
       ],
@@ -766,10 +732,7 @@ class _CustomCard extends StatelessWidget {
             child: OutlinedButton.icon(
               icon: const Icon(Icons.open_in_new),
               label: Text(section.buttonLabel ?? url),
-              onPressed: () => launchUrl(
-                Uri.parse(url),
-                mode: LaunchMode.externalApplication,
-              ),
+              onPressed: () => openExternal(url),
             ),
           ),
       ],
@@ -797,7 +760,7 @@ class _SideCampaignsCard extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(s.name, style: AppTypography.bodyMedium),
             subtitle: Text(
-              campaignStateLabel(s.state, l),
+              campaignRunLabel(s.state, s.startDate, s.endDate, l),
               style: AppTypography.caption,
             ),
             trailing: const Icon(Icons.chevron_right),
@@ -807,37 +770,6 @@ class _SideCampaignsCard extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            HyphenatedText(
-              message,
-              textAlign: TextAlign.center,
-              style: AppTypography.bodyMedium,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            FilledButton(
-              onPressed: onRetry,
-              child: HyphenatedText(AppStrings.of(context).retry),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

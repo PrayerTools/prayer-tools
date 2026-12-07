@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../layouts/page_scaffold.dart';
-import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../nav/sheet_header.dart';
 import '../nav/sheet_page.dart';
@@ -58,72 +57,6 @@ class DetailsStack extends StatelessWidget {
         return false;
       },
       child: content,
-    );
-  }
-}
-
-/// One card of the details page: the app's elevated card, as tall as its content.
-///
-/// Its [header], when given, sits at the top with a rule under it.
-class DetailsCard extends StatelessWidget {
-  const DetailsCard({
-    super.key,
-    this.header,
-    required this.child,
-    this.padding = AppSpacing.xxxl,
-    this.color,
-    this.ruleColor,
-    this.headerSpacing = AppSpacing.lg,
-  });
-
-  final Widget? header;
-  final Widget child;
-  final double padding;
-  final Color? color;
-  final Color? ruleColor;
-
-  /// The space above and below the rule under the [header].
-  final double headerSpacing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color ?? context.palette.surface,
-      elevation: 6,
-      shadowColor: context.palette.black.withValues(alpha: 0.4),
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: EdgeInsets.all(padding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (header != null) ...[
-              header!,
-              SizedBox(height: headerSpacing),
-              DetailsHeadingRule(color: ruleColor),
-              SizedBox(height: headerSpacing),
-            ],
-            child,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The rule between a card's heading and the rest of it.
-class DetailsHeadingRule extends StatelessWidget {
-  const DetailsHeadingRule({super.key, this.color});
-
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Divider(
-      height: 1,
-      thickness: 1,
-      color: color ?? context.palette.text.withValues(alpha: 0.15),
     );
   }
 }

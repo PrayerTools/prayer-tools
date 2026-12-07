@@ -23,6 +23,7 @@ import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../misc/app_icon.dart';
 import '../misc/cached_data_builder.dart';
+import '../misc/error_retry_view.dart';
 import 'praying_now_banner.dart';
 import 'prayer_content_skeleton.dart';
 import '../nav/sheet_page.dart';
@@ -535,7 +536,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
                     fetch: _load,
                     loading: (context) => const PrayerContentSkeleton(),
                     error: (context, retry) => PageContainer(
-                      child: _ErrorView(
+                      child: ErrorRetryView(
                         message: l10n.couldNotLoadPrayerContent,
                         onRetry: retry,
                       ),
@@ -852,27 +853,6 @@ class _CopyrightNotices extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.lg,
-        children: [
-          HyphenatedText(message, textAlign: TextAlign.center),
-          ActionButton(label: AppStrings.of(context).retry, onPressed: onRetry),
-        ],
       ),
     );
   }

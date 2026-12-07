@@ -67,7 +67,7 @@ class CampaignImage extends StatelessWidget {
                   initial.toUpperCase(),
                   style: AppTypography.h1.copyWith(
                     fontSize: h * 0.42,
-                    color: _onColor(color),
+                    color: onColorFor(color),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -75,8 +75,4 @@ class CampaignImage extends StatelessWidget {
       ),
     );
   }
-
-  /// White on a dark brand colour, near-black on a light one.
-  static Color _onColor(Color c) =>
-      c.computeLuminance() > 0.5 ? const Color(0xFF1C1917) : Colors.white;
 }

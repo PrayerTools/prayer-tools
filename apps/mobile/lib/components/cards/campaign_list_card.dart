@@ -9,6 +9,7 @@ import '../../theme/app_spacing.dart';
 import '../buttons/action_button.dart';
 import '../misc/app_icon.dart';
 import '../misc/campaign_image.dart';
+import '../misc/goal_progress_bar.dart';
 import 'elevated_card.dart';
 import '../misc/hyphenated_text.dart';
 
@@ -127,7 +128,11 @@ class CampaignListCard extends StatelessWidget {
             ],
           ),
           if (c.progress?.percent case final percent?)
-            _GoalBar(percent: percent, label: l10n.goalPercent(percent)),
+            GoalProgressBar(
+              percent: percent,
+              label: l10n.goalPercent(percent),
+              compact: true,
+            ),
           // Select button reflows onto a separate line instead of overflowing
           // when a large font scale leaves it no room.
           if (showSelectButton)
@@ -183,43 +188,6 @@ class _IconLine extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// How far the campaign is towards its goal.
-class _GoalBar extends StatelessWidget {
-  const _GoalBar({required this.percent, required this.label});
-
-  final int percent;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      label: label,
-      child: ExcludeSemantics(
-        child: Row(
-          spacing: AppSpacing.md,
-          children: [
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: (percent / 100).clamp(0, 1).toDouble(),
-                  minHeight: 6,
-                  backgroundColor: context.palette.surfaceMuted,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    context.palette.secondary,
-                  ),
-                ),
-              ),
-            ),
-            Text(label, style: AppTypography.caption),
-          ],
-        ),
-      ),
     );
   }
 }

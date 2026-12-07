@@ -5,7 +5,6 @@ import 'package:mobile_prayer_tools/theme/app_typography.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../components/buttons/action_button.dart';
 import '../../components/cards/campaign_list_card.dart';
 import '../../components/inputs/filter_section.dart';
 import '../../components/inputs/multi_select_field.dart';
@@ -26,6 +25,7 @@ import '../../theme/app_palette.dart';
 import '../../layouts/page_scaffold.dart';
 import '../../theme/app_spacing.dart';
 import '../misc/cached_data_builder.dart';
+import '../misc/error_retry_view.dart';
 import '../misc/hyphenated_text.dart';
 import '../../theme/campaign_theme.dart';
 
@@ -346,7 +346,7 @@ class _CampaignsListState extends State<CampaignsList> {
                   top: AppSpacing.lg,
                 ),
                 error: (context, retry) => _padded(
-                  _ErrorView(
+                  ErrorRetryView(
                     message: AppStrings.of(context)
                         .couldNotLoadCampaignsMessage,
                     onRetry: retry,
@@ -759,27 +759,6 @@ class _MenuEdge extends StatelessWidget {
           : Collapsible.duration,
       curve: Curves.easeInOutCubic,
       builder: (context, t, _) => SizedBox(height: AppSpacing.lg * t),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.lg,
-        children: [
-          HyphenatedText(message, textAlign: TextAlign.center),
-          ActionButton(label: AppStrings.of(context).retry, onPressed: onRetry),
-        ],
-      ),
     );
   }
 }
