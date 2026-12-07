@@ -1,54 +1,208 @@
-import 'dart:ui' show Color;
+import 'campaign.dart';
 
-class PictureCreditSegment {
-  const PictureCreditSegment({this.text, this.link});
+/// A story someone shared about praying with the campaign.
+class CampaignStory {
+  const CampaignStory({required this.body, this.name});
 
-  final String? text;
-  final String? link;
-
-  static PictureCreditSegment fromJson(Map<String, dynamic> json) =>
-      PictureCreditSegment(
-        text: json['text'] as String?,
-        link: json['link'] as String?,
-      );
+  final String body;
+  final String? name;
 }
 
+/// A champion's own landing-page section.
+class CustomSection {
+  const CustomSection({
+    required this.id,
+    required this.heading,
+    required this.html,
+    this.imageUrl,
+    this.buttonUrl,
+    this.buttonLabel,
+  });
+
+  final String id;
+  final String heading;
+  final String html;
+  final String? imageUrl;
+  final String? buttonUrl;
+  final String? buttonLabel;
+}
+
+/// Another campaign of the same site the landing page points to.
+class SideCampaignLink {
+  const SideCampaignLink({
+    required this.campaignSlug,
+    required this.name,
+    required this.state,
+    this.startDate,
+    this.endDate,
+  });
+
+  final String campaignSlug;
+  final String name;
+  final CampaignState state;
+  final DateTime? startDate;
+  final DateTime? endDate;
+}
+
+/// An ended campaign's page: its results and where to go next (the server's
+/// `between` view).
+class BetweenPage {
+  const BetweenPage({
+    this.endMessage,
+    this.progress,
+    this.commitments = 0,
+    this.minutesCommitted,
+    this.againCampaign,
+    this.againPath,
+    this.notify = false,
+  });
+
+  final String? endMessage;
+  final GoalProgress? progress;
+  final int commitments;
+  final int? minutesCommitted;
+
+  /// The campaign that runs next on this site, when there is one.
+  final String? againCampaign;
+  final String? againPath;
+
+  /// Whether the site offers to email people when the campaign runs again.
+  final bool notify;
+}
+
+/// Everything the Details screen shows for one campaign: the landing page
+/// (or, for an ended campaign, the between page) and the about page, as the
+/// website builds them.
 class CampaignDetail {
-  const CampaignDetail({required this.raw});
+  const CampaignDetail({
+    required this.campaign,
+    required this.sections,
+    required this.aboutHtml,
+    required this.togetherHtml,
+    this.why,
+    this.landingAbout,
+    this.stories = const [],
+    this.custom = const [],
+    this.side = const [],
+    this.signedUp,
+    this.prayingNow = 0,
+    this.todayDay,
+    this.between,
+  });
 
-  final Map<String, dynamic> raw;
+  final Campaign campaign;
 
-  String get name => raw['name'] as String? ?? '';
-  String get slug => raw['slug'] as String? ?? '';
+  /// The landing page's sections in the champion's order, as the server
+  /// names them (`why`, `goal`, `about`, `stories`, `how`, `signup`,
+  /// `today`, `share`, `contact`, `custom:<id>`). Empty for an ended
+  /// campaign.
+  final List<String> sections;
+  final String? why;
 
-  /// The server's compressed copy, falling back to the original.
-  String? get imageUrl =>
-      (raw['compressed_image_url'] ?? raw['image_url']) as String?;
+  /// The landing page's about section: the champion's own text.
+  final String? landingAbout;
+  final List<CampaignStory> stories;
+  final List<CustomSection> custom;
+  final List<SideCampaignLink> side;
 
-  List<PictureCreditSegment> get pictureCredit {
-    final value = raw['picture_credit'];
-    if (value is! List) return const [];
-    return value
-        .whereType<Map<String, dynamic>>()
-        .map(PictureCreditSegment.fromJson)
-        .toList(growable: false);
+  /// Ongoing campaigns: everyone who has signed up since the start.
+  final int? signedUp;
+  final int prayingNow;
+
+  /// The day number of today's prayer, when the landing page shows one.
+  final int? todayDay;
+
+  /// The about page's two parts (HTML).
+  final String aboutHtml;
+  final String togetherHtml;
+
+  /// Set when the campaign has ended.
+  final BetweenPage? between;
+
+  String get name => campaign.name;
+  String get slug => campaign.slug;
+  String? get imageUrl => campaign.imageUrl;
+
+  CustomSection? customSection(String key) {
+    if (!key.startsWith('custom:')) return null;
+    final id = key.substring('custom:'.length);
+    for (final c in custom) {
+      if (c.id == id) return c;
+    }
+    return null;
   }
 
-  /// The campaign's own brand colour, or null to use the app's orange.
-  Color? get brandColor {
-    final value = raw['brand_color'];
-    if (value is! String) return null;
-    final parsed = int.tryParse(value.replaceFirst('#', ''), radix: 16);
-    return parsed == null ? null : Color(0xFF000000 | parsed);
+  /// From the campaign's landing page view and its about page view.
+  static CampaignDetail fromViews(
+    Map<String, dynamic> landing,
+    Map<String, dynamic>? about,
+  ) {
+    final page = landing['page'] as Map<String, dynamic>;
+    final aboutPage = about?['page'] as Map<String, dynamic>?;
+    String? html(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
+    final campaign = Campaign.fromView(landing);
+    BetweenPage? between;
+    if (page['kind'] == 'between') {
+      final stats = page['stats'] as Map<String, dynamic>?;
+      final again = page['again'] as Map<String, dynamic>?;
+      between = BetweenPage(
+        endMessage: page['endMessage'] as String?,
+        progress: GoalProgress.fromJson(stats?['progress']),
+        commitments: (stats?['commitments'] as num?)?.toInt() ?? 0,
+        minutesCommitted: (stats?['minutesCommitted'] as num?)?.toInt(),
+        againCampaign: again?['campaign'] as String?,
+        againPath: again?['path'] as String?,
+        notify: page['notify'] == true,
+      );
+    }
+    final today = page['today'];
+    return CampaignDetail(
+      campaign: campaign,
+      sections: [
+        for (final s in page['sections'] as List<dynamic>? ?? const [])
+          s as String,
+      ],
+      why: html(page['why']),
+      landingAbout: html(page['about']),
+      stories: [
+        for (final s in page['stories'] as List<dynamic>? ?? const [])
+          if (s is Map<String, dynamic>)
+            CampaignStory(
+              body: s['body'] as String? ?? '',
+              name: s['name'] as String?,
+            ),
+      ],
+      custom: [
+        for (final c in page['custom'] as List<dynamic>? ?? const [])
+          if (c is Map<String, dynamic>)
+            CustomSection(
+              id: c['id'] as String,
+              heading: c['heading'] as String? ?? '',
+              html: c['html'] as String? ?? '',
+              imageUrl: c['imageUrl'] as String?,
+              buttonUrl: c['buttonUrl'] as String?,
+              buttonLabel: c['buttonLabel'] as String?,
+            ),
+      ],
+      side: [
+        for (final s in page['side'] as List<dynamic>? ?? const [])
+          if (s is Map<String, dynamic>)
+            SideCampaignLink(
+              campaignSlug: s['slug'] as String,
+              name: s['name'] as String? ?? '',
+              state: Campaign.stateOf(s['state'] as String?),
+              startDate: Campaign.dateOf(s['startDate']),
+              endDate: Campaign.dateOf(s['endDate']),
+            ),
+      ],
+      signedUp: (page['signedUp'] as num?)?.toInt(),
+      prayingNow: (page['prayingNow'] as num?)?.toInt() ?? 0,
+      todayDay: today is Map<String, dynamic>
+          ? (today['day'] as num?)?.toInt()
+          : null,
+      aboutHtml: html(aboutPage?['about']) ?? '',
+      togetherHtml: html(aboutPage?['together']) ?? '',
+      between: between,
+    );
   }
-
-  int get peopleCommitted {
-    final v = raw['people_committed'];
-    if (v is num) return v.toInt();
-    if (v is String) return int.tryParse(v) ?? 0;
-    return 0;
-  }
-
-  static CampaignDetail fromJson(Map<String, dynamic> json) =>
-      CampaignDetail(raw: json);
 }

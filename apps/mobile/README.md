@@ -55,9 +55,18 @@ campaigns and opens Home. Debug also has "Reset onboarding".
 - `lib/data/repositories.dart` defines `CampaignRepository` and
   `PrayerContentRepository`; the app reads campaigns and prayer content only
   through them.
-- `lib/data/sample/` implements them from `assets/sample/campaigns.json` and
-  `assets/sample/prayer_days.json` (the server's block format; `{{name}}` is
-  replaced with the campaign name).
+- `lib/data/sample/` implements them from real responses recorded from a
+  running public server into `assets/sample/api/`: `directory.json` is
+  `/v1/directory`, and each `sites/<slug>.json` holds that site's
+  `/v1/sites/<slug>`, its content days (`/v1/sites/<slug>/content/<day>`) and
+  each campaign's landing and about pages (`/api/view?path=/<campaign>`, the
+  website's own view model, which `/v1` doesn't cover yet). Re-record after
+  reseeding or an API change, from the repo root, with the sites listed in the
+  directory: `bun run scripts/record-mobile-sample.ts [site base host]`.
+  Only each site's default language is recorded.
+- Every campaign (main, side and past) is its own card, keyed
+  `<site>~<campaign>`. Prayer days are numbered by the API; the app maps a
+  date to a day from the campaign's start date and cadence.
 - `lib/data/memory_cache.dart` keeps loaded values in memory so screens paint
   without a skeleton when the data is already loaded.
 - Subscriptions, reminders, saved prayers, prayer history and onboarding state
@@ -140,6 +149,6 @@ artwork when it is available.
 
 ## Not included yet
 
-Map, glossary, update prompt, Firebase Crashlytics, OneSignal push, analytics,
+Glossary, update prompt, Firebase Crashlytics, OneSignal push, analytics,
 referral/install tracking, feedback form, account and storage settings, and
 languages other than English.

@@ -10,7 +10,7 @@ Future<void> submitNewsSignup(NewsSignupData data) async {
   developer.log(
     'news signup not sent (no server yet): '
     'campaign=${activeCampaign?.slug ?? ''} '
-    'prayerToolsUpdates=${data.wantsDoxaUpdates} '
+    'prayerToolsUpdates=${data.wantsPrayerToolsUpdates} '
     'campaignUpdates=${data.wantsCampaignUpdates}',
     name: 'news_signup_service',
   );

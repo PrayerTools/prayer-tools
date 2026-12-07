@@ -55,6 +55,7 @@ dependencies:
     path: third_party/hyphenatorx
   cupertino_ui: ^1.1.7
   path_provider: ^2.1.6
+  flutter_widget_from_html_core: ^0.17.4
 
 dev_dependencies:
   flutter_test:
@@ -84,6 +85,8 @@ flutter:
     - assets/images/
     - assets/flags/
     - assets/sample/
+    - assets/sample/api/
+    - assets/sample/api/sites/
     - assets/thank_you_verses.json
 
   # To add assets to your application, add an assets section, like this:

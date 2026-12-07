@@ -4,7 +4,6 @@ import 'dart:developer' as developer;
 import '../data/memory_cache.dart';
 import '../data/repositories.dart';
 import '../models/prayer_content.dart';
-import 'image_cache_manager.dart';
 import 'saved_prayers_service.dart';
 
 String _formatDate(DateTime date) {
@@ -71,13 +70,17 @@ Future<PrayerContentResponse> fetchPrayerContent({
           }
         }
       }
-      final body = await fetchPrayerContentBody(
-        slug: slug,
-        date: date,
-        language: language,
-        forceRefresh: forceRefresh,
-      );
-      return _decode(body);
+      try {
+        final body = await fetchPrayerContentBody(
+          slug: slug,
+          date: date,
+          language: language,
+          forceRefresh: forceRefresh,
+        );
+        return _decode(body);
+      } on PrayerContentNotFound {
+        return const PrayerContentResponse.empty();
+      }
     },
     forceRefresh: forceRefresh,
   );
@@ -122,24 +125,15 @@ Future<void> postPrayerSession({
   report: report.toJson(),
 );
 
-/// Loads [slug]'s prayer for [date] and its photos ahead of time, so stepping
-/// to it paints at once. Best effort: failures are only logged.
+/// Loads [slug]'s prayer for [date] ahead of time, so stepping to it paints
+/// at once. Best effort: failures are only logged.
 Future<void> prefetchPrayer({
   required String slug,
   required DateTime date,
   required String language,
 }) async {
   try {
-    final content = await fetchPrayerContent(
-      slug: slug,
-      date: date,
-      language: language,
-    );
-    final urls = <String>{
-      ?content.campaign.imageUrl,
-      for (final block in content.content) ?block.campaignData?.imageUrl,
-    }..removeWhere((url) => url.isEmpty);
-    await Future.wait(urls.map(AppImageCacheManager.warm));
+    await fetchPrayerContent(slug: slug, date: date, language: language);
   } catch (e) {
     developer.log(
       'prayer prefetch failed for $slug',

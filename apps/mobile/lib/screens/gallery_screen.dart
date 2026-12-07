@@ -514,7 +514,7 @@ class _GalleryBodyState extends State<_GalleryBody> {
       children: [
         IconLabelButton(
           icon: const AppIcon(AppIconName.person),
-          label: 'Profile',
+          label: 'Details',
           onPressed: () {},
         ),
         IconLabelButton(

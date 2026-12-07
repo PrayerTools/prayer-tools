@@ -33,7 +33,7 @@ class PrayerCalendarArgs {
 
 /// Picks which day's prayer the Pray screen shows, in place of stepping back
 /// one day at a time. Shown in a sheet, like Help and a campaign's
-/// profile, so it covers the prayer beneath it and is dismissed the same ways:
+/// details, so it covers the prayer beneath it and is dismissed the same ways:
 /// a drag down, the close button, or a tap above it. Pops with the picked day,
 /// or with nothing when dismissed.
 ///

@@ -8,16 +8,16 @@ import '../../theme/app_spacing.dart';
 import '../nav/sheet_header.dart';
 import '../nav/sheet_page.dart';
 
-/// A campaign's profile as one page of cards, stacked top to bottom and
+/// A campaign's details as one page of cards, stacked top to bottom and
 /// scrolled through as a whole. Each card is as tall as its content.
 ///
 /// Shown in a sheet, dragging down from the top of the page pulls the sheet
 /// down after it, to dismiss it.
 ///
 /// The loading skeleton is the same page with placeholder cards and
-/// [interactive] off, so the profile lands where its placeholder was.
-class ProfileStack extends StatelessWidget {
-  const ProfileStack({super.key, required this.cards, this.interactive = true});
+/// [interactive] off, so the details land where their placeholder was.
+class DetailsStack extends StatelessWidget {
+  const DetailsStack({super.key, required this.cards, this.interactive = true});
 
   final List<Widget> cards;
 
@@ -62,11 +62,11 @@ class ProfileStack extends StatelessWidget {
   }
 }
 
-/// One card of the profile: the app's elevated card, as tall as its content.
+/// One card of the details page: the app's elevated card, as tall as its content.
 ///
 /// Its [header], when given, sits at the top with a rule under it.
-class ProfileCard extends StatelessWidget {
-  const ProfileCard({
+class DetailsCard extends StatelessWidget {
+  const DetailsCard({
     super.key,
     this.header,
     required this.child,
@@ -101,7 +101,7 @@ class ProfileCard extends StatelessWidget {
             if (header != null) ...[
               header!,
               SizedBox(height: headerSpacing),
-              ProfileHeadingRule(color: ruleColor),
+              DetailsHeadingRule(color: ruleColor),
               SizedBox(height: headerSpacing),
             ],
             child,
@@ -113,8 +113,8 @@ class ProfileCard extends StatelessWidget {
 }
 
 /// The rule between a card's heading and the rest of it.
-class ProfileHeadingRule extends StatelessWidget {
-  const ProfileHeadingRule({super.key, this.color});
+class DetailsHeadingRule extends StatelessWidget {
+  const DetailsHeadingRule({super.key, this.color});
 
   final Color? color;
 

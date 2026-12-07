@@ -303,7 +303,9 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
                               brand: campaignBrandFor(group.slug),
                               child: CampaignCard(
                                 name: group.name,
-                                imageUrl: group.imageUrl ?? '',
+                                imageUrl: group.imageUrl,
+                                logoUrl: knownCampaign(group.slug)?.logoUrl,
+                                brandColor: campaignBrandFor(group.slug),
                                 prayedToday: prayedSlugs.contains(group.slug),
                                 onPray: _bind(widget.onPray, group),
                                 onDetails: _bind(widget.onDetails, group),

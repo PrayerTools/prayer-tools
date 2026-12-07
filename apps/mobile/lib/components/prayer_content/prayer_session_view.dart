@@ -13,6 +13,7 @@ import '../../layouts/page_scaffold.dart';
 import '../../models/prayer_content.dart';
 import '../../router.dart';
 import '../../services/app_log.dart';
+import '../../services/campaign_names.dart';
 import '../../services/prayer_content_service.dart';
 import '../../services/prayer_history_service.dart';
 import '../../services/prayer_stats_service.dart';
@@ -410,14 +411,12 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     );
   }
 
-  /// Capture the campaign start date from a resolved response so the previous
-  /// arrow can be bounded. Deferred past the current build frame to avoid
+  /// Capture the campaign's start date, from the campaign list, so the
+  /// previous arrow can be bounded. Deferred past the current build frame to avoid
   /// calling setState during the FutureBuilder build.
-  void _captureStartDate(String? raw) {
-    if (raw == null) return;
-    final parsed = DateTime.tryParse(raw);
-    if (parsed == null) return;
-    final start = _dateOnly(parsed);
+  void _captureStartDate(DateTime? startDate) {
+    if (startDate == null) return;
+    final start = _dateOnly(startDate);
     if (_campaignStartDate == start) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _campaignStartDate = start);
@@ -430,9 +429,6 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     return '$ms-$rand';
   }
 
-  /// The intro `campaign` block — the deep-linked/selected group, whose full
-  /// detail card is rendered below the Amen button. Returns null when no such
-  /// block carries campaign data.
   Future<void> _onAmen() async {
     if (_submitting || _amenFired) return;
     final openedAt = _openedAt;
@@ -557,8 +553,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
 
   /// One day's prayer: the action zone, then the information band.
   Widget _prayer(AppStrings l10n, PrayerContentResponse data) {
-    _captureStartDate(data.globalStartDate);
-    if (!data.hasContent || data.content.isEmpty) {
+    _captureStartDate(knownCampaign(widget.slug)?.startDate);
+    if (!data.hasContent) {
       return PageContainer(
         child: HyphenatedText(
           l10n.noPrayerContentAvailable,
@@ -571,9 +567,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     // full-bleed `mutedSurface` band so the change of zone is unmistakable and
     // the Amen clearly reads as the end of the prayer action rather than
     // another block in the flow.
-    final notices = data.metadata.copyrightNotices;
-    // The People Group of the Day is part of the prayer, between its parts —
-    // see [PrayerContentView].
+    final notices = data.copyrightNotices;
     final infoBlocks = <Widget>[
       if (notices.isNotEmpty)
         BlockSwap(
@@ -601,11 +595,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const PrayingNowBanner(),
-                PrayerContentView(
-                  response: data,
-                  // Under the group cards, the card says who this is for.
-                  showIntro: widget.header == null,
-                ),
+                PrayerContentView(response: data),
                 const SizedBox(height: AppSpacing.xxl),
                 ActionButton(
                   label: l10n.amen,

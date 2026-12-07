@@ -1,4 +1,5 @@
 import 'build_env.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -136,7 +137,7 @@ final GoRouter appRouter = GoRouter(
     ),
     // "Pray on the app" deep link (App Link / Universal Link / custom scheme).
     // Branches to onboarding (stashing the slug for auto-select) or straight to the
-    // campaign profile, depending on whether the wizard has been completed.
+    // campaign's details, depending on whether the wizard has been completed.
     GoRoute(
       name: 'app-deep-link',
       path: '/app/:slug',
@@ -178,7 +179,7 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
     // The calendar for picking a day's prayer, from the Pray tab or a
-    // standalone prayer screen. A sheet, like a campaign's profile; pops with the picked day.
+    // standalone prayer screen. A sheet, like a campaign's details; pops with the picked day.
     GoRoute(
       name: 'prayer-calendar',
       path: '/calendar',
@@ -214,7 +215,6 @@ final GoRouter appRouter = GoRouter(
       pageBuilder: (_, state) {
         final extra = state.extra;
         final fromWizard = extra is Map && extra['fromWizard'] == true;
-        final fromMap = extra is Map && extra['fromMap'] == true;
         return SheetPage<Object?>(
           key: state.pageKey,
           name: state.name,
@@ -222,7 +222,6 @@ final GoRouter appRouter = GoRouter(
             child: CampaignDetailsScreen(
               slug: state.pathParameters['slug'],
               fromWizard: fromWizard,
-              fromMap: fromMap,
             ),
           ),
         );

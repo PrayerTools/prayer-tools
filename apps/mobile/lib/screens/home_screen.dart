@@ -142,7 +142,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   /// The deep link to install the app / pray for a campaign — the same
-  /// route the campaigns server profile pages link to.
+  /// route the campaign websites link to.
   String _shareLink(String slug) => AppLinks.campaign(slug).toString();
 
   /// One share entry point: the modal shows the QR code for sharing in person

@@ -6,7 +6,7 @@ import '../misc/skeleton_line.dart';
 import 'elevated_card.dart';
 
 /// Loading placeholder mirroring [CampaignListCard]: a square image block,
-/// the group name, and the profile / select controls.
+/// the campaign name, and the details / select controls.
 class CampaignListCardSkeleton extends StatelessWidget {
   const CampaignListCardSkeleton({super.key});
 

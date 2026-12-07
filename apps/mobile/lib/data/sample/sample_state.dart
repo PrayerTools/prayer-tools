@@ -1,3 +1,4 @@
+import '../../models/campaign.dart';
 import '../../services/campaigns_service.dart';
 import '../../services/locale_controller.dart';
 import '../../services/subscribed_campaigns_controller.dart';
@@ -10,7 +11,9 @@ Future<void> skipOnboardingWithSampleCampaigns() async {
   final campaigns = await fetchCampaigns(
     lang: localeController.value.languageCode,
   );
-  for (final c in campaigns.take(2)) {
+  // Live campaigns, so there is a prayer to open today.
+  final live = campaigns.where((c) => c.state == CampaignState.active);
+  for (final c in live.take(2)) {
     await addCampaign(
       SubscribedCampaign(slug: c.slug, name: c.name, imageUrl: c.imageUrl),
     );

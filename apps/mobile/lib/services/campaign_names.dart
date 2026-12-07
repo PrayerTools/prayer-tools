@@ -32,10 +32,21 @@ String? campaignNameFor(String slug, {String? lang}) {
 /// Campaign [slug]'s brand colour, or null to use the app's own orange.
 Color? campaignBrandFor(String? slug) => slug == null ? null : _brands[slug];
 
+/// slug → the campaign as last listed.
+final Map<String, Campaign> _campaigns = <String, Campaign>{};
+
+/// Campaign [slug] as the list last loaded it — never a request. Null before
+/// the list has loaded.
+Campaign? knownCampaign(String? slug) => slug == null ? null : _campaigns[slug];
+
+/// Every campaign the list last loaded.
+Iterable<Campaign> knownCampaigns() => _campaigns.values;
+
 /// Records every campaign's name and brand colour. Called from the list fetch.
 void publishCampaigns(String lang, Iterable<Campaign> campaigns) {
   var changed = false;
   for (final c in campaigns) {
+    _campaigns[c.slug] = c;
     final brand = c.brandColor;
     if (brand != null && _brands[c.slug] != brand) {
       _brands[c.slug] = brand;

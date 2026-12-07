@@ -36,24 +36,14 @@ class WizardStepCampaigns extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              // Skip picks a group for the user (see
-              // WizardController.skipCampaign) rather than leaving them
-              // with none.
+              // Skip carries on without a campaign; one can be added later
+              // from the Campaigns tab.
               ActionButton(
                 label: l.skip,
-                onPressed: controller.autoSelectingGroup
-                    ? null
-                    : controller.skipCampaign,
+                onPressed: controller.skipCampaign,
                 isOutlined: true,
                 color: ActionButtonColor.white,
               ),
-              if (controller.autoSelectingGroup) ...[
-                const SizedBox(width: AppSpacing.md),
-                const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                ),
-              ],
             ],
           ),
         ],

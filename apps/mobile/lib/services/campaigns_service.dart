@@ -26,7 +26,7 @@ Future<List<Campaign>> fetchCampaigns({
   }, forceRefresh: forceRefresh);
 }
 
-/// One campaign's profile, from [campaignRepository].
+/// One campaign's details, from [campaignRepository].
 Future<CampaignDetail> fetchCampaignDetail(
   String slug, {
   required String lang,

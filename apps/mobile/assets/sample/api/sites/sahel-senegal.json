@@ -1,0 +1,647 @@
+{
+  "recorded_at": "2026-12-07T09:44:30.690Z",
+  "base_host": "localhost:3031",
+  "responses": {
+    "/v1/sites/sahel-senegal": {
+      "slug": "sahel-senegal",
+      "name": "Pray for Senegal",
+      "status": "published",
+      "url": "http://sahel-senegal.localhost:3031",
+      "description": "A weekly rhythm of prayer for Senegal, with Sahel Partners.",
+      "language": "en",
+      "default_language": "en",
+      "languages": [
+        {
+          "code": "en",
+          "name": "English",
+          "dir": "ltr"
+        }
+      ],
+      "timezone": "Africa/Dakar",
+      "branding": {
+        "color": "#15803d",
+        "text_color": "#ffffff",
+        "logo_url": null,
+        "image_url": null,
+        "image_alt": "",
+        "image_credit": null,
+        "focal_x": 0.5,
+        "focal_y": 0.5,
+        "image_tint": true
+      },
+      "current_campaign": {
+        "id": "66447e9e-78ba-4354-9711-ae237e13e9bb",
+        "slug": "2026",
+        "name": "Pray for Senegal",
+        "kind": "main",
+        "status": "active",
+        "goal": "people",
+        "goal_target": 200,
+        "cadence": "weekly",
+        "start_mode": "date",
+        "start_date": "2026-11-20",
+        "end_date": null,
+        "length_days": null,
+        "timezone": "Africa/Dakar",
+        "duration": "optional",
+        "duration_options": [
+          5,
+          10,
+          15,
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "default_duration_min": 15,
+        "slot_minutes": null,
+        "state": "active"
+      },
+      "campaigns": [
+        {
+          "id": "66447e9e-78ba-4354-9711-ae237e13e9bb",
+          "slug": "2026",
+          "name": "Pray for Senegal",
+          "kind": "main",
+          "status": "active",
+          "goal": "people",
+          "goal_target": 200,
+          "cadence": "weekly",
+          "start_mode": "date",
+          "start_date": "2026-11-20",
+          "end_date": null,
+          "length_days": null,
+          "timezone": "Africa/Dakar",
+          "duration": "optional",
+          "duration_options": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "default_duration_min": 15,
+          "slot_minutes": null
+        }
+      ],
+      "stats": {
+        "goal": "people",
+        "people": 27,
+        "value": 27,
+        "target": 200,
+        "percent": 14
+      },
+      "praying_now": 0,
+      "show_people_count": true
+    },
+    "/v1/sites/sahel-senegal/content/1?campaign=2026": {
+      "campaign": {
+        "id": "66447e9e-78ba-4354-9711-ae237e13e9bb",
+        "slug": "2026",
+        "name": "Pray for Senegal"
+      },
+      "day": 1,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Weekly prayer rhythm for the Sahel",
+          "language": "en",
+          "credit": "Sahel Partners",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Week 1: The church in Senegal",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Across our whole network we pray the same rhythm, each site for its own country. This week's focus for Senegal:",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "Matthew 16:18",
+                  "translation": "ESV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "And I tell you, you are Peter, and on this rock I will build my church, and the gates of hell shall not prevail against it.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "text": "Pray",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Thank God for the believers of Senegal.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for them to stand firm and to love their neighbours.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/sahel-senegal/content/2?campaign=2026": {
+      "campaign": {
+        "id": "66447e9e-78ba-4354-9711-ae237e13e9bb",
+        "slug": "2026",
+        "name": "Pray for Senegal"
+      },
+      "day": 2,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Weekly prayer rhythm for the Sahel",
+          "language": "en",
+          "credit": "Sahel Partners",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Week 2: Our teams",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Across our whole network we pray the same rhythm, each site for its own country. This week's focus for Senegal:",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "Colossians 4:2-3",
+                  "translation": "ESV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "Continue steadfastly in prayer, being watchful in it with thanksgiving. At the same time, pray also for us, that God may open to us a door for the word, to declare the mystery of Christ.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "text": "Pray",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for the teams serving in Senegal: health, unity and open doors.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for language learning and deep friendships.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/sahel-senegal/content/3?campaign=2026": {
+      "campaign": {
+        "id": "66447e9e-78ba-4354-9711-ae237e13e9bb",
+        "slug": "2026",
+        "name": "Pray for Senegal"
+      },
+      "day": 3,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Weekly prayer rhythm for the Sahel",
+          "language": "en",
+          "credit": "Sahel Partners",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Week 3: Places with no team yet",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Across our whole network we pray the same rhythm, each site for its own country. This week's focus for Senegal:",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "Matthew 9:37-38",
+                  "translation": "ESV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "The harvest is plentiful, but the laborers are few; therefore pray earnestly to the Lord of the harvest to send out laborers into his harvest.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 3
+                },
+                "content": [
+                  {
+                    "text": "Pray",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for the towns and peoples of Senegal where nobody is working yet.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Ask the Lord of the harvest to send workers.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/api/view?path=/2026": {
+      "host": "site",
+      "site": {
+        "orgId": "d870aebb-9646-4864-b6d8-399d1aad36fc",
+        "slug": "sahel-senegal",
+        "name": "Pray for Senegal",
+        "url": "http://sahel-senegal.localhost:3031",
+        "path": "/2026",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#15803d",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "A weekly rhythm of prayer for Senegal, with Sahel Partners.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "66447e9e-78ba-4354-9711-ae237e13e9bb",
+          "slug": "2026",
+          "name": "Pray for Senegal",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "people",
+          "goalTarget": 200,
+          "cadence": "weekly",
+          "startMode": "date",
+          "startDate": "2026-11-20",
+          "endDate": null,
+          "timezone": "Africa/Dakar",
+          "length": null,
+          "durationRule": "optional",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 3
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/sahel-senegal",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "landing",
+        "sections": [
+          "why",
+          "goal",
+          "how",
+          "signup",
+          "today",
+          "share",
+          "contact"
+        ],
+        "progress": {
+          "goal": "people",
+          "people": 27,
+          "value": 27,
+          "target": 200,
+          "percent": 14
+        },
+        "run": {
+          "start": "2026-11-20",
+          "end": null,
+          "today": "2026-12-07",
+          "calendar": null
+        },
+        "signedUp": 33,
+        "subtitle": "A weekly rhythm of prayer for Senegal, with Sahel Partners.",
+        "template": "generic",
+        "why": "<p>Sahel Partners prays for every country of the Sahel, where we have teams and where nobody has gone yet. We have teams in two cities and are asking God for workers for the east of the country.</p><p>Each week you get one focus for Senegal, the same rhythm our whole network prays.</p>",
+        "about": "",
+        "today": {
+          "day": 3,
+          "html": "<h2>Week 3: Places with no team yet</h2><p>Across our whole network we pray the same rhythm, each site for its own country. This week&#039;s focus for Senegal:</p><blockquote class=\"verse\"><p>The harvest is plentiful, but the laborers are few; therefore pray earnestly to the Lord of the harvest to send out laborers into his harvest.</p><cite class=\"verse-ref\">Matthew 9:37-38 (ESV)</cite></blockquote>",
+          "title": "Weekly prayer rhythm for the Sahel",
+          "current": true,
+          "date": "2026-12-04"
+        },
+        "stories": [],
+        "custom": [],
+        "prayingNow": 0,
+        "form": {
+          "consentOptions": [],
+          "fields": [],
+          "signIn": {
+            "google": false,
+            "apple": false
+          },
+          "open": true
+        },
+        "placeholders": [],
+        "side": []
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Senegal",
+      "canonical": "http://sahel-senegal.localhost:3031/2026"
+    },
+    "/api/view?path=/2026/about": {
+      "host": "site",
+      "site": {
+        "orgId": "d870aebb-9646-4864-b6d8-399d1aad36fc",
+        "slug": "sahel-senegal",
+        "name": "Pray for Senegal",
+        "url": "http://sahel-senegal.localhost:3031",
+        "path": "/2026/about",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#15803d",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "A weekly rhythm of prayer for Senegal, with Sahel Partners.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "66447e9e-78ba-4354-9711-ae237e13e9bb",
+          "slug": "2026",
+          "name": "Pray for Senegal",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "people",
+          "goalTarget": 200,
+          "cadence": "weekly",
+          "startMode": "date",
+          "startDate": "2026-11-20",
+          "endDate": null,
+          "timezone": "Africa/Dakar",
+          "length": null,
+          "durationRule": "optional",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 3
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/sahel-senegal",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "about",
+        "template": "generic",
+        "about": "",
+        "together": "<p>When we pray together, no one carries the burden alone. One person prays in the morning, another late at night, and together we keep praying in a way none of us could on our own.</p><p>The first followers of Jesus devoted themselves to praying together (Acts 1:14), and God answered in ways that changed whole cities. Praying for the same people and places, day after day, keeps us faithful and expectant.</p><p>Prayer also changes those who pray. As we pray through the prayer guide, God shapes our hearts toward what he cares about, and we grow as disciples who know how to pray for others.</p>"
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Senegal",
+      "canonical": "http://sahel-senegal.localhost:3031/2026/about"
+    }
+  }
+}

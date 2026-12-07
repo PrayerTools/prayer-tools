@@ -11,7 +11,7 @@ abstract interface class CampaignRepository {
   /// Every campaign the user can browse.
   Future<List<Campaign>> list({required String language});
 
-  /// One campaign's full profile.
+  /// One campaign's details: its landing and about pages.
   Future<CampaignDetail> detail(String slug, {required String language});
 }
 

@@ -15,13 +15,13 @@ class NewsSignupData {
     required this.name,
     required this.email,
     required this.wantsCampaignUpdates,
-    required this.wantsDoxaUpdates,
+    required this.wantsPrayerToolsUpdates,
   });
 
   final String name;
   final String email;
   final bool wantsCampaignUpdates;
-  final bool wantsDoxaUpdates;
+  final bool wantsPrayerToolsUpdates;
 }
 
 class NewsSignup extends StatefulWidget {
@@ -44,7 +44,7 @@ class NewsSignupState extends State<NewsSignup> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _email = TextEditingController();
   bool _wantsCampaignUpdates = true;
-  bool _wantsDoxaUpdates = true;
+  bool _wantsPrayerToolsUpdates = true;
   bool _submitting = false;
   bool _submitAttempted = false;
   bool _submitted = false;
@@ -87,7 +87,7 @@ class NewsSignupState extends State<NewsSignup> {
       name: _name.text.trim(),
       email: _email.text.trim(),
       wantsCampaignUpdates: _wantsCampaignUpdates,
-      wantsDoxaUpdates: _wantsDoxaUpdates,
+      wantsPrayerToolsUpdates: _wantsPrayerToolsUpdates,
     );
   }
 
@@ -170,9 +170,9 @@ class NewsSignupState extends State<NewsSignup> {
         ),
         CheckboxField(
           label: l.updatesFromPrayerTools,
-          value: _wantsDoxaUpdates,
+          value: _wantsPrayerToolsUpdates,
           onChanged: (v) {
-            setState(() => _wantsDoxaUpdates = v);
+            setState(() => _wantsPrayerToolsUpdates = v);
             _emitChanged();
           },
         ),

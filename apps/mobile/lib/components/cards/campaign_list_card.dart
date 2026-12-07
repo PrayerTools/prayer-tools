@@ -1,117 +1,59 @@
-import 'dart:math' as math;
-
 import 'package:mobile_prayer_tools/theme/app_typography.dart';
 import 'package:mobile_prayer_tools/strings/app_strings.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/campaign.dart';
+import '../../services/campaign_format.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../buttons/action_button.dart';
 import '../misc/app_icon.dart';
-import '../misc/app_image.dart';
+import '../misc/campaign_image.dart';
 import 'elevated_card.dart';
-import '../misc/country_flag.dart';
-import '../misc/engagement_status_pill.dart';
 import '../misc/hyphenated_text.dart';
 
+/// One campaign in the campaigns list: its photo (or brand block), name,
+/// site, a line about it, when it runs, how many are praying and how far it
+/// is towards its goal.
 class CampaignListCard extends StatelessWidget {
   const CampaignListCard({
     super.key,
-    required this.name,
-    required this.imageUrl,
+    required this.campaign,
     required this.onDetails,
     this.onSelect,
     this.onDeselect,
-    this.countryLabel,
-    this.countryCode,
     this.isSelected = false,
-    this.engagementStatusValue,
-    this.peopleCommitted = 0,
     this.showSelectButton = false,
-    this.tag,
   });
 
-  final String name;
-  final String? imageUrl;
+  final Campaign campaign;
   final VoidCallback onDetails;
 
   /// Only used when [showSelectButton] is true (the wizard).
   final VoidCallback? onSelect;
 
-  /// What tapping an already-selected group's "Selected" button does. When
-  /// null the button is inert — the wizard passes null.
+  /// What tapping an already-selected campaign's "Selected" button does.
+  /// When null the button is inert — the wizard passes null.
   final VoidCallback? onDeselect;
 
-  /// The same ethnolinguistic campaign is often tracked as a separate
-  /// entry per country, so the country is shown under the name to tell
-  /// same-named entries apart.
-  final String? countryLabel;
-
-  /// ISO alpha-3 code ("MYS"); its flag is shown after [countryLabel].
-  final String? countryCode;
-
-  /// Whether the user already follows this group.
+  /// Whether the user already prays with this campaign.
   final bool isSelected;
-
-  /// Raw API value ("engaged" / "unengaged"). Shown as a status pill.
-  final String? engagementStatusValue;
-
-  /// How many people have committed to pray for this group.
-  final int peopleCommitted;
 
   /// The wizard's onboarding list still needs a quick in-list select. The
   /// standalone search list keeps the card as the only tap target.
   final bool showSelectButton;
 
-  /// A label pinned to the top of the card saying why it stands out — the
-  /// People Group of the Day.
-  final String? tag;
-
   static final TextStyle _nameStyle = AppTypography.bodyMedium.copyWith(
     fontWeight: FontWeight.w500,
   );
 
-  /// Lines the name may take. The longest UUPG name is 33 characters, which
-  /// fits in two at the default text size.
-  static const int _nameLines = 2;
-
-  /// The height of the details beside the photo when the name takes all its
-  /// lines and every line under it is there. Every card reserves it, so cards
-  /// are the same height whether a name wraps or not, and whether or not a
-  /// group has an engagement status.
-  static double _detailsHeight(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    double linesOf(TextStyle style, int lines) {
-      final painter = TextPainter(
-        text: TextSpan(text: List.filled(lines, 'Ag').join('\n'), style: style),
-        textDirection: direction,
-        textScaler: scaler,
-      )..layout();
-      final height = painter.height;
-      painter.dispose();
-      return height;
-    }
-
-    final caption = linesOf(AppTypography.caption, 1);
-    final pill =
-        linesOf(
-          AppTypography.caption.copyWith(fontWeight: FontWeight.w600),
-          1,
-        ) +
-        AppSpacing.xxxs * 2;
-    return linesOf(_nameStyle, _nameLines) +
-        // The country line, with its pin icon and flag.
-        math.max(caption, 14) +
-        pill +
-        // The praying count, with its icon.
-        math.max(caption, 14) +
-        AppSpacing.xxs * 3;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
+    final c = campaign;
+    final muted = Theme.of(context).colorScheme.onSurface
+        .withValues(alpha: 0.6);
+    final caption = AppTypography.caption.copyWith(color: muted);
     return ElevatedAppCard(
       padding: AppSpacing.xl,
       onTap: onDetails,
@@ -119,61 +61,73 @@ class CampaignListCard extends StatelessWidget {
       child: Column(
         spacing: AppSpacing.sm,
         children: [
-          if (tag != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _Tag(label: tag!),
-            ),
           Row(
             spacing: AppSpacing.md,
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              AppImage(url: imageUrl, size: 96.0, semanticLabel: name),
+              CampaignImage(
+                name: c.name,
+                imageUrl: c.imageUrl,
+                logoUrl: c.logoUrl,
+                brandColor: c.brandColor,
+              ),
               Expanded(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: _detailsHeight(context),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: AppSpacing.xxs,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: AppSpacing.sm,
-                        children: [
-                          Expanded(
-                            child: HyphenatedText(
-                              name,
-                              softWrap: true,
-                              maxLines: _nameLines,
-                              overflow: TextOverflow.ellipsis,
-                              style: _nameStyle,
-                            ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: AppSpacing.xxs,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.sm,
+                      children: [
+                        Expanded(
+                          child: HyphenatedText(
+                            c.name,
+                            softWrap: true,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: _nameStyle,
                           ),
-                          if (isSelected && !showSelectButton)
-                            Icon(
-                              Icons.check_circle,
-                              size: 20,
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                        ],
-                      ),
-                      if (countryLabel != null)
-                        _CountryTag(label: countryLabel!, code: countryCode),
-                      if (engagementStatusValue != null)
-                        EngagementStatusPill(
-                          engaged: engagementStatusValue == 'engaged',
                         ),
-                      _CommittedCount(count: peopleCommitted),
-                    ],
-                  ),
+                        if (isSelected && !showSelectButton)
+                          Icon(
+                            Icons.check_circle,
+                            size: 20,
+                            color: Theme.of(context).colorScheme.secondary,
+                          ),
+                      ],
+                    ),
+                    if (c.showsSiteName)
+                      Text(
+                        c.siteName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: caption.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                    if (c.subtitle case final subtitle?
+                        when subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: caption,
+                      ),
+                    _IconLine(
+                      icon: Icons.event_outlined,
+                      text: campaignWhenLabel(c, l10n),
+                      color: c.state == CampaignState.active
+                          ? context.palette.secondary
+                          : muted,
+                    ),
+                    _CommittedCount(count: c.peopleCommitted),
+                  ],
                 ),
               ),
             ],
           ),
+          if (c.progress?.percent case final percent?)
+            _GoalBar(percent: percent, label: l10n.goalPercent(percent)),
           // Select button reflows onto a separate line instead of overflowing
           // when a large font scale leaves it no room.
           if (showSelectButton)
@@ -202,66 +156,70 @@ class CampaignListCard extends StatelessWidget {
   }
 }
 
-class _Tag extends StatelessWidget {
-  const _Tag({required this.label});
+class _IconLine extends StatelessWidget {
+  const _IconLine({
+    required this.icon,
+    required this.text,
+    required this.color,
+  });
 
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: context.palette.secondary,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xxs,
-        ),
-        child: HyphenatedText(
-          label,
-          style: AppTypography.caption.copyWith(
-            color: context.palette.white,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CountryTag extends StatelessWidget {
-  const _CountryTag({required this.label, this.code});
-
-  final String label;
-  final String? code;
+  final IconData icon;
+  final String text;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.onSurface
-        .withValues(alpha: 0.6);
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.xxxs,
       children: [
-        Icon(Icons.place_outlined, size: 14, color: muted),
-        // One line, so a long country name can't make its card taller than
-        // the rest; the card's height is reserved for exactly one.
+        Icon(icon, size: 14, color: color),
         Flexible(
           child: Text(
-            label,
+            text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(color: muted),
+            style: AppTypography.caption.copyWith(color: color),
           ),
         ),
-        if (code != null)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: AppSpacing.xxs),
-            child: CountryFlag(code: code!),
-          ),
       ],
+    );
+  }
+}
+
+/// How far the campaign is towards its goal.
+class _GoalBar extends StatelessWidget {
+  const _GoalBar({required this.percent, required this.label});
+
+  final int percent;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: label,
+      child: ExcludeSemantics(
+        child: Row(
+          spacing: AppSpacing.md,
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: (percent / 100).clamp(0, 1).toDouble(),
+                  minHeight: 6,
+                  backgroundColor: context.palette.surfaceMuted,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    context.palette.secondary,
+                  ),
+                ),
+              ),
+            ),
+            Text(label, style: AppTypography.caption),
+          ],
+        ),
+      ),
     );
   }
 }
