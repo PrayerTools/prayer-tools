@@ -3,8 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../strings/app_strings.dart';
 import '../../services/pray_override_controller.dart';
-import '../../services/prayer_history_service.dart';
-import '../../services/subscribed_campaigns_controller.dart';
+import '../../state/app_state.dart';
+import '../../state/subscribed_campaigns.dart';
 import '../../services/thank_you_verse_service.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
@@ -37,8 +37,8 @@ class PrayerThankYouModal extends StatelessWidget {
   /// there is none left — which is also the case for a single-group user, who
   /// has just prayed for their only one.
   SubscribedCampaign? _nextUnprayed() {
-    final prayed = prayedTodayController.value;
-    for (final group in campaignsController.value.list) {
+    final prayed = app.prayer.prayedToday.value;
+    for (final group in app.campaigns.value.list) {
       if (!prayed.contains(group.slug)) return group;
     }
     return null;
@@ -88,7 +88,7 @@ class PrayerThankYouModal extends StatelessWidget {
               // A deep-link override outranks the active group on this
               // tab, so it has to go or the switch would do nothing.
               clearPrayOverride();
-              setActiveCampaign(next.slug);
+              app.campaigns.setActive(next.slug);
             },
             color: ActionButtonColor.secondary,
           ),

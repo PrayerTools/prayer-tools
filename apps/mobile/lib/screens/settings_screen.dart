@@ -10,7 +10,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../components/inputs/prayer_language_field.dart';
 import '../components/misc/hyphenated_text.dart';
+import '../models/campaign.dart';
+import '../services/campaign_names.dart';
+import '../state/app_state.dart';
 import '../theme/app_typography.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -39,6 +43,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 HyphenatedText(l.appearance, style: AppTypography.titleMedium),
                 const SizedBox(height: AppSpacing.md),
                 const ThemeModeSelector(),
+                const SizedBox(height: AppSpacing.xl),
+                const _PrayerLanguageSetting(),
                 const SizedBox(height: AppSpacing.xl),
                 const Divider(height: 1),
                 // Reminders moved here from the tab bar. Flagged the way
@@ -140,6 +146,51 @@ class _VersionLabelState extends State<_VersionLabel> {
           ),
         );
       },
+    );
+  }
+}
+
+/// The app-wide prayer language, chosen from every language the campaigns
+/// offer.
+class _PrayerLanguageSetting extends StatelessWidget {
+  const _PrayerLanguageSetting();
+
+  /// Every language any listed campaign offers, by name, and the current
+  /// choice even if no listed campaign offers it.
+  List<CampaignLanguage> _languages(String current) {
+    final byCode = <String, CampaignLanguage>{
+      for (final c in knownCampaigns())
+        for (final language in c.languages) language.code: language,
+    };
+    byCode.putIfAbsent(
+      current,
+      () => CampaignLanguage(code: current, name: current),
+    );
+    return byCode.values.toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppStrings.of(context);
+    return ValueListenableBuilder<String>(
+      valueListenable: app.language.code,
+      builder: (context, code, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          PrayerLanguageField(
+            languages: _languages(code),
+            value: code,
+            onChanged: (value) async {
+              if (value == null || value == code) return;
+              await app.language.set(value);
+              await app.track('language_switched');
+            },
+          ),
+          HyphenatedText(l.prayerLanguageHint, style: AppTypography.caption),
+        ],
+      ),
     );
   }
 }

@@ -13,10 +13,11 @@ import '../components/reminders/exact_alarm_warning_banner.dart';
 import '../components/reminders/reminder_editor.dart';
 import '../strings/app_strings.dart';
 import '../layouts/page_scaffold.dart';
-import '../services/reminders_controller.dart';
+import '../models/prayer_time.dart';
 import '../services/reminders_format.dart';
 import '../services/reminders_notifications.dart';
-import '../services/subscribed_campaigns_controller.dart';
+import '../state/app_state.dart';
+import '../state/subscribed_campaigns.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -42,7 +43,7 @@ class RemindersScreen extends StatelessWidget {
         // No campaigns means no reminder can be created — every reminder
         // belongs to one. The empty state offers the way out instead.
         floatingActionButton: ValueListenableBuilder<SubscribedCampaigns>(
-          valueListenable: campaignsController,
+          valueListenable: app.campaigns.state,
           builder: (context, groups, _) {
             if (groups.isEmpty) return const SizedBox.shrink();
             return FloatingActionButton(
@@ -75,11 +76,10 @@ class RemindersScreen extends StatelessWidget {
 
   Widget _buildReminders(BuildContext context, AppStrings l) {
     return ValueListenableBuilder<SubscribedCampaigns>(
-      valueListenable: campaignsController,
-      builder: (context, groups, _) => ValueListenableBuilder<Reminders?>(
-        valueListenable: remindersController,
-        builder: (context, reminders, _) =>
-            _buildList(context, l, groups, reminders),
+      valueListenable: app.campaigns.state,
+      builder: (context, groups, _) => ValueListenableBuilder<List<PrayerTime>>(
+        valueListenable: app.prayerTimes.state,
+        builder: (context, times, _) => _buildList(context, l, groups, times),
       ),
     );
   }
@@ -88,14 +88,11 @@ class RemindersScreen extends StatelessWidget {
     BuildContext context,
     AppStrings l,
     SubscribedCampaigns groups,
-    Reminders? reminders,
+    List<PrayerTime> list,
   ) {
-    // Sorted by time: the screen answers "when do I get reminded?", and the
-    // group name on each card carries the grouping.
-    final list = [...(reminders?.list ?? const <Reminder>[])]
-      ..sort(
-        (a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute),
-      );
+    // Sorted by time (the area keeps them so): the screen answers "when do I
+    // get reminded?", and the campaign name on each card carries the
+    // grouping.
     if (list.isEmpty) {
       // Fills the viewport (message centered in the remaining space)
       // and scrolls when the banner alone is taller than the screen.
@@ -150,11 +147,11 @@ class RemindersScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
                     child: ReminderCard(
-                      campaignName: groups.bySlug(r.slug)?.name,
+                      campaignName: groups.bySlug(r.campaignKey)?.name,
                       time: formatReminderTime(context, r),
                       daysSummary: formatReminderDays(context, r),
-                      enabled: r.enabled,
-                      onToggle: (v) => setReminderEnabled(r.id, v),
+                      enabled: !r.paused,
+                      onToggle: (v) => app.prayerTimes.setPaused(r.id, !v),
                       onTap: () => showReminderEditor(context, existing: r),
                     ),
                   ),

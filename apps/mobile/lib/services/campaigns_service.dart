@@ -1,9 +1,8 @@
 import '../data/memory_cache.dart';
-import '../data/repositories.dart';
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
+import '../state/app_state.dart';
 import 'campaign_names.dart';
-import 'subscribed_campaigns_controller.dart';
 
 /// Cache keys are exposed so a screen can peek the in-memory cache before its
 /// first frame (see `CachedDataBuilder`); they must match what the fetches
@@ -13,29 +12,30 @@ String campaignListCacheKey(String lang) => 'campaign-list-$lang';
 String campaignDetailCacheKey(String slug, String lang) =>
     'campaign-detail-$slug-$lang';
 
-/// Every campaign the user can browse, from [campaignRepository].
+/// Every campaign the user can browse.
 Future<List<Campaign>> fetchCampaigns({
   required String lang,
   bool forceRefresh = false,
 }) {
   return cachedValue(campaignListCacheKey(lang), () async {
-    final campaigns = await campaignRepository.list(language: lang);
+    final campaigns = await app.campaignRepository.list(language: lang);
     publishCampaigns(campaigns);
-    refreshSubscribedPhotos([for (final c in campaigns) (c.slug, c.imageUrl)]);
+    await app.campaigns.refreshFrom(campaigns);
     return campaigns;
   }, forceRefresh: forceRefresh);
 }
 
-/// One campaign's details, from [campaignRepository].
+/// One campaign's details.
 Future<CampaignDetail> fetchCampaignDetail(
   String slug, {
   required String lang,
   bool forceRefresh = false,
 }) {
-  return cachedValue(campaignDetailCacheKey(slug, lang), () async {
-    final detail = await campaignRepository.detail(slug, language: lang);
-    return detail;
-  }, forceRefresh: forceRefresh);
+  return cachedValue(
+    campaignDetailCacheKey(slug, lang),
+    () => app.campaignRepository.detail(slug, language: lang),
+    forceRefresh: forceRefresh,
+  );
 }
 
 /// Loads the campaign list at startup so names and brand colours are known

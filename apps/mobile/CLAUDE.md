@@ -24,7 +24,7 @@ Model what a class **can do** ("class A has ability X"), not what it **is a kind
 
 | Need | Use | Example in this app |
 |---|---|---|
-| A role several classes fill, with different implementations | `abstract interface class` + `implements` | `CampaignRepository` and `PrayerContentRepository` (`data/repositories.dart`), implemented by the sample repositories now and the API later. `SheetDrag` (`components/nav/sheet_page.dart`) |
+| A role several classes fill, with different implementations | `abstract interface class` + `implements` | `CampaignRepository`, `PrayerContentRepository` and `AccountRepository` (`data/repositories.dart`), implemented by the API repositories and the sample ones. `SheetDrag` (`components/nav/sheet_page.dart`) |
 | One piece of behaviour added to classes that already have a parent | `mixin`, restricted with `on` | `SheetPullPhysics on ScrollPhysics`, added with `with` in `SheetScrollPhysics` |
 | A convenience on a type you don't own | `extension` | `AppPaletteContext on BuildContext` → `context.palette` |
 | Shared look or behaviour between widgets | A small widget that the others use | `StatusPill`, `ErrorRetryView`, `GoalProgressBar` |

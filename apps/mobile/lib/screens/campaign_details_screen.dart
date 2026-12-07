@@ -37,6 +37,9 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../theme/campaign_theme.dart';
 import '../components/cards/section_card.dart';
+import '../components/inputs/prayer_language_field.dart';
+import '../state/app_state.dart';
+import '../state/subscribed_campaigns.dart';
 
 /// A campaign's details: what its landing page and about page say, in two
 /// tabs, with the app's sign-up button in place of the website's form. An
@@ -126,9 +129,7 @@ class _DetailBodyState extends State<_DetailBody> {
   Campaign get campaign => widget.detail.campaign;
 
   Widget _subscribeButton(BuildContext context) => SubscribeCampaignButton(
-    slug: campaign.slug,
-    name: campaign.name,
-    imageUrl: campaign.imageUrl,
+    campaign: campaign,
     onAdded: widget.fromWizard
         ? () {
             if (Navigator.of(context).canPop()) {
@@ -148,6 +149,7 @@ class _DetailBodyState extends State<_DetailBody> {
       cards: [
         _Hero(campaign: campaign),
         if (!ended) _subscribeButton(context),
+        if (!ended) _CampaignLanguageField(campaign: campaign),
         Center(
           child: SegmentedButton<_Tab>(
             segments: [
@@ -564,11 +566,7 @@ class _TodayCard extends StatelessWidget {
       title: l.landingTodayTitle,
       children: [
         FutureBuilder<PrayerContentResponse>(
-          future: fetchPrayerContent(
-            slug: campaign.slug,
-            date: DateTime.now(),
-            language: localeController.value.languageCode,
-          ),
+          future: fetchPrayerContent(slug: campaign.slug, date: DateTime.now()),
           builder: (context, snapshot) {
             final block = snapshot.data?.blocks.firstOrNull;
             if (block == null) return const SizedBox.shrink();
@@ -747,6 +745,32 @@ class _SideCampaignsCard extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The language this campaign is prayed in, once the person follows it and
+/// the site offers more than one (decision D13).
+class _CampaignLanguageField extends StatelessWidget {
+  const _CampaignLanguageField({required this.campaign});
+
+  final Campaign campaign;
+
+  @override
+  Widget build(BuildContext context) {
+    if (campaign.languages.length < 2) return const SizedBox.shrink();
+    return ValueListenableBuilder<SubscribedCampaigns>(
+      valueListenable: app.campaigns.state,
+      builder: (context, groups, _) {
+        final followed = groups.bySlug(campaign.slug);
+        if (followed == null) return const SizedBox.shrink();
+        return PrayerLanguageField(
+          sameAsApp: true,
+          languages: campaign.languages,
+          value: followed.language,
+          onChanged: (code) => app.campaigns.setLanguage(campaign.slug, code),
+        );
+      },
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_prayer_tools/data/sample/sample_repositories.dart';
 import 'package:mobile_prayer_tools/models/campaign.dart';
 import 'package:mobile_prayer_tools/models/prayer_content.dart';
+import 'package:mobile_prayer_tools/services/campaign_days.dart';
 
 /// The bundled sample data is recorded from a real server
 /// (`scripts/record-mobile-sample.ts`), so these check the app reads those
@@ -74,27 +75,19 @@ void main() {
     }
   });
 
-  test('a day with content returns the API body; one without throws', () async {
+  test('a recorded day returns the API body; another throws', () async {
     final list = await campaigns.list(language: 'en');
     final c = list.firstWhere(
       (c) => c.state == CampaignState.active && c.startDate != null,
     );
-    final body = await content.dayBody(
-      slug: c.slug,
-      date: c.startDate!,
-      language: 'en',
-    );
+    final body = await content.dayBody(slug: c.slug, day: 1, language: 'en');
     final parsed = PrayerContentResponse.fromJson(
       jsonDecode(body) as Map<String, dynamic>,
     );
     expect(parsed.day, 1);
     expect(parsed.hasContent, isTrue);
     await expectLater(
-      content.dayBody(
-        slug: c.slug,
-        date: c.startDate!.subtract(const Duration(days: 1)),
-        language: 'en',
-      ),
+      content.dayBody(slug: c.slug, day: 10000, language: 'en'),
       throwsA(isA<PrayerContentNotFound>()),
     );
   });

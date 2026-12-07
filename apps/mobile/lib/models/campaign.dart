@@ -38,6 +38,16 @@ class GoalProgress {
   }
 }
 
+/// One of a site's languages: its code and its name in itself.
+class CampaignLanguage {
+  const CampaignLanguage({required this.code, required this.name});
+
+  final String code;
+
+  /// The language's own name ("Français").
+  final String name;
+}
+
 /// One campaign of one site: the main campaign, a side campaign or a past
 /// one. Each has its own landing page, so each is its own card.
 ///
@@ -47,6 +57,7 @@ class Campaign {
   const Campaign({
     required this.siteSlug,
     required this.campaignSlug,
+    this.campaignId,
     required this.name,
     required this.siteName,
     required this.state,
@@ -63,11 +74,19 @@ class Campaign {
     this.startDate,
     this.endDate,
     this.progress,
+    this.goal = 'people',
+    this.durationRule = 'hidden',
+    this.durationOptions = const [],
+    this.defaultDuration,
+    this.defaultLanguage = 'en',
     this.languages = const [],
   });
 
   final String siteSlug;
   final String campaignSlug;
+
+  /// The server's id for the campaign, which amens and pings name.
+  final String? campaignId;
 
   /// The campaign's own name ("Ramadan 2027", "Paris outreach team").
   final String name;
@@ -100,8 +119,35 @@ class Campaign {
   final DateTime? endDate;
   final GoalProgress? progress;
 
-  /// The site's languages, by native name.
-  final List<String> languages;
+  /// `people`, `prayer_time` or `coverage`.
+  final String goal;
+
+  /// Whether a prayer time asks how long: `required`, `optional` or
+  /// `hidden`.
+  final String durationRule;
+
+  /// The lengths a prayer time may be, in minutes.
+  final List<int> durationOptions;
+
+  /// The length a prayer time gets when the person doesn't choose.
+  final int? defaultDuration;
+
+  /// The site's default language code.
+  final String defaultLanguage;
+
+  /// The site's languages.
+  final List<CampaignLanguage> languages;
+
+  /// The site's languages by their own names, as the filters list them.
+  Iterable<String> get languageNames => languages.map((l) => l.name);
+
+  /// Each person starts the campaign when they join it, rather than on a
+  /// shared date.
+  bool get personalStart => startMode == 'join';
+
+  /// [code] when the site offers it, otherwise the site's default language.
+  String languageOrDefault(String code) =>
+      languages.any((l) => l.code == code) ? code : defaultLanguage;
 
   /// The key the app stores and routes by: one per campaign.
   String get slug => campaignKey(siteSlug, campaignSlug);
@@ -152,6 +198,7 @@ class Campaign {
     return Campaign(
       siteSlug: site['slug'] as String,
       campaignSlug: campaign['slug'] as String,
+      campaignId: campaign['id'] as String?,
       name: campaign['name'] as String? ?? site['name'] as String,
       siteName: site['name'] as String,
       subtitle: (page['subtitle'] ?? site['description']) as String?,
@@ -170,9 +217,21 @@ class Campaign {
       startDate: dateOf(campaign['startDate']),
       endDate: dateOf(campaign['endDate']),
       progress: GoalProgress.fromJson(progress),
+      goal: campaign['goal'] as String? ?? 'people',
+      durationRule: campaign['durationRule'] as String? ?? 'hidden',
+      durationOptions: [
+        for (final d in campaign['durations'] as List<dynamic>? ?? const [])
+          (d as num).toInt(),
+      ],
+      defaultDuration: (campaign['defaultDuration'] as num?)?.toInt(),
+      defaultLanguage: site['defaultLanguage'] as String? ?? 'en',
       languages: [
         for (final l in site['languages'] as List<dynamic>? ?? const [])
-          if (l is Map<String, dynamic>) l['native'] as String,
+          if (l is Map<String, dynamic>)
+            CampaignLanguage(
+              code: l['code'] as String,
+              name: l['native'] as String,
+            ),
       ],
     );
   }

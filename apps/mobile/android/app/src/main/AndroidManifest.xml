@@ -14,7 +14,12 @@
         android:label="Prayer.Tools"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
         android:enableOnBackInvokedCallback="false">
+        <!-- allowBackup=false: Auto Backup would restore the app's data, device
+             credential included, onto a new phone, and two phones would then
+             share one account and outbox. A reinstall starts a new account;
+             getting an account back is sign-in's job (docs/data-layer.md, D14). -->
         <!-- enableOnBackInvokedCallback=false opts out of Android 13+ predictive back.
              Predictive back gates whether the framework handles back via
              SystemNavigator.setFrameworkHandlesBack, and with StatefulShellRoute's nested

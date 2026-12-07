@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart' as intl;
 
+import '../data/db/app_database.dart' show CampaignServerState;
 import '../models/campaign.dart';
 import '../strings/app_strings.dart';
 
@@ -46,3 +47,13 @@ String campaignStateLabel(CampaignState s, AppStrings l) => switch (s) {
   CampaignState.active => l.stateActive,
   CampaignState.ended => l.stateEnded,
 };
+
+/// Why a followed campaign no longer runs for this person, or null while it
+/// does (decision D19).
+String? campaignClosedLabel(AppStrings l, CampaignServerState state) =>
+    switch (state) {
+      CampaignServerState.open => null,
+      CampaignServerState.ended => l.stateEnded,
+      CampaignServerState.finished => l.campaignFinished,
+      CampaignServerState.unavailable => l.campaignUnavailable,
+    };

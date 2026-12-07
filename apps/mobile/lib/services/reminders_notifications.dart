@@ -11,8 +11,8 @@ import 'package:timezone/timezone.dart' as tz;
 import '../strings/app_strings.dart';
 import 'app_log.dart';
 import 'locale_controller.dart';
-import 'reminders_controller.dart';
-import 'subscribed_campaigns_controller.dart';
+import '../models/prayer_time.dart';
+import '../state/app_state.dart';
 
 const String _androidChannelId = 'prayer_reminders';
 const String _androidChannelName = 'Prayer Reminders';
@@ -212,16 +212,19 @@ Future<void> initRemindersNotifications() async {
     reminderTapPayload.value = launch?.notificationResponse?.payload;
   }
 
-  // Reschedule when the user changes locale so notification copy follows.
-  localeController.addListener(_onLocaleChanged);
+  // Reschedule when the user changes locale so notification copy follows,
+  // and whenever prayer times or followed campaigns change.
+  localeController.addListener(_rescheduleFromState);
+  app.prayerTimes.state.addListener(_rescheduleFromState);
+  app.campaigns.state.addListener(_rescheduleFromState);
 
   _initialized = true;
 }
 
-void _onLocaleChanged() {
-  final list = remindersController.value?.list ?? const <Reminder>[];
-  // Fire-and-forget — ValueNotifier listeners are sync, scheduling is async.
-  rescheduleAllReminders(list);
+/// Reschedules from the app's prayer times. Fire-and-forget: listeners are
+/// sync, scheduling is async.
+void _rescheduleFromState() {
+  rescheduleAllReminders(app.prayerTimes.value);
 }
 
 /// Asks the OS for permission to post notifications. Returns whether the
@@ -318,17 +321,15 @@ Future<bool> promptEnableExactAlarms() async {
 
   final granted = await exactAlarmsAuthorized();
   exactAlarmsBlocked.value = !granted;
-  if (granted) {
-    await rescheduleAllReminders(
-      remindersController.value?.list ?? const <Reminder>[],
-    );
-  }
+  if (granted) await rescheduleAllReminders(app.prayerTimes.value);
   return granted;
 }
 
 /// Cancels every scheduled reminder notification and reschedules one per
-/// distinct (campaign, weekday, hour, minute) slot across all enabled
-/// reminders.
+/// distinct (campaign, weekday, hour, minute) slot across every prayer time
+/// that repeats weekly (decision D27: monthly and date-based prayer times get
+/// no reminder until the scheduler is rebuilt), isn't paused, and belongs to
+/// a campaign still open.
 ///
 /// The slug is part of the key on purpose. Two reminders for the *same* group
 /// at the same time still collapse into a single alert — they mean the same
@@ -340,7 +341,7 @@ Future<bool> promptEnableExactAlarms() async {
 /// the newer list supersedes it. Without this two runs interleave across their
 /// awaits and an older run can schedule its stale slots after a newer run's
 /// cancelAll, so a reminder just turned off keeps firing.
-Future<void> rescheduleAllReminders(List<Reminder> all) {
+Future<void> rescheduleAllReminders(List<PrayerTime> all) {
   final generation = ++_rescheduleGeneration;
   final run = _rescheduleQueue.then((_) async {
     if (generation != _rescheduleGeneration) return;
@@ -354,7 +355,7 @@ Future<void> rescheduleAllReminders(List<Reminder> all) {
 Future<void> _rescheduleQueue = Future<void>.value();
 int _rescheduleGeneration = 0;
 
-Future<void> _rescheduleAllReminders(List<Reminder> all) async {
+Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   if (!_initialized) await initRemindersNotifications();
   await _plugin.cancelAll();
 
@@ -376,7 +377,7 @@ Future<void> _rescheduleAllReminders(List<Reminder> all) async {
     // Naming the group is what makes a stack of same-minute reminders
     // readable; a reminder whose group has since been removed falls back to
     // the generic copy rather than showing a blank name.
-    final name = campaignsController.value.bySlug(slot.slug)?.name;
+    final name = app.campaigns.value.bySlug(slot.slug)?.name;
     final body = name == null
         ? l.reminderNotificationBody
         : l.reminderNotificationBodyForGroup(name);
@@ -404,20 +405,27 @@ Future<void> _rescheduleAllReminders(List<Reminder> all) async {
 /// group, weekday and time survive into what is actually delivered.
 typedef ReminderSlot = ({String slug, int weekday, int hour, int minute});
 
-/// The distinct notification slots across every enabled reminder, keyed by the
-/// id each will be scheduled under. Same-group duplicates collapse because
-/// they land on the same key; different groups at the same minute do not.
+/// The distinct notification slots across every prayer time that reminds,
+/// keyed by the id each will be scheduled under. Same-campaign duplicates
+/// collapse because they land on the same key; different campaigns at the
+/// same minute do not.
 @visibleForTesting
-Map<int, ReminderSlot> reminderNotificationSlots(List<Reminder> all) {
+Map<int, ReminderSlot> reminderNotificationSlots(
+  List<PrayerTime> all, {
+  bool Function(String campaignKey)? isOpen,
+}) {
+  final open =
+      isOpen ?? (key) => app.campaigns.value.bySlug(key)?.isOpen ?? false;
   final slots = <int, ReminderSlot>{};
-  for (final r in all) {
-    if (!r.enabled) continue;
-    for (final weekday in r.weekdays) {
-      slots[_notificationId(r.slug, weekday, r.hour, r.minute)] = (
-        slug: r.slug,
+  for (final t in all) {
+    final weekdays = t.weekdays;
+    if (t.paused || weekdays == null || !open(t.campaignKey)) continue;
+    for (final weekday in weekdays) {
+      slots[_notificationId(t.campaignKey, weekday, t.hour, t.minute)] = (
+        slug: t.campaignKey,
         weekday: weekday,
-        hour: r.hour,
-        minute: r.minute,
+        hour: t.hour,
+        minute: t.minute,
       );
     }
   }

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
-import '../../services/prayer_stats_service.dart';
+import '../../state/app_state.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -26,7 +26,7 @@ class PrayingNowBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
     return ValueListenableBuilder<int?>(
-      valueListenable: prayingNowController,
+      valueListenable: app.prayer.prayingNow,
       builder: (context, count, _) {
         final shown = count != null && count >= 1;
         // Eases in and out, and between counts, rather than appearing out of

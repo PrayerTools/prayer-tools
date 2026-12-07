@@ -1,0 +1,226 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
+import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../config/server_config.dart';
+import '../data/api/api_client.dart';
+import '../data/api/api_repositories.dart';
+import '../data/db/app_database.dart';
+import '../data/db/db_response_cache.dart';
+import '../data/repositories.dart';
+import '../data/sample/sample_repositories.dart';
+import '../models/campaign.dart';
+import '../services/campaign_names.dart';
+import '../services/device_timezone.dart';
+import 'identity.dart';
+import 'outbox.dart';
+import 'prayer.dart';
+import 'prayer_content.dart';
+import 'prayer_language.dart';
+import 'prayer_times.dart';
+import 'subscribed_campaigns.dart';
+import 'sync.dart';
+
+/// Everything the app knows and does, built once at launch. Screens reach it
+/// through [app]; each area takes its collaborators in its constructor, so
+/// tests build their own.
+class AppState {
+  AppState._({
+    required this.config,
+    required this.db,
+    required this.campaignRepository,
+    required this.contentRepository,
+    required this.identity,
+    required this.outbox,
+    required this.language,
+    required this.campaigns,
+    required this.prayerTimes,
+    required this.content,
+    required this.prayer,
+    required this.sync,
+    required this.onboarded,
+  });
+
+  final ServerConfig config;
+  final AppDatabase db;
+  final CampaignRepository campaignRepository;
+  final PrayerContentRepository contentRepository;
+  final IdentityArea identity;
+  final Outbox outbox;
+  final PrayerLanguage language;
+  final SubscribedCampaignsArea campaigns;
+  final PrayerTimesArea prayerTimes;
+  final PrayerContentArea content;
+  final PrayerArea prayer;
+  final SyncArea sync;
+
+  /// Whether onboarding has ended (finished or skipped): until then nothing
+  /// is sent and the device doesn't register (decision D4).
+  final bool Function() onboarded;
+
+  /// Builds the app's state for [config], and loads what the first frame
+  /// needs.
+  static Future<AppState> create({
+    required ServerConfig config,
+    required bool Function() onboarded,
+    required String deviceLanguage,
+    AppDatabase? db,
+    http.Client? httpClient,
+  }) async {
+    final database = db ?? AppDatabase();
+    final language = PrayerLanguage();
+    await language.load(deviceLanguage: deviceLanguage);
+
+    final CampaignRepository campaignRepository;
+    final PrayerContentRepository contentRepository;
+    final AccountRepository account;
+    late final IdentityArea identity;
+    if (config.isSample) {
+      campaignRepository = SampleCampaignRepository();
+      contentRepository = SamplePrayerContentRepository();
+      account = SampleAccountRepository();
+    } else {
+      final client = ApiClient(
+        config: config,
+        httpClient: httpClient ?? http.Client(),
+        credentials: _LateCredentials(() => identity),
+        cache: DbResponseCache(database),
+      );
+      campaignRepository = ApiCampaignRepository(client);
+      contentRepository = ApiPrayerContentRepository(client);
+      account = ApiAccountRepository(client);
+    }
+
+    identity = IdentityArea(
+      account: account,
+      deviceInfo: () => _deviceInfo(language.code.value),
+    );
+    final outbox = Outbox(
+      db: database,
+      account: account,
+      identity: identity,
+      mayRegister: onboarded,
+    );
+    final campaigns = SubscribedCampaignsArea(
+      db: database,
+      outbox: outbox,
+      language: language,
+      timezone: deviceTimezone,
+    );
+    final prayerTimes = PrayerTimesArea(
+      db: database,
+      outbox: outbox,
+      campaigns: campaigns,
+    );
+    Campaign? campaignOf(String key) => knownCampaign(key);
+    final content = PrayerContentArea(
+      repository: contentRepository,
+      campaigns: campaigns,
+      prayerTimes: prayerTimes,
+      language: language,
+      campaignOf: campaignOf,
+    );
+    final prayer = PrayerArea(
+      db: database,
+      outbox: outbox,
+      identity: identity,
+      account: account,
+      content: contentRepository,
+      campaignOf: campaignOf,
+    );
+    final sync = SyncArea(
+      db: database,
+      account: account,
+      identity: identity,
+      outbox: outbox,
+      campaigns: campaigns,
+      prayerTimes: prayerTimes,
+    );
+    await Future.wait([
+      identity.load(),
+      campaigns.load(),
+      prayerTimes.load(),
+      prayer.load(),
+    ]);
+    return AppState._(
+      config: config,
+      db: database,
+      campaignRepository: campaignRepository,
+      contentRepository: contentRepository,
+      identity: identity,
+      outbox: outbox,
+      language: language,
+      campaigns: campaigns,
+      prayerTimes: prayerTimes,
+      content: content,
+      prayer: prayer,
+      sync: sync,
+      onboarded: onboarded,
+    );
+  }
+
+  /// The app came to the foreground (or just launched): send what's
+  /// waiting, pull the server's view, and store the week ahead.
+  Future<void> resumed() async {
+    await outbox.retryNow();
+    await sync.pull();
+    await content.storeAhead();
+  }
+
+  /// Onboarding just ended: register and send what was queued during it.
+  Future<void> onboardingEnded() => outbox.flush();
+
+  /// Records an analytics event (`app_open`, `language_switched`,
+  /// `campaign_shared`). Queued until the device is registered.
+  Future<void> track(String event, {String? site}) =>
+      outbox.add(deviceQueue, OutboxKind.collect, {
+        'body': {
+          'event_type': event,
+          'language': language.code.value,
+          'site': ?site,
+        },
+      });
+
+  /// Forgets everything on the device: the Debug screen's reset, and a
+  /// change of server.
+  Future<void> reset() async {
+    await db.clearAll();
+    await identity.forget();
+    await SharedPreferencesAsync().clear();
+    await Future.wait([campaigns.load(), prayerTimes.load(), prayer.load()]);
+  }
+}
+
+/// The app's state, built in `main`.
+late AppState app;
+
+Future<Map<String, dynamic>> _deviceInfo(String language) async {
+  final info = await PackageInfo.fromPlatform();
+  return {
+    'platform': Platform.operatingSystem,
+    'app_version': '${info.version}+${info.buildNumber}',
+    'timezone': await deviceTimezone(),
+    'language': language,
+  };
+}
+
+/// The identity's credential, read when a request is made: the client is
+/// built before the identity that needs it.
+class _LateCredentials implements CredentialSource {
+  _LateCredentials(this._identity);
+
+  final IdentityArea Function() _identity;
+
+  @override
+  String? get credential => _identity().credential;
+}
+
+/// Shared by the reset paths so a server change also clears the override's
+/// stale data.
+Future<void> switchServer(String? baseHost) async {
+  await app.reset();
+  await saveServerOverride(baseHost);
+}

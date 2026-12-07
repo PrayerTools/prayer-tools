@@ -96,76 +96,106 @@ class SampleCampaignRepository implements CampaignRepository {
 }
 
 /// Prayer content from the recorded content days.
-///
-/// The API numbers a campaign's prayers by day; the app asks by date. A
-/// campaign that starts on a date counts from that date, a day, week or
-/// month per prayer as its cadence says. A start-anytime campaign starts
-/// when the person joins, which the app doesn't record yet, so day 1 is
-/// today.
 class SamplePrayerContentRepository implements PrayerContentRepository {
   @override
   Future<String> dayBody({
     required String slug,
-    required DateTime date,
+    required int day,
     required String language,
+    bool refresh = false,
   }) async {
     final rec = await _Recording.load();
     await Future<void>.delayed(sampleLatency);
     final key = parseCampaignKey(slug);
-    final view = key == null ? null : rec.landing(key.$1, key.$2);
-    if (key == null || view == null) throw PrayerContentNotFound(slug, date);
-    final day = dayNumberFor(Campaign.fromView(view), date, DateTime.now());
-    final body = day == null ? null : rec.content(key.$1, key.$2, day);
-    if (body == null) throw PrayerContentNotFound(slug, date);
+    final body = key == null ? null : rec.content(key.$1, key.$2, day);
+    if (body == null) throw PrayerContentNotFound(slug, day);
     return jsonEncode(body);
   }
 
   @override
-  Future<int?> prayingNow() async {
+  Future<int?> prayingNow(String siteSlug) async {
     final rec = await _Recording.load();
     await Future<void>.delayed(sampleLatency);
-    var total = 0;
-    for (final site in rec.siteSlugs) {
-      total += (rec.site(site)['praying_now'] as num?)?.toInt() ?? 0;
-    }
-    return total;
-  }
-
-  @override
-  Future<void> reportSession({
-    required String slug,
-    required DateTime date,
-    required Map<String, dynamic> report,
-  }) async {
-    developer.log(
-      'sample data: prayer session for $slug on $date '
-      'not sent: ${jsonEncode(report)}',
-      name: 'sample_repositories',
-    );
+    if (!rec.sites.containsKey(siteSlug)) return null;
+    return (rec.site(siteSlug)['praying_now'] as num?)?.toInt();
   }
 }
 
-/// The API's day number for [campaign]'s prayer on [date], or null before
-/// its first day. [today] anchors start-anytime campaigns.
-int? dayNumberFor(Campaign campaign, DateTime date, DateTime today) {
-  DateTime dateOnly(DateTime d) => DateTime.utc(d.year, d.month, d.day);
-  final start = campaign.startMode == 'join'
-      ? dateOnly(today)
-      : campaign.startDate == null
-      ? null
-      : dateOnly(campaign.startDate!);
-  if (start == null) return null;
-  final on = dateOnly(date);
-  if (on.isBefore(start)) return null;
-  final days = on.difference(start).inDays;
-  return switch (campaign.cadence) {
-    'weekly' => days ~/ 7 + 1,
-    'monthly' =>
-      (on.year - start.year) * 12 +
-          on.month -
-          start.month -
-          (on.day < start.day ? 1 : 0) +
-          1,
-    _ => days + 1,
-  };
+/// Accepts everything the app sends and keeps nothing, so the app runs on
+/// sample data with no server. Each call is logged.
+class SampleAccountRepository implements AccountRepository {
+  int _nextCommitment = 0;
+
+  void _log(String what) =>
+      developer.log('sample data: $what not sent', name: 'sample_repositories');
+
+  @override
+  Future<DeviceRegistration> registerDevice(Map<String, dynamic> body) async {
+    _log('device registration');
+    return const DeviceRegistration(
+      deviceId: 'sample-device',
+      accountId: 'sample-account',
+      credential: 'sample-credential',
+    );
+  }
+
+  @override
+  Future<void> patchDevice(Map<String, dynamic> body) async =>
+      _log('device update');
+
+  @override
+  Future<Map<String, dynamic>> putSubscription(
+    String site,
+    Map<String, dynamic> body,
+  ) async {
+    _log('subscription to $site');
+    return {'id': 'sample-subscription', 'status': 'active', ...body};
+  }
+
+  @override
+  Future<void> deleteSubscription(String site) async =>
+      _log('unsubscribe from $site');
+
+  @override
+  Future<Map<String, dynamic>> postCommitment(
+    String site,
+    Map<String, dynamic> body,
+  ) async {
+    _log('prayer time on $site');
+    return {'id': 'sample-${_nextCommitment++}', ...body};
+  }
+
+  @override
+  Future<Map<String, dynamic>> patchCommitment(
+    String site,
+    String id,
+    Map<String, dynamic> body,
+  ) async {
+    _log('prayer time change on $site');
+    return {'id': id, ...body};
+  }
+
+  @override
+  Future<void> deleteCommitment(String site, String id) async =>
+      _log('prayer time removal on $site');
+
+  @override
+  Future<void> amen(String site, Map<String, dynamic> body) async =>
+      _log('amen on $site: ${jsonEncode(body)}');
+
+  @override
+  Future<int?> ping(String site, Map<String, dynamic> body) async {
+    _log('ping on $site');
+    return null;
+  }
+
+  @override
+  Future<void> collect(Map<String, dynamic> body) async =>
+      _log('analytics event ${body['event_type']}');
+
+  /// The sample account knows nothing the device doesn't, so the pull has
+  /// nothing to merge.
+  @override
+  Future<Map<String, dynamic>> mySubscriptions() async =>
+      throw UnsupportedError('No server');
 }

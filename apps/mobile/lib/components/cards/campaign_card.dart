@@ -11,6 +11,7 @@ import '../misc/campaign_image.dart';
 import 'elevated_card.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/check_icon.dart';
+import '../misc/status_pill.dart';
 
 class CampaignCard extends StatelessWidget {
   const CampaignCard({
@@ -20,7 +21,9 @@ class CampaignCard extends StatelessWidget {
     this.logoUrl,
     this.brandColor,
     this.prayedToday = false,
+    this.closedLabel,
     this.onPray,
+    this.onRemove,
     this.onShare,
     this.onDetails,
   });
@@ -37,7 +40,13 @@ class CampaignCard extends StatelessWidget {
   /// button then says so instead, and still opens the prayer, for anyone who
   /// wants to pray again.
   final bool prayedToday;
+
+  /// Why the campaign no longer runs for this person ("Ended", "Finished",
+  /// "No longer available"), or null while it does (decision D19). The card
+  /// then says so and offers [onRemove] in place of Pray.
+  final String? closedLabel;
   final VoidCallback? onPray;
+  final VoidCallback? onRemove;
 
   /// Opens the share modal, which carries both the QR code and the
   /// device's share sheet.
@@ -60,7 +69,20 @@ class CampaignCard extends StatelessWidget {
             brandColor: brandColor,
             size: 169.0,
           ),
-          if (onPray != null)
+          if (closedLabel case final label?) ...[
+            StatusPill(
+              label: label,
+              color: context.palette.textMuted,
+              icon: Icons.event_busy,
+            ),
+            if (onRemove != null)
+              ActionButton(
+                label: l.removeCampaign,
+                onPressed: onRemove,
+                color: ActionButtonColor.white,
+                isOutlined: true,
+              ),
+          ] else if (onPray != null)
             prayedToday
                 // Muted, with a check: today's prayer is done.
                 ? ActionButton.iconLabel(

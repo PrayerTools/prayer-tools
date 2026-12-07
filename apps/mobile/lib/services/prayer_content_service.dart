@@ -2,98 +2,43 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 
 import '../data/memory_cache.dart';
-import '../data/repositories.dart';
 import '../models/prayer_content.dart';
-
-String _formatDate(DateTime date) {
-  final y = date.year.toString().padLeft(4, '0');
-  final m = date.month.toString().padLeft(2, '0');
-  final d = date.day.toString().padLeft(2, '0');
-  return '$y-$m-$d';
-}
+import '../state/app_state.dart';
+import 'campaign_days.dart';
 
 /// Cache key for one day's prayer content. Exposed so the Pray screen can peek
 /// the in-memory cache before its first frame (see `CachedDataBuilder`); must
 /// match what [fetchPrayerContent] stores under.
-String prayerContentCacheKey({
-  required String slug,
-  required DateTime date,
-  required String language,
-}) => 'prayer-$slug-${_formatDate(date)}-$language';
+String prayerContentCacheKey({required String slug, required DateTime date}) =>
+    'prayer-$slug-${isoDate(date)}-${app.content.languageFor(slug)}';
 
-/// One day's prayer content for [slug] in [language].
+/// One day's prayer content for campaign [slug], in the language the person
+/// prays it in. Read from the device when stored there (decision D8).
 Future<PrayerContentResponse> fetchPrayerContent({
   required String slug,
   required DateTime date,
-  required String language,
   bool forceRefresh = false,
 }) {
-  return cachedValue(
-    prayerContentCacheKey(slug: slug, date: date, language: language),
-    () async {
-      try {
-        final body = await prayerContentRepository.dayBody(
-          slug: slug,
-          date: date,
-          language: language,
-        );
-        return _decode(body);
-      } on PrayerContentNotFound {
-        return const PrayerContentResponse.empty();
-      }
-    },
-    forceRefresh: forceRefresh,
-  );
+  return cachedValue(prayerContentCacheKey(slug: slug, date: date), () async {
+    try {
+      final body = await app.content.dayBody(slug, date, refresh: forceRefresh);
+      return PrayerContentResponse.fromJson(
+        jsonDecode(body) as Map<String, dynamic>,
+      );
+    } on PrayerContentNotFound {
+      return const PrayerContentResponse.empty();
+    }
+  }, forceRefresh: forceRefresh);
 }
-
-PrayerContentResponse _decode(String body) =>
-    PrayerContentResponse.fromJson(jsonDecode(body) as Map<String, dynamic>);
-
-class PrayerSessionReport {
-  const PrayerSessionReport({
-    required this.sessionId,
-    required this.trackingId,
-    required this.duration,
-    required this.timestamp,
-    this.trackEvent,
-  });
-
-  final String sessionId;
-  final String trackingId;
-  final int duration;
-  final String timestamp;
-
-  /// Marks the explicit Amen, as opposed to the pings a running session makes.
-  final String? trackEvent;
-
-  Map<String, dynamic> toJson() => {
-    'session_id': sessionId,
-    'tracking_id': trackingId,
-    'duration': duration,
-    'timestamp': timestamp,
-    if (trackEvent != null) 'track_event': trackEvent,
-  };
-}
-
-Future<void> postPrayerSession({
-  required String slug,
-  required DateTime date,
-  required PrayerSessionReport report,
-}) => prayerContentRepository.reportSession(
-  slug: slug,
-  date: date,
-  report: report.toJson(),
-);
 
 /// Loads [slug]'s prayer for [date] ahead of time, so stepping to it paints
 /// at once. Best effort: failures are only logged.
 Future<void> prefetchPrayer({
   required String slug,
   required DateTime date,
-  required String language,
 }) async {
   try {
-    await fetchPrayerContent(slug: slug, date: date, language: language);
+    await fetchPrayerContent(slug: slug, date: date);
   } catch (e) {
     developer.log(
       'prayer prefetch failed for $slug',

@@ -20,7 +20,8 @@ import '../../services/campaign_format.dart';
 import '../../services/locale_controller.dart';
 import '../../services/campaigns_service.dart';
 import '../../services/campaign_subscription_flow.dart';
-import '../../services/subscribed_campaigns_controller.dart';
+import '../../state/app_state.dart';
+import '../../state/subscribed_campaigns.dart';
 import '../../theme/app_palette.dart';
 import '../../layouts/page_scaffold.dart';
 import '../../theme/app_spacing.dart';
@@ -106,7 +107,7 @@ class _CampaignsListState extends State<CampaignsList> {
   void _computeOptions(List<Campaign> campaigns) {
     if (identical(campaigns, _optionsFor)) return;
     _optionsFor = campaigns;
-    _languageLabels = {for (final c in campaigns) ...c.languages}.toList()
+    _languageLabels = {for (final c in campaigns) ...c.languageNames}.toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   }
 
@@ -189,7 +190,7 @@ class _CampaignsListState extends State<CampaignsList> {
         c.siteName,
         c.subtitle ?? '',
         campaignTemplateLabel(c.template, l),
-        ...c.languages,
+        ...c.languageNames,
       ])
         ...text.toLowerCase().split(_wordSplitter),
     };
@@ -220,7 +221,7 @@ class _CampaignsListState extends State<CampaignsList> {
           (_templateFilters.isEmpty || _templateFilters.contains(c.template)) &&
           (_stateFilters.isEmpty || _stateFilters.contains(c.state)) &&
           (_languageFilters.isEmpty ||
-              c.languages.any(_languageFilters.contains));
+              c.languageNames.any(_languageFilters.contains));
     }).toList()..sort(_compare);
     _filteredFor = inputs;
     return _filtered;
@@ -667,7 +668,7 @@ class _CampaignsListState extends State<CampaignsList> {
   Widget _buildResults(BuildContext context, List<Campaign> results) {
     final l = AppStrings.of(context);
     return ValueListenableBuilder<SubscribedCampaigns>(
-      valueListenable: campaignsController,
+      valueListenable: app.campaigns.state,
       builder: (context, subscribed, _) {
         // The results count and sort button scroll with the list (they are
         // the first entry).

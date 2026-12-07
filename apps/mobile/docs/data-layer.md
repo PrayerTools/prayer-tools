@@ -1,0 +1,174 @@
+# Data layer: decisions and assumptions
+
+The app is getting a business logic layer that connects it to the public
+server's `/v1` API, for signups, prayer content and the user's state. This file
+records the decisions and assumptions from discovery so they can be checked
+again before and during the build. Each assumption names the code it rests on.
+Re-check it when that code changes, especially when Google and Apple sign-in
+arrive.
+
+Started 2026-12-07. Paths are relative to the repo root.
+
+## Decisions
+
+| # | Decision | Why |
+| --- | --- | --- |
+| D1 | One class per area (subscriptions, reminders, prayer, outbox, identity) holds that area's logic and state as a `ValueNotifier`, and takes its repository through its constructor. Screens may be refactored to fit. | Each piece of logic lives in one place and can be tested without the UI. This follows `apps/mobile/CLAUDE.md`: composition, and interfaces at the borders. |
+| D2 | Explicit states are small state machines, one for each entity's sync status and one for each flow (signup, device registration, outbox), written as Dart `sealed` classes with an exhaustive `switch`. There is no single app-wide state machine. | The areas change independently. One global machine would multiply its states and couple the areas together. |
+| D3 | Offline first. A choice made on the device applies at once and goes into an outbox, which sends it to the server and retries. A change made on the server comes back to the device when the app pulls. | People pray offline. `POST /v1/sites/<slug>/amen` already deduplicates on an id the client generates. |
+| D4 | The device registers (`POST /v1/devices`) when the person finishes or skips onboarding, or earlier if an action needs a credential first. Analytics events before that are queued and sent once the device is registered. | `/v1/collect` needs a credential. Registering at the end of onboarding counts everyone who gets past the first screens, without creating an account for an install that is opened and closed straight away. |
+| D5 | Adding a campaign calls `PUT /v1/sites/<slug>/subscription`, and each reminder becomes a commitment (`POST …/commitments`). A campaign followed without a reminder is kept on the device only. | It uses the API as it stands. The gap is a backlog card (see Follow-ups). |
+| D6 | The app stores prayer times as commitments in the server's shape (`kind`, `frequency`, `days_of_week`, `day_of_month`, `dates`, `time`, `timezone`, `duration_min`). Local notifications are computed from them. `Reminder` goes away. | One model, read once. The fuller Prayer.Tools sign-up (board card "Use the Prayer.Tools sign-up in the app") needs this shape anyway. Cost: the reminders screen and `lib/services/reminders_notifications.dart` are reworked around monthly rules and specific dates. |
+| D7 | Campaign landing and about pages keep coming from `/api/view` on the site's own host, as in the sample data. | A `/v1` endpoint for them is a separate board card, for later. |
+| D8 | For each followed campaign, the app fetches today and the next 7 days of prayer content to disk in the background. Past days are kept, not deleted. When online, stored days are fetched again on launch so a champion's edits come through. | People pray offline, and today's prayer has to open without a connection. |
+| D9 | Prayer history stays on the device for now. Amens and pings go to the server through the outbox. | `/v1` can't return history. The server should become the source of truth: board card "Add a /v1 prayer history endpoint". |
+| D10 | News signup is hidden until `/v1` has an endpoint for it. | A device account has no email. Collecting one means verification, a site contact with consent, and linking the address to the account. Board card "Add a /v1 news signup for app users (email linking)", to be designed with Google/Apple sign-in. |
+| D11 | Starred and downloaded prayers are removed: `lib/services/saved_prayers_service.dart`, `lib/screens/saved_prayers_screen.dart`, the `/saved-prayers` route, and their strings and icons. `fetchPrayerContent` stops reading saved copies first, and the disk store from D8 takes their place. | The new app has no star or download feature. |
+| D12 | Push notifications are left out of this layer. Reminders stay local notifications. | Board card "Register the app for push notifications (OneSignal)". Until then, app users get no end-of-campaign thank-you and no announcements. |
+| D13 | The app has a global language selector and a language selector for each campaign. Each campaign either follows the app language (the default, shown as "Same as app") or keeps a language the person picked. Changing the app language moves only the campaigns that follow it. Each site subscription's `language` is sent to the server, falling back to the site's default when the site doesn't offer that language. | The person chooses the language they pray in for each campaign, and the server's pushes and content follow it. |
+
+| D14 | The device credential is kept with the app's other local data, not in the Keychain or Keystore. A reinstall starts a new anonymous account. A person gets their account and history back by signing in (Google/Apple) after reinstalling. | Restoring is sign-in's job. Until sign-in exists, a reinstall loses server-side history (see A7). |
+| D15 | This is the production app, not a prototype. Local state is stored in SQLite through `drift`: subscriptions, commitments, the outbox, prayer history and the stored prayer content. SharedPreferences keeps only small settings. | Typed queries, schema migrations, transactions (an outbox entry and the local change it records are written together), and change streams to feed the area classes. Pruning and history queries stay cheap as data grows. |
+| D16 | Start clean on `drift`. Delete the SharedPreferences storage code and its migrations from earlier layouts (the DOXA-era single campaign and others). | The app has no real users yet, so there is nothing to carry over. |
+| D17 | One `--dart-define=PT_BASE_HOST`, defaulted for each `APP_ENV`: `prayer.tools` in production, the staging server `v3.prayer.tools` otherwise. The API host (`api.<base>`) and the site host (`<slug>.<base>`) are derived from it. Builds with the Debug screen can override it at runtime, and switching servers clears the local store and the credential. | The server derives both hosts from one base (`PT_SITE_BASE_HOST`). Clearing on switch stops one server's ids from being sent to another. |
+| D18 | Tests: each area class runs against in-memory fakes of its repository interfaces and an in-memory `drift` database. The HTTP repositories are tested against the recorded `/v1` responses in `assets/sample/api/`. The outbox has a test for every row of "Server responses the outbox must handle". Integration tests against a local seeded server come later. | Runs in `flutter test` with no server, using real responses. |
+| D19 | A change the server made shows as a state on the campaign card ("Ended", "Finished", "No longer available"), with an action to remove the campaign. Nothing is removed automatically, and local reminders for that campaign stop. | Removing campaigns automatically surprises people, and reminders must not keep firing for a campaign that has ended. |
+| D20 | Pings are sent only when online and dropped when offline. Amens are queued in the outbox. | A late ping would make "praying now" wrong. The amen alone records the prayer (`amen.post.ts`). |
+| D21 | When the server rejects an outbox request for good (a 4xx not handled in the table below), the outbox drops it, logs it, undoes the local change where that's possible, and shows a brief notice. | A request that can never succeed must not block the queue or leave the device and server out of step. |
+| D22 | The outbox accepts that a retried `POST …/commitments` can create a duplicate on a date-based campaign (A11). | Kept simple for now. Board card "Stop a retried app sign-up from creating a duplicate prayer time" adds a client id to the endpoint. |
+| D23 | One ordered outbox queue for each site, with the sites running independently. A device-level queue (registration, device patch) runs first. | A site that keeps failing doesn't stall the others, and order within a site (subscription, then commitments; a create before its edit) is kept. |
+| D24 | A personal-start campaign has one prayer time; a date-based campaign can have several. The sign-up and reminders screens follow the campaign's type. | It matches the server, which keeps one commitment per person per personal-start campaign because it carries their progress (A11). |
+| D25 | The global language selector chooses the content language only, labelled "Prayer language". The app's own text stays English for now. | UI translation doesn't depend on the data layer. Board card "Translate the app's own text into the site languages". |
+| D26 | The next 7 days of content are fetched while the app is open: on launch, on resume, and after following a campaign. There are no OS background tasks. | Anyone who opens the app weekly always has a week stored, without a native plugin or battery-related review. |
+| D27 | The data layer gives the notification scheduler the list of commitments and nothing more. Until the scheduler is rebuilt, daily and weekly commitments keep today's weekly repeats, and monthly and date-based commitments get no local reminder. | The rolling-window scheduler is a separate board card ("Schedule prayer reminders for every kind of prayer time, within iOS's 64-notification limit"), so the sync layer doesn't wait for it. |
+
+## Sync assumptions
+
+These came from an audit of every server path that writes `pt_subscription`,
+`pt_commitment` or the device account. They were confirmed in discovery on
+2026-12-07.
+
+| # | Assumption | Evidence | Check |
+| --- | --- | --- | --- |
+| A1 | Only the app can change an app user's choices. The system and admins change status and remove rows. | A device account has no email. `/my` sign-in links need one (`apps/public/server/api/my/link.post.ts:24`), and Google/Apple sign-in matches accounts by email (`packages/shared/src/accounts.ts:91-100`). The admin intercessor routes can reach app subscriptions only by direct API call, because the UI loads by `contact_id`. | Re-check at Google/Apple sign-in |
+| A2 | The server wins on status and removals: `inactive`, `completed`, `unsubscribed`, a campaign ending, a site unpublished, archived, suspended or deleted, and a commitment deleted. The device wins on which campaigns are followed and on prayer times. | Worker `appInactivity` (`apps/worker/src/daily/subscriptions.ts:43-65`), `completePersonalStart` (`apps/worker/src/daily/campaigns.ts:43-87`), `endCampaign` (`packages/shared/src/campaign-end.ts:8-22`), and the admin intercessor routes. | Confirmed |
+| A3 | The app pulls `GET /v1/me/subscriptions` on launch and on resume, and compares it field by field. | `/v1` exposes no timestamps (`apps/public/server/utils/app-api.ts:80-120`). `updated_at` is skipped by `endCampaign`, by the worker setting `finished_at`, by `refreshReminders` and by `recordActivity`, and no database triggers set it. | Confirmed |
+| A4 | `inactive` is temporary, not removed. The next ping or amen reactivates it. | `recordActivity` changes `inactive` to `active` (`packages/shared/src/subscriptions.ts:376-381`). | Confirmed |
+| A5 | `completed` is a dead end through `/v1`. The app shows the campaign as finished and doesn't try to revive it. | `PUT subscription` leaves `completed` as it is. Only `unsubscribed` comes back, and only with `resubscribe: true` (`apps/public/server/routes/v1/sites/[slug]/subscription.put.ts:24-26`). | Re-check before build |
+| A6 | Server state is keyed by site slug. The server's subscription id is replaceable. | Anonymization (`apps/worker/src/daily/retention.ts:40-68`) and release after the device is removed (`retention.ts:74-93`) set `user_id` to null. The next PUT or POST creates a new subscription (`apps/public/server/utils/app-api.ts:71-76`) and the old commitments are not reattached. | Confirmed |
+| A7 | A `401 Unknown credential` means the device was removed. The app registers again and replays its local state. The prayer history held under the old account on the server is lost. | `requireDevice` (`apps/public/server/utils/app-api.ts:17-27`). Devices unseen for 12 months are deleted (`retention.ts:74-93`). There is no recovery endpoint. | Confirmed |
+| A8 | Real last-write-wins waits for Google/Apple sign-in, when a second editor (another device or the web) first exists. | It needs an `updated_at` that every write bumps and that `/v1` returns. Neither exists today. | Re-check at Google/Apple sign-in |
+| A9 | Google/Apple sign-in in the app will need new server work. The data layer keeps "who am I" behind an interface that can switch from a device credential to a signed-in account. | Nothing links or merges a device account into an email account. `linkSubscriptionToAccount` is called only from web verify and signup (`packages/shared/src/subscriptions.ts:308-311,343-346`). | Re-check at Google/Apple sign-in |
+| A10 | Pages from `/api/view` work for every site, custom domains included. The app always calls `<slug>.<base host>`. A site with an active custom domain answers with a 301 to the same path on that domain, and the HTTP client follows it. `/v1` is unaffected, because it addresses sites by slug on the `api.` host. | `apps/public/server/middleware/01.host.ts:131-133` (`shouldRedirect` is set when the site has an active domain, `packages/shared/src/site.ts:85`). If the custom domain's TLS or DNS is broken, the pages fail while `/v1` still works. | Re-check before build |
+| A11 | `POST …/commitments` isn't idempotent for date-based campaigns: retrying after a lost response creates a second commitment. For personal-start (`start_mode='join'`) campaigns, a person has only one commitment, and a second `POST` replaces its prayer time (restarting the campaign if it had finished). | `insertCommitment` (`packages/shared/src/subscriptions.ts:92-130`). No client id is accepted, and there is no unique index. | Re-check before build |
+| A12 | The server's subscription `id` is a UUID string. | Found by the live check on 2026-12-07: the app first stored it as an integer, and the first `PUT subscription` failed to apply. | Confirmed |
+
+## Server responses the outbox must handle
+
+An action queued in the outbox can reach the server after the server has
+changed the row it acts on. These are the responses the outbox has to map to
+local state.
+
+| Call | Server state | Response |
+| --- | --- | --- |
+| `PUT /v1/sites/<slug>/subscription` | `inactive` | Reactivated by `recordActivity` |
+| `PUT /v1/sites/<slug>/subscription` | `completed` | 200, still `completed` |
+| `PUT /v1/sites/<slug>/subscription` | `unsubscribed` | 200, still `unsubscribed` unless `resubscribe: true` |
+| `POST …/commitments` | Campaign ended | 409 "Campaign is not open" |
+| `POST …/commitments` | Subscription `unsubscribed` | 409 "Unsubscribed" |
+| `POST …/commitments` | Subscription `inactive` or `completed` | 201, inserted; the status doesn't change |
+| `PATCH` or `DELETE …/commitments/<id>` | Commitment deleted or left | 404 |
+| Any `/v1/sites/<slug>/*` | Site draft, suspended or deleted | 404 "Site not found" |
+| Any authed call | Device row deleted | 401 "Unknown credential" |
+| `PUT` or `POST` after the subscription was anonymized or released | No subscription for this account | Silently creates a new subscription with a new id |
+
+In `GET /v1/me/subscriptions`, a left commitment looks the same as a deleted
+one: both are absent. A suspended org looks the same as a deleted site: the
+subscription is absent. A finished personal-start commitment (`finished_at`)
+isn't exposed. The app can infer it only from `current_entry`.
+
+## Open questions
+
+None.
+
+## Follow-ups
+
+| Item | Where | Raised |
+| --- | --- | --- |
+| Keep campaigns an app user follows without a reminder on the server | Backlog card under "Create prototype" on the go-apps board | D5 |
+| A `/v1` endpoint for campaign landing and about pages | Existing board card | D7 |
+| Add a /v1 prayer history endpoint so the server holds the app's history | Backlog card under "Create prototype" | D9 |
+| Add a /v1 news signup for app users (email linking) | Backlog card under "Create prototype" | D10 |
+| Register the app for push notifications (OneSignal) | Backlog card under "Create prototype" | D12 |
+| Stop a retried app sign-up from creating a duplicate prayer time | Backlog card under "Create prototype" | D22 |
+| Translate the app's own text into the site languages | Backlog card under "Create prototype" | D25 |
+| Schedule prayer reminders for every kind of prayer time, within iOS's 64-notification limit | Backlog card under "Create prototype" | D27 |
+| Return a reliable `updated_at` from `/v1`, bumped by every write | Not yet a card | A8 |
+| Link or merge a device account into a Google/Apple account | Not yet a card | A9 |
+| A `/v1` way to bring back a `completed` subscription | Not yet a card | A5 |
+
+## Build plan
+
+The order of the build. Each step leaves `flutter analyze` and `flutter test` passing.
+
+1. **Remove what's going.** Starred and downloaded prayers (D11), the news signup step and service (D10), and the SharedPreferences migrations from earlier layouts (D16).
+2. **Foundation.**
+   - `lib/config/server_config.dart`: `PT_BASE_HOST`, the Debug-screen override, and the API and site hosts (D17).
+   - `lib/data/db/`: the `drift` database (D15) with followed campaigns, site subscriptions, commitments, the outbox, prayer records and stored content days.
+   - `lib/data/api/`: an HTTP client with typed errors (`ApiException` by status) and the device credential (D14).
+3. **Repositories.**
+   - `ApiCampaignRepository`: `/v1/directory`, `/v1/sites/<slug>`, then `/api/view` on each site's host (D7).
+   - `ApiPrayerContentRepository`: `/v1/sites/<slug>/content/<day>`.
+   - `ApiAccountRepository`: device registration, subscriptions, commitments, amen, pings, collect and `/v1/me/subscriptions`.
+   - The sample repositories stay, for tests and for running with no server.
+4. **Areas** (D1, D2), in `lib/state/`:
+   - `IdentityArea`: registration as a sealed state, when onboarding finishes or before the first outbox send (D4).
+   - `Outbox`: one queue per site, plus a device queue (D3, D21, D22, D23).
+   - `FollowedCampaignsArea`: follow, unfollow, active campaign, language override (D13), server state (D19).
+   - `CommitmentsArea`: prayer times in the server's shape (D6, D24), which replaces `Reminder`.
+   - `PrayerArea`: pings online only (D20), amen through the outbox, history (D9).
+   - `ContentStore`: 7 days stored on disk (D8, D26).
+   - `SyncArea`: the `/v1/me/subscriptions` pull and merge (A2–A6).
+5. **Wire the UI.** Replace the global controllers with the areas; turn the reminders form into a commitment form (daily or weekly; monthly on monthly campaigns; one prayer time on personal-start campaigns); schedule notifications from commitments (D27); show campaign card states (D19); add the "Prayer language" selectors (D13, D25).
+6. **Tests** (D18) and the README's Data section.
+
+## Build status
+
+Built on 2026-12-07, steps 1–6 above. `flutter analyze` is clean and
+`flutter test` passes (59 tests, including every row of "Server responses the
+outbox must handle").
+
+Checked against a local server (`PT_BASE_HOST=localhost:3031`):
+
+- From a test: registering, following a campaign, adding a prayer time,
+  editing it, an amen, the pull and leaving all landed on the server as
+  expected, and `/v1/me/subscriptions` matched what the device had.
+- In the iOS simulator: the campaign list loaded from the server; following a
+  campaign registered the device (`ios`) and joined the site with the device's
+  language and time zone; a new reminder became a daily commitment with the
+  campaign's default length; turning it off paused it on the server.
+
+### Where the build differs from the plan
+
+- **Stored content.** Instead of a table of content days, public `GET`
+  responses are kept in one `CachedResponses` table, read through the API
+  client. Prayer content is read from it first (D8); campaign lists and pages
+  are read from it only when offline. This also lets the app open campaigns
+  and themes on an offline cold start, which a content-only table couldn't.
+- **Registration** isn't an outbox entry: the outbox registers first whenever
+  it has something to send and onboarding has ended.
+- **The reminder form** covers daily and weekly prayer times, a monthly one on
+  the 1st or 15th for monthly campaigns, and how long when the campaign asks.
+  Monthly-by-weekday and date-based prayer times come from the fuller sign-up
+  (board card "Use the Prayer.Tools sign-up in the app").
+- **Android Auto Backup is off** (`android:allowBackup="false"`), so the
+  credential can't be copied onto a new phone (D14).
+
+### Known gaps
+
+- A site has one subscription language on the server. With two followed
+  campaigns on one site in different languages, the last one changed wins
+  there; each campaign's content still comes in its own language.
+- Campaign pages from `/api/view` are always in the site's default language.
+- The Android emulator can't resolve `<slug>.localhost`, so a local server
+  works on the iOS simulator only.

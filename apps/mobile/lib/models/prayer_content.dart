@@ -113,11 +113,11 @@ class PrayerContentBlock {
 /// Thrown by a prayer content repository when there is no prayer for the day
 /// asked for — the API's 404.
 class PrayerContentNotFound implements Exception {
-  const PrayerContentNotFound(this.slug, this.date);
+  const PrayerContentNotFound(this.slug, this.day);
 
   final String slug;
-  final DateTime date;
+  final int day;
 
   @override
-  String toString() => 'No prayer content for $slug on $date';
+  String toString() => 'No prayer content for $slug on day $day';
 }

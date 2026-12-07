@@ -139,6 +139,26 @@ class AppStrings {
 
   String get noDaysSelected => 'No days selected';
 
+  String get changeNotSaved =>
+      'A change couldn\'t be saved on Prayer.Tools, so it was undone.';
+
+  String get prayerTimeNotSavedEnded =>
+      'This campaign has ended, so the prayer time wasn\'t saved.';
+
+  String monthlyOnDay(int day) =>
+      day == 1 ? '1st of each month' : '${day}th of each month';
+
+  String monthlyOnWeekday(String weekday) => 'First $weekday of each month';
+
+  String get onChosenDates => 'On chosen dates';
+
+  String get dayOfMonth => 'Day of the month';
+
+  String get prayerLength => 'How long';
+
+  String minutesLabel(int minutes) =>
+      minutes == 1 ? '1 minute' : '$minutes minutes';
+
   String get noRemindersYet => 'No reminders yet';
 
   String get reminderNotificationTitle => 'Time to pray';
@@ -337,6 +357,19 @@ class AppStrings {
   String get stateActive => 'Live now';
 
   String get stateEnded => 'Ended';
+
+  String get campaignFinished => 'Finished';
+
+  String get campaignUnavailable => 'No longer available';
+
+  String get removeCampaign => 'Remove';
+
+  String get prayerLanguage => 'Prayer language';
+
+  String get prayerLanguageHint =>
+      'The language prayers are shown in. The app itself stays in English for now.';
+
+  String get sameAsApp => 'Same as app';
 
   String get sortBy => 'Sort by';
 

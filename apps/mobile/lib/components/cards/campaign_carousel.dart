@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import '../../services/prayer_history_service.dart';
-import '../../services/subscribed_campaigns_controller.dart';
+import '../../state/app_state.dart';
+import '../../state/subscribed_campaigns.dart';
 import '../../layouts/design_scale.dart';
 import '../../theme/app_spacing.dart';
 import 'add_campaign_card.dart';
 import 'campaign_card.dart';
 import '../../theme/campaign_theme.dart';
+import '../../services/campaign_format.dart';
 import '../../services/campaign_names.dart';
+import '../../strings/app_strings.dart';
 
 /// The campaigns the user prays for, as a menu with one card always in
 /// focus. Cards stay in the order they were added — a card the user is reaching
@@ -28,6 +30,7 @@ class CampaignCarousel extends StatefulWidget {
     required this.groups,
     required this.activeSlug,
     this.onPray,
+    this.onRemove,
     this.onDetails,
     this.onShare,
     this.onAdd,
@@ -41,6 +44,9 @@ class CampaignCarousel extends StatefulWidget {
   /// null — as on the Pray tab, where the cards only choose the group — each
   /// card is the group's name and photo alone.
   final ValueChanged<SubscribedCampaign>? onPray;
+
+  /// Offered on a campaign that no longer runs for this person.
+  final ValueChanged<SubscribedCampaign>? onRemove;
   final ValueChanged<SubscribedCampaign>? onDetails;
   final ValueChanged<SubscribedCampaign>? onShare;
 
@@ -266,7 +272,7 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
         _alignToActive();
 
         return ValueListenableBuilder<Set<String>>(
-          valueListenable: prayedTodayController,
+          valueListenable: app.prayer.prayedToday,
           builder: (context, prayedSlugs, _) {
             // No arrows or dots: the neighbouring cards peeking in at the
             // sides are the only cue that there is more to swipe to.
@@ -307,7 +313,12 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
                                 logoUrl: knownCampaign(group.slug)?.logoUrl,
                                 brandColor: campaignBrandFor(group.slug),
                                 prayedToday: prayedSlugs.contains(group.slug),
+                                closedLabel: campaignClosedLabel(
+                                  AppStrings.of(context),
+                                  group.serverState,
+                                ),
                                 onPray: _bind(widget.onPray, group),
+                                onRemove: _bind(widget.onRemove, group),
                                 onDetails: _bind(widget.onDetails, group),
                                 onShare: _bind(widget.onShare, group),
                               ),

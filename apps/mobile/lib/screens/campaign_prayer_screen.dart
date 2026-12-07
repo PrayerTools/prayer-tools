@@ -4,7 +4,7 @@ import '../components/misc/background_image_container.dart';
 import '../components/nav/details_nav_bar.dart';
 import '../components/nav/root_pop_scope.dart';
 import '../components/prayer_content/prayer_session_view.dart';
-import '../services/locale_controller.dart';
+import '../state/app_state.dart';
 import '../theme/campaign_theme.dart';
 import '../services/campaign_names.dart';
 
@@ -46,13 +46,12 @@ class CampaignPrayerScreen extends StatelessWidget {
               title: name,
               onBack: () => safeBack(context),
             ),
-            body: ValueListenableBuilder<Locale>(
-              valueListenable: localeController,
-              builder: (context, locale, _) {
+            body: ValueListenableBuilder<String>(
+              valueListenable: app.language.code,
+              builder: (context, language, _) {
                 return PrayerSessionView(
-                  key: ValueKey('$slug-${locale.languageCode}'),
+                  key: ValueKey('$slug-$language'),
                   slug: slug,
-                  language: locale.languageCode,
                   isActive: () => true,
                   initialDate: initialDate,
                 );

@@ -2,7 +2,8 @@ import 'package:mobile_prayer_tools/components/misc/titles.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
-import '../../services/reminders_controller.dart';
+import '../../models/prayer_time.dart';
+import '../../state/app_state.dart';
 import '../../services/reminders_notifications.dart';
 import '../../services/wizard_controller.dart';
 import '../../theme/app_spacing.dart';
@@ -24,7 +25,7 @@ class WizardStepReminder extends StatefulWidget {
 }
 
 class _WizardStepReminderState extends State<WizardStepReminder> {
-  Reminder? _current;
+  PrayerTime? _current;
   bool _saving = false;
 
   Future<void> _save() async {
@@ -35,9 +36,9 @@ class _WizardStepReminderState extends State<WizardStepReminder> {
     setState(() => _saving = true);
     try {
       // Capture before adding: is this the user's very first reminder?
-      final wasFirstReminder = remindersController.value?.list.isEmpty ?? true;
+      final wasFirstReminder = app.prayerTimes.value.isEmpty;
       final granted = await ensureNotificationPermission();
-      await addReminder(r);
+      await app.prayerTimes.add(r);
       if (!mounted) return;
       if (!granted) {
         messenger.showSnackBar(

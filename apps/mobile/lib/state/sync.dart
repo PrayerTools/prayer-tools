@@ -1,0 +1,148 @@
+import '../data/api/api_client.dart';
+import '../data/db/app_database.dart';
+import '../data/repositories.dart';
+import '../services/app_log.dart';
+import 'identity.dart';
+import 'outbox.dart';
+import 'prayer_times.dart';
+import 'subscribed_campaigns.dart';
+
+/// The pull: what the server says about the person's subscriptions,
+/// brought onto the device (A2–A6). Runs on launch and on resume.
+///
+/// The server wins on status and removals; the person's own choices still
+/// in the outbox win over the server's copy of them.
+class SyncArea {
+  SyncArea({
+    required this._db,
+    required this._account,
+    required this._identity,
+    required this._outbox,
+    required this._campaigns,
+    required this._prayerTimes,
+  }) {
+    _outbox.onSiteGone = _siteGone;
+    _outbox.onCredentialRejected = _replayAll;
+  }
+
+  final AppDatabase _db;
+  final AccountRepository _account;
+  final IdentityArea _identity;
+  final Outbox _outbox;
+  final SubscribedCampaignsArea _campaigns;
+  final PrayerTimesArea _prayerTimes;
+
+  bool _pulling = false;
+
+  /// Pulls `/v1/me/subscriptions` and merges it. Does nothing before the
+  /// device is registered, or offline.
+  Future<void> pull() async {
+    if (_pulling || _identity.state.value is! Registered) return;
+    _pulling = true;
+    try {
+      final Map<String, dynamic> body;
+      try {
+        body = await _account.mySubscriptions();
+      } on ApiException catch (e, s) {
+        if (e.statusCode == 401) {
+          // The device was removed (A7): the outbox handles it, with
+          // everything queued again for the new account.
+          await _identity.forget();
+          await _replayAll();
+        } else if (!e.isNetwork) {
+          reportError(e, s, reason: 'pull failed');
+        }
+        return;
+      }
+      await _merge(body);
+    } finally {
+      _pulling = false;
+    }
+  }
+
+  Future<void> _merge(Map<String, dynamic> body) async {
+    final listed = <String>{};
+    for (final raw in body['subscriptions'] as List<dynamic>? ?? const []) {
+      final entry = raw as Map<String, dynamic>;
+      final site = entry['site'] as Map<String, dynamic>;
+      final slug = site['slug'] as String;
+      listed.add(slug);
+      await _mergeSite(slug, site, entry);
+    }
+    await _lostSites(listed);
+  }
+
+  Future<void> _mergeSite(
+    String slug,
+    Map<String, dynamic> site,
+    Map<String, dynamic> entry,
+  ) async {
+    final subscription = entry['subscription'] as Map<String, dynamic>;
+    await _campaigns.applySubscription(slug, subscription);
+    final followed = _campaigns.value.onSite(slug).toList();
+    if (site['status'] != 'published') {
+      await _campaigns.setSiteState(slug, CampaignServerState.unavailable);
+    }
+    for (final raw in entry['campaigns'] as List<dynamic>? ?? const []) {
+      final campaign = raw as Map<String, dynamic>;
+      final key = '$slug~${campaign['slug']}';
+      final g = _campaigns.value.bySlug(key);
+      if (g == null) continue;
+      final id = campaign['id'] as String?;
+      if (id != null && g.campaignId != id) {
+        await _campaigns.setCampaignId(key, id);
+      }
+      if (campaign['status'] == 'ended' && g.isOpen) {
+        await _campaigns.setServerState(key, CampaignServerState.ended);
+      }
+      await _prayerTimes.merge(key, [
+        for (final c in campaign['commitments'] as List<dynamic>? ?? const [])
+          c as Map<String, dynamic>,
+      ]);
+    }
+    // Followed campaigns the server lists no prayer times for: any of
+    // theirs it had are gone.
+    final withTimes = {
+      for (final raw in entry['campaigns'] as List<dynamic>? ?? const [])
+        '$slug~${(raw as Map<String, dynamic>)['slug']}',
+    };
+    for (final g in followed) {
+      if (!withTimes.contains(g.slug)) {
+        await _prayerTimes.merge(g.slug, const []);
+      }
+    }
+  }
+
+  /// Followed sites the server no longer lists for this account. A site the
+  /// server knew (it gave a subscription id) and nothing is on its way to:
+  /// the server let go of the subscription (A6), so everything is sent again.
+  /// If the site itself is gone, the outbox finds out and marks it.
+  Future<void> _lostSites(Set<String> listed) async {
+    final known = await _db.select(_db.siteSubscriptions).get();
+    for (final s in known) {
+      if (listed.contains(s.siteSlug) || s.serverId == null) continue;
+      if (_campaigns.value.onSite(s.siteSlug).isEmpty) continue;
+      if (await _outbox.hasPendingIn(s.siteSlug)) continue;
+      await (_db.delete(
+        _db.siteSubscriptions,
+      )..where((r) => r.siteSlug.equals(s.siteSlug))).go();
+      await _campaigns.resubscribe(site: s.siteSlug);
+      await _prayerTimes.resend(site: s.siteSlug);
+    }
+  }
+
+  Future<void> _siteGone(String site) =>
+      _campaigns.setSiteState(site, CampaignServerState.unavailable);
+
+  /// Everything the server needs to know, queued again for a new account
+  /// (A7). Amens still waiting stay as they are: they land on the new one.
+  Future<void> _replayAll() async {
+    await (_db.delete(_db.outboxEntries)..where(
+          (e) => e.kind.isNotInValues([OutboxKind.amen, OutboxKind.collect]),
+        ))
+        .go();
+    await _db.delete(_db.siteSubscriptions).go();
+    await _campaigns.resubscribe();
+    await _prayerTimes.resend();
+  }
+}

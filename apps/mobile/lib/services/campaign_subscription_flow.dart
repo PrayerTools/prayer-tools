@@ -1,38 +1,38 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../components/buttons/action_button.dart';
 import '../components/misc/action_modal.dart';
 import '../components/misc/remove_campaign_modal.dart';
 import '../components/misc/swap_campaign_modal.dart';
+import '../models/campaign.dart';
 import '../strings/app_strings.dart';
-import 'reminders_controller.dart';
-import 'subscribed_campaigns_controller.dart';
+import '../state/app_state.dart';
 
 /// Subscribes the user to a campaign, asking first. At the cap this opens
 /// the swap modal instead, so every route into a new subscription — the browse
-/// list, a group's details page, an `/app/<slug>` share link — goes through the
-/// same confirmation and the same limit.
+/// list, a campaign's details page, an `/app/<slug>` share link — goes
+/// through the same confirmation and the same limit.
 ///
-/// Returns true when the user is subscribed to [slug] by the time it finishes.
-Future<bool> addCampaignFlow(
-  BuildContext context, {
-  required String slug,
-  required String name,
-  required String? imageUrl,
-}) async {
+/// Returns true when the user follows [campaign] by the time it finishes.
+Future<bool> addCampaignFlow(BuildContext context, Campaign campaign) async {
   final l10n = AppStrings.of(context);
-  final current = campaignsController.value;
-  if (current.contains(slug)) return false;
+  final current = app.campaigns.value;
+  if (current.contains(campaign.slug)) return false;
 
   if (current.isFull) {
-    final dropped = await showSwapCampaignModal(context, incomingName: name);
+    final dropped = await showSwapCampaignModal(
+      context,
+      incomingName: campaign.name,
+    );
     if (dropped == null) return false;
-    await removeCampaignAndReminders(dropped);
+    await removeCampaignAndPrayerTimes(dropped);
   } else {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => ActionModal(
-        message: l10n.addCampaignConfirm(name),
+        message: l10n.addCampaignConfirm(campaign.name),
         actionButtons: [
           ActionButton(
             label: l10n.no,
@@ -51,13 +51,9 @@ Future<bool> addCampaignFlow(
     if (confirmed != true) return false;
   }
 
-  final added = await addCampaign(
-    SubscribedCampaign(slug: slug, name: name, imageUrl: imageUrl),
-  );
-  if (!added) return false;
-
-  // No server yet: the subscription lives on the device only.
-  return true;
+  final added = await app.campaigns.follow(campaign);
+  if (added) unawaited(app.content.storeAhead());
+  return added;
 }
 
 /// Stops praying for a campaign, after confirming and naming the reminders
@@ -66,28 +62,26 @@ Future<bool> removeCampaignFlow(
   BuildContext context, {
   required String slug,
 }) async {
-  final group = campaignsController.value.bySlug(slug);
+  final group = app.campaigns.value.bySlug(slug);
   if (group == null) return false;
 
   final confirmed = await showRemoveCampaignModal(
     context,
     name: group.name,
-    reminderCount: remindersController.value?.forGroup(slug).length ?? 0,
+    reminderCount: app.prayerTimes.forCampaign(slug).length,
   );
   if (!confirmed) return false;
 
-  await removeCampaignAndReminders(slug);
+  await removeCampaignAndPrayerTimes(slug);
   return true;
 }
 
-/// The cascade, shared by an outright removal and by a swap: drop the group's
-/// reminders (which reschedules notifications), forget the subscription, and
-/// tell the server. Reminders go first so a failure leaves the user with a
-/// group they can still see rather than alarms for one they cannot.
-Future<void> removeCampaignAndReminders(String slug) async {
-  final group = campaignsController.value.bySlug(slug);
-  if (group == null) return;
-  await deleteRemindersForGroup(slug);
-  await removeCampaign(slug);
-  // No server yet: nothing to unsubscribe from remotely.
+/// The cascade, shared by an outright removal and by a swap: drop the
+/// campaign's prayer times (which reschedules notifications), then stop
+/// following it. Prayer times go first so a failure leaves the user with a
+/// campaign they can still see rather than alarms for one they cannot.
+Future<void> removeCampaignAndPrayerTimes(String slug) async {
+  if (!app.campaigns.value.contains(slug)) return;
+  await app.prayerTimes.removeForCampaign(slug);
+  await app.campaigns.unfollow(slug);
 }

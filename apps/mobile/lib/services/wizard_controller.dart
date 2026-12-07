@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/widgets.dart';
@@ -9,7 +10,7 @@ import 'locale_controller.dart';
 import 'campaign_subscription_flow.dart';
 import 'campaigns_service.dart';
 import 'referral_controller.dart';
-import 'subscribed_campaigns_controller.dart';
+import '../state/app_state.dart';
 import 'wizard_completion_controller.dart';
 
 enum WizardStep { welcome, campaignsList, campaignConfirm, reminder }
@@ -204,21 +205,21 @@ class WizardController extends ChangeNotifier {
   Future<void> _subscribe(Campaign g) async {
     final previous = _subscribedPickSlug;
     if (previous != null && previous != g.slug) {
-      await removeCampaignAndReminders(previous);
+      await removeCampaignAndPrayerTimes(previous);
       _subscribedPickSlug = null;
     }
-    final added = await addCampaign(
-      SubscribedCampaign(slug: g.slug, name: g.name, imageUrl: g.imageUrl),
-    );
+    final added = await app.campaigns.follow(g);
     // Only a group this wizard added is the wizard's to swap out later; one
     // the user already followed stays followed.
     if (added) _subscribedPickSlug = g.slug;
   }
 
   /// Finishes onboarding and routes to home: the reminder step's Save and
-  /// Skip both end here.
+  /// Skip both end here. The device registers now and sends what the person
+  /// chose during onboarding (decision D4).
   Future<void> complete(BuildContext context) async {
     await markWizardCompleted();
+    unawaited(app.onboardingEnded());
     if (context.mounted) context.go('/home');
   }
 
