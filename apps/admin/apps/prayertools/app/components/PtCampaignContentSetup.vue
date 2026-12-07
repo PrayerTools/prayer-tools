@@ -20,8 +20,10 @@ const emit = defineEmits<{ changed: [], added: [] }>()
 const { data: site } = usePtSite()
 const { data: meta } = usePtMeta()
 const toast = usePtToast()
+const confirmAction = useConfirm()
 
-const { data: content, refresh: refreshContent } = useFetch<{ libraries: { siteLibraryId: string, libraryId: string | null, title: string, entryCount: number, missingLanguages: string[] }[] }>('/api/pt/content', {
+type CampaignContent = { siteLibraryId: string, libraryId: string | null, title: string, entryCount: number, missingLanguages: string[] }
+const { data: content, refresh: refreshContent } = useFetch<{ libraries: CampaignContent[] }>('/api/pt/content', {
   query: computed(() => ({ campaign: props.campaign.id })),
   key: computed(() => `pt-setup-content-${props.campaign.id}`)
 })
@@ -38,7 +40,20 @@ async function useLibrary(libraryId: string) {
 // The site keeps its copy of a removed library, with any edits, in case it is added again.
 async function removeLibrary(libraryId: string) {
   const l = content.value?.libraries.find(x => x.libraryId === libraryId)
-  if (!l) return
+  if (l) await removeContent(l)
+}
+// Own content has no catalog entry to add it back from, so removing it asks first.
+async function removeOwn(l: CampaignContent) {
+  if (!await confirmAction({
+    title: 'Remove your own content?',
+    description: l.entryCount
+      ? `Its ${l.entryCount} entries are removed from this campaign and can't be added back.`
+      : 'It is removed from this campaign.',
+    confirmLabel: 'Remove'
+  })) return
+  await removeContent(l)
+}
+async function removeContent(l: CampaignContent) {
   try {
     await $fetch(`/api/pt/content/libraries/${l.siteLibraryId}`, { method: 'DELETE', query: { campaign: props.campaign.id } })
     await refreshContent()
@@ -226,14 +241,13 @@ defineExpose({ save })
           :label="`Missing: ${l.missingLanguages.map(x => languageName(meta, x)).join(', ')}`"
         />
         <UButton
-          v-if="l.libraryId"
           size="xs"
           color="neutral"
           variant="ghost"
           icon="i-lucide-x"
           aria-label="Remove from your campaign"
           title="Remove from your campaign"
-          @click="removeLibrary(l.libraryId)"
+          @click="l.libraryId ? removeLibrary(l.libraryId) : removeOwn(l)"
         />
       </div>
     </section>
