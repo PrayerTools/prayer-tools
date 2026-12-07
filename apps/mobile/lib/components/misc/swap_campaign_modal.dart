@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
-import '../../services/reminders_controller.dart';
-import '../../services/subscribed_campaigns_controller.dart';
+import '../../state/app_state.dart';
+import '../../state/subscribed_campaigns.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -44,8 +44,7 @@ class _SwapCampaignModalState extends State<_SwapCampaignModal> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
-    final groups = campaignsController.value.list;
-    final reminders = remindersController.value;
+    final groups = app.campaigns.value.list;
 
     return Dialog(
       backgroundColor: context.palette.surface,
@@ -82,7 +81,7 @@ class _SwapCampaignModalState extends State<_SwapCampaignModal> {
                 name: group.name,
                 // Naming the reminder count here is the whole point: it is what
                 // the user actually loses, and it is invisible otherwise.
-                reminderCount: reminders?.forGroup(group.slug).length ?? 0,
+                reminderCount: app.prayerTimes.forCampaign(group.slug).length,
                 selected: _chosen == group.slug,
                 onSelected: () => setState(() => _chosen = group.slug),
               ),

@@ -8,8 +8,12 @@ import 'package:mobile_prayer_tools/layouts/design_scale.dart';
 import 'package:mobile_prayer_tools/layouts/page_scaffold.dart';
 import 'package:mobile_prayer_tools/router.dart';
 import 'package:mobile_prayer_tools/config/app_links.dart';
-import 'package:mobile_prayer_tools/services/reminders_controller.dart';
-import 'package:mobile_prayer_tools/services/subscribed_campaigns_controller.dart';
+import 'package:mobile_prayer_tools/models/prayer_time.dart';
+
+import '../services/campaign_subscription_flow.dart';
+import '../state/app_state.dart';
+import '../state/subscribed_campaigns.dart';
+
 import 'package:mobile_prayer_tools/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -110,13 +114,13 @@ class HomeScreen extends StatelessWidget {
   /// Pray tab shows what the user just tapped rather than whatever it showed
   /// last.
   Future<void> _openPray(BuildContext context, String slug) async {
-    await setActiveCampaign(slug);
+    await app.campaigns.setActive(slug);
     if (context.mounted) context.goNamed(AppRoute.pray.name);
   }
 
   Widget _campaignsCardOrCTA() {
     return ValueListenableBuilder<SubscribedCampaigns>(
-      valueListenable: campaignsController,
+      valueListenable: app.campaigns.state,
       builder: (context, groups, _) {
         if (groups.isEmpty) {
           return CtaButton(
@@ -131,18 +135,19 @@ class HomeScreen extends StatelessWidget {
           groups: groups.list,
           activeSlug: groups.active?.slug,
           onPray: (g) => _openPray(context, g.slug),
+          onRemove: (g) => removeCampaignFlow(context, slug: g.slug),
           onDetails: (g) => _openDetails(g.slug, context),
           onShare: (g) => _openShare(context, g),
           onAdd: () => context.go('/campaigns'),
           // Swiping to a group makes it the one the Pray tab shows.
-          onFocus: (g) => setActiveCampaign(g.slug),
+          onFocus: (g) => app.campaigns.setActive(g.slug),
         );
       },
     );
   }
 
   /// The deep link to install the app / pray for a campaign — the same
-  /// route the campaigns server profile pages link to.
+  /// route the campaign websites link to.
   String _shareLink(String slug) => AppLinks.campaign(slug).toString();
 
   /// One share entry point: the modal shows the QR code for sharing in person
@@ -186,10 +191,10 @@ class _BrowseCampaignsButton extends StatelessWidget {
 /// The reminder slot: the set-one-up CTA until the user has a reminder, then
 /// nothing — reminders are managed from Settings.
 Widget _reminderSection() {
-  return ValueListenableBuilder<Reminders?>(
-    valueListenable: remindersController,
-    builder: (context, reminders, _) {
-      final hasAny = reminders != null && reminders.list.isNotEmpty;
+  return ValueListenableBuilder<List<PrayerTime>>(
+    valueListenable: app.prayerTimes.state,
+    builder: (context, times, _) {
+      final hasAny = times.isNotEmpty;
       return hasAny
           ? const SizedBox.shrink()
           : CtaButton(

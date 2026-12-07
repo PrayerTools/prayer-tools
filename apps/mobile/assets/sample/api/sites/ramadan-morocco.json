@@ -1,0 +1,3576 @@
+{
+  "recorded_at": "2026-12-07T09:44:30.690Z",
+  "base_host": "localhost:3031",
+  "responses": {
+    "/v1/sites/ramadan-morocco": {
+      "slug": "ramadan-morocco",
+      "name": "Pray for Morocco",
+      "status": "published",
+      "url": "http://ramadan-morocco.localhost:3031",
+      "description": "30 days of 24/7 prayer for Morocco during Ramadan.",
+      "language": "en",
+      "default_language": "en",
+      "languages": [
+        {
+          "code": "en",
+          "name": "English",
+          "dir": "ltr"
+        },
+        {
+          "code": "fr",
+          "name": "Français",
+          "dir": "ltr"
+        },
+        {
+          "code": "ar",
+          "name": "العربية",
+          "dir": "rtl"
+        }
+      ],
+      "timezone": "Africa/Casablanca",
+      "branding": {
+        "color": "#8a3324",
+        "text_color": "#ffffff",
+        "logo_url": null,
+        "image_url": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+        "image_alt": "",
+        "image_credit": null,
+        "focal_x": 0.5,
+        "focal_y": 0.5,
+        "image_tint": true
+      },
+      "current_campaign": {
+        "id": "8958c9ee-dd20-4ff5-aaaf-72bee19e4071",
+        "slug": "2027",
+        "name": "Ramadan 2027",
+        "kind": "main",
+        "status": "upcoming",
+        "goal": "coverage",
+        "goal_target": null,
+        "cadence": "daily",
+        "start_mode": "date",
+        "start_date": "2027-02-08",
+        "end_date": "2027-03-09",
+        "length_days": null,
+        "timezone": "Africa/Casablanca",
+        "duration": "required",
+        "duration_options": [
+          15,
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "default_duration_min": 15,
+        "slot_minutes": 15,
+        "state": "upcoming"
+      },
+      "campaigns": [
+        {
+          "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+          "slug": "2026",
+          "name": "Ramadan 2026",
+          "kind": "main",
+          "status": "ended",
+          "goal": "coverage",
+          "goal_target": null,
+          "cadence": "daily",
+          "start_mode": "date",
+          "start_date": "2026-02-18",
+          "end_date": "2026-03-19",
+          "length_days": null,
+          "timezone": "Africa/Casablanca",
+          "duration": "required",
+          "duration_options": [
+            15,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "default_duration_min": 15,
+          "slot_minutes": 15
+        },
+        {
+          "id": "8958c9ee-dd20-4ff5-aaaf-72bee19e4071",
+          "slug": "2027",
+          "name": "Ramadan 2027",
+          "kind": "main",
+          "status": "upcoming",
+          "goal": "coverage",
+          "goal_target": null,
+          "cadence": "daily",
+          "start_mode": "date",
+          "start_date": "2027-02-08",
+          "end_date": "2027-03-09",
+          "length_days": null,
+          "timezone": "Africa/Casablanca",
+          "duration": "required",
+          "duration_options": [
+            15,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "default_duration_min": 15,
+          "slot_minutes": 15
+        }
+      ],
+      "stats": {
+        "goal": "coverage",
+        "people": 42,
+        "value": 61.6,
+        "target": 100,
+        "percent": 62
+      },
+      "praying_now": 0,
+      "show_people_count": true
+    },
+    "/v1/sites/ramadan-morocco/content/1?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 1,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 1: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 1 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/2?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 2,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 2: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 2 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/3?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 3,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 3: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 3 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/4?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 4,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 4: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 4 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/5?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 5,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 5: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 5 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/6?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 6,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 6: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 6 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/7?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 7,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 7: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 7 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/8?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 8,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 8: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 8 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/9?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 9,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 9: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 9 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/10?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 10,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 10: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 10 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/11?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 11,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 11: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 11 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/12?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 12,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 12: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 12 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/13?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 13,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 13: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 13 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/14?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 14,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 14: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 14 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/15?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 15,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 15: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 15 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/16?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 16,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 16: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 16 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/17?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 17,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 17: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 17 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/18?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 18,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 18: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 18 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/19?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 19,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 19: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 19 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/20?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 20,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 20: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 20 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/21?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 21,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 21: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 21 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/22?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 22,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 22: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 22 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/23?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 23,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 23: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 23 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/24?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 24,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 24: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 24 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/25?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 25,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 25: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 25 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/26?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 26,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 26: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 26 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/27?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 27,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 27: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 27 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/28?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 28,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 28: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 28 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/29?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 29,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 29: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 29 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/v1/sites/ramadan-morocco/content/30?campaign=2026": {
+      "campaign": {
+        "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+        "slug": "2026",
+        "name": "Ramadan 2026"
+      },
+      "day": 30,
+      "language": "en",
+      "blocks": [
+        {
+          "title": "Ramadan 30 days (sample)",
+          "language": "en",
+          "credit": "Prayer.Tools",
+          "license": "own",
+          "doc": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "heading",
+                "attrs": {
+                  "level": 2
+                },
+                "content": [
+                  {
+                    "text": "Day 30: pray for Morocco",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "text": "Today we pray that the people of Morocco would know God's love. This is day 30 of Ramadan 2026.",
+                    "type": "text"
+                  }
+                ]
+              },
+              {
+                "type": "verse",
+                "attrs": {
+                  "reference": "John 3:16",
+                  "translation": "NIV"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "text": "For God so loved the world that he gave his one and only Son.",
+                        "type": "text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "bulletList",
+                "content": [
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for families.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "listItem",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Pray for peace.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "/api/view?path=/2026": {
+      "host": "site",
+      "site": {
+        "orgId": "5d6fac2f-4999-47a6-9d5d-ccf5b857015d",
+        "slug": "ramadan-morocco",
+        "name": "Pray for Morocco",
+        "url": "http://ramadan-morocco.localhost:3031",
+        "path": "/2026",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          },
+          {
+            "code": "fr",
+            "native": "Français"
+          },
+          {
+            "code": "ar",
+            "native": "العربية"
+          }
+        ],
+        "brand": {
+          "color": "#8a3324",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": {
+          "url": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+          "alt": "Skyline of domes and minarets reflected in a lake",
+          "credit": null,
+          "fx": 0.5,
+          "fy": 0.5,
+          "tint": true
+        },
+        "shareImageUrl": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+        "description": "30 days of 24/7 prayer for Morocco during Ramadan.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+          "slug": "2026",
+          "name": "Ramadan 2026",
+          "state": "ended",
+          "isCurrent": false,
+          "side": false,
+          "goal": "coverage",
+          "goalTarget": null,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2026-02-18",
+          "endDate": "2026-03-19",
+          "timezone": "Africa/Casablanca",
+          "length": 30,
+          "durationRule": "required",
+          "durations": [
+            15,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": 15,
+          "todayEntry": 30
+        },
+        "campaignSegment": "2026",
+        "pastCampaigns": [
+          {
+            "slug": "2026",
+            "name": "Ramadan 2026"
+          }
+        ],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/ramadan-morocco",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "between",
+        "template": "ramadan",
+        "stats": {
+          "progress": {
+            "goal": "coverage",
+            "people": 110,
+            "value": 97.1,
+            "target": 100,
+            "percent": 97
+          },
+          "signedUp": null,
+          "commitments": 110,
+          "prayers": 0,
+          "prayerMinutes": 0,
+          "minutesCommitted": 96375,
+          "groupPrayers": 0,
+          "prayingNow": 0
+        },
+        "endMessage": "Thank you for praying for Morocco through Ramadan. Together we covered most of the month in prayer, day and night. We will run again next year.",
+        "hasGuide": true,
+        "next": null,
+        "notify": false,
+        "again": {
+          "campaign": "Ramadan 2027",
+          "path": "/"
+        }
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Morocco",
+      "canonical": "http://ramadan-morocco.localhost:3031/2026"
+    },
+    "/api/view?path=/2026/about": {
+      "host": "site",
+      "site": {
+        "orgId": "5d6fac2f-4999-47a6-9d5d-ccf5b857015d",
+        "slug": "ramadan-morocco",
+        "name": "Pray for Morocco",
+        "url": "http://ramadan-morocco.localhost:3031",
+        "path": "/2026/about",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          },
+          {
+            "code": "fr",
+            "native": "Français"
+          },
+          {
+            "code": "ar",
+            "native": "العربية"
+          }
+        ],
+        "brand": {
+          "color": "#8a3324",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": {
+          "url": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+          "alt": "Skyline of domes and minarets reflected in a lake",
+          "credit": null,
+          "fx": 0.5,
+          "fy": 0.5,
+          "tint": true
+        },
+        "shareImageUrl": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+        "description": "30 days of 24/7 prayer for Morocco during Ramadan.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "4395296e-0cb1-46d5-a70e-514b2b863821",
+          "slug": "2026",
+          "name": "Ramadan 2026",
+          "state": "ended",
+          "isCurrent": false,
+          "side": false,
+          "goal": "coverage",
+          "goalTarget": null,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2026-02-18",
+          "endDate": "2026-03-19",
+          "timezone": "Africa/Casablanca",
+          "length": 30,
+          "durationRule": "required",
+          "durations": [
+            15,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": 15,
+          "todayEntry": 30
+        },
+        "campaignSegment": "2026",
+        "pastCampaigns": [
+          {
+            "slug": "2026",
+            "name": "Ramadan 2026"
+          }
+        ],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/ramadan-morocco",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "about",
+        "template": "ramadan",
+        "about": "<p>Ramadan is one of the five requirements (or pillars) of Islam. During each of its 30 days, Muslims are obligated to fast from dawn until sunset. During this time they are supposed to abstain from food, drinking liquids, smoking, and sexual relations.</p><p>Women typically spend the afternoons preparing a big meal. At sunset, families often gather to break the fast. Traditionally the families break the fast with a drink of water, then three dried date fruits, and a multi-course meal. After watching the new Ramadan TV series, men (and some women) go out to coffee shops where they drink coffee, and smoke with friends until late into the night.</p><p>Though many have stopped fasting in recent years, and are turned off by the hypocrisy, increased crime rates, and rudeness that is pervasive through the month, others have become more serious about religion during this time. Many attend the evening prayer services and do the other ritual prayers. Some even read the entire Quran (about a tenth the length of the Bible). This sincere seeking makes it a strategic time for us to pray for them.</p>",
+        "together": "<p>When we pray together, no one carries the burden alone. One person prays in the morning, another late at night, and together we keep praying in a way none of us could on our own.</p><p>The first followers of Jesus devoted themselves to praying together (Acts 1:14), and God answered in ways that changed whole cities. Praying for the same people and places, day after day, keeps us faithful and expectant.</p><p>Prayer also changes those who pray. As we pray through the prayer guide, God shapes our hearts toward what he cares about, and we grow as disciples who know how to pray for others.</p>"
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Morocco",
+      "canonical": "http://ramadan-morocco.localhost:3031/2026/about"
+    },
+    "/api/view?path=/2027": {
+      "host": "site",
+      "site": {
+        "orgId": "5d6fac2f-4999-47a6-9d5d-ccf5b857015d",
+        "slug": "ramadan-morocco",
+        "name": "Pray for Morocco",
+        "url": "http://ramadan-morocco.localhost:3031",
+        "path": "/2027",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          },
+          {
+            "code": "fr",
+            "native": "Français"
+          },
+          {
+            "code": "ar",
+            "native": "العربية"
+          }
+        ],
+        "brand": {
+          "color": "#8a3324",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": {
+          "url": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+          "alt": "Skyline of domes and minarets reflected in a lake",
+          "credit": null,
+          "fx": 0.5,
+          "fy": 0.5,
+          "tint": true
+        },
+        "shareImageUrl": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+        "description": "30 days of 24/7 prayer for Morocco during Ramadan.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "8958c9ee-dd20-4ff5-aaaf-72bee19e4071",
+          "slug": "2027",
+          "name": "Ramadan 2027",
+          "state": "upcoming",
+          "isCurrent": true,
+          "side": false,
+          "goal": "coverage",
+          "goalTarget": null,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2027-02-08",
+          "endDate": "2027-03-09",
+          "timezone": "Africa/Casablanca",
+          "length": 30,
+          "durationRule": "required",
+          "durations": [
+            15,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": 15,
+          "todayEntry": 1
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [
+          {
+            "slug": "2026",
+            "name": "Ramadan 2026"
+          }
+        ],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/ramadan-morocco",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "landing",
+        "sections": [
+          "goal",
+          "about",
+          "stories",
+          "how",
+          "signup",
+          "share",
+          "contact"
+        ],
+        "progress": {
+          "goal": "coverage",
+          "people": 42,
+          "value": 61.6,
+          "target": 100,
+          "percent": 62
+        },
+        "run": {
+          "start": "2027-02-08",
+          "end": "2027-03-09",
+          "today": "2026-12-07",
+          "calendar": {
+            "months": [
+              "2027-02-01",
+              "2027-03-01"
+            ],
+            "days": [
+              {
+                "date": "2027-02-08",
+                "percent": 60
+              },
+              {
+                "date": "2027-02-09",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-10",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-11",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-12",
+                "percent": 62
+              },
+              {
+                "date": "2027-02-13",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-14",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-15",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-16",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-17",
+                "percent": 62
+              },
+              {
+                "date": "2027-02-18",
+                "percent": 62
+              },
+              {
+                "date": "2027-02-19",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-20",
+                "percent": 62
+              },
+              {
+                "date": "2027-02-21",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-22",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-23",
+                "percent": 62
+              },
+              {
+                "date": "2027-02-24",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-25",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-26",
+                "percent": 62
+              },
+              {
+                "date": "2027-02-27",
+                "percent": 61
+              },
+              {
+                "date": "2027-02-28",
+                "percent": 62
+              },
+              {
+                "date": "2027-03-01",
+                "percent": 61
+              },
+              {
+                "date": "2027-03-02",
+                "percent": 61
+              },
+              {
+                "date": "2027-03-03",
+                "percent": 61
+              },
+              {
+                "date": "2027-03-04",
+                "percent": 62
+              },
+              {
+                "date": "2027-03-05",
+                "percent": 61
+              },
+              {
+                "date": "2027-03-06",
+                "percent": 62
+              },
+              {
+                "date": "2027-03-07",
+                "percent": 62
+              },
+              {
+                "date": "2027-03-08",
+                "percent": 61
+              },
+              {
+                "date": "2027-03-09",
+                "percent": 55
+              }
+            ]
+          }
+        },
+        "signedUp": null,
+        "subtitle": "30 days of 24/7 prayer for Morocco during Ramadan.",
+        "template": "ramadan",
+        "why": "",
+        "about": "<p>Ramadan is one of the five requirements (or pillars) of Islam. During each of its 30 days, Muslims are obligated to fast from dawn until sunset. During this time they are supposed to abstain from food, drinking liquids, smoking, and sexual relations.</p><p>Women typically spend the afternoons preparing a big meal. At sunset, families often gather to break the fast. Traditionally the families break the fast with a drink of water, then three dried date fruits, and a multi-course meal. After watching the new Ramadan TV series, men (and some women) go out to coffee shops where they drink coffee, and smoke with friends until late into the night.</p><p>Though many have stopped fasting in recent years, and are turned off by the hypocrisy, increased crime rates, and rudeness that is pervasive through the month, others have become more serious about religion during this time. Many attend the evening prayer services and do the other ritual prayers. Some even read the entire Quran (about a tenth the length of the Bible). This sincere seeking makes it a strategic time for us to pray for them.</p>",
+        "today": null,
+        "stories": [
+          {
+            "id": "1a5fd1b0-0f5f-48c4-a219-26f451aeec22",
+            "body": "I took the 3 a.m. slot for the whole month. It changed how I pray for my own family.",
+            "name": "Youssef"
+          }
+        ],
+        "custom": [],
+        "prayingNow": 0,
+        "form": {
+          "consentOptions": [],
+          "fields": [],
+          "signIn": {
+            "google": false,
+            "apple": false
+          },
+          "open": true
+        },
+        "placeholders": [],
+        "side": []
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Morocco",
+      "canonical": "http://ramadan-morocco.localhost:3031/2027"
+    },
+    "/api/view?path=/2027/about": {
+      "host": "site",
+      "site": {
+        "orgId": "5d6fac2f-4999-47a6-9d5d-ccf5b857015d",
+        "slug": "ramadan-morocco",
+        "name": "Pray for Morocco",
+        "url": "http://ramadan-morocco.localhost:3031",
+        "path": "/2027/about",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          },
+          {
+            "code": "fr",
+            "native": "Français"
+          },
+          {
+            "code": "ar",
+            "native": "العربية"
+          }
+        ],
+        "brand": {
+          "color": "#8a3324",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": {
+          "url": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+          "alt": "Skyline of domes and minarets reflected in a lake",
+          "credit": null,
+          "fx": 0.5,
+          "fy": 0.5,
+          "tint": true
+        },
+        "shareImageUrl": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+        "description": "30 days of 24/7 prayer for Morocco during Ramadan.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "8958c9ee-dd20-4ff5-aaaf-72bee19e4071",
+          "slug": "2027",
+          "name": "Ramadan 2027",
+          "state": "upcoming",
+          "isCurrent": true,
+          "side": false,
+          "goal": "coverage",
+          "goalTarget": null,
+          "cadence": "daily",
+          "startMode": "date",
+          "startDate": "2027-02-08",
+          "endDate": "2027-03-09",
+          "timezone": "Africa/Casablanca",
+          "length": 30,
+          "durationRule": "required",
+          "durations": [
+            15,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": 15,
+          "todayEntry": 1
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [
+          {
+            "slug": "2026",
+            "name": "Ramadan 2026"
+          }
+        ],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/ramadan-morocco",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "about",
+        "template": "ramadan",
+        "about": "<p>Ramadan is one of the five requirements (or pillars) of Islam. During each of its 30 days, Muslims are obligated to fast from dawn until sunset. During this time they are supposed to abstain from food, drinking liquids, smoking, and sexual relations.</p><p>Women typically spend the afternoons preparing a big meal. At sunset, families often gather to break the fast. Traditionally the families break the fast with a drink of water, then three dried date fruits, and a multi-course meal. After watching the new Ramadan TV series, men (and some women) go out to coffee shops where they drink coffee, and smoke with friends until late into the night.</p><p>Though many have stopped fasting in recent years, and are turned off by the hypocrisy, increased crime rates, and rudeness that is pervasive through the month, others have become more serious about religion during this time. Many attend the evening prayer services and do the other ritual prayers. Some even read the entire Quran (about a tenth the length of the Bible). This sincere seeking makes it a strategic time for us to pray for them.</p>",
+        "together": "<p>When we pray together, no one carries the burden alone. One person prays in the morning, another late at night, and together we keep praying in a way none of us could on our own.</p><p>The first followers of Jesus devoted themselves to praying together (Acts 1:14), and God answered in ways that changed whole cities. Praying for the same people and places, day after day, keeps us faithful and expectant.</p><p>Prayer also changes those who pray. As we pray through the prayer guide, God shapes our hearts toward what he cares about, and we grow as disciples who know how to pray for others.</p>"
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "Pray for Morocco",
+      "canonical": "http://ramadan-morocco.localhost:3031/2027/about"
+    }
+  }
+}

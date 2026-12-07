@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../strings/app_strings.dart';
-import 'reminders_controller.dart';
+import '../models/prayer_time.dart';
 
-String formatReminderTime(BuildContext context, Reminder r) =>
-    TimeOfDay(hour: r.hour, minute: r.minute).format(context);
+String formatReminderTime(BuildContext context, PrayerTime t) =>
+    TimeOfDay(hour: t.hour, minute: t.minute).format(context);
 
 /// Localized weekday short names ordered by the locale's first day of week.
 /// Index by DateTime weekday (1=Mon ... 7=Sun).
@@ -34,34 +34,27 @@ String fullWeekdayLabel(BuildContext context, int weekday) {
       .format(date);
 }
 
-String formatReminderDays(BuildContext context, Reminder r) {
+/// When [t] falls, in a few words: "Every day", "M · W · F", "15th of each
+/// month", "On chosen dates".
+String formatReminderDays(BuildContext context, PrayerTime t) {
   final l = AppStrings.of(context);
-  if (r.weekdays.isEmpty) return l.noDaysSelected;
-  if (r.weekdays.length == 7) return l.everyDay;
+  final weekdays = t.weekdays;
+  if (weekdays == null) {
+    final day = t.dayOfMonth;
+    if (t.frequency == 'monthly' && day != null) return l.monthlyOnDay(day);
+    if (t.frequency == 'monthly' && t.daysOfWeek.isNotEmpty) {
+      return l.monthlyOnWeekday(
+        fullWeekdayLabel(context, dartWeekdayOf(t.daysOfWeek.first)),
+      );
+    }
+    return l.onChosenDates;
+  }
+  if (weekdays.isEmpty) return l.noDaysSelected;
+  if (weekdays.length == 7) return l.everyDay;
   final order = weekdaysInLocaleOrder(context);
-  final selected = r.weekdays.toSet();
+  final selected = weekdays.toSet();
   return order
       .where(selected.contains)
       .map((w) => shortWeekdayLabel(context, w))
       .join(' · ');
-}
-
-String formatNextReminderWhen(BuildContext context, DateTime firesAt) {
-  final l = AppStrings.of(context);
-  final now = DateTime.now();
-  // Compared as UTC dates so every day is exactly 24 hours: local midnights
-  // are 23 hours apart across a spring-forward, and inDays would round down.
-  final today = DateTime.utc(now.year, now.month, now.day);
-  final fireDay = DateTime.utc(firesAt.year, firesAt.month, firesAt.day);
-  final daysAhead = fireDay.difference(today).inDays;
-  final time = TimeOfDay(
-    hour: firesAt.hour,
-    minute: firesAt.minute,
-  ).format(context);
-  if (daysAhead == 0) return l.nextReminderToday(time);
-  if (daysAhead == 1) return l.nextReminderTomorrow(time);
-  final weekday = intl.DateFormat.EEEE(
-    Localizations.localeOf(context).toString(),
-  ).format(firesAt);
-  return l.nextReminderOn(weekday, time);
 }

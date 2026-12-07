@@ -19,15 +19,11 @@ class MultiSelectOption<T> {
     required this.value,
     required this.label,
     this.groupLabel,
-    this.leading,
   });
 
   final T value;
   final String label;
   final String? groupLabel;
-
-  /// Shown before [label] in the picker sheet, e.g. a country's flag.
-  final Widget? leading;
 }
 
 /// A [SelectField]-alike for choosing zero or more values: looks like a form
@@ -214,10 +210,6 @@ class _MultiSelectSheetState<T> extends State<_MultiSelectSheet<T>> {
                   hint: l.search,
                   controller: _searchController,
                   onChanged: (v) => setState(() => _query = v),
-                  onClear: () {
-                    _searchController.clear();
-                    setState(() => _query = '');
-                  },
                 ),
               ],
               const SizedBox(height: AppSpacing.sm),
@@ -241,7 +233,6 @@ class _MultiSelectSheetState<T> extends State<_MultiSelectSheet<T>> {
                       for (final o in entry.value)
                         CheckboxField(
                           label: o.label,
-                          leading: o.leading,
                           value: _selection.contains(o.value),
                           onChanged: (v) => setState(() {
                             if (v) {

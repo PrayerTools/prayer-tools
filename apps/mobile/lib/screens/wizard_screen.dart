@@ -2,10 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../components/misc/background_image_container.dart';
 import '../components/wizard/wizard_progress.dart';
-import '../components/misc/triangle_icon.dart';
-import '../components/wizard/wizard_step_group_intro.dart';
-import '../components/wizard/wizard_step_group_picked.dart';
-import '../components/wizard/wizard_step_news_signup.dart';
+import '../components/nav/back_triangle_button.dart';
 import '../components/wizard/wizard_step_campaign_confirm.dart';
 import '../components/wizard/wizard_step_campaigns.dart';
 import '../components/wizard/wizard_step_reminder.dart';
@@ -74,18 +71,8 @@ class _WizardScreenState extends State<WizardScreen> {
                           ),
                           child: Align(
                             alignment: AlignmentDirectional.centerStart,
-                            child: IconButton(
-                              icon: TriangleIcon(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                direction:
-                                    Directionality.of(context) ==
-                                        TextDirection.rtl
-                                    ? TriangleDirection.right
-                                    : TriangleDirection.left,
-                                size: 12,
-                              ),
-                              tooltip: MaterialLocalizations.of(context)
-                                  .backButtonTooltip,
+                            child: BackTriangleButton(
+                              color: Theme.of(context).colorScheme.onSurface,
                               onPressed: _controller.back,
                             ),
                           ),
@@ -128,18 +115,12 @@ class _WizardScreenState extends State<WizardScreen> {
     switch (_controller.step) {
       case WizardStep.welcome:
         return WizardStepWelcome(controller: _controller);
-      case WizardStep.groupIntro:
-        return WizardStepGroupIntro(controller: _controller);
       case WizardStep.campaignsList:
         return WizardStepCampaigns(controller: _controller);
       case WizardStep.campaignConfirm:
         return WizardStepCampaignConfirm(controller: _controller);
-      case WizardStep.groupPicked:
-        return WizardStepGroupPicked(controller: _controller);
       case WizardStep.reminder:
         return WizardStepReminder(controller: _controller);
-      case WizardStep.newsSignup:
-        return WizardStepNewsSignup(controller: _controller);
     }
   }
 }

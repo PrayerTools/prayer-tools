@@ -42,7 +42,7 @@ bool get isSheetOpen => _sheetPending || _SheetRoute._open > 0;
 /// Opens the sheet at [location] — only one sheet is ever open at once.
 ///
 /// Every way into a sheet goes through here rather than `context.push`: a
-/// second tap before the first sheet has slid up (a profile button tapped
+/// second tap before the first sheet has slid up (a details button tapped
 /// over and over, say) would otherwise stack copies of it, each needing its
 /// own dismissal. While a sheet is open or on its way, this does nothing and
 /// resolves to null.

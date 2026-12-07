@@ -65,7 +65,3 @@ void removeCacheListener(String cacheKey, void Function(Object) listener) {
 void clearMemoryCache() {
   _memory.clear();
 }
-
-/// Puts [value] in the cache, for tests.
-void seedMemoryCache(String cacheKey, Object value) =>
-    _memory[cacheKey] = value;

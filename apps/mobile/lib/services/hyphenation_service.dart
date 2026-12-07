@@ -105,22 +105,6 @@ Future<void> preloadHyphenator(Locale locale) async {
 /// patterns or they have not finished loading.
 Hyphenator? hyphenatorFor(Locale locale) => _hyphenators[locale.languageCode];
 
-/// Whether [locale] is a language this app hyphenates at all.
-bool localeSupportsHyphenation(Locale locale) =>
-    _languageByCode.containsKey(locale.languageCode);
-
-@visibleForTesting
-void registerHyphenatorForTest(String languageCode, Hyphenator hyphenator) {
-  _hyphenators[languageCode] = hyphenator;
-}
-
-@visibleForTesting
-void resetHyphenationForTest() {
-  _hyphenators.clear();
-  _loading.clear();
-  _cache.clear();
-}
-
 /// Wrapped results, keyed on everything that changes the outcome.
 ///
 /// Insertion-ordered so the oldest entry can be evicted; a hit is re-inserted

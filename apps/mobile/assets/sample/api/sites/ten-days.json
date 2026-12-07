@@ -1,0 +1,326 @@
+{
+  "recorded_at": "2026-12-07T09:44:30.690Z",
+  "base_host": "localhost:3031",
+  "responses": {
+    "/v1/sites/ten-days": {
+      "slug": "ten-days",
+      "name": "10 Days for the Unreached",
+      "status": "published",
+      "url": "http://ten-days.localhost:3031",
+      "description": "Ten days of prayer for peoples with no access to the gospel. Start today.",
+      "language": "en",
+      "default_language": "en",
+      "languages": [
+        {
+          "code": "en",
+          "name": "English",
+          "dir": "ltr"
+        }
+      ],
+      "timezone": "UTC",
+      "branding": {
+        "color": "#4d7c0f",
+        "text_color": "#ffffff",
+        "logo_url": null,
+        "image_url": null,
+        "image_alt": "",
+        "image_credit": null,
+        "focal_x": 0.5,
+        "focal_y": 0.5,
+        "image_tint": true
+      },
+      "current_campaign": {
+        "id": "d52a3b84-e7cd-4bd5-9d2c-a1254c9c7edf",
+        "slug": "2026",
+        "name": "10 Days for the Unreached",
+        "kind": "main",
+        "status": "active",
+        "goal": "people",
+        "goal_target": 100,
+        "cadence": "daily",
+        "start_mode": "join",
+        "start_date": null,
+        "end_date": null,
+        "length_days": null,
+        "timezone": "UTC",
+        "duration": "optional",
+        "duration_options": [
+          5,
+          10,
+          15,
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "default_duration_min": 15,
+        "slot_minutes": null,
+        "state": "active"
+      },
+      "campaigns": [
+        {
+          "id": "d52a3b84-e7cd-4bd5-9d2c-a1254c9c7edf",
+          "slug": "2026",
+          "name": "10 Days for the Unreached",
+          "kind": "main",
+          "status": "active",
+          "goal": "people",
+          "goal_target": 100,
+          "cadence": "daily",
+          "start_mode": "join",
+          "start_date": null,
+          "end_date": null,
+          "length_days": null,
+          "timezone": "UTC",
+          "duration": "optional",
+          "duration_options": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "default_duration_min": 15,
+          "slot_minutes": null
+        }
+      ],
+      "stats": {
+        "goal": "people",
+        "people": 58,
+        "value": 58,
+        "target": 100,
+        "percent": 58
+      },
+      "praying_now": 0,
+      "show_people_count": true
+    },
+    "/v1/sites/ten-days/content/1?campaign=2026": {
+      "campaign": {
+        "id": "d52a3b84-e7cd-4bd5-9d2c-a1254c9c7edf",
+        "slug": "2026",
+        "name": "10 Days for the Unreached"
+      },
+      "day": 1,
+      "language": "en",
+      "blocks": []
+    },
+    "/api/view?path=/2026": {
+      "host": "site",
+      "site": {
+        "orgId": "f6b0c009-c3c0-4057-a68e-d759aaed9a68",
+        "slug": "ten-days",
+        "name": "10 Days for the Unreached",
+        "url": "http://ten-days.localhost:3031",
+        "path": "/2026",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#4d7c0f",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Ten days of prayer for peoples with no access to the gospel. Start today.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "d52a3b84-e7cd-4bd5-9d2c-a1254c9c7edf",
+          "slug": "2026",
+          "name": "10 Days for the Unreached",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "people",
+          "goalTarget": 100,
+          "cadence": "daily",
+          "startMode": "join",
+          "startDate": null,
+          "endDate": null,
+          "timezone": "UTC",
+          "length": null,
+          "durationRule": "optional",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 1
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/ten-days",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "landing",
+        "sections": [
+          "why",
+          "how",
+          "signup",
+          "share",
+          "contact"
+        ],
+        "progress": {
+          "goal": "people",
+          "people": 58,
+          "value": 58,
+          "target": 100,
+          "percent": 58
+        },
+        "run": null,
+        "signedUp": 66,
+        "subtitle": "Ten days of prayer for peoples with no access to the gospel. Start today.",
+        "template": "anytime",
+        "why": "<p>Billions of people live where there is no church and no one to tell them about Jesus. Start whenever you like: each day for ten days you get one people or place to pray for.</p>",
+        "about": "",
+        "today": null,
+        "stories": [],
+        "custom": [],
+        "prayingNow": 0,
+        "form": {
+          "consentOptions": [],
+          "fields": [],
+          "signIn": {
+            "google": false,
+            "apple": false
+          },
+          "open": true
+        },
+        "placeholders": [],
+        "side": []
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "10 Days for the Unreached",
+      "canonical": "http://ten-days.localhost:3031/2026"
+    },
+    "/api/view?path=/2026/about": {
+      "host": "site",
+      "site": {
+        "orgId": "f6b0c009-c3c0-4057-a68e-d759aaed9a68",
+        "slug": "ten-days",
+        "name": "10 Days for the Unreached",
+        "url": "http://ten-days.localhost:3031",
+        "path": "/2026/about",
+        "lang": "en",
+        "uiLang": "en",
+        "dir": "ltr",
+        "defaultLanguage": "en",
+        "languages": [
+          {
+            "code": "en",
+            "native": "English"
+          }
+        ],
+        "brand": {
+          "color": "#4d7c0f",
+          "text": "#ffffff"
+        },
+        "logoUrl": null,
+        "image": null,
+        "shareImageUrl": null,
+        "description": "Ten days of prayer for peoples with no access to the gospel. Start today.",
+        "status": "published",
+        "preview": false,
+        "editor": null,
+        "campaign": {
+          "id": "d52a3b84-e7cd-4bd5-9d2c-a1254c9c7edf",
+          "slug": "2026",
+          "name": "10 Days for the Unreached",
+          "state": "active",
+          "isCurrent": true,
+          "side": false,
+          "goal": "people",
+          "goalTarget": 100,
+          "cadence": "daily",
+          "startMode": "join",
+          "startDate": null,
+          "endDate": null,
+          "timezone": "UTC",
+          "length": null,
+          "durationRule": "optional",
+          "durations": [
+            5,
+            10,
+            15,
+            20,
+            30,
+            45,
+            60,
+            90,
+            120
+          ],
+          "defaultDuration": 15,
+          "slotMinutes": null,
+          "todayEntry": 1
+        },
+        "campaignSegment": null,
+        "pastCampaigns": [],
+        "strings": {},
+        "shareMessage": null,
+        "settings": {
+          "showPeopleCount": true,
+          "showPrayingNow": true,
+          "sharePrompts": true
+        },
+        "donateUrl": "https://prayer.tools/give",
+        "myUrl": "http://localhost:3031/my",
+        "privacyUrl": "http://localhost:3031/privacy",
+        "termsUrl": "http://localhost:3031/terms",
+        "goUrl": "http://go.localhost:3031/ten-days",
+        "appStoreUrl": null,
+        "playStoreUrl": null,
+        "feedback": null,
+        "turnstileSiteKey": null
+      },
+      "page": {
+        "kind": "about",
+        "template": "anytime",
+        "about": "",
+        "together": "<p>When we pray together, no one carries the burden alone. One person prays in the morning, another late at night, and together we keep praying in a way none of us could on our own.</p><p>The first followers of Jesus devoted themselves to praying together (Acts 1:14), and God answered in ways that changed whole cities. Praying for the same people and places, day after day, keeps us faithful and expectant.</p><p>Prayer also changes those who pray. As we pray through the prayer guide, God shapes our hearts toward what he cares about, and we grow as disciples who know how to pray for others.</p>"
+      },
+      "status": 200,
+      "cache": "shared",
+      "title": "10 Days for the Unreached",
+      "canonical": "http://ten-days.localhost:3031/2026/about"
+    }
+  }
+}

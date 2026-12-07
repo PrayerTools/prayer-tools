@@ -34,8 +34,6 @@ class AppStrings {
 
   String get searchCampaigns => 'Search Campaigns';
 
-  String get profile => 'Profile';
-
   String get reminders => 'Reminders';
 
   String get settings => 'Settings';
@@ -48,45 +46,7 @@ class AppStrings {
 
   String get selectCampaign => 'Select a campaign';
 
-  String get crossCulturalWorkersPresent => 'Cross-cultural workers present';
-
   String get deselect => 'Deselect';
-
-  String get workInLocalLanguageAndCulture =>
-      'Work in local language & culture';
-
-  String get discipleAndChurchMultiplication =>
-      'Disciple & church multiplication';
-
-  String get resources => 'Resources';
-
-  String get bibleTranslation => 'Bible Translation';
-
-  String get bibleStories => 'Bible Stories';
-
-  String get jesusFilm => 'Jesus Film';
-
-  String get radioBroadcast => 'Radio broadcast';
-
-  String get gospelRecordings => 'Gospel recordings';
-
-  String get audioScripture => 'Audio scripture';
-
-  String get overview => 'Overview';
-
-  String get prayerStatus => 'Prayer Status';
-
-  String get peopleCommittedToPraying => 'People committed to praying';
-
-  String committedToPrayFor(String name) {
-    return 'Committed to pray for $name';
-  }
-
-  String prayerStatusExplanation(String name) {
-    return 'This is a count of how many people are committed to praying for $name.';
-  }
-
-  String get dailyPrayerCoverage => 'Daily prayer coverage';
 
   String get campaign => 'Campaign';
 
@@ -102,18 +62,6 @@ class AppStrings {
   String get appearance => 'Appearance';
 
   String get campaignsTab => 'Campaigns';
-
-  String get country => 'Country';
-
-  String get alternateName => 'Alternate name';
-
-  String get population => 'Population';
-
-  String get primaryLanguage => 'Primary language';
-
-  String get primaryReligion => 'Primary religion';
-
-  String get religiousPractices => 'Religious practices';
 
   String get setReminder => 'Set reminder';
 
@@ -131,12 +79,6 @@ class AppStrings {
 
   String get status => 'Status';
 
-  String get engagementStatus => 'Engagement status';
-
-  String get engaged => 'Engaged';
-
-  String get unengaged => 'Unengaged';
-
   String nPeopleCommitted(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -145,14 +87,6 @@ class AppStrings {
       one: '1 person praying',
     );
     return '$_temp0';
-  }
-
-  String get adoptionStatus => 'Adoption Status';
-
-  String get selectCampaignConfirm => 'Do you want to select this campaign?';
-
-  String switchCampaignConfirm(String currentName, String newName) {
-    return 'Do you want to stop praying for $currentName and start praying for $newName?';
   }
 
   String get amen => 'Amen';
@@ -166,18 +100,6 @@ class AppStrings {
   String get prayerThankYouTitle => 'Thank you for praying';
 
   String get prayedToday => 'Prayed today';
-
-  String get prayerReminderTitle => 'Ready for today\'s prayer?';
-
-  String prayerReminderBody(String campaign) {
-    return 'Tap to pray for $campaign.';
-  }
-
-  String get dismissReminderLabel => 'Dismiss reminder';
-
-  String prayForCampaignLabel(String campaign) {
-    return 'Pray for $campaign';
-  }
 
   String get pictureCreditLabel => 'Picture credit';
 
@@ -217,6 +139,26 @@ class AppStrings {
 
   String get noDaysSelected => 'No days selected';
 
+  String get changeNotSaved =>
+      'A change couldn\'t be saved on Prayer.Tools, so it was undone.';
+
+  String get prayerTimeNotSavedEnded =>
+      'This campaign has ended, so the prayer time wasn\'t saved.';
+
+  String monthlyOnDay(int day) =>
+      day == 1 ? '1st of each month' : '${day}th of each month';
+
+  String monthlyOnWeekday(String weekday) => 'First $weekday of each month';
+
+  String get onChosenDates => 'On chosen dates';
+
+  String get dayOfMonth => 'Day of the month';
+
+  String get prayerLength => 'How long';
+
+  String minutesLabel(int minutes) =>
+      minutes == 1 ? '1 minute' : '$minutes minutes';
+
   String get noRemindersYet => 'No reminders yet';
 
   String get reminderNotificationTitle => 'Time to pray';
@@ -251,36 +193,6 @@ class AppStrings {
 
   String get openSettings => 'Open settings';
 
-  String get nextReminder => 'Next reminder';
-
-  String nextReminderToday(String time) {
-    return 'Today at $time';
-  }
-
-  String nextReminderTomorrow(String time) {
-    return 'Tomorrow at $time';
-  }
-
-  String nextReminderOn(String weekday, String time) {
-    return '$weekday at $time';
-  }
-
-  String nRemindersSet(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString reminders set',
-      one: '1 reminder set',
-      zero: 'No reminders set',
-    );
-    return '$_temp0';
-  }
-
   String get wizardWelcomeTitle => 'Welcome to Prayer.Tools';
 
   String get wizardWelcomeBody =>
@@ -302,148 +214,18 @@ class AppStrings {
   String get wizardSetReminderBody =>
       'We\'ll send you a gentle nudge at the time you choose. You can skip this and add reminders later.';
 
-  String get wizardNewsSignupTitle => 'Stay in the loop';
-
-  String get wizardNewsSignupBody =>
-      'Optional. Get news about your campaign and updates from Prayer.Tools.';
-
   String get back => 'Back';
 
   String get continueLabel => 'Continue';
 
   String get skip => 'Skip';
 
-  String get finish => 'Finish';
-
-  String get nameLabel => 'Name';
-
-  String get emailLabel => 'Email';
-
-  String get emailInvalid => 'Please enter a valid email address.';
-
-  String get nameRequired => 'Please enter your name.';
-
-  String get updatesAboutMyCampaign => 'Receive updates about my campaign';
-
-  String get updatesFromPrayerTools => 'Receive updates from Prayer.Tools';
-
-  String get signUpForUpdates => 'Sign up for updates';
-
-  String get newsSignupSuccessTitle => 'Thanks for signing up!';
-
-  String newsSignupSuccessBody(String email) {
-    return 'We\'ve sent a verification email to $email. Please open your inbox and tap the link to confirm your subscription.';
-  }
-
-  String get newsSignupError =>
-      'Something went wrong. Please check your connection and try again.';
-
   String get enableNotificationsPromptBody =>
       'Enable notifications to also get these updates on your phone.';
 
   String get enableNotificationsButton => 'Enable notifications';
 
-  String get accountSectionTitle => 'Your account';
-
-  String get storageSectionTitle => 'Storage';
-
-  String get storagePrayerData => 'Prayers and campaigns';
-
-  String get storagePhotos => 'Photos';
-
-  String get storageMap => 'Map';
-
-  String get storageTotal => 'Total';
-
-  String get storageExplanation =>
-      'Prayers, campaigns, photos and map are saved on your device so they open instantly and work offline.';
-
-  String get clearCache => 'Clear cache';
-
-  String get clearCacheConfirmTitle => 'Clear cache?';
-
-  String get clearCacheConfirmBody =>
-      'Everything saved for quick access will be deleted and downloaded again when needed. Your campaigns, reminders and settings are kept.';
-
-  String get cacheCleared => 'Cache cleared';
-
-  String get emailVerified => 'Verified';
-
-  String get emailUnverified => 'Not verified';
-
-  String get resendVerification => 'Resend verification email';
-
-  String get resendVerificationSent =>
-      'Verification email sent. Check your inbox.';
-
-  String resendVerificationCooldown(int seconds) {
-    return 'Please wait ${seconds}s before requesting another email.';
-  }
-
-  String resendVerificationCountdown(int seconds) {
-    return 'Resend in ${seconds}s';
-  }
-
   String get signUp => 'Sign up';
-
-  String get resendVerificationFailed =>
-      'Couldn\'t send the email. Please try again.';
-
-  String get viewProfile => 'View profile';
-
-  String get emailsLoadError => 'Couldn\'t load your email addresses.';
-
-  String get updateAvailableTitle => 'Update available';
-
-  String get updateAvailableBody =>
-      'A new version of Prayer.Tools is available.';
-
-  String get updateRequiredTitle => 'Update required';
-
-  String get updateRequiredBody =>
-      'Please update to the latest version to keep using Prayer.Tools.';
-
-  String get updateAction => 'Update';
-
-  String get updateDismiss => 'Not now';
-
-  String get feedback => 'Feedback';
-
-  String get feedbackIntro =>
-      'We\'d love to hear from you. Tell us what you think of the app.';
-
-  String get feedbackTypeLabel => 'What kind of feedback?';
-
-  String get feedbackTypeCompliment => 'Compliment';
-
-  String get feedbackTypeSuggestion => 'Suggestion';
-
-  String get feedbackTypeProblem => 'Problem';
-
-  String get feedbackTypeRequired => 'Please choose a feedback type.';
-
-  String get feedbackNameLabel => 'Name (optional)';
-
-  String get feedbackMessageLabel => 'Message';
-
-  String get feedbackMessageRequired => 'Please enter a message.';
-
-  String get feedbackConsentLabel =>
-      'Keep me updated with news from Prayer.Tools';
-
-  String get feedbackSubmit => 'Send feedback';
-
-  String get feedbackError =>
-      'Something went wrong. Please check your connection and try again.';
-
-  String get feedbackRateLimited =>
-      'You\'ve sent a lot of feedback recently. Please try again later.';
-
-  String get feedbackSuccessTitle => 'Thank you!';
-
-  String feedbackSuccessBody(String email) {
-    return 'Your feedback was sent as $email. If that isn\'t the right address, send it again with the correct one.';
-  }
 
   String shareMessage(String name) {
     return 'Pray with me for the $name — get the Prayer.Tools app:';
@@ -462,16 +244,6 @@ class AppStrings {
   String get previousDay => 'Previous day';
 
   String get nextDay => 'Next day';
-
-  String get dayInTheLifeTitle => 'Day in the Life';
-
-  String get myCampaignTitle => 'My Campaign';
-
-  String campaignIntroTitle(String name) {
-    return 'Pray for the $name';
-  }
-
-  String get campaignOfTheDay => 'Campaign of the Day';
 
   String get pressBackAgainToExit => 'Press back again to exit';
 
@@ -527,69 +299,17 @@ class AppStrings {
     return 'Open Prayer.Tools to pray for $name.';
   }
 
-  String nextReminderForGroup(String time, String name) {
-    return '$time for $name';
-  }
-
   String prayForNextGroup(String name) {
     return 'Pray for $name';
   }
 
-  String switchToCampaign(String name) {
-    return 'Switch to $name';
-  }
-
   String get map => 'Map';
-
-  String mapOf(String name) {
-    return 'Map of $name';
-  }
-
-  String get recenter => 'Recenter';
-
-  String get mapUnavailableOffline => 'Map images unavailable offline';
-
-  String get mapNotConfigured => 'The map isn\'t available right now';
-
-  String get yourCampaigns => 'Your campaigns';
-
-  String get viewMap => 'View map';
-
-  String get viewOnMap => 'View on Map';
-
-  String get moreInfo => 'More info';
-
-  String get glossaryCampaign => 'Campaign';
-
-  String get glossaryCampaignDefinition =>
-      'A group of people with a shared set of beliefs, values, and culture.';
-
-  String get glossaryCampaignAlternates => 'campaigns';
-
-  String get locationNotAvailable => 'Location not available';
-
-  String get couldNotLoadMapMessage => 'Could not load the map.';
 
   String get filters => 'Filters';
 
-  String get sortByName => 'Sort by name';
-
-  String get sortAscending => 'Sort ascending (A–Z)';
-
-  String get sortDescending => 'Sort descending (Z–A)';
-
-  String get sortAZ => 'A–Z';
-
-  String get sortZA => 'Z–A';
-
-  String get prioritizeFewestIntercessors =>
-      'Prioritize campaigns with the fewest intercessors';
-
   String get allLanguages => 'All languages';
 
-  String get allReligions => 'All religions';
-
-  String get allStatuses => 'Either status';
+  String get allStatuses => 'All statuses';
 
   String nSelected(num count) {
     String _temp0 = intl.Intl.pluralLogic(
@@ -608,64 +328,145 @@ class AppStrings {
 
   String get clearFilters => 'Clear filters';
 
-  String get allCountries => 'All countries';
-
-  String get continentAsia => 'Asia';
-
-  String get continentAfrica => 'Africa';
-
-  String get continentAmericas => 'Americas';
-
-  String get continentEurope => 'Europe';
-
-  String get continentOceania => 'Oceania';
-
-  String get continentOther => 'Other';
-
-  String get wizardGroupIntroBody =>
-      'Prayer.Tools is helps you pray together for places and peoples. The first thing we need to do is find a campaign for you to pray for.';
-
-  String get wizardGroupIntroSearchOption => 'Find a campaign';
-
-  String get wizardGroupIntroPickForMeOption => 'Pick a campaign for me';
-
-  String get wizardGroupIntroChangeLaterNote =>
-      'You can change this at any time.';
-
-  String wizardGroupPickedTitle(String name) {
-    return 'We picked $name for you!';
-  }
-
-  String get wizardGroupPickedQuestion =>
-      'Would you like to continue with this campaign, or try another?';
-
-  String get wizardGroupPickedContinueButton => 'Continue with this campaign';
-
-  String get wizardGroupPickedRerollButton => 'Pick another campaign';
-
-  String get languageSwitchConfirm => 'Keep this language?';
-
-  String get languageSwitchKeep => 'Keep';
-
-  String languageSwitchUndo(String language) {
-    return 'Back to $language';
-  }
-
   String get chooseDay => 'Choose a day';
 
-  String get starPrayer => 'Star';
+  // Campaign cards, filters and Details. Section headings and the between-
+  // campaigns wording follow the website's English strings
+  // (apps/public/i18n/locales/en.json).
 
-  String get prayerStarred => 'Starred';
+  String get details => 'Details';
 
-  String get downloadPrayer => 'Download';
+  String get landingTab => 'Campaign';
 
-  String get prayerDownloaded => 'Downloaded';
+  String get aboutTab => 'About';
 
-  String get prayerSaveFailed =>
-      'Couldn\'t save this prayer. Check your connection and try again.';
+  String get campaignType => 'Type';
 
-  String get savedPrayers => 'Saved prayers';
+  String get allTypes => 'All types';
 
-  String get savedPrayersEmpty =>
-      'Star a prayer where you sensed the Holy Spirit at work, or download one to pray offline, and it will appear here.';
+  String get templateRamadan => 'Ramadan';
+
+  String get templateCrisis => 'Crisis';
+
+  String get templateOngoing => 'Ongoing';
+
+  String get templateOther => 'Other';
+
+  String get stateUpcoming => 'Upcoming';
+
+  String get stateActive => 'Live now';
+
+  String get stateEnded => 'Ended';
+
+  String get campaignFinished => 'Finished';
+
+  String get campaignUnavailable => 'No longer available';
+
+  String get removeCampaign => 'Remove';
+
+  String get prayerLanguage => 'Prayer language';
+
+  String get prayerLanguageHint =>
+      'The language prayers are shown in. The app itself stays in English for now.';
+
+  String get sameAsApp => 'Same as app';
+
+  String get sortBy => 'Sort by';
+
+  String get sortStartingSoonest => 'Starting soonest';
+
+  String get sortFurthestFromGoal => 'Furthest from goal';
+
+  String get sortAlphabetical => 'A–Z';
+
+  String startsOn(String date) => 'Starts $date';
+
+  String endedOn(String date) => 'Ended $date';
+
+  String liveUntil(String date) => 'Live now · until $date';
+
+  String get liveNow => 'Live now';
+
+  String get startAnyDay => 'Start any day';
+
+  String goalPercent(num percent) => '$percent% of goal';
+
+  String get landingGoalTitle => 'Our progress';
+
+  String get landingWhyTitle => 'Why we pray';
+
+  String get landingAboutTitle => 'About this campaign';
+
+  String get landingAboutTitleRamadan => 'About Ramadan';
+
+  String get landingStoriesTitle => 'Stories';
+
+  String get landingHowTitle => 'How it works';
+
+  List<String> get landingHowSteps => const [
+    'Sign up to pray',
+    'Receive reminders',
+    'Spend time in prayer',
+    'Encounter God as you pray',
+  ];
+
+  String get landingSignupTitle => 'Sign up to pray';
+
+  String get landingSignupIntro =>
+      'Choose a time to pray and receive reminders.';
+
+  String get landingTodayTitle => "Today's prayer";
+
+  String get continuePraying => 'Keep reading and pray';
+
+  String get landingShareTitle => 'Invite others to pray';
+
+  String get landingShareBody =>
+      'Prayer grows when friends pray together. Share this campaign with someone who would join you.';
+
+  String get landingContactTitle => 'Contact us';
+
+  String get landingContactBody =>
+      'Questions about this campaign, or found a typo in the prayer guide? Send us a message.';
+
+  String get landingSideNow => 'Also happening now';
+
+  String get landingSideSoon => 'Coming up';
+
+  String get storyAnonymous => 'Anonymous';
+
+  String signedUpSince(num count, String date) => intl.Intl.pluralLogic(
+    count,
+    locale: localeName,
+    one: '1 person has signed up since $date',
+    other: '$count people have signed up since $date',
+  );
+
+  String get aboutTogetherTitle => 'Why we pray together';
+
+  String get aboutPrayerToolsTitle => 'Why Prayer.Tools';
+
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools exists for discipleship through prayer. Prayer changes the people and places we pray for, and it changes us as we pray. We built prayer campaigns so that anyone who carries a people, a place or an event on their heart can gather others to pray, and help them pray in ways that are both biblical and strategic.\n\nPrayer.Tools is free for every campaign. It runs on a heavenly economy: people give their time, skills and money so that others can use these tools freely, just as we have freely received (Matthew 10:8). If these tools help you pray, you can be part of that by giving.';
+
+  String get betweenThanks => 'Thank you for praying';
+
+  String get betweenEnded => 'This campaign has ended.';
+
+  String get betweenResults => 'Final results';
+
+  String betweenAgainTitle(String campaign) => '$campaign is running again';
+
+  String get betweenNotifyTitle => 'Notify me when this campaign runs again';
+
+  String get betweenNotifyButton => 'Notify me';
+
+  String nCommitments(num count) => intl.Intl.pluralLogic(
+    count,
+    locale: localeName,
+    one: '1 person prayed',
+    other: '$count people prayed',
+  );
+
+  String get openCampaign => 'Find out more';
 }

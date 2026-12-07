@@ -13,7 +13,7 @@ class WizardProgress extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (_, _) =>
-          ProgressDots(count: 4, currentIndex: controller.progressIndex),
+          ProgressDots(count: 3, currentIndex: controller.progressIndex),
     );
   }
 }

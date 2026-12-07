@@ -1,0 +1,144 @@
+{
+  "page": 1,
+  "per_page": 11,
+  "total": 11,
+  "sites": [
+    {
+      "slug": "ten-days",
+      "name": "10 Days for the Unreached",
+      "description": "Ten days of prayer for peoples with no access to the gospel. Start today.",
+      "languages": [
+        "en"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "demo-247",
+      "name": "24/7 for Beirut",
+      "description": "Join us in praying for Beirut.",
+      "languages": [
+        "en"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "grace-church",
+      "name": "Grace Church Prays",
+      "description": "Together, 24 hours of prayer every day for the people our church has sent.",
+      "languages": [
+        "en"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "ramadan-demo",
+      "name": "Pray for Damascus",
+      "description": "Join us in praying for Damascus.",
+      "languages": [
+        "en",
+        "fr",
+        "ar"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "pray-france",
+      "name": "Pray for France",
+      "description": "Pray through France, one region a week.",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "sahel-mali",
+      "name": "Pray for Mali",
+      "description": "A weekly rhythm of prayer for Mali, with Sahel Partners.",
+      "languages": [
+        "en"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "ramadan-morocco",
+      "name": "Pray for Morocco",
+      "description": "30 days of 24/7 prayer for Morocco during Ramadan.",
+      "languages": [
+        "en",
+        "fr",
+        "ar"
+      ],
+      "image_url": "https://s3.prayer.tools/ramadan/muslim-city-stencil-skyline-black-and-while-outline.webp",
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "pray-mozambique",
+      "name": "Pray for Mozambique",
+      "description": "Four days of prayer for those hit by the cyclone.",
+      "languages": [
+        "en"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "sahel-niger",
+      "name": "Pray for Niger",
+      "description": "A weekly rhythm of prayer for Niger, with Sahel Partners.",
+      "languages": [
+        "en"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "oakridge-school",
+      "name": "Pray for Oakridge School",
+      "description": "Staff and parents praying for our school, every week of the school year.",
+      "languages": [
+        "en"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    },
+    {
+      "slug": "sahel-senegal",
+      "name": "Pray for Senegal",
+      "description": "A weekly rhythm of prayer for Senegal, with Sahel Partners.",
+      "languages": [
+        "en"
+      ],
+      "image_url": null,
+      "people_count": 0,
+      "campaign_name": null,
+      "campaign_starts_on": null
+    }
+  ]
+}

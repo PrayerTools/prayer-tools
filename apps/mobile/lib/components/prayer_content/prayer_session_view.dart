@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'dart:developer' as developer;
 
 import 'package:mobile_prayer_tools/components/misc/triangle_icon.dart';
@@ -13,15 +12,16 @@ import '../../layouts/page_scaffold.dart';
 import '../../models/prayer_content.dart';
 import '../../router.dart';
 import '../../services/app_log.dart';
+import '../../services/campaign_names.dart';
 import '../../services/prayer_content_service.dart';
-import '../../services/prayer_history_service.dart';
-import '../../services/prayer_stats_service.dart';
 import '../../services/thank_you_verse_service.dart';
+import '../../state/app_state.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../misc/app_icon.dart';
 import '../misc/cached_data_builder.dart';
+import '../misc/error_retry_view.dart';
 import 'praying_now_banner.dart';
 import 'prayer_content_skeleton.dart';
 import '../nav/sheet_page.dart';
@@ -51,7 +51,6 @@ class PrayerSessionView extends StatefulWidget {
   const PrayerSessionView({
     super.key,
     required this.slug,
-    required this.language,
     required this.isActive,
     this.initialDate,
     this.inPrayTab = false,
@@ -59,7 +58,6 @@ class PrayerSessionView extends StatefulWidget {
   });
 
   final String slug;
-  final String language;
   final bool Function() isActive;
   final DateTime? initialDate;
 
@@ -98,11 +96,17 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   bool _amenFired = false;
   bool _sessionActive = false;
 
+  /// The language the prayer on show is in, to notice a change of this
+  /// campaign's language (decision D13).
+  late String _language;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     appRouter.routerDelegate.addListener(_onRouteChanged);
+    app.campaigns.state.addListener(_onCampaignsChanged);
+    _language = app.content.languageFor(widget.slug);
     _date = _dateOnly(widget.initialDate ?? DateTime.now());
     if (widget.isActive()) {
       _startSession();
@@ -118,18 +122,10 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     _load().then((_) {
       if (!mounted || date != _date) return;
       if (_canGoPrevious) {
-        prefetchPrayer(
-          slug: widget.slug,
-          date: _addDays(date, -1),
-          language: widget.language,
-        );
+        prefetchPrayer(slug: widget.slug, date: _addDays(date, -1));
       }
       if (_canGoNext) {
-        prefetchPrayer(
-          slug: widget.slug,
-          date: _addDays(date, 1),
-          language: widget.language,
-        );
+        prefetchPrayer(slug: widget.slug, date: _addDays(date, 1));
       }
     }, onError: (_) {});
   }
@@ -138,6 +134,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     appRouter.routerDelegate.removeListener(_onRouteChanged);
+    app.campaigns.state.removeListener(_onCampaignsChanged);
     if (_sessionActive) {
       _endSession();
     }
@@ -160,6 +157,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     super.didUpdateWidget(oldWidget);
     final dateChanged = widget.initialDate != oldWidget.initialDate;
     final slugChanged = widget.slug != oldWidget.slug;
+    if (slugChanged) _language = app.content.languageFor(widget.slug);
     if (!dateChanged && !slugChanged) return;
     // The session that ends belongs to the old group and the old day, so it
     // is recorded before either moves on.
@@ -188,6 +186,14 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     }
   }
 
+  /// The person picked another language for this campaign: show the prayer
+  /// in it.
+  void _onCampaignsChanged() {
+    final language = app.content.languageFor(widget.slug);
+    if (language == _language) return;
+    setState(() => _language = language);
+  }
+
   void _onRouteChanged() {
     final active = widget.isActive();
     if (active && !_sessionActive) {
@@ -202,9 +208,9 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   void _startSession({bool refreshCount = true}) {
     _openedAt = DateTime.now();
     // Generated up front, not at the end: every report a session makes upserts
-    // on this id, so the open report, the pings and the final Amen all land on
-    // one row rather than creating several.
-    _sessionId = _generateId();
+    // on this id, so the pings and the final Amen all land on one row rather
+    // than creating several.
+    _sessionId = app.prayer.newSessionId();
     _amenFired = false;
     _sessionActive = true;
     _scheduleSessionPings();
@@ -212,7 +218,10 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     // thing that moves the number: the Pray tab sits in an IndexedStack, so the
     // banner is never disposed and cannot refetch on mount. Fires on first open,
     // on app resume, and whenever the tab becomes current.
-    if (refreshCount) unawaited(refreshPrayingNow());
+    final site = knownCampaign(widget.slug)?.siteSlug;
+    if (refreshCount && site != null) {
+      unawaited(app.prayer.refreshPrayingNow(site));
+    }
     developer.log('Session started at: $_openedAt', name: 'pray_screen');
   }
 
@@ -261,65 +270,44 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     _sessionPingTimer = null;
   }
 
-  /// One "still here" report. Best-effort and silent: a dropped ping only means
-  /// this session is briefly missing from a count.
+  /// One "still here" report, sent only while online (decision D20). A
+  /// dropped ping only means this session is briefly missing from a count.
   void _postSessionPing() {
+    final sessionId = _sessionId;
+    if (_openedAt == null || sessionId == null || !_sessionActive) return;
+    unawaited(
+      app.prayer.ping(
+        campaignKey: widget.slug,
+        sessionId: sessionId,
+        day: app.content.dayNumber(widget.slug, _date),
+        language: app.content.languageFor(widget.slug),
+      ),
+    );
+  }
+
+  /// Records the session that is ending: in the history, and through the
+  /// outbox to the server. A session left without the Amen button counts
+  /// only past the minimum; [explicit] (the button) always counts.
+  Future<void> _recordAmen(String slug, {bool explicit = false}) async {
     final openedAt = _openedAt;
     final sessionId = _sessionId;
-    if (openedAt == null || sessionId == null || !_sessionActive) return;
-    final now = DateTime.now();
-    final report = PrayerSessionReport(
+    if (openedAt == null || sessionId == null) return;
+    final seconds = DateTime.now().difference(openedAt).inSeconds;
+    if (!explicit && seconds <= _minimumDurationInSeconds) return;
+    await app.prayer.amen(
+      campaignKey: slug,
       sessionId: sessionId,
-      trackingId: '',
-      duration: now.difference(openedAt).inSeconds,
-      timestamp: now.toUtc().toIso8601String(),
-    );
-    final slug = widget.slug;
-    final date = _date;
-    unawaited(
-      postPrayerSession(slug: slug, date: date, report: report).catchError((
-        Object e,
-        StackTrace s,
-      ) {
-        developer.log(
-          'prayer session ping failed',
-          name: 'pray_screen',
-          error: e,
-          stackTrace: s,
-        );
-      }),
+      day: app.content.dayNumber(slug, _date),
+      language: app.content.languageFor(slug),
+      openedAt: openedAt,
+      seconds: seconds,
     );
   }
 
   void _recordAmenInBackground(String slug) {
-    final openedAt = _openedAt;
-    if (openedAt == null) return;
-    final now = DateTime.now();
-    final duration = now.difference(openedAt).inSeconds;
-    if (duration <= _minimumDurationInSeconds) return;
-    final timestamp = now.toUtc().toIso8601String();
-    final report = PrayerSessionReport(
-      sessionId: _sessionId ?? _generateId(),
-      trackingId: '',
-      duration: duration,
-      timestamp: timestamp,
-    );
-    final date = _date;
-    Future(() async {
-      try {
-        await postPrayerSession(slug: slug, date: date, report: report);
-        await recordPrayer(
-          PrayerRecord(
-            slug: slug,
-            durationSeconds: duration,
-            timestamp: timestamp,
-            openedAtTimestamp: openedAt.toUtc().toIso8601String(),
-          ),
-        );
-      } catch (e, s) {
-        // Best-effort background record; never surfaces to the user.
-        reportError(e, s, reason: 'prayer session record failed (background)');
-      }
+    _recordAmen(slug).catchError((Object e, StackTrace s) {
+      // Best-effort background record; never surfaces to the user.
+      reportError(e, s, reason: 'prayer session record failed (background)');
     });
   }
 
@@ -327,7 +315,6 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
       fetchPrayerContent(
         slug: widget.slug,
         date: _date,
-        language: widget.language,
         forceRefresh: forceRefresh,
       );
 
@@ -410,29 +397,18 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     );
   }
 
-  /// Capture the campaign start date from a resolved response so the previous
-  /// arrow can be bounded. Deferred past the current build frame to avoid
+  /// Capture the campaign's start date, from the campaign list, so the
+  /// previous arrow can be bounded. Deferred past the current build frame to avoid
   /// calling setState during the FutureBuilder build.
-  void _captureStartDate(String? raw) {
-    if (raw == null) return;
-    final parsed = DateTime.tryParse(raw);
-    if (parsed == null) return;
-    final start = _dateOnly(parsed);
+  void _captureStartDate(DateTime? startDate) {
+    if (startDate == null) return;
+    final start = _dateOnly(startDate);
     if (_campaignStartDate == start) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _campaignStartDate = start);
     });
   }
 
-  String _generateId() {
-    final ms = DateTime.now().millisecondsSinceEpoch.toRadixString(16);
-    final rand = Random().nextInt(0x7fffffff).toRadixString(16);
-    return '$ms-$rand';
-  }
-
-  /// The intro `campaign` block — the deep-linked/selected group, whose full
-  /// detail card is rendered below the Amen button. Returns null when no such
-  /// block carries campaign data.
   Future<void> _onAmen() async {
     if (_submitting || _amenFired) return;
     final openedAt = _openedAt;
@@ -441,28 +417,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     _sessionActive = false;
     _cancelSessionPings();
     setState(() => _submitting = true);
-    final now = DateTime.now();
-    final duration = now.difference(openedAt).inSeconds;
-    final timestamp = now.toUtc().toIso8601String();
-    final report = PrayerSessionReport(
-      sessionId: _sessionId ?? _generateId(),
-      trackingId: '',
-      duration: duration,
-      timestamp: timestamp,
-      // Only the explicit Amen raises an analytics event, matching the web page
-      // — the pings a running session makes are not each a prayer.
-      trackEvent: 'prayer_logged',
-    );
     try {
-      await postPrayerSession(slug: widget.slug, date: _date, report: report);
-      await recordPrayer(
-        PrayerRecord(
-          slug: widget.slug,
-          durationSeconds: duration,
-          timestamp: timestamp,
-          openedAtTimestamp: openedAt.toUtc().toIso8601String(),
-        ),
-      );
+      await _recordAmen(widget.slug, explicit: true);
     } catch (error, stackTrace) {
       // Recording the prayer is best-effort; failures must not interrupt the
       // user's experience. Log for local dev and report as a non-fatal.
@@ -495,11 +451,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   @override
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
-    final cacheKey = prayerContentCacheKey(
-      slug: widget.slug,
-      date: _date,
-      language: widget.language,
-    );
+    final cacheKey = prayerContentCacheKey(slug: widget.slug, date: _date);
     return SafeArea(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
@@ -539,7 +491,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
                     fetch: _load,
                     loading: (context) => const PrayerContentSkeleton(),
                     error: (context, retry) => PageContainer(
-                      child: _ErrorView(
+                      child: ErrorRetryView(
                         message: l10n.couldNotLoadPrayerContent,
                         onRetry: retry,
                       ),
@@ -557,8 +509,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
 
   /// One day's prayer: the action zone, then the information band.
   Widget _prayer(AppStrings l10n, PrayerContentResponse data) {
-    _captureStartDate(data.globalStartDate);
-    if (!data.hasContent || data.content.isEmpty) {
+    _captureStartDate(knownCampaign(widget.slug)?.startDate);
+    if (!data.hasContent) {
       return PageContainer(
         child: HyphenatedText(
           l10n.noPrayerContentAvailable,
@@ -571,9 +523,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     // full-bleed `mutedSurface` band so the change of zone is unmistakable and
     // the Amen clearly reads as the end of the prayer action rather than
     // another block in the flow.
-    final notices = data.metadata.copyrightNotices;
-    // The People Group of the Day is part of the prayer, between its parts —
-    // see [PrayerContentView].
+    final notices = data.copyrightNotices;
     final infoBlocks = <Widget>[
       if (notices.isNotEmpty)
         BlockSwap(
@@ -601,11 +551,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const PrayingNowBanner(),
-                PrayerContentView(
-                  response: data,
-                  // Under the group cards, the card says who this is for.
-                  showIntro: widget.header == null,
-                ),
+                PrayerContentView(response: data),
                 const SizedBox(height: AppSpacing.xxl),
                 ActionButton(
                   label: l10n.amen,
@@ -730,9 +676,7 @@ class _DateNavigatorState extends State<_DateNavigator> {
             children: [
               IconButton(
                 icon: TriangleIcon(
-                  direction: isRtl
-                      ? TriangleDirection.right
-                      : TriangleDirection.left,
+                  direction: TriangleDirection.start,
                   color: widget.canGoPrevious
                       ? context.palette.primary
                       : context.palette.textMuted,
@@ -809,9 +753,7 @@ class _DateNavigatorState extends State<_DateNavigator> {
               ),
               IconButton(
                 icon: TriangleIcon(
-                  direction: isRtl
-                      ? TriangleDirection.left
-                      : TriangleDirection.right,
+                  direction: TriangleDirection.end,
                   color: widget.canGoNext
                       ? context.palette.primary
                       : context.palette.onPrimary,
@@ -862,27 +804,6 @@ class _CopyrightNotices extends StatelessWidget {
               ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.lg,
-        children: [
-          HyphenatedText(message, textAlign: TextAlign.center),
-          ActionButton(label: AppStrings.of(context).retry, onPressed: onRetry),
-        ],
       ),
     );
   }

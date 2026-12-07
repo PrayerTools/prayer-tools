@@ -9,6 +9,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import 'app_icon.dart';
+import 'closable_dialog.dart';
 import 'hyphenated_text.dart';
 
 /// Shows the single share surface for a campaign: a QR code of [url] for
@@ -63,59 +64,41 @@ class ShareCampaignModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    return Dialog(
-      backgroundColor: context.palette.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.md),
-      ),
-      child: SingleChildScrollView(
-        // Scrolls when large accessibility font scales make the caption
-        // taller than the dialog; shrink-wraps otherwise.
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Align(
-              alignment: AlignmentDirectional.topEnd,
-              child: IconButton(
-                icon: Icon(Icons.close, color: context.palette.primary),
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-            QrImageView(
-              data: url,
-              version: QrVersions.auto,
-              // Shrink on short viewports so a scannable code stays fully
-              // visible without scrolling (the QR itself never scales with
-              // font size, only the caption does).
-              size: math.min(240.0, MediaQuery.sizeOf(context).height * 0.4),
-              backgroundColor: context.palette.white,
-              eyeStyle: QrEyeStyle(
-                eyeShape: QrEyeShape.square,
-                color: context.palette.primary,
-              ),
-              dataModuleStyle: QrDataModuleStyle(
-                dataModuleShape: QrDataModuleShape.square,
-                color: context.palette.primary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            HyphenatedText(
-              l.scanToPray(campaignName),
-              style: AppTypography.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            ActionButton.fullWidth(
-              label: l.shareLink,
-              icon: AppIcon(AppIconName.share, color: context.palette.white),
-              onPressed: () => _shareLink(context),
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
+    return ClosableDialog(
+      // A QR code scans best dark on white, so this dialog stays light.
+      alwaysLight: true,
+      builder: (context) => [
+        QrImageView(
+          data: url,
+          version: QrVersions.auto,
+          // Shrink on short viewports so a scannable code stays fully
+          // visible without scrolling (the QR itself never scales with
+          // font size, only the caption does).
+          size: math.min(240.0, MediaQuery.sizeOf(context).height * 0.4),
+          backgroundColor: context.palette.white,
+          eyeStyle: QrEyeStyle(
+            eyeShape: QrEyeShape.square,
+            color: context.palette.primary,
+          ),
+          dataModuleStyle: QrDataModuleStyle(
+            dataModuleShape: QrDataModuleShape.square,
+            color: context.palette.primary,
+          ),
         ),
-      ),
+        const SizedBox(height: AppSpacing.lg),
+        HyphenatedText(
+          l.scanToPray(campaignName),
+          style: AppTypography.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        ActionButton.fullWidth(
+          label: l.shareLink,
+          icon: AppIcon(AppIconName.share, color: context.palette.white),
+          onPressed: () => _shareLink(context),
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
     );
   }
 }

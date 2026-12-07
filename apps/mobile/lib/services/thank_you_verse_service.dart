@@ -8,7 +8,7 @@ const _assetPath = 'assets/thank_you_verses.json';
 const _indexKey = 'thank_you_verse_index';
 
 /// Locale the verses fall back to when the active locale is missing from the
-/// asset — every locale in [appLanguages] is present, so this only guards
+/// asset — every locale in [appLocales] is present, so this only guards
 /// against a locale being added to the app before the asset is regenerated.
 const _fallbackLanguageCode = 'en';
 

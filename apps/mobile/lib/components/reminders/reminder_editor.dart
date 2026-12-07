@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
-import '../../services/reminders_controller.dart';
+import '../../models/prayer_time.dart';
+import '../../state/app_state.dart';
 import '../../services/reminders_notifications.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
@@ -11,7 +12,7 @@ import '../misc/hyphenated_text.dart';
 
 Future<void> showReminderEditor(
   BuildContext context, {
-  Reminder? existing,
+  PrayerTime? existing,
 }) async {
   // The sheet pops with `true` when it just saved the user's first reminder and
   // we should nudge for exact-alarm permission. We show that prompt here — after
@@ -35,19 +36,18 @@ Future<void> showReminderEditor(
 class _ReminderEditorSheet extends StatelessWidget {
   const _ReminderEditorSheet({this.existing});
 
-  final Reminder? existing;
+  final PrayerTime? existing;
 
-  Future<void> _onSaved(BuildContext context, Reminder next) async {
+  Future<void> _onSaved(BuildContext context, PrayerTime next) async {
     final messenger = ScaffoldMessenger.of(context);
     final l = AppStrings.of(context);
     // Capture before adding: is this the user's very first reminder?
-    final wasFirstReminder =
-        existing == null && (remindersController.value?.list.isEmpty ?? true);
+    final wasFirstReminder = existing == null && app.prayerTimes.value.isEmpty;
     final granted = await ensureNotificationPermission();
     if (existing == null) {
-      await addReminder(next);
+      await app.prayerTimes.add(next);
     } else {
-      await updateReminder(next);
+      await app.prayerTimes.update(next);
     }
     if (!context.mounted) return;
     if (!granted) {
@@ -66,7 +66,7 @@ class _ReminderEditorSheet extends StatelessWidget {
   Future<void> _onDelete(BuildContext context) async {
     final r = existing;
     if (r == null) return;
-    await deleteReminder(r.id);
+    await app.prayerTimes.remove(r.id);
     if (context.mounted) Navigator.of(context).pop();
   }
 
@@ -84,7 +84,7 @@ class _ReminderEditorSheet extends StatelessWidget {
           AppSpacing.xxl,
         ),
         child: ReminderForm(
-          initialReminder: existing,
+          initial: existing,
           onSaved: (r) => _onSaved(context, r),
           onDelete: existing == null ? null : () => _onDelete(context),
         ),

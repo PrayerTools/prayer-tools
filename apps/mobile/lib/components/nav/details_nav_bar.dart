@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_palette.dart';
-import '../misc/triangle_icon.dart';
+import 'back_triangle_button.dart';
 import 'nav_bar_title.dart';
 
 class DetailsNavBar extends StatelessWidget implements PreferredSizeWidget {
@@ -48,17 +48,7 @@ class DetailsNavBar extends StatelessWidget implements PreferredSizeWidget {
       // content leaves or reaches its top, over and over in an iOS bounce.
       notificationPredicate: (_) => false,
       leading: onBack != null
-          ? IconButton(
-              icon: TriangleIcon(
-                color: context.palette.text,
-                direction: Directionality.of(context) == TextDirection.rtl
-                    ? TriangleDirection.right
-                    : TriangleDirection.left,
-                size: 12,
-              ),
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: onBack,
-            )
+          ? BackTriangleButton(color: context.palette.text, onPressed: onBack)
           : null,
       centerTitle: true,
       title: NavBarTitle(

@@ -11,9 +11,9 @@ import '../strings/app_strings.dart';
 import '../layouts/page_scaffold.dart';
 import '../router.dart';
 import '../services/prayer_content_service.dart';
-import '../services/locale_controller.dart';
 import '../services/pray_override_controller.dart';
-import '../services/subscribed_campaigns_controller.dart';
+import '../state/app_state.dart';
+import '../state/subscribed_campaigns.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../theme/campaign_theme.dart';
@@ -44,22 +44,22 @@ class _PrayScreenState extends State<PrayScreen> {
   @override
   void initState() {
     super.initState();
-    _shownSlug = campaignsController.value.active?.slug;
+    _shownSlug = app.campaigns.value.active?.slug;
     _prefetchAround(_shownSlug);
-    campaignsController.addListener(_onGroupsChanged);
+    app.campaigns.state.addListener(_onGroupsChanged);
     appRouter.routerDelegate.addListener(_onRouteChanged);
   }
 
   @override
   void dispose() {
     _settle?.cancel();
-    campaignsController.removeListener(_onGroupsChanged);
+    app.campaigns.state.removeListener(_onGroupsChanged);
     appRouter.routerDelegate.removeListener(_onRouteChanged);
     super.dispose();
   }
 
   void _onGroupsChanged() {
-    final slug = campaignsController.value.active?.slug;
+    final slug = app.campaigns.value.active?.slug;
     _settle?.cancel();
     if (slug == _shownSlug) return;
     // Started now, not once the tab rebuilds: by the time the user looks, the
@@ -76,7 +76,7 @@ class _PrayScreenState extends State<PrayScreen> {
   void _onRouteChanged() {
     if (_settle?.isActive != true || !_isOnPrayRoute()) return;
     _settle!.cancel();
-    _show(campaignsController.value.active?.slug);
+    _show(app.campaigns.value.active?.slug);
   }
 
   void _show(String? slug) {
@@ -89,17 +89,16 @@ class _PrayScreenState extends State<PrayScreen> {
   /// waits on the network. One request at a time, [slug]'s first.
   Future<void> _prefetchAround(String? slug) async {
     if (slug == null) return;
-    final list = campaignsController.value.list;
+    final list = app.campaigns.value.list;
     final i = list.indexWhere((g) => g.slug == slug);
     final slugs = [
       slug,
       if (i > 0) list[i - 1].slug,
       if (i >= 0 && i < list.length - 1) list[i + 1].slug,
     ];
-    final language = localeController.value.languageCode;
     final today = DateTime.now();
     for (final s in slugs) {
-      await prefetchPrayer(slug: s, date: today, language: language);
+      await prefetchPrayer(slug: s, date: today);
     }
   }
 
@@ -111,7 +110,7 @@ class _PrayScreenState extends State<PrayScreen> {
       valueListenable: prayOverrideController,
       builder: (context, override, _) {
         return ValueListenableBuilder<SubscribedCampaigns>(
-          valueListenable: campaignsController,
+          valueListenable: app.campaigns.state,
           builder: (context, groups, _) {
             // The shown group, unless it has since been removed.
             final shown = groups.contains(_shownSlug ?? '')
@@ -126,16 +125,15 @@ class _PrayScreenState extends State<PrayScreen> {
             // user's own groups, and the group on screen is not one of them
             // (its prayer then carries its own introduction).
             final cards = override == null ? _buildCards(groups) : null;
-            return ValueListenableBuilder<Locale>(
-              valueListenable: localeController,
-              builder: (context, locale, _) => CampaignTheme(
+            return ValueListenableBuilder<String>(
+              valueListenable: app.language.code,
+              builder: (context, language, _) => CampaignTheme(
                 brand: campaignBrandFor(slug),
                 child: PrayerSessionView(
                   // Kept for every group: a change of group hands the view the
                   // new slug, and only the prayer under the cards fades.
-                  key: ValueKey('pray-${locale.languageCode}'),
+                  key: ValueKey('pray-$language'),
                   slug: slug,
-                  language: locale.languageCode,
                   initialDate: override?.date,
                   isActive: _isOnPrayRoute,
                   inPrayTab: true,
@@ -162,7 +160,7 @@ class _PrayScreenState extends State<PrayScreen> {
         key: ValueKey(groups.list.map((g) => g.slug).join(',')),
         groups: groups.list,
         activeSlug: groups.active?.slug,
-        onFocus: (g) => setActiveCampaign(g.slug),
+        onFocus: (g) => app.campaigns.setActive(g.slug),
       ),
     );
   }

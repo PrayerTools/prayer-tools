@@ -6,16 +6,28 @@ components are ported from the DOXA prayer app
 v3.prayer.tools: cream and navy, an orange brand colour, the system font and a
 dark theme. See [docs/PLAN.md](docs/PLAN.md) for the plan and decisions.
 
-**There is no server behind the app yet.** Everything runs on bundled sample
-data until the data layer is designed (see "Data" below).
+The app talks to the public server's `/v1` API, works offline first, and
+keeps its state in SQLite. See "Data" below and
+[docs/data-layer.md](docs/data-layer.md) for the decisions behind it.
 
 ## Running
 
 ```bash
-flutter run            # any device or simulator
+flutter run                                        # staging: v3.prayer.tools
+flutter run --dart-define=PT_BASE_HOST=localhost:3031   # a local server
+flutter run --dart-define=PT_BASE_HOST=sample           # recorded sample data, no server
 flutter test
 flutter analyze
+dart run build_runner build --delete-conflicting-outputs  # after changing lib/data/db/
 ```
+
+Production builds (`--dart-define=APP_ENV=production`) use `prayer.tools`;
+every other build uses the staging server `v3.prayer.tools`. `PT_BASE_HOST`
+overrides either, and is the server's `PT_SITE_BASE_HOST`: the API is `api.<base>`
+and each site `<slug>.<base>`. A local server is reached over HTTP (on the iOS
+simulator, `*.localhost` resolves to the Mac). The Debug screen can switch
+server at runtime; that clears the device's data and takes effect on the next
+launch.
 
 There are no build flavors. Bundle / application ID: `tools.prayer.app`.
 
@@ -47,24 +59,40 @@ xcrun simctl openurl booted "prayertools:///debug/skip-onboarding"
 adb shell am start -a android.intent.action.VIEW -d "prayertools:///gallery" tools.prayer.app
 ```
 
-`/debug/skip-onboarding` finishes onboarding with the first two sample
+`/debug/skip-onboarding` finishes onboarding following the first two live
 campaigns and opens Home. Debug also has "Reset onboarding".
 
 ## Data
 
-- `lib/data/repositories.dart` defines `CampaignRepository` and
-  `PrayerContentRepository`; the app reads campaigns and prayer content only
-  through them.
-- `lib/data/sample/` implements them from `assets/sample/campaigns.json` and
-  `assets/sample/prayer_days.json` (the server's block format; `{{name}}` is
-  replaced with the campaign name).
+Decisions and the server behaviour they rest on are in
+[docs/data-layer.md](docs/data-layer.md). In short:
+
+- **Repositories** (`lib/data/repositories.dart`) are the border with the
+  server: `CampaignRepository`, `PrayerContentRepository` and
+  `AccountRepository`. `lib/data/api/` implements them over `/v1` (and each
+  site's `/api/view` for campaign pages); `lib/data/sample/` implements them
+  from recorded responses in `assets/sample/api/`, for tests and for running
+  with `PT_BASE_HOST=sample`. Re-record after reseeding or an API change, from
+  the repo root: `bun run scripts/record-mobile-sample.ts [site base host]`.
+- **Areas** (`lib/state/`) hold the logic and the state, one class each:
+  `IdentityArea` (device registration), `Outbox` (changes on their way to the
+  server, one ordered queue per site), `SubscribedCampaignsArea`,
+  `PrayerTimesArea` (prayer times in the server's commitment shape),
+  `PrayerArea` (pings, amens, history), `PrayerContentArea` (day numbers,
+  languages, the week ahead stored on the device) and `SyncArea` (the
+  `/v1/me/subscriptions` pull). `AppState` builds them once; screens reach
+  them through `app`.
+- **Storage** is SQLite through `drift` (`lib/data/db/app_database.dart`), plus
+  SharedPreferences for small settings. Public `GET` responses are kept in the
+  database, so campaigns and stored prayers open offline.
+- Nothing is sent until onboarding ends; the device then registers an
+  anonymous account and sends what was queued.
+- Every campaign (main, side and past) is its own card, keyed
+  `<site>~<campaign>`. Prayer days are numbered by the API; the app maps a
+  date to a day from the campaign's start date and cadence, or from the
+  person's own start on a personal-start campaign.
 - `lib/data/memory_cache.dart` keeps loaded values in memory so screens paint
   without a skeleton when the data is already loaded.
-- Subscriptions, reminders, saved prayers, prayer history and onboarding state
-  are stored on the device, as in DOXA. News signup is shown but sends nothing.
-
-To connect a server, implement the two repository interfaces and assign them
-in `repositories.dart`.
 
 ## Strings
 
@@ -140,6 +168,6 @@ artwork when it is available.
 
 ## Not included yet
 
-Map, glossary, update prompt, Firebase Crashlytics, OneSignal push, analytics,
+Glossary, update prompt, Firebase Crashlytics, OneSignal push, analytics,
 referral/install tracking, feedback form, account and storage settings, and
 languages other than English.

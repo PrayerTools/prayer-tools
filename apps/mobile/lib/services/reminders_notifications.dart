@@ -11,12 +11,41 @@ import 'package:timezone/timezone.dart' as tz;
 import '../strings/app_strings.dart';
 import 'app_log.dart';
 import 'locale_controller.dart';
-import 'reminders_controller.dart';
-import 'subscribed_campaigns_controller.dart';
+import '../models/prayer_time.dart';
+import '../state/app_state.dart';
 
 const String _androidChannelId = 'prayer_reminders';
 const String _androidChannelName = 'Prayer Reminders';
 const String _androidChannelDescription = 'Scheduled reminders to pray.';
+
+/// How every reminder notification looks and sounds, on both platforms.
+const NotificationDetails _reminderDetails = NotificationDetails(
+  android: AndroidNotificationDetails(
+    _androidChannelId,
+    _androidChannelName,
+    channelDescription: _androidChannelDescription,
+    importance: Importance.high,
+    priority: Priority.high,
+  ),
+  iOS: DarwinNotificationDetails(
+    presentAlert: true,
+    presentBadge: true,
+    presentSound: true,
+    // iOS only puts a badge on the app icon when a notification carries a
+    // badge number — presentBadge alone does nothing without it. Local
+    // notifications can't increment, so every reminder sets the badge to 1
+    // ("something's waiting"); it's cleared when the app next opens
+    // (see clearNotificationBadge, called from AppShell).
+    badgeNumber: 1,
+  ),
+);
+
+/// Exact alarms when the app may use them, so reminders fire at the chosen
+/// minute; inexact otherwise, since asking for exact without the permission
+/// throws and schedules nothing.
+AndroidScheduleMode _scheduleMode({required bool canExact}) => canExact
+    ? AndroidScheduleMode.exactAllowWhileIdle
+    : AndroidScheduleMode.inexactAllowWhileIdle;
 
 final FlutterLocalNotificationsPlugin _plugin =
     FlutterLocalNotificationsPlugin();
@@ -183,16 +212,19 @@ Future<void> initRemindersNotifications() async {
     reminderTapPayload.value = launch?.notificationResponse?.payload;
   }
 
-  // Reschedule when the user changes locale so notification copy follows.
-  localeController.addListener(_onLocaleChanged);
+  // Reschedule when the user changes locale so notification copy follows,
+  // and whenever prayer times or followed campaigns change.
+  localeController.addListener(_rescheduleFromState);
+  app.prayerTimes.state.addListener(_rescheduleFromState);
+  app.campaigns.state.addListener(_rescheduleFromState);
 
   _initialized = true;
 }
 
-void _onLocaleChanged() {
-  final list = remindersController.value?.list ?? const <Reminder>[];
-  // Fire-and-forget — ValueNotifier listeners are sync, scheduling is async.
-  rescheduleAllReminders(list);
+/// Reschedules from the app's prayer times. Fire-and-forget: listeners are
+/// sync, scheduling is async.
+void _rescheduleFromState() {
+  rescheduleAllReminders(app.prayerTimes.value);
 }
 
 /// Asks the OS for permission to post notifications. Returns whether the
@@ -289,17 +321,15 @@ Future<bool> promptEnableExactAlarms() async {
 
   final granted = await exactAlarmsAuthorized();
   exactAlarmsBlocked.value = !granted;
-  if (granted) {
-    await rescheduleAllReminders(
-      remindersController.value?.list ?? const <Reminder>[],
-    );
-  }
+  if (granted) await rescheduleAllReminders(app.prayerTimes.value);
   return granted;
 }
 
 /// Cancels every scheduled reminder notification and reschedules one per
-/// distinct (campaign, weekday, hour, minute) slot across all enabled
-/// reminders.
+/// distinct (campaign, weekday, hour, minute) slot across every prayer time
+/// that repeats weekly (decision D27: monthly and date-based prayer times get
+/// no reminder until the scheduler is rebuilt), isn't paused, and belongs to
+/// a campaign still open.
 ///
 /// The slug is part of the key on purpose. Two reminders for the *same* group
 /// at the same time still collapse into a single alert — they mean the same
@@ -311,7 +341,7 @@ Future<bool> promptEnableExactAlarms() async {
 /// the newer list supersedes it. Without this two runs interleave across their
 /// awaits and an older run can schedule its stale slots after a newer run's
 /// cancelAll, so a reminder just turned off keeps firing.
-Future<void> rescheduleAllReminders(List<Reminder> all) {
+Future<void> rescheduleAllReminders(List<PrayerTime> all) {
   final generation = ++_rescheduleGeneration;
   final run = _rescheduleQueue.then((_) async {
     if (generation != _rescheduleGeneration) return;
@@ -325,45 +355,20 @@ Future<void> rescheduleAllReminders(List<Reminder> all) {
 Future<void> _rescheduleQueue = Future<void>.value();
 int _rescheduleGeneration = 0;
 
-Future<void> _rescheduleAllReminders(List<Reminder> all) async {
+Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   if (!_initialized) await initRemindersNotifications();
   await _plugin.cancelAll();
 
   final slots = reminderNotificationSlots(all);
   if (slots.isEmpty) return;
 
-  // Prefer exact alarms so reminders fire at the chosen minute, but fall back
-  // to inexact scheduling when the permission isn't granted — otherwise the
-  // plugin throws ExactAlarmPermissionException and nothing gets scheduled at
-  // all. Also refresh the notifier so the warning banner reflects reality.
+  // Also refreshes the notifier, so the warning banner reflects reality.
   final canExact = await exactAlarmsAuthorized();
   exactAlarmsBlocked.value = !canExact;
-  final scheduleMode = canExact
-      ? AndroidScheduleMode.exactAllowWhileIdle
-      : AndroidScheduleMode.inexactAllowWhileIdle;
+  final scheduleMode = _scheduleMode(canExact: canExact);
 
   final l = const AppStrings();
   final title = l.reminderNotificationTitle;
-
-  final androidDetails = AndroidNotificationDetails(
-    _androidChannelId,
-    _androidChannelName,
-    channelDescription: _androidChannelDescription,
-    importance: Importance.high,
-    priority: Priority.high,
-  );
-  const iosDetails = DarwinNotificationDetails(
-    presentAlert: true,
-    presentBadge: true,
-    presentSound: true,
-    // iOS only puts a badge on the app icon when a notification carries a
-    // badge number — presentBadge alone does nothing without it. Local
-    // notifications can't increment, so every reminder sets the badge to 1
-    // ("something's waiting"); it's cleared when the app next opens
-    // (see clearNotificationBadge, called from AppShell).
-    badgeNumber: 1,
-  );
-  final details = NotificationDetails(android: androidDetails, iOS: iosDetails);
 
   for (final entry in slots.entries) {
     final id = entry.key;
@@ -372,7 +377,7 @@ Future<void> _rescheduleAllReminders(List<Reminder> all) async {
     // Naming the group is what makes a stack of same-minute reminders
     // readable; a reminder whose group has since been removed falls back to
     // the generic copy rather than showing a blank name.
-    final name = campaignsController.value.bySlug(slot.slug)?.name;
+    final name = app.campaigns.value.bySlug(slot.slug)?.name;
     final body = name == null
         ? l.reminderNotificationBody
         : l.reminderNotificationBodyForGroup(name);
@@ -382,7 +387,7 @@ Future<void> _rescheduleAllReminders(List<Reminder> all) async {
         title: title,
         body: body,
         scheduledDate: fireAt,
-        notificationDetails: details,
+        notificationDetails: _reminderDetails,
         androidScheduleMode: scheduleMode,
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         // The tapped notification routes to this group's prayer, so the slug
@@ -400,20 +405,27 @@ Future<void> _rescheduleAllReminders(List<Reminder> all) async {
 /// group, weekday and time survive into what is actually delivered.
 typedef ReminderSlot = ({String slug, int weekday, int hour, int minute});
 
-/// The distinct notification slots across every enabled reminder, keyed by the
-/// id each will be scheduled under. Same-group duplicates collapse because
-/// they land on the same key; different groups at the same minute do not.
+/// The distinct notification slots across every prayer time that reminds,
+/// keyed by the id each will be scheduled under. Same-campaign duplicates
+/// collapse because they land on the same key; different campaigns at the
+/// same minute do not.
 @visibleForTesting
-Map<int, ReminderSlot> reminderNotificationSlots(List<Reminder> all) {
+Map<int, ReminderSlot> reminderNotificationSlots(
+  List<PrayerTime> all, {
+  bool Function(String campaignKey)? isOpen,
+}) {
+  final open =
+      isOpen ?? (key) => app.campaigns.value.bySlug(key)?.isOpen ?? false;
   final slots = <int, ReminderSlot>{};
-  for (final r in all) {
-    if (!r.enabled) continue;
-    for (final weekday in r.weekdays) {
-      slots[_notificationId(r.slug, weekday, r.hour, r.minute)] = (
-        slug: r.slug,
+  for (final t in all) {
+    final weekdays = t.weekdays;
+    if (t.paused || weekdays == null || !open(t.campaignKey)) continue;
+    for (final weekday in weekdays) {
+      slots[_notificationId(t.campaignKey, weekday, t.hour, t.minute)] = (
+        slug: t.campaignKey,
         weekday: weekday,
-        hour: r.hour,
-        minute: r.minute,
+        hour: t.hour,
+        minute: t.minute,
       );
     }
   }
@@ -463,20 +475,6 @@ Future<void> scheduleTestReminderNotification({int inSeconds = 10}) async {
   if (!_initialized) await initRemindersNotifications();
 
   final l = const AppStrings();
-  final androidDetails = AndroidNotificationDetails(
-    _androidChannelId,
-    _androidChannelName,
-    channelDescription: _androidChannelDescription,
-    importance: Importance.high,
-    priority: Priority.high,
-  );
-  const iosDetails = DarwinNotificationDetails(
-    presentAlert: true,
-    presentBadge: true,
-    presentSound: true,
-    badgeNumber: 1,
-  );
-  final details = NotificationDetails(android: androidDetails, iOS: iosDetails);
 
   final fireAt = tz.TZDateTime.now(tz.local).add(Duration(seconds: inSeconds));
   final canExact = await exactAlarmsAuthorized();
@@ -485,10 +483,8 @@ Future<void> scheduleTestReminderNotification({int inSeconds = 10}) async {
     title: l.reminderNotificationTitle,
     body: l.reminderNotificationBody,
     scheduledDate: fireAt,
-    notificationDetails: details,
-    androidScheduleMode: canExact
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle,
+    notificationDetails: _reminderDetails,
+    androidScheduleMode: _scheduleMode(canExact: canExact),
     payload: 'pray',
   );
   developer.log(
