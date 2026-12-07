@@ -3,7 +3,7 @@
 // never resolves as a site.
 import { sql } from 'kysely'
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
-import { CHAMPION_TAG, normalizeEmail, PLATFORM_NEWS_WORDING_VERSION, PURPOSE_CHAMPION_UPDATES, PURPOSE_GO_NEWS, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact, type ConsentCapture } from '@prayertools/shared/crm'
+import { CHAMPION_TAG, normalizeEmail, PLATFORM_NEWS_WORDING_VERSION, PURPOSE_CHAMPION_UPDATES, PURPOSE_GO_NEWS, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact, withdrawNewsForRemoval, type ConsentCapture } from '@prayertools/shared/crm'
 import { accountByEmail, linkContactToAccount, type Account } from '@prayertools/shared/accounts'
 import { GO_CRM_PURPOSE_LISTS, queueGoCrm } from '@prayertools/shared/go-crm'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
@@ -89,6 +89,17 @@ export async function setNews(account: Account & { email: string }, purpose: New
     if (await setConsent(tx, contact.channelId, purpose, true, full)) {
       await queueGoCrm(tx, { kind: 'subscribe', channelId: contact.channelId, contactId: contact.contactId, lists: [GO_CRM_PURPOSE_LISTS[purpose]!] }, { orgId })
     }
+  })
+}
+
+// Before an account is deleted: withdraws both news lists on every staff-org
+// address that holds them for the account, linked to it or not, so the Gospel
+// Ambition CRM unsubscribes each one.
+export async function withdrawNewsForAccountRemoval(userId: string, email: string | null, capture: Omit<ConsentCapture, 'wording' | 'addressLeaving'>): Promise<void> {
+  await withOrg(useDb(), await staffOrgId(), async (tx) => {
+    const ids = new Set<string>()
+    for (const purpose of NEWS_PURPOSES) for (const id of await newsChannels(tx, userId, email, purpose)) ids.add(id)
+    for (const id of ids) await withdrawNewsForRemoval(tx, id, capture)
   })
 }
 

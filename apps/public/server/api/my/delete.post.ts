@@ -4,16 +4,19 @@
 import { withOrg } from '@prayertools/shared/db/scope'
 import { deleteSubscriptionData } from '@prayertools/shared/subscriptions'
 import { deleteChannelIfUnused, withdrawNewsForRemoval } from '@prayertools/shared/crm'
-import { deleteAccountOnRequest } from '@prayertools/shared/accounts'
+import { accountById, deleteAccountOnRequest } from '@prayertools/shared/accounts'
 import { useDb } from '../../utils/db'
 import { limit } from '../../utils/request'
 import { accountSiteIds, personSubscriptions } from '../../utils/my'
 import { endAccountSession, requireSessionUser } from '../../utils/account-session'
+import { withdrawNewsForAccountRemoval } from '../../utils/staff'
 
 export default defineEventHandler(async (event) => {
   limit(event, 'my-delete', 3, 60_000)
   const userId = await requireSessionUser(event)
   const orgIds = await accountSiteIds(userId)
+  const account = await accountById(useDb(), userId)
+  await withdrawNewsForAccountRemoval(userId, account?.email ?? null, { surface: 'my_prayer', source: 'account_deleted' })
   for (const s of await personSubscriptions(userId)) {
     await withOrg(useDb(), s.org_id, tx => deleteSubscriptionData(tx, s.id))
   }
