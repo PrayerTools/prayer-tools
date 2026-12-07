@@ -57,7 +57,7 @@ export async function claimEmailChannel(tx: Tx, email: string): Promise<{ id: st
   if (!valid) throw Object.assign(new Error('Invalid email'), { statusCode: 400 })
   await tx
     .insertInto('crm_channels')
-    .values({ channel_type: 'email', value: email.trim(), normalized_value: normalized })
+    .values({ channel_type: 'email', value: normalized, normalized_value: normalized })
     .onConflict(oc => oc.doNothing())
     .execute()
   return await tx
@@ -68,19 +68,45 @@ export async function claimEmailChannel(tx: Tx, email: string): Promise<{ id: st
     .executeTakeFirstOrThrow()
 }
 
-export async function findContactByEmail(tx: Tx, email: string): Promise<{ contactId: string, channelId: string } | null> {
-  const { normalized } = normalizeEmail(email)
-  const row = await tx
+// A contact's primary email is its first email link by (is_primary,
+// sort_order, id), as `primaryEmailOf` reads it. These subqueries pick it for
+// the contact whose id is in column `record`: the link's id, and its plain address.
+function primaryEmailLink<T>(record: string, column: string) {
+  return sql<T>`(
+    SELECT ${sql.ref(column)} FROM crm_contact_channels p JOIN crm_channels pc ON pc.id = p.channel_id
+    WHERE p.record_id = ${sql.ref(record)} AND pc.channel_type = 'email'
+    ORDER BY p.is_primary DESC, p.sort_order ASC, p.id ASC LIMIT 1)`
+}
+export const primaryEmailLinkId = (record: string) => primaryEmailLink<string>(record, 'p.id')
+export const primaryEmailAddress = (record: string) => primaryEmailLink<string | null>(record, 'pc.normalized_value')
+
+// The site's contacts whose primary email is the address, oldest first. An
+// address a contact holds only as a second email never matches that contact,
+// nor does a contact linked to an account that has another address.
+async function primaryContacts(tx: Tx, normalized: string) {
+  return await tx
     .selectFrom('crm_channels as ch')
     .innerJoin('crm_contact_channels as cc', 'cc.channel_id', 'ch.id')
     .innerJoin('records_entries as r', 'r.id', 'cc.record_id')
-    .select(['r.id as contactId', 'ch.id as channelId'])
+    .leftJoin('users as u', 'u.id', 'r.user_id')
+    .select(['r.id as contactId', 'ch.id as channelId', 'r.name as name', 'r.data as data'])
     .where('ch.channel_type', '=', 'email')
     .where('ch.normalized_value', '=', normalized)
     .where('r.record_type', '=', 'contacts')
+    .where('cc.id', '=', primaryEmailLinkId('r.id'))
+    .where(eb => eb.or([eb('r.user_id', 'is', null), eb(sql`lower(btrim(u.email))`, '=', normalized)]))
     .orderBy('r.created_at', 'asc')
-    .executeTakeFirst()
-  return row ?? null
+    .orderBy('r.id', 'asc')
+    .execute()
+}
+
+export async function contactsByEmail(tx: Tx, email: string): Promise<{ contactId: string, channelId: string }[]> {
+  const rows = await primaryContacts(tx, normalizeEmail(email).normalized)
+  return rows.map(r => ({ contactId: r.contactId, channelId: r.channelId }))
+}
+
+export async function findContactByEmail(tx: Tx, email: string): Promise<{ contactId: string, channelId: string } | null> {
+  return (await contactsByEmail(tx, email))[0] ?? null
 }
 
 async function activity(tx: Tx, recordId: string, action: string, opts: { note?: string, fieldKey?: string, old?: unknown, new?: unknown, label?: string } = {}) {
@@ -105,21 +131,16 @@ export interface UpsertContactInput {
   data?: Record<string, unknown>
   source?: string
   actorLabel?: string
+  // Contacts holding the address that belong to someone else; they are passed over.
+  skip?: string[]
 }
 
-// Creates or reuses the site's contact for an email address. Existing
-// contacts keep their name unless it is empty; new custom answers are merged
-// into the record's data.
+// Creates or reuses the site's contact for an email address: the oldest one
+// whose primary email it is. Existing contacts keep their name unless it is
+// empty; new custom answers are merged into the record's data.
 export async function upsertContact(tx: Tx, input: UpsertContactInput): Promise<{ contactId: string, channelId: string, created: boolean, verified: boolean }> {
   const channel = await claimEmailChannel(tx, input.email)
-  const existing = await tx
-    .selectFrom('crm_contact_channels as cc')
-    .innerJoin('records_entries as r', 'r.id', 'cc.record_id')
-    .select(['r.id', 'r.name', 'r.data'])
-    .where('cc.channel_id', '=', channel.id)
-    .where('r.record_type', '=', 'contacts')
-    .orderBy('r.created_at', 'asc')
-    .executeTakeFirst()
+  const existing = (await primaryContacts(tx, channel.normalized_value)).find(c => !input.skip?.includes(c.contactId))
   const name = (input.name ?? '').trim().slice(0, 200)
   if (existing) {
     const data = { ...(existing.data as Record<string, unknown> ?? {}), ...(input.data ?? {}) }
@@ -130,9 +151,9 @@ export async function upsertContact(tx: Tx, input: UpsertContactInput): Promise<
         data: sql`${JSON.stringify(data)}::text::jsonb`,
         updated_at: new Date()
       })
-      .where('id', '=', existing.id)
+      .where('id', '=', existing.contactId)
       .execute()
-    return { contactId: existing.id, channelId: channel.id, created: false, verified: channel.verified }
+    return { contactId: existing.contactId, channelId: channel.id, created: false, verified: channel.verified }
   }
   const record = await tx
     .insertInto('records_entries')
@@ -164,15 +185,18 @@ export async function markChannelVerified(tx: Tx, channelId: string): Promise<vo
     .execute()
 }
 
+// The contact's primary email as the plain address mail is sent to and the
+// block list is checked with.
 export async function primaryEmailOf(tx: Tx, contactId: string): Promise<{ channelId: string, email: string, verified: boolean } | null> {
   const row = await tx
     .selectFrom('crm_contact_channels as cc')
     .innerJoin('crm_channels as ch', 'ch.id', 'cc.channel_id')
-    .select(['ch.id as channelId', 'ch.value as email', 'ch.verified as verified'])
+    .select(['ch.id as channelId', 'ch.normalized_value as email', 'ch.verified as verified'])
     .where('cc.record_id', '=', contactId)
     .where('ch.channel_type', '=', 'email')
     .orderBy('cc.is_primary', 'desc')
     .orderBy('cc.sort_order', 'asc')
+    .orderBy('cc.id', 'asc')
     .executeTakeFirst()
   return row ?? null
 }
@@ -273,15 +297,15 @@ export async function setContactName(tx: Tx, contactId: string, name: string): P
   return true
 }
 
-// Makes `email` the contact's primary address. Consent given at the old
-// address carries over with its original wording; the old address is
-// unlinked and removed when nothing else uses it.
+// Makes `email` the contact's one email address. Consent given at the old
+// primary address carries over with its original wording; every other address
+// is unlinked and removed when nothing else uses it.
 export async function replaceContactEmail(tx: Tx, contactId: string, email: string, verified: boolean): Promise<{ channelId: string, changed: boolean }> {
   const current = await primaryEmailOf(tx, contactId)
   const next = await claimEmailChannel(tx, email)
   if (verified) await markChannelVerified(tx, next.id)
-  if (current?.channelId === next.id) return { channelId: next.id, changed: false }
-  if (current) {
+  const changed = current?.channelId !== next.id
+  if (current && changed) {
     const granted = await tx
       .selectFrom('crm_channel_consents')
       .select(['purpose', 'capture_meta'])
@@ -297,15 +321,35 @@ export async function replaceContactEmail(tx: Tx, contactId: string, email: stri
         language: meta.language ?? undefined
       })
     }
-    await tx.deleteFrom('crm_contact_channels').where('record_id', '=', contactId).where('channel_id', '=', current.channelId).execute()
-    await activity(tx, contactId, 'channel_unlinked', { fieldKey: CONTACT_EMAIL_FIELD, old: { channel_id: current.channelId, channel_type: 'email', value: current.email }, label: ACCOUNT_ACTOR_LABEL })
   }
-  await tx
-    .insertInto('crm_contact_channels')
-    .values({ record_id: contactId, channel_id: next.id, field_key: CONTACT_EMAIL_FIELD, is_primary: true, sort_order: 0 })
-    .onConflict(oc => oc.doNothing())
+  const links = await tx
+    .selectFrom('crm_contact_channels as cc')
+    .innerJoin('crm_channels as ch', 'ch.id', 'cc.channel_id')
+    .select(['cc.id', 'cc.field_key', 'cc.is_primary', 'ch.id as channelId', 'ch.value'])
+    .where('cc.record_id', '=', contactId)
+    .where('ch.channel_type', '=', 'email')
+    .orderBy('cc.is_primary', 'desc')
+    .orderBy('cc.id', 'asc')
     .execute()
-  await activity(tx, contactId, 'channel_linked', { fieldKey: CONTACT_EMAIL_FIELD, new: { channel_id: next.id, channel_type: 'email', value: next.value }, label: ACCOUNT_ACTOR_LABEL })
-  if (current) await deleteChannelIfUnused(tx, current.channelId)
-  return { channelId: next.id, changed: true }
+  // The one link that stays: the address's own, the primary one if it has several.
+  const kept = links.find(l => l.channelId === next.id)
+  const dropped = links.filter(l => l.id !== kept?.id)
+  for (const link of dropped) {
+    await tx.deleteFrom('crm_contact_channels').where('id', '=', link.id).execute()
+    await activity(tx, contactId, 'channel_unlinked', { fieldKey: link.field_key, old: { channel_id: link.channelId, channel_type: 'email', value: link.value }, label: ACCOUNT_ACTOR_LABEL })
+  }
+  if (kept && !kept.is_primary) {
+    await tx.updateTable('crm_contact_channels').set({ is_primary: true }).where('id', '=', kept.id).execute()
+  }
+  if (!kept) {
+    await tx
+      .insertInto('crm_contact_channels')
+      .values({ record_id: contactId, channel_id: next.id, field_key: CONTACT_EMAIL_FIELD, is_primary: true, sort_order: 0 })
+      .execute()
+    await activity(tx, contactId, 'channel_linked', { fieldKey: CONTACT_EMAIL_FIELD, new: { channel_id: next.id, channel_type: 'email', value: next.value }, label: ACCOUNT_ACTOR_LABEL })
+  }
+  for (const channelId of new Set(dropped.map(l => l.channelId))) {
+    if (channelId !== next.id) await deleteChannelIfUnused(tx, channelId)
+  }
+  return { channelId: next.id, changed }
 }

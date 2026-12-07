@@ -396,6 +396,16 @@
     "body": "要停止與 {campaign} 一起禱告並停止相關提醒嗎？您在 {site} 的其他禱告活動會繼續。",
     "confirm": "停止 {campaign} 的提醒"
   },
+  "restart": {
+    "title": "重新開始您的提醒",
+    "body": "要重新開始 {site} 的禱告提醒嗎？",
+    "confirm": "重新開始我的提醒"
+  },
+  "confirm_identity": {
+    "title": "確認是您本人",
+    "body": "確認使用 {provider} 登入",
+    "confirm": "完成登入"
+  },
   "notice": {
     "checkin_yes": "謝謝您告訴我們！請繼續禱告，您的提醒會持續。",
     "checkin_sometimes": "謝謝！您的提醒會持續。有空時就禱告吧。",
@@ -408,7 +418,8 @@
     "verify_invalid": "此確認連結無效或已過期，請重新報名。",
     "deleted": "您的資料已刪除。",
     "not_found": "找不到您要找的內容。",
-    "notify_confirmed": "謝謝！此禱告活動再次舉辦時，我們會寄一封郵件通知您。"
+    "notify_confirmed": "謝謝！此禱告活動再次舉辦時，我們會寄一封郵件通知您。",
+    "restarted": "您的提醒已重新開啟"
   },
   "notfound": {
     "title": "找不到頁面",

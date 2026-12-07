@@ -29,7 +29,7 @@ The public server and worker are not Nuxt layers. Logic they share with the admi
 
 ## Tenancy
 
-- **Org = site.** The org slug is the site slug (`{slug}.prayer.tools`); reserved names (`app`, `api`, `go`, `www`, …) are refused. Custom domains live in `site_domain`, keyed by org.
+- **Org = site.** The org slug is the site slug (`{slug}.prayer.tools`); reserved names (`app`, `api`, `go`, `www`, `info`, `billing`, …) are refused, and so is an address another site sends its email from. A site can't be named Prayer.Tools. The same rules apply wherever an org is created or renamed. Custom domains live in `site_domain`, keyed by org.
 - **Staff org** for the prayer.tools team: the platform CRM (champions, "news from Prayer.Tools" consent), platform inbox, platform email, and the feedback board (the Feedback and Views apps, which no site has).
 - **Roles:** owner, editor, mobilizer, translator, viewer as fixed tenancy roles (see [admin-app.md](admin-app.md)). Tenancy's custom roles and per-org role overrides are hidden.
 - **Apps:** every layer is on for every site: the apps are host-controlled and turned on when a site is created; site owners can't switch them.
@@ -48,7 +48,7 @@ The public server and worker are not Nuxt layers. Logic they share with the admi
 
 ## Intercessor data
 
-- **Contact per site.** Each intercessor who signs up on a site gets a CRM contact in that site's org: language, custom answers, consent, and a copy of their name and email. What someone told site A is never visible to site B.
+- **Contact per site.** Each intercessor who signs up on a site gets a CRM contact in that site's org: language, custom answers, consent, and a copy of their name and email. A contact has one email address. What someone told site A is never visible to site B.
 - **One account per person.** Every person is a Nuxtinator user: a new address gets an account once its signup is verified, an app install gets one with no address. The account owns name and email; a site's contact links to it (`records_entries.user_id`) once the email is verified there, and the CRM shows those two fields read-only. Name and email changes on the account are copied to every linked contact (at once from the public server, and from the admin app through core's `user.updated` hook; a daily sweep catches any copy that failed). People who pray have no memberships; creating a site makes them a champion. The account serves My prayer, the app and platform-wide counts.
 - **Anonymous app intercessors** are not CRM contacts (champions never see them individually). Their subscriptions and commitments point at the `intercessor`. Linking an email and joining a site's signup fields creates their contact on that site.
 - **Suppression** is global per address, so a bounce learned on one site protects every site.

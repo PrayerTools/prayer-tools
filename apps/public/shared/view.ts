@@ -289,6 +289,8 @@ export type PageView =
   | { kind: 'unsubscribe', token: string, valid: boolean, account: boolean }
   // `campaign` is null when the link is not valid.
   | { kind: 'leave', token: string, campaign: string | null }
+  // The page of a restart link: one button that restarts the person's reminders.
+  | { kind: 'restart', token: string, valid: boolean }
   | { kind: 'notice', key: string }
   | { kind: 'embed', progress: GoalProgressView | null, form: SignupFormView | null }
   | { kind: 'not_found' }
@@ -308,7 +310,7 @@ export interface PlatformResponse {
   host: 'platform'
   lang: string
   donateUrl: string
-  page: { kind: 'my', my: MyView, notice: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, feedback: FeedbackView | null } | { kind: 'home', adminUrl: string } | { kind: 'legal', doc: 'privacy' | 'terms' } | { kind: 'not_found' }
+  page: { kind: 'my', my: MyView, notice: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, feedback: FeedbackView | null } | { kind: 'home', adminUrl: string } | { kind: 'legal', doc: 'privacy' | 'terms' } | { kind: 'confirm_identity', code: string, provider: string | null } | { kind: 'not_found' }
   status: number
   cache: 'private'
   title: string

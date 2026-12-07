@@ -393,6 +393,16 @@
     "body": "¿Dejar de orar con {campaign} y detener sus recordatorios? Tus otras campañas con {site} continúan.",
     "confirm": "Detener recordatorios de {campaign}"
   },
+  "restart": {
+    "title": "Reactiva tus recordatorios",
+    "body": "¿Reactivar tus recordatorios de oración de {site}?",
+    "confirm": "Reactivar mis recordatorios"
+  },
+  "confirm_identity": {
+    "title": "Confirma que eres tú",
+    "body": "Confirma tu inicio de sesión con {provider}",
+    "confirm": "Terminar de iniciar sesión"
+  },
   "notice": {
     "checkin_yes": "¡Gracias por avisarnos! Sigue orando: tus recordatorios continúan.",
     "checkin_sometimes": "¡Gracias! Tus recordatorios continúan. Ora cuando puedas.",
@@ -405,7 +415,8 @@
     "verify_invalid": "Este enlace de confirmación no es válido o ha caducado. Vuelve a inscribirte.",
     "deleted": "Tus datos han sido eliminados.",
     "not_found": "No pudimos encontrar lo que buscabas.",
-    "notify_confirmed": "¡Gracias! Te escribiremos una vez cuando esta campaña se realice de nuevo."
+    "notify_confirmed": "¡Gracias! Te escribiremos una vez cuando esta campaña se realice de nuevo.",
+    "restarted": "Tus recordatorios están activados de nuevo"
   },
   "notfound": {
     "title": "Página no encontrada",

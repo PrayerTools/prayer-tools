@@ -396,6 +396,16 @@
     "body": "Ngừng cầu nguyện cùng {campaign} và ngừng lời nhắc của chiến dịch này? Các chiến dịch khác của bạn với {site} vẫn tiếp tục.",
     "confirm": "Ngừng lời nhắc cho {campaign}"
   },
+  "restart": {
+    "title": "Bật lại lời nhắc của bạn",
+    "body": "Bật lại lời nhắc cầu nguyện từ {site}?",
+    "confirm": "Bật lại lời nhắc của tôi"
+  },
+  "confirm_identity": {
+    "title": "Xác nhận đó là bạn",
+    "body": "Xác nhận đăng nhập bằng {provider}",
+    "confirm": "Hoàn tất đăng nhập"
+  },
   "notice": {
     "checkin_yes": "Cảm ơn bạn đã cho chúng tôi biết! Hãy tiếp tục cầu nguyện — lời nhắc của bạn vẫn tiếp tục.",
     "checkin_sometimes": "Cảm ơn bạn! Lời nhắc của bạn vẫn tiếp tục. Hãy cầu nguyện bất cứ khi nào bạn có thể.",
@@ -408,7 +418,8 @@
     "verify_invalid": "Liên kết xác nhận này không hợp lệ hoặc đã hết hạn. Vui lòng đăng ký lại.",
     "deleted": "Dữ liệu của bạn đã được xóa.",
     "not_found": "Chúng tôi không tìm thấy nội dung bạn đang tìm.",
-    "notify_confirmed": "Cảm ơn bạn! Chúng tôi sẽ gửi email cho bạn một lần khi chiến dịch này diễn ra lại."
+    "notify_confirmed": "Cảm ơn bạn! Chúng tôi sẽ gửi email cho bạn một lần khi chiến dịch này diễn ra lại.",
+    "restarted": "Lời nhắc của bạn đã được bật lại"
   },
   "notfound": {
     "title": "Không tìm thấy trang",

@@ -1,7 +1,9 @@
 // Editors change an intercessor's status, language or timezone, and the name
 // of someone without an account (an account's name is the person's own).
+// Someone who unsubscribed themselves keeps that status: the team emails them
+// a restart link instead (restart-link.post.ts).
 import { isValidTimezone } from '@prayertools/shared/dates'
-import { refreshReminders, setSubscriptionStatus } from '@prayertools/shared/subscriptions'
+import { refreshReminders, setStatusAsStaff } from '@prayertools/shared/subscriptions'
 
 export default definePtHandler('pt.intercessors.write', async (event, tx) => {
   const id = getRouterParam(event, 'id')!
@@ -12,7 +14,9 @@ export default definePtHandler('pt.intercessors.write', async (event, tx) => {
   if (typeof b.name === 'string' && sub.user_id) ptBadRequest('Their name comes from their account. Send them a sign-in link to change it.')
   if (b.status) {
     if (!['active', 'inactive', 'completed', 'unsubscribed'].includes(b.status)) ptBadRequest('Unknown status.')
-    await setSubscriptionStatus(ptTx(tx), id, b.status as never)
+    if (!await setStatusAsStaff(ptTx(tx), id, b.status as never)) {
+      throw createError({ statusCode: 409, statusMessage: 'This person unsubscribed themselves, so only they can start their reminders again. Send them a restart link instead.', data: { code: 'unsubscribed_by_person' } })
+    }
   }
   if (b.language) {
     if (!site.languages.includes(b.language)) ptBadRequest('Not a site language.')

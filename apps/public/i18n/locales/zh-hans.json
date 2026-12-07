@@ -396,6 +396,16 @@
     "body": "停止与 {campaign} 一起祷告并停止相关提醒？您在 {site} 的其他活动不受影响。",
     "confirm": "停止 {campaign} 的提醒"
   },
+  "restart": {
+    "title": "重新开启您的提醒",
+    "body": "重新开启 {site} 的祷告提醒？",
+    "confirm": "重新开启我的提醒"
+  },
+  "confirm_identity": {
+    "title": "确认是您本人",
+    "body": "确认使用 {provider} 登录",
+    "confirm": "完成登录"
+  },
   "notice": {
     "checkin_yes": "谢谢您告诉我们！请继续祷告，您的提醒会照常发送。",
     "checkin_sometimes": "谢谢！您的提醒会照常发送，有空的时候就祷告吧。",
@@ -408,7 +418,8 @@
     "verify_invalid": "此验证链接无效或已过期，请重新报名。",
     "deleted": "您的数据已删除。",
     "not_found": "找不到您要查找的内容。",
-    "notify_confirmed": "谢谢！本活动再次举办时，我们会给您发一封邮件。"
+    "notify_confirmed": "谢谢！本活动再次举办时，我们会给您发一封邮件。",
+    "restarted": "您的提醒已重新开启"
   },
   "notfound": {
     "title": "找不到页面",

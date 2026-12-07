@@ -45,7 +45,7 @@ describe('audiences', () => {
     const past = await endedCampaign(site.orgId)
     const waiting = await addPerson(env, { orgId: site.orgId, campaignId: past })
     await withOrg(env.app, site.orgId, async (tx) => {
-      await tx.insertInto('pt_notify_request').values({ contact_id: waiting.contactId, campaign_id: past, language: 'en', confirmed_at: new Date() }).execute()
+      await tx.insertInto('pt_notify_request').values({ contact_id: waiting.contactId, campaign_id: past, language: 'en', confirmed_at: new Date(), confirmed_email: waiting.email }).execute()
       await tx.insertInto('pt_consent_option').values({ key: 'news', label: jsonb(makeText('en', 'Monthly news')) }).execute()
     })
 

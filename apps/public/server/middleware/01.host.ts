@@ -12,13 +12,13 @@ import { useDb } from '../utils/db'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, limit, requestHost, setCache } from '../utils/request'
 import { buildSiteContext, resolveSiteCached } from '../utils/site-context'
 import { PREVIEW_COOKIE, previewCookieMatches, setPreviewCookie } from '../utils/cookies'
-import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, unsubscribePost, verifyLink } from '../utils/actions'
+import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, restartPost, unsubscribePost, verifyLink } from '../utils/actions'
 import { isLegacyPath } from '../utils/legacy-paths'
 import { isHealthPath } from '../lib/health'
 import { siteAliasTarget } from '../utils/site-alias'
 import { editorAccess } from '../utils/editor'
 import { setFrameHeaders } from '../utils/framing'
-import { claimHandoff, confirmEmailChange, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
+import { claimHandoff, confirmEmailChange, confirmSocialSignIn, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
 import { finishSocialSignIn, startSocialSignIn } from '../utils/social-sign-in'
 
 const ASSET_PREFIXES = ['/_nuxt/', '/__nuxt', '/@', '/node_modules/', '/_fonts/', '/__vite', '/api/_nuxt_icon/', '/_i18n/']
@@ -99,6 +99,11 @@ export default defineEventHandler(async (event) => {
     // With PT_MARKETING_URL set, the marketing site owns "/"; otherwise the landing view renders.
     if ((pathname === '/' || pathname === '') && process.env.PT_MARKETING_URL) return sendRedirect(event, marketingUrl(), 302)
     if (pathname === '/' || pathname === '' || pathname === '/robots.txt' || pathname === '/privacy' || pathname === '/terms') return
+    const confirm = pathname.match(/^\/my\/confirm\/([^/]+)$/)
+    if (confirm && event.method === 'POST') {
+      limit(event, 'confirm', 30, 60_000)
+      return await confirmSocialSignIn(event, decodeURIComponent(confirm[1]!))
+    }
     const m = pathname.match(/^\/my\/(login|email|email-undo)\/([^/]+)$/)
     if (m && isGet) {
       const code = decodeURIComponent(m[2]!)
@@ -180,6 +185,10 @@ export default defineEventHandler(async (event) => {
   if (event.method === 'POST' && first === 'l' && second && segs.length === 2) {
     limit(event, 'unsubscribe', 30, 60_000)
     return await leaveCampaignPost(event, ctx, second)
+  }
+  if (event.method === 'POST' && first === 'restart' && second && segs.length === 2) {
+    limit(event, 'restart', 30, 60_000)
+    return await restartPost(event, ctx, second)
   }
   if (!isGet) return
   if (first === 'm' && second && segs.length === 2) return await exchangeManageLink(event, ctx, second)

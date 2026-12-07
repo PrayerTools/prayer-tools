@@ -7,14 +7,22 @@ import { createHash } from 'node:crypto'
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from 'jose'
 import { platformConfig, platformOrigin } from '@prayertools/shared/config'
 import { randomToken, signJson, verifySignedJson } from '@prayertools/shared/tokens'
-import { safeReturnPath } from '@prayertools/shared/auth-codes'
-import { accountForIdentity, type IdentityProfile } from '@prayertools/shared/accounts'
+import { IDENTITY_LINK_MINUTES, safeReturnPath } from '@prayertools/shared/auth-codes'
+import { accountForIdentity, issueIdentityLink, type Account, type IdentityProfile } from '@prayertools/shared/accounts'
+import { identityLinkEmail } from '@prayertools/shared/email/templates'
 import { isLanguage } from '@prayertools/shared/languages'
 import { useDb } from './db'
 import { startAccountSession } from './account-session'
-import { limit, requestScheme } from './request'
+import { queueAccountMail } from './mail'
+import { background, limit, requestScheme } from './request'
 
 export type SocialProvider = 'google' | 'apple'
+
+const PROVIDER_NAMES: Record<SocialProvider, string> = { google: 'Google', apple: 'Apple' }
+
+export function socialProviderName(provider: SocialProvider): string {
+  return PROVIDER_NAMES[provider]
+}
 
 const FLOW_COOKIE = 'pt_social'
 const FLOW_SECONDS = 600
@@ -98,7 +106,9 @@ export function startSocialSignIn(event: H3Event, provider: SocialProvider) {
 }
 
 // `/my/<provider>/callback`: signs the person in to the account for their
-// identity and goes on to where the flow was headed.
+// identity and goes on to where the flow was headed. An account with admin
+// access the identity isn't linked to yet is mailed a link that finishes the
+// sign-in instead (`/my/confirm/<code>`).
 export async function finishSocialSignIn(event: H3Event, provider: SocialProvider) {
   limit(event, 'my-social', 20, 60_000)
   const params: Params = event.method === 'POST' ? (await readBody<Params>(event).catch(() => null) ?? {}) : getQuery(event)
@@ -113,9 +123,22 @@ export async function finishSocialSignIn(event: H3Event, provider: SocialProvide
   if (typeof params.code !== 'string' || params.state !== flow.state) return backToMy(event, flow.next, 'social_failed')
   const profile = await (provider === 'google' ? googleProfile(params.code, flow) : appleProfile(params.code, params.user, flow)).catch(() => null)
   if (!profile) return backToMy(event, flow.next, 'social_failed')
-  const account = await accountForIdentity(useDb(), provider, profile, flow.lang)
-  await startAccountSession(event, account.id)
+  const signIn = await accountForIdentity(useDb(), provider, profile, flow.lang)
+  if (signIn.confirm) {
+    await sendIdentityLink(event, provider, profile.subject, signIn.account, flow)
+    return backToMy(event, flow.next, 'link_sent')
+  }
+  await startAccountSession(event, signIn.account.id)
   return sendRedirect(event, flow.next, 302)
+}
+
+// Mails the account the link that finishes the sign-in. Nothing goes out once
+// the account was sent its share for the hour; the page says the same either way.
+async function sendIdentityLink(event: H3Event, provider: SocialProvider, subject: string, account: Account, flow: Flow): Promise<void> {
+  const code = await issueIdentityLink(useDb(), account, provider, subject, flow.next)
+  if (!code || !account.email) return
+  const mail = identityLinkEmail(flow.lang ?? account.language ?? 'en', `${platformOrigin()}/my/confirm/${code}`, PROVIDER_NAMES[provider], IDENTITY_LINK_MINUTES)
+  background(event, queueAccountMail({ stream: 'confirmations', to: account.email, rendered: mail }))
 }
 
 function backToMy(event: H3Event, next: string, notice: string | null) {

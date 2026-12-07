@@ -3,6 +3,7 @@ import { withOrg } from '@prayertools/shared/db/scope'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import { hashToken } from '@prayertools/shared/tokens'
 import { createAnonymousAccount } from '@prayertools/shared/accounts'
+import { reissueVerifyToken, VERIFY_TOKEN_DAYS } from '@prayertools/shared/subscriptions'
 import { runCheckins } from '../src/daily/checkins'
 import { appInactivity, deleteUnverified } from '../src/daily/subscriptions'
 import { drainJobs } from '../src/jobs/processor'
@@ -138,6 +139,37 @@ describe('subscription housekeeping', () => {
     expect(contact).toBeUndefined()
     const stats = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_stat_daily').select(['metric', 'value']).where('metric', '=', 'signups').execute())
     expect(stats.reduce((n, r) => n + Number(r.value), 0)).toBe(3)
+  })
+
+  it('keeps an unverified signup until the confirmation sent again has expired', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { endMode: 'none' })
+    const resent = await createSubscriber(env, orgId, campaignId, { verified: false, createdAt: new Date(Date.now() - 8 * DAY) })
+    const ctx = testCtx(env)
+    const fresh = await withOrg(env.app, orgId, tx => reissueVerifyToken(tx, resent.subscriptionId, ctx.now()))
+    expect(fresh).not.toBeNull()
+
+    await deleteUnverified(ctx, ctx.log)
+    expect(await sub(orgId, resent.subscriptionId)).toBeDefined()
+    ctx.setNow(new Date(Date.now() + (VERIFY_TOKEN_DAYS - 1) * DAY))
+    await deleteUnverified(ctx, ctx.log)
+    expect(await sub(orgId, resent.subscriptionId)).toBeDefined()
+
+    ctx.setNow(new Date(Date.now() + (VERIFY_TOKEN_DAYS + 1) * DAY))
+    expect((await deleteUnverified(ctx, ctx.log)).deleted).toBeGreaterThanOrEqual(1)
+    expect(await sub(orgId, resent.subscriptionId)).toBeUndefined()
+  })
+
+  it('deletes an unverified signup that holds no confirmation link 7 days after it was made', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { endMode: 'none' })
+    const old = await createSubscriber(env, orgId, campaignId, { verified: false, createdAt: new Date(Date.now() - 8 * DAY) })
+    const recent = await createSubscriber(env, orgId, campaignId, { verified: false, createdAt: new Date(Date.now() - 6 * DAY) })
+    await withOrg(env.admin, orgId, tx => tx.updateTable('pt_subscription').set({ verify_token_hash: null, verify_expires_at: null, verify_email: null }).where('id', 'in', [old.subscriptionId, recent.subscriptionId]).execute())
+    const ctx = testCtx(env)
+    await deleteUnverified(ctx, ctx.log)
+    expect(await sub(orgId, old.subscriptionId)).toBeUndefined()
+    expect(await sub(orgId, recent.subscriptionId)).toBeDefined()
   })
 
   it('app subscriptions with 30 days without activity become inactive; unsubscribed stays unsubscribed', async () => {

@@ -22,6 +22,8 @@ export type Cadence = 'daily' | 'weekly' | 'monthly'
 // Stored only for side campaigns; NULL is the site's main campaign.
 export type CampaignKind = 'side'
 export type SubscriptionStatus = 'active' | 'inactive' | 'completed' | 'unsubscribed'
+// Who set a subscription to unsubscribed.
+export type UnsubscribedBy = 'person' | 'staff'
 export type Delivery = 'email' | 'app'
 export type CommitmentKind = 'recurring' | 'dates'
 export type Frequency = 'daily' | 'weekly' | 'monthly'
@@ -73,7 +75,7 @@ export interface PtUserDeviceTable {
   last_seen_at: Timestamp
 }
 
-export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo'
+export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo' | 'identity_link'
 
 export interface PtAuthCodeTable {
   id: Generated<string>
@@ -82,8 +84,12 @@ export interface PtAuthCodeTable {
   code_hash: string
   // handoff: the host the code may be redeemed on.
   host: string | null
-  // email_change: the new address; email_undo: the address to go back to.
+  // email_change: the new address; email_undo: the address to go back to;
+  // identity_link: the address the link was mailed to.
   email: string | null
+  // identity_link: the Google / Apple identity the code links to the account.
+  provider: string | null
+  subject: string | null
   return_to: string | null
   // handoff: when the person signed in, carried to the session it starts.
   authenticated_at: NullableTimestamp
@@ -526,6 +532,11 @@ export interface PtSubscriptionTable {
   last_activity_at: NullableTimestamp
   checkin_cycle_started_at: NullableTimestamp
   unsubscribed_at: NullableTimestamp
+  // Set while the status is unsubscribed; null there counts as the person.
+  unsubscribed_by: UnsubscribedBy | null
+  // The emailed link that restarts reminders the person stopped, and when it was sent.
+  restart_token_hash: string | null
+  restart_sent_at: NullableTimestamp
   inactive_at: NullableTimestamp
   completed_at: NullableTimestamp
   anonymized_at: NullableTimestamp
@@ -605,8 +616,12 @@ export interface PtNotifyRequestTable {
   campaign_id: string
   language: string
   token_hash: string | null
+  // The normalized address the confirmation link was mailed to.
+  mailed_email: string | null
   created_at: Timestamp
   confirmed_at: NullableTimestamp
+  // The normalized address that confirmed; the request counts while it is the contact's.
+  confirmed_email: string | null
   notified_at: NullableTimestamp
   // The run the person was told about.
   notified_campaign_id: string | null
@@ -830,6 +845,9 @@ export interface UsersTable {
   avatar: Generated<string>
   // Language code for mail that isn't from one site; null when not known.
   language: string | null
+  // An address change asked for in the admin app, waiting for its emailed link.
+  pending_email: string | null
+  email_change_token: string | null
 }
 
 // The social-auth layer's Google / Apple accounts linked to a user.

@@ -33,8 +33,8 @@ export interface PlatformConfig {
   apiHost: string
   goHost: string
   secret: string
-  // Behind a proxy that sets X-Forwarded-Host / -Proto / -For and
-  // CF-Connecting-IP (PT_TRUST_PROXY=true); otherwise those headers are ignored.
+  // Behind a proxy that sets X-Forwarded-Proto / -For and CF-Connecting-IP
+  // (PT_TRUST_PROXY=true); otherwise those headers are ignored.
   trustProxy: boolean
   statinator: { url: string, projectId: string, apiKey: string }
   turnstileSecret: string
@@ -120,6 +120,7 @@ export const RESERVED_SLUGS = new Set([
   'help', 'support', 'docs', 'blog', 'status', 'staging', 'dev', 'test', 'sites', 'site', 'prayer',
   'prayertools', 'tools', 'give', 'donate', 'login', 'account', 'dashboard', 'statinator', 'feedback', 'staff',
   'news', 'webmail', 'ns1', 'ns2', 'mx', 'autodiscover', 'autoconfig', 'img', 'images', 'media',
+  'administrator', 'root', 'info', 'billing', 'privacy', 'legal', 's3',
   // Mail role addresses: a site's slug is also its inbox address on the shared inbound domain.
   'abuse', 'bounce', 'contact', 'hostmaster', 'mailer-daemon', 'no-reply', 'noreply', 'notifications', 'postmaster', 'security', 'webmaster'
 ])

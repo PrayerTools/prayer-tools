@@ -2,7 +2,8 @@
 // Shown on CRM contact pages (registered in the pt-crm-panels plugin): the
 // contact's subscription on this site, prayer times, activity, prayer totals
 // and check-ins. Renders nothing outside a site, without pt.intercessors.read, or
-// for a contact with no subscription.
+// for a contact with no subscription; one that only has a "notify me" request
+// still to confirm gets the button that sends its confirmation again.
 import { languageFlag } from '@prayertools/shared/languages'
 
 const props = defineProps<{ recordId: string, recordType?: string }>()
@@ -18,6 +19,17 @@ const { data, refresh } = useAsyncData<Record<string, any> | null>(
 )
 const { data: campaigns, execute: loadCampaigns } = usePtCampaignList({ immediate: false })
 const subId = computed(() => data.value?.subscription?.id as string | undefined)
+// Someone who unsubscribed themselves: the team emails a restart link instead of changing the status.
+const byPerson = computed(() => data.value?.subscription?.status === 'unsubscribed' && data.value.subscription.unsubscribed_by !== 'staff')
+const statusItems = computed(() => Object.entries(PT_LABELS.subscriptionStatus)
+  .filter(([value]) => !byPerson.value || value === 'unsubscribed')
+  .map(([value, label]) => ({ value, label })))
+const canRestart = computed(() => byPerson.value && !!data.value?.subscription?.verified_at && data.value.subscription.delivery === 'email')
+// The subscription, or a "notify me" request, still waits for the contact's address to confirm.
+const unconfirmed = computed(() => {
+  const sub = data.value?.subscription
+  return (!!sub && !sub.verified_at && sub.delivery === 'email') || Number(data.value?.notifyUnconfirmed) > 0
+})
 
 async function patch(body: Record<string, unknown>, message = 'Saved') {
   try {
@@ -93,6 +105,23 @@ async function sendSignInLink() {
     toast.fail(err)
   }
 }
+async function sendConfirmation() {
+  try {
+    const res = await $fetch<{ to: string }>(`/api/pt/contacts/${props.recordId}/confirmation`, { method: 'POST' })
+    toast.ok('Confirmation sent', `To ${res.to}`)
+  } catch (err) {
+    toast.fail(err, 'Could not send')
+  }
+}
+async function sendRestartLink() {
+  try {
+    await $fetch(`/api/pt/intercessors/${subId.value}/restart-link`, { method: 'POST' })
+    await refresh()
+    toast.ok('Restart link sent')
+  } catch (err) {
+    toast.fail(err, 'Could not send')
+  }
+}
 async function sendCheckin() {
   try {
     await $fetch(`/api/pt/intercessors/${subId.value}/checkin`, { method: 'POST' })
@@ -141,14 +170,28 @@ async function remove() {
           <span v-if="data.subscription.referred_by"> · joined through a share link</span>
         </p>
         <div class="flex flex-wrap gap-3">
-          <UFormField label="Status">
-            <USelect
-              :model-value="data.subscription.status"
-              :items="Object.entries(PT_LABELS.subscriptionStatus).map(([value, label]) => ({ value, label }))"
-              :disabled="!can('pt.intercessors.write')"
-              class="w-44"
-              @update:model-value="(v) => patch({ status: v })"
-            />
+          <UFormField
+            label="Status"
+            :help="byPerson ? 'They unsubscribed themselves.' : undefined"
+          >
+            <div class="flex items-center gap-2">
+              <USelect
+                :model-value="data.subscription.status"
+                :items="statusItems"
+                :disabled="!can('pt.intercessors.write') || byPerson"
+                class="w-44"
+                @update:model-value="(v) => patch({ status: v })"
+              />
+              <UButton
+                v-if="canRestart && can('pt.intercessors.write')"
+                size="sm"
+                variant="soft"
+                icon="i-lucide-rotate-ccw"
+                label="Send restart link"
+                title="Emails them a button that starts their reminders again. Only they can restart them."
+                @click="sendRestartLink"
+              />
+            </div>
           </UFormField>
           <UFormField label="Language">
             <USelect
@@ -273,6 +316,15 @@ async function remove() {
           class="mt-3 flex flex-wrap justify-between gap-2"
         >
           <UButton
+            v-if="unconfirmed"
+            size="sm"
+            variant="soft"
+            icon="i-lucide-mail-check"
+            label="Send confirmation again"
+            title="Emails a new confirmation link to the address on this contact. Earlier links stop working."
+            @click="sendConfirmation"
+          />
+          <UButton
             v-if="data.subscription.verified_at && data.subscription.status !== 'unsubscribed' && data.subscription.delivery === 'email'"
             size="sm"
             variant="soft"
@@ -392,5 +444,34 @@ async function remove() {
         </div>
       </template>
     </UModal>
+  </section>
+  <section
+    v-else-if="unconfirmed && site && can('pt.intercessors.write')"
+    class="space-y-2"
+  >
+    <div class="flex items-center gap-2 px-1">
+      <h2 class="text-xs font-semibold uppercase tracking-wide text-(--ui-text-muted)">
+        Prayer
+      </h2>
+      <UBadge
+        size="sm"
+        color="warning"
+        variant="soft"
+        label="Email not confirmed"
+      />
+    </div>
+    <div class="border border-(--ui-border) rounded-lg bg-(--ui-bg) px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <p class="text-sm text-(--ui-text-muted)">
+        Asked to hear when a campaign runs again.
+      </p>
+      <UButton
+        size="sm"
+        variant="soft"
+        icon="i-lucide-mail-check"
+        label="Send confirmation again"
+        title="Emails a new confirmation link to the address on this contact. Earlier links stop working."
+        @click="sendConfirmation"
+      />
+    </div>
   </section>
 </template>

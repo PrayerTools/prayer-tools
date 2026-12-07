@@ -428,6 +428,27 @@ export function notifyConfirmEmail(ctx: SiteMailContext, lang: string, d: { camp
   }
 }
 
+// Sent by a site's team to someone who unsubscribed themselves and asked to
+// start again: reminders restart only once the person uses the link.
+export function restartEmail(ctx: SiteMailContext, lang: string, d: { restartUrl: string }): Rendered {
+  const vars = { site: ctx.siteName }
+  const html = heading(emailT(lang, 'restart.heading'))
+    + paragraph(emailT(lang, 'restart.body', vars))
+    + button(ctx, d.restartUrl, emailT(lang, 'restart.button'))
+    + `<p style="margin:0;font-size:13px;color:#71717a;">${escapeHtml(emailT(lang, 'restart.ignore'))}</p>`
+  const text = [
+    emailT(lang, 'restart.heading'),
+    emailT(lang, 'restart.body', vars),
+    `${emailT(lang, 'restart.button')}: ${d.restartUrl}`,
+    emailT(lang, 'restart.ignore')
+  ].join('\n\n')
+  return {
+    subject: emailT(lang, 'restart.subject', vars),
+    html: layout(ctx, lang, html, { hideMy: true }),
+    text: text + footerText(ctx, lang, { hideMy: true })
+  }
+}
+
 // Sent once to a confirmed "notify me" request when the next run is published.
 export function runsAgainEmail(ctx: SiteMailContext, lang: string, d: { campaignName: string, startsOn: string | null, signupUrl: string }): Rendered {
   const vars = { site: ctx.siteName, campaign: d.campaignName }
@@ -506,6 +527,23 @@ export function emailChangeEmail(lang: string, url: string, minutes: number): Re
     subject: emailT(lang, 'email_change.subject'),
     html: layout(ctx, lang, body, { reason: bodyText, hideMy: true }),
     text: `${emailT(lang, 'email_change.heading')}\n\n${bodyText}\n\n${url}`
+  }
+}
+
+// The link that finishes a Google / Apple sign-in to an account with admin
+// access; a platform email like the My prayer link. `provider` is the brand name.
+export function identityLinkEmail(lang: string, url: string, provider: string, minutes: number): Rendered {
+  const ctx: SiteMailContext = {
+    orgId: '', slug: '', siteName: 'Prayer.Tools', siteUrl: platformOrigin(), color: '#2f6f5e', textOnColor: '#ffffff',
+    logoUrl: null, fromName: 'Prayer.Tools', fromLocal: 'my', replyTo: null, signature: {}, defaultLanguage: 'en'
+  }
+  const vars = { provider, minutes }
+  const bodyText = emailT(lang, 'identity_link.body', vars)
+  const body = heading(emailT(lang, 'identity_link.heading')) + paragraph(bodyText) + button(ctx, url, emailT(lang, 'identity_link.button'))
+  return {
+    subject: emailT(lang, 'identity_link.subject', vars),
+    html: layout(ctx, lang, body, { reason: bodyText, hideMy: true }),
+    text: `${emailT(lang, 'identity_link.heading')}\n\n${bodyText}\n\n${url}`
   }
 }
 

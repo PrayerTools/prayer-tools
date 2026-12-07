@@ -396,6 +396,16 @@
     "body": "Stop praying with {campaign} and stop its reminders? Your other campaigns with {site} continue.",
     "confirm": "Stop reminders for {campaign}"
   },
+  "restart": {
+    "title": "Start your reminders again",
+    "body": "Start your prayer reminders from {site} again?",
+    "confirm": "Start my reminders again"
+  },
+  "confirm_identity": {
+    "title": "Confirm it's you",
+    "body": "Confirm your sign-in with {provider}",
+    "confirm": "Finish signing in"
+  },
   "notice": {
     "checkin_yes": "Thank you for letting us know! Keep praying — your reminders continue.",
     "checkin_sometimes": "Thank you! Your reminders continue. Pray whenever you can.",
@@ -408,7 +418,8 @@
     "verify_invalid": "This confirmation link is not valid or has expired. Please sign up again.",
     "deleted": "Your data has been deleted.",
     "not_found": "We could not find what you were looking for.",
-    "notify_confirmed": "Thank you! We will email you once when this campaign runs again."
+    "notify_confirmed": "Thank you! We will email you once when this campaign runs again.",
+    "restarted": "Your reminders are on again"
   },
   "notfound": {
     "title": "Page not found",

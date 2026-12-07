@@ -4,7 +4,7 @@
 // Counts only; no personal data.
 import { sql } from 'kysely'
 import { goalProgress, prayingNow, activeRules } from '@prayertools/shared/stats'
-import { buildGrid, coverageCalendar } from '@prayertools/shared/coverage'
+import { buildGrid, coverageCalendar, coverageWindow } from '@prayertools/shared/coverage'
 import { campaignStatus, displayLength, slotMinutes } from '@prayertools/shared/setup'
 import { toIsoDate } from '@prayertools/shared/dates'
 import { campaignById } from '@prayertools/shared/campaigns'
@@ -38,8 +38,9 @@ export default definePtHandler('pt.stats.read', async (event, tx) => {
     const cRow = await tx.selectFrom('pt_commitment').select(eb => eb.fn.countAll<string>().as('n')).where('campaign_id', '=', campaign.id).executeTakeFirst()
     commitments = Number(cRow?.n ?? 0)
     if (campaign.goal === 'coverage' && campaign.start_date && campaign.end_date) {
-      const grid = buildGrid(campaign.start_date, campaign.end_date, campaign.timezone, await activeRules(t, campaign.id), site.settings_merged.default_duration_min, slotMinutes(campaign))
-      const { days, ...slots } = coverageCalendar(grid, campaign.start_date, campaign.end_date, campaign.timezone)
+      const window = coverageWindow(campaign.start_date, campaign.end_date, campaign.timezone)
+      const grid = buildGrid(window.startDate, window.endDate, campaign.timezone, await activeRules(t, campaign.id), site.settings_merged.default_duration_min, slotMinutes(campaign))
+      const { days, ...slots } = coverageCalendar(grid, window.startDate, window.endDate, campaign.timezone)
       coverage = days
       coverageSlots = slots
     }

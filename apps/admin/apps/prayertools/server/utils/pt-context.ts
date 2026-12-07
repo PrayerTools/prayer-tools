@@ -1,6 +1,7 @@
 import type { Kysely, Transaction } from 'kysely'
 import type { H3Event } from 'h3'
 import type { Database } from '#core/server/database/schema'
+import { getClientIp } from '#core/server/utils/client-ip'
 import { withOrgContext, type TenantContext } from '#tenant/server'
 import type { Db as SharedDb, Tx as SharedTx } from '@prayertools/shared/db/scope'
 import type { DB } from '@prayertools/shared/db/schema'
@@ -34,7 +35,8 @@ export async function ptSite(tx: Transaction<Database>) {
 }
 
 // BYPASSRLS connection for operator-only cross-site views (search all sites,
-// read all stories, review directory listings, retry jobs).
+// read all stories, review directory listings, retry jobs) and for checking
+// whether another site already sends its email from an address.
 let _adminDb: SharedDb | null = null
 export function ptAdminDb(): SharedDb {
   if (!_adminDb) {
@@ -49,8 +51,10 @@ export function ptAppDb(db: Kysely<Database>): SharedDb {
   return db as unknown as SharedDb
 }
 
+// The visitor's address as core works it out, believing only trusted proxies.
 export function ptClientIp(event: H3Event): string | null {
-  return getHeader(event, 'cf-connecting-ip') || getHeader(event, 'x-forwarded-for')?.split(',')[0]?.trim() || getRequestIP(event) || null
+  const ip = getClientIp(event)
+  return ip === 'unknown' ? null : ip
 }
 
 // Route wrapper for site-scoped endpoints: reads the body before the org

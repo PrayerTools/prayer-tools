@@ -4,6 +4,7 @@ import { parseHex } from '@prayertools/shared/colors'
 import { isHideableSection, parseStoryIds, storedLandingOrder } from '@prayertools/shared/landing'
 import { videoEmbed } from '@prayertools/shared/video'
 import { isEmptyDoc } from '@prayertools/shared/tiptap'
+import { PLATFORM_NAME, cleanSenderName, isPlatformName, senderLocalError } from '@prayertools/shared/site-names'
 
 const MAX_DOC_BYTES = 200_000
 
@@ -77,9 +78,13 @@ export function ptIdentity(input: unknown): SiteEmailIdentity {
   const replyTo = str(i.reply_to, 254)
   if (replyTo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyTo)) ptBadRequest('Reply-to must be an email address.')
   const local = str(i.from_local, 64)?.toLowerCase()
-  if (local && !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(local)) ptBadRequest('The sending address may only use letters, digits, dots, hyphens and underscores.')
+  const localError = local ? senderLocalError(local) : null
+  if (localError === 'invalid') ptBadRequest('The sending address may only use letters, digits, dots, hyphens and underscores.')
+  if (localError === 'reserved') ptBadRequest('This sending address is reserved.')
+  const fromName = cleanSenderName(str(i.from_name, 80) ?? '') || undefined
+  if (fromName && isPlatformName(fromName)) ptBadRequest(`The sender name can't be ${PLATFORM_NAME}.`)
   return clean({
-    from_name: str(i.from_name, 80),
+    from_name: fromName,
     from_local: local,
     reply_to: replyTo,
     logo_url: url(i.logo_url),

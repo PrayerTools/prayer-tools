@@ -1,9 +1,14 @@
 // 24/7 coverage: the campaign is a grid of real slot instants (15 minutes
 // unless the campaign chooses another length) from its start to its end in
 // the campaign's timezone (a DST day simply has 92 or 100 15-minute slots). Each commitment occurrence marks the slots it overlaps; coverage is
-// the share of slots with at least one intercessor.
-import { addDays, zonedInstant } from './dates'
+// the share of slots with at least one intercessor. A campaign longer than
+// COVERAGE_MAX_DAYS is worked out one window of that many days at a time.
+import { addDays, daysBetween, todayIn, zonedInstant } from './dates'
 import { occurrences, type CommitmentRule } from './schedule'
+
+export const COVERAGE_MAX_DAYS = 366
+// The longest real time a grid spans; the extra day leaves room for clock changes.
+const MAX_GRID_MS = (COVERAGE_MAX_DAYS + 1) * 86_400_000
 
 export interface CoverageGrid {
   start: Date
@@ -17,6 +22,19 @@ export function campaignWindow(startDate: string, endDate: string, tz: string): 
   return { start: zonedInstant(startDate, '00:00', tz), end: zonedInstant(addDays(endDate, 1), '00:00', tz) }
 }
 
+// The dates a campaign's coverage is worked out over: all of them up to
+// COVERAGE_MAX_DAYS, otherwise that many days from today in the campaign's
+// timezone, moved to stay inside the campaign.
+export function coverageWindow(startDate: string, endDate: string, tz: string, now: Date = new Date()): { startDate: string, endDate: string } {
+  if (daysBetween(startDate, endDate) < COVERAGE_MAX_DAYS) return { startDate, endDate }
+  const today = todayIn(tz, now)
+  const latest = addDays(endDate, 1 - COVERAGE_MAX_DAYS)
+  const from = today < startDate ? startDate : today > latest ? latest : today
+  return { startDate: from, endDate: addDays(from, COVERAGE_MAX_DAYS - 1) }
+}
+
+// The grid ends MAX_GRID_MS after its start at the latest, so no dates make it
+// allocate slots without bound.
 export function buildGrid(
   startDate: string,
   endDate: string,
@@ -25,7 +43,8 @@ export function buildGrid(
   defaultMinutes = 15,
   slotMinutes = 15
 ): CoverageGrid {
-  const { start, end } = campaignWindow(startDate, endDate, tz)
+  const { start, end: asked } = campaignWindow(startDate, endDate, tz)
+  const end = asked.getTime() - start.getTime() <= MAX_GRID_MS ? asked : new Date(start.getTime() + MAX_GRID_MS)
   const slotMs = slotMinutes * 60_000
   const count = Math.max(0, Math.round((end.getTime() - start.getTime()) / slotMs))
   const slots = Array.from({ length: count }, () => 0)
@@ -68,6 +87,8 @@ export function coverageByDay(grid: CoverageGrid, startDate: string, endDate: st
   const days: CoverageDay[] = []
   for (let date = startDate; date <= endDate; date = addDays(date, 1)) {
     const dayStart = zonedInstant(date, '00:00', tz)
+    // Days past the grid's end have no slots to show.
+    if (dayStart.getTime() >= grid.end.getTime()) break
     const dayEnd = zonedInstant(addDays(date, 1), '00:00', tz)
     const slotMs = grid.slotMinutes * 60_000
     const s = Math.round((dayStart.getTime() - grid.start.getTime()) / slotMs)

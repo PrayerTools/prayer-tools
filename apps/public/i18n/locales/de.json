@@ -396,6 +396,16 @@
     "body": "Nicht mehr mit {campaign} beten und die Erinnerungen beenden? Deine anderen Kampagnen bei {site} laufen weiter.",
     "confirm": "Erinnerungen für {campaign} beenden"
   },
+  "restart": {
+    "title": "Erinnerungen wieder starten",
+    "body": "Deine Gebetserinnerungen von {site} wieder starten?",
+    "confirm": "Erinnerungen wieder starten"
+  },
+  "confirm_identity": {
+    "title": "Bestätige, dass du es bist",
+    "body": "Bestätige das Einloggen mit {provider}",
+    "confirm": "Einloggen abschließen"
+  },
   "notice": {
     "checkin_yes": "Danke für deine Rückmeldung! Bete weiter – deine Erinnerungen laufen weiter.",
     "checkin_sometimes": "Danke! Deine Erinnerungen laufen weiter. Bete, wann immer du kannst.",
@@ -408,7 +418,8 @@
     "verify_invalid": "Dieser Bestätigungslink ist ungültig oder abgelaufen. Bitte melde dich erneut an.",
     "deleted": "Deine Daten wurden gelöscht.",
     "not_found": "Wir konnten nicht finden, wonach du gesucht hast.",
-    "notify_confirmed": "Danke! Wir schreiben dir einmal, wenn diese Kampagne wieder stattfindet."
+    "notify_confirmed": "Danke! Wir schreiben dir einmal, wenn diese Kampagne wieder stattfindet.",
+    "restarted": "Deine Erinnerungen sind wieder aktiv"
   },
   "notfound": {
     "title": "Seite nicht gefunden",

@@ -3,13 +3,13 @@
 // worker; every function runs inside the site's org.
 import { sql, type Selectable } from 'kysely'
 import type { Tx } from './db/scope'
-import type { PtCampaignTable, PtCommitmentTable, PtSubscriptionTable } from './db/schema'
+import type { PtCampaignTable, PtCommitmentTable, PtSubscriptionTable, UnsubscribedBy } from './db/schema'
 import { todayIn, toIsoDate } from './dates'
 import { nextReminderUtc, reminderLeadMs, usesWeekdays, validateRule, type CommitmentRule } from './schedule'
 import { campaignEntries } from './content'
 import { hashToken, randomToken, shortCode } from './tokens'
-import { consentHistory, consentState, deleteChannelIfUnused, markChannelVerified, normalizeEmail, primaryEmailOf, setConsent, upsertContact, type ConsentCapture } from './crm'
-import { ensureAccount, linkSubscriptionToAccount, markAccountVerified } from './accounts'
+import { consentHistory, consentState, contactsByEmail, deleteChannelIfUnused, markChannelVerified, normalizeEmail, primaryEmailOf, setConsent, upsertContact, type ConsentCapture } from './crm'
+import { accountById, ensureAccount, linkSubscriptionToAccount, markAccountVerified } from './accounts'
 import { bumpStat } from './stats'
 import { durationOptions, durationRule, frequencyOptions } from './setup'
 import { normalizeCampaign } from './campaigns'
@@ -19,6 +19,7 @@ export type SubscriptionRow = Selectable<PtSubscriptionTable>
 export type CommitmentRow = Selectable<PtCommitmentTable>
 
 export const VERIFY_TOKEN_DAYS = 7
+export const RESTART_LINK_DAYS = 7
 
 export function ruleOf(c: Pick<CommitmentRow, 'kind' | 'frequency' | 'days_of_week' | 'day_of_month' | 'time' | 'timezone' | 'duration_min' | 'dates' | 'starts_on' | 'ends_on' | 'paused'>): CommitmentRule {
   return {
@@ -277,13 +278,45 @@ export interface SignupResult {
   verifiedNow: boolean
 }
 
+// The address a subscription answers for: its account's, else its contact's
+// primary email, which a confirmed one needs flagged verified on the site.
+export async function subscriptionEmail(tx: Tx, sub: Pick<SubscriptionRow, 'user_id' | 'contact_id' | 'verified_at'>): Promise<string | null> {
+  if (sub.user_id) {
+    const account = await accountById(tx, sub.user_id)
+    return account?.email ? normalizeEmail(account.email).normalized : null
+  }
+  const primary = sub.contact_id ? await primaryEmailOf(tx, sub.contact_id) : null
+  if (!primary || (sub.verified_at && !primary.verified)) return null
+  return primary.email
+}
+
+// Where a signup with this address lands: the address's contact and that
+// contact's subscription, if any. A contact whose subscription does not answer
+// for the address is `passed` over, so a confirmed subscription never vouches
+// for an address that is not its own.
+export async function signupTarget(tx: Tx, email: string): Promise<{ contactId: string | null, subscription: SubscriptionRow | null, passed: string[] }> {
+  const { normalized } = normalizeEmail(email)
+  const passed: string[] = []
+  for (const c of await contactsByEmail(tx, normalized)) {
+    const sub = await tx.selectFrom('pt_subscription').selectAll().where('contact_id', '=', c.contactId).executeTakeFirst()
+    if (sub && await subscriptionEmail(tx, sub) !== normalized) {
+      passed.push(c.contactId)
+      continue
+    }
+    return { contactId: c.contactId, subscription: sub ?? null, passed }
+  }
+  return { contactId: null, subscription: null, passed }
+}
+
 export async function createWebSignup(tx: Tx, input: SignupInput): Promise<SignupResult> {
   let userId: string | null = null
+  const target = await signupTarget(tx, input.email)
   const contact = await upsertContact(tx, {
     email: input.email,
     name: input.name,
     data: { ...(input.answers ?? {}), pt_language: input.language },
-    source: 'web signup'
+    source: 'web signup',
+    skip: target.passed
   })
   let sub = await tx.selectFrom('pt_subscription').selectAll().where('contact_id', '=', contact.contactId).executeTakeFirst()
   const newSubscription = !sub
@@ -317,7 +350,7 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
       .set({
         language: input.language,
         timezone: input.timezone,
-        ...(sub.status === 'unsubscribed' || sub.status === 'inactive' || sub.status === 'completed' ? { status: 'active', unsubscribed_at: null, inactive_at: null, completed_at: null } : {}),
+        ...(sub.status === 'unsubscribed' || sub.status === 'inactive' || sub.status === 'completed' ? { status: 'active', unsubscribed_at: null, unsubscribed_by: null, restart_token_hash: null, inactive_at: null, completed_at: null } : {}),
         ...(verified && !sub.verified_at ? { verified_at: new Date() } : {}),
         last_activity_at: new Date(),
         updated_at: new Date()
@@ -339,8 +372,8 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
     const account = await ensureAccount(tx, input.email, input.language)
     await markAccountVerified(tx, account.id)
     await linkSubscriptionToAccount(tx, sub.id, { ...account, verified: true })
-    userId = account.id
     sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', sub.id).executeTakeFirstOrThrow()
+    userId = sub.user_id
   }
   // A signup past the limit keeps the prayer times the person has.
   for (const c of input.commitments) {
@@ -372,6 +405,8 @@ export async function verifySubscription(tx: Tx, token: string): Promise<Subscri
   // contact's address is another one.
   const email = sub.contact_id ? await primaryEmailOf(tx, sub.contact_id) : null
   if (!email || !sub.verify_email || normalizeEmail(email.email).normalized !== sub.verify_email) return null
+  // A subscription that has an account confirms that account's address only.
+  if (sub.user_id && await subscriptionEmail(tx, sub) !== sub.verify_email) return null
   await markChannelVerified(tx, email.channelId)
   await tx
     .updateTable('pt_subscription')
@@ -391,13 +426,17 @@ export async function verifySubscription(tx: Tx, token: string): Promise<Subscri
   return updated
 }
 
-export async function setSubscriptionStatus(tx: Tx, subscriptionId: string, status: SubscriptionRow['status']): Promise<void> {
+// `by` is recorded when the status becomes unsubscribed: the person, unless
+// the site's team did it. Any change of status uses up a restart link.
+export async function setSubscriptionStatus(tx: Tx, subscriptionId: string, status: SubscriptionRow['status'], by: UnsubscribedBy = 'person'): Promise<void> {
   const now = new Date()
   await tx
     .updateTable('pt_subscription')
     .set({
       status,
       unsubscribed_at: status === 'unsubscribed' ? now : null,
+      unsubscribed_by: status === 'unsubscribed' ? by : null,
+      restart_token_hash: null,
       inactive_at: status === 'inactive' ? now : null,
       completed_at: status === 'completed' ? now : null,
       ...(status === 'active' ? { checkin_cycle_started_at: now, last_activity_at: now } : {}),
@@ -406,6 +445,88 @@ export async function setSubscriptionStatus(tx: Tx, subscriptionId: string, stat
     .where('id', '=', subscriptionId)
     .execute()
   await refreshReminders(tx, subscriptionId)
+}
+
+// Someone who stopped their own reminders: the site's team cannot switch them
+// back on, only email a restart link. Rows with no `unsubscribed_by` count.
+export function unsubscribedByPerson(sub: Pick<SubscriptionRow, 'status' | 'unsubscribed_by'>): boolean {
+  return sub.status === 'unsubscribed' && sub.unsubscribed_by !== 'staff'
+}
+
+// A status set by the site's team. False, with nothing changed, for someone
+// who unsubscribed themselves: any other status would let the team switch
+// their reminders back on.
+export async function setStatusAsStaff(tx: Tx, subscriptionId: string, status: SubscriptionRow['status']): Promise<boolean> {
+  const sub = await tx.selectFrom('pt_subscription').select(['status', 'unsubscribed_by']).where('id', '=', subscriptionId).forUpdate().executeTakeFirst()
+  if (!sub) return false
+  // Saving "unsubscribed" again keeps who unsubscribed.
+  if (sub.status === 'unsubscribed' && status === 'unsubscribed') return true
+  if (unsubscribedByPerson(sub)) return false
+  await setSubscriptionStatus(tx, subscriptionId, status, 'staff')
+  return true
+}
+
+// The token for a restart link emailed to someone who unsubscribed
+// themselves. Null when one was issued in the last RESTART_LINK_DAYS days, or
+// the subscription is not one a restart link restarts.
+export async function issueRestartToken(tx: Tx, subscriptionId: string, now: Date = new Date()): Promise<string | null> {
+  const token = randomToken(24)
+  const row = await tx
+    .updateTable('pt_subscription')
+    .set({ restart_token_hash: hashToken(token), restart_sent_at: now, updated_at: now })
+    .where('id', '=', subscriptionId)
+    .where('status', '=', 'unsubscribed')
+    .where(eb => eb.or([eb('unsubscribed_by', 'is', null), eb('unsubscribed_by', '=', 'person')]))
+    .where('anonymized_at', 'is', null)
+    .where(eb => eb.or([eb('restart_sent_at', 'is', null), eb('restart_sent_at', '<=', new Date(now.getTime() - RESTART_LINK_DAYS * 86_400_000))]))
+    .returning('id')
+    .executeTakeFirst()
+  return row ? token : null
+}
+
+function restartable(tx: Tx, token: string, now: Date) {
+  return tx
+    .selectFrom('pt_subscription')
+    .where('restart_token_hash', '=', hashToken(token))
+    .where('status', '=', 'unsubscribed')
+    .where(eb => eb.or([eb('unsubscribed_by', 'is', null), eb('unsubscribed_by', '=', 'person')]))
+    .where('anonymized_at', 'is', null)
+    .where('restart_sent_at', '>', new Date(now.getTime() - RESTART_LINK_DAYS * 86_400_000))
+}
+
+// Whether a restart link still works. Reading it changes nothing.
+export async function restartLinkValid(tx: Tx, token: string, now: Date = new Date()): Promise<boolean> {
+  if (!token || token.length > 200) return false
+  return !!await restartable(tx, token, now).select('id').executeTakeFirst()
+}
+
+// Uses up a restart link: the subscription is active again and its reminders
+// resume. Null for a link that is unknown, used or older than RESTART_LINK_DAYS days.
+export async function restartSubscription(tx: Tx, token: string, now: Date = new Date()): Promise<SubscriptionRow | null> {
+  if (!token || token.length > 200) return null
+  const sub = await restartable(tx, token, now).select('id').forUpdate().executeTakeFirst()
+  if (!sub) return null
+  await setSubscriptionStatus(tx, sub.id, 'active')
+  return await tx.selectFrom('pt_subscription').selectAll().where('id', '=', sub.id).executeTakeFirstOrThrow()
+}
+
+// A fresh confirmation link for a subscription that is not confirmed, bound to
+// the contact's current primary address as a signup's is. Null when the
+// subscription is confirmed or has no address to confirm.
+export async function reissueVerifyToken(tx: Tx, subscriptionId: string, now: Date = new Date()): Promise<{ token: string, email: string, subscription: SubscriptionRow } | null> {
+  const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', subscriptionId).executeTakeFirst()
+  if (!sub || sub.verified_at || sub.anonymized_at || sub.delivery !== 'email' || !sub.contact_id) return null
+  const email = await primaryEmailOf(tx, sub.contact_id)
+  if (!email) return null
+  const token = randomToken(24)
+  const subscription = await tx
+    .updateTable('pt_subscription')
+    .set({ verify_token_hash: hashToken(token), verify_expires_at: new Date(now.getTime() + VERIFY_TOKEN_DAYS * 86_400_000), verify_email: email.email, updated_at: now })
+    .where('id', '=', sub.id)
+    .where('verified_at', 'is', null)
+    .returningAll()
+    .executeTakeFirst()
+  return subscription ? { token, email: email.email, subscription } : null
 }
 
 // Activity (a prayer session, an Amen, a check-in answer) keeps a subscription
@@ -495,6 +616,7 @@ export async function anonymizeSubscription(tx: Tx, subscriptionId: string, now:
       verify_token_hash: null,
       verify_expires_at: null,
       verify_email: null,
+      restart_token_hash: null,
       joined_from: null,
       updated_at: now
     })

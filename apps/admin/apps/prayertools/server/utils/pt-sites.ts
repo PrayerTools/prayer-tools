@@ -4,6 +4,7 @@ import type { TenantContext } from '#tenant/server'
 import { db } from '#core/server/utils/database'
 import { slugError, slugify } from '@prayertools/shared/config'
 import { containsBlockedWord } from '@prayertools/shared/moderation'
+import { PLATFORM_NAME, sendingAddressTaken, siteNameError, siteSlugError, slugOfAnotherOrg, type SiteNameError, type SiteSlugError } from '@prayertools/shared/site-names'
 import { isLanguage, isUiLanguage, LANGUAGES } from '@prayertools/shared/languages'
 import { isValidTimezone } from '@prayertools/shared/dates'
 import { ensureSystemUser, upsertContact } from '@prayertools/shared/crm'
@@ -33,15 +34,36 @@ function firstDefaultLanguage(languages: string[]): string {
   return languages.find(isUiLanguage) ?? languages[0] ?? 'en'
 }
 
+const SLUG_ERRORS: Record<SiteSlugError, string> = {
+  invalid: 'Use 3–40 lowercase letters, digits and single hyphens.',
+  reserved: 'This address is reserved.',
+  blocked: 'Please choose another address.'
+}
+
+const NAME_ERRORS: Record<SiteNameError, string> = {
+  length: 'Name must be 2–80 characters.',
+  control: 'The name has characters that can\'t be used.',
+  blocked: 'Please choose another name.',
+  platform: `A site can't be named ${PLATFORM_NAME}.`
+}
+
+// Why an address or a name can't be a site's, as the message shown; null when it can.
+export function ptSlugError(slug: string): string | null {
+  const error = siteSlugError(slug)
+  return error && SLUG_ERRORS[error]
+}
+
+export function ptSiteNameError(name: string): string | null {
+  const error = siteNameError(name)
+  return error && NAME_ERRORS[error]
+}
+
 export function ptValidateSiteInput(input: CreateSiteInput): Record<string, string> {
   const errors: Record<string, string> = {}
-  const name = (input.name ?? '').trim()
-  if (name.length < 2 || name.length > 80) errors.name = 'Name must be 2–80 characters.'
-  else if (containsBlockedWord(name)) errors.name = 'Please choose another name.'
-  const slugErr = slugError(input.slug ?? '')
-  if (slugErr === 'reserved') errors.slug = 'This address is reserved.'
-  else if (slugErr) errors.slug = 'Use 3–40 lowercase letters, digits and single hyphens.'
-  else if (containsBlockedWord(input.slug)) errors.slug = 'Please choose another address.'
+  const nameError = ptSiteNameError((input.name ?? '').trim())
+  if (nameError) errors.name = nameError
+  const slugErr = ptSlugError(input.slug ?? '')
+  if (slugErr) errors.slug = slugErr
   const langs = input.languages ?? ['en']
   if (!langs.length || langs.some(l => !isLanguage(l))) errors.languages = 'Choose at least one language.'
   if (input.default_language && !langs.includes(input.default_language)) errors.default_language = 'The default language must be one of the site languages.'
@@ -50,9 +72,16 @@ export function ptValidateSiteInput(input: CreateSiteInput): Record<string, stri
   return errors
 }
 
+// An address is taken when an org has it or another site sends its email from it.
 export async function ptSlugTaken(slug: string): Promise<boolean> {
   const row = await db.selectFrom('orgs').select('id').where('slug', '=', slug).executeTakeFirst()
-  return !!row
+  return !!row || await ptSendingAddressTaken(slug)
+}
+
+// True when a site other than `exceptOrgId` sends its email from `local`. Sites
+// can't see each other under RLS, so this lookup uses the BYPASSRLS connection.
+export async function ptSendingAddressTaken(local: string, exceptOrgId: string | null = null): Promise<boolean> {
+  return await sendingAddressTaken(ptAdminDb(), local, exceptOrgId)
 }
 
 // An unused address for a new site: the name's slug, numbered when taken, or a
@@ -150,8 +179,8 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
 
   if (typeof b.name === 'string') {
     const name = b.name.trim()
-    if (name.length < 2 || name.length > 80) ptBadRequest('Name must be 2–80 characters.')
-    if (containsBlockedWord(name)) ptBadRequest('Please choose another name.')
+    const nameError = ptSiteNameError(name)
+    if (nameError) ptBadRequest(nameError)
     await tx.updateTable('orgs').set({ name, updated_at: new Date().toISOString() }).where('id', '=', ctx.orgId).execute()
     await tx.updateTable('pt_directory_entry').set({ name }).where('org_id', '=', ctx.orgId).execute()
   }
@@ -172,7 +201,9 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
   if ('branding' in b) patch.branding = jsonb(ptBranding(b.branding))
   if ('email_identity' in b) {
     ptNeed(ctx, 'pt.site.manage')
-    patch.email_identity = jsonb(ptIdentity(b.email_identity))
+    const identity = ptIdentity(b.email_identity)
+    if (identity.from_local && (await slugOfAnotherOrg(ptTx(tx), identity.from_local, ctx.orgId) || await ptSendingAddressTaken(identity.from_local, ctx.orgId))) ptBadRequest('This sending address is another site\'s.')
+    patch.email_identity = jsonb(identity)
   }
   if ('settings' in b && b.settings && typeof b.settings === 'object') {
     patch.settings = jsonb(settingsOverrides({ ...(site.settings as Record<string, unknown>), ...(b.settings as Record<string, unknown>) }))

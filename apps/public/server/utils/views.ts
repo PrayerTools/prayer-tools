@@ -19,6 +19,7 @@ import { platformConfig } from '@prayertools/shared/config'
 import { isSideCampaign } from '@prayertools/shared/setup'
 import { nextStep, nextStepCampaign, prayingIn } from '@prayertools/shared/next-step'
 import { notifyOffer } from '@prayertools/shared/notify-requests'
+import { restartLinkValid } from '@prayertools/shared/subscriptions'
 import { campaignSegment } from '@prayertools/shared/campaigns'
 import { contentLength } from '@prayertools/shared/content'
 import type { PageView, SiteResponse, TodayView } from '../../shared/view'
@@ -32,10 +33,10 @@ import { socialProviders } from './social-sign-in'
 import { sessionUserId } from './account-session'
 import { withDraftStrings, type LandingDraft } from './editor'
 
-const PRIVATE_PAGES = new Set(['manage', 'm', 'u', 'l', 'verify', 'add', 'notice', 'checkin'])
+const PRIVATE_PAGES = new Set(['manage', 'm', 'u', 'l', 'verify', 'add', 'notice', 'checkin', 'restart'])
 const ARCHIVED_ALLOWED = new Set(['manage', 'm', 'u', 'l', 'verify', 'notice', 'embed'])
 export const NOTICE_KEYS = new Set([
-  'checkin_yes', 'checkin_sometimes', 'checkin_no', 'link_invalid', 'unsubscribed', 'unsubscribed_all', 'unsubscribed_all_emails', 'left_campaign', 'verify_invalid', 'deleted', 'not_found', 'notify_confirmed'
+  'checkin_yes', 'checkin_sometimes', 'checkin_no', 'link_invalid', 'unsubscribed', 'unsubscribed_all', 'unsubscribed_all_emails', 'left_campaign', 'verify_invalid', 'deleted', 'not_found', 'notify_confirmed', 'restarted'
 ])
 
 export function appAvailable(): boolean {
@@ -144,6 +145,11 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
             leaving = sub ? data.campaigns.find(c => c.id === link.campaignId)?.name ?? null : null
           }
           page = { kind: 'leave', token, campaign: leaving }
+          break
+        }
+        case 'restart': {
+          const token = parsed.rest[0] ?? ''
+          page = { kind: 'restart', token, valid: await restartLinkValid(tx, token) }
           break
         }
         case 'verify':

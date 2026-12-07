@@ -15,8 +15,9 @@ export type { Mail, MailStream, OutgoingMail, SendResult }
 export const PT_STREAMS = {
   // Links the person just asked for: verification, manage links, sign-in
   // links, address changes. Skips suppressions, so asking again reaches a
-  // bounced address and a delivery lifts the block.
-  confirmations: { id: 'confirmations', label: 'Confirmations and sign-in links', defaultLocal: 'noreply', orgAssignable: true, userInitiated: true, queued: true, maxAgeMinutes: 60 },
+  // bounced address and a delivery lifts the block. Always sent through the
+  // platform's own mail account: the links prove who holds an address.
+  confirmations: { id: 'confirmations', label: 'Confirmations and sign-in links', defaultLocal: 'noreply', orgAssignable: false, userInitiated: true, queued: true, maxAgeMinutes: 60 },
   // A site's mail to its intercessors: reminders, welcomes, check-ins,
   // thank-yous, acknowledgements.
   site: { id: 'site', label: 'Site mail (reminders, welcomes, check-ins)', defaultLocal: 'noreply', orgAssignable: true, bulk: true, queued: true, maxAgeMinutes: 360 },

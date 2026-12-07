@@ -5,7 +5,7 @@ import type { Tx } from './db/scope'
 import type { Goal, SubscriptionStatus } from './db/schema'
 import { DEFAULT_GOAL_TARGET, campaignEndDate, campaignStatus, displayLength, goalTarget, slotMinutes, type CampaignDates } from './setup'
 import { addDays, localDateOf, todayIn } from './dates'
-import { buildGrid, campaignWindow, coverageByDay, coveragePercent } from './coverage'
+import { buildGrid, campaignWindow, coverageByDay, coveragePercent, coverageWindow } from './coverage'
 import { occurrenceCount, occurrences, type CommitmentRule } from './schedule'
 
 // Written into the SQL as a literal: an ON CONFLICT target must match the
@@ -146,7 +146,8 @@ export async function activeRules(tx: Tx, campaignId: string, opts: { ended?: bo
 export interface GoalProgress {
   goal: Goal
   people: number
-  // prayer_time: committed minutes per day; coverage: percent of slots covered.
+  // prayer_time: committed minutes per day; coverage: percent of slots covered
+  // in the campaign's coverage window.
   value: number
   target: number | null
   percent: number | null
@@ -170,7 +171,8 @@ export async function goalProgress(tx: Tx, c: CampaignForCount, defaultMinutes =
     return { goal: c.goal, people, value: Math.round(perDay), target, percent: Math.min(100, Math.round(perDay / target * 100)) }
   }
   if (c.start_date && c.end_date) {
-    const grid = buildGrid(c.start_date, c.end_date, c.timezone, rules, defaultMinutes, slotMinutes(c))
+    const window = coverageWindow(c.start_date, c.end_date, c.timezone, now)
+    const grid = buildGrid(window.startDate, window.endDate, c.timezone, rules, defaultMinutes, slotMinutes(c))
     const pct = coveragePercent(grid.slots)
     return { goal: c.goal, people, value: pct, target: 100, percent: Math.round(pct) }
   }

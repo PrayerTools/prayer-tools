@@ -14,10 +14,10 @@ function proxyHeader(event: H3Event, name: string): string | undefined {
   return platformConfig().trustProxy ? getRequestHeader(event, name) : undefined
 }
 
-// The host the visitor asked for, including a non-default port (dev).
+// The host the visitor asked for, including a non-default port (dev). Only the
+// request's own Host counts: X-Forwarded-Host can reach here from the visitor.
 export function requestHost(event: H3Event): string {
-  const raw = proxyHeader(event, 'x-forwarded-host') || getRequestHeader(event, 'host') || ''
-  return raw.split(',')[0]!.trim().toLowerCase()
+  return (getRequestHeader(event, 'host') || '').trim().toLowerCase()
 }
 
 export function requestScheme(event: H3Event): 'http' | 'https' {

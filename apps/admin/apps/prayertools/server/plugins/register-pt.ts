@@ -87,11 +87,11 @@ export default defineNitroPlugin(() => {
   registerAdminSection({ appId: 'pt', title: 'Exports', path: '/admin/pt/exports', icon: 'i-lucide-file-down', order: 26 })
 
   // Intercessors are CRM contacts without the CRM's assignment, nickname and gender fields.
+  // An intercessor has one email address.
   const contacts = getRegisteredRecordType('contacts')
-  if (contacts) {
-    const { assigned_to, nickname, gender, ...fields } = contacts.fields
-    registerRecordType({ ...contacts, fields })
-  }
+  if (!contacts?.fields.contact_email) throw new Error('[pt] the CRM contacts record type must be registered before prayer.tools changes it')
+  const { assigned_to, nickname, gender, ...fields } = contacts.fields
+  registerRecordType({ ...contacts, fields: { ...fields, contact_email: { ...fields.contact_email!, single: true } } })
 
   // Site owners hold the admin role; the CRM's schema builder and permissions matrix stay hidden from them.
   withholdFromAdmin(['records.schema.manage'])

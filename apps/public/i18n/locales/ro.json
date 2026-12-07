@@ -396,6 +396,16 @@
     "body": "Opriți rugăciunea cu {campaign} și mementourile ei? Celelalte campanii ale dumneavoastră cu {site} continuă.",
     "confirm": "Opriți mementourile pentru {campaign}"
   },
+  "restart": {
+    "title": "Reporniți mementourile",
+    "body": "Reporniți mementourile de rugăciune de la {site}?",
+    "confirm": "Reporniți mementourile"
+  },
+  "confirm_identity": {
+    "title": "Confirmați că sunteți chiar dumneavoastră",
+    "body": "Confirmați autentificarea cu {provider}",
+    "confirm": "Încheiați autentificarea"
+  },
   "notice": {
     "checkin_yes": "Vă mulțumim că ne-ați anunțat! Continuați să vă rugați — mementourile continuă.",
     "checkin_sometimes": "Mulțumim! Mementourile continuă. Rugați-vă ori de câte ori puteți.",
@@ -408,7 +418,8 @@
     "verify_invalid": "Acest link de confirmare nu este valid sau a expirat. Vă rugăm să vă înscrieți din nou.",
     "deleted": "Datele dumneavoastră au fost șterse.",
     "not_found": "Nu am găsit ceea ce căutați.",
-    "notify_confirmed": "Mulțumim! Vă vom scrie o singură dată, când această campanie va avea loc din nou."
+    "notify_confirmed": "Mulțumim! Vă vom scrie o singură dată, când această campanie va avea loc din nou.",
+    "restarted": "Mementourile sunt din nou active"
   },
   "notfound": {
     "title": "Pagina nu a fost găsită",

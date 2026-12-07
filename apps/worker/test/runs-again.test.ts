@@ -1,12 +1,12 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { withOrg } from '@prayertools/shared/db/scope'
-import { PURPOSE_SITE_UPDATES, setConsent, upsertContact } from '@prayertools/shared/crm'
+import { claimEmailChannel, consentState, primaryEmailOf, PURPOSE_SITE_UPDATES, setConsent, upsertContact } from '@prayertools/shared/crm'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import { suppress } from '@prayertools/shared/email/suppression'
 import { ptMarketingHost, WAITING_AUDIENCE_PREFIX } from '@prayertools/shared/marketing-host'
 import { campaignById } from '@prayertools/shared/campaigns'
 import { accountById, type Account } from '@prayertools/shared/accounts'
-import { confirmNotify, nextRun, notifyOffer, requestNotify, requestNotifyAsAccount, waitingCounts } from '@prayertools/shared/notify-requests'
+import { confirmNotify, nextRun, notifyOffer, reissueNotifyTokens, requestNotify, requestNotifyAsAccount, unconfirmedRequestCount, waitingCounts } from '@prayertools/shared/notify-requests'
 import { announceRunsAgain } from '../src/daily/runs-again'
 import { cleanup, closeEnv, createCampaign, createSite, mailsTo, testCtx, testEmail, testEnv, type TestEnv } from './helpers'
 
@@ -16,19 +16,29 @@ afterEach(async () => { await cleanup(env) })
 afterAll(async () => { await closeEnv(env) })
 
 const today = todayIn('America/New_York')
+// The request that opens a confirm link, as its consent is recorded.
+const opened = { surface: 'notify_form', source: 'site.test', ip: '203.0.113.7', userAgent: 'test' }
 
 async function endedCampaign(orgId: string, name = 'Lent 2026') {
   return await createCampaign(env, orgId, { name, startDate: addDays(today, -40), endDate: addDays(today, -10) })
 }
 
+// The form as the public server handles it: a contact and a request, then the emailed link.
 async function askToHear(orgId: string, campaignId: string, opts: { confirm?: boolean, email?: string } = {}) {
   const email = opts.email ?? testEmail(env, 'notify')
   return await withOrg(env.admin, orgId, async (tx) => {
     const contact = await upsertContact(tx, { email, source: 'test' })
-    await setConsent(tx, contact.channelId, PURPOSE_SITE_UPDATES, true, { wording: {}, surface: 'test', source: 'test' })
-    const token = await requestNotify(tx, { contactId: contact.contactId, campaignId, language: 'en' })
-    if (opts.confirm !== false) expect(await confirmNotify(tx, token!)).toEqual({ campaignId })
-    return { email, channelId: contact.channelId, token }
+    const token = await requestNotify(tx, { contactId: contact.contactId, campaignId, language: 'en', email })
+    if (opts.confirm !== false) expect(await confirmNotify(tx, token!, opened)).toEqual({ campaignId })
+    return { email, channelId: contact.channelId, contactId: contact.contactId, token }
+  })
+}
+
+// The site's team gives the contact another address, as a CRM edit does.
+async function changeAddress(orgId: string, contactId: string, email: string) {
+  await withOrg(env.admin, orgId, async (tx) => {
+    const channel = await claimEmailChannel(tx, email)
+    await tx.updateTable('crm_contact_channels').set({ channel_id: channel.id }).where('record_id', '=', contactId).execute()
   })
 }
 
@@ -88,9 +98,9 @@ describe('notify me when a campaign runs again', () => {
     const first = await endedCampaign(orgId)
     const { token, email } = await askToHear(orgId, first)
     await withOrg(env.admin, orgId, async (tx) => {
-      expect(await confirmNotify(tx, token!)).toBeNull()
+      expect(await confirmNotify(tx, token!, opened)).toBeNull()
       const contact = await upsertContact(tx, { email })
-      expect(await requestNotify(tx, { contactId: contact.contactId, campaignId: first, language: 'en' })).toBeNull()
+      expect(await requestNotify(tx, { contactId: contact.contactId, campaignId: first, language: 'en', email })).toBeNull()
     })
   })
 
@@ -240,6 +250,108 @@ describe('notify me when a campaign runs again', () => {
   })
 })
 
+describe('a notify request and the address that confirmed it', () => {
+  async function consentOf(orgId: string, channelId: string) {
+    return await withOrg(env.app, orgId, async tx => (await consentState(tx, channelId))[PURPOSE_SITE_UPDATES])
+  }
+
+  it('records the site-updates consent when the link is used, not when the form is sent', async () => {
+    const { orgId } = await createSite(env)
+    const first = await endedCampaign(orgId)
+    const asked = await askToHear(orgId, first, { confirm: false })
+    expect(await consentOf(orgId, asked.channelId)).toBeUndefined()
+    const channel = () => withOrg(env.app, orgId, tx => tx.selectFrom('crm_channels').select('verified').where('id', '=', asked.channelId).executeTakeFirstOrThrow())
+    expect((await channel()).verified).toBe(false)
+
+    expect(await withOrg(env.app, orgId, tx => confirmNotify(tx, asked.token!, opened))).toEqual({ campaignId: first })
+    expect(await consentOf(orgId, asked.channelId)).toBe(true)
+    expect((await channel()).verified).toBe(true)
+    const event = await withOrg(env.app, orgId, tx => tx.selectFrom('crm_consent_events').select(['event', 'source', 'ip', 'meta']).where('channel_id', '=', asked.channelId).executeTakeFirstOrThrow())
+    expect(event).toMatchObject({ event: 'grant', source: 'site.test', ip: '203.0.113.7', meta: { wording_key: 'between.notify_title', surface: 'notify_form', language: 'en' } })
+  })
+
+  it('leaves an opt-out as it is when someone sends the form for that address', async () => {
+    const { orgId } = await createSite(env)
+    const first = await endedCampaign(orgId)
+    const email = testEmail(env, 'optout')
+    const channelId = await withOrg(env.admin, orgId, async (tx) => {
+      const contact = await upsertContact(tx, { email, source: 'test' })
+      await setConsent(tx, contact.channelId, PURPOSE_SITE_UPDATES, true, { wording: {}, surface: 'test', source: 'test' })
+      await setConsent(tx, contact.channelId, PURPOSE_SITE_UPDATES, false, { wording: {}, surface: 'test', source: 'test' })
+      return contact.channelId
+    })
+
+    const asked = await askToHear(orgId, first, { email, confirm: false })
+    expect(await consentOf(orgId, channelId)).toBe(false)
+    // The address's own confirmation opts it back in.
+    await withOrg(env.app, orgId, tx => confirmNotify(tx, asked.token!, opened))
+    expect(await consentOf(orgId, channelId)).toBe(true)
+  })
+
+  it('refuses the link once the contact has another address than the one it was mailed to', async () => {
+    const { orgId } = await createSite(env)
+    const first = await endedCampaign(orgId)
+    const asked = await askToHear(orgId, first, { confirm: false })
+    const other = testEmail(env, 'other')
+    await changeAddress(orgId, asked.contactId, other)
+
+    expect(await withOrg(env.app, orgId, tx => confirmNotify(tx, asked.token!, opened))).toBeNull()
+    const row = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_notify_request').select(['confirmed_at', 'confirmed_email', 'mailed_email']).where('contact_id', '=', asked.contactId).executeTakeFirstOrThrow())
+    expect(row).toEqual({ confirmed_at: null, confirmed_email: null, mailed_email: asked.email })
+    const otherChannel = await withOrg(env.app, orgId, tx => primaryEmailOf(tx, asked.contactId))
+    expect(otherChannel).toMatchObject({ email: other, verified: false })
+    expect(await consentOf(orgId, otherChannel!.channelId)).toBeUndefined()
+  })
+
+  it('stops counting a confirmed request when the address changes, until the new address confirms', async () => {
+    const { orgId } = await createSite(env)
+    const first = await endedCampaign(orgId)
+    const asked = await askToHear(orgId, first)
+    const key = `${WAITING_AUDIENCE_PREFIX}${first}`
+    const audience = () => withOrg(env.app, orgId, async tx => (await ptMarketingHost.resolveAudience(tx, orgId, key)).map(m => m.address))
+    expect(await audience()).toEqual([asked.email])
+    expect(await withOrg(env.app, orgId, tx => unconfirmedRequestCount(tx, asked.contactId))).toBe(0)
+
+    const next = testEmail(env, 'corrected')
+    await changeAddress(orgId, asked.contactId, next)
+    expect(await audience()).toEqual([])
+    expect(await withOrg(env.app, orgId, tx => waitingCounts(tx))).toEqual(new Map())
+    expect(await withOrg(env.app, orgId, async tx => (await ptMarketingHost.listAudiences(tx, orgId)).some(a => a.key === key))).toBe(false)
+    expect(await withOrg(env.app, orgId, tx => unconfirmedRequestCount(tx, asked.contactId))).toBe(1)
+
+    await createCampaign(env, orgId, { name: 'Lent 2027', relaunchOf: first, startDate: addDays(today, 10), endDate: addDays(today, 40) })
+    const ctx = testCtx(env)
+    expect(await announceRunsAgain(ctx, ctx.log)).toMatchObject({ sent: 0 })
+    expect(ctx.mails).toHaveLength(0)
+
+    // "Send confirmation again": a new link, bound to the address the contact has now.
+    const links = await withOrg(env.app, orgId, tx => reissueNotifyTokens(tx, asked.contactId))
+    expect(links).toHaveLength(1)
+    expect(links[0]).toMatchObject({ email: next, campaignId: first, language: 'en' })
+    expect(await audience()).toEqual([])
+    expect(await withOrg(env.app, orgId, tx => confirmNotify(tx, links[0]!.token, opened))).toEqual({ campaignId: first })
+    expect(await audience()).toEqual([next])
+    expect(await withOrg(env.app, orgId, tx => reissueNotifyTokens(tx, asked.contactId))).toEqual([])
+
+    expect(await announceRunsAgain(ctx, ctx.log)).toMatchObject({ sent: 1 })
+    expect(ctx.mails.map(m => m.to)).toEqual([next])
+  })
+
+  it('sends a fresh link to the corrected address of a request that was never confirmed', async () => {
+    const { orgId } = await createSite(env)
+    const first = await endedCampaign(orgId)
+    const asked = await askToHear(orgId, first, { confirm: false })
+    const next = testEmail(env, 'corrected')
+    await changeAddress(orgId, asked.contactId, next)
+
+    const links = await withOrg(env.app, orgId, tx => reissueNotifyTokens(tx, asked.contactId))
+    expect(links.map(l => l.email)).toEqual([next])
+    expect(await withOrg(env.app, orgId, tx => confirmNotify(tx, asked.token!, opened))).toBeNull()
+    expect(await withOrg(env.app, orgId, tx => confirmNotify(tx, links[0]!.token, opened))).toEqual({ campaignId: first })
+    expect(await withOrg(env.app, orgId, tx => waitingCounts(tx))).toEqual(new Map([[first, 1]]))
+  })
+})
+
 describe('notify me when signed in', () => {
   async function signedIn(name = 'Signed In') {
     const email = testEmail(env, 'account')
@@ -302,7 +414,7 @@ describe('notify me when signed in', () => {
     const rows = await requestsOf(orgId, account.email!)
     expect(rows).toHaveLength(1)
     expect(rows[0]!.confirmed_at).not.toBeNull()
-    expect(await withOrg(env.app, orgId, tx => confirmNotify(tx, pending.token!))).toBeNull()
+    expect(await withOrg(env.app, orgId, tx => confirmNotify(tx, pending.token!, opened))).toBeNull()
     expect(await askAsAccount(orgId, first, account)).toBe('already')
   })
 

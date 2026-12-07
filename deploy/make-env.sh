@@ -41,13 +41,15 @@ MAIL_DOMAIN=mail.$base"
 
 # The admin image is built without env, so every runtimeConfig key whose env
 # name Nuxt doesn't map on its own is also given under its NUXT_ name.
+# The __Host- cookie prefix keeps other hosts on the domain, the sites, from
+# setting the admin app's cookies.
 cat > admin.env <<EOF
 NODE_ENV=production
 APP_TITLE=Prayer.Tools
 NUXT_APP_NAME=Prayer.Tools
 NUXT_PUBLIC_APP_NAME=Prayer.Tools
 NUXT_PUBLIC_SITE_URL=https://$admin_host
-NUXT_PUBLIC_COOKIE_PREFIX=pt_admin_
+NUXT_PUBLIC_COOKIE_PREFIX=__Host-pt_admin_
 DATABASE_URL=$admin_db
 NUXT_DATABASE_URL=$admin_db
 APP_DATABASE_URL=$app_db

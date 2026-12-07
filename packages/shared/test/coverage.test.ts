@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildGrid, campaignWindow, coverageByDay, coverageByTimeOfDay, coverageCalendar, coveragePercent, openingCoverageDay, slotsByClockHour, slotsInRange } from '../src/coverage'
+import { buildGrid, campaignWindow, coverageByDay, coverageByTimeOfDay, coverageCalendar, coveragePercent, coverageWindow, openingCoverageDay, slotsByClockHour, slotsInRange } from '../src/coverage'
 import type { CommitmentRule } from '../src/schedule'
 
 const NY = 'America/New_York'
@@ -76,6 +76,78 @@ describe('slot lengths', () => {
     const grid = buildGrid('2026-03-10', '2026-03-11', NY, [daily('07:00', 10)], 15, 5)
     expect(grid.slotMinutes).toBe(5)
     expect(coverageByDay(grid, '2026-03-10', '2026-03-11', NY).map(d => d.slots.filter(n => n > 0).length)).toEqual([2, 2])
+  })
+})
+
+describe('coverage window', () => {
+  const noon = new Date('2026-12-05T17:00:00Z')
+
+  it('is the whole campaign up to 366 days, whatever today is', () => {
+    for (const now of [new Date('2020-01-01T00:00:00Z'), noon, new Date('2040-01-01T00:00:00Z')]) {
+      expect(coverageWindow('2026-03-07', '2026-03-09', NY, now)).toEqual({ startDate: '2026-03-07', endDate: '2026-03-09' })
+      expect(coverageWindow('2026-01-01', '2027-01-01', NY, now)).toEqual({ startDate: '2026-01-01', endDate: '2027-01-01' })
+      expect(coverageWindow('2028-01-01', '2028-12-31', NY, now)).toEqual({ startDate: '2028-01-01', endDate: '2028-12-31' })
+    }
+  })
+
+  it('is 366 days from today for a longer campaign', () => {
+    expect(coverageWindow('2025-01-01', '2030-12-31', NY, noon)).toEqual({ startDate: '2026-12-05', endDate: '2027-12-05' })
+    expect(coverageWindow('2025-01-01', '9999-12-31', NY, noon)).toEqual({ startDate: '2026-12-05', endDate: '2027-12-05' })
+  })
+
+  it('reads today in the campaign timezone', () => {
+    const lateEvening = new Date('2026-12-05T03:00:00Z')
+    expect(coverageWindow('2025-01-01', '2030-12-31', NY, lateEvening).startDate).toBe('2026-12-04')
+    expect(coverageWindow('2025-01-01', '2030-12-31', 'Asia/Tokyo', lateEvening).startDate).toBe('2026-12-05')
+  })
+
+  it('stays inside the campaign before it starts, in its last year and once it is over', () => {
+    expect(coverageWindow('2027-06-01', '2030-12-31', NY, noon)).toEqual({ startDate: '2027-06-01', endDate: '2028-05-31' })
+    expect(coverageWindow('2024-01-01', '2027-03-31', NY, noon)).toEqual({ startDate: '2026-03-31', endDate: '2027-03-31' })
+    expect(coverageWindow('2026-01-01', '2027-01-02', NY, noon)).toEqual({ startDate: '2026-01-02', endDate: '2027-01-02' })
+    expect(coverageWindow('2020-01-01', '2023-12-31', NY, noon)).toEqual({ startDate: '2022-12-31', endDate: '2023-12-31' })
+  })
+
+  it('a multi-year campaign has one year of slots, with each day at its own instants', () => {
+    const window = coverageWindow('2025-01-01', '2030-12-31', NY, noon)
+    const grid = buildGrid(window.startDate, window.endDate, NY, [daily('07:00', 30)])
+    const calendar = coverageCalendar(grid, window.startDate, window.endDate, NY)
+    expect(calendar.days).toHaveLength(366)
+    expect(calendar.days[0]!.date).toBe('2026-12-05')
+    expect(calendar.days.at(-1)).toMatchObject({ date: '2027-12-05', to: grid.slots.length })
+    expect(grid.slots).toHaveLength(366 * 96)
+    expect(grid.slots.filter(n => n > 0)).toHaveLength(366 * 2)
+    // 07:00 EST on the first day is 12:00 UTC.
+    expect(slotsInRange(calendar, 28, 29)[0]).toMatchObject({ at: new Date('2026-12-05T12:00:00Z'), count: 1 })
+  })
+})
+
+describe('grid size limit', () => {
+  it('builds a whole 366-day campaign, the extra hour of a second autumn clock change included', () => {
+    const grid = buildGrid('2027-10-31', '2028-10-30', 'Europe/London', [])
+    expect(grid.slots).toHaveLength(366 * 96 + 4)
+    const days = coverageByDay(grid, '2027-10-31', '2028-10-30', 'Europe/London')
+    expect(days).toHaveLength(366)
+    expect(days.at(-1)!.slots).toHaveLength(96)
+  })
+
+  it('never allocates more than a year of slots, whatever the end date', () => {
+    for (const end of ['2031-12-31', '9999-12-30', '9999-12-31']) {
+      const grid = buildGrid('2026-01-01', end, NY, [daily('07:00', 30)])
+      expect(grid.slots).toHaveLength(367 * 96)
+      expect(grid.end.getTime() - grid.start.getTime()).toBe(367 * 86_400_000)
+      expect(grid.slots.filter(n => n > 0)).toHaveLength(367 * 2)
+    }
+    expect(buildGrid('2026-01-01', '9999-12-31', NY, [], 15, 5).slots).toHaveLength(367 * 288)
+    expect(buildGrid('2026-01-01', '9999-12-31', NY, [], 15, 60).slots).toHaveLength(367 * 24)
+  })
+
+  it('lists only the days the grid holds', () => {
+    const grid = buildGrid('2026-01-01', '9999-12-31', NY, [])
+    const days = coverageByDay(grid, '2026-01-01', '9999-12-31', NY)
+    expect(days).toHaveLength(367)
+    expect(days.at(-1)!.date).toBe('2027-01-02')
+    expect(coverageCalendar(grid, '2026-01-01', '9999-12-31', NY).days.at(-1)!.to).toBe(grid.slots.length)
   })
 })
 

@@ -18,7 +18,6 @@ import { createDb } from '@prayertools/shared/db/connect'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { jsonb, pgArray } from '@prayertools/shared/db/json'
 import { ensureSystemUser } from '@prayertools/shared/crm'
-import { ensureAccount } from '@prayertools/shared/accounts'
 import { enableSiteApps } from '@prayertools/shared/site'
 import { slugError } from '@prayertools/shared/config'
 import { isLanguage } from '@prayertools/shared/languages'
@@ -33,6 +32,7 @@ import { importStats, loadPraying, type StatCounts } from './stats'
 import { importContent, type ContentCounts } from './content'
 import { createImageStore } from './images'
 import { grantNews, importSubscribers, type NewsRequest, type SubscriberCounts } from './subscribers'
+import { importAccount, type ClearedAccount } from './accounts'
 
 const { values: args } = parseArgs({
   options: { 'blogs': { type: 'string' }, 'replace': { type: 'boolean' }, 'no-content': { type: 'boolean' } }
@@ -122,16 +122,19 @@ function siteRoles(wpRoles: string[]): string[] {
 // Accounts for the network's people: operators (WordPress super admins) and
 // site teams. They're verified, since WordPress had their addresses.
 const accountOf = new Map<number, string>()
+// Accounts that existed already and had their admin access cleared, for the
+// report: team members and operators, and subscribers whose account held a way in.
+const clearedAccounts: ClearedAccount[] = []
 async function account(userId: number): Promise<string | null> {
   if (accountOf.has(userId)) return accountOf.get(userId)!
   const u = users.get(userId)
   if (!u?.user_email) return null
-  const a = await ensureAccount(db, u.user_email)
-  await db.updateTable('users').set({
-    verified: true,
-    ...(siteAdmins.has(u.user_login) ? { is_admin: true } : {}),
-    ...(!a.display_name && u.display_name ? { display_name: decode(u.display_name).slice(0, 200) } : {})
-  }).where('id', '=', a.id).execute()
+  const a = await importAccount(db, {
+    email: u.user_email,
+    name: u.display_name ? decode(u.display_name).slice(0, 200) : null,
+    operator: siteAdmins.has(u.user_login)
+  })
+  if (a.cleared) clearedAccounts.push(a.cleared)
   accountOf.set(userId, a.id)
   return a.id
 }
@@ -255,6 +258,7 @@ async function importBlog(b: typeof blogs[number]): Promise<SiteReport> {
     }
 
     let heroUrl: string | null = null
+    let clearedSubscribers: ClearedAccount[] = []
     const color = siteColor(plans, selected)
     await withOrg(app, org.id, async (tx) => {
       await tx.insertInto('pt_site').values({
@@ -300,6 +304,7 @@ async function importBlog(b: typeof blogs[number]): Promise<SiteReport> {
       if (signup.skipped.length) out.warnings.push(`signup fields not imported: ${signup.skipped.join(', ')}`)
       const res = await importSubscribers(wp, b.blog_id, tx, { fields: signup.fields, campaigns, languages, defaultLanguage, now })
       news.push(...res.news)
+      clearedSubscribers = res.cleared
       out.subscribers = res.counts
       out.warnings.push(...res.warnings)
       if (!args['no-content']) out.content = await importContent(wp, b.blog_id, tx, { campaigns, images, unknown: unknownKinds })
@@ -318,6 +323,8 @@ async function importBlog(b: typeof blogs[number]): Promise<SiteReport> {
       out.sideCampaigns = plans.filter(p => p.kind).length
       out.team = team.size
     })
+    // Listed once the site's transaction has committed the clearing.
+    clearedAccounts.push(...clearedSubscribers)
 
     // Every site asks to be in the directory unless it opted out in WordPress.
     if (listed) {
@@ -380,6 +387,7 @@ const totals = {
   sideCampaigns: sum(r => r.sideCampaigns ?? 0),
   teamMembers: sum(r => r.team ?? 0),
   operators: [...users.values()].filter(u => siteAdmins.has(u.user_login)).length,
+  accountsCleared: clearedAccounts.length,
   wpSubscriptions: sum(r => r.wp?.subscriptions ?? 0),
   subscriptions: sum(r => r.subscribers?.subscriptions ?? 0),
   mergedDuplicates: sum(r => r.subscribers?.merged ?? 0),
@@ -435,9 +443,13 @@ const totals = {
 const dir = join(import.meta.dir, '..', '..', '.data')
 await mkdir(dir, { recursive: true })
 await writeFile(join(dir, args.blogs ? 'wp-import-report-partial.json' : 'wp-import-report.json'), JSON.stringify({
-  at: now.toISOString(), totals, unknownContent: Object.fromEntries([...unknownKinds].sort((a, b) => b[1] - a[1])), images: images.report, sites: report
+  at: now.toISOString(), totals, clearedAccounts, unknownContent: Object.fromEntries([...unknownKinds].sort((a, b) => b[1] - a[1])), images: images.report, sites: report
 }, null, 2))
 console.log('\n', totals)
+if (clearedAccounts.length) {
+  console.log('\nAccounts that existed before the import; their password, admin sign-ins, Google / Apple links and password resets were cleared:')
+  for (const a of clearedAccounts) console.log(`  ${a.email}${a.operator ? '  (made an operator)' : ''}`)
+}
 console.log(`Report: ${join(dir, args.blogs ? 'wp-import-report-partial.json' : 'wp-import-report.json')}`)
 await wp.close()
 await db.destroy()

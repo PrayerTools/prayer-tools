@@ -14,12 +14,13 @@ Runs on either DigitalOcean or Railway, behind Cloudflare.
 ## Cloudflare
 
 - DNS, TLS and edge caching for everything.
+- The origin's proxy (Caddy) trusts only Cloudflare's published address ranges for `X-Forwarded-For`, so the apps see the visitor's address. The public server takes the site from the request's own `Host`, never from `X-Forwarded-Host`.
 - Cache rules: cache public pages on site hosts; bypass `app.prayer.tools`, `/manage/*`, `prayer.tools/my` and personal API routes.
 - **Cloudflare for SaaS** for champions' custom domains: champions CNAME to a fallback origin; hostnames and certificates are created through the Cloudflare API. First 100 hostnames free, then $0.10 / hostname / month.
 
 ## Risk to prove early: custom domains on Railway
 
-Railway only serves domains registered on the service, and its edge already sits behind Cloudflare. Routing thousands of Cloudflare for SaaS hostnames to it may need a Host-header rewrite with the original hostname passed in a header, and Cloudflare-in-front-of-Cloudflare caused problems for Statinator on Railway. A droplet running Caddy accepts any hostname, so it's the safe default for the public server. Spike this before committing the public server to Railway.
+Railway only serves domains registered on the service, and its edge already sits behind Cloudflare. Routing thousands of Cloudflare for SaaS hostnames to it may need a Host-header rewrite with the original hostname passed in a header (one the public server would have to be taught to trust, since it reads only `Host`), and Cloudflare-in-front-of-Cloudflare caused problems for Statinator on Railway. A droplet running Caddy accepts any hostname, so it's the safe default for the public server. Spike this before committing the public server to Railway.
 
 ## Sizing (10,000 people praying per day)
 

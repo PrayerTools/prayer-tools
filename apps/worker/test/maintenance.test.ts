@@ -5,6 +5,8 @@ import { withOrg } from '@prayertools/shared/db/scope'
 import { createAnonymousAccount } from '@prayertools/shared/accounts'
 import { jsonb } from '@prayertools/shared/db/json'
 import { addDays, todayIn } from '@prayertools/shared/dates'
+import { coveragePercent } from '@prayertools/shared/coverage'
+import { goalProgress } from '@prayertools/shared/stats'
 import { ANONYMIZED_NAME } from '@prayertools/shared/subscriptions'
 import type { HostnameStatus } from '@prayertools/shared/cloudflare'
 import { maintainSessionPartitions, runRetention, partitionCutoff } from '../src/daily/retention'
@@ -281,5 +283,24 @@ describe('stats refresh', () => {
     const cache = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_coverage_cache').selectAll().where('campaign_id', '=', campaignId).executeTakeFirstOrThrow())
     expect(cache.slots.length).toBeGreaterThan(90 * 90)
     expect(cache.slots.filter(n => n > 0).length).toBeGreaterThan(0)
+  })
+
+  it('works out the coming year of a 24/7 campaign that runs for many, for the cache and the goal alike', async () => {
+    const { orgId } = await createSite(env)
+    const ctx = testCtx(env)
+    const today = todayIn(TZ, ctx.now())
+    const campaignId = await createCampaign(env, orgId, { goal: 'coverage', startDate: addDays(today, -400), endDate: '9999-12-31' })
+    const s = await createSubscriber(env, orgId, campaignId)
+    await addCommitment(env, orgId, s.subscriptionId, campaignId, { startsOn: addDays(today, -400), time: '09:00', durationMin: 60 })
+    await refreshStats(ctx, ctx.log)
+    const cache = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_coverage_cache').selectAll().where('campaign_id', '=', campaignId).executeTakeFirstOrThrow())
+    // 366 days of 15-minute slots, give or take an hour of clock changes; an hour of each day is covered.
+    expect(Math.abs(cache.slots.length - 366 * 96)).toBeLessThanOrEqual(4)
+    expect(cache.slots.filter(n => n > 0)).toHaveLength(366 * 4)
+    const progress = await withOrg(env.app, orgId, async (tx) => {
+      const campaign = await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow()
+      return await goalProgress(tx, campaign, 15, ctx.now())
+    })
+    expect(progress).toMatchObject({ goal: 'coverage', people: 1, value: coveragePercent(cache.slots) })
   })
 })
