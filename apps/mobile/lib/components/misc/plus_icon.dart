@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'painted_icon.dart';
+
 class PlusIcon extends StatelessWidget {
   const PlusIcon({
     super.key,
@@ -16,17 +18,13 @@ class PlusIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint =
-        color ?? IconTheme.of(context).color ?? const Color(0xFF000000);
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _PlusPainter(
-          color: tint,
-          thickness: thickness,
-          cornerRadius: cornerRadius,
-        ),
+    return PaintedIcon(
+      size: size,
+      color: color,
+      painter: (tint) => _PlusPainter(
+        color: tint,
+        thickness: thickness,
+        cornerRadius: cornerRadius,
       ),
     );
   }

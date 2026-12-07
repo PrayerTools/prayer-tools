@@ -18,6 +18,35 @@ const String _androidChannelId = 'prayer_reminders';
 const String _androidChannelName = 'Prayer Reminders';
 const String _androidChannelDescription = 'Scheduled reminders to pray.';
 
+/// How every reminder notification looks and sounds, on both platforms.
+const NotificationDetails _reminderDetails = NotificationDetails(
+  android: AndroidNotificationDetails(
+    _androidChannelId,
+    _androidChannelName,
+    channelDescription: _androidChannelDescription,
+    importance: Importance.high,
+    priority: Priority.high,
+  ),
+  iOS: DarwinNotificationDetails(
+    presentAlert: true,
+    presentBadge: true,
+    presentSound: true,
+    // iOS only puts a badge on the app icon when a notification carries a
+    // badge number — presentBadge alone does nothing without it. Local
+    // notifications can't increment, so every reminder sets the badge to 1
+    // ("something's waiting"); it's cleared when the app next opens
+    // (see clearNotificationBadge, called from AppShell).
+    badgeNumber: 1,
+  ),
+);
+
+/// Exact alarms when the app may use them, so reminders fire at the chosen
+/// minute; inexact otherwise, since asking for exact without the permission
+/// throws and schedules nothing.
+AndroidScheduleMode _scheduleMode({required bool canExact}) => canExact
+    ? AndroidScheduleMode.exactAllowWhileIdle
+    : AndroidScheduleMode.inexactAllowWhileIdle;
+
 final FlutterLocalNotificationsPlugin _plugin =
     FlutterLocalNotificationsPlugin();
 
@@ -332,38 +361,13 @@ Future<void> _rescheduleAllReminders(List<Reminder> all) async {
   final slots = reminderNotificationSlots(all);
   if (slots.isEmpty) return;
 
-  // Prefer exact alarms so reminders fire at the chosen minute, but fall back
-  // to inexact scheduling when the permission isn't granted — otherwise the
-  // plugin throws ExactAlarmPermissionException and nothing gets scheduled at
-  // all. Also refresh the notifier so the warning banner reflects reality.
+  // Also refreshes the notifier, so the warning banner reflects reality.
   final canExact = await exactAlarmsAuthorized();
   exactAlarmsBlocked.value = !canExact;
-  final scheduleMode = canExact
-      ? AndroidScheduleMode.exactAllowWhileIdle
-      : AndroidScheduleMode.inexactAllowWhileIdle;
+  final scheduleMode = _scheduleMode(canExact: canExact);
 
   final l = const AppStrings();
   final title = l.reminderNotificationTitle;
-
-  final androidDetails = AndroidNotificationDetails(
-    _androidChannelId,
-    _androidChannelName,
-    channelDescription: _androidChannelDescription,
-    importance: Importance.high,
-    priority: Priority.high,
-  );
-  const iosDetails = DarwinNotificationDetails(
-    presentAlert: true,
-    presentBadge: true,
-    presentSound: true,
-    // iOS only puts a badge on the app icon when a notification carries a
-    // badge number — presentBadge alone does nothing without it. Local
-    // notifications can't increment, so every reminder sets the badge to 1
-    // ("something's waiting"); it's cleared when the app next opens
-    // (see clearNotificationBadge, called from AppShell).
-    badgeNumber: 1,
-  );
-  final details = NotificationDetails(android: androidDetails, iOS: iosDetails);
 
   for (final entry in slots.entries) {
     final id = entry.key;
@@ -382,7 +386,7 @@ Future<void> _rescheduleAllReminders(List<Reminder> all) async {
         title: title,
         body: body,
         scheduledDate: fireAt,
-        notificationDetails: details,
+        notificationDetails: _reminderDetails,
         androidScheduleMode: scheduleMode,
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         // The tapped notification routes to this group's prayer, so the slug
@@ -463,20 +467,6 @@ Future<void> scheduleTestReminderNotification({int inSeconds = 10}) async {
   if (!_initialized) await initRemindersNotifications();
 
   final l = const AppStrings();
-  final androidDetails = AndroidNotificationDetails(
-    _androidChannelId,
-    _androidChannelName,
-    channelDescription: _androidChannelDescription,
-    importance: Importance.high,
-    priority: Priority.high,
-  );
-  const iosDetails = DarwinNotificationDetails(
-    presentAlert: true,
-    presentBadge: true,
-    presentSound: true,
-    badgeNumber: 1,
-  );
-  final details = NotificationDetails(android: androidDetails, iOS: iosDetails);
 
   final fireAt = tz.TZDateTime.now(tz.local).add(Duration(seconds: inSeconds));
   final canExact = await exactAlarmsAuthorized();
@@ -485,10 +475,8 @@ Future<void> scheduleTestReminderNotification({int inSeconds = 10}) async {
     title: l.reminderNotificationTitle,
     body: l.reminderNotificationBody,
     scheduledDate: fireAt,
-    notificationDetails: details,
-    androidScheduleMode: canExact
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle,
+    notificationDetails: _reminderDetails,
+    androidScheduleMode: _scheduleMode(canExact: canExact),
     payload: 'pray',
   );
   developer.log(

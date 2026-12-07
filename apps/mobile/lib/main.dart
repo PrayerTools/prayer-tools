@@ -66,7 +66,7 @@ class PrayerToolsApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        supportedLocales: appLanguages.map((l) => l.locale),
+        supportedLocales: appLocales,
         locale: localeController.value,
         // The splash sits over everything, as the launch screen it continues
         // did.

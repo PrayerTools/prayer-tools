@@ -11,6 +11,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../misc/app_icon.dart';
+import '../misc/closable_dialog.dart';
 import '../misc/hyphenated_text.dart';
 
 /// Shows a modal thanking the user for praying, with [verse] as the day's
@@ -46,87 +47,67 @@ class PrayerThankYouModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
-    return Dialog(
-      backgroundColor: context.palette.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.md),
-      ),
-      child: SingleChildScrollView(
-        // Scrolls when large accessibility font scales make the content
-        // taller than the dialog; shrink-wraps otherwise.
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Align(
-              alignment: AlignmentDirectional.topEnd,
-              child: IconButton(
-                icon: Icon(Icons.close, color: context.palette.primary),
-                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-            Semantics(
-              header: true,
-              child: HyphenatedText(
-                l10n.prayerThankYouTitle,
-                style: AppTypography.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            if (verse != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              HyphenatedText(
-                verse!.text,
-                style: AppTypography.bodyMedium.copyWith(
-                  fontStyle: FontStyle.italic,
-                  color: context.palette.textMuted,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              HyphenatedText(
-                verse!.reference,
-                style: AppTypography.caption.copyWith(
-                  color: context.palette.textMuted,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-            const SizedBox(height: AppSpacing.xl),
-            // Someone praying for several groups usually means to pray for all
-            // of them today. Offering the next one here is the nudge; it stays
-            // a choice, rather than the tab pulling them along.
-            if (_nextUnprayed() case final next?) ...[
-              ActionButton.fullWidth(
-                label: l10n.prayForNextGroup(next.name),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  // A deep-link override outranks the active group on this
-                  // tab, so it has to go or the switch would do nothing.
-                  clearPrayOverride();
-                  setActiveCampaign(next.slug);
-                },
-                color: ActionButtonColor.secondary,
-              ),
-              const SizedBox(height: AppSpacing.md),
-            ],
-            ActionButton.fullWidth(
-              label: l10n.home,
-              icon: const AppIcon(AppIconName.home),
-              onPressed: () {
-                Navigator.of(context).pop();
-                context.go('/home');
-              },
-              // Quieter than the "pray for the next group" action above it,
-              // which is the one worth taking while they are still here.
-              color: _nextUnprayed() == null
-                  ? ActionButtonColor.secondary
-                  : ActionButtonColor.white,
-            ),
-          ],
+    return ClosableDialog(
+      children: [
+        Semantics(
+          header: true,
+          child: HyphenatedText(
+            l10n.prayerThankYouTitle,
+            style: AppTypography.titleLarge,
+            textAlign: TextAlign.center,
+          ),
         ),
-      ),
+        if (verse != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          HyphenatedText(
+            verse!.text,
+            style: AppTypography.bodyMedium.copyWith(
+              fontStyle: FontStyle.italic,
+              color: context.palette.textMuted,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          HyphenatedText(
+            verse!.reference,
+            style: AppTypography.caption.copyWith(
+              color: context.palette.textMuted,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+        const SizedBox(height: AppSpacing.xl),
+        // Someone praying for several groups usually means to pray for all
+        // of them today. Offering the next one here is the nudge; it stays
+        // a choice, rather than the tab pulling them along.
+        if (_nextUnprayed() case final next?) ...[
+          ActionButton.fullWidth(
+            label: l10n.prayForNextGroup(next.name),
+            onPressed: () {
+              Navigator.of(context).pop();
+              // A deep-link override outranks the active group on this
+              // tab, so it has to go or the switch would do nothing.
+              clearPrayOverride();
+              setActiveCampaign(next.slug);
+            },
+            color: ActionButtonColor.secondary,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        ActionButton.fullWidth(
+          label: l10n.home,
+          icon: const AppIcon(AppIconName.home),
+          onPressed: () {
+            Navigator.of(context).pop();
+            context.go('/home');
+          },
+          // Quieter than the "pray for the next group" action above it,
+          // which is the one worth taking while they are still here.
+          color: _nextUnprayed() == null
+              ? ActionButtonColor.secondary
+              : ActionButtonColor.white,
+        ),
+      ],
     );
   }
 }

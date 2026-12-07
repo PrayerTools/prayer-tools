@@ -20,7 +20,7 @@ Future<List<Campaign>> fetchCampaigns({
 }) {
   return cachedValue(campaignListCacheKey(lang), () async {
     final campaigns = await campaignRepository.list(language: lang);
-    publishCampaigns(lang, campaigns);
+    publishCampaigns(campaigns);
     refreshSubscribedPhotos([for (final c in campaigns) (c.slug, c.imageUrl)]);
     return campaigns;
   }, forceRefresh: forceRefresh);
@@ -34,7 +34,6 @@ Future<CampaignDetail> fetchCampaignDetail(
 }) {
   return cachedValue(campaignDetailCacheKey(slug, lang), () async {
     final detail = await campaignRepository.detail(slug, language: lang);
-    publishCampaignNames(lang, [(detail.slug, detail.name)]);
     return detail;
   }, forceRefresh: forceRefresh);
 }

@@ -15,7 +15,6 @@ import '../components/misc/error_retry_view.dart';
 import '../components/misc/goal_progress_bar.dart';
 import '../components/misc/hyphenated_text.dart';
 import '../components/misc/share_campaign_modal.dart';
-import '../components/misc/titles.dart';
 import '../components/nav/root_pop_scope.dart';
 import '../components/nav/sheet_header.dart';
 import '../components/nav/sheet_page.dart';
@@ -37,6 +36,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../theme/campaign_theme.dart';
+import '../components/cards/section_card.dart';
 
 /// A campaign's details: what its landing page and about page say, in two
 /// tabs, with the app's sign-up button in place of the website's form. An
@@ -186,7 +186,7 @@ class _DetailBodyState extends State<_DetailBody> {
           stories: detail.stories,
         ),
         'how' => const _HowCard(),
-        'signup' => _SectionCard(
+        'signup' => SectionCard.titled(
           title: l.landingSignupTitle,
           children: [
             HyphenatedText(
@@ -226,7 +226,7 @@ class _DetailBodyState extends State<_DetailBody> {
     final between = detail.between!;
     final next = _againCampaign(between);
     return [
-      _SectionCard(
+      SectionCard.titled(
         title: l.betweenThanks,
         children: [
           HyphenatedText(
@@ -238,10 +238,10 @@ class _DetailBodyState extends State<_DetailBody> {
           ),
         ],
       ),
-      _SectionCard(
+      SectionCard.titled(
         title: l.betweenResults,
         children: [
-          if (between.progress?.percent case final percent?)
+          if (campaign.progress?.percent case final percent?)
             GoalProgressBar(percent: percent, label: l.goalPercent(percent)),
           HyphenatedText(
             l.nCommitments(between.commitments),
@@ -251,7 +251,7 @@ class _DetailBodyState extends State<_DetailBody> {
         ],
       ),
       if (next != null)
-        _SectionCard(
+        SectionCard.titled(
           title: l.betweenAgainTitle(next.name),
           children: [
             HyphenatedText(
@@ -299,7 +299,7 @@ class _DetailBodyState extends State<_DetailBody> {
       _HtmlCard(title: _aboutTitle(l), html: detail.aboutHtml),
     if (detail.togetherHtml.isNotEmpty)
       _HtmlCard(title: l.aboutTogetherTitle, html: detail.togetherHtml),
-    _SectionCard(
+    SectionCard.titled(
       title: l.aboutPrayerToolsTitle,
       children: [
         for (final p in l.aboutPrayerToolsBody.split('\n\n'))
@@ -386,29 +386,6 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// A titled card of the details page.
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedAppCard(
-      padding: AppSpacing.xl,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: [
-          H2(title, textAlign: TextAlign.center),
-          ...children,
-        ],
-      ),
-    );
-  }
-}
-
 /// A section whose text the champion wrote in the site's editor, which the
 /// server sends as HTML.
 class _HtmlCard extends StatelessWidget {
@@ -419,7 +396,7 @@ class _HtmlCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _SectionCard(title: title, children: [_Html(html)]);
+    return SectionCard.titled(title: title, children: [_Html(html)]);
   }
 }
 
@@ -447,7 +424,7 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     final c = detail.campaign;
-    return _SectionCard(
+    return SectionCard.titled(
       title: l.landingGoalTitle,
       children: [
         HyphenatedText(
@@ -491,7 +468,7 @@ class _StoriesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    return _SectionCard(
+    return SectionCard.titled(
       title: l.landingStoriesTitle,
       children: [
         for (final story in stories)
@@ -533,7 +510,7 @@ class _HowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    return _SectionCard(
+    return SectionCard.titled(
       title: l.landingHowTitle,
       children: [
         Wrap(
@@ -583,7 +560,7 @@ class _TodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    return _SectionCard(
+    return SectionCard.titled(
       title: l.landingTodayTitle,
       children: [
         FutureBuilder<PrayerContentResponse>(
@@ -636,7 +613,7 @@ class _ShareCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     final url = AppLinks.campaign(campaign.slug).toString();
-    return _SectionCard(
+    return SectionCard.titled(
       title: l.landingShareTitle,
       children: [
         HyphenatedText(
@@ -685,7 +662,7 @@ class _LinkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _SectionCard(
+    return SectionCard.titled(
       title: title,
       children: [
         if (body case final body?)
@@ -713,7 +690,7 @@ class _CustomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _SectionCard(
+    return SectionCard.titled(
       title: section.heading,
       children: [
         if (section.imageUrl case final image? when image.isNotEmpty)
@@ -752,7 +729,7 @@ class _SideCampaignsCard extends StatelessWidget {
     final l = AppStrings.of(context);
     final now = side.where((s) => s.state == CampaignState.active).toList();
     final soon = side.where((s) => s.state == CampaignState.upcoming).toList();
-    return _SectionCard(
+    return SectionCard.titled(
       title: now.isNotEmpty ? l.landingSideNow : l.landingSideSoon,
       children: [
         for (final s in [...now, ...soon])

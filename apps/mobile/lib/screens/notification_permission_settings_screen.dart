@@ -5,6 +5,7 @@ import '../components/misc/hyphenated_text.dart';
 import '../components/misc/titles.dart';
 import '../components/nav/details_nav_bar.dart';
 import '../components/nav/root_pop_scope.dart';
+import '../components/notifications/watches_notification_permission.dart';
 import '../strings/app_strings.dart';
 import '../layouts/page_scaffold.dart';
 import '../services/reminders_notifications.dart';
@@ -25,37 +26,10 @@ class NotificationPermissionSettingsScreen extends StatefulWidget {
 
 class _NotificationPermissionSettingsScreenState
     extends State<NotificationPermissionSettingsScreen>
-    with WidgetsBindingObserver {
-  bool? _granted; // null while loading
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _refresh();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Re-check when returning from the OS settings screen, where the user may
-    // have just toggled the permission.
-    if (state == AppLifecycleState.resumed) _refresh();
-  }
-
-  Future<void> _refresh() async {
-    final granted = await notificationsAuthorized();
-    if (mounted) setState(() => _granted = granted);
-  }
-
+    with WidgetsBindingObserver, WatchesNotificationPermission {
   Future<void> _onEnable() async {
     final granted = await promptEnableNotifications();
-    if (granted && mounted) setState(() => _granted = true);
+    if (granted && mounted) setState(() => notificationsGranted = true);
   }
 
   @override
@@ -70,7 +44,7 @@ class _NotificationPermissionSettingsScreenState
       body: SafeArea(
         child: PageContainer(
           child: SingleChildScrollView(
-            child: _granted == null
+            child: notificationsGranted == null
                 ? const Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -80,7 +54,7 @@ class _NotificationPermissionSettingsScreenState
                       ),
                     ],
                   )
-                : (_granted! ? _buildGranted(l) : _buildDenied(l)),
+                : (notificationsGranted! ? _buildGranted(l) : _buildDenied(l)),
           ),
         ),
       ),
@@ -92,19 +66,10 @@ class _NotificationPermissionSettingsScreenState
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.check_circle,
-              color: context.palette.secondary,
-              size: 28,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Flexible(
-              child: H2(l.notificationsEnabled, textAlign: TextAlign.center),
-            ),
-          ],
+        _StatusHeading(
+          icon: Icons.check_circle,
+          color: context.palette.secondary,
+          text: l.notificationsEnabled,
         ),
         const SizedBox(height: AppSpacing.lg),
         HyphenatedText(
@@ -121,19 +86,10 @@ class _NotificationPermissionSettingsScreenState
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.notifications_off,
-              color: context.palette.warning,
-              size: 28,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Flexible(
-              child: H2(l.notificationsDisabled, textAlign: TextAlign.center),
-            ),
-          ],
+        _StatusHeading(
+          icon: Icons.notifications_off,
+          color: context.palette.warning,
+          text: l.notificationsDisabled,
         ),
         const SizedBox(height: AppSpacing.lg),
         HyphenatedText(
@@ -153,6 +109,31 @@ class _NotificationPermissionSettingsScreenState
           color: ActionButtonColor.secondary,
           onPressed: _onEnable,
         ),
+      ],
+    );
+  }
+}
+
+/// The permission's state as a heading, with an icon in [color] before it.
+class _StatusHeading extends StatelessWidget {
+  const _StatusHeading({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: color, size: 28),
+        const SizedBox(width: AppSpacing.sm),
+        Flexible(child: H2(text, textAlign: TextAlign.center)),
       ],
     );
   }

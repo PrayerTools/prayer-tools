@@ -93,23 +93,19 @@ class _PrayerCalendarScreenState extends State<PrayerCalendarScreen> {
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
     final material = MaterialLocalizations.of(context);
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final sheet = SheetScope.maybeOf(context);
     final canGoBack = _page < _monthCount - 1;
     final canGoForward = _page > 0;
 
     Widget arrow({required bool back}) {
       final enabled = back ? canGoBack : canGoForward;
-      final pointsLeft = back != isRtl;
       return IconButton(
         tooltip: back
             ? material.previousMonthTooltip
             : material.nextMonthTooltip,
         onPressed: enabled ? () => _step(back ? 1 : -1) : null,
         icon: TriangleIcon(
-          direction: pointsLeft
-              ? TriangleDirection.left
-              : TriangleDirection.right,
+          direction: back ? TriangleDirection.start : TriangleDirection.end,
           color: enabled ? context.palette.primary : context.palette.onPrimary,
           size: 12,
         ),

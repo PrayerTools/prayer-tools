@@ -89,12 +89,6 @@ class AppStrings {
     return '$_temp0';
   }
 
-  String get selectCampaignConfirm => 'Do you want to select this campaign?';
-
-  String switchCampaignConfirm(String currentName, String newName) {
-    return 'Do you want to stop praying for $currentName and start praying for $newName?';
-  }
-
   String get amen => 'Amen';
 
   String get noCampaignSelected => 'Choose a campaign to start praying.';
@@ -106,18 +100,6 @@ class AppStrings {
   String get prayerThankYouTitle => 'Thank you for praying';
 
   String get prayedToday => 'Prayed today';
-
-  String get prayerReminderTitle => 'Ready for today\'s prayer?';
-
-  String prayerReminderBody(String campaign) {
-    return 'Tap to pray for $campaign.';
-  }
-
-  String get dismissReminderLabel => 'Dismiss reminder';
-
-  String prayForCampaignLabel(String campaign) {
-    return 'Pray for $campaign';
-  }
 
   String get pictureCreditLabel => 'Picture credit';
 
@@ -191,36 +173,6 @@ class AppStrings {
 
   String get openSettings => 'Open settings';
 
-  String get nextReminder => 'Next reminder';
-
-  String nextReminderToday(String time) {
-    return 'Today at $time';
-  }
-
-  String nextReminderTomorrow(String time) {
-    return 'Tomorrow at $time';
-  }
-
-  String nextReminderOn(String weekday, String time) {
-    return '$weekday at $time';
-  }
-
-  String nRemindersSet(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString reminders set',
-      one: '1 reminder set',
-      zero: 'No reminders set',
-    );
-    return '$_temp0';
-  }
-
   String get wizardWelcomeTitle => 'Welcome to Prayer.Tools';
 
   String get wizardWelcomeBody =>
@@ -267,8 +219,6 @@ class AppStrings {
 
   String get updatesFromPrayerTools => 'Receive updates from Prayer.Tools';
 
-  String get signUpForUpdates => 'Sign up for updates';
-
   String get newsSignupSuccessTitle => 'Thanks for signing up!';
 
   String newsSignupSuccessBody(String email) {
@@ -283,105 +233,7 @@ class AppStrings {
 
   String get enableNotificationsButton => 'Enable notifications';
 
-  String get accountSectionTitle => 'Your account';
-
-  String get storageSectionTitle => 'Storage';
-
-  String get storagePrayerData => 'Prayers and campaigns';
-
-  String get storagePhotos => 'Photos';
-
-  String get storageMap => 'Map';
-
-  String get storageTotal => 'Total';
-
-  String get storageExplanation =>
-      'Prayers, campaigns, photos and map are saved on your device so they open instantly and work offline.';
-
-  String get clearCache => 'Clear cache';
-
-  String get clearCacheConfirmTitle => 'Clear cache?';
-
-  String get clearCacheConfirmBody =>
-      'Everything saved for quick access will be deleted and downloaded again when needed. Your campaigns, reminders and settings are kept.';
-
-  String get cacheCleared => 'Cache cleared';
-
-  String get emailVerified => 'Verified';
-
-  String get emailUnverified => 'Not verified';
-
-  String get resendVerification => 'Resend verification email';
-
-  String get resendVerificationSent =>
-      'Verification email sent. Check your inbox.';
-
-  String resendVerificationCooldown(int seconds) {
-    return 'Please wait ${seconds}s before requesting another email.';
-  }
-
-  String resendVerificationCountdown(int seconds) {
-    return 'Resend in ${seconds}s';
-  }
-
   String get signUp => 'Sign up';
-
-  String get resendVerificationFailed =>
-      'Couldn\'t send the email. Please try again.';
-
-  String get emailsLoadError => 'Couldn\'t load your email addresses.';
-
-  String get updateAvailableTitle => 'Update available';
-
-  String get updateAvailableBody =>
-      'A new version of Prayer.Tools is available.';
-
-  String get updateRequiredTitle => 'Update required';
-
-  String get updateRequiredBody =>
-      'Please update to the latest version to keep using Prayer.Tools.';
-
-  String get updateAction => 'Update';
-
-  String get updateDismiss => 'Not now';
-
-  String get feedback => 'Feedback';
-
-  String get feedbackIntro =>
-      'We\'d love to hear from you. Tell us what you think of the app.';
-
-  String get feedbackTypeLabel => 'What kind of feedback?';
-
-  String get feedbackTypeCompliment => 'Compliment';
-
-  String get feedbackTypeSuggestion => 'Suggestion';
-
-  String get feedbackTypeProblem => 'Problem';
-
-  String get feedbackTypeRequired => 'Please choose a feedback type.';
-
-  String get feedbackNameLabel => 'Name (optional)';
-
-  String get feedbackMessageLabel => 'Message';
-
-  String get feedbackMessageRequired => 'Please enter a message.';
-
-  String get feedbackConsentLabel =>
-      'Keep me updated with news from Prayer.Tools';
-
-  String get feedbackSubmit => 'Send feedback';
-
-  String get feedbackError =>
-      'Something went wrong. Please check your connection and try again.';
-
-  String get feedbackRateLimited =>
-      'You\'ve sent a lot of feedback recently. Please try again later.';
-
-  String get feedbackSuccessTitle => 'Thank you!';
-
-  String feedbackSuccessBody(String email) {
-    return 'Your feedback was sent as $email. If that isn\'t the right address, send it again with the correct one.';
-  }
 
   String shareMessage(String name) {
     return 'Pray with me for the $name — get the Prayer.Tools app:';
@@ -400,8 +252,6 @@ class AppStrings {
   String get previousDay => 'Previous day';
 
   String get nextDay => 'Next day';
-
-  String get myCampaignTitle => 'My Campaign';
 
   String get pressBackAgainToExit => 'Press back again to exit';
 
@@ -457,52 +307,13 @@ class AppStrings {
     return 'Open Prayer.Tools to pray for $name.';
   }
 
-  String nextReminderForGroup(String time, String name) {
-    return '$time for $name';
-  }
-
   String prayForNextGroup(String name) {
     return 'Pray for $name';
   }
 
-  String switchToCampaign(String name) {
-    return 'Switch to $name';
-  }
-
   String get map => 'Map';
 
-  String mapOf(String name) {
-    return 'Map of $name';
-  }
-
-  String get recenter => 'Recenter';
-
-  String get mapUnavailableOffline => 'Map images unavailable offline';
-
-  String get mapNotConfigured => 'The map isn\'t available right now';
-
-  String get yourCampaigns => 'Your campaigns';
-
-  String get viewMap => 'View map';
-
-  String get viewOnMap => 'View on Map';
-
-  String get moreInfo => 'More info';
-
-  String get glossaryCampaign => 'Campaign';
-
-  String get glossaryCampaignDefinition =>
-      'A group of people with a shared set of beliefs, values, and culture.';
-
-  String get glossaryCampaignAlternates => 'campaigns';
-
-  String get locationNotAvailable => 'Location not available';
-
-  String get couldNotLoadMapMessage => 'Could not load the map.';
-
   String get filters => 'Filters';
-
-  String get sortByName => 'Sort by name';
 
   String get allLanguages => 'All languages';
 
@@ -524,14 +335,6 @@ class AppStrings {
   String get done => 'Done';
 
   String get clearFilters => 'Clear filters';
-
-  String get languageSwitchConfirm => 'Keep this language?';
-
-  String get languageSwitchKeep => 'Keep';
-
-  String languageSwitchUndo(String language) {
-    return 'Back to $language';
-  }
 
   String get chooseDay => 'Choose a day';
 

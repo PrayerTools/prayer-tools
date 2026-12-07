@@ -721,9 +721,7 @@ class _DateNavigatorState extends State<_DateNavigator> {
             children: [
               IconButton(
                 icon: TriangleIcon(
-                  direction: isRtl
-                      ? TriangleDirection.right
-                      : TriangleDirection.left,
+                  direction: TriangleDirection.start,
                   color: widget.canGoPrevious
                       ? context.palette.primary
                       : context.palette.textMuted,
@@ -800,9 +798,7 @@ class _DateNavigatorState extends State<_DateNavigator> {
               ),
               IconButton(
                 icon: TriangleIcon(
-                  direction: isRtl
-                      ? TriangleDirection.left
-                      : TriangleDirection.right,
+                  direction: TriangleDirection.end,
                   color: widget.canGoNext
                       ? context.palette.primary
                       : context.palette.onPrimary,

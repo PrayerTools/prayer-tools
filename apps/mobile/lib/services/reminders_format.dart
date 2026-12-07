@@ -45,23 +45,3 @@ String formatReminderDays(BuildContext context, Reminder r) {
       .map((w) => shortWeekdayLabel(context, w))
       .join(' · ');
 }
-
-String formatNextReminderWhen(BuildContext context, DateTime firesAt) {
-  final l = AppStrings.of(context);
-  final now = DateTime.now();
-  // Compared as UTC dates so every day is exactly 24 hours: local midnights
-  // are 23 hours apart across a spring-forward, and inDays would round down.
-  final today = DateTime.utc(now.year, now.month, now.day);
-  final fireDay = DateTime.utc(firesAt.year, firesAt.month, firesAt.day);
-  final daysAhead = fireDay.difference(today).inDays;
-  final time = TimeOfDay(
-    hour: firesAt.hour,
-    minute: firesAt.minute,
-  ).format(context);
-  if (daysAhead == 0) return l.nextReminderToday(time);
-  if (daysAhead == 1) return l.nextReminderTomorrow(time);
-  final weekday = intl.DateFormat.EEEE(
-    Localizations.localeOf(context).toString(),
-  ).format(firesAt);
-  return l.nextReminderOn(weekday, time);
-}

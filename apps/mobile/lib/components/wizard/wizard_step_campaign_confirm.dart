@@ -1,5 +1,3 @@
-import 'package:mobile_prayer_tools/layouts/fill_viewport_scroll_view.dart';
-import 'package:mobile_prayer_tools/layouts/page_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
@@ -11,6 +9,7 @@ import '../buttons/button_bar_wrap.dart';
 import '../cards/campaign_card.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
+import 'wizard_step_layout.dart';
 
 class WizardStepCampaignConfirm extends StatelessWidget {
   const WizardStepCampaignConfirm({super.key, required this.controller});
@@ -27,46 +26,30 @@ class WizardStepCampaignConfirm extends StatelessWidget {
     if (g == null) {
       return const SizedBox.shrink();
     }
-    return PageContainer(
-      child: FillViewportScrollView(
-        builder: (context, maxWidth) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                H1(
-                  l.wizardConfirmCampaignTitle(g.name),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                HyphenatedText(
-                  l.wizardConfirmCampaignBody,
-                  style: AppTypography.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                CampaignCard(name: g.name, imageUrl: g.imageUrl),
-                const SizedBox(height: AppSpacing.xxl),
-              ],
-            ),
-            ButtonBarWrap(
-              maxWidth: maxWidth,
-              leading: ActionButton(
-                label: l.back,
-                color: ActionButtonColor.white,
-                isOutlined: true,
-                onPressed: controller.cancelCampaignSelection,
-              ),
-              trailing: ActionButton(
-                label: l.continueLabel,
-                color: ActionButtonColor.secondary,
-                onPressed: () => _onContinue(context),
-              ),
-            ),
-          ],
+    return WizardStepLayout(
+      content: [
+        H1(l.wizardConfirmCampaignTitle(g.name), textAlign: TextAlign.center),
+        const SizedBox(height: AppSpacing.lg),
+        HyphenatedText(
+          l.wizardConfirmCampaignBody,
+          style: AppTypography.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        CampaignCard(name: g.name, imageUrl: g.imageUrl),
+      ],
+      actions: (maxWidth) => ButtonBarWrap(
+        maxWidth: maxWidth,
+        leading: ActionButton(
+          label: l.back,
+          color: ActionButtonColor.white,
+          isOutlined: true,
+          onPressed: controller.cancelCampaignSelection,
+        ),
+        trailing: ActionButton(
+          label: l.continueLabel,
+          color: ActionButtonColor.secondary,
+          onPressed: () => _onContinue(context),
         ),
       ),
     );

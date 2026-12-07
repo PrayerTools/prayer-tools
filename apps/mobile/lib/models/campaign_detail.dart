@@ -49,7 +49,6 @@ class SideCampaignLink {
 class BetweenPage {
   const BetweenPage({
     this.endMessage,
-    this.progress,
     this.commitments = 0,
     this.minutesCommitted,
     this.againCampaign,
@@ -58,7 +57,6 @@ class BetweenPage {
   });
 
   final String? endMessage;
-  final GoalProgress? progress;
   final int commitments;
   final int? minutesCommitted;
 
@@ -147,7 +145,6 @@ class CampaignDetail {
       final again = page['again'] as Map<String, dynamic>?;
       between = BetweenPage(
         endMessage: page['endMessage'] as String?,
-        progress: GoalProgress.fromJson(stats?['progress']),
         commitments: (stats?['commitments'] as num?)?.toInt() ?? 0,
         minutesCommitted: (stats?['minutesCommitted'] as num?)?.toInt(),
         againCampaign: again?['campaign'] as String?,

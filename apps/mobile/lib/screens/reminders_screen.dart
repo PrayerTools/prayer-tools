@@ -20,6 +20,7 @@ import '../services/subscribed_campaigns_controller.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../components/misc/warning_banner.dart';
 
 class RemindersScreen extends StatelessWidget {
   const RemindersScreen({super.key});
@@ -172,39 +173,11 @@ class _NotificationsBlockedBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: context.palette.warning.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.palette.warning),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.notifications_off, color: context.palette.warning),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: HyphenatedText(
-                    l.notificationsDisabledStatus,
-                    style: AppTypography.bodySmall,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            ActionButton.fullWidth(
-              label: l.enableNotifications,
-              color: ActionButtonColor.secondary,
-              onPressed: promptEnableNotifications,
-            ),
-          ],
-        ),
-      ),
+    return WarningBanner(
+      icon: Icons.notifications_off,
+      message: l.notificationsDisabledStatus,
+      actionLabel: l.enableNotifications,
+      onAction: promptEnableNotifications,
     );
   }
 }

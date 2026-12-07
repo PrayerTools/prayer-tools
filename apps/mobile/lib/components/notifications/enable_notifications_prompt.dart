@@ -6,6 +6,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../misc/hyphenated_text.dart';
+import 'watches_notification_permission.dart';
 
 /// Text + button offering to enable OS notification permission so the user can
 /// also receive push notifications. Shown after signing up for updates and on
@@ -24,33 +25,8 @@ class EnableNotificationsPrompt extends StatefulWidget {
 }
 
 class _EnableNotificationsPromptState extends State<EnableNotificationsPrompt>
-    with WidgetsBindingObserver {
-  bool? _authorized; // null while loading
+    with WidgetsBindingObserver, WatchesNotificationPermission {
   bool _requesting = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _refresh();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    // The user may have toggled permission in the OS settings while away.
-    if (state == AppLifecycleState.resumed) _refresh();
-  }
-
-  Future<void> _refresh() async {
-    final granted = await notificationsAuthorized();
-    if (mounted) setState(() => _authorized = granted);
-  }
 
   Future<void> _onEnable() async {
     if (_requesting) return;
@@ -60,7 +36,7 @@ class _EnableNotificationsPromptState extends State<EnableNotificationsPrompt>
       // settings if the user previously denied. When settings are opened the
       // grant lands after this returns — the resume handler re-checks then.
       final granted = await promptEnableNotifications();
-      if (mounted) setState(() => _authorized = granted);
+      if (mounted) setState(() => notificationsGranted = granted);
     } finally {
       if (mounted) setState(() => _requesting = false);
     }
@@ -69,7 +45,7 @@ class _EnableNotificationsPromptState extends State<EnableNotificationsPrompt>
   @override
   Widget build(BuildContext context) {
     // Hide while loading and once already authorised.
-    if (_authorized == null || _authorized == true) {
+    if (notificationsGranted == null || notificationsGranted == true) {
       return const SizedBox.shrink();
     }
 

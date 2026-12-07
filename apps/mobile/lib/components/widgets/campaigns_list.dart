@@ -287,10 +287,6 @@ class _CampaignsListState extends State<CampaignsList> {
             hint: l.searchCampaigns,
             controller: _searchController,
             onChanged: (v) => setState(() => _query = v),
-            onClear: () {
-              _searchController.clear();
-              setState(() => _query = '');
-            },
           ),
         ),
         IconButton(

@@ -48,46 +48,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     notificationsBlocked,
                     exactAlarmsBlocked,
                   ]),
-                  builder: (context, _) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: HyphenatedText(l.reminders),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (notificationsBlocked.value ||
-                            exactAlarmsBlocked.value) ...[
-                          Icon(
-                            Icons.error,
-                            color: context.palette.warning,
-                            size: 20,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                        const Icon(Icons.chevron_right),
-                      ],
-                    ),
+                  builder: (context, _) => _SettingsLink(
+                    title: l.reminders,
+                    warn:
+                        notificationsBlocked.value || exactAlarmsBlocked.value,
                     onTap: () => context.push('/reminders'),
                   ),
                 ),
                 ValueListenableBuilder<bool>(
                   valueListenable: notificationsBlocked,
-                  builder: (context, blocked, _) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: HyphenatedText(l.notifications),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (blocked) ...[
-                          Icon(
-                            Icons.error,
-                            color: context.palette.warning,
-                            size: 20,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                        const Icon(Icons.chevron_right),
-                      ],
-                    ),
+                  builder: (context, blocked, _) => _SettingsLink(
+                    title: l.notifications,
+                    warn: blocked,
                     onTap: () => context.push('/settings/notifications'),
                   ),
                 ),
@@ -97,6 +69,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A row that opens another settings page, flagged with a warning icon when
+/// something there needs the user's attention.
+class _SettingsLink extends StatelessWidget {
+  const _SettingsLink({
+    required this.title,
+    required this.warn,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool warn;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: HyphenatedText(title),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (warn) ...[
+            Icon(Icons.error, color: context.palette.warning, size: 20),
+            const SizedBox(width: AppSpacing.xs),
+          ],
+          const Icon(Icons.chevron_right),
+        ],
+      ),
+      onTap: onTap,
     );
   }
 }

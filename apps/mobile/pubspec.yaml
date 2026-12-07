@@ -83,7 +83,6 @@ flutter:
   assets:
     - assets/icons/
     - assets/images/
-    - assets/flags/
     - assets/sample/
     - assets/sample/api/
     - assets/sample/api/sites/

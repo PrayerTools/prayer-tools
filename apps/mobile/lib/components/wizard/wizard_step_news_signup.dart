@@ -1,5 +1,3 @@
-import 'package:mobile_prayer_tools/layouts/fill_viewport_scroll_view.dart';
-import 'package:mobile_prayer_tools/layouts/page_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../strings/app_strings.dart';
@@ -10,6 +8,7 @@ import '../buttons/action_button.dart';
 import '../buttons/button_bar_wrap.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
+import 'wizard_step_layout.dart';
 import '../widgets/news_signup.dart';
 
 class WizardStepNewsSignup extends StatefulWidget {
@@ -64,56 +63,42 @@ class _WizardStepNewsSignupState extends State<WizardStepNewsSignup> {
     // scroll padding equal to the keyboard height so the buttons can be
     // scrolled up above the keyboard without dismissing it, while staying
     // pinned to the bottom when there is room.
-    return PageContainer(
-      child: FillViewportScrollView(
-        builder: (context, maxWidth) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Once signed up, NewsSignup shows its own thank-you/verify
-                // message, so the step's heading and blurb are hidden.
-                if (!_signedUp) ...[
-                  H1(l.wizardNewsSignupTitle, textAlign: TextAlign.center),
-                  const SizedBox(height: AppSpacing.lg),
-                  HyphenatedText(
-                    l.wizardNewsSignupBody,
-                    style: AppTypography.bodyMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                ],
-                NewsSignup(key: _signupKey),
-                const SizedBox(height: AppSpacing.xxl),
-              ],
-            ),
-            if (_signedUp)
-              ActionButton.fullWidth(
-                label: l.finish,
-                color: ActionButtonColor.secondary,
-                onPressed: _submitting ? null : _finish,
-              )
-            else
-              ButtonBarWrap(
-                maxWidth: maxWidth,
-                leading: ActionButton(
-                  label: l.skip,
-                  color: ActionButtonColor.white,
-                  isOutlined: true,
-                  onPressed: _submitting ? null : _skip,
-                ),
-                trailing: ActionButton(
-                  label: l.signUp,
-                  color: ActionButtonColor.secondary,
-                  onPressed: _submitting ? null : _signup,
-                ),
+    return WizardStepLayout(
+      content: [
+        // Once signed up, NewsSignup shows its own thank-you/verify
+        // message, so the step's heading and blurb are hidden.
+        if (!_signedUp) ...[
+          H1(l.wizardNewsSignupTitle, textAlign: TextAlign.center),
+          const SizedBox(height: AppSpacing.lg),
+          HyphenatedText(
+            l.wizardNewsSignupBody,
+            style: AppTypography.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+        ],
+        NewsSignup(key: _signupKey),
+      ],
+      actions: (maxWidth) => _signedUp
+          ? ActionButton.fullWidth(
+              label: l.finish,
+              color: ActionButtonColor.secondary,
+              onPressed: _submitting ? null : _finish,
+            )
+          : ButtonBarWrap(
+              maxWidth: maxWidth,
+              leading: ActionButton(
+                label: l.skip,
+                color: ActionButtonColor.white,
+                isOutlined: true,
+                onPressed: _submitting ? null : _skip,
               ),
-          ],
-        ),
-      ),
+              trailing: ActionButton(
+                label: l.signUp,
+                color: ActionButtonColor.secondary,
+                onPressed: _submitting ? null : _signup,
+              ),
+            ),
     );
   }
 }

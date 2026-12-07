@@ -202,35 +202,3 @@ Future<void> setReminderEnabled(String id, bool enabled) async {
 
 String generateReminderId() =>
     DateTime.now().microsecondsSinceEpoch.toRadixString(36);
-
-class NextReminder {
-  const NextReminder({required this.reminder, required this.firesAt});
-
-  final Reminder reminder;
-  final DateTime firesAt;
-}
-
-/// Returns the soonest enabled firing across all reminders, or null if none.
-NextReminder? findNextReminder(List<Reminder> all, {DateTime? now}) {
-  final n = now ?? DateTime.now();
-  NextReminder? best;
-  for (final r in all) {
-    if (!r.enabled || r.weekdays.isEmpty) continue;
-    for (final w in r.weekdays) {
-      final dt = _nextOccurrence(n, w, r.hour, r.minute);
-      if (best == null || dt.isBefore(best.firesAt)) {
-        best = NextReminder(reminder: r, firesAt: dt);
-      }
-    }
-  }
-  return best;
-}
-
-DateTime _nextOccurrence(DateTime now, int weekday, int hour, int minute) {
-  // Built from the calendar date rather than by adding 24-hour Durations,
-  // which shift the wall-clock time across a DST change.
-  for (var i = 0; ; i++) {
-    final dt = DateTime(now.year, now.month, now.day + i, hour, minute);
-    if (dt.weekday == weekday && dt.isAfter(now)) return dt;
-  }
-}

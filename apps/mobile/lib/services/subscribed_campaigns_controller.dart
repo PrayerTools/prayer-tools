@@ -216,22 +216,6 @@ Future<void> setActiveCampaign(String slug) async {
   await _persist(SubscribedCampaigns(list: current.list, activeSlug: slug));
 }
 
-/// Records the server's subscription id for [slug] once anon-signup returns it.
-Future<void> setCampaignSubscriptionId(String slug, int subscriptionId) async {
-  final current = campaignsController.value;
-  final existing = current.bySlug(slug);
-  if (existing == null || existing.subscriptionId == subscriptionId) return;
-  await _persist(
-    SubscribedCampaigns(
-      list: [
-        for (final g in current.list)
-          if (g.slug == slug) g.copyWith(subscriptionId: subscriptionId) else g,
-      ],
-      activeSlug: current.activeSlug,
-    ),
-  );
-}
-
 /// Brings the photos saved with the user's own groups up to date with
 /// [photos] (slug, url) — what the latest fetch says each group's photo is.
 ///

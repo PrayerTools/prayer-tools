@@ -615,7 +615,6 @@ class _GalleryBodyState extends State<_GalleryBody> {
         SearchField(
           controller: _searchController,
           onChanged: (_) => setState(() {}),
-          onClear: () => setState(() => _searchController.clear()),
         ),
         TimeField(
           label: 'Reminder time',
