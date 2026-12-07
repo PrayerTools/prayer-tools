@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // A campaign's prayer content while it is set up: how often there is new
 // content, how many entries each person goes through (personal-start
-// campaigns without an end), what is in the campaign, and adding or removing a
-// library or adding content of one's own. Emits `changed` after the campaign
+// campaigns without an end), and adding or removing a library or content of
+// one's own. Emits `changed` after the campaign
 // itself is saved, and `added` after a library is added or removed. The `after-libraries` slot follows
-// the campaign's content.
+// the content choice.
 // `save()` adds the campaign's own content when that is the choice; the
 // wizard calls it on Continue.
 import type { SetupState } from './PtSetupForm.vue'
@@ -129,7 +129,8 @@ async function saveLength(length: number | null | undefined) {
     toast.fail(err)
   }
 }
-const hasOwn = computed(() => (content.value?.libraries ?? []).some(l => !l.libraryId))
+const ownContent = computed(() => content.value?.libraries.find(l => !l.libraryId))
+const hasOwn = computed(() => !!ownContent.value)
 // Writing one's own comes first; a campaign without content of its own opens
 // on the catalog when it already uses a library or its template suggests some.
 const hasLibrary = computed(() => (content.value?.libraries ?? []).some(l => l.libraryId))
@@ -204,48 +205,6 @@ defineExpose({ save })
         @update:model-value="saveLength"
       />
     </UFormField>
-    <section
-      v-if="content?.libraries.length"
-      class="space-y-2 py-6 first:pt-0 last:pb-0"
-    >
-      <h3 class="text-base font-semibold">
-        In your campaign
-      </h3>
-      <div
-        v-for="l in content.libraries"
-        :key="l.siteLibraryId"
-        class="flex items-center justify-between gap-2 rounded-md border border-(--ui-border) px-3 py-2 text-sm"
-      >
-        <span class="me-auto">{{ l.libraryId ? l.title : 'Your own content' }} · {{ l.entryCount }} entries</span>
-        <div
-          v-if="!l.entryCount"
-          class="flex items-center gap-2"
-        >
-          <UBadge
-            color="warning"
-            variant="soft"
-            label="Not written yet"
-          />
-          <span class="text-xs text-(--ui-text-muted)">Write it after setup, under Content</span>
-        </div>
-        <UBadge
-          v-else-if="l.missingLanguages.length"
-          color="warning"
-          variant="soft"
-          :label="`Missing: ${l.missingLanguages.map(x => languageName(meta, x)).join(', ')}`"
-        />
-        <UButton
-          size="xs"
-          color="neutral"
-          variant="ghost"
-          icon="i-lucide-x"
-          aria-label="Remove from your campaign"
-          title="Remove from your campaign"
-          @click="l.libraryId ? removeLibrary(l.libraryId) : removeOwn(l)"
-        />
-      </div>
-    </section>
-    <slot name="after-libraries" />
     <section class="space-y-4 py-6 first:pt-0 last:pb-0">
       <h3 class="text-base font-semibold">
         Add prayer content
@@ -271,12 +230,37 @@ defineExpose({ save })
         @use="useLibrary"
         @remove="removeLibrary"
       />
-      <p
-        v-else
-        class="text-sm text-(--ui-text-muted)"
-      >
-        You write your prayer content after setup, under Content.
-      </p>
+      <template v-else>
+        <div
+          v-if="ownContent"
+          class="flex items-center justify-between gap-2 rounded-md border border-(--ui-border) px-3 py-2 text-sm"
+        >
+          <span class="me-auto">Your own content · {{ ownContent.entryCount }} entries</span>
+          <UBadge
+            v-if="!ownContent.entryCount"
+            color="warning"
+            variant="soft"
+            label="Not written yet"
+          />
+          <UBadge
+            v-else-if="ownContent.missingLanguages.length"
+            color="warning"
+            variant="soft"
+            :label="`Missing: ${ownContent.missingLanguages.map(x => languageName(meta, x)).join(', ')}`"
+          />
+          <UButton
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            label="Remove"
+            @click="removeOwn(ownContent)"
+          />
+        </div>
+        <p class="text-sm text-(--ui-text-muted)">
+          You write your prayer content after setup, under Content.
+        </p>
+      </template>
     </section>
+    <slot name="after-libraries" />
   </div>
 </template>
