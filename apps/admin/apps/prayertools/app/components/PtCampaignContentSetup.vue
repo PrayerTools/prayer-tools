@@ -249,6 +249,7 @@ defineExpose({ save })
             :label="`Missing: ${ownContent.missingLanguages.map(x => languageName(meta, x)).join(', ')}`"
           />
           <UButton
+            v-if="ownContent.entryCount"
             size="xs"
             color="neutral"
             variant="ghost"
