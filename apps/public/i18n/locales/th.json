@@ -255,7 +255,7 @@
   },
   "consent": {
     "site_updates": "ส่งข่าวสารจาก {site} ให้ฉัน",
-    "platform_news": "ส่งข่าวสารจาก Prayer.Tools ให้ฉัน",
+    "platform_news": "รับข่าวสารจาก Prayer.Tools เกี่ยวกับแคมเปญอธิษฐานที่กำลังจะมาถึงและการสื่อสารเป็นครั้งคราวจาก GospelAmbition.org",
     "champion_updates": "ส่งข่าวสารสำหรับผู้นำแคมเปญให้ฉัน"
   },
   "stats": {

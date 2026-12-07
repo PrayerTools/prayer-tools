@@ -3,8 +3,10 @@
 // never resolves as a site.
 import { sql } from 'kysely'
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
-import { CHAMPION_TAG, normalizeEmail, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact, type ConsentCapture } from '@prayertools/shared/crm'
+import { CHAMPION_TAG, normalizeEmail, PLATFORM_NEWS_WORDING_VERSION, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact, type ConsentCapture } from '@prayertools/shared/crm'
 import { accountByEmail, linkContactToAccount } from '@prayertools/shared/accounts'
+import { queueGoCrm, ramadanOf } from '@prayertools/shared/go-crm'
+import type { CampaignRow } from '@prayertools/shared/subscriptions'
 import { useDb } from './db'
 
 export const STAFF_ORG_SLUG = 'staff'
@@ -24,13 +26,25 @@ export async function staffOrgId(): Promise<string> {
 }
 
 // Called once the address is verified, so the contact joins the account.
-export async function grantPlatformNews(email: string, name: string | null, capture: Omit<ConsentCapture, 'wording'>): Promise<void> {
+// Also sends the address to the Gospel Ambition CRM's Prayer.Tools News, with
+// the campaign it was asked for in.
+export async function grantPlatformNews(email: string, name: string | null, capture: Omit<ConsentCapture, 'wording'>, campaign: CampaignRow | null = null): Promise<void> {
   const orgId = await staffOrgId()
   const account = await accountByEmail(useDb(), email)
   await withOrg(useDb(), orgId, async (tx) => {
     const contact = await upsertContact(tx, { email, name, source: 'site signup' })
-    await setConsent(tx, contact.channelId, PURPOSE_PLATFORM_NEWS, true, { ...capture, wording: { key: 'consent.platform_news' } })
+    await setConsent(tx, contact.channelId, PURPOSE_PLATFORM_NEWS, true, { ...capture, wording: { key: 'consent.platform_news', version: PLATFORM_NEWS_WORDING_VERSION } })
     if (account?.verified) await linkContactToAccount(tx, contact.contactId, account)
+    const ramadan = campaign ? ramadanOf(campaign) : null
+    await queueGoCrm(tx, {
+      kind: 'news',
+      email,
+      name,
+      source: 'p4m_campaign_signup',
+      campaignName: campaign?.name ?? null,
+      ramadan: !!ramadan,
+      ramadanYear: ramadan?.year ?? null
+    }, { orgId })
   })
 }
 
@@ -61,7 +75,7 @@ export async function platformNewsGranted(userId: string, email: string | null):
 
 export async function withdrawPlatformNews(userId: string, email: string | null, capture: Omit<ConsentCapture, 'wording'>): Promise<void> {
   await withOrg(useDb(), await staffOrgId(), async (tx) => {
-    for (const id of await newsChannels(tx, userId, email)) await setConsent(tx, id, PURPOSE_PLATFORM_NEWS, false, { ...capture, wording: { key: 'consent.platform_news' } })
+    for (const id of await newsChannels(tx, userId, email)) await setConsent(tx, id, PURPOSE_PLATFORM_NEWS, false, { ...capture, wording: { key: 'consent.platform_news', version: PLATFORM_NEWS_WORDING_VERSION } })
   })
 }
 

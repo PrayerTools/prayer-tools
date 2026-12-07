@@ -17,6 +17,7 @@ import { goalProgress } from '@prayertools/shared/stats'
 import { campaignEntries, campaignLibraries, contentLength } from '@prayertools/shared/content'
 import { isTemplateDoc } from '@prayertools/shared/i18n/landing'
 import { waitingCounts } from '@prayertools/shared/notify-requests'
+import { queueGoCrm, ramadanOf } from '@prayertools/shared/go-crm'
 
 export function ptSetupFromBody(b: Record<string, unknown>, templateKey: string | CampaignTemplate, base?: Partial<SetupAnswers>, kind: CampaignKind | null = null): SetupAnswers {
   const chosen: Partial<SetupAnswers> = { ...base }
@@ -197,7 +198,12 @@ export async function ptCreateCampaign(tx: Transaction<Database>, ctx: TenantCon
     }
   }
   if (personal) await addTemplateLibraries(ptTx(tx), created.id, personal.library_ids, ctx.userId)
-  return { campaign: normalizeCampaign(created) }
+  const campaign = normalizeCampaign(created)
+  // A Ramadan campaign puts its creator on the Gospel Ambition CRM's Ramadan
+  // champion lists, after the site's own CRM request.
+  const ramadan = ramadanOf(campaign)
+  if (ramadan) await queueGoCrm(ptTx(tx), { kind: 'champion', userId: ctx.userId, orgId: ctx.orgId, ramadan: true, ramadanYear: ramadan.year }, { orgId: ctx.orgId, scheduledAt: new Date(Date.now() + 120_000) })
+  return { campaign }
 }
 
 // One campaign with its status, length, entries, commitments, goal progress

@@ -15,6 +15,7 @@ export type JobType =
   | 'export'
   | 'push_announcement'
   | 'help_request_alert'
+  | 'go_crm'
 
 export interface EnqueueOptions {
   orgId?: string | null

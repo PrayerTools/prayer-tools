@@ -16,6 +16,7 @@ import { enableSiteApps, setStaffOrgApps, settingsOverrides } from '@prayertools
 import { randomToken } from '@prayertools/shared/tokens'
 import { previewKey } from '@prayertools/shared/links'
 import { randomBrandColor } from '@prayertools/shared/colors'
+import { queueGoCrm } from '@prayertools/shared/go-crm'
 
 export const PT_STAFF_SLUG = 'staff'
 
@@ -140,6 +141,7 @@ export async function ptCreateSite(userId: string, input: CreateSiteInput): Prom
   for (const a of seeded) await hook('app.enabled', { orgId, appId: a.app_id })
 
   ptAddChampionToStaffCrm(userId).catch(err => console.warn('[pt] staff CRM', err))
+  queueGoCrm(db as never, { kind: 'champion', userId, orgId, ramadan: false, ramadanYear: null }, { orgId }).catch(err => console.warn('[pt] Gospel Ambition CRM', err))
   forwardEvent({ event_type: 'campaign_created', hostname: null, metadata: { site_id: orgId, site_slug: input.slug } }).catch(() => {})
   return { id: orgId, slug: input.slug, name: input.name.trim() }
 }

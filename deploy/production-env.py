@@ -43,6 +43,9 @@ ROUTES = {
     'SMTP_FROM': ['admin'],
     'SMTP_FROM_NAME': ['admin'],
     'INBOX_SLUG_ADDRESSES': ['admin', 'public', 'worker'],
+    'PT_GO_CRM_URL': ['worker'],
+    'PT_GO_CRM_TOKEN': ['worker'],
+    'PT_GO_CRM_SITE': ['worker'],
 }
 
 # The admin image is built without env, so these runtimeConfig keys are also

@@ -29,6 +29,8 @@ export const customPurpose = (key: string) => `custom:${key}`
 // Wording shown with each consent box, versioned so the proof log records
 // exactly what the person agreed to.
 export const CONSENT_WORDING_VERSION = '2026-09'
+// News from Prayer.Tools names Gospel Ambition's communication too.
+export const PLATFORM_NEWS_WORDING_VERSION = '2026-12'
 
 export async function ensureSystemUser(db: Db | Tx): Promise<void> {
   await db

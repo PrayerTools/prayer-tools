@@ -71,13 +71,13 @@ export async function verifyLink(event: H3Event, ctx: SiteContext, token: string
       const contact = await tx.selectFrom('records_entries').select('name').where('id', '=', sub.contact_id).executeTakeFirst()
       news = { email: email.email, name: contact?.name ?? null }
     }
-    return { sub, defaultLanguage: data.site.default_language, campaignId: latest?.campaign_id ?? null, email: email?.email ?? null, firstTime, welcome, joined, news }
+    return { sub, defaultLanguage: data.site.default_language, campaignId: latest?.campaign_id ?? null, email: email?.email ?? null, firstTime, welcome, joined, news, campaign: campaign ?? null }
   })
   if (!result) return
   const { sub } = result
   setManageCookie(event, ctx.orgId, sub.id, sub.manage_version)
   await signInSubscriber(event, sub.user_id)
-  if (result.news) background(event, grantPlatformNews(result.news.email, result.news.name, signupCapture(event, ctx, sub.language)))
+  if (result.news) background(event, grantPlatformNews(result.news.email, result.news.name, signupCapture(event, ctx, sub.language), result.campaign))
   if (result.firstTime) {
     background(event, deliver(result.welcome))
     forwardInBackground(event, { orgId: ctx.orgId, slug: ctx.slug, host: ctx.host }, {
@@ -112,14 +112,15 @@ export async function addTimesLink(event: H3Event, ctx: SiteContext, token: stri
       sub: res.subscription,
       welcome: await prepareWelcomeMail(tx, ctx.orgId, res.subscription),
       defaultLanguage: data.site.default_language,
-      slug: campaignSegment(campaign, data.current?.campaign.id)
+      slug: campaignSegment(campaign, data.current?.campaign.id),
+      campaign
     }
   })
   if (!result) return sendRedirect(event, '/notice/link_invalid', 302)
   const { sub } = result
   setManageCookie(event, ctx.orgId, sub.id, sub.manage_version)
   await signInSubscriber(event, sub.user_id)
-  if (result.news) background(event, grantPlatformNews(result.news.email, result.news.name, signupCapture(event, ctx, sub.language)))
+  if (result.news) background(event, grantPlatformNews(result.news.email, result.news.name, signupCapture(event, ctx, sub.language), result.campaign))
   background(event, deliver(result.welcome))
   const path = sitePath({ lang: sub.language, defaultLang: result.defaultLanguage, campaignSlug: result.slug, page: 'manage' })
   return sendRedirect(event, `${path}?confirmed=1`, 302)
