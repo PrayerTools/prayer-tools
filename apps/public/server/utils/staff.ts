@@ -41,7 +41,7 @@ export async function grantPlatformNews(email: string, name: string | null, capt
     const contact = await upsertContact(tx, { email, name, source: 'site signup' })
     for (const purpose of NEWS_PURPOSES) await setConsent(tx, contact.channelId, purpose, true, { ...capture, wording: { key: 'consent.platform_news', version: PLATFORM_NEWS_WORDING_VERSION } })
     if (account?.verified) await linkContactToAccount(tx, contact.contactId, account)
-    await queueGoCrm(tx, { kind: 'news', contactId: contact.contactId, channelId: contact.channelId, campaignId: campaign?.id ?? null }, { orgId })
+    await queueGoCrm(tx, { kind: 'news', contactId: contact.contactId, channelId: contact.channelId, campaignId: campaign?.id ?? null, campaignOrgId: campaign?.org_id ?? null }, { orgId })
   })
 }
 

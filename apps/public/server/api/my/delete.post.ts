@@ -3,7 +3,7 @@
 // deleteAccountOnRequest); the reply then says why it stays.
 import { withOrg } from '@prayertools/shared/db/scope'
 import { deleteSubscriptionData } from '@prayertools/shared/subscriptions'
-import { deleteChannelIfUnused } from '@prayertools/shared/crm'
+import { deleteChannelIfUnused, withdrawNewsForRemoval } from '@prayertools/shared/crm'
 import { deleteAccountOnRequest } from '@prayertools/shared/accounts'
 import { useDb } from '../../utils/db'
 import { limit } from '../../utils/request'
@@ -23,6 +23,8 @@ export default defineEventHandler(async (event) => {
       const contacts = await tx.selectFrom('records_entries').select('id').where('user_id', '=', userId).execute()
       for (const c of contacts) {
         const channels = await tx.selectFrom('crm_contact_channels').select('channel_id').where('record_id', '=', c.id).execute()
+        // The Gospel Ambition CRM unsubscribes the address from the news lists.
+        for (const ch of channels) await withdrawNewsForRemoval(tx, ch.channel_id, { surface: 'my_prayer', source: 'account_deleted' })
         await tx.deleteFrom('records_entries').where('id', '=', c.id).execute()
         for (const ch of channels) await deleteChannelIfUnused(tx, ch.channel_id)
       }

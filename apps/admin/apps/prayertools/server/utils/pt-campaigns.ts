@@ -199,9 +199,9 @@ export async function ptCreateCampaign(tx: Transaction<Database>, ctx: TenantCon
   }
   if (personal) await addTemplateLibraries(ptTx(tx), created.id, personal.library_ids, ctx.userId)
   const campaign = normalizeCampaign(created)
-  // A Ramadan campaign puts the site's owner on the Gospel Ambition CRM's
-  // Ramadan champion lists, after the site's own CRM request.
-  if (ramadanOf(campaign)) await queueGoCrm(ptTx(tx), { kind: 'champion', orgId: ctx.orgId, campaignId: campaign.id }, { orgId: ctx.orgId, scheduledAt: new Date(Date.now() + 120_000) })
+  // A Ramadan campaign puts the site's owner and its creator on the Gospel
+  // Ambition CRM's Ramadan champion lists, after the site's own CRM request.
+  if (ramadanOf(campaign)) await queueGoCrm(ptTx(tx), { kind: 'champion', orgId: ctx.orgId, campaignId: campaign.id, creatorId: ctx.userId }, { orgId: ctx.orgId, scheduledAt: new Date(Date.now() + 120_000) })
   return { campaign }
 }
 

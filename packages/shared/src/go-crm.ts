@@ -79,30 +79,36 @@ export function ramadanOf(c: RamadanCampaign): { year: number | null } | null {
   return { year: Number((d ?? start).slice(0, 4)) }
 }
 
-// A News from Prayer.Tools opt-in: the staff org's contact and the address it
-// opted in with, and the campaign it was asked for in.
+// The signup box's opt-in: the staff org's contact and the address it opted in
+// with (both in the job's org), and the campaign it was asked for in, with its site.
 export interface GoCrmNewsJob {
   kind: 'news'
   contactId: string
   channelId: string
   campaignId: string | null
+  campaignOrgId: string | null
 }
 
-// A champion: the site's owner. Without a campaign it is the new site; with
-// one, the site's Ramadan campaign.
+// Champions: the site's owner, and for a Ramadan campaign also the member who
+// created it. Without a campaign it is the new site; with one, the site's
+// Ramadan campaign.
 export interface GoCrmChampionJob {
   kind: 'champion'
   orgId: string
   campaignId: string | null
+  creatorId?: string | null
 }
 
-// One news list turned on or off for an address, outside signup (My prayer,
-// unsubscribe links).
+// News lists turned on or off for an address in the job's org, outside signup
+// (My prayer, unsubscribe links, email changes). An unsubscribe for an address
+// about to be removed also carries `email`, which the worker clears once the
+// CRM has it.
 export interface GoCrmListJob {
   kind: 'subscribe' | 'unsubscribe'
   channelId: string
   contactId: string | null
   lists: string[]
+  email?: string
 }
 
 export type GoCrmJob = GoCrmNewsJob | GoCrmChampionJob | GoCrmListJob

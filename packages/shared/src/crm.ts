@@ -216,13 +216,16 @@ export interface ConsentCapture {
   ip?: string | null
   userAgent?: string | null
   actorUserId?: string | null
+  // The address is about to be removed, so a news withdrawal sent to the
+  // Gospel Ambition CRM carries it.
+  addressLeaving?: boolean
 }
 
 // Grant or withdraw one purpose. Idempotent: re-asserting the current state
 // writes no event. A withdrawal with nothing granted is a no-op, except for an
 // opt-out purpose, where it records the opt-out.
 export async function setConsent(tx: Tx, channelId: string, purpose: string, grant: boolean, capture: ConsentCapture): Promise<boolean> {
-  const channel = await tx.selectFrom('crm_channels').select(['id', 'channel_type', 'value', 'normalized_value']).where('id', '=', channelId).executeTakeFirst()
+  const channel = await tx.selectFrom('crm_channels').select(['id', 'org_id', 'channel_type', 'value', 'normalized_value']).where('id', '=', channelId).executeTakeFirst()
   if (!channel) return false
   const status = grant ? 'opt_in' : 'opt_out'
   const existing = await tx.selectFrom('crm_channel_consents').selectAll().where('channel_id', '=', channelId).where('purpose', '=', purpose).executeTakeFirst()
@@ -266,9 +269,17 @@ export async function setConsent(tx: Tx, channelId: string, purpose: string, gra
   // A news withdrawal reaches the Gospel Ambition CRM, unless it came from there.
   const list = GO_CRM_PURPOSE_LISTS[purpose]
   if (list && !grant && capture.source !== GO_CRM_SOURCE) {
-    await queueGoCrm(tx, { kind: 'unsubscribe', channelId, contactId: null, lists: [list] })
+    await queueGoCrm(tx, { kind: 'unsubscribe', channelId, contactId: null, lists: [list], ...(capture.addressLeaving ? { email: channel.normalized_value } : {}) }, { orgId: channel.org_id })
   }
   return true
+}
+
+// Withdraws the news consents on an address about to be removed (an account
+// deleted, an email changed), so the Gospel Ambition CRM unsubscribes it too.
+export async function withdrawNewsForRemoval(tx: Tx, channelId: string, capture: Omit<ConsentCapture, 'wording' | 'addressLeaving'>): Promise<void> {
+  for (const purpose of Object.keys(GO_CRM_PURPOSE_LISTS)) {
+    await setConsent(tx, channelId, purpose, false, { ...capture, wording: { key: 'account.address_removed' }, addressLeaving: true })
+  }
 }
 
 export async function consentState(tx: Tx, channelId: string): Promise<Record<string, boolean>> {
@@ -307,6 +318,10 @@ export async function setContactName(tx: Tx, contactId: string, name: string): P
   return true
 }
 
+async function channelOrg(tx: Tx, channelId: string): Promise<string | null> {
+  return (await tx.selectFrom('crm_channels').select('org_id').where('id', '=', channelId).executeTakeFirst())?.org_id ?? null
+}
+
 // Makes `email` the contact's one email address. Consent given at the old
 // primary address carries over with its original wording; every other address
 // is unlinked and removed when nothing else uses it.
@@ -330,6 +345,12 @@ export async function replaceContactEmail(tx: Tx, contactId: string, email: stri
         source: 'email_change',
         language: meta.language ?? undefined
       })
+    }
+    // The Gospel Ambition CRM follows the news lists to the new address.
+    const lists = granted.flatMap(c => GO_CRM_PURPOSE_LISTS[c.purpose] ? [GO_CRM_PURPOSE_LISTS[c.purpose]!] : [])
+    if (lists.length) {
+      await queueGoCrm(tx, { kind: 'subscribe', channelId: next.id, contactId, lists }, { orgId: await channelOrg(tx, next.id) })
+      await withdrawNewsForRemoval(tx, current.channelId, { surface: 'account', source: 'email_change' })
     }
   }
   const links = await tx
