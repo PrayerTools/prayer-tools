@@ -52,7 +52,7 @@ class _WizardStepReminderState extends State<WizardStepReminder> {
         await showExactAlarmPermissionPrompt(context);
       }
       if (!mounted) return;
-      widget.controller.next();
+      await widget.controller.complete(context);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -79,7 +79,7 @@ class _WizardStepReminderState extends State<WizardStepReminder> {
           label: l.skip,
           color: ActionButtonColor.white,
           isOutlined: true,
-          onPressed: _saving ? null : widget.controller.next,
+          onPressed: _saving ? null : () => widget.controller.complete(context),
         ),
         trailing: ActionButton(
           label: l.save,

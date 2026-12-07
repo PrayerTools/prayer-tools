@@ -3,24 +3,16 @@ import 'dart:developer' as developer;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-import '../components/widgets/news_signup.dart';
 import '../models/campaign.dart';
 import 'app_log.dart';
 import 'locale_controller.dart';
-import 'news_signup_service.dart';
 import 'campaign_subscription_flow.dart';
 import 'campaigns_service.dart';
 import 'referral_controller.dart';
 import 'subscribed_campaigns_controller.dart';
 import 'wizard_completion_controller.dart';
 
-enum WizardStep {
-  welcome,
-  campaignsList,
-  campaignConfirm,
-  reminder,
-  newsSignup,
-}
+enum WizardStep { welcome, campaignsList, campaignConfirm, reminder }
 
 class WizardController extends ChangeNotifier {
   WizardController() {
@@ -136,7 +128,7 @@ class WizardController extends ChangeNotifier {
     }
   }
 
-  /// Maps the 5-state machine onto 4 progress dots — both "choose a
+  /// Maps the 4-state machine onto 3 progress dots — both "choose a
   /// campaign" steps (list, confirm) share the second dot.
   int get progressIndex {
     switch (_step) {
@@ -147,8 +139,6 @@ class WizardController extends ChangeNotifier {
         return 1;
       case WizardStep.reminder:
         return 2;
-      case WizardStep.newsSignup:
-        return 3;
     }
   }
 
@@ -164,8 +154,6 @@ class WizardController extends ChangeNotifier {
         _candidateCampaign = null;
         _set(WizardStep.reminder);
       case WizardStep.reminder:
-        _set(WizardStep.newsSignup);
-      case WizardStep.newsSignup:
         break;
     }
   }
@@ -181,8 +169,6 @@ class WizardController extends ChangeNotifier {
         _set(WizardStep.campaignsList);
       case WizardStep.reminder:
         _set(WizardStep.campaignsList);
-      case WizardStep.newsSignup:
-        _set(WizardStep.reminder);
     }
   }
 
@@ -229,41 +215,11 @@ class WizardController extends ChangeNotifier {
     if (added) _subscribedPickSlug = g.slug;
   }
 
-  /// Performs the signup for the news-signup step: the campaign prayer
-  /// subscription (best-effort) plus the news/email signup. Does NOT complete the
-  /// wizard — the step shows the "check your email" confirmation first, then the
-  /// user taps Finish ([complete]). Rethrows a news-signup failure so the step can
-  /// surface it inline and keep the Sign up button available for a retry.
-  Future<void> signUp({required NewsSignupData newsSignup}) async {
-    await _submitCampaignSignup(newsSignup);
-    await submitNewsSignup(newsSignup);
-  }
-
-  /// Skips the news-signup step: still registers the selected campaign
-  /// (best-effort) but sends no email, then completes the wizard.
-  Future<void> skip(BuildContext context) async {
-    await _submitCampaignSignup(null);
-    if (context.mounted) await complete(context);
-  }
-
-  /// Finishes onboarding and routes to home. Called by the Finish button once the
-  /// user has signed up, and by [skip].
+  /// Finishes onboarding and routes to home: the reminder step's Save and
+  /// Skip both end here.
   Future<void> complete(BuildContext context) async {
     await markWizardCompleted();
     if (context.mounted) context.go('/home');
-  }
-
-  /// Registers the selected campaign's prayer subscription. There is no
-  /// server yet, so the subscription only lives on the device (see
-  /// `subscribed_campaigns_controller.dart`); this is where the call goes when
-  /// the data layer is designed.
-  Future<void> _submitCampaignSignup(NewsSignupData? newsSignup) async {
-    final slug = activeCampaign?.slug;
-    if (slug == null || slug.isEmpty) return;
-    developer.log(
-      'campaign signup for $slug kept on the device (no server yet)',
-      name: 'wizard_controller',
-    );
   }
 
   void _set(WizardStep step) {

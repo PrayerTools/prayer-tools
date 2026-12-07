@@ -194,39 +194,11 @@ class AppStrings {
   String get wizardSetReminderBody =>
       'We\'ll send you a gentle nudge at the time you choose. You can skip this and add reminders later.';
 
-  String get wizardNewsSignupTitle => 'Stay in the loop';
-
-  String get wizardNewsSignupBody =>
-      'Optional. Get news about your campaign and updates from Prayer.Tools.';
-
   String get back => 'Back';
 
   String get continueLabel => 'Continue';
 
   String get skip => 'Skip';
-
-  String get finish => 'Finish';
-
-  String get nameLabel => 'Name';
-
-  String get emailLabel => 'Email';
-
-  String get emailInvalid => 'Please enter a valid email address.';
-
-  String get nameRequired => 'Please enter your name.';
-
-  String get updatesAboutMyCampaign => 'Receive updates about my campaign';
-
-  String get updatesFromPrayerTools => 'Receive updates from Prayer.Tools';
-
-  String get newsSignupSuccessTitle => 'Thanks for signing up!';
-
-  String newsSignupSuccessBody(String email) {
-    return 'We\'ve sent a verification email to $email. Please open your inbox and tap the link to confirm your subscription.';
-  }
-
-  String get newsSignupError =>
-      'Something went wrong. Please check your connection and try again.';
 
   String get enableNotificationsPromptBody =>
       'Enable notifications to also get these updates on your phone.';
@@ -337,22 +309,6 @@ class AppStrings {
   String get clearFilters => 'Clear filters';
 
   String get chooseDay => 'Choose a day';
-
-  String get starPrayer => 'Star';
-
-  String get prayerStarred => 'Starred';
-
-  String get downloadPrayer => 'Download';
-
-  String get prayerDownloaded => 'Downloaded';
-
-  String get prayerSaveFailed =>
-      'Couldn\'t save this prayer. Check your connection and try again.';
-
-  String get savedPrayers => 'Saved prayers';
-
-  String get savedPrayersEmpty =>
-      'Star a prayer where you sensed the Holy Spirit at work, or download one to pray offline, and it will appear here.';
 
   // Campaign cards, filters and Details. Section headings and the between-
   // campaigns wording follow the website's English strings

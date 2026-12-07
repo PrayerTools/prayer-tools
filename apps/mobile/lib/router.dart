@@ -19,7 +19,6 @@ import 'screens/campaigns_screen.dart';
 import 'screens/pray_deep_link_screen.dart';
 import 'screens/pray_screen.dart';
 import 'screens/reminders_screen.dart';
-import 'screens/saved_prayers_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/wizard_screen.dart';
 import 'services/haptic_route_observer.dart';
@@ -227,8 +226,8 @@ final GoRouter appRouter = GoRouter(
         );
       },
     ),
-    // Prayer content pushed on top of whatever opened it — the Saved prayers
-    // list, reopening a saved day.
+    // A campaign's prayer pushed on top of whatever opened it, such as the
+    // campaign's details page.
     GoRoute(
       name: 'campaign-prayer',
       path: '/campaigns/:slug/pray',
@@ -243,14 +242,6 @@ final GoRouter appRouter = GoRouter(
           initialDate: date,
         );
       },
-    ),
-    // The prayers the user has starred or downloaded, opened from Settings and
-    // from the Pray screen's calendar.
-    GoRoute(
-      name: 'saved-prayers',
-      path: '/saved-prayers',
-      parentNavigatorKey: _rootNavigatorKey,
-      builder: (_, _) => const RootPopScope(child: SavedPrayersScreen()),
     ),
     GoRoute(
       name: 'settings',

@@ -15,7 +15,6 @@ import 'services/prayer_history_service.dart';
 import 'services/referral_controller.dart';
 import 'services/reminders_controller.dart';
 import 'services/reminders_notifications.dart';
-import 'services/saved_prayers_service.dart';
 import 'services/subscribed_campaigns_controller.dart';
 import 'services/theme_mode_controller.dart';
 import 'services/wizard_completion_controller.dart';
@@ -36,7 +35,6 @@ Future<void> main() async {
     loadLocale(),
     loadThemeMode(),
     loadReferredCampaign(),
-    loadSavedPrayers(),
   ]);
   // Names and brand colours for every campaign, so the Pray tab and home
   // cards are themed from their first frame.

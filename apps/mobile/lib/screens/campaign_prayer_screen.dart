@@ -10,9 +10,9 @@ import '../services/campaign_names.dart';
 
 /// Prayer content for one campaign, pushed on top of whatever opened it.
 ///
-/// The Saved prayers list opens its prayers here, on the day that was saved.
-/// It works for a group the user hasn't subscribed to — prayer history is
-/// keyed by slug, not by subscription.
+/// A campaign's details page opens its prayer here. It works for a campaign
+/// the user doesn't follow, since prayer history is keyed by campaign, not by
+/// subscription.
 class CampaignPrayerScreen extends StatelessWidget {
   const CampaignPrayerScreen({
     super.key,
@@ -23,8 +23,7 @@ class CampaignPrayerScreen extends StatelessWidget {
 
   final String slug;
 
-  /// The day to open on, when not today — a prayer reopened from the Saved
-  /// prayers list.
+  /// The day to open on, when not today.
   final DateTime? initialDate;
 
   /// Shown in the nav bar. Passed in rather than fetched: whoever pushed this
