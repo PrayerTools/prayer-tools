@@ -2,18 +2,40 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
+import '../../theme/app_theme.dart';
 
-/// A white dialog with a close button in its top corner, above [children].
+/// A white dialog with a close button in its top corner, above the content
+/// [builder] returns.
+///
+/// The dialog stays white in dark mode too, so its content is drawn with the
+/// light palette (keeping any campaign brand): otherwise dark mode's light text
+/// and lightened brand colour would barely show on the white.
 ///
 /// Scrolls when large accessibility font scales make the content taller than
 /// the dialog, and shrink-wraps otherwise.
 class ClosableDialog extends StatelessWidget {
-  const ClosableDialog({super.key, required this.children});
+  const ClosableDialog({super.key, required this.builder});
 
-  final List<Widget> children;
+  /// Builds the content under the close button. Read colours from the
+  /// context it is given, which carries the dialog's light palette.
+  final List<Widget> Function(BuildContext context) builder;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    if (!palette.isDark) return _dialog(context);
+    // Dark mode's primary is the app's orange, or a campaign brand lightened
+    // for dark backgrounds; put the brand back against white.
+    final onWhite = palette.primary == AppPalette.dark.primary
+        ? AppPalette.light
+        : AppPalette.light.withBrand(palette.primary);
+    return Theme(
+      data: AppTheme.fromPalette(onWhite),
+      child: Builder(builder: _dialog),
+    );
+  }
+
+  Widget _dialog(BuildContext context) {
     return Dialog(
       backgroundColor: context.palette.white,
       shape: RoundedRectangleBorder(
@@ -32,7 +54,7 @@ class ClosableDialog extends StatelessWidget {
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ),
-            ...children,
+            ...builder(context),
           ],
         ),
       ),

@@ -48,7 +48,7 @@ class PrayerThankYouModal extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
     return ClosableDialog(
-      children: [
+      builder: (context) => [
         Semantics(
           header: true,
           child: HyphenatedText(

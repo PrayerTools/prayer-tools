@@ -65,7 +65,7 @@ class ShareCampaignModal extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     return ClosableDialog(
-      children: [
+      builder: (context) => [
         QrImageView(
           data: url,
           version: QrVersions.auto,
