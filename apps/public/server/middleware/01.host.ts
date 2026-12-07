@@ -101,6 +101,8 @@ export default defineEventHandler(async (event) => {
     if (pathname === '/' || pathname === '' || pathname === '/robots.txt' || pathname === '/privacy' || pathname === '/terms') return
     const confirm = pathname.match(/^\/my\/confirm\/([^/]+)$/)
     if (confirm && event.method === 'POST') {
+      // The button signs this browser in, so another site must not press it.
+      if (crossOriginWrite(event, host)) throw createError({ statusCode: 403, statusMessage: 'Cross-origin request' })
       limit(event, 'confirm', 30, 60_000)
       return await confirmSocialSignIn(event, decodeURIComponent(confirm[1]!))
     }

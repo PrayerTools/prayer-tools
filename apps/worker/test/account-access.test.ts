@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
-import { accountByEmail, accountForIdentity, confirmIdentityLink, issueIdentityLink, resetAdminAccess, type Account } from '@prayertools/shared/accounts'
+import { accountByEmail, accountForIdentity, confirmIdentityLink, issueIdentityLink, resetAdminAccess, revokeOAuthConsents, type Account } from '@prayertools/shared/accounts'
 import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, peekAuthCode, takeAuthCode } from '@prayertools/shared/auth-codes'
 import { hashToken } from '@prayertools/shared/tokens'
 import { DAY } from '../src/util'
@@ -14,6 +14,7 @@ afterEach(async () => {
   await cleanup(env)
   if (clients.length) await sql`DELETE FROM oauth_clients WHERE client_id IN (${sql.join(clients)})`.execute(env.admin)
   clients = []
+  await env.admin.deleteFrom('pt_job').where('type', '=', 'revoke_oauth_consents').execute()
 })
 afterAll(async () => { await closeEnv(env) })
 
@@ -205,5 +206,32 @@ describe('resetAdminAccess', () => {
     await connectApp(account.id, orgId)
     await withOrg(env.app, orgId, tx => resetAdminAccess(tx, account.id))
     expect(await appState(account.id)).toEqual({ families: 0, access: 0, refresh: 0, consents: 0 })
+  })
+
+  it('leaves the worker no job for an account that never had a connected app', async () => {
+    const account = await createAccount({ password: 'hash' })
+    await resetAdminAccess(env.app, account.id)
+    expect(await env.admin.selectFrom('pt_job').select('id').where('type', '=', 'revoke_oauth_consents').where(sql<boolean>`payload->>'userId' = ${account.id}`).execute()).toEqual([])
+  })
+
+  it('leaves the worker a job that revokes the consents given in other sites, but not one given since', async () => {
+    const here = await createSite(env)
+    const elsewhere = await createSite(env)
+    const account = await createAccount({ password: 'hash' })
+    await connectApp(account.id, here.orgId)
+    const other = await connectApp(account.id, elsewhere.orgId)
+    await withOrg(env.app, here.orgId, tx => resetAdminAccess(tx, account.id))
+    expect(await appState(account.id)).toMatchObject({ families: 0, consents: 1 })
+
+    const job = await env.admin.selectFrom('pt_job').select(['payload', 'status']).where('type', '=', 'revoke_oauth_consents').where(sql<boolean>`payload->>'userId' = ${account.id}`).executeTakeFirstOrThrow()
+    expect(job.status).toBe('pending')
+    const before = new Date((job.payload as { before: string }).before)
+    const later = await connectApp(account.id, elsewhere.orgId)
+    await sql`UPDATE oauth_consents SET updated = ${new Date(before.getTime() + 1000)} WHERE client_id = ${later.clientId}`.execute(env.admin)
+
+    expect(await revokeOAuthConsents(env.admin, env.app, account.id, before)).toBe(1)
+    const live = await sql<{ client_id: string }>`SELECT client_id FROM oauth_consents WHERE user_id = ${account.id} AND NOT revoked`.execute(env.admin)
+    expect(live.rows.map(r => r.client_id)).toEqual([later.clientId])
+    expect(other.clientId).not.toBe(later.clientId)
   })
 })
