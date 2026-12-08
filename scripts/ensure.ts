@@ -15,6 +15,14 @@ import * as path from 'node:path'
 const root = path.resolve(import.meta.dirname, '..')
 const lockDir = path.join(root, 'node_modules/.cache/pt-ensure.lock')
 const pidFile = path.join(lockDir, 'pid')
+// Only the holder of this guard may remove a stale lock, and it checks again
+// that the lock is stale while holding it. Otherwise two waiters could both
+// judge a dead owner's lock stale, and the slower one would delete the lock the
+// faster one had just taken.
+const guardDir = `${lockDir}.takeover`
+// The guard is held for a few milliseconds; one older than this was left by a
+// run killed while holding it.
+const GUARD_STALE_MS = 5_000
 // A lock with no PID was left by a run killed between creating it and writing
 // the PID; past this age it's taken over.
 const NO_PID_STALE_MS = 10_000
@@ -39,6 +47,24 @@ function isStale() {
   return !Number.isInteger(pid) || pid <= 0 || !alive(pid)
 }
 
+function takeOverIfStale() {
+  try {
+    mkdirSync(guardDir)
+  } catch {
+    try {
+      if (Date.now() - statSync(guardDir).mtimeMs > GUARD_STALE_MS) rmSync(guardDir, { recursive: true, force: true })
+    } catch {}
+    return
+  }
+  try {
+    if (isStale()) rmSync(lockDir, { recursive: true, force: true })
+  } catch {
+    // The lock vanished (its owner released it): nothing to take over.
+  } finally {
+    rmSync(guardDir, { recursive: true, force: true })
+  }
+}
+
 let held = false
 
 async function acquire() {
@@ -52,9 +78,7 @@ async function acquire() {
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err
     }
-    try {
-      if (isStale()) rmSync(lockDir, { recursive: true, force: true })
-    } catch {}
+    takeOverIfStale()
     await Bun.sleep(200)
   }
 }
