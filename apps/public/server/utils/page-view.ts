@@ -6,14 +6,14 @@ import { buildSiteResponse } from './views'
 import { buildMyView } from './my'
 import { sessionUserId } from './account-session'
 import { siteForHandoff } from './account-links'
-import { isSocialProvider, socialProviderName, socialProviders } from './social-sign-in'
+import { isSocialProvider, socialProviderName, socialProviders, type SocialProvider } from './social-sign-in'
 import { peekAuthCode, safeReturnPath } from '@prayertools/shared/auth-codes'
 import { useDb } from './db'
 import { UI_LANGUAGES, feedbackConfig } from './site-data'
 import type { SiteContext } from './site-context'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, SHARED_CACHE, setCache } from './request'
 
-const NOTICES = new Set(['link_invalid', 'link_sent', 'signed_out', 'deleted', 'deleted_kept_operator', 'deleted_kept_team', 'deleted_kept_app', 'deleted_kept_admin_sign_in', 'deleted_kept_records', 'stopped_reminders', 'stopped_all', 'email_changed', 'email_taken', 'email_kept', 'reauth', 'social_failed'])
+const NOTICES = new Set(['link_invalid', 'link_sent', 'signed_out', 'deleted', 'deleted_kept_operator', 'deleted_kept_team', 'deleted_kept_app', 'deleted_kept_admin_sign_in', 'deleted_kept_records', 'stopped_reminders', 'stopped_all', 'email_changed', 'email_taken', 'email_kept', 'reauth', 'social_failed', 'identity_link_sent'])
 
 function confirmSiteView(host: string, name: string, returnTo: string): MyConfirmSiteView {
   return { host, name, returnTo, siteUrl: `${platformConfig().siteScheme}://${host}${returnTo}` }
@@ -48,6 +48,7 @@ export async function buildPlatformResponse(event: H3Event, fullPath: string): P
       kind: 'my',
       my: await buildMyView(userId),
       notice: notice && NOTICES.has(notice) ? notice : null,
+      noticeProvider: isSocialProvider(url.searchParams.get('provider')) ? socialProviderName(url.searchParams.get('provider') as SocialProvider) : null,
       continueTo: continueTo.startsWith('/my/') ? continueTo : null,
       confirmSite: confirm ? confirmSiteView(confirm.host, confirm.name, safeReturnPath(url.searchParams.get('return'))) : null,
       signIn: socialProviders(),

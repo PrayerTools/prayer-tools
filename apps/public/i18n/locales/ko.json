@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "본인 확인",
-    "body": "{provider} 로그인 확인",
+    "body": "{provider}를 Prayer.Tools 계정에 연결합니다. 그 후에는 {provider}로 바로 로그인됩니다.",
     "confirm": "로그인 완료하기"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "모든 기도 알림과 이메일이 중단되었습니다.",
     "notice_link_sent": "이메일에서 링크를 확인하세요.",
     "notice_social_failed": "로그인하지 못했습니다. 다시 시도하시거나 이메일로 링크를 받으세요.",
+    "notice_identity_link_sent": "{provider} 로그인을 마치려면 이메일을 확인하세요",
+    "notice_identity_link_sent_body": "계정에 관리자 권한이 있어서, {provider}로 처음 로그인할 때 이메일로 보낸 링크로 본인임을 확인합니다. 이 과정은 한 번만 하면 되며, 그 후에는 {provider}로 바로 로그인됩니다.",
     "status_active": "진행 중",
     "status_inactive": "일시 중지됨",
     "status_completed": "완료됨",

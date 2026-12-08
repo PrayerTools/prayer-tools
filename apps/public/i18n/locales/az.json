@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Bunun siz olduğunuzu təsdiqləyin",
-    "body": "{provider} ilə daxil olmağınızı təsdiqləyin",
+    "body": "Bu, {provider} hesabını Prayer.Tools hesabınıza bağlayır. Bundan sonra {provider} sizi birbaşa daxil edir.",
     "confirm": "Daxil olmağı tamamlayın"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Bütün dua xatırlatmalarınız və e-poçtlarınız dayandırıldı.",
     "notice_link_sent": "Linkiniz üçün e-poçtunuzu yoxlayın.",
     "notice_social_failed": "Daxil olmaq alınmadı. Yenidən cəhd edin və ya linkin e-poçtla göndərilməsini istəyin.",
+    "notice_identity_link_sent": "{provider} ilə girişi tamamlamaq üçün e-poçtunuzu yoxlayın",
+    "notice_identity_link_sent_body": "Hesabınızın idarəetmə icazəsi var, ona görə də {provider} ilə ilk dəfə daxil olanda bunun siz olduğunuzu e-poçtunuza göndərilən linklə təsdiqləyirik. Bunu yalnız bir dəfə edirsiniz; bundan sonra {provider} sizi birbaşa daxil edir.",
     "status_active": "Aktiv",
     "status_inactive": "Dayandırılıb",
     "status_completed": "Tamamlanıb",

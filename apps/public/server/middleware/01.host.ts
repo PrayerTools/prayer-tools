@@ -19,7 +19,7 @@ import { siteAliasTarget } from '../utils/site-alias'
 import { editorAccess } from '../utils/editor'
 import { setFrameHeaders } from '../utils/framing'
 import { claimHandoff, confirmEmailChange, confirmSocialSignIn, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
-import { finishSocialSignIn, startSocialSignIn } from '../utils/social-sign-in'
+import { finishSocialSignIn, startedIdentityLink, startSocialSignIn } from '../utils/social-sign-in'
 
 const ASSET_PREFIXES = ['/_nuxt/', '/__nuxt', '/@', '/node_modules/', '/_fonts/', '/__vite', '/api/_nuxt_icon/', '/_i18n/']
 
@@ -103,6 +103,11 @@ export default defineEventHandler(async (event) => {
     if (confirm && event.method === 'POST') {
       // The button signs this browser in, so another site must not press it.
       if (crossOriginWrite(event, host)) throw createError({ statusCode: 403, statusMessage: 'Cross-origin request' })
+      limit(event, 'confirm', 30, 60_000)
+      return await confirmSocialSignIn(event, decodeURIComponent(confirm[1]!))
+    }
+    // Opened in the browser that started the sign-in, the link needs no button press.
+    if (confirm && event.method === 'GET' && startedIdentityLink(event, decodeURIComponent(confirm[1]!))) {
       limit(event, 'confirm', 30, 60_000)
       return await confirmSocialSignIn(event, decodeURIComponent(confirm[1]!))
     }

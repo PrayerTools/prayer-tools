@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "確認是您本人",
-    "body": "確認使用 {provider} 登入",
+    "body": "這會將 {provider} 連結到您的 Prayer.Tools 帳戶。之後 {provider} 會直接為您登入。",
     "confirm": "完成登入"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "您所有的禱告提醒和郵件都已停止。",
     "notice_link_sent": "請查看電子郵件以取得您的連結。",
     "notice_social_failed": "登入失敗。請再試一次，或讓我們用電子郵件寄連結給您。",
+    "notice_identity_link_sent": "請查看電子郵件，完成使用 {provider} 登入",
+    "notice_identity_link_sent_body": "您的帳戶有管理權限，因此第一次使用 {provider} 登入時，我們會用寄到您電子郵件的連結確認是您本人。只需確認一次；之後 {provider} 會直接為您登入。",
     "status_active": "進行中",
     "status_inactive": "已暫停",
     "status_completed": "已完成",

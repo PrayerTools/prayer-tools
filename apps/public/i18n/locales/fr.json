@@ -402,7 +402,7 @@
   },
   "confirm_identity": {
     "title": "Confirmez que c'est vous",
-    "body": "Confirmez votre connexion avec {provider}",
+    "body": "Cela associe {provider} à votre compte Prayer.Tools. Ensuite, {provider} vous connecte directement.",
     "confirm": "Terminer la connexion"
   },
   "notice": {
@@ -471,6 +471,8 @@
     "notice_stopped_all": "Tous vos rappels et e-mails de prière sont arrêtés.",
     "notice_link_sent": "Consultez vos e-mails pour trouver votre lien.",
     "notice_social_failed": "La connexion n'a pas fonctionné. Réessayez ou recevez un lien par e-mail.",
+    "notice_identity_link_sent": "Consultez vos e-mails pour terminer la connexion avec {provider}",
+    "notice_identity_link_sent_body": "Votre compte a un accès administrateur : la première fois que vous vous connectez avec {provider}, nous confirmons que c'est bien vous avec un lien envoyé par e-mail. Vous ne le faites qu'une fois ; ensuite, {provider} vous connecte directement.",
     "status_active": "Active",
     "status_inactive": "En pause",
     "status_completed": "Terminée",

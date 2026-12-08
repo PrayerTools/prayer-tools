@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Xác nhận đó là bạn",
-    "body": "Xác nhận đăng nhập bằng {provider}",
+    "body": "Thao tác này liên kết {provider} với tài khoản Prayer.Tools của bạn. Từ đó, {provider} sẽ đăng nhập cho bạn trực tiếp.",
     "confirm": "Hoàn tất đăng nhập"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Mọi lời nhắc cầu nguyện và email của bạn đã dừng.",
     "notice_link_sent": "Hãy kiểm tra email để nhận liên kết.",
     "notice_social_failed": "Đăng nhập không thành công. Hãy thử lại, hoặc nhận liên kết qua email.",
+    "notice_identity_link_sent": "Hãy kiểm tra email để hoàn tất đăng nhập bằng {provider}",
+    "notice_identity_link_sent_body": "Tài khoản của bạn có quyền quản trị, nên lần đầu bạn đăng nhập bằng {provider}, chúng tôi xác nhận đó là bạn bằng một liên kết gửi đến email của bạn. Bạn chỉ cần làm một lần; sau đó {provider} sẽ đăng nhập cho bạn trực tiếp.",
     "status_active": "Đang hoạt động",
     "status_inactive": "Đã tạm dừng",
     "status_completed": "Đã hoàn thành",

@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "确认是您本人",
-    "body": "确认使用 {provider} 登录",
+    "body": "这会将 {provider} 关联到您的 Prayer.Tools 账户。之后 {provider} 会直接为您登录。",
     "confirm": "完成登录"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "您的所有祷告提醒和邮件已停止。",
     "notice_link_sent": "请查收邮件中的链接。",
     "notice_social_failed": "登录未成功。请重试，或让我们通过邮件给您发送链接。",
+    "notice_identity_link_sent": "请查收邮件，完成使用 {provider} 登录",
+    "notice_identity_link_sent_body": "您的账户有管理权限，因此首次使用 {provider} 登录时，我们会通过发送到您邮箱的链接确认是您本人。只需确认一次；之后 {provider} 会直接为您登录。",
     "status_active": "进行中",
     "status_inactive": "已暂停",
     "status_completed": "已完成",

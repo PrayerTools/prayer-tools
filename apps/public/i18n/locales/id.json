@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Pastikan bahwa ini Anda",
-    "body": "Konfirmasi proses masuk Anda dengan {provider}",
+    "body": "Ini menautkan {provider} ke akun Prayer.Tools Anda. Setelah itu, {provider} langsung memasukkan Anda.",
     "confirm": "Selesaikan proses masuk"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Semua pengingat doa dan email Anda telah dihentikan.",
     "notice_link_sent": "Periksa email Anda untuk tautan Anda.",
     "notice_social_failed": "Gagal masuk. Coba lagi, atau minta tautan dikirim ke email Anda.",
+    "notice_identity_link_sent": "Periksa email Anda untuk menyelesaikan masuk dengan {provider}",
+    "notice_identity_link_sent_body": "Akun Anda memiliki akses admin, jadi saat pertama kali masuk dengan {provider} kami memastikan itu Anda dengan tautan yang dikirim ke email Anda. Ini hanya perlu sekali; setelah itu, {provider} langsung memasukkan Anda.",
     "status_active": "Aktif",
     "status_inactive": "Dijeda",
     "status_completed": "Selesai",

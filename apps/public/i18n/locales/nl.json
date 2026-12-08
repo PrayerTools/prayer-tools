@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Bevestig dat u het bent",
-    "body": "Bevestig het inloggen met {provider}",
+    "body": "Hiermee koppelt u {provider} aan uw Prayer.Tools-account. Daarna logt {provider} u direct in.",
     "confirm": "Inloggen afronden"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Al uw gebedsherinneringen en e-mails zijn gestopt.",
     "notice_link_sent": "Kijk in uw e-mail voor uw link.",
     "notice_social_failed": "Inloggen is niet gelukt. Probeer het opnieuw, of laat u een link mailen.",
+    "notice_identity_link_sent": "Kijk in uw e-mail om het inloggen met {provider} af te ronden",
+    "notice_identity_link_sent_body": "Uw account heeft beheerderstoegang. Daarom bevestigen we de eerste keer dat u met {provider} inlogt met een link per e-mail dat u het bent. Dat hoeft maar één keer; daarna logt {provider} u direct in.",
     "status_active": "Actief",
     "status_inactive": "Gepauzeerd",
     "status_completed": "Voltooid",

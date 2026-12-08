@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Confirm it's you",
-    "body": "Confirm your sign-in with {provider}",
+    "body": "This links {provider} to your Prayer.Tools account. From then on, {provider} signs you in directly.",
     "confirm": "Finish signing in"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "All your prayer reminders and emails have stopped.",
     "notice_link_sent": "Check your email for your link.",
     "notice_social_failed": "Signing in didn't work. Try again, or have a link emailed to you.",
+    "notice_identity_link_sent": "Check your email to finish signing in with {provider}",
+    "notice_identity_link_sent_body": "Your account has admin access, so the first time you sign in with {provider} we confirm it's you with a link sent to your email. You only do this once; after that, {provider} signs you in directly.",
     "status_active": "Active",
     "status_inactive": "Paused",
     "status_completed": "Completed",

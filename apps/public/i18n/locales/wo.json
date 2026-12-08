@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Dëggal ne yow la",
-    "body": "Dëggal sa dugg ak {provider}",
+    "body": "Lii dina boole {provider} ak sa compte Prayer.Tools. Ginnaaw loolu, {provider} dina la dugal ci saa si.",
     "confirm": "Mottali dugg gi"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Say fàttali ñaan ak say email yépp taxaw nañu.",
     "notice_link_sent": "Xoolal sa email ngir sa lien.",
     "notice_social_failed": "Dugg gi doxul. Jéemaatal, walla nañu la yónne ab lien ci email.",
+    "notice_identity_link_sent": "Xoolal sa email ngir mottali dugg gi ak {provider}",
+    "notice_identity_link_sent_body": "Sa compte am na sañ-sañu admin, kon bu nga duggee ak {provider} sa bu njëkk, dinanu wóorlu ni yaw la ak ab lien bu nu yónne ci sa email. Benn yoon rekk nga koy def; ginnaaw loolu, {provider} dina la dugal ci saa si.",
     "status_active": "Mi ngi dox",
     "status_inactive": "Taxaw na",
     "status_completed": "Jeex na",

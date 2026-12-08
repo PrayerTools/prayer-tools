@@ -77,3 +77,5 @@ Three processes on one Postgres, one Docker image each (`apps/<app>/Dockerfile`,
 ## UI rules
 
 Before any UI work — in the host or in your own app layer — read `apps/admin/_layers/core/DESIGN.md` and follow it. It lists the core components to use (help icons, sidebars, settings rows, confirm dialogs) and the styling rules every nuxtinator page shares. It updates with core, so re-read it after a core update.
+
+Before UI work on the public site (`apps/public`), read `apps/public/DESIGN.md` and follow it. When a design decision is made for the public site, add or change the rule there and add a line to its decision log in the same change.

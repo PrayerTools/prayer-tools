@@ -3,7 +3,7 @@ import type { FeedbackView, MyConfirmSiteView, MyView, MySiteView, SignInProvide
 import { getLanguage, languageFlag, UI_LANGUAGES } from '@prayertools/shared/languages'
 import { timezones, type CommitmentInput } from '~/utils/commitment'
 
-const props = defineProps<{ my: MyView, notice: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, lang: string, donateUrl: string, feedback: FeedbackView | null }>()
+const props = defineProps<{ my: MyView, notice: string | null, noticeProvider: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, lang: string, donateUrl: string, feedback: FeedbackView | null }>()
 const { t } = useI18n()
 const themeStyle = usePlatformTheme()
 const route = useRoute()
@@ -207,7 +207,8 @@ function languageItems(s: MySiteView) {
           <div class="h-1 w-12 rounded-full bg-[#f58220]" aria-hidden="true" />
           <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">{{ t('my.title') }}</h1>
         </div>
-        <UAlert v-if="notice" color="neutral" variant="soft" icon="i-lucide-info" :title="t(`my.notice_${notice}`)" role="status" />
+        <UAlert v-if="notice === 'identity_link_sent' && noticeProvider" color="info" variant="soft" icon="i-lucide-mail" :title="t('my.notice_identity_link_sent', { provider: noticeProvider })" :description="t('my.notice_identity_link_sent_body', { provider: noticeProvider })" role="status" />
+        <UAlert v-else-if="notice && notice !== 'identity_link_sent'" color="neutral" variant="soft" icon="i-lucide-info" :title="t(`my.notice_${notice}`)" role="status" />
 
         <section v-if="!my.signedIn" class="max-w-lg space-y-4" aria-labelledby="my-signin">
           <h2 id="my-signin" class="sr-only">{{ t('my.sign_in') }}</h2>

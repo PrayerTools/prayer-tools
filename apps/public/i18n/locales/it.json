@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Conferma che sei tu",
-    "body": "Conferma l'accesso con {provider}",
+    "body": "Questo collega {provider} al tuo account Prayer.Tools. Da quel momento, {provider} ti fa accedere direttamente.",
     "confirm": "Completa l'accesso"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Tutti i tuoi promemoria di preghiera e le tue email sono stati interrotti.",
     "notice_link_sent": "Controlla la tua email: ti abbiamo inviato il link.",
     "notice_social_failed": "L'accesso non è riuscito. Riprova, oppure fatti inviare un link via email.",
+    "notice_identity_link_sent": "Controlla la tua email per completare l'accesso con {provider}",
+    "notice_identity_link_sent_body": "Il tuo account ha accesso da amministratore, quindi la prima volta che accedi con {provider} confermiamo che sei tu con un link inviato alla tua email. Lo fai una sola volta; dopo, {provider} ti fa accedere direttamente.",
     "status_active": "Attivo",
     "status_inactive": "In pausa",
     "status_completed": "Completato",

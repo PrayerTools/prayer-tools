@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Confirmați că sunteți chiar dumneavoastră",
-    "body": "Confirmați autentificarea cu {provider}",
+    "body": "Astfel {provider} se leagă de contul dumneavoastră Prayer.Tools. De atunci, {provider} vă autentifică direct.",
     "confirm": "Încheiați autentificarea"
   },
   "notice": {
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Toate mementourile de rugăciune și e-mailurile au fost oprite.",
     "notice_link_sent": "Verificați e-mailul pentru a găsi linkul.",
     "notice_social_failed": "Autentificarea nu a funcționat. Încercați din nou sau cereți un link prin e-mail.",
+    "notice_identity_link_sent": "Verificați e-mailul pentru a finaliza autentificarea cu {provider}",
+    "notice_identity_link_sent_body": "Contul dumneavoastră are acces de administrator, așa că la prima autentificare cu {provider} confirmăm că sunteți dumneavoastră printr-un link trimis pe e-mail. Faceți asta o singură dată; după aceea, {provider} vă autentifică direct.",
     "status_active": "Activ",
     "status_inactive": "În pauză",
     "status_completed": "Încheiat",

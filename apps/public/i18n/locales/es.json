@@ -402,7 +402,7 @@
   },
   "confirm_identity": {
     "title": "Confirma que eres tú",
-    "body": "Confirma tu inicio de sesión con {provider}",
+    "body": "Esto vincula {provider} a tu cuenta de Prayer.Tools. A partir de entonces, {provider} te hará iniciar sesión directamente.",
     "confirm": "Terminar de iniciar sesión"
   },
   "notice": {
@@ -471,6 +471,8 @@
     "notice_stopped_all": "Se detuvieron todos tus recordatorios y correos de oración.",
     "notice_link_sent": "Revisa tu correo para encontrar tu enlace.",
     "notice_social_failed": "No se pudo iniciar sesión. Inténtalo de nuevo o pide que te enviemos un enlace por correo.",
+    "notice_identity_link_sent": "Revisa tu correo para terminar de iniciar sesión con {provider}",
+    "notice_identity_link_sent_body": "Tu cuenta tiene acceso de administración, así que la primera vez que inicias sesión con {provider} confirmamos que eres tú con un enlace que enviamos a tu correo. Solo tienes que hacerlo una vez; después, {provider} te hará iniciar sesión directamente.",
     "status_active": "Activa",
     "status_inactive": "En pausa",
     "status_completed": "Completada",

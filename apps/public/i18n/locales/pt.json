@@ -402,7 +402,7 @@
   },
   "confirm_identity": {
     "title": "Confirme que é você",
-    "body": "Confirme que é você para entrar com {provider}",
+    "body": "Isso vincula {provider} à sua conta do Prayer.Tools. A partir daí, {provider} faz você entrar diretamente.",
     "confirm": "Terminar de entrar"
   },
   "notice": {
@@ -471,6 +471,8 @@
     "notice_stopped_all": "Todos os seus lembretes e e-mails de oração foram interrompidos.",
     "notice_link_sent": "Confira seu e-mail para encontrar o link.",
     "notice_social_failed": "Não foi possível entrar. Tente novamente ou receba um link por e-mail.",
+    "notice_identity_link_sent": "Confira seu e-mail para terminar de entrar com {provider}",
+    "notice_identity_link_sent_body": "Sua conta tem acesso de administrador, então na primeira vez que você entra com {provider} confirmamos que é você com um link enviado para o seu e-mail. Você só faz isso uma vez; depois, {provider} faz você entrar diretamente.",
     "status_active": "Ativa",
     "status_inactive": "Pausada",
     "status_completed": "Concluída",
