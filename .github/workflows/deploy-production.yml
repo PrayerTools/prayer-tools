@@ -1,7 +1,7 @@
 name: Deploy to production
 
 # Pushing a `server-*` tag on a commit in main deploys that commit's server
-# code to the production droplet, using images images.yml already built.
+# code to the production droplet, using the images images.yml builds for it.
 on:
   push:
     tags: ['server-*']
@@ -13,9 +13,10 @@ jobs:
   deploy:
     if: github.repository == 'PrayerTools/prayer-tools'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     environment: production
     permissions:
+      actions: read
       contents: read
       packages: read
     concurrency:
@@ -34,9 +35,12 @@ jobs:
 
       # Images exist only for the last commit of each push that changed server
       # files. Picks the newest built commit that has every server change up to
-      # the tag; the paths are the ones images.yml builds on.
+      # the tag; the paths are the ones images.yml builds on. While that build
+      # is still running it waits, so a tag can be pushed with its commit.
       - name: Find the images for the tagged commit
         id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           tagged=$(git rev-parse "$GITHUB_SHA^{commit}")
           git merge-base --is-ancestor "$tagged" origin/main \
@@ -44,18 +48,40 @@ jobs:
           last=$(git log -1 --format=%H "$tagged" -- \
             apps/admin apps/public apps/worker apps/cli/package.json packages scripts \
             package.json bun.lock bunfig.toml .dockerignore .github/workflows/images.yml)
+          candidates="$(git rev-list "$last..$tagged") $last"
+          shas=$(printf '%s\n' $candidates | jq -R . | jq -sc .)
           prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
-          for sha in $(git rev-list "$last..$tagged") "$last"; do
-            if docker buildx imagetools inspect "$prefix/admin:$sha" > /dev/null 2>&1 \
-              && docker buildx imagetools inspect "$prefix/public:$sha" > /dev/null 2>&1 \
-              && docker buildx imagetools inspect "$prefix/worker:$sha" > /dev/null 2>&1; then
-              echo "Deploying images built for $sha"
-              echo "sha=$sha" >> "$GITHUB_OUTPUT"
-              exit 0
+          built() {
+            for sha in $candidates; do
+              if docker buildx imagetools inspect "$prefix/admin:$sha" > /dev/null 2>&1 \
+                && docker buildx imagetools inspect "$prefix/public:$sha" > /dev/null 2>&1 \
+                && docker buildx imagetools inspect "$prefix/worker:$sha" > /dev/null 2>&1; then
+                echo "$sha"
+                return 0
+              fi
+            done
+            return 1
+          }
+          # The build's run can take a moment to appear after the push.
+          polls=0
+          until sha=$(built); do
+            runs=$(gh run list -R "$GITHUB_REPOSITORY" --workflow images.yml --branch main -L 100 \
+              --json headSha,status,conclusion,url \
+              | jq -c --argjson shas "$shas" '[.[] | select(.headSha as $s | $shas | index($s))]')
+            if [ "$(jq 'map(select(.status != "completed")) | length' <<< "$runs")" -gt 0 ]; then
+              echo "Waiting for the image build: $(jq -r '.[0].url' <<< "$runs")"
+            elif [ "$(jq 'length' <<< "$runs")" -gt 0 ] && [ "$(jq -r '.[0].conclusion' <<< "$runs")" != success ]; then
+              echo "::error::The image build for this release failed: $(jq -r '.[0].url' <<< "$runs")"
+              exit 1
+            elif [ "$(jq 'length' <<< "$runs")" -gt 0 ] || [ "$polls" -ge 6 ]; then
+              echo "::error::No images include the server changes up to the tagged commit (last server change: $last). Check that its build on main finished, or tag the commit that ends that push."
+              exit 1
             fi
+            polls=$((polls + 1))
+            sleep 30
           done
-          echo "::error::No images include the server changes up to the tagged commit (last server change: $last). Check that its build on main finished, or tag the commit that ends that push."
-          exit 1
+          echo "Deploying images built for $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       # Production's deploy key can only run deploy/deploy.sh on its droplet.
       - name: Deploy on the production droplet
