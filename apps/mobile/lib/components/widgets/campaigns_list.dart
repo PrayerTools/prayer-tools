@@ -9,6 +9,7 @@ import '../../components/cards/campaign_list_card.dart';
 import '../../components/inputs/filter_section.dart';
 import '../../components/inputs/multi_select_field.dart';
 import '../../components/inputs/search_field.dart';
+import '../../components/inputs/sort_menu.dart';
 import '../../components/misc/collapsible.dart';
 import '../../components/misc/entrance_fade_slide.dart';
 import '../../components/nav/sheet_page.dart';
@@ -628,38 +629,11 @@ class _CampaignsListState extends State<CampaignsList> {
             style: AppTypography.caption,
           ),
         ),
-        PopupMenuButton<CampaignSort>(
-          tooltip: l.sortBy,
-          initialValue: _sort,
+        SortMenu<CampaignSort>(
+          value: _sort,
+          values: CampaignSort.values,
+          labelOf: (s) => _sortLabel(s, l),
           onSelected: (v) => _updateResults(() => _sort = v),
-          itemBuilder: (context) => [
-            for (final s in CampaignSort.values)
-              PopupMenuItem(value: s, child: Text(_sortLabel(s, l))),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: AppSpacing.xs,
-              children: [
-                Icon(
-                  Icons.sort,
-                  size: 18,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                Text(
-                  _sortLabel(_sort, l),
-                  style: AppTypography.bodySmall.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ],
     );

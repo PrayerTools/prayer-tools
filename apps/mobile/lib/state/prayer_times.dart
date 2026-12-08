@@ -50,6 +50,13 @@ class PrayerTimesArea implements OutboxHandler {
       if (t.campaignKey == campaignKey) t,
   ];
 
+  /// The followed campaigns a new prayer time can go to: the open ones,
+  /// except a personal-start campaign that already has its one (D24).
+  List<SubscribedCampaign> campaignsTakingNewTimes() => [
+    for (final g in _campaigns.value.list)
+      if (g.isOpen && !(g.personalStart && forCampaign(g.slug).isNotEmpty)) g,
+  ];
+
   /// A new id for a prayer time made on the device.
   static String newId() => _uuid.v4();
 

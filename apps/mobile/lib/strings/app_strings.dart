@@ -131,8 +131,6 @@ class AppStrings {
 
   String get addAnotherTime => 'Add another time';
 
-  String get addATime => 'Add a time';
-
   String get removeThisTime => 'Remove this time';
 
   String get timezone => 'Time zone';
@@ -291,6 +289,14 @@ class AppStrings {
   }
 
   String get stopPraying => 'Stop praying';
+
+  String get noPrayerTimesYet => 'No prayer times yet';
+
+  String get reminderCampaign => 'Campaign';
+
+  String get sortEarliestFirst => 'Earliest first';
+
+  String get sortByCampaign => 'By campaign';
 
   String get noCampaignsForPrayerTime =>
       'Choose a campaign to sign up for a prayer time.';

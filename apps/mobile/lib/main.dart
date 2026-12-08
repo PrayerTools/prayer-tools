@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'components/misc/splash_transition.dart';
 import 'config/server_config.dart';
 import 'router.dart';
+import 'services/prayer_time_sort.dart';
 import 'services/campaigns_service.dart';
 import 'services/locale_controller.dart';
 import 'services/pray_override_controller.dart';
@@ -30,7 +31,12 @@ Future<void> main() async {
     deviceLanguage: PlatformDispatcher.instance.locale.languageCode,
   );
   await initRemindersNotifications();
-  await Future.wait([loadLocale(), loadThemeMode(), loadReferredCampaign()]);
+  await Future.wait([
+    loadLocale(),
+    loadThemeMode(),
+    loadReferredCampaign(),
+    loadPrayerTimeSort(),
+  ]);
   // Names and brand colours for every campaign, so the Pray tab and home
   // cards are themed from their first frame.
   await warmCampaignCaches(lang: localeController.value.languageCode);

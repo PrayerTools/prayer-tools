@@ -47,6 +47,18 @@ void main() {
     expect(h.account.callsOf('patchCommitment'), isEmpty);
   });
 
+  test('a start-now campaign with its one time takes no new one', () async {
+    await h.campaigns.follow(campaign(startMode: 'join'));
+    await h.campaigns.follow(campaign(site: 'pray-lyon', id: 'c-2'));
+    expect(h.prayerTimes.campaignsTakingNewTimes(), hasLength(2));
+    await h.prayerTimes.add(_time('t1'));
+    await h.prayerTimes.add(_time('t2', key: 'pray-lyon~2027'));
+    expect(
+      [for (final g in h.prayerTimes.campaignsTakingNewTimes()) g.slug],
+      ['pray-lyon~2027'],
+    );
+  });
+
   test('the reminder switch stays on the device', () async {
     await h.campaigns.follow(campaign());
     await h.prayerTimes.add(_time('t1'));

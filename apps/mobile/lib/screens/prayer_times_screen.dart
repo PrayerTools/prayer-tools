@@ -11,22 +11,25 @@ import '../components/nav/details_nav_bar.dart';
 import '../components/nav/root_pop_scope.dart';
 import '../components/reminders/exact_alarm_warning_banner.dart';
 import '../components/reminders/prayer_time_sheet.dart';
-import '../layouts/section.dart';
+import '../components/inputs/sort_menu.dart';
 import '../strings/app_strings.dart';
 import '../layouts/page_scaffold.dart';
 import '../models/prayer_time.dart';
+import '../services/campaign_names.dart';
+import '../services/prayer_time_sort.dart';
 import '../services/reminders_format.dart';
 import '../services/reminders_notifications.dart';
 import '../state/app_state.dart';
 import '../state/subscribed_campaigns.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../components/misc/warning_banner.dart';
 
-/// The person's prayer times, by campaign: what they signed up to pray, each
-/// with a switch for this phone's reminder. Tapping a time edits it; each
-/// campaign can take more times, except a personal-start one, which has one
-/// (decision D24).
+/// The person's prayer times: what they signed up to pray, each on a card in
+/// its campaign's colours with a switch for this phone's reminder. Sorted by
+/// time of day or by campaign. Tapping a time edits it; the add button asks
+/// which campaign, then shows that campaign's sign-up form.
 class PrayerTimesScreen extends StatelessWidget {
   const PrayerTimesScreen({super.key});
 
@@ -42,16 +45,41 @@ class PrayerTimesScreen extends StatelessWidget {
           onBack: () => safeBack(context),
         ),
         body: PageContainer(
-          child: ValueListenableBuilder<SubscribedCampaigns>(
-            valueListenable: app.campaigns.state,
-            builder: (context, groups, _) =>
-                ValueListenableBuilder<List<PrayerTime>>(
-                  valueListenable: app.prayerTimes.state,
-                  builder: (context, times, _) => groups.isEmpty
-                      ? _buildEmpty(context, l)
-                      : _buildList(context, l, groups, times),
-                ),
+          child: ListenableBuilder(
+            listenable: Listenable.merge([
+              app.campaigns.state,
+              app.prayerTimes.state,
+              prayerTimeSort,
+            ]),
+            builder: (context, _) {
+              final groups = app.campaigns.value;
+              final times = app.prayerTimes.value;
+              if (groups.isEmpty) return _buildEmpty(context, l);
+              if (times.isEmpty) {
+                return _buildEmpty(context, l, hasCampaigns: true);
+              }
+              return _buildList(context, l, groups, times);
+            },
           ),
+        ),
+        floatingActionButton: ListenableBuilder(
+          listenable: Listenable.merge([
+            app.campaigns.state,
+            app.prayerTimes.state,
+          ]),
+          builder: (context, _) {
+            if (app.prayerTimes.campaignsTakingNewTimes().isEmpty) {
+              return const SizedBox.shrink();
+            }
+            return FloatingActionButton(
+              onPressed: () => showPrayerTimeSheet(context),
+              backgroundColor: context.palette.primary,
+              foregroundColor: context.palette.onPrimary,
+              shape: const CircleBorder(),
+              tooltip: l.newPrayerTime,
+              child: PlusIcon(color: context.palette.onPrimary, size: 24),
+            );
+          },
         ),
       ),
     );
@@ -71,7 +99,11 @@ class PrayerTimesScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEmpty(BuildContext context, AppStrings l) {
+  Widget _buildEmpty(
+    BuildContext context,
+    AppStrings l, {
+    bool hasCampaigns = false,
+  }) {
     // Fills the viewport (message centered in the remaining space) and
     // scrolls when the banner alone is taller than the screen.
     return FillViewportScrollView(
@@ -88,16 +120,20 @@ class PrayerTimesScreen extends StatelessWidget {
             child: Column(
               children: [
                 HyphenatedText(
-                  l.noCampaignsForPrayerTime,
+                  hasCampaigns
+                      ? l.noPrayerTimesYet
+                      : l.noCampaignsForPrayerTime,
                   style: AppTypography.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: AppSpacing.xl),
-                ActionButton(
-                  label: l.chooseCampaign,
-                  color: ActionButtonColor.secondary,
-                  onPressed: () => context.go('/campaigns'),
-                ),
+                if (!hasCampaigns) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  ActionButton(
+                    label: l.chooseCampaign,
+                    color: ActionButtonColor.secondary,
+                    onPressed: () => context.go('/campaigns'),
+                  ),
+                ],
               ],
             ),
           ),
@@ -113,57 +149,42 @@ class PrayerTimesScreen extends StatelessWidget {
     SubscribedCampaigns groups,
     List<PrayerTime> all,
   ) {
+    final sort = prayerTimeSort.value;
+    final times = sortPrayerTimes(all, sort, [
+      for (final g in groups.list) g.slug,
+    ]);
     return ListView(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      // Bottom padding keeps the last card clear of the add button.
+      padding: const EdgeInsets.only(bottom: 96),
       children: [
         _buildBanner(),
-        for (final g in groups.list) _buildCampaign(context, l, g, all),
-      ],
-    );
-  }
-
-  Widget _buildCampaign(
-    BuildContext context,
-    AppStrings l,
-    SubscribedCampaign g,
-    List<PrayerTime> all,
-  ) {
-    // The area keeps them by time of day.
-    final times = [
-      for (final t in all)
-        if (t.campaignKey == g.slug) t,
-    ];
-    final canAdd = g.isOpen && !(g.personalStart && times.isNotEmpty);
-    return Section(
-      title: g.name,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: [
-          for (final t in times)
-            ReminderCard(
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: SortMenu<PrayerTimeSort>(
+            value: sort,
+            values: PrayerTimeSort.values,
+            labelOf: (s) => switch (s) {
+              PrayerTimeSort.earliestFirst => l.sortEarliestFirst,
+              PrayerTimeSort.byCampaign => l.sortByCampaign,
+            },
+            onSelected: setPrayerTimeSort,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        for (final t in times)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: ReminderCard(
+              campaignName: groups.bySlug(t.campaignKey)?.name,
+              brand: campaignBrandFor(t.campaignKey),
               time: formatReminderTime(context, t),
               daysSummary: formatReminderDays(context, t),
               enabled: t.remind,
               onToggle: (v) => app.prayerTimes.setRemind(t.id, v),
-              onTap: () => showPrayerTimeSheet(
-                context,
-                campaignKey: g.slug,
-                existing: t,
-              ),
+              onTap: () => showPrayerTimeSheet(context, existing: t),
             ),
-          if (canAdd)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () =>
-                    showPrayerTimeSheet(context, campaignKey: g.slug),
-                icon: const PlusIcon(size: 16),
-                label: HyphenatedText(l.addATime),
-              ),
-            ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

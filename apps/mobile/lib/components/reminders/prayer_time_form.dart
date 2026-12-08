@@ -45,6 +45,7 @@ class PrayerTimeForm extends StatefulWidget {
     this.onChanged,
     this.saveLabel,
     this.title,
+    this.campaignField,
   });
 
   final String campaignKey;
@@ -61,6 +62,10 @@ class PrayerTimeForm extends StatefulWidget {
   final ValueChanged<List<PrayerTime>?>? onChanged;
   final String? saveLabel;
   final String? title;
+
+  /// Shown under the title: the choice of campaign, when the caller offers
+  /// one.
+  final Widget? campaignField;
 
   @override
   State<PrayerTimeForm> createState() => _PrayerTimeFormState();
@@ -257,6 +262,10 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
         if (title.isNotEmpty) ...[
           Center(child: H2(title)),
           const SizedBox(height: AppSpacing.xxl),
+        ],
+        if (widget.campaignField case final field?) ...[
+          field,
+          const SizedBox(height: AppSpacing.xl),
         ],
         // Each time on its own card, as on the Prayer times screen, so
         // several read as separate prayer times.
