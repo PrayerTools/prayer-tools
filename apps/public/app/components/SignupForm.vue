@@ -413,7 +413,7 @@ async function submit() {
             <UButton v-if="step === 1 && (state.commitments.length > 1 || state.picks.length)" variant="link" color="neutral" icon="i-lucide-x" :label="t('commitment.remove')" @click="state.commitments.splice(i, 1)" />
           </div>
         </template>
-        <UButton v-if="step === 1 && !showPrayerOptions && (campaign.startMode !== 'join' || !state.commitments.length)" variant="soft" icon="i-lucide-plus" :label="t('signup.add_time')" :ui="{ label: 'whitespace-normal text-start' }" @click="addCommitment" />
+        <UButton v-if="step === 1 && !showPrayerOptions && (campaign.startMode !== 'join' || !state.commitments.length)" variant="outline" icon="i-lucide-plus" :label="t('signup.add_time')" :ui="{ label: 'whitespace-normal text-start' }" @click="addCommitment" />
         <section v-if="step === 2 && isCoverage" class="space-y-3 rounded-lg border border-stone-200 bg-white p-4">
           <h3 class="font-medium">{{ t(pickDates ? 'signup.pick_slots' : 'signup.pick_time') }}</h3>
           <p v-if="coverageStatus === 'pending' || coverageStatus === 'idle'" role="status">{{ t('common.loading') }}</p>

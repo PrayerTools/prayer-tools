@@ -36,11 +36,16 @@ export interface BrandColorInfo {
 
 export const DEFAULT_BRAND_COLOR = '#2f6f5e'
 
-export const BRAND_COLOR_PRESETS = [DEFAULT_BRAND_COLOR, '#1d4ed8', '#0f766e', '#15803d', '#b45309', '#b91c1c', '#7e22ce', '#be185d', '#334155']
+const SLATE = '#334155'
+
+export const BRAND_COLOR_PRESETS = [DEFAULT_BRAND_COLOR, '#1d4ed8', '#0f766e', '#15803d', '#b45309', '#b91c1c', '#7e22ce', '#be185d', SLATE]
+
+// Slate turns grey in dark mode, where its buttons look disabled, so only a champion's choice gives it.
+const RANDOM_PRESETS = BRAND_COLOR_PRESETS.filter(c => c !== SLATE)
 
 // A new site starts on a random preset so sites don't all look alike.
 export function randomBrandColor(): string {
-  return BRAND_COLOR_PRESETS[Math.floor(Math.random() * BRAND_COLOR_PRESETS.length)]!
+  return RANDOM_PRESETS[Math.floor(Math.random() * RANDOM_PRESETS.length)]!
 }
 
 export function brandColor(color: string | null | undefined): BrandColorInfo {
