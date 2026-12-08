@@ -7,6 +7,7 @@ import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../buttons/button_bar_wrap.dart';
 import '../cards/campaign_card.dart';
+import '../misc/campaign_image.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
 import 'wizard_step_layout.dart';
@@ -36,7 +37,7 @@ class WizardStepCampaignConfirm extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xl),
-        CampaignCard(name: g.name, imageUrl: g.imageUrl),
+        CampaignCard(look: CampaignLook.of(g)),
       ],
       actions: (maxWidth) => ButtonBarWrap(
         maxWidth: maxWidth,

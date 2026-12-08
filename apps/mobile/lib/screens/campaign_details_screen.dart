@@ -9,6 +9,7 @@ import '../components/cards/details_cards.dart';
 import '../components/cards/elevated_card.dart';
 import '../components/misc/background_image_container.dart';
 import '../components/misc/cached_data_builder.dart';
+import '../components/misc/app_image.dart';
 import '../components/misc/campaign_image.dart';
 import '../components/misc/credit_popover_button.dart';
 import '../components/misc/error_retry_view.dart';
@@ -336,10 +337,7 @@ class _Hero extends StatelessWidget {
             builder: (context, constraints) => Stack(
               children: [
                 CampaignImage(
-                  name: campaign.name,
-                  imageUrl: campaign.imageUrl,
-                  logoUrl: campaign.logoUrl,
-                  brandColor: campaign.brandColor,
+                  look: CampaignLook.of(campaign),
                   size: constraints.maxWidth,
                   height: 200,
                 ),
@@ -696,12 +694,12 @@ class _CustomCard extends StatelessWidget {
       children: [
         if (section.imageUrl case final image? when image.isNotEmpty)
           LayoutBuilder(
-            builder: (context, constraints) => CampaignImage(
-              name: section.heading,
-              imageUrl: image,
+            builder: (context, constraints) => AppImage(
+              url: image,
               size: constraints.maxWidth,
               height: constraints.maxWidth * 9 / 16,
               radius: 12,
+              semanticLabel: section.heading,
             ),
           ),
         _Html(section.html),
