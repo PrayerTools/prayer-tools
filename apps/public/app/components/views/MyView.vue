@@ -402,7 +402,7 @@ function languageItems(s: MySiteView) {
     </UModal>
     <PlatformFooter :donate-url="donateUrl" />
     <ClientOnly>
-      <FeedbackWidget v-if="feedback" :feedback="feedback" :context="{ 'data-language': lang }" />
+      <FeedbackWidget v-if="feedback" :feedback="feedback" :context="{ 'data-language': lang }" :account="my.account?.email ?? null" />
     </ClientOnly>
   </div>
 </template>

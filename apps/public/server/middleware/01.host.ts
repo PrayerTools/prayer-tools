@@ -122,7 +122,7 @@ export default defineEventHandler(async (event) => {
     const social = pathname.match(/^\/my\/(google|apple)(\/callback)?$/)
     if (social && !social[2] && isGet) return startSocialSignIn(event, social[1] as 'google' | 'apple')
     if (social?.[2] && (isGet || event.method === 'POST')) return await finishSocialSignIn(event, social[1] as 'google' | 'apple')
-    if (pathname === '/my' || pathname.startsWith('/my/') || pathname.startsWith('/api/my/') || pathname === '/api/view') return
+    if (pathname === '/my' || pathname.startsWith('/my/') || pathname.startsWith('/api/my/') || pathname === '/api/view' || pathname === '/api/feedback-sign-in') return
     return notFound(event)
   }
 
