@@ -11,9 +11,9 @@ export default defineEventHandler(async (event) => {
   const b = await ptBody(event)
   const patch: Record<string, unknown> = {}
   if ('alt' in b) {
-    const alt = parseText(b.alt)
-    if (!alt) ptBadRequest('Invalid alt text.')
-    patch.alt = jsonb(alt)
+    const alt = b.alt == null ? null : parseText(b.alt)
+    if (b.alt != null && !alt) ptBadRequest('Invalid alt text.')
+    patch.alt = alt ? jsonb(alt) : null
   }
   if ('credit' in b) patch.credit = typeof b.credit === 'string' ? b.credit.slice(0, 200) : null
   for (const k of ['focal_x', 'focal_y'] as const) {
