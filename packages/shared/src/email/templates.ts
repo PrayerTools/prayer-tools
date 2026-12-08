@@ -1,6 +1,7 @@
 // Branded emails sent to intercessors on behalf of a site. Each builder
 // returns subject, HTML and text; `layout` wraps content in the site's
 // branding with the footer every site email carries.
+import { sql } from 'kysely'
 import { brandColor } from '../colors'
 import { platformConfig, platformOrigin } from '../config'
 import type { Tx } from '../db/scope'
@@ -25,6 +26,8 @@ export interface SiteMailContext {
   replyTo: string | null
   signature: Record<string, string>
   defaultLanguage: string
+  // Banner with the logo centred above the name, as core's system email draws it.
+  centeredBanner?: boolean
 }
 
 // Loads what site emails need. Runs inside the site's org.
@@ -53,24 +56,43 @@ export async function loadSiteMailContext(tx: Tx, orgId: string): Promise<SiteMa
   }
 }
 
+interface EmailLook { name?: string, logoUrl?: string | null, color?: string }
+
+// The look set under the admin app's Email settings (core's `email_look`):
+// the host admin's choices, then the org's.
+async function orgEmailLook(tx: Tx, orgId: string): Promise<EmailLook> {
+  const rows = await sql<{ scope: string, value: unknown }>`
+    select 'host' as scope, value from core_host_settings where namespace = 'core' and key = 'email_look'
+    union all
+    select 'org', value from core_settings where org_id = ${orgId} and namespace = 'core' and key = 'email_look'
+  `.execute(tx)
+  const pick = (scope: string) => {
+    const v = rows.rows.find(r => r.scope === scope)?.value
+    return v && typeof v === 'object' && !Array.isArray(v) ? v as EmailLook : {}
+  }
+  return { ...pick('host'), ...pick('org') }
+}
+
 // The same for an org that isn't a site (the staff org): its name, the
-// platform's address, the default brand colour and its inbox as reply-to.
+// platform's address, the email look it chose and its inbox as reply-to.
 export async function loadOrgMailContext(tx: Tx, orgId: string): Promise<SiteMailContext> {
   const org = await tx.selectFrom('orgs').select(['slug', 'name']).where('id', '=', orgId).executeTakeFirstOrThrow()
-  const bc = brandColor(null)
+  const look = await orgEmailLook(tx, orgId)
+  const bc = brandColor(look.color)
   return {
     orgId,
     slug: org.slug,
-    siteName: org.name,
+    siteName: look.name || org.name,
     siteUrl: platformOrigin(),
     color: bc.color,
     textOnColor: bc.textColor,
-    logoUrl: null,
+    logoUrl: look.logoUrl ?? null,
     fromName: org.name,
     fromLocal: org.slug,
     replyTo: await siteInboxAddress(tx, orgId, org.slug),
     signature: {},
-    defaultLanguage: 'en'
+    defaultLanguage: 'en',
+    centeredBanner: true
   }
 }
 
@@ -99,7 +121,9 @@ export function paragraph(text: string): string {
 
 export function layout(ctx: SiteMailContext, lang: string, bodyHtml: string, footer: FooterLinks = {}, opts: { test?: boolean } = {}): string {
   const dir = languageDir(lang)
-  const header = ctx.logoUrl
+  const header = ctx.centeredBanner
+    ? `${ctx.logoUrl ? `<img src="${escapeHtml(ctx.logoUrl)}" alt="" height="48" style="display:block;margin:0 auto 14px;height:48px;max-width:240px;border:0;" />` : ''}<div style="font-size:24px;font-weight:700;color:${ctx.textOnColor};">${escapeHtml(ctx.siteName)}</div>`
+    : ctx.logoUrl
     ? `<img src="${escapeHtml(ctx.logoUrl)}" alt="${escapeHtml(ctx.siteName)}" style="max-height:48px;max-width:220px;" />`
     : `<span style="font-size:20px;font-weight:700;color:${ctx.textOnColor};">${escapeHtml(ctx.siteName)}</span>`
   const signature = ctx.signature[lang] || ctx.signature[ctx.defaultLanguage] || ''
@@ -118,7 +142,7 @@ export function layout(ctx: SiteMailContext, lang: string, bodyHtml: string, foo
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:24px 0;"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;">
 ${testBanner ? `<tr><td>${testBanner}</td></tr>` : ''}
-<tr><td style="background:${ctx.color};padding:20px 28px;" dir="${dir}">${header}</td></tr>
+<tr><td style="background:${ctx.color};${ctx.centeredBanner ? 'padding:30px 28px;text-align:center;' : 'padding:20px 28px;'}" dir="${dir}">${header}</td></tr>
 <tr><td style="padding:28px;" dir="${dir}">${bodyHtml}${signature ? `<div style="margin-top:24px;color:#3f3f46;font-size:15px;white-space:pre-line;">${escapeHtml(signature)}</div>` : ''}</td></tr>
 <tr><td style="padding:20px 28px;border-top:1px solid #e4e4e7;font-size:12px;line-height:1.6;color:#71717a;" dir="${dir}">
 <p style="margin:0 0 8px;">${escapeHtml(footer.reason ?? emailT(lang, 'footer.why', { site: ctx.siteName }))}</p>

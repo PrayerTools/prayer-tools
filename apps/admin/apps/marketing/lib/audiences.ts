@@ -116,8 +116,15 @@ export async function collectRecipients(host: MarketingHost, tx: MarketingTx, or
   return out
 }
 
+// Recipients per language code.
+function languageCounts(recipients: { language: string }[]): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const r of recipients) out[r.language] = (out[r.language] ?? 0) + 1
+  return out
+}
+
 // Eligible recipient counts per audience of the site, plus the combined count
-// for a selection (people in several audiences count once).
+// and its languages for a selection (people in several audiences count once).
 export async function audienceCounts(host: MarketingHost, tx: MarketingTx, orgId: string, selected: string[] = []) {
   const audiences = await host.listAudiences(tx, orgId)
   const rows = []
@@ -125,6 +132,6 @@ export async function audienceCounts(host: MarketingHost, tx: MarketingTx, orgId
     const r = await collectRecipients(host, tx, orgId, [a.key])
     rows.push({ ...a, count: r.eligible.length, notConsented: r.noConsent.length })
   }
-  const combined = selected.length ? (await collectRecipients(host, tx, orgId, selected)).eligible.length : 0
-  return { audiences: rows, combined }
+  const eligible = selected.length ? (await collectRecipients(host, tx, orgId, selected)).eligible : []
+  return { audiences: rows, combined: eligible.length, languages: languageCounts(eligible) }
 }

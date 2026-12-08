@@ -42,6 +42,7 @@ const parent = ref<Parent | null>(null)
 const parts = ref<SitePart[]>([])
 const audienceSites = ref<{ site: { id: string, name: string }, audiences: AudienceRow[], combined: number }[]>([])
 const people = ref(0)
+const audienceLanguages = ref<Record<string, number>>({})
 const previewSite = ref<string | undefined>(undefined)
 const error = ref('')
 const saving = ref(false)
@@ -101,12 +102,14 @@ async function loadAudiences() {
   if (!orgIds.value.length || !isDraft.value) {
     audienceSites.value = []
     people.value = 0
+    audienceLanguages.value = {}
     return
   }
   try {
-    const res = await $fetch<{ sites: typeof audienceSites.value, people: number }>('/api/marketing/multi/audiences', { method: 'POST', body: { org_ids: orgIds.value, selected: draft.value.audiences } })
+    const res = await $fetch<{ sites: typeof audienceSites.value, people: number, languages: Record<string, number> }>('/api/marketing/multi/audiences', { method: 'POST', body: { org_ids: orgIds.value, selected: draft.value.audiences } })
     audienceSites.value = res.sites
     people.value = res.people
+    audienceLanguages.value = res.languages
   } catch (err) {
     error.value = marketingErrorMessage(err)
   }
@@ -378,6 +381,7 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
         v-if="languages.length"
         v-model="draft"
         :languages="languages"
+        :audience-languages="audienceLanguages"
         :variables="variables"
         :preview="previewFn"
         :send-test="testFn"

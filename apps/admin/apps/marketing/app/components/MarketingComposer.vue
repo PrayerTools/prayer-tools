@@ -10,13 +10,16 @@ const props = withDefaults(defineProps<{
   preview: (lang: string) => Promise<MarketingPreview>
   sendTest: (lang: string) => Promise<string>
   translateHeaders?: Record<string, string>
+  // How many of the chosen audience's people read each language.
+  audienceLanguages?: Record<string, number>
   disabled?: boolean
   // Shows one step of a stepped draft; without it the whole composer shows at once.
   step?: MarketingStep
-}>(), { translateHeaders: () => ({}), disabled: false })
+}>(), { translateHeaders: () => ({}), audienceLanguages: () => ({}), disabled: false })
 
 const draft = defineModel<MarketingDraft>({ required: true })
 const toast = useToast()
+const confirmAction = useConfirm()
 const appConfig = useAppConfig() as { marketing?: { translateEndpoint?: string } }
 
 const active = ref(draft.value.source_language)
@@ -28,10 +31,8 @@ const ordered = computed(() => {
 
 const sourceItems = computed(() => props.languages.map(l => ({ label: l.label, value: l.code, icon: l.icon })))
 
-// Every site language has a version to edit; empty ones are never sent.
-watch([() => props.languages, () => draft.value.versions], () => {
-  const missing = props.languages.filter(l => !draft.value.versions[l.code])
-  if (missing.length) draft.value.versions = { ...draft.value.versions, ...Object.fromEntries(missing.map(l => [l.code, marketingEmptyVersion()])) }
+watch([() => draft.value.source_language, () => draft.value.versions], ([lang]) => {
+  if (!draft.value.versions[lang]) draft.value.versions = { ...draft.value.versions, [lang]: marketingEmptyVersion() }
 }, { immediate: true })
 
 function complete(lang: string): boolean {
@@ -39,11 +40,53 @@ function complete(lang: string): boolean {
   return !!v && !!v.subject.trim() && marketingHasText(v.content)
 }
 
-const tabs = computed(() => ordered.value.map(l => ({
+function started(lang: string): boolean {
+  const v = draft.value.versions[lang]
+  return !!v && (!!v.subject.trim() || !!v.preheader?.trim() || marketingHasText(v.content))
+}
+
+// A language gets a tab once it is added; saved drafts show the ones with any text.
+const added = ref<string[]>([])
+const tabLanguages = computed(() => ordered.value.filter(l => l.code === draft.value.source_language || added.value.includes(l.code) || started(l.code)))
+
+const tabs = computed(() => tabLanguages.value.map(l => ({
   label: l.code === draft.value.source_language ? `${l.label} (source)` : l.label,
   value: l.code,
-  icon: complete(l.code) ? 'i-lucide-circle-check' : 'i-lucide-circle-dashed'
+  icon: l.icon ?? 'i-lucide-languages',
+  badge: l.code === draft.value.source_language || complete(l.code) ? undefined : { label: 'Not finished', color: 'neutral' as const, variant: 'subtle' as const }
 })))
+
+function people(n: number) {
+  return `${n.toLocaleString()} ${n === 1 ? 'person' : 'people'}`
+}
+
+const addItems = computed(() => {
+  const shownCodes = new Set(tabLanguages.value.map(l => l.code))
+  const rest = props.languages.filter(l => !shownCodes.has(l.code))
+  const count = (code: string) => props.audienceLanguages[code] ?? 0
+  const item = (l: MarketingLanguage) => ({ label: l.label, icon: l.icon, description: count(l.code) ? people(count(l.code)) : undefined, onSelect: () => addLanguage(l.code) })
+  const inAudience = rest.filter(l => count(l.code)).sort((a, b) => count(b.code) - count(a.code))
+  const others = rest.filter(l => !count(l.code))
+  if (!inAudience.length) return [others.map(item)]
+  return [
+    [{ type: 'label' as const, label: 'Read by people in this audience' }, ...inAudience.map(item)],
+    ...(others.length ? [[{ type: 'label' as const, label: 'Other languages' }, ...others.map(item)]] : [])
+  ]
+})
+
+function addLanguage(code: string) {
+  if (!draft.value.versions[code]) draft.value.versions = { ...draft.value.versions, [code]: marketingEmptyVersion() }
+  if (!added.value.includes(code)) added.value = [...added.value, code]
+  active.value = code
+}
+
+async function removeLanguage(code: string) {
+  const label = props.languages.find(l => l.code === code)?.label ?? code
+  if (started(code) && !await confirmAction({ title: `Remove the ${label} version?`, description: `Its text is deleted, and people who read ${label} get the ${sourceLabel.value} version.`, confirmLabel: 'Remove', color: 'error' })) return
+  draft.value.versions = Object.fromEntries(Object.entries(draft.value.versions).filter(([lang]) => lang !== code))
+  added.value = added.value.filter(c => c !== code)
+  active.value = draft.value.source_language
+}
 
 watch(() => draft.value.source_language, (lang) => {
   if (!props.languages.some(l => l.code === active.value)) active.value = lang
@@ -214,13 +257,33 @@ async function saveTemplate() {
       />
     </div>
 
-    <UTabs
+    <div
       v-if="!step || (step !== 'details' && languages.length > 1)"
-      v-model="active"
-      :items="tabs"
-      :content="false"
-      variant="link"
-    />
+      class="flex items-end gap-2"
+    >
+      <UTabs
+        v-model="active"
+        :items="tabs"
+        :content="false"
+        variant="link"
+        class="min-w-0 flex-1"
+        :ui="{ list: 'overflow-x-auto' }"
+      />
+      <UDropdownMenu
+        v-if="!disabled && addItems.some(g => g.length)"
+        :items="addItems"
+        :content="{ align: 'end' }"
+      >
+        <UButton
+          label="Add language"
+          icon="i-lucide-plus"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          class="mb-1"
+        />
+      </UDropdownMenu>
+    </div>
 
     <div
       v-if="step !== 'review'"
@@ -242,6 +305,16 @@ async function saveTemplate() {
           @click="translate"
         />
         <span>Leave this language empty and its readers get the {{ sourceLabel }} version.</span>
+        <UButton
+          v-if="!disabled"
+          label="Remove language"
+          icon="i-lucide-trash-2"
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          class="ms-auto"
+          @click="removeLanguage(shown)"
+        />
       </div>
       <template v-if="step !== 'content' || shown !== draft.source_language">
         <UFormField label="Subject">

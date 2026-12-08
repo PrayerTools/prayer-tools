@@ -1,7 +1,8 @@
 import { audienceCounts } from '../../../../lib/audiences'
 
 // Each audience with its count of eligible recipients (opted in to the
-// audience's purpose, not suppressed); `selected` adds the combined count.
+// audience's purpose, not suppressed); `selected` adds the combined count and
+// how many of those people read each language.
 export default defineMarketingHandler('marketing.access', async (event, tx, ctx) => {
   const q = getQuery(event)
   const selected = String(q.selected ?? '').split(',').map(s => s.trim()).filter(Boolean)

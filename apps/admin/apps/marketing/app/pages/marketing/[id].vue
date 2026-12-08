@@ -35,6 +35,7 @@ const skipReasons = ref<Record<string, number>>({})
 const draft = ref<MarketingDraft>({ versions: {}, source_language: 'en', audiences: [] })
 const audiences = ref<Audience[]>([])
 const combined = ref(0)
+const audienceLanguages = ref<Record<string, number>>({})
 const error = ref('')
 const saving = ref(false)
 const sending = ref(false)
@@ -56,9 +57,10 @@ async function loadEmail() {
 
 async function loadAudiences() {
   try {
-    const res = await $fetch<{ audiences: Audience[], combined: number }>('/api/marketing/audiences', { query: { selected: draft.value.audiences.join(',') } })
+    const res = await $fetch<{ audiences: Audience[], combined: number, languages: Record<string, number> }>('/api/marketing/audiences', { query: { selected: draft.value.audiences.join(',') } })
     audiences.value = res.audiences
     combined.value = res.combined
+    audienceLanguages.value = res.languages
   } catch (err) {
     error.value = marketingErrorMessage(err)
   }
@@ -327,6 +329,7 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
       <MarketingComposer
         v-model="draft"
         :languages="meta.languages"
+        :audience-languages="audienceLanguages"
         :variables="meta.variables"
         :preview="previewFn"
         :send-test="testFn"
