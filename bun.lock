@@ -50,7 +50,7 @@
     },
     "apps/admin/_layers/ai": {
       "name": "@nuxtinator/ai",
-      "version": "0.11.0",
+      "version": "0.11.1",
       "dependencies": {
         "tinfoil": "^1.2.1",
       },
@@ -68,7 +68,7 @@
     },
     "apps/admin/_layers/core": {
       "name": "@nuxtinator/core",
-      "version": "5.2.1",
+      "version": "5.4.0",
       "dependencies": {
         "@bradenmacdonald/s3-lite-client": "^1.0.0",
         "@nuxtjs/i18n": "^10.6.0",
@@ -101,7 +101,7 @@
     },
     "apps/admin/_layers/crm": {
       "name": "@nuxtinator/crm",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
         "@nuxtinator/records": "*",
@@ -117,7 +117,7 @@
     },
     "apps/admin/_layers/feedback": {
       "name": "@nuxtinator/feedback",
-      "version": "2.3.0",
+      "version": "2.6.0",
       "dependencies": {
         "marked": "^18.1.1",
         "zod": "^4.1.8",
@@ -163,7 +163,7 @@
     },
     "apps/admin/_layers/mail": {
       "name": "@nuxtinator/mail",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "dependencies": {
         "nodemailer": "^10.1.0",
         "postal-mime": "^4.2.1",
@@ -215,7 +215,7 @@
     },
     "apps/admin/_layers/records": {
       "name": "@nuxtinator/records",
-      "version": "0.14.0",
+      "version": "0.17.1",
       "dependencies": {
         "fractional-indexing": "^3.2.0",
       },
@@ -273,7 +273,7 @@
     },
     "apps/admin/_layers/views": {
       "name": "@nuxtinator/views",
-      "version": "0.9.1",
+      "version": "0.11.0",
       "dependencies": {
         "fractional-indexing": "^3.2.0",
       },
