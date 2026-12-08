@@ -27,7 +27,7 @@ The step test is the one to compare changes with: the step where latency climbs 
 
 ## Running it on do.prayer.tools
 
-The test droplet is `prayertools-test` (`159.223.106.140`, private `10.136.0.4`). Commands marked **droplet** run there as `deploy` in `/srv/prayertools`. `$WORKER` is the worker image the droplet runs (`docker compose images worker`).
+The test droplet is `prayertools-test` (private address `10.136.0.4`; its public address is in DigitalOcean). Commands marked **droplet** run there as `deploy` in `/srv/prayertools`. `$WORKER` is the worker image the droplet runs (`docker compose images worker`).
 
 ### 1. Prepare
 
@@ -35,7 +35,7 @@ The test droplet is `prayertools-test` (`159.223.106.140`, private `10.136.0.4`)
 2. **Turn Turnstile off** (droplet): remove `TURNSTILE_SECRET_KEY` from `public.env`, then `docker compose up -d public`. With no secret every signup passes.
 3. **Check `PT_TRUST_PROXY=true`** is in `public.env`. k6 sends a random `CF-Connecting-IP` per person so the per-address rate limits behave as they do behind Cloudflare.
 4. **Mail goes to Mailpit**, as it already does on the test droplet. Mailpit keeps only its newest 500 messages.
-5. **Copy this folder** to the droplet: `scp -r scripts/load deploy@159.223.106.140:/srv/wp/load`.
+5. **Copy this folder** to the droplet: `scp -r scripts/load deploy@<test droplet>:/srv/wp/load`.
 6. **Seed** (droplet), about 80 minutes for 100,000 people:
    ```sh
    docker run --rm --network prayertools_default --env-file worker.env -v /srv/wp/load:/app/scripts/load -w /app --entrypoint bun $WORKER \
