@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Editor, JSONContent } from '@tiptap/vue-3'
 import TextAlign from '@tiptap/extension-text-align'
-import type { EditorToolbarItem } from '@nuxt/ui'
+import type { EditorCustomHandlers, EditorSuggestionMenuItem, EditorToolbarItem } from '@nuxt/ui'
 import type { MarketingDoc, MarketingVariable } from '../utils/marketing-ui'
 import type { EditorView } from '@tiptap/pm/view'
 import { getMarketingExtensions, getMarketingImageUpload, getMarketingInserters, marketingFitContent, type MarketingInsert, type MarketingInsertItem, type MarketingInserter } from '../utils/marketing-inserters'
@@ -122,6 +122,68 @@ async function pasteImage(view: EditorView, file: File, upload: NonNullable<type
   }
 }
 
+// The "/" menu: the toolbar's blocks, then the host's inserters and the placeholders.
+type SlashItem = EditorSuggestionMenuItem & { inserterId?: string, itemId?: string, variableKey?: string }
+
+const handlers: EditorCustomHandlers = {
+  marketingPicker: {
+    canExecute: () => !props.disabled,
+    execute: (editor: Editor, item?: SlashItem) => {
+      const ins = inserters.find(i => i.id === item?.inserterId)
+      if (ins) openPicker(editor, ins)
+      return editor.chain()
+    },
+    isActive: () => false
+  },
+  marketingInsertItem: {
+    canExecute: () => !props.disabled,
+    execute: (editor: Editor, item?: SlashItem) => {
+      const found = menuItems.value[item?.inserterId ?? '']?.find(i => i.id === item?.itemId)
+      if (found) insertContent(editor, found.insert())
+      return editor.chain()
+    },
+    isActive: () => false
+  },
+  marketingVariable: {
+    canExecute: () => !props.disabled,
+    execute: (editor: Editor, item?: SlashItem) => {
+      if (item?.variableKey) insert(editor, item.variableKey)
+      return editor.chain()
+    },
+    isActive: () => false
+  }
+}
+
+const slashItems = computed(() => {
+  const groups: SlashItem[][] = [[
+    { type: 'label', label: 'Text' },
+    { kind: 'paragraph', label: 'Paragraph', icon: 'i-lucide-type' },
+    { kind: 'heading', level: 2, label: 'Heading', icon: 'i-lucide-heading-2' },
+    { kind: 'heading', level: 3, label: 'Subheading', icon: 'i-lucide-heading-3' },
+    { kind: 'bulletList', label: 'Bullet list', icon: 'i-lucide-list' },
+    { kind: 'orderedList', label: 'Numbered list', icon: 'i-lucide-list-ordered' },
+    { kind: 'blockquote', label: 'Quote', icon: 'i-lucide-text-quote' },
+    { kind: 'horizontalRule', label: 'Divider', icon: 'i-lucide-minus' }
+  ] as SlashItem[]]
+  for (const ins of inserters) {
+    if (ins.picker) {
+      groups.push([{ kind: 'marketingPicker', inserterId: ins.id, label: ins.label, icon: ins.icon } as SlashItem])
+    } else if (menuItems.value[ins.id]?.length) {
+      groups.push([
+        { type: 'label', label: ins.label },
+        ...menuItems.value[ins.id]!.map(i => ({ kind: 'marketingInsertItem', inserterId: ins.id, itemId: i.id, label: i.label, icon: ins.icon }) as SlashItem)
+      ])
+    }
+  }
+  if (props.variables.length) {
+    groups.push([
+      { type: 'label', label: 'Placeholders' },
+      ...props.variables.map(v => ({ kind: 'marketingVariable', variableKey: v.key, label: v.label, description: `{${v.key}}`, icon: 'i-lucide-braces' }) as SlashItem)
+    ])
+  }
+  return groups as EditorSuggestionMenuItem[][]
+})
+
 function insertContent(editor: Editor, insert: MarketingInsert) {
   if (props.disabled) return
   const { schema } = editor
@@ -155,8 +217,9 @@ function insertContent(editor: Editor, insert: MarketingInsert) {
       v-slot="{ editor }"
       v-model="doc"
       content-type="json"
-      placeholder="Write your email…"
+      placeholder="Write your email, or type / to add a heading, image or placeholder…"
       :extensions="extensions"
+      :handlers="handlers"
       :image="image"
       :editor-props="editorProps"
       :editable="!props.disabled"
@@ -210,6 +273,11 @@ function insertContent(editor: Editor, insert: MarketingInsert) {
           />
         </UDropdownMenu>
       </div>
+      <UEditorSuggestionMenu
+        :editor="editor"
+        :items="slashItems"
+        plugin-key="marketingSlashMenu"
+      />
     </UEditor>
     <template
       v-for="ins in inserters"
