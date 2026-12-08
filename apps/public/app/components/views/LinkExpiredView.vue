@@ -19,11 +19,12 @@ async function send() {
 </script>
 
 <template>
-  <div class="max-w-2xl mx-auto px-4 py-16 space-y-4">
-    <h1 class="text-3xl font-bold">{{ t('expired.title') }}</h1>
+  <PageCard :title="t('expired.title')" title-id="expired-title">
     <p class="text-stone-700">{{ t('expired.body') }}</p>
     <UAlert v-if="sent" color="success" variant="soft" icon="i-lucide-mail" :title="t('expired.sent')" role="status" />
     <UButton v-else-if="token" :loading="sending" icon="i-lucide-send" :label="t('expired.send')" @click="send" />
-    <p class="text-sm"><a :href="site.myUrl" class="underline">{{ t('footer.my') }}</a></p>
-  </div>
+    <template #footer>
+      <UButton :href="site.myUrl" external variant="ghost" color="neutral" class="-ms-2.5" trailing-icon="i-lucide-arrow-right" :ui="{ trailingIcon: 'rtl:rotate-180' }" :label="t('footer.my')" />
+    </template>
+  </PageCard>
 </template>

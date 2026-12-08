@@ -5,9 +5,8 @@ useHead({ title: () => `${t('notfound.title')} · ${site.value.name}` })
 </script>
 
 <template>
-  <div class="max-w-2xl mx-auto px-4 py-16 space-y-4">
-    <h1 class="text-3xl font-bold">{{ t('notfound.title') }}</h1>
+  <PageCard :title="t('notfound.title')" title-id="notfound-title">
     <p class="text-stone-700">{{ t('notfound.body') }}</p>
-    <UButton :to="link('', [], { current: true })" :label="t('notfound.home')" />
-  </div>
+    <UButton :to="link('', [], { current: true })" icon="i-lucide-house" :label="t('notfound.home')" />
+  </PageCard>
 </template>

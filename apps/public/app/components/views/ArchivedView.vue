@@ -5,9 +5,8 @@ useHead({ title: () => site.value.name })
 </script>
 
 <template>
-  <div class="max-w-2xl mx-auto px-4 py-16 space-y-4 text-center">
-    <h1 class="text-3xl font-bold">{{ site.name }}</h1>
+  <PageCard :title="site.name" title-id="archived-title" centered>
     <p class="text-lg text-stone-700">{{ t('archived.body') }}</p>
-    <p><a href="https://prayer.tools" class="underline">{{ t('archived.more') }}</a></p>
-  </div>
+    <UButton to="https://prayer.tools" external variant="outline" trailing-icon="i-lucide-external-link" :label="t('archived.more')" />
+  </PageCard>
 </template>

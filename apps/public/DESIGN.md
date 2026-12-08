@@ -15,6 +15,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - **Content sits in a container, never loose on the page.** Each group of text and controls is a `SectionCard` (`app/components/SectionCard.vue`): the title in its header, optional `#badge` and `#actions`, the content in the body (`py-5` for padding), and an optional `#footer`.
 - The page background holds only the page heading, notices and the cards.
 - This includes pages with a single action, like the pages emailed links open: the explanation and the button go in one card.
+- A site page that is only one card uses `PageCard` (`app/components/PageCard.vue`): a `max-w-lg` column with a `SectionCard` whose title is the page's `h1`. Don't put a separate heading above it that repeats the card's title.
 - A card for something finished or ended uses `muted`.
 
 ## Page layout
@@ -49,12 +50,12 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 ## Not yet following these rules
 
-- No container: `ArchivedView`, `LeaveView`, `LinkExpiredView`, `NotFoundView`, `RestartView`, `UnsubscribeView`.
 - Dark mode on platform pages: white text on the dark-mode orange button falls below 4.5:1.
 
 ## Decision log
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-08: Single-card site pages (unsubscribe, stop reminders, start again, link expired, not found, archived) use `PageCard`; their main buttons carry icons and their extra links are buttons.
 - 2026-12-08: Sign-in confirmation page (`ConfirmIdentityView`) uses the My prayer heading with the action in a `SectionCard`; the email-check notice after Google / Apple sign-in explains why the email is needed and that it happens once.
 - 2026-11-17: `SectionCard` is the container for content on public pages, starting with the manage page; solid buttons stay readable in dark mode through `--ui-text-inverted`.
