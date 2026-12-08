@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Editor, JSONContent } from '@tiptap/vue-3'
+import TextAlign from '@tiptap/extension-text-align'
 import type { EditorToolbarItem } from '@nuxt/ui'
 import type { MarketingDoc, MarketingVariable } from '../utils/marketing-ui'
 import { getMarketingExtensions, getMarketingInserters, marketingFitContent, type MarketingInsert, type MarketingInsertItem, type MarketingInserter } from '../utils/marketing-inserters'
@@ -39,7 +40,17 @@ const items: EditorToolbarItem[][] = [
     { 'kind': 'mark', 'mark': 'bold', 'icon': 'i-lucide-bold', 'aria-label': 'Bold' },
     { 'kind': 'mark', 'mark': 'italic', 'icon': 'i-lucide-italic', 'aria-label': 'Italic' },
     { 'kind': 'mark', 'mark': 'underline', 'icon': 'i-lucide-underline', 'aria-label': 'Underline' },
-    { 'kind': 'link', 'icon': 'i-lucide-link', 'aria-label': 'Link' }
+    { 'kind': 'link', 'icon': 'i-lucide-link', 'aria-label': 'Link' },
+    {
+      'icon': 'i-lucide-align-left',
+      'aria-label': 'Align',
+      'content': { align: 'start' },
+      'items': [
+        { kind: 'textAlign', align: 'left', label: 'Left', icon: 'i-lucide-align-left' },
+        { kind: 'textAlign', align: 'center', label: 'Centre', icon: 'i-lucide-align-center' },
+        { kind: 'textAlign', align: 'right', label: 'Right', icon: 'i-lucide-align-right' }
+      ]
+    } as EditorToolbarItem
   ],
   [
     { 'kind': 'bulletList', 'icon': 'i-lucide-list', 'aria-label': 'Bullet list' },
@@ -58,7 +69,10 @@ function insert(editor: Editor, key: string) {
 
 const toast = useToast()
 const inserters = getMarketingInserters()
-const extensions = getMarketingExtensions()
+const extensions = [
+  TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
+  ...getMarketingExtensions().filter(e => e.name !== 'textAlign')
+]
 const pickerOpen = ref<string | null>(null)
 const menuItems = ref<Record<string, MarketingInsertItem[]>>({})
 let pickerEditor: Editor | null = null
