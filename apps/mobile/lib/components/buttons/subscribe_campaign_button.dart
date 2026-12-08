@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/campaign.dart';
@@ -5,14 +6,14 @@ import '../../strings/app_strings.dart';
 import '../../services/campaign_subscription_flow.dart';
 import '../../state/app_state.dart';
 import '../../state/subscribed_campaigns.dart';
+import '../../theme/app_spacing.dart';
 import 'action_button.dart';
 
-/// Adds or removes a campaign from the user's subscriptions. Shown on the
-/// group's details page, which is where every add route lands — including the
-/// `/app/<slug>` share link.
-///
-/// At the cap the button stays live: [addCampaignFlow] answers with the swap
-/// modal rather than a dead end.
+/// Signs the user up to a campaign, or stops them praying for it. Shown on
+/// the campaign's details page, which is where every add route lands —
+/// including the `/app/<slug>` share link. Signing up asks for a prayer time
+/// ([addCampaignFlow]); once followed, a second button opens the person's
+/// prayer times.
 class SubscribeCampaignButton extends StatelessWidget {
   const SubscribeCampaignButton({
     super.key,
@@ -35,7 +36,7 @@ class SubscribeCampaignButton extends StatelessWidget {
         final subscribed = groups.contains(campaign.slug);
         // Selected, the label says so ("Selected" rather than "Deselect");
         // screen readers still hear what a tap does.
-        return Semantics(
+        final button = Semantics(
           hint: subscribed ? l10n.deselect : null,
           child: ActionButton.fullWidth(
             label: subscribed ? l10n.selected : l10n.select,
@@ -52,6 +53,19 @@ class SubscribeCampaignButton extends StatelessWidget {
                 : ActionButtonColor.secondary,
             isOutlined: subscribed,
           ),
+        );
+        if (!subscribed) return button;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.md,
+          children: [
+            button,
+            ActionButton.fullWidth(
+              label: l10n.yourPrayerTimes,
+              onPressed: () => context.push('/prayer-times'),
+              color: ActionButtonColor.secondary,
+            ),
+          ],
         );
       },
     );

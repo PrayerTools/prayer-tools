@@ -20,6 +20,7 @@ class PrayerTime {
     this.dates = const [],
     this.durationMin,
     this.paused = false,
+    this.remind = true,
     this.startsOn,
     this.endsOn,
     this.progress,
@@ -56,8 +57,13 @@ class PrayerTime {
   final String timezone;
   final int? durationMin;
 
-  /// Reminders are off for this prayer time.
+  /// Paused on the server, which takes it out of the campaign's coverage and
+  /// stats. Kept as the server says; the app doesn't change it.
   final bool paused;
+
+  /// Whether this phone sends a reminder at this time. Device only: the
+  /// server never hears of it.
+  final bool remind;
 
   /// `YYYY-MM-DD`, from the server.
   final String? startsOn;
@@ -95,14 +101,14 @@ class PrayerTime {
   };
 
   /// What the server accepts to change this prayer time
-  /// (`PATCH /v1/sites/<site>/commitments/<id>`): the rule and the pause.
+  /// (`PATCH /v1/sites/<site>/commitments/<id>`): the rule and its time zone.
   Map<String, dynamic> toPatchJson() => {
     'frequency': frequency,
     'days_of_week': daysOfWeek,
     'day_of_month': dayOfMonth,
     'time': time,
+    'timezone': timezone,
     'duration_min': durationMin,
-    'paused': paused,
   };
 
   /// One commitment from the server, for [campaignKey].
@@ -146,7 +152,8 @@ class PrayerTime {
     progress: server.progress,
   );
 
-  /// Whether [other] says the same thing as this prayer time, ignoring ids.
+  /// Whether [other] says the same thing as this prayer time, ignoring ids
+  /// and the device's own [remind].
   bool sameRuleAs(PrayerTime other) =>
       campaignKey == other.campaignKey &&
       kind == other.kind &&
@@ -175,6 +182,7 @@ class PrayerTime {
     String? timezone,
     int? durationMin,
     bool? paused,
+    bool? remind,
     String? startsOn,
     String? endsOn,
     EntryProgress? progress,
@@ -191,6 +199,7 @@ class PrayerTime {
     timezone: timezone ?? this.timezone,
     durationMin: durationMin ?? this.durationMin,
     paused: paused ?? this.paused,
+    remind: remind ?? this.remind,
     startsOn: startsOn ?? this.startsOn,
     endsOn: endsOn ?? this.endsOn,
     progress: progress ?? this.progress,

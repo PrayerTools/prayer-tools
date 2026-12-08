@@ -17,7 +17,7 @@ Started 2026-12-07. Paths are relative to the repo root.
 | D2 | Explicit states are small state machines, one for each entity's sync status and one for each flow (signup, device registration, outbox), written as Dart `sealed` classes with an exhaustive `switch`. There is no single app-wide state machine. | The areas change independently. One global machine would multiply its states and couple the areas together. |
 | D3 | Offline first. A choice made on the device applies at once and goes into an outbox, which sends it to the server and retries. A change made on the server comes back to the device when the app pulls. | People pray offline. `POST /v1/sites/<slug>/amen` already deduplicates on an id the client generates. |
 | D4 | The device registers (`POST /v1/devices`) when the person finishes or skips onboarding, or earlier if an action needs a credential first. Analytics events before that are queued and sent once the device is registered. | `/v1/collect` needs a credential. Registering at the end of onboarding counts everyone who gets past the first screens, without creating an account for an install that is opened and closed straight away. |
-| D5 | Adding a campaign calls `PUT /v1/sites/<slug>/subscription`, and each reminder becomes a commitment (`POST …/commitments`). A campaign followed without a reminder is kept on the device only. | It uses the API as it stands. The gap is a backlog card (see Follow-ups). |
+| D5 | Adding a campaign calls `PUT /v1/sites/<slug>/subscription`, and each prayer time becomes a commitment (`POST …/commitments`). Following always asks for at least one prayer time (D29), so the server always holds every followed campaign. | Same as a web sign-up, which refuses one without a time (`apps/public/server/api/signup.post.ts`). Revised 2026-12-08: following without a time used to stay on the device only. |
 | D6 | The app stores prayer times as commitments in the server's shape (`kind`, `frequency`, `days_of_week`, `day_of_month`, `dates`, `time`, `timezone`, `duration_min`). Local notifications are computed from them. `Reminder` goes away. | One model, read once. The fuller Prayer.Tools sign-up (board card "Use the Prayer.Tools sign-up in the app") needs this shape anyway. Cost: the reminders screen and `lib/services/reminders_notifications.dart` are reworked around monthly rules and specific dates. |
 | D7 | Campaign landing and about pages keep coming from `/api/view` on the site's own host, as in the sample data. | A `/v1` endpoint for them is a separate board card, for later. |
 | D8 | For each followed campaign, the app fetches today and the next 7 days of prayer content to disk in the background. Past days are kept, not deleted. When online, stored days are fetched again on launch so a champion's edits come through. | People pray offline, and today's prayer has to open without a connection. |
@@ -37,11 +37,15 @@ Started 2026-12-07. Paths are relative to the repo root.
 | D21 | When the server rejects an outbox request for good (a 4xx not handled in the table below), the outbox drops it, logs it, undoes the local change where that's possible, and shows a brief notice. | A request that can never succeed must not block the queue or leave the device and server out of step. |
 | D22 | The outbox accepts that a retried `POST …/commitments` can create a duplicate on a date-based campaign (A11). | Kept simple for now. Board card "Stop a retried app sign-up from creating a duplicate prayer time" adds a client id to the endpoint. |
 | D23 | One ordered outbox queue for each site, with the sites running independently. A device-level queue (registration, device patch) runs first. | A site that keeps failing doesn't stall the others, and order within a site (subscription, then commitments; a create before its edit) is kept. |
-| D24 | A personal-start campaign has one prayer time; a date-based campaign can have several. The sign-up and reminders screens follow the campaign's type. | It matches the server, which keeps one commitment per person per personal-start campaign because it carries their progress (A11). |
+| D24 | A personal-start campaign has one prayer time; a date-based campaign can have several, up to 10 in one sign-up as on the web. The sign-up and Prayer times screens follow the campaign's type. | It matches the server, which keeps one commitment per person per personal-start campaign because it carries their progress (A11). |
 | D25 | The global language selector chooses the content language only, labelled "Prayer language". The app's own text stays English for now. | UI translation doesn't depend on the data layer. Board card "Translate the app's own text into the site languages". |
 | D26 | The next 7 days of content are fetched while the app is open: on launch, on resume, and after following a campaign. There are no OS background tasks. | Anyone who opens the app weekly always has a week stored, without a native plugin or battery-related review. |
-| D27 | The data layer gives the notification scheduler the list of commitments and nothing more. Until the scheduler is rebuilt, daily and weekly commitments keep today's weekly repeats, and monthly and date-based commitments get no local reminder. | The rolling-window scheduler is a separate board card ("Schedule prayer reminders for every kind of prayer time, within iOS's 64-notification limit"), so the sync layer doesn't wait for it. |
-| D28 | A personal-start campaign is prayed a day at a time, not by the calendar: "Day 3 of 40", and a list of the days reached. Praying the day the person is on (Amen, or the first ping 5 seconds in) opens the next one the following day; skipped days wait. The device keeps its own count (`EntryProgress` on the followed campaign) and takes the server's `current_entry`/`advanced_on` when it is further. A date campaign keeps the date bar; one that hasn't started shows when it starts, one that has ended opens on its last day. | The same rule as the server's `openEntry`, so app and web agree. The device count works offline and for people without a prayer time until board card "Ask for a prayer time when someone follows a campaign in the app". The server counts an amen sent late for the day of its `prayed_at`, so an offline day doesn't drift. |
+| D27 | The data layer gives the notification scheduler the list of commitments and nothing more. Until the scheduler is rebuilt, daily and weekly commitments keep today's weekly repeats (moved from the commitment's time zone into the device's), and monthly and date-based commitments get no local reminder. | The rolling-window scheduler is a separate board card ("Schedule prayer reminders for every kind of prayer time, within iOS's 64-notification limit"), so the sync layer doesn't wait for it. |
+| D28 | A personal-start campaign is prayed a day at a time, not by the calendar: "Day 3 of 40", and a list of the days reached. Praying the day the person is on (Amen, or the first ping 5 seconds in) opens the next one the following day; skipped days wait. The device keeps its own count (`EntryProgress` on the followed campaign) and takes the server's `current_entry`/`advanced_on` when it is further. A date campaign keeps the date bar; one that hasn't started shows when it starts, one that has ended opens on its last day. | The same rule as the server's `openEntry`, so app and web agree. The device count works offline; the server's is the authority once it arrives (every followed campaign has a commitment, D29). The server counts an amen sent late for the day of its `prayed_at`, so an offline day doesn't drift. |
+| D29 | Following a campaign is a sign-up: the prayer-time sheet asks for the times in the web's shape (time; weekdays, or on a monthly campaign the 1st, the 15th or the first of a weekday; how long when the campaign asks; one time zone, the device's by default), and its Save follows the campaign with them. Every route uses it: the details page, a share link and onboarding, whose last step is the prayer time with no Skip. A campaign that has ended takes no sign-ups. | Decided in discovery on 2026-12-08: "follow the same pattern that the web uses in order to create the same commitment shape". 24/7 campaigns get the plain form until the 24/7 sign-up card; the champion's own sign-up questions have their own card. |
+| D30 | The reminder switch on a prayer time is device only (`remind` on the local commitment). The app never sends `paused`, so a time with its reminder off still counts toward coverage and stats. | "Whether they also turn on a reminder on their device is up to them." Whether to offer the web's Pause is board card "Decide whether app users can pause a prayer time without leaving the campaign". |
+| D31 | The Reminders screen is "Prayer times", grouped by campaign. Tapping a time edits it; deleting a campaign's last time asks whether to stop praying for the campaign. A campaign's details page links to it. | A followed campaign always has a time. Board card "Check that the Prayer times screen and leaving a campaign behave the way we want" re-checks this. |
+| D32 | No limit on how many campaigns someone follows. The swap modal is gone. | The server has none. Board card "Check Home's campaign carousel and switcher with many campaigns"; the 64-notification limit is D27's card. |
 
 ## Sync assumptions
 
@@ -96,13 +100,16 @@ None.
 
 | Item | Where | Raised |
 | --- | --- | --- |
-| Keep campaigns an app user follows without a reminder on the server | Backlog card under "Create prototype" on the go-apps board | D5 |
 | A `/v1` endpoint for campaign landing and about pages | Existing board card | D7 |
 | Add a /v1 prayer history endpoint so the server holds the app's history | Backlog card under "Create prototype" | D9 |
 | Add a /v1 news signup for app users (email linking) | Backlog card under "Create prototype" | D10 |
 | Register the app for push notifications (OneSignal) | Backlog card under "Create prototype" | D12 |
 | Stop a retried app sign-up from creating a duplicate prayer time | Backlog card under "Create prototype" | D22 |
 | Translate the app's own text into the site languages | Backlog card under "Create prototype" | D25 |
+| Decide whether app users can pause a prayer time without leaving the campaign | Backlog card under "Create prototype" | D30 |
+| Check that the Prayer times screen and leaving a campaign behave the way we want | Backlog card under "Create prototype" | D31 |
+| Check Home's campaign carousel and switcher with many campaigns | Backlog card under "Create prototype" | D32 |
+| Ask a campaign's own sign-up questions and consents in the app | Backlog card under "Create prototype" | D29 |
 | Schedule prayer reminders for every kind of prayer time, within iOS's 64-notification limit | Backlog card under "Create prototype" | D27 |
 | Return a reliable `updated_at` from `/v1`, bumped by every write | Not yet a card | A8 |
 | Link or merge a device account into a Google/Apple account | Not yet a card | A9 |
@@ -158,10 +165,13 @@ Checked against a local server (`PT_BASE_HOST=localhost:3031`):
   and themes on an offline cold start, which a content-only table couldn't.
 - **Registration** isn't an outbox entry: the outbox registers first whenever
   it has something to send and onboarding has ended.
-- **The reminder form** covers daily and weekly prayer times, a monthly one on
-  the 1st or 15th for monthly campaigns, and how long when the campaign asks.
-  Monthly-by-weekday and date-based prayer times come from the fuller sign-up
-  (board card "Use the Prayer.Tools sign-up in the app").
+- **The prayer-time form** (D29) covers daily and weekly prayer times, a
+  monthly one on the 1st, the 15th or the first of a weekday for monthly
+  campaigns, how long when the campaign asks, several times in one sign-up
+  and the time zone. Date-based prayer times and the 24/7 slot picker come
+  with the 24/7 sign-up.
+- **Editing the time zone** needed a server fix: `PATCH …/commitments/<id>`
+  now applies `timezone` (`apps/public/server/utils/sub-actions.ts`).
 - **Android Auto Backup is off** (`android:allowBackup="false"`), so the
   credential can't be copied onto a new phone (D14).
 

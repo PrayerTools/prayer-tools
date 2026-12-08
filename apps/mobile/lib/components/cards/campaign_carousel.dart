@@ -53,7 +53,7 @@ class CampaignCarousel extends StatefulWidget {
   /// The "add another" card at the end; none when null.
   final VoidCallback? onAdd;
 
-  bool get _hasAddCard => onAdd != null && groups.length < kMaxCampaigns;
+  bool get _hasAddCard => onAdd != null;
 
   /// Called when the user settles on a group other than the active one — the
   /// home screen makes it the active group.

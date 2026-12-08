@@ -328,8 +328,9 @@ Future<bool> promptEnableExactAlarms() async {
 /// Cancels every scheduled reminder notification and reschedules one per
 /// distinct (campaign, weekday, hour, minute) slot across every prayer time
 /// that repeats weekly (decision D27: monthly and date-based prayer times get
-/// no reminder until the scheduler is rebuilt), isn't paused, and belongs to
-/// a campaign still open.
+/// no reminder until the scheduler is rebuilt), has its reminder on, and
+/// belongs to a campaign still open. A prayer time set in another time zone
+/// fires at the matching time in the device's own.
 ///
 /// The slug is part of the key on purpose. Two reminders for the *same* group
 /// at the same time still collapse into a single alert — they mean the same
@@ -413,23 +414,62 @@ typedef ReminderSlot = ({String slug, int weekday, int hour, int minute});
 Map<int, ReminderSlot> reminderNotificationSlots(
   List<PrayerTime> all, {
   bool Function(String campaignKey)? isOpen,
+  tz.Location? local,
+  DateTime? now,
 }) {
   final open =
       isOpen ?? (key) => app.campaigns.value.bySlug(key)?.isOpen ?? false;
   final slots = <int, ReminderSlot>{};
   for (final t in all) {
     final weekdays = t.weekdays;
-    if (t.paused || weekdays == null || !open(t.campaignKey)) continue;
+    if (!t.remind || t.paused || weekdays == null || !open(t.campaignKey)) {
+      continue;
+    }
     for (final weekday in weekdays) {
-      slots[_notificationId(t.campaignKey, weekday, t.hour, t.minute)] = (
+      final at = _inLocalZone(t, weekday, local: local, now: now);
+      slots[_notificationId(t.campaignKey, at.weekday, at.hour, at.minute)] = (
         slug: t.campaignKey,
-        weekday: weekday,
-        hour: t.hour,
-        minute: t.minute,
+        weekday: at.weekday,
+        hour: at.hour,
+        minute: at.minute,
       );
     }
   }
   return slots;
+}
+
+/// [t]'s [weekday] and time, moved from [t]'s time zone into the device's.
+/// Worked out for the coming week, so a time zone whose clocks change on a
+/// different date than the device's is an hour out until the reminders are
+/// next scheduled (on launch, on resume and on every change).
+({int weekday, int hour, int minute}) _inLocalZone(
+  PrayerTime t,
+  int weekday, {
+  tz.Location? local,
+  DateTime? now,
+}) {
+  final same = (weekday: weekday, hour: t.hour, minute: t.minute);
+  final tz.Location from;
+  final tz.Location to;
+  try {
+    to = local ?? tz.local;
+    if (t.timezone == to.name) return same;
+    from = tz.getLocation(t.timezone);
+  } catch (_) {
+    return same;
+  }
+  final today = tz.TZDateTime.from(now ?? DateTime.now(), from);
+  final offset = (weekday - today.weekday) % 7;
+  final there = tz.TZDateTime(
+    from,
+    today.year,
+    today.month,
+    today.day + offset,
+    t.hour,
+    t.minute,
+  );
+  final here = tz.TZDateTime.from(there, to);
+  return (weekday: here.weekday, hour: here.hour, minute: here.minute);
 }
 
 /// Maps a (campaign, weekday, hour, minute) slot to a stable notification
@@ -450,7 +490,7 @@ int _notificationId(String slug, int weekday, int hour, int minute) {
 /// later cancel has to match.
 ///
 /// A collision between two slugs would merge their notifications at the same
-/// minute; at five subscriptions out of 8192 buckets that is remote, and the
+/// minute; with a handful of campaigns out of 8192 buckets that is remote, and the
 /// cost if it happened is one alert instead of two.
 int _slugHash(String slug) {
   var hash = 0x811c9dc5;

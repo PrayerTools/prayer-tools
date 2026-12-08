@@ -5,7 +5,7 @@ import '../components/wizard/wizard_progress.dart';
 import '../components/nav/back_triangle_button.dart';
 import '../components/wizard/wizard_step_campaign_confirm.dart';
 import '../components/wizard/wizard_step_campaigns.dart';
-import '../components/wizard/wizard_step_reminder.dart';
+import '../components/wizard/wizard_step_prayer_time.dart';
 import '../components/wizard/wizard_step_welcome.dart';
 import '../layouts/page_scaffold.dart';
 import '../services/wizard_controller.dart';
@@ -119,8 +119,8 @@ class _WizardScreenState extends State<WizardScreen> {
         return WizardStepCampaigns(controller: _controller);
       case WizardStep.campaignConfirm:
         return WizardStepCampaignConfirm(controller: _controller);
-      case WizardStep.reminder:
-        return WizardStepReminder(controller: _controller);
+      case WizardStep.prayerTime:
+        return WizardStepPrayerTime(controller: _controller);
     }
   }
 }

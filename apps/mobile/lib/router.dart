@@ -19,7 +19,7 @@ import 'screens/campaign_prayer_screen.dart';
 import 'screens/campaigns_screen.dart';
 import 'screens/pray_deep_link_screen.dart';
 import 'screens/pray_screen.dart';
-import 'screens/reminders_screen.dart';
+import 'screens/prayer_times_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/wizard_screen.dart';
 import 'services/haptic_route_observer.dart';
@@ -283,14 +283,14 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
-    // Reminders used to be a tab; it now opens from Settings, and from the
-    // home screen's reminder card and call to action. Pushed above the tabs
-    // like Settings, so back returns to wherever it was opened from.
+    // The person's prayer times, by campaign. Opens from Settings, the home
+    // screen and a campaign's details page. Pushed above the tabs like
+    // Settings, so back returns to wherever it was opened from.
     GoRoute(
-      name: 'reminders',
-      path: '/reminders',
+      name: 'prayerTimes',
+      path: '/prayer-times',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (_, _) => const RootPopScope(child: RemindersScreen()),
+      builder: (_, _) => const RootPopScope(child: PrayerTimesScreen()),
     ),
     // Dev-only screens. The Debug button that opens /debug is already hidden in
     // release (see TopNavBar), but the routes themselves were still reachable by

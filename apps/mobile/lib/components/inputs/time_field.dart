@@ -1,8 +1,7 @@
-import 'package:mobile_prayer_tools/theme/app_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive_time_picker.dart';
-import '../misc/hyphenated_text.dart';
+import 'tap_input_field.dart';
 
 class TimeField extends StatelessWidget {
   const TimeField({
@@ -25,23 +24,10 @@ class TimeField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final text = value == null ? '--:--' : value!.format(context);
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          onTap: () => _pick(context),
-          borderRadius: BorderRadius.circular(12),
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: label,
-              suffixIcon: const Icon(Icons.access_time),
-            ),
-            child: HyphenatedText(text, style: AppTypography.bodyMedium),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TapInputField(
+    label: label,
+    text: value == null ? '--:--' : value!.format(context),
+    icon: Icons.access_time,
+    onTap: () => _pick(context),
+  );
 }

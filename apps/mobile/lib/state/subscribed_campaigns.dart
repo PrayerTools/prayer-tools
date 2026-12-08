@@ -11,11 +11,6 @@ import 'prayer_language.dart';
 
 export '../data/db/app_database.dart' show CampaignServerState;
 
-/// The most campaigns one person may pray for at once. The cap is only
-/// user-visible at the point of adding a sixth: see the swap flow in
-/// `campaign_subscription_flow.dart`.
-const int kMaxCampaigns = 5;
-
 /// A campaign the person follows.
 @immutable
 class SubscribedCampaign {
@@ -99,7 +94,6 @@ class SubscribedCampaigns {
   static const empty = SubscribedCampaigns(list: <SubscribedCampaign>[]);
 
   bool get isEmpty => list.isEmpty;
-  bool get isFull => list.length >= kMaxCampaigns;
   bool contains(String slug) => list.any((g) => g.slug == slug);
 
   SubscribedCampaign? bySlug(String slug) {
@@ -181,11 +175,10 @@ class SubscribedCampaignsArea implements OutboxHandler {
   String languageOf(SubscribedCampaign g) => g.language ?? _language.code.value;
 
   /// Follows [campaign] and makes it active. Returns false when it is
-  /// already followed or the cap is reached: callers at the cap offer the
-  /// swap flow instead.
+  /// already followed. Callers add its prayer times straight after
+  /// (`savePrayerTimes`): a followed campaign always has one.
   Future<bool> follow(Campaign campaign) async {
-    final current = state.value;
-    if (current.contains(campaign.slug) || current.isFull) return false;
+    if (state.value.contains(campaign.slug)) return false;
     await _db.transaction(() async {
       await _db
           .into(_db.followedCampaigns)

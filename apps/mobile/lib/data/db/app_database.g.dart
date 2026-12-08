@@ -1157,6 +1157,19 @@ class $CommitmentsTable extends Commitments
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _remindMeta = const VerificationMeta('remind');
+  @override
+  late final GeneratedColumn<bool> remind = GeneratedColumn<bool>(
+    'remind',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("remind" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _startsOnMeta = const VerificationMeta(
     'startsOn',
   );
@@ -1239,6 +1252,7 @@ class $CommitmentsTable extends Commitments
     timezone,
     durationMin,
     paused,
+    remind,
     startsOn,
     endsOn,
     currentEntry,
@@ -1332,6 +1346,12 @@ class $CommitmentsTable extends Commitments
       context.handle(
         _pausedMeta,
         paused.isAcceptableOrUnknown(data['paused']!, _pausedMeta),
+      );
+    }
+    if (data.containsKey('remind')) {
+      context.handle(
+        _remindMeta,
+        remind.isAcceptableOrUnknown(data['remind']!, _remindMeta),
       );
     }
     if (data.containsKey('starts_on')) {
@@ -1436,6 +1456,10 @@ class $CommitmentsTable extends Commitments
         DriftSqlType.bool,
         data['${effectivePrefix}paused'],
       )!,
+      remind: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}remind'],
+      )!,
       startsOn: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}starts_on'],
@@ -1495,7 +1519,14 @@ class Commitment extends DataClass implements Insertable<Commitment> {
   final String time;
   final String timezone;
   final int? durationMin;
+
+  /// Paused on the server: out of coverage and stats. The app never sets it
+  /// (board card "Decide whether app users can pause a prayer time…").
   final bool paused;
+
+  /// Whether this phone reminds the person at this time. Device only: the
+  /// prayer time stays active on the server either way.
+  final bool remind;
   final String? startsOn;
   final String? endsOn;
 
@@ -1521,6 +1552,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
     required this.timezone,
     this.durationMin,
     required this.paused,
+    required this.remind,
     this.startsOn,
     this.endsOn,
     this.currentEntry,
@@ -1559,6 +1591,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
       map['duration_min'] = Variable<int>(durationMin);
     }
     map['paused'] = Variable<bool>(paused);
+    map['remind'] = Variable<bool>(remind);
     if (!nullToAbsent || startsOn != null) {
       map['starts_on'] = Variable<String>(startsOn);
     }
@@ -1598,6 +1631,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
           ? const Value.absent()
           : Value(durationMin),
       paused: Value(paused),
+      remind: Value(remind),
       startsOn: startsOn == null && nullToAbsent
           ? const Value.absent()
           : Value(startsOn),
@@ -1633,6 +1667,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
       timezone: serializer.fromJson<String>(json['timezone']),
       durationMin: serializer.fromJson<int?>(json['durationMin']),
       paused: serializer.fromJson<bool>(json['paused']),
+      remind: serializer.fromJson<bool>(json['remind']),
       startsOn: serializer.fromJson<String?>(json['startsOn']),
       endsOn: serializer.fromJson<String?>(json['endsOn']),
       currentEntry: serializer.fromJson<int?>(json['currentEntry']),
@@ -1657,6 +1692,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
       'timezone': serializer.toJson<String>(timezone),
       'durationMin': serializer.toJson<int?>(durationMin),
       'paused': serializer.toJson<bool>(paused),
+      'remind': serializer.toJson<bool>(remind),
       'startsOn': serializer.toJson<String?>(startsOn),
       'endsOn': serializer.toJson<String?>(endsOn),
       'currentEntry': serializer.toJson<int?>(currentEntry),
@@ -1679,6 +1715,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
     String? timezone,
     Value<int?> durationMin = const Value.absent(),
     bool? paused,
+    bool? remind,
     Value<String?> startsOn = const Value.absent(),
     Value<String?> endsOn = const Value.absent(),
     Value<int?> currentEntry = const Value.absent(),
@@ -1698,6 +1735,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
     timezone: timezone ?? this.timezone,
     durationMin: durationMin.present ? durationMin.value : this.durationMin,
     paused: paused ?? this.paused,
+    remind: remind ?? this.remind,
     startsOn: startsOn.present ? startsOn.value : this.startsOn,
     endsOn: endsOn.present ? endsOn.value : this.endsOn,
     currentEntry: currentEntry.present ? currentEntry.value : this.currentEntry,
@@ -1727,6 +1765,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
           ? data.durationMin.value
           : this.durationMin,
       paused: data.paused.present ? data.paused.value : this.paused,
+      remind: data.remind.present ? data.remind.value : this.remind,
       startsOn: data.startsOn.present ? data.startsOn.value : this.startsOn,
       endsOn: data.endsOn.present ? data.endsOn.value : this.endsOn,
       currentEntry: data.currentEntry.present
@@ -1755,6 +1794,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
           ..write('timezone: $timezone, ')
           ..write('durationMin: $durationMin, ')
           ..write('paused: $paused, ')
+          ..write('remind: $remind, ')
           ..write('startsOn: $startsOn, ')
           ..write('endsOn: $endsOn, ')
           ..write('currentEntry: $currentEntry, ')
@@ -1779,6 +1819,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
     timezone,
     durationMin,
     paused,
+    remind,
     startsOn,
     endsOn,
     currentEntry,
@@ -1802,6 +1843,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
           other.timezone == this.timezone &&
           other.durationMin == this.durationMin &&
           other.paused == this.paused &&
+          other.remind == this.remind &&
           other.startsOn == this.startsOn &&
           other.endsOn == this.endsOn &&
           other.currentEntry == this.currentEntry &&
@@ -1823,6 +1865,7 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
   final Value<String> timezone;
   final Value<int?> durationMin;
   final Value<bool> paused;
+  final Value<bool> remind;
   final Value<String?> startsOn;
   final Value<String?> endsOn;
   final Value<int?> currentEntry;
@@ -1843,6 +1886,7 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     this.timezone = const Value.absent(),
     this.durationMin = const Value.absent(),
     this.paused = const Value.absent(),
+    this.remind = const Value.absent(),
     this.startsOn = const Value.absent(),
     this.endsOn = const Value.absent(),
     this.currentEntry = const Value.absent(),
@@ -1864,6 +1908,7 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     required String timezone,
     this.durationMin = const Value.absent(),
     this.paused = const Value.absent(),
+    this.remind = const Value.absent(),
     this.startsOn = const Value.absent(),
     this.endsOn = const Value.absent(),
     this.currentEntry = const Value.absent(),
@@ -1890,6 +1935,7 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     Expression<String>? timezone,
     Expression<int>? durationMin,
     Expression<bool>? paused,
+    Expression<bool>? remind,
     Expression<String>? startsOn,
     Expression<String>? endsOn,
     Expression<int>? currentEntry,
@@ -1911,6 +1957,7 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
       if (timezone != null) 'timezone': timezone,
       if (durationMin != null) 'duration_min': durationMin,
       if (paused != null) 'paused': paused,
+      if (remind != null) 'remind': remind,
       if (startsOn != null) 'starts_on': startsOn,
       if (endsOn != null) 'ends_on': endsOn,
       if (currentEntry != null) 'current_entry': currentEntry,
@@ -1934,6 +1981,7 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     Value<String>? timezone,
     Value<int?>? durationMin,
     Value<bool>? paused,
+    Value<bool>? remind,
     Value<String?>? startsOn,
     Value<String?>? endsOn,
     Value<int?>? currentEntry,
@@ -1955,6 +2003,7 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
       timezone: timezone ?? this.timezone,
       durationMin: durationMin ?? this.durationMin,
       paused: paused ?? this.paused,
+      remind: remind ?? this.remind,
       startsOn: startsOn ?? this.startsOn,
       endsOn: endsOn ?? this.endsOn,
       currentEntry: currentEntry ?? this.currentEntry,
@@ -2008,6 +2057,9 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     if (paused.present) {
       map['paused'] = Variable<bool>(paused.value);
     }
+    if (remind.present) {
+      map['remind'] = Variable<bool>(remind.value);
+    }
     if (startsOn.present) {
       map['starts_on'] = Variable<String>(startsOn.value);
     }
@@ -2047,6 +2099,7 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
           ..write('timezone: $timezone, ')
           ..write('durationMin: $durationMin, ')
           ..write('paused: $paused, ')
+          ..write('remind: $remind, ')
           ..write('startsOn: $startsOn, ')
           ..write('endsOn: $endsOn, ')
           ..write('currentEntry: $currentEntry, ')
@@ -3799,6 +3852,7 @@ typedef $$CommitmentsTableCreateCompanionBuilder =
       required String timezone,
       Value<int?> durationMin,
       Value<bool> paused,
+      Value<bool> remind,
       Value<String?> startsOn,
       Value<String?> endsOn,
       Value<int?> currentEntry,
@@ -3821,6 +3875,7 @@ typedef $$CommitmentsTableUpdateCompanionBuilder =
       Value<String> timezone,
       Value<int?> durationMin,
       Value<bool> paused,
+      Value<bool> remind,
       Value<String?> startsOn,
       Value<String?> endsOn,
       Value<int?> currentEntry,
@@ -3898,6 +3953,11 @@ class $$CommitmentsTableFilterComposer
 
   ColumnFilters<bool> get paused => $composableBuilder(
     column: $table.paused,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get remind => $composableBuilder(
+    column: $table.remind,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4001,6 +4061,11 @@ class $$CommitmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get remind => $composableBuilder(
+    column: $table.remind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get startsOn => $composableBuilder(
     column: $table.startsOn,
     builder: (column) => ColumnOrderings(column),
@@ -4086,6 +4151,9 @@ class $$CommitmentsTableAnnotationComposer
   GeneratedColumn<bool> get paused =>
       $composableBuilder(column: $table.paused, builder: (column) => column);
 
+  GeneratedColumn<bool> get remind =>
+      $composableBuilder(column: $table.remind, builder: (column) => column);
+
   GeneratedColumn<String> get startsOn =>
       $composableBuilder(column: $table.startsOn, builder: (column) => column);
 
@@ -4152,6 +4220,7 @@ class $$CommitmentsTableTableManager
                 Value<String> timezone = const Value.absent(),
                 Value<int?> durationMin = const Value.absent(),
                 Value<bool> paused = const Value.absent(),
+                Value<bool> remind = const Value.absent(),
                 Value<String?> startsOn = const Value.absent(),
                 Value<String?> endsOn = const Value.absent(),
                 Value<int?> currentEntry = const Value.absent(),
@@ -4172,6 +4241,7 @@ class $$CommitmentsTableTableManager
                 timezone: timezone,
                 durationMin: durationMin,
                 paused: paused,
+                remind: remind,
                 startsOn: startsOn,
                 endsOn: endsOn,
                 currentEntry: currentEntry,
@@ -4194,6 +4264,7 @@ class $$CommitmentsTableTableManager
                 required String timezone,
                 Value<int?> durationMin = const Value.absent(),
                 Value<bool> paused = const Value.absent(),
+                Value<bool> remind = const Value.absent(),
                 Value<String?> startsOn = const Value.absent(),
                 Value<String?> endsOn = const Value.absent(),
                 Value<int?> currentEntry = const Value.absent(),
@@ -4214,6 +4285,7 @@ class $$CommitmentsTableTableManager
                 timezone: timezone,
                 durationMin: durationMin,
                 paused: paused,
+                remind: remind,
                 startsOn: startsOn,
                 endsOn: endsOn,
                 currentEntry: currentEntry,

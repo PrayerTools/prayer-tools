@@ -103,7 +103,13 @@ class Commitments extends Table {
   TextColumn get time => text()();
   TextColumn get timezone => text()();
   IntColumn get durationMin => integer().nullable()();
+  /// Paused on the server: out of coverage and stats. The app never sets it
+  /// (board card "Decide whether app users can pause a prayer time…").
   BoolColumn get paused => boolean().withDefault(const Constant(false))();
+
+  /// Whether this phone reminds the person at this time. Device only: the
+  /// prayer time stays active on the server either way.
+  BoolColumn get remind => boolean().withDefault(const Constant(true))();
   TextColumn get startsOn => text().nullable()();
   TextColumn get endsOn => text().nullable()();
 
@@ -182,7 +188,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'prayer_tools'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -192,6 +198,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(followedCampaigns, followedCampaigns.advancedOn);
         await m.addColumn(commitments, commitments.advancedOn);
       }
+      if (from < 3) await m.addColumn(commitments, commitments.remind);
     },
   );
 

@@ -47,33 +47,55 @@ void main() {
     expect(h.account.callsOf('patchCommitment'), isEmpty);
   });
 
-  test('pausing sends a PATCH with the pause', () async {
+  test('the reminder switch stays on the device', () async {
     await h.campaigns.follow(campaign());
     await h.prayerTimes.add(_time('t1'));
     await h.send();
-    await h.prayerTimes.setPaused('t1', true);
+    await h.prayerTimes.setRemind('t1', false);
     await h.send();
-    final patch = h.account.callsOf('patchCommitment').single;
-    expect((patch.body as Map)['paused'], true);
-    expect((patch.body as Map)['id'], 'server-0');
+    expect(h.prayerTimes.value.single.remind, isFalse);
+    expect(h.account.callsOf('patchCommitment'), isEmpty);
   });
 
-  test(
-    'moving a prayer time to another campaign removes it and adds a new one',
-    () async {
-      await h.campaigns.follow(campaign());
-      await h.campaigns.follow(campaign(site: 'pray-lyon', id: 'c-2'));
-      await h.prayerTimes.add(_time('t1'));
-      await h.send();
-      await h.prayerTimes.update(
-        h.prayerTimes.value.single.copyWith(campaignKey: 'pray-lyon~2027'),
-      );
-      await h.send();
-      expect(h.account.callsOf('deleteCommitment').single.site, 'pray-paris');
-      expect(h.account.callsOf('postCommitment').last.site, 'pray-lyon');
-      expect(h.prayerTimes.value.single.campaignKey, 'pray-lyon~2027');
-    },
-  );
+  test('a change sends the rule and its time zone, never a pause', () async {
+    await h.campaigns.follow(campaign());
+    await h.prayerTimes.add(_time('t1'));
+    await h.send();
+    await h.prayerTimes.update(
+      h.prayerTimes.value.single.copyWith(
+        time: '06:15',
+        timezone: 'America/New_York',
+        remind: false,
+      ),
+    );
+    await h.send();
+    final body = h.account.callsOf('patchCommitment').single.body as Map;
+    expect(body['time'], '06:15');
+    expect(body['timezone'], 'America/New_York');
+    expect(body.containsKey('paused'), isFalse);
+    expect(h.prayerTimes.value.single.remind, isFalse);
+  });
+
+  test("the server's changes keep the device's reminder switch", () async {
+    await h.campaigns.follow(campaign());
+    await h.prayerTimes.add(_time('t1'));
+    await h.send();
+    await h.prayerTimes.setRemind('t1', false);
+    final t = h.prayerTimes.value.single;
+    await h.prayerTimes.merge('pray-paris~2027', [
+      {
+        'id': t.serverId,
+        'kind': 'recurring',
+        'frequency': 'daily',
+        'days_of_week': <int>[],
+        'time': '21:00',
+        'timezone': 'Europe/Paris',
+      },
+    ]);
+    final merged = h.prayerTimes.value.single;
+    expect(merged.time, '21:00');
+    expect(merged.remind, isFalse);
+  });
 
   test('leaving a campaign removes its prayer times, and leaving the last '
       'campaign of a site leaves the site', () async {

@@ -34,7 +34,9 @@ class AppStrings {
 
   String get searchCampaigns => 'Search Campaigns';
 
-  String get reminders => 'Reminders';
+  String get prayerTimes => 'Prayer times';
+
+  String get yourPrayerTimes => 'Your prayer times';
 
   String get settings => 'Settings';
 
@@ -60,8 +62,6 @@ class AppStrings {
   String get appearance => 'Appearance';
 
   String get campaignsTab => 'Campaigns';
-
-  String get setReminder => 'Set reminder';
 
   String get pauseAndPray => 'Pause & Pray';
 
@@ -121,9 +121,26 @@ class AppStrings {
     return '$_temp0';
   }
 
-  String get newReminder => 'New reminder';
+  String get newPrayerTime => 'New prayer time';
 
-  String get editReminder => 'Edit reminder';
+  String get editPrayerTime => 'Edit prayer time';
+
+  String signUpToPray(String name) => 'When will you pray for $name?';
+
+  String prayerTimeNumber(int n) => 'Prayer time $n';
+
+  String get addAnotherTime => 'Add another time';
+
+  String get addATime => 'Add a time';
+
+  String get removeThisTime => 'Remove this time';
+
+  String get timezone => 'Time zone';
+
+  String get remindMeOnThisPhone => 'Remind me on this phone';
+
+  String get notificationsAreOff =>
+      'Notifications are off, so no reminder will appear.';
 
   String get save => 'Save';
 
@@ -156,8 +173,6 @@ class AppStrings {
 
   String minutesLabel(int minutes) =>
       minutes == 1 ? '1 minute' : '$minutes minutes';
-
-  String get noRemindersYet => 'No reminders yet';
 
   String get reminderNotificationTitle => 'Time to pray';
 
@@ -194,7 +209,7 @@ class AppStrings {
   String get wizardWelcomeTitle => 'Welcome to Prayer.Tools';
 
   String get wizardWelcomeBody =>
-      'Prayer.Tools helps you join prayer campaigns for places and peoples. We\'ll help you choose a campaign, set a reminder, and stay in the loop.';
+      'Prayer.Tools helps you join prayer campaigns for places and peoples. We\'ll help you choose a campaign and a time to pray.';
 
   String get wizardGetStarted => 'Get started';
 
@@ -205,12 +220,12 @@ class AppStrings {
   }
 
   String get wizardConfirmCampaignBody =>
-      'We\'ll show you prayer content and reminders for this campaign. You can change this later.';
+      'We\'ll show you this campaign\'s prayers. Next, choose when you\'ll pray. You can change this later.';
 
-  String get wizardSetReminderTitle => 'Set a prayer reminder';
+  String get wizardPrayerTimeTitle => 'Choose a time to pray';
 
-  String get wizardSetReminderBody =>
-      'We\'ll send you a gentle nudge at the time you choose. You can skip this and add reminders later.';
+  String wizardPrayerTimeBody(String name) =>
+      'When will you pray for $name? We can remind you on this phone.';
 
   String get back => 'Back';
 
@@ -251,23 +266,9 @@ class AppStrings {
 
   String get cancel => 'Cancel';
 
-  String addCampaignConfirm(String name) {
-    return 'Do you want to start praying for $name?';
-  }
-
   String get chooseCampaign => 'Choose a campaign';
 
   String get addAnotherCampaign => 'Add another campaign';
-
-  String campaignLimitTitle(num count) {
-    return 'You are praying for $count campaigns';
-  }
-
-  String campaignLimitBody(String name) {
-    return 'That is as many as you can pray for at once. To add $name, choose one to stop praying for.';
-  }
-
-  String get swapCampaignAction => 'Swap';
 
   String removeCampaignTitle(String name) {
     return 'Stop praying for $name?';
@@ -276,22 +277,23 @@ class AppStrings {
   String get removeCampaignBody =>
       'They will be removed from your home screen. You can add them again at any time.';
 
-  String removeCampaignReminders(num count) {
+  String lastPrayerTimeIntro(String name) =>
+      'This is your last prayer time for $name.';
+
+  String removeCampaignPrayerTimes(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Its $count reminders will be deleted.',
-      one: 'Its reminder will be deleted.',
+      other: 'Its $count prayer times will be deleted.',
+      one: 'Its prayer time will be deleted.',
     );
     return '$_temp0';
   }
 
   String get stopPraying => 'Stop praying';
 
-  String get noCampaignsForReminder =>
-      'Choose a campaign before setting a reminder.';
-
-  String get reminderCampaign => 'Campaign';
+  String get noCampaignsForPrayerTime =>
+      'Choose a campaign to sign up for a prayer time.';
 
   String reminderNotificationBodyForGroup(String name) {
     return 'Open Prayer.Tools to pray for $name.';

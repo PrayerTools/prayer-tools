@@ -17,9 +17,6 @@ class WizardStepCampaignConfirm extends StatelessWidget {
 
   final WizardController controller;
 
-  Future<void> _onContinue(BuildContext context) =>
-      controller.confirmCandidateCampaign();
-
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
@@ -50,7 +47,7 @@ class WizardStepCampaignConfirm extends StatelessWidget {
         trailing: ActionButton(
           label: l.continueLabel,
           color: ActionButtonColor.secondary,
-          onPressed: () => _onContinue(context),
+          onPressed: () => controller.confirmCandidateCampaign(context),
         ),
       ),
     );

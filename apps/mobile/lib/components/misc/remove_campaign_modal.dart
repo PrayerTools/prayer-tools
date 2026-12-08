@@ -5,20 +5,26 @@ import '../buttons/action_button.dart';
 import 'action_modal.dart';
 
 /// Confirms that the user wants to stop praying for a campaign, naming the
-/// reminders that go with it. Removing is not undoable in-app — it deletes
-/// those reminders and unsubscribes on the server — so the count is spelled out
-/// rather than left for the user to remember.
+/// prayer times that go with it. Removing is not undoable in-app — it deletes
+/// those times and leaves the campaign on the server — so the count is spelled
+/// out rather than left for the user to remember.
+///
+/// [lastTime]: asked because the user is deleting the campaign's last prayer
+/// time, which a followed campaign can't be without.
 ///
 /// Returns true when the user confirms.
 Future<bool> showRemoveCampaignModal(
   BuildContext context, {
   required String name,
-  required int reminderCount,
+  required int prayerTimeCount,
+  bool lastTime = false,
 }) async {
   final l10n = AppStrings.of(context);
   final message = [
+    if (lastTime) l10n.lastPrayerTimeIntro(name),
     l10n.removeCampaignTitle(name),
-    if (reminderCount > 0) l10n.removeCampaignReminders(reminderCount),
+    if (prayerTimeCount > 0 && !lastTime)
+      l10n.removeCampaignPrayerTimes(prayerTimeCount),
     l10n.removeCampaignBody,
   ].join('\n\n');
 
