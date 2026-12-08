@@ -1,3 +1,4 @@
+import 'package:mobile_prayer_tools/theme/app_palette.dart';
 import 'package:mobile_prayer_tools/theme/app_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,7 @@ class SelectField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return DropdownButtonFormField<T>(
       initialValue: value,
       items: items,
@@ -55,7 +57,12 @@ class SelectField<T> extends StatelessWidget {
         hintText: hint,
       ),
       icon: const Icon(Icons.expand_more),
-      style: AppTypography.bodyMedium,
+      // The style replaces the field's default text style, so it carries the
+      // palette's text colour: without one the value and the menu items are
+      // drawn white, which vanishes on a light surface.
+      style: AppTypography.bodyMedium.copyWith(color: p.text),
+      iconEnabledColor: p.textMuted,
+      dropdownColor: p.surface,
     );
   }
 }
