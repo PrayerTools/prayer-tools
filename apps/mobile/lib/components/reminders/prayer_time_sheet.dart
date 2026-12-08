@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/campaign.dart';
 import '../../models/prayer_time.dart';
+import '../../services/campaign_names.dart';
 import '../../services/campaign_subscription_flow.dart';
 import '../../state/app_state.dart';
 import '../../state/subscribed_campaigns.dart';
 import '../../strings/app_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
+import '../../theme/campaign_theme.dart';
 import '../inputs/select_field.dart';
 import '../misc/hyphenated_text.dart';
 import 'exact_alarm_permission_prompt.dart';
@@ -132,18 +134,25 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
         ),
         child: key == null
             ? const SizedBox.shrink()
-            : PrayerTimeForm(
-                // A new campaign starts the times afresh: its days and
-                // lengths may differ, and a start-now one takes one time.
-                key: ValueKey(key),
-                campaignKey: key,
-                campaign: campaign,
-                initial: widget.existing,
-                title: campaign == null ? null : l.signUpToPray(campaign.name),
-                saveLabel: campaign == null ? null : l.signUp,
-                campaignField: _campaignField(l),
-                onSaved: _onSaved,
-                onDelete: widget.existing == null ? null : _onDelete,
+            // In the campaign's colours, as on its own page, changing with
+            // the choice of campaign.
+            : CampaignTheme(
+                brand: campaign?.brandColor ?? campaignBrandFor(key),
+                child: PrayerTimeForm(
+                  // A new campaign starts the times afresh: its days and
+                  // lengths may differ, and a start-now one takes one time.
+                  key: ValueKey(key),
+                  campaignKey: key,
+                  campaign: campaign,
+                  initial: widget.existing,
+                  title: campaign == null
+                      ? null
+                      : l.signUpToPray(campaign.name),
+                  saveLabel: campaign == null ? null : l.signUp,
+                  campaignField: _campaignField(l),
+                  onSaved: _onSaved,
+                  onDelete: widget.existing == null ? null : _onDelete,
+                ),
               ),
       ),
     );
