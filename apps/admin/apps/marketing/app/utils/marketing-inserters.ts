@@ -5,6 +5,7 @@
 //   saved blocks from its own library. Each inserter is a toolbar button that
 //   either opens the host's picker or lists items in a menu, and hands back
 //   Tiptap content to insert at the cursor.
+// - `registerMarketingImageUpload`: stores images pasted into the editor.
 import type { Component } from 'vue'
 import type { Extensions, JSONContent } from '@tiptap/vue-3'
 
@@ -50,6 +51,20 @@ export function registerMarketingInserter(inserter: MarketingInserter): void {
 
 export function getMarketingInserters(): MarketingInserter[] {
   return [..._inserters].sort((a, b) => (a.order ?? 100) - (b.order ?? 100))
+}
+
+/** Stores an image pasted into the email editor and returns its public URL. */
+export type MarketingImageUpload = (file: File) => Promise<{ url: string, alt?: string }>
+
+let _imageUpload: MarketingImageUpload | null = null
+
+/** Without one, the editor ignores pasted image files. */
+export function registerMarketingImageUpload(upload: MarketingImageUpload): void {
+  _imageUpload = upload
+}
+
+export function getMarketingImageUpload(): MarketingImageUpload | null {
+  return _imageUpload
 }
 
 const _extensions = new Map<string, Extensions>()

@@ -19,6 +19,7 @@ import { ptLibraryEditableBy, ptLibraryMeta, ptSaveLibraryDraft } from '../serve
 import { ptTranslate } from '../server/utils/pt-translate'
 import { ptProcessImage } from '../server/utils/pt-images'
 import { ptFetchImage } from '../server/utils/pt-fetch-image'
+import { ptImageUploadUrl } from '../server/utils/pt-image-upload'
 import { adminLink, audit, blocksDoc, blocksInput, CONTENT_GUIDANCE, docBlocks, idInput, INEXACT_NOTE, inSite, langInput, orgInput, result, run, siteLanguage, SITE_APP, withText } from './pt-mcp-helpers'
 
 const MAX_DAYS = 31
@@ -384,6 +385,26 @@ const addImageTool = defineMcpTool({
   })
 })
 
+const beginImageUploadTool = defineMcpTool({
+  name: 'begin_image_upload',
+  title: 'Upload Image',
+  description: 'Add an image file from your computer (JPEG, PNG, WebP, GIF or AVIF, up to 12 MB) to your image library. Returns a one-hour uploadUrl: PUT the raw bytes to it with the file\'s Content-Type, e.g. `curl -X PUT -H \'Content-Type: image/png\' --data-binary @<path> "<uploadUrl>"`. The response is JSON with the image\'s `id` and `url`: use the url as an image block\'s src in an email, or the id as an image block\'s assetId in prayer content. Use only images the champion has the right to use, and describe them for people who can\'t see them.',
+  scope: 'pt.library.write',
+  input: z.object({
+    alt: z.string().min(1).max(500).describe('What the image shows, for people who can\'t see it.'),
+    language: languageCode.default('en').describe('Language of the alt text.'),
+    credit: z.string().max(200).optional().describe('Photographer or source.')
+  }).strict(),
+  handler: (input, ctx) => run(async () => {
+    const upload = ptImageUploadUrl(ctx.auth.userId, { alt: input.alt.trim(), lang: input.language ?? 'en', credit: input.credit?.trim() || null })
+    return result('PUT the image to uploadUrl; the response has its id and url.', {
+      uploadUrl: upload.url,
+      method: 'PUT',
+      expiresAt: upload.expiresAt.toISOString()
+    })
+  })
+})
+
 export const contentTools = [
   searchLibrariesTool,
   getLibraryTool,
@@ -397,5 +418,6 @@ export const contentTools = [
   createLibraryTool,
   writeLibraryTool,
   listImagesTool,
-  addImageTool
+  addImageTool,
+  beginImageUploadTool
 ]

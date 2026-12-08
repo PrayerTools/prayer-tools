@@ -3,7 +3,8 @@ import type { Editor, JSONContent } from '@tiptap/vue-3'
 import TextAlign from '@tiptap/extension-text-align'
 import type { EditorToolbarItem } from '@nuxt/ui'
 import type { MarketingDoc, MarketingVariable } from '../utils/marketing-ui'
-import { getMarketingExtensions, getMarketingInserters, marketingFitContent, type MarketingInsert, type MarketingInsertItem, type MarketingInserter } from '../utils/marketing-inserters'
+import type { EditorView } from '@tiptap/pm/view'
+import { getMarketingExtensions, getMarketingImageUpload, getMarketingInserters, marketingFitContent, type MarketingInsert, type MarketingInsertItem, type MarketingInserter } from '../utils/marketing-inserters'
 
 const props = withDefaults(defineProps<{
   variables?: MarketingVariable[]
@@ -96,6 +97,31 @@ function onPicked(ins: MarketingInserter, picked: unknown) {
   if (pickerEditor && ins.picker) insertContent(pickerEditor, ins.picker.toInsert(picked as never))
 }
 
+// Pasted image files are uploaded through the host and inserted where the cursor is once stored.
+const imageUpload = getMarketingImageUpload()
+const editorProps = {
+  handlePaste(view: EditorView, event: ClipboardEvent) {
+    const files = [...(event.clipboardData?.files ?? [])].filter(f => f.type.startsWith('image/'))
+    if (!files.length || !imageUpload || props.disabled) return false
+    event.preventDefault()
+    for (const file of files) void pasteImage(view, file, imageUpload)
+    return true
+  }
+}
+
+async function pasteImage(view: EditorView, file: File, upload: NonNullable<typeof imageUpload>) {
+  const pending = toast.add({ title: 'Uploading image…', icon: 'i-lucide-loader-circle', color: 'neutral', duration: 0 })
+  try {
+    const { url, alt } = await upload(file)
+    const node = view.state.schema.nodes.image?.create({ src: url, alt: alt ?? '' })
+    if (node && !view.isDestroyed) view.dispatch(view.state.tr.replaceSelectionWith(node).scrollIntoView())
+  } catch (err) {
+    toast.add({ title: 'The image could not be uploaded.', description: err instanceof Error ? err.message : undefined, icon: 'i-lucide-circle-alert', color: 'error' })
+  } finally {
+    toast.remove(pending.id)
+  }
+}
+
 function insertContent(editor: Editor, insert: MarketingInsert) {
   if (props.disabled) return
   const { schema } = editor
@@ -132,6 +158,7 @@ function insertContent(editor: Editor, insert: MarketingInsert) {
       placeholder="Write your email…"
       :extensions="extensions"
       :image="image"
+      :editor-props="editorProps"
       :editable="!props.disabled"
       :text-direction="props.dir"
       :ui="{ base: 'px-4 py-3 prose-sm max-w-none focus:outline-none min-h-64' }"

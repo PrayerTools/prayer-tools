@@ -2,7 +2,7 @@
 // (verses, videos, audio, buttons, tables, columns, colors, alignment), which
 // the shared renderer sends in email, and adds images and blocks from the
 // personal library to it.
-import { registerMarketingExtensions, registerMarketingInserter } from '#marketing'
+import { registerMarketingExtensions, registerMarketingImageUpload, registerMarketingInserter } from '#marketing'
 import { toEmailEditorContent, type EmailEditorChange } from '@prayertools/shared/tiptap'
 import type { TiptapDoc } from '@prayertools/shared/db/schema'
 import PtImagePicker from '../components/PtImagePicker.vue'
@@ -25,6 +25,12 @@ export default defineNuxtPlugin(() => {
       component: PtImagePicker,
       toInsert: (picked: { url: string, alt: string }) => ({ content: [{ type: 'image', attrs: { src: picked.url, alt: picked.alt } }] })
     }
+  })
+  registerMarketingImageUpload(async (file) => {
+    const form = new FormData()
+    form.append('file', file)
+    const res = await $fetch<{ asset: { url: string } }>('/api/pt/assets', { method: 'POST', body: form })
+    return { url: res.asset.url }
   })
   registerMarketingInserter({
     id: 'pt-blocks',
