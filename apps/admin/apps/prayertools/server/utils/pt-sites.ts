@@ -7,8 +7,8 @@ import { containsBlockedWord } from '@prayertools/shared/moderation'
 import { PLATFORM_NAME, sendingAddressTaken, siteNameError, siteSlugError, slugOfAnotherOrg, type SiteNameError, type SiteSlugError } from '@prayertools/shared/site-names'
 import { isLanguage, isUiLanguage, LANGUAGES } from '@prayertools/shared/languages'
 import { isValidTimezone } from '@prayertools/shared/dates'
-import { ensureSystemUser, upsertContact } from '@prayertools/shared/crm'
-import { accountById, linkContactToAccount } from '@prayertools/shared/accounts'
+import { ensureSystemUser } from '@prayertools/shared/crm'
+import { accountById, tagChampion } from '@prayertools/shared/accounts'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { jsonb, pgArray } from '@prayertools/shared/db/json'
 import { forwardEvent } from '@prayertools/shared/statinator'
@@ -163,12 +163,7 @@ export async function ptAddChampionToStaffCrm(userId: string): Promise<void> {
   if (!account?.email) return
   const email = account.email
   const staffOrgId = await ptStaffOrgId()
-  await withOrg(db as never, staffOrgId, async (tx) => {
-    const { contactId } = await upsertContact(tx, { email, name: account.display_name, data: { pt_role: 'champion' }, source: 'site creation', actorLabel: 'prayer.tools' })
-    await linkContactToAccount(tx, contactId, account)
-    await tx.insertInto('records_field_entries' as never).values({ record_id: contactId, field_key: 'tags', payload: jsonb({ value: 'champion' }), normalized_value: 'champion' } as never)
-      .onConflict(oc => oc.doNothing()).execute()
-  })
+  await withOrg(db as never, staffOrgId, tx => tagChampion(tx, { ...account, email }, 'site creation'))
 }
 
 export const PT_LANGUAGE_OPTIONS = LANGUAGES.map(l => ({ value: l.code, label: `${l.name} — ${l.native}` }))

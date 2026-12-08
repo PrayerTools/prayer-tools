@@ -7,7 +7,8 @@
 import { sql } from 'kysely'
 import { withOrg, type Db, type Tx } from './db/scope'
 import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, takeAuthCode, type AuthCode } from './auth-codes'
-import { normalizeEmail, primaryEmailOf, replaceContactEmail, setContactName } from './crm'
+import { CHAMPION_TAG, normalizeEmail, primaryEmailOf, replaceContactEmail, setContactName, upsertContact } from './crm'
+import { jsonb } from './db/json'
 import { isLanguage } from './languages'
 import { enqueue } from './jobs'
 
@@ -256,6 +257,15 @@ export async function linkContactToAccount(tx: Tx, contactId: string, account: A
   if (holder && holder.id !== contactId) return
   if (!holder) await tx.updateTable('records_entries').set({ user_id: account.id }).where('id', '=', contactId).where('user_id', 'is', null).execute()
   await syncContactFromAccount(tx, contactId, account)
+}
+
+// Champions are contacts in the staff org's CRM, tagged for platform mailings.
+// Runs inside the staff org.
+export async function tagChampion(tx: Tx, account: Account & { email: string }, source: string): Promise<void> {
+  const { contactId } = await upsertContact(tx, { email: account.email, name: account.display_name, data: { pt_role: 'champion' }, source, actorLabel: 'prayer.tools' })
+  await linkContactToAccount(tx, contactId, account)
+  await tx.insertInto('records_field_entries' as never).values({ record_id: contactId, field_key: 'tags', payload: jsonb({ value: CHAMPION_TAG }), normalized_value: CHAMPION_TAG } as never)
+    .onConflict(oc => oc.doNothing()).execute()
 }
 
 // Copies the account's name and address onto its contact in each of the
