@@ -57,8 +57,6 @@ class AppStrings {
 
   String get search => 'Search';
 
-  String get browseCampaigns => 'Browse campaigns';
-
   String get appearance => 'Appearance';
 
   String get campaignsTab => 'Campaigns';

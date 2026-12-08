@@ -45,18 +45,7 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             spacing: AppSpacing.xxl,
             children: [
-              // The map button belongs with the campaigns, so it sits
-              // closer to them than to the reminders below.
-              Column(
-                spacing: AppSpacing.lg,
-                children: [
-                  _campaignsCardOrCTA(),
-                  UniformScale(
-                    scale: designScaleOf(context),
-                    child: const _BrowseCampaignsButton(),
-                  ),
-                ],
-              ),
+              _campaignsCardOrCTA(),
               UniformScale(
                 scale: designScaleOf(context),
                 child: _reminderSection(),
@@ -68,8 +57,7 @@ class HomeScreen extends StatelessWidget {
     }
     // A tablet's screen is tall enough that the phone layout left about a
     // third of it empty below the reminders. The cards stay at the top and the
-    // map button and reminders rest against the bottom, with the space between
-    // them. Like the phone layout it never scrolls.
+    // reminders rest against the bottom, with the space between them. Like the phone layout it never scrolls.
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const NeverScrollableScrollPhysics(),
@@ -90,13 +78,7 @@ class HomeScreen extends StatelessWidget {
                 // keeps the phone design's proportions.
                 UniformScale(
                   scale: designScaleOf(context),
-                  child: Column(
-                    spacing: AppSpacing.lg,
-                    children: [
-                      const _BrowseCampaignsButton(),
-                      _reminderSection(),
-                    ],
-                  ),
+                  child: _reminderSection(),
                 ),
               ],
             ),
@@ -169,21 +151,6 @@ class HomeScreen extends StatelessWidget {
     SharePlus.instance.share(
       // iPads require a popover anchor; the modal reports where it was.
       ShareParams(text: text, sharePositionOrigin: origin),
-    );
-  }
-}
-
-/// Opens the Campaigns tab. Takes the place of DOXA's map button, which is
-/// left out for now.
-class _BrowseCampaignsButton extends StatelessWidget {
-  const _BrowseCampaignsButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return CtaButton(
-      label: AppStrings.of(context).browseCampaigns,
-      leadingIcon: const AppIcon(AppIconName.search),
-      onPressed: () => context.go('/campaigns'),
     );
   }
 }
