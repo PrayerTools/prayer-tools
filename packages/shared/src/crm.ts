@@ -25,7 +25,8 @@ export const PURPOSE_GO_NEWS = 'go_news'
 // Prayer.Tools updates to champions, held in the staff org. Opt-out: every
 // champion gets them until they unsubscribe.
 export const PURPOSE_CHAMPION_UPDATES = 'champion_updates'
-export const OPT_OUT_PURPOSES = [PURPOSE_CHAMPION_UPDATES]
+export const PURPOSE_STAFF_UPDATES = 'staff_updates'
+export const OPT_OUT_PURPOSES = [PURPOSE_CHAMPION_UPDATES, PURPOSE_STAFF_UPDATES]
 export const CHAMPION_TAG = 'champion'
 export const customPurpose = (key: string) => `custom:${key}`
 

@@ -5,7 +5,7 @@
 // app registers it at boot; the worker passes it to `processMarketing`.
 import { sql } from 'kysely'
 import { platformConfig } from './config'
-import { CHAMPION_TAG, customPurpose, OPT_OUT_PURPOSES, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, PURPOSE_SITE_UPDATES, setConsent } from './crm'
+import { CHAMPION_TAG, customPurpose, OPT_OUT_PURPOSES, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, PURPOSE_SITE_UPDATES, PURPOSE_STAFF_UPDATES, setConsent } from './crm'
 import type { PtCampaignTable, TiptapDoc } from './db/schema'
 import type { Tx } from './db/scope'
 import { suppressedAmong } from './email/suppression'
@@ -368,8 +368,8 @@ export async function isCampaignSite(tx: Tx, orgId: string): Promise<boolean> {
   return !!await tx.selectFrom('pt_site').select('org_id').where('org_id', '=', orgId).executeTakeFirst()
 }
 
-// prayer.tools' services for the generic host, News from Prayer.Tools and
-// champions as the audiences, and the Prayer.Tools look.
+// prayer.tools' services for the generic host, News from Prayer.Tools,
+// champions and the org's admins as the audiences, and the Prayer.Tools look.
 export const ptOrgMarketingOptions = {
   personalAppId: ptMarketingHost.personalAppId,
   secret: ptMarketingHost.secret,
@@ -394,7 +394,8 @@ export const ptOrgMarketingOptions = {
   audiences() {
     return [
       { key: PURPOSE_PLATFORM_NEWS, label: 'News from Prayer.Tools', description: 'Everyone who opted in to News from Prayer.Tools.', purpose: PURPOSE_PLATFORM_NEWS },
-      { key: 'champions', label: 'Champions', description: 'Everyone who has created a site, unless they unsubscribed from updates for champions.', purpose: PURPOSE_CHAMPION_UPDATES, tag: CHAMPION_TAG }
+      { key: 'champions', label: 'Champions', description: 'Everyone who has created a site, unless they unsubscribed from updates for champions.', purpose: PURPOSE_CHAMPION_UPDATES, tag: CHAMPION_TAG },
+      { key: 'staff_admins', label: 'Staff admins', description: 'The admins of this org, unless they unsubscribed from staff updates.', purpose: PURPOSE_STAFF_UPDATES, role: 'admin' }
     ]
   },
 

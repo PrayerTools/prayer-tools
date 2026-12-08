@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { sql } from 'kysely'
 import { jsonb } from '@prayertools/shared/db/json'
-import { CHAMPION_TAG, ensureSystemUser, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact } from '@prayertools/shared/crm'
+import { CHAMPION_TAG, ensureSystemUser, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, PURPOSE_STAFF_UPDATES, setConsent, upsertContact } from '@prayertools/shared/crm'
 import { unsubscribeInSite } from '@prayertools/shared/unsubscribe-all'
 import { isCampaignSite, ptOrgMarketingOptions } from '@prayertools/shared/marketing-host'
 import { audienceCounts } from '../lib/audiences'
@@ -53,7 +53,7 @@ describe('routing', () => {
     const siteKeys = await withOrg(env.app, site.orgId, async tx => (await ptMarketingHosts.listAudiences(tx, site.orgId)).map(a => a.key))
     const orgAudiences = await withOrg(env.app, orgId, tx => ptMarketingHosts.listAudiences(tx, orgId))
     expect(siteKeys).toContain('consented_updates')
-    expect(orgAudiences.map(a => [a.key, a.purpose])).toEqual([[PURPOSE_PLATFORM_NEWS, PURPOSE_PLATFORM_NEWS], ['champions', PURPOSE_CHAMPION_UPDATES]])
+    expect(orgAudiences.map(a => [a.key, a.purpose])).toEqual([[PURPOSE_PLATFORM_NEWS, PURPOSE_PLATFORM_NEWS], ['champions', PURPOSE_CHAMPION_UPDATES], ['staff_admins', PURPOSE_STAFF_UPDATES]])
   })
 
   it('leaves orgs that aren\'t sites out of sends to several orgs', async () => {
@@ -201,5 +201,39 @@ describe('champions', () => {
       await unsubscribeInSite(tx, userId, { wording: { key: 'my.stop_all' }, surface: 'test', source: 'test' })
     })
     expect(await count(orgId)).toBe(0)
+  })
+})
+
+describe('staff admins', () => {
+  async function addMember(orgId: string, roles: string[], verified = true): Promise<string> {
+    const userId = await createUser(env)
+    await env.admin.updateTable('users').set({ verified }).where('id', '=', userId).execute()
+    await env.admin.insertInto('memberships').values({ user_id: userId, org_id: orgId, roles: sql`${`{${roles.join(',')}}`}::text[]` as never, created_at: new Date(), updated_at: new Date() }).execute()
+    return userId
+  }
+
+  const members = (orgId: string) => withOrg(env.app, orgId, async (tx) => {
+    const out: { channelId: string, address: string, language: string }[] = []
+    for await (const m of ptMarketingHosts.resolveAudience(tx, orgId, 'staff_admins') as AsyncIterable<{ channelId: string, address: string, language: string }>) out.push(m)
+    return out
+  })
+  const count = (orgId: string) => withOrg(env.app, orgId, async tx => (await audienceCounts(ptMarketingHosts, tx as never, orgId, ['staff_admins'])).combined)
+
+  it('reaches the org\'s verified admins until they unsubscribe', async () => {
+    const { orgId } = await createOrg()
+    await addMember(orgId, ['admin'])
+    await addMember(orgId, ['pt-editor'])
+    await addMember(orgId, ['admin'], false)
+    expect(await count(orgId)).toBe(1)
+    const [admin] = await members(orgId)
+    await withOrg(env.app, orgId, tx => ptMarketingHosts.withdrawConsent(tx, admin!.channelId, PURPOSE_STAFF_UPDATES, { source: 'test', surface: 'unsubscribe' }))
+    expect(await count(orgId)).toBe(0)
+  })
+
+  it('writes to an admin in their account\'s language', async () => {
+    const { orgId } = await createOrg()
+    const userId = await addMember(orgId, ['admin'])
+    await env.admin.updateTable('users').set({ language: 'fr' }).where('id', '=', userId).execute()
+    expect((await members(orgId))[0]?.language).toBe('fr')
   })
 })
