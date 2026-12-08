@@ -13,8 +13,8 @@ keeps its state in SQLite. See "Data" below and
 ## Running
 
 ```bash
-flutter run                                        # staging: v3.prayer.tools
-flutter run --dart-define=PT_BASE_HOST=localhost:3031   # a local server
+flutter run                                        # debug: the local server, localhost:3031
+flutter run --dart-define=PT_BASE_HOST=v3.prayer.tools  # debug against staging
 flutter run --dart-define=PT_BASE_HOST=sample           # recorded sample data, no server
 flutter test
 flutter analyze
@@ -22,8 +22,10 @@ dart run build_runner build --delete-conflicting-outputs  # after changing lib/d
 ```
 
 Production builds (`--dart-define=APP_ENV=production`) use `prayer.tools`;
-every other build uses the staging server `v3.prayer.tools`. `PT_BASE_HOST`
-overrides either, and is the server's `PT_SITE_BASE_HOST`: the API is `api.<base>`
+debug builds use the local server `localhost:3031` (`bun run all` at the repo
+root); other release builds use the staging server `v3.prayer.tools`. A debug
+build on a physical phone needs `PT_BASE_HOST`, since `localhost` there is the
+phone. `PT_BASE_HOST` overrides any of them, and is the server's `PT_SITE_BASE_HOST`: the API is `api.<base>`
 and each site `<slug>.<base>`. A local server is reached over HTTP (on the iOS
 simulator, `*.localhost` resolves to the Mac). The Debug screen can switch
 server at runtime; that clears the device's data and takes effect on the next
