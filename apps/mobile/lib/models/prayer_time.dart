@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../services/entry_progress.dart';
+
 /// A prayer time: when the person means to pray for a campaign, in the
 /// server's commitment shape (decision D6). The app's reminders are worked
 /// out from these.
@@ -20,7 +22,7 @@ class PrayerTime {
     this.paused = false,
     this.startsOn,
     this.endsOn,
-    this.currentEntry,
+    this.progress,
   });
 
   /// Generated on the device.
@@ -61,8 +63,9 @@ class PrayerTime {
   final String? startsOn;
   final String? endsOn;
 
-  /// Personal-start campaigns: the entry the person is on.
-  final int? currentEntry;
+  /// Personal-start campaigns: how far the person has come, as the server
+  /// last said.
+  final EntryProgress? progress;
 
   int get hour => int.parse(time.split(':')[0]);
   int get minute => int.parse(time.split(':')[1]);
@@ -127,17 +130,20 @@ class PrayerTime {
     paused: json['paused'] == true,
     startsOn: json['starts_on'] as String?,
     endsOn: json['ends_on'] as String?,
-    currentEntry: (json['current_entry'] as num?)?.toInt(),
+    progress: EntryProgress.fromCommitment(
+      (json['current_entry'] as num?)?.toInt(),
+      json['advanced_on'] as String?,
+    ),
   );
 
   /// This prayer time with the fields the server decides (its id, the dates
-  /// it runs between, the entry the person is on) taken from [server], and
+  /// it runs between, how far the person has come) taken from [server], and
   /// everything the person chose kept.
   PrayerTime withServerFields(PrayerTime server) => copyWith(
     serverId: server.serverId,
     startsOn: server.startsOn,
     endsOn: server.endsOn,
-    currentEntry: server.currentEntry,
+    progress: server.progress,
   );
 
   /// Whether [other] says the same thing as this prayer time, ignoring ids.
@@ -154,7 +160,7 @@ class PrayerTime {
       paused == other.paused &&
       startsOn == other.startsOn &&
       endsOn == other.endsOn &&
-      currentEntry == other.currentEntry;
+      progress == other.progress;
 
   PrayerTime copyWith({
     String? serverId,
@@ -171,7 +177,7 @@ class PrayerTime {
     bool? paused,
     String? startsOn,
     String? endsOn,
-    int? currentEntry,
+    EntryProgress? progress,
   }) => PrayerTime(
     id: id,
     serverId: serverId ?? this.serverId,
@@ -187,7 +193,7 @@ class PrayerTime {
     paused: paused ?? this.paused,
     startsOn: startsOn ?? this.startsOn,
     endsOn: endsOn ?? this.endsOn,
-    currentEntry: currentEntry ?? this.currentEntry,
+    progress: progress ?? this.progress,
   );
 }
 

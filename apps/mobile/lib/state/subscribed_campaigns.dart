@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/api/api_client.dart';
 import '../data/db/app_database.dart';
 import '../models/campaign.dart';
+import '../services/entry_progress.dart';
 import 'outbox.dart';
 import 'prayer_language.dart';
 
@@ -29,6 +30,7 @@ class SubscribedCampaign {
     this.personalStart = false,
     this.language,
     this.serverState = CampaignServerState.open,
+    this.progress = EntryProgress.start,
   });
 
   /// The campaign's key, `<site>~<campaign>`.
@@ -54,6 +56,10 @@ class SubscribedCampaign {
   /// campaign without a prayer time.
   final DateTime followedAt;
 
+  /// Personal-start campaigns: how far the person has come, by the device's
+  /// count and the server's, whichever is further.
+  final EntryProgress progress;
+
   /// Still running for this person: reminders and prayer apply.
   bool get isOpen => serverState == CampaignServerState.open;
 
@@ -69,6 +75,10 @@ class SubscribedCampaign {
         language: row.language,
         serverState: row.serverState,
         followedAt: row.followedAt,
+        progress: EntryProgress(
+          done: row.entriesDone,
+          advancedOn: row.advancedOn,
+        ),
       );
 }
 
@@ -318,6 +328,40 @@ class SubscribedCampaignsArea implements OutboxHandler {
       );
     }
     if (changed) await _reload();
+  }
+
+  /// [slug]'s entry [entry] was prayed on [today]: the person moves forward
+  /// when it was the one they were on (see [EntryProgress.prayed]).
+  Future<void> recordPrayed(
+    String slug,
+    int entry, {
+    required String cadence,
+    required int? entries,
+  }) async {
+    final g = state.value.bySlug(slug);
+    if (g == null || !g.personalStart) return;
+    await _setProgress(g, g.progress.prayed(entry, cadence, _clock(), entries));
+  }
+
+  /// What the server says of how far the person has come in [slug]: kept
+  /// when it is further than the device's own count.
+  Future<void> mergeProgress(String slug, EntryProgress server) async {
+    final g = state.value.bySlug(slug);
+    if (g == null || !g.personalStart) return;
+    await _setProgress(g, g.progress.furthest(server));
+  }
+
+  Future<void> _setProgress(SubscribedCampaign g, EntryProgress next) async {
+    if (next == g.progress) return;
+    await (_db.update(
+      _db.followedCampaigns,
+    )..where((c) => c.key.equals(g.slug))).write(
+      FollowedCampaignsCompanion(
+        entriesDone: Value(next.done),
+        advancedOn: Value(next.advancedOn),
+      ),
+    );
+    await _reload();
   }
 
   /// Records what the server said about [slug] (decision D19).

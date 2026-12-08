@@ -41,7 +41,7 @@ export default defineEventHandler(async (event) => {
     }).execute()
     await countPastSession(tx, campaign.id, prayedAt, seconds)
     await countPrayer(tx, campaign.id, sub?.id ?? null, 1, seconds)
-    if (sub) await openEntry(tx, sub.id, campaign, day)
+    if (sub) await openEntry(tx, sub.id, campaign, day, new Date(), prayedAt)
     return true
   })
   if (created) {

@@ -119,7 +119,7 @@ class _ReminderFormState extends State<ReminderForm> {
       paused: widget.initial?.paused ?? false,
       startsOn: widget.initial?.startsOn,
       endsOn: widget.initial?.endsOn,
-      currentEntry: widget.initial?.currentEntry,
+      progress: widget.initial?.progress,
     );
     if (_monthly) {
       return base.copyWith(frequency: 'monthly', dayOfMonth: _dayOfMonth);

@@ -9,13 +9,16 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../strings/app_strings.dart';
 import '../../layouts/page_scaffold.dart';
+import '../../models/campaign.dart';
 import '../../models/prayer_content.dart';
 import '../../router.dart';
 import '../../services/app_log.dart';
+import '../../services/campaign_days.dart';
 import '../../services/campaign_names.dart';
 import '../../services/prayer_content_service.dart';
 import '../../services/thank_you_verse_service.dart';
 import '../../state/app_state.dart';
+import '../../state/subscribed_campaigns.dart' show CampaignServerState;
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
@@ -25,7 +28,9 @@ import '../misc/error_retry_view.dart';
 import 'praying_now_banner.dart';
 import 'prayer_content_skeleton.dart';
 import '../nav/sheet_page.dart';
+import 'campaign_not_started_view.dart';
 import 'prayer_calendar_sheet.dart';
+import 'prayer_day_list_sheet.dart';
 import 'prayer_content_view.dart';
 import 'prayer_thank_you_modal.dart';
 import '../misc/hyphenated_text.dart';
@@ -39,8 +44,14 @@ const _minimumDurationInSeconds = 5;
 const _sessionPingInterval = Duration(seconds: 60);
 const _sessionPingMaxAge = Duration(minutes: 15);
 
-/// Renders the prayer content for a single campaign [slug] on a given date,
+/// Renders the prayer content for a single campaign [slug] on a given day,
 /// with day navigation, the Amen action, and prayer-session tracking.
+///
+/// A campaign that starts on a date is read by the calendar: a date bar, a
+/// calendar to pick a day, from its start to today (or its last day once it
+/// has ended). A personal-start campaign is read a day at a time from the
+/// person's own start: "Day 3 of 40", and a list of the days they have
+/// reached. One that hasn't started yet says when it will.
 ///
 /// Used both by the Pray tab ([PrayScreen]) and the standalone deep-link screen.
 /// [isActive] reports whether this view is the currently visible prayer surface
@@ -78,7 +89,11 @@ class PrayerSessionView extends StatefulWidget {
 
 class _PrayerSessionViewState extends State<PrayerSessionView>
     with WidgetsBindingObserver {
+  /// The day on show of a campaign read by the calendar.
   late DateTime _date;
+
+  /// The day on show of a personal-start campaign.
+  late int _entry;
 
   /// The scroll the header and the prayer share; back to the top for a new
   /// day.
@@ -87,7 +102,6 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   /// Which way the last change of day went: +1 later, -1 earlier. The date's
   /// words slide that way; nothing else in the bar moves.
   int _dayDirection = 0;
-  DateTime? _campaignStartDate;
   DateTime? _openedAt;
   String? _sessionId;
   Timer? _sessionOpenTimer;
@@ -96,9 +110,9 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   bool _amenFired = false;
   bool _sessionActive = false;
 
-  /// The language the prayer on show is in, to notice a change of this
-  /// campaign's language (decision D13).
-  late String _language;
+  /// Whether the day on show has a prayer: a day without one is no day
+  /// prayed.
+  bool _hasPrayer = false;
 
   @override
   void initState() {
@@ -106,8 +120,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     WidgetsBinding.instance.addObserver(this);
     appRouter.routerDelegate.addListener(_onRouteChanged);
     app.campaigns.state.addListener(_onCampaignsChanged);
-    _language = app.content.languageFor(widget.slug);
-    _date = _dateOnly(widget.initialDate ?? DateTime.now());
+    campaignsPublished.addListener(_onCampaignsPublished);
+    _placeAt(widget.initialDate);
     if (widget.isActive()) {
       _startSession();
     }
@@ -118,23 +132,91 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   /// arrows go next — so stepping to one is a slide, not a skeleton. After the
   /// day on show, not alongside it, so they never slow it down.
   void _prefetchNeighbouringDays() {
-    final date = _date;
+    final day = _day;
     _load().then((_) {
-      if (!mounted || date != _date) return;
+      if (!mounted || day != _day) return;
       if (_canGoPrevious) {
-        prefetchPrayer(slug: widget.slug, date: _addDays(date, -1));
+        prefetchPrayer(slug: widget.slug, day: _neighbour(-1));
       }
       if (_canGoNext) {
-        prefetchPrayer(slug: widget.slug, date: _addDays(date, 1));
+        prefetchPrayer(slug: widget.slug, day: _neighbour(1));
       }
     }, onError: (_) {});
   }
+
+  /// The campaign as the list last loaded it; null until it has.
+  Campaign? get _campaign => knownCampaign(widget.slug);
+
+  /// Read a day at a time from the person's own start, not by the calendar.
+  bool get _personal => app.content.isPersonal(widget.slug);
+
+  /// A campaign that starts on a date, before that date: nothing to pray.
+  bool get _notStarted {
+    final c = _campaign;
+    return !_personal && c != null && notStarted(c, DateTime.now());
+  }
+
+  /// The API's day number of the prayer on show for [slug] (the old group's,
+  /// as a session for it ends).
+  int? _dayOf(String slug) => app.content.isPersonal(slug)
+      ? _entry
+      : app.content.dayNumber(slug, _date);
+
+  int? get _day => _dayOf(widget.slug);
+
+  /// The day number one step from the one on show.
+  int? _neighbour(int by) => _personal
+      ? _entry + by
+      : app.content.dayNumber(widget.slug, _addDays(_date, by));
+
+  /// The first date with a prayer: the campaign's start, once known.
+  DateTime? get _firstDate {
+    final start = _campaign?.startDate;
+    return start == null ? null : localDate(start);
+  }
+
+  /// The last date with a prayer: today, or the campaign's end once it has
+  /// ended.
+  DateTime get _lastDate {
+    final c = _campaign;
+    return c == null
+        ? _dateOnly(DateTime.now())
+        : lastPrayerDate(c, DateTime.now());
+  }
+
+  /// [d] kept within the campaign's dates.
+  DateTime _clampDate(DateTime d) {
+    final day = _dateOnly(d);
+    final first = _firstDate;
+    if (day.isAfter(_lastDate)) return _lastDate;
+    if (first != null && day.isBefore(first)) return first;
+    return day;
+  }
+
+  /// Puts the view on the prayer for now — today's, the last one of a
+  /// campaign that has ended, the person's own day of a personal-start one —
+  /// or on [date], a dated deep link's day, kept within the campaign's.
+  void _placeAt(DateTime? date) {
+    _entry = app.content.latestEntry(widget.slug);
+    _date = _clampDate(date ?? DateTime.now());
+  }
+
+  /// The campaign list has loaded: its dates and length now bound the days.
+  /// After the frame, as it may have loaded during one.
+  void _onCampaignsPublished() => scheduleMicrotask(() {
+    if (!mounted) return;
+    setState(() {
+      _date = _clampDate(_date);
+      _entry = _entry.clamp(1, app.content.latestEntry(widget.slug));
+    });
+  });
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     appRouter.routerDelegate.removeListener(_onRouteChanged);
     app.campaigns.state.removeListener(_onCampaignsChanged);
+    campaignsPublished.removeListener(_onCampaignsPublished);
     if (_sessionActive) {
       _endSession();
     }
@@ -147,7 +229,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   /// when the user switches group, rather than building another — so the
   /// cards above the prayer stay exactly as they were mid-swipe, and only the
   /// prayer fades. The old group's session ends here as it would have on
-  /// dispose, and the new group's starts; the day on show stays.
+  /// dispose, and the new group's starts. The date on show stays, within the
+  /// new group's dates; a personal-start group opens on the person's day.
   ///
   /// A new [PrayerSessionView.initialDate] (a dated deep link) moves to that
   /// day. When it goes back to null — the one-visit override has cleared — the
@@ -157,15 +240,17 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     super.didUpdateWidget(oldWidget);
     final dateChanged = widget.initialDate != oldWidget.initialDate;
     final slugChanged = widget.slug != oldWidget.slug;
-    if (slugChanged) _language = app.content.languageFor(widget.slug);
     if (!dateChanged && !slugChanged) return;
     // The session that ends belongs to the old group and the old day, so it
     // is recorded before either moves on.
     if (_sessionActive) _endSession(slug: oldWidget.slug);
     _cancelSessionPings();
     if (dateChanged) {
-      _date = _dateOnly(widget.initialDate ?? DateTime.now());
+      _placeAt(widget.initialDate);
       _dayDirection = 0;
+    } else {
+      _entry = app.content.latestEntry(widget.slug);
+      _date = _clampDate(_date);
     }
     if (widget.isActive()) _startSession(refreshCount: slugChanged);
     _prefetchNeighbouringDays();
@@ -186,13 +271,10 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     }
   }
 
-  /// The person picked another language for this campaign: show the prayer
-  /// in it.
-  void _onCampaignsChanged() {
-    final language = app.content.languageFor(widget.slug);
-    if (language == _language) return;
-    setState(() => _language = language);
-  }
+  /// The person picked another language for this campaign (decision D13),
+  /// or moved on a day in it: show the prayer in that language — the cache
+  /// key names it — and the day bar as it now stands.
+  void _onCampaignsChanged() => setState(() {});
 
   void _onRouteChanged() {
     final active = widget.isActive();
@@ -206,6 +288,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   /// [refreshCount] is false for a change of day, which is a new session but
   /// not a new visit, so the praying-now count isn't refetched for it.
   void _startSession({bool refreshCount = true}) {
+    // Nothing to pray before the campaign starts, so nothing to record.
+    if (_notStarted) return;
     _openedAt = DateTime.now();
     // Generated up front, not at the end: every report a session makes upserts
     // on this id, so the pings and the final Amen all land on one row rather
@@ -248,6 +332,10 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
       const Duration(seconds: _minimumDurationInSeconds),
       () {
         _postSessionPing();
+        // Past the threshold the day counts as prayed, as the server counts
+        // it from this first ping: on a personal-start campaign the next day
+        // opens tomorrow, even if the ping can't be sent now.
+        if (_hasPrayer) unawaited(app.content.prayed(widget.slug, _day));
         _sessionPingTimer = Timer.periodic(_sessionPingInterval, (timer) {
           final openedAt = _openedAt;
           // Stop reporting well after anyone is plausibly still praying, rather
@@ -279,7 +367,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
       app.prayer.ping(
         campaignKey: widget.slug,
         sessionId: sessionId,
-        day: app.content.dayNumber(widget.slug, _date),
+        day: _day,
         language: app.content.languageFor(widget.slug),
       ),
     );
@@ -294,14 +382,16 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     if (openedAt == null || sessionId == null) return;
     final seconds = DateTime.now().difference(openedAt).inSeconds;
     if (!explicit && seconds <= _minimumDurationInSeconds) return;
+    final day = _dayOf(slug);
     await app.prayer.amen(
       campaignKey: slug,
       sessionId: sessionId,
-      day: app.content.dayNumber(slug, _date),
+      day: day,
       language: app.content.languageFor(slug),
       openedAt: openedAt,
       seconds: seconds,
     );
+    if (_hasPrayer) await app.content.prayed(slug, day);
   }
 
   void _recordAmenInBackground(String slug) {
@@ -314,19 +404,20 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   Future<PrayerContentResponse> _load({bool forceRefresh = false}) =>
       fetchPrayerContent(
         slug: widget.slug,
-        date: _date,
+        day: _day,
         forceRefresh: forceRefresh,
       );
 
-  /// Moves to [date] and repaints. The load itself is driven by
-  /// [CachedDataBuilder] keying on the date, so stepping back to a day already
+  /// Moves to [date] (a campaign read by the calendar) or [entry] (a
+  /// personal-start one) and repaints. The load itself is driven by
+  /// [CachedDataBuilder] keying on the day, so stepping back to a day already
   /// read shows it immediately, with no skeleton.
   ///
   /// Stepping to another day is a new prayer session, not a continuation, as
   /// it is on the web where changing day is a full page navigation. The day
   /// being left is recorded first (unless Amen already did), and the new day
   /// gets a fresh session with its own id, so Amen works again there.
-  void _showDate(DateTime date, {required int direction}) {
+  void _show({DateTime? date, int? entry, required int direction}) {
     if (_sessionActive) _endSession();
     _cancelSessionPings();
     // Back to the top for the new day, gliding rather than jumping.
@@ -339,7 +430,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     }
     setState(() {
       _dayDirection = direction;
-      _date = _dateOnly(date);
+      if (date != null) _date = _dateOnly(date);
+      if (entry != null) _entry = entry;
       if (widget.isActive()) _startSession(refreshCount: false);
     });
     _prefetchNeighbouringDays();
@@ -354,21 +446,21 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   DateTime _addDays(DateTime d, int days) =>
       DateTime(d.year, d.month, d.day + days);
 
-  bool get _canGoNext => _dateOnly(_date).isBefore(_dateOnly(DateTime.now()));
+  bool get _canGoNext => _personal
+      ? _entry < app.content.latestEntry(widget.slug)
+      : _date.isBefore(_lastDate);
 
   bool get _canGoPrevious {
-    final start = _campaignStartDate;
-    return start == null || _dateOnly(_date).isAfter(start);
+    if (_personal) return _entry > 1;
+    final first = _firstDate;
+    return first == null || _date.isAfter(first);
   }
 
-  void _goToPreviousDay() {
-    if (!_canGoPrevious) return;
-    _showDate(_addDays(_date, -1), direction: -1);
-  }
-
-  void _goToNextDay() {
-    if (!_canGoNext) return;
-    _showDate(_addDays(_date, 1), direction: 1);
+  void _step(int by) {
+    if (!(by < 0 ? _canGoPrevious : _canGoNext)) return;
+    _personal
+        ? _show(entry: _entry + by, direction: by)
+        : _show(date: _addDays(_date, by), direction: by);
   }
 
   /// How far back the calendar reaches when the campaign's start isn't known
@@ -379,34 +471,72 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   /// Picks the day from a calendar, in a sheet over the prayer, rather than
   /// stepping one day at a time.
   Future<void> _openCalendar() async {
-    final today = _dateOnly(DateTime.now());
+    final last = _lastDate;
     final picked = await pushSheet<DateTime>(
       context,
       widget.inPrayTab ? '/calendar?from=pray' : '/calendar',
       extra: PrayerCalendarArgs(
         selected: _date,
-        firstDay: _campaignStartDate ?? today.subtract(_calendarFallbackReach),
-        lastDay: today,
+        firstDay: _firstDate ?? last.subtract(_calendarFallbackReach),
+        lastDay: last,
       ),
     );
     if (!mounted || picked == null) return;
-    if (_dateOnly(picked) == _dateOnly(_date)) return;
-    _showDate(
-      picked,
-      direction: _dateOnly(picked).isAfter(_dateOnly(_date)) ? 1 : -1,
-    );
+    if (_dateOnly(picked) == _date) return;
+    _show(date: picked, direction: _dateOnly(picked).isAfter(_date) ? 1 : -1);
   }
 
-  /// Capture the campaign's start date, from the campaign list, so the
-  /// previous arrow can be bounded. Deferred past the current build frame to avoid
-  /// calling setState during the FutureBuilder build.
-  void _captureStartDate(DateTime? startDate) {
-    if (startDate == null) return;
-    final start = _dateOnly(startDate);
-    if (_campaignStartDate == start) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _campaignStartDate = start);
-    });
+  /// Picks a day of a personal-start campaign from the list of its days.
+  Future<void> _openDayList() async {
+    final followed = app.campaigns.value.bySlug(widget.slug);
+    final picked = await pushSheet<int>(
+      context,
+      widget.inPrayTab ? '/days?from=pray' : '/days',
+      extra: PrayerDayListArgs(
+        selected: _entry,
+        latest: app.content.latestEntry(widget.slug),
+        prayed: followed?.progress.done ?? 0,
+        total: _campaign?.entries,
+      ),
+    );
+    if (!mounted || picked == null || picked == _entry) return;
+    _show(entry: picked, direction: picked > _entry ? 1 : -1);
+  }
+
+  /// What the bar above the prayer says: the date, or "Day 3 of 40".
+  String _dayLabel(AppStrings l10n) {
+    if (!_personal) {
+      return intl.DateFormat.yMMMMd(Localizations.localeOf(context).toString())
+          .format(_date);
+    }
+    final total = _campaign?.entries;
+    return total == null
+        ? l10n.dayNumber(_entry)
+        : l10n.dayOfTotal(_entry, total);
+  }
+
+  /// A line above the bar once the campaign is over for this person: it has
+  /// ended, or they have prayed every day of it.
+  String? _overNote(AppStrings l10n) {
+    final followed = app.campaigns.value.bySlug(widget.slug);
+    if (_personal) {
+      final finished =
+          app.content.finishedEntries(widget.slug) ||
+          followed?.serverState == CampaignServerState.finished;
+      return finished ? l10n.campaignFinishedNote : null;
+    }
+    final c = _campaign;
+    final ended =
+        (c != null && hasEnded(c, DateTime.now())) ||
+        followed?.serverState == CampaignServerState.ended;
+    if (!ended) return null;
+    final end = c?.endDate;
+    return end == null
+        ? l10n.campaignEndedNoteUndated
+        : l10n.campaignEndedNote(
+            intl.DateFormat.yMMMMd(Localizations.localeOf(context).toString())
+                .format(end),
+          );
   }
 
   Future<void> _onAmen() async {
@@ -451,19 +581,22 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   @override
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
-    final cacheKey = prayerContentCacheKey(slug: widget.slug, date: _date);
+    if (_notStarted) return _notStartedView();
+    final cacheKey = prayerContentCacheKey(slug: widget.slug, day: _day);
+    final note = _overNote(l10n);
     return SafeArea(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          _DateNavigator(
-            date: _date,
+          if (note != null) _OverNote(note),
+          _DayBar(
+            label: _dayLabel(l10n),
             direction: _dayDirection,
             canGoPrevious: _canGoPrevious,
             canGoNext: _canGoNext,
-            onPrevious: _goToPreviousDay,
-            onNext: _goToNextDay,
-            onPickDate: _openCalendar,
+            onPrevious: () => _step(-1),
+            onNext: () => _step(1),
+            onPick: _personal ? _openDayList : _openCalendar,
           ),
           Expanded(
             // A SingleChildScrollView + Column rather than a ListView: a
@@ -507,9 +640,25 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     );
   }
 
+  /// A campaign that hasn't started: when it will, under the group cards,
+  /// in place of a date bar and a prayer.
+  Widget _notStartedView() => SafeArea(
+    child: SingleChildScrollView(
+      controller: _scroll,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.header case final header?)
+            ColoredBox(color: context.palette.surface, child: header),
+          CampaignNotStartedView(campaign: _campaign!),
+        ],
+      ),
+    ),
+  );
+
   /// One day's prayer: the action zone, then the information band.
   Widget _prayer(AppStrings l10n, PrayerContentResponse data) {
-    _captureStartDate(knownCampaign(widget.slug)?.startDate);
+    _hasPrayer = data.hasContent;
     if (!data.hasContent) {
       return PageContainer(
         child: HyphenatedText(
@@ -579,25 +728,26 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   }
 }
 
-/// Header showing the displayed date flanked by previous/next day arrows.
+/// Header showing the day on show — a date, or "Day 3 of 40" — flanked by
+/// previous/next day arrows. A tap on it picks a day.
 ///
 /// The buttons are laid out as a `Row` using semantic previous/next roles, so
 /// Flutter mirrors them automatically under RTL (Arabic): the visual left arrow
 /// moves forward and the visual right arrow moves backward. Chevron glyphs are
 /// chosen from the ambient text direction so the leading arrow always points
 /// "back" and the trailing arrow "forward". Disabled arrows are greyed out.
-class _DateNavigator extends StatefulWidget {
-  const _DateNavigator({
-    required this.date,
+class _DayBar extends StatefulWidget {
+  const _DayBar({
+    required this.label,
     required this.direction,
     required this.canGoPrevious,
     required this.canGoNext,
     required this.onPrevious,
     required this.onNext,
-    required this.onPickDate,
+    required this.onPick,
   });
 
-  final DateTime date;
+  final String label;
 
   /// Which way the last change of day went (+1 later, -1 earlier), for the
   /// way the date's words slide.
@@ -607,11 +757,11 @@ class _DateNavigator extends StatefulWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
 
-  /// Opens the calendar, from a tap on the date itself.
-  final VoidCallback onPickDate;
+  /// Opens the calendar or the list of days, from a tap on the label.
+  final VoidCallback onPick;
 
   @override
-  State<_DateNavigator> createState() => _DateNavigatorState();
+  State<_DayBar> createState() => _DayBarState();
 }
 
 /// The bar stays as it is for a change of day — only the date's words slide
@@ -620,7 +770,7 @@ class _DateNavigator extends StatefulWidget {
 /// A sideways swipe on the bar steps a day, as the arrows do: toward the
 /// start of the row for the day before, as reading order runs. The swipe is
 /// the bar's alone: it starts on the bar, so the tabs underneath don't move.
-class _DateNavigatorState extends State<_DateNavigator> {
+class _DayBarState extends State<_DayBar> {
   /// How far the current swipe has travelled.
   double _drag = 0;
 
@@ -653,9 +803,7 @@ class _DateNavigatorState extends State<_DateNavigator> {
   Widget build(BuildContext context) {
     final l10n = AppStrings.of(context);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final label = intl.DateFormat.yMMMMd(
-      Localizations.localeOf(context).toString(),
-    ).format(widget.date);
+    final label = widget.label;
     final slide = 0.25 * widget.direction.sign * (isRtl ? -1 : 1);
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -693,7 +841,7 @@ class _DateNavigatorState extends State<_DateNavigator> {
                     hint: l10n.chooseDay,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(8),
-                      onTap: widget.onPickDate,
+                      onTap: widget.onPick,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: AppSpacing.xs,
@@ -803,6 +951,35 @@ class _CopyrightNotices extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A line above the day bar once the campaign is over for this person —
+/// ended, or every day prayed — so the prayers below read as ones to look
+/// back on.
+class _OverNote extends StatelessWidget {
+  const _OverNote(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: context.palette.surfaceMuted,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.sm,
+        ),
+        child: HyphenatedText(
+          text,
+          textAlign: TextAlign.center,
+          style: AppTypography.bodySmall.copyWith(
+            color: context.palette.textMuted,
+          ),
         ),
       ),
     );

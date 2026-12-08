@@ -12,6 +12,7 @@ import { endCampaign } from '@prayertools/shared/campaign-end'
 import { peopleCount } from '@prayertools/shared/stats'
 import { refreshReminders, updateCommitment } from '@prayertools/shared/subscriptions'
 import { normalizeCampaign } from '@prayertools/shared/campaigns'
+import { openEntry } from '@prayertools/shared/progress'
 import { closeEndedCampaigns, completePersonalStart } from '../src/daily/campaigns'
 import { drainJobs } from '../src/jobs/processor'
 import { THANK_YOU_BATCH } from '../src/jobs/thank-you'
@@ -507,5 +508,33 @@ describe('campaign series', () => {
       expect(bodies(await landingStories(tx, { campaignId: y2026, storyIds: [unpublished, notAllowed, fromMain] }))).toEqual(['main', 'unpublished'])
       expect(await landingStories(tx, { campaignId: y2026, storyIds: [] })).toEqual([])
     })
+  })
+})
+
+describe('moving forward in a start-anytime campaign', () => {
+  it('counts a prayer sent late for the day it was prayed', async () => {
+    const HOUR = 3600_000
+    const { orgId } = await createSite(env)
+    const today = todayIn(TZ)
+    const campaignId = await createCampaign(env, orgId, { startMode: 'join', endMode: 'days', lengthDays: 10 })
+    const person = await createSubscriber(env, orgId, campaignId)
+    const commitment = await addCommitment(env, orgId, person.subscriptionId, campaignId, { startsOn: addDays(today, -3), entriesDone: 2, advancedOn: addDays(today, -2) })
+    const now = new Date()
+    const yesterday = new Date(now.getTime() - 24 * HOUR)
+    const open = (entry: number, at: Date) => withOrg(env.app, orgId, async (tx) => {
+      const campaign = normalizeCampaign(await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow())
+      return await openEntry(tx, person.subscriptionId, campaign, entry, now, at)
+    })
+    const state = () => withOrg(env.admin, orgId, tx => tx.selectFrom('pt_commitment').select(['entries_done', 'advanced_on']).where('id', '=', commitment).executeTakeFirstOrThrow())
+
+    // Entry 3, prayed offline yesterday and sent today, counts for yesterday ...
+    expect(await open(3, yesterday)).toMatchObject({ current: 4 })
+    expect(await state()).toMatchObject({ entries_done: 3, advanced_on: todayIn(TZ, yesterday) })
+    // ... so entry 4, prayed today, still moves them forward.
+    expect(await open(4, now)).toMatchObject({ current: 5, movedToday: true })
+    // A second entry the same day doesn't, nor one prayed before they last moved.
+    expect(await open(5, now)).toMatchObject({ current: 5 })
+    expect(await open(5, new Date(now.getTime() - 48 * HOUR))).toMatchObject({ current: 5 })
+    expect(await state()).toMatchObject({ entries_done: 4, advanced_on: today })
   })
 })

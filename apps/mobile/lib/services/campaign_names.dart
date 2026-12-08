@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/painting.dart' show Color;
 
 import '../models/campaign.dart';
@@ -18,10 +19,15 @@ Campaign? knownCampaign(String? slug) => slug == null ? null : _campaigns[slug];
 /// Every campaign the list last loaded.
 Iterable<Campaign> knownCampaigns() => _campaigns.values;
 
+/// Counts each [publishCampaigns], for views that read [knownCampaign] and
+/// must look again once the list has loaded.
+final ValueNotifier<int> campaignsPublished = ValueNotifier(0);
+
 /// Records every campaign and its brand colour. Called from the list fetch.
 void publishCampaigns(Iterable<Campaign> campaigns) {
   for (final c in campaigns) {
     _campaigns[c.slug] = c;
     if (c.brandColor case final brand?) _brands[c.slug] = brand;
   }
+  campaignsPublished.value++;
 }

@@ -92,12 +92,16 @@ export function commitmentJson(c: CommitmentRow) {
     starts_on: toIsoDate(c.starts_on as unknown as string),
     ends_on: toIsoDate(c.ends_on as unknown as string | null),
     paused: c.paused,
-    // Personal-start campaigns: the entry the person is on.
-    current_entry: c.entries_done + 1
+    // Personal-start campaigns: the entry the person is on, and the day they
+    // last moved forward (the next entry opens the day after it).
+    current_entry: c.entries_done + 1,
+    advanced_on: toIsoDate(c.advanced_on as unknown as string | null)
   }
 }
 
-export function campaignJson(c: CampaignRow, siteDefaultDuration: number) {
+// `entries`: how many entries a personal-start campaign has, from
+// `campaignEntries`.
+export function campaignJson(c: CampaignRow, siteDefaultDuration: number, entries: number | null) {
   return {
     id: c.id,
     slug: c.slug,
@@ -111,6 +115,7 @@ export function campaignJson(c: CampaignRow, siteDefaultDuration: number) {
     start_date: c.start_date,
     end_date: c.end_date,
     length_days: c.length_days,
+    entries: c.start_mode === 'join' && entries ? entries : null,
     timezone: c.timezone,
     duration: durationRule(c.goal, c.track_time),
     duration_options: durationOptions(c),

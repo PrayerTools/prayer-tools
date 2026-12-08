@@ -3,6 +3,7 @@ import 'package:intl/intl.dart' as intl;
 import '../data/db/app_database.dart' show CampaignServerState;
 import '../models/campaign.dart';
 import '../strings/app_strings.dart';
+import 'campaign_days.dart';
 
 /// When [c] runs, in a few words: "Starts 6 Dec", "Live now · until 28 Dec",
 /// "Start any day", "Ended 12 Dec".
@@ -57,3 +58,11 @@ String? campaignClosedLabel(AppStrings l, CampaignServerState state) =>
       CampaignServerState.finished => l.campaignFinished,
       CampaignServerState.unavailable => l.campaignUnavailable,
     };
+
+/// "Starts in 5 days" for a campaign that hasn't started on [now], or null
+/// once it has (or while it isn't known).
+String? campaignStartsLabel(AppStrings l, Campaign? c, DateTime now) {
+  if (c == null || !notStarted(c, now)) return null;
+  final days = daysUntilStart(c, now);
+  return days == null ? l.stateUpcoming : l.startsInDays(days);
+}

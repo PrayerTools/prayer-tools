@@ -95,7 +95,7 @@ class AppStrings {
 
   String get couldNotLoadPrayerContent => 'Could not load prayer content.';
 
-  String get noPrayerContentAvailable => 'No prayer content for today.';
+  String get noPrayerContentAvailable => 'There is no prayer for this day.';
 
   String get prayerThankYouTitle => 'Thank you for praying';
 
@@ -329,6 +329,48 @@ class AppStrings {
   String get clearFilters => 'Clear filters';
 
   String get chooseDay => 'Choose a day';
+
+  /// A personal-start campaign's day, on the bar above its prayer.
+  String dayNumber(int day) => 'Day $day';
+
+  String dayOfTotal(int day, int total) => 'Day $day of $total';
+
+  /// A day of a personal-start campaign the person hasn't reached yet.
+  String dayLocked(int day) => 'Day $day, not open yet';
+
+  /// A day the person has already prayed.
+  String dayPrayed(int day) => 'Day $day, prayed';
+
+  /// The upcoming campaign's countdown, on its card and the Pray tab.
+  String startsInDays(num days) => intl.Intl.pluralLogic(
+    days,
+    locale: localeName,
+    one: 'Starts tomorrow',
+    other: 'Starts in $days days',
+  );
+
+  String get campaignNotStartedTitle => 'This campaign hasn’t started yet';
+
+  /// [date] is when it starts, [days] how long until then.
+  String campaignNotStartedBody(String date, num days) =>
+      'It starts on $date, ${days == 1 ? 'tomorrow' : 'in $days days'}. '
+      'Its first prayer will be here that day.';
+
+  String get campaignNotStartedBodyUndated =>
+      'Its first prayer will be here on the day it starts.';
+
+  String get seeCampaignDetails => 'See the campaign';
+
+  /// Above the date bar of a campaign that has ended.
+  String campaignEndedNote(String date) =>
+      'This campaign ended on $date. You can still read its prayers.';
+
+  String get campaignEndedNoteUndated =>
+      'This campaign has ended. You can still read its prayers.';
+
+  /// Above the day bar of a personal-start campaign the person has finished.
+  String get campaignFinishedNote =>
+      'You’ve prayed every day of this campaign. You can read them again here.';
 
   // Campaign cards, filters and Details. Section headings and the between-
   // campaigns wording follow the website's English strings

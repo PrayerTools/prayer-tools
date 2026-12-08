@@ -592,6 +592,13 @@ class _GalleryBodyState extends State<_GalleryBody> {
           onPray: () {},
           onDetails: () {},
         ),
+        CampaignCard(
+          name: 'Ramadan 2027',
+          imageUrl: null,
+          startsLabel: 'Starts in 5 days',
+          onPray: () {},
+          onDetails: () {},
+        ),
       ],
     ),
   );

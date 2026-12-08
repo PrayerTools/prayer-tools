@@ -67,11 +67,7 @@ void main() {
           ((view['site'] as Map<String, dynamic>)['campaign']
                   as Map<String, dynamic>)['todayEntry']
               as int;
-      expect(
-        dayNumberFor(c, recordedOn, recordedOn),
-        todayEntry,
-        reason: c.slug,
-      );
+      expect(dayNumberFor(c, recordedOn), todayEntry, reason: c.slug);
     }
   });
 
@@ -105,20 +101,10 @@ void main() {
       cadence: cadence,
       startDate: DateTime(2026, 1, 31),
     );
-    final today = DateTime(2026, 12, 4);
-    expect(dayNumberFor(withCadence('daily'), DateTime(2026, 2, 2), today), 3);
-    expect(dayNumberFor(withCadence('weekly'), DateTime(2026, 2, 7), today), 2);
-    expect(
-      dayNumberFor(withCadence('monthly'), DateTime(2026, 2, 28), today),
-      1,
-    );
-    expect(
-      dayNumberFor(withCadence('monthly'), DateTime(2026, 3, 31), today),
-      3,
-    );
-    expect(
-      dayNumberFor(withCadence('daily'), DateTime(2026, 1, 30), today),
-      null,
-    );
+    expect(dayNumberFor(withCadence('daily'), DateTime(2026, 2, 2)), 3);
+    expect(dayNumberFor(withCadence('weekly'), DateTime(2026, 2, 7)), 2);
+    expect(dayNumberFor(withCadence('monthly'), DateTime(2026, 2, 28)), 1);
+    expect(dayNumberFor(withCadence('monthly'), DateTime(2026, 3, 31)), 3);
+    expect(dayNumberFor(withCadence('daily'), DateTime(2026, 1, 30)), null);
   });
 }

@@ -57,6 +57,11 @@ class FollowedCampaigns extends Table {
       textEnum<CampaignServerState>().withDefault(const Constant('open'))();
   DateTimeColumn get followedAt => dateTime()();
 
+  /// Personal-start campaigns: entries prayed, and the day (`YYYY-MM-DD`)
+  /// the person last moved forward (`EntryProgress`).
+  IntColumn get entriesDone => integer().withDefault(const Constant(0))();
+  TextColumn get advancedOn => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {key};
 }
@@ -102,8 +107,10 @@ class Commitments extends Table {
   TextColumn get startsOn => text().nullable()();
   TextColumn get endsOn => text().nullable()();
 
-  /// Personal-start campaigns: the entry the person is on.
+  /// Personal-start campaigns: the entry the person is on, and the day
+  /// (`YYYY-MM-DD`) they last moved forward, as the server last said.
   IntColumn get currentEntry => integer().nullable()();
+  TextColumn get advancedOn => text().nullable()();
 
   /// Removed by the person; kept until the server has been told, so the
   /// outbox can name its server id.
@@ -175,7 +182,18 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'prayer_tools'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(followedCampaigns, followedCampaigns.entriesDone);
+        await m.addColumn(followedCampaigns, followedCampaigns.advancedOn);
+        await m.addColumn(commitments, commitments.advancedOn);
+      }
+    },
+  );
 
   /// Empties every table: the Debug screen's reset, and a change of server.
   Future<void> clearAll() => transaction(() async {

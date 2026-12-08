@@ -7,6 +7,7 @@ import 'app_shell.dart';
 import 'components/nav/root_pop_scope.dart';
 import 'components/nav/sheet_page.dart';
 import 'components/prayer_content/prayer_calendar_sheet.dart';
+import 'components/prayer_content/prayer_day_list_sheet.dart';
 import 'components/nav/swipeable_branch_container.dart';
 import 'data/sample/sample_state.dart';
 import 'screens/debug_screen.dart';
@@ -50,11 +51,13 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
 );
 
 /// Whether [uri] is the Pray tab — on it, or choosing a day for it from the
-/// calendar sheet over it. The tab's prayer session and a deep link's override
-/// both last while the calendar is open: picking a day is still praying here.
+/// calendar or the day list over it. The tab's prayer session and a deep
+/// link's override both last while either is open: picking a day is still
+/// praying here.
 bool isPrayTabLocation(Uri uri) =>
     uri.path == '/pray' ||
-    (uri.path == '/calendar' && uri.queryParameters['from'] == 'pray');
+    ((uri.path == '/calendar' || uri.path == '/days') &&
+        uri.queryParameters['from'] == 'pray');
 
 final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
@@ -200,6 +203,28 @@ final GoRouter appRouter = GoRouter(
                       firstDay: today.subtract(const Duration(days: 365)),
                       lastDay: today,
                     ),
+            ),
+          ),
+        );
+      },
+    ),
+    // The days of a personal-start campaign, to pick one to pray; the
+    // calendar's counterpart. Pops with the picked day.
+    GoRoute(
+      name: 'prayer-days',
+      path: '/days',
+      parentNavigatorKey: _rootNavigatorKey,
+      pageBuilder: (_, state) {
+        final extra = state.extra;
+        return SheetPage<int>(
+          key: state.pageKey,
+          name: state.name,
+          child: RootPopScope(
+            child: PrayerDayListScreen(
+              // Opened cold, with nothing to say which days: day 1.
+              args: extra is PrayerDayListArgs
+                  ? extra
+                  : const PrayerDayListArgs(selected: 1, latest: 1, prayed: 0),
             ),
           ),
         );

@@ -12,6 +12,7 @@ import type { CampaignBranding, SiteBranding, TranslatableText } from '@prayerto
 import { useDb } from '../../../../utils/db'
 import { SHORT_CACHE, setCache } from '../../../../utils/request'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
+import { campaignEntries } from '@prayertools/shared/content'
 import { apiSite, campaignJson } from '../../../../utils/app-api'
 
 export default defineEventHandler(async (event) => {
@@ -26,6 +27,7 @@ export default defineEventHandler(async (event) => {
     const branding = (row.branding ?? {}) as SiteBranding
     const hero = (current?.campaign.branding ?? {}) as CampaignBranding
     const bc = brandColor(branding.color)
+    const json = async (c: typeof campaigns[number]) => campaignJson(c, settings.default_duration_min, await campaignEntries(tx, c))
     return {
       slug: site.slug,
       name: site.name,
@@ -37,8 +39,8 @@ export default defineEventHandler(async (event) => {
       languages: row.languages.map(code => ({ code, name: getLanguage(code)?.native ?? code, dir: getLanguage(code)?.dir ?? 'ltr' })),
       timezone: row.timezone,
       branding: { color: bc.color, text_color: bc.textColor, logo_url: branding.logo_url ?? null, image_url: hero.image_url ?? null, image_alt: textIn(hero.image_alt, lang, row.default_language), image_credit: hero.image_credit ?? null, focal_x: hero.focal_x ?? 0.5, focal_y: hero.focal_y ?? 0.5, image_tint: hero.tint !== false },
-      current_campaign: current ? { ...campaignJson(current.campaign, settings.default_duration_min), state: current.state } : null,
-      campaigns: campaigns.map(c => campaignJson(c, settings.default_duration_min)),
+      current_campaign: current ? { ...await json(current.campaign), state: current.state } : null,
+      campaigns: await Promise.all(campaigns.map(json)),
       stats: current ? await goalProgress(tx, current.campaign, settings.default_duration_min) : null,
       praying_now: settings.show_praying_now ? await prayingNowCached(tx, site.orgId) : null,
       show_people_count: settings.show_people_count

@@ -5,6 +5,7 @@ import { withOrg, withPerson } from '@prayertools/shared/db/scope'
 import { siteSettings } from '@prayertools/shared/site'
 import { useDb } from '../../../utils/db'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
+import { campaignEntries } from '@prayertools/shared/content'
 import { campaignJson, commitmentJson, requireDevice } from '../../../utils/app-api'
 
 export default defineEventHandler(async (event) => {
@@ -30,10 +31,10 @@ export default defineEventHandler(async (event) => {
         site: { slug: org.slug, name: org.name, status: site.status },
         subscription: { id: sub.id, status: sub.status, language: sub.language, timezone: sub.timezone, referral_code: sub.referral_code },
         reminders: sub.status === 'active' && site.status === 'published',
-        campaigns: campaigns.filter(c => used.has(c.id)).map(c => ({
-          ...campaignJson(c, defaults),
+        campaigns: await Promise.all(campaigns.filter(c => used.has(c.id)).map(async c => ({
+          ...campaignJson(c, defaults, await campaignEntries(tx, c)),
           commitments: commitments.filter(x => x.campaign_id === c.id).map(commitmentJson)
-        }))
+        })))
       }
     }))
   }

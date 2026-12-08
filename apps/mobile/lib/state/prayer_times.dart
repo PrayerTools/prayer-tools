@@ -8,6 +8,7 @@ import '../data/api/api_client.dart';
 import '../data/db/app_database.dart';
 import '../models/campaign.dart';
 import '../models/prayer_time.dart';
+import '../services/entry_progress.dart';
 import 'outbox.dart';
 import 'subscribed_campaigns.dart';
 
@@ -365,7 +366,7 @@ class PrayerTimesArea implements OutboxHandler {
     paused: r.paused,
     startsOn: r.startsOn,
     endsOn: r.endsOn,
-    currentEntry: r.currentEntry,
+    progress: EntryProgress.fromCommitment(r.currentEntry, r.advancedOn),
   );
 
   /// [t] as an update to its row, keeping when it was made.
@@ -387,7 +388,8 @@ class PrayerTimesArea implements OutboxHandler {
     paused: Value(t.paused),
     startsOn: Value(t.startsOn),
     endsOn: Value(t.endsOn),
-    currentEntry: Value(t.currentEntry),
+    currentEntry: Value(t.progress == null ? null : t.progress!.done + 1),
+    advancedOn: Value(t.progress?.advancedOn),
     createdAt: _clock(),
   );
 }

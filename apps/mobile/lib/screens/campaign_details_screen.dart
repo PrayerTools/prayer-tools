@@ -566,7 +566,10 @@ class _TodayCard extends StatelessWidget {
       title: l.landingTodayTitle,
       children: [
         FutureBuilder<PrayerContentResponse>(
-          future: fetchPrayerContent(slug: campaign.slug, date: DateTime.now()),
+          future: fetchPrayerContent(
+            slug: campaign.slug,
+            day: app.content.currentDay(campaign.slug),
+          ),
           builder: (context, snapshot) {
             final block = snapshot.data?.blocks.firstOrNull;
             if (block == null) return const SizedBox.shrink();

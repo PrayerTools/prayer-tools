@@ -99,6 +99,11 @@ class SyncArea {
         for (final c in campaign['commitments'] as List<dynamic>? ?? const [])
           c as Map<String, dynamic>,
       ]);
+      // A personal-start campaign prayed on the web, or before a reinstall,
+      // is further on there than here.
+      for (final t in _prayerTimes.forCampaign(key)) {
+        if (t.progress case final p?) await _campaigns.mergeProgress(key, p);
+      }
     }
     // Followed campaigns the server lists no prayer times for: any of
     // theirs it had are gone.

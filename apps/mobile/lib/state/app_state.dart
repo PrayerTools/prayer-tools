@@ -119,7 +119,6 @@ class AppState {
     final content = PrayerContentArea(
       repository: contentRepository,
       campaigns: campaigns,
-      prayerTimes: prayerTimes,
       language: language,
       campaignOf: campaignOf,
     );

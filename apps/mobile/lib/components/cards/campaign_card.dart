@@ -22,6 +22,7 @@ class CampaignCard extends StatelessWidget {
     this.brandColor,
     this.prayedToday = false,
     this.closedLabel,
+    this.startsLabel,
     this.onPray,
     this.onRemove,
     this.onShare,
@@ -45,6 +46,10 @@ class CampaignCard extends StatelessWidget {
   /// "No longer available"), or null while it does (decision D19). The card
   /// then says so and offers [onRemove] in place of Pray.
   final String? closedLabel;
+
+  /// When the campaign starts ("Starts in 5 days"), or null once it has.
+  /// The card then says so in place of Pray: there is nothing to pray yet.
+  final String? startsLabel;
   final VoidCallback? onPray;
   final VoidCallback? onRemove;
 
@@ -82,7 +87,13 @@ class CampaignCard extends StatelessWidget {
                 color: ActionButtonColor.white,
                 isOutlined: true,
               ),
-          ] else if (onPray != null)
+          ] else if (startsLabel case final label?)
+            StatusPill(
+              label: label,
+              color: context.palette.secondary,
+              icon: Icons.event,
+            )
+          else if (onPray != null)
             prayedToday
                 // Muted, with a check: today's prayer is done.
                 ? ActionButton.iconLabel(

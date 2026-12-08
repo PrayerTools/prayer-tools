@@ -53,14 +53,21 @@ export async function personalCommitment(tx: Tx, subscriptionId: string, campaig
 // one they are on and they have not moved forward yet this day (week). Pass
 // null to only read their position. Null when the campaign is not
 // personal-start or the person has no commitment in it.
-export async function openEntry(tx: Tx, subscriptionId: string, campaign: CampaignRow, entry: number | null, now: Date = new Date()): Promise<Position | null> {
+//
+// `at` is when they prayed it, when that was earlier than now: a prayer made
+// offline and sent later counts for the day it was prayed, so the next
+// entry still opens the day after it. One prayed before they last moved
+// forward is too late to move them again.
+export async function openEntry(tx: Tx, subscriptionId: string, campaign: CampaignRow, entry: number | null, now: Date = new Date(), at: Date = now): Promise<Position | null> {
   if (campaign.start_mode !== 'join') return null
   const c = await personalCommitment(tx, subscriptionId, campaign.id)
   if (!c) return null
   const entries = await campaignEntries(tx, normalizeCampaign(campaign))
   const pos = positionOf(c, campaign.cadence, entries, now)
-  if (entry !== pos.current || pos.movedToday || pos.finished) return pos
-  const today = todayIn(c.timezone, now)
+  if (entry !== pos.current || pos.finished) return pos
+  const today = todayIn(c.timezone, at)
+  const advanced = toIsoDate(c.advanced_on as unknown as string | null)
+  if (advanced && (today < advanced || movedThisPeriod(advanced, today, campaign.cadence))) return pos
   const moved = await tx.updateTable('pt_commitment')
     .set({ entries_done: entry, advanced_on: today, updated_at: now })
     .where('id', '=', c.id).where('entries_done', '=', entry - 1)

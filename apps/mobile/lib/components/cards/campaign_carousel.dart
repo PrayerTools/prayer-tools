@@ -317,6 +317,11 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
                                   AppStrings.of(context),
                                   group.serverState,
                                 ),
+                                startsLabel: campaignStartsLabel(
+                                  AppStrings.of(context),
+                                  knownCampaign(group.slug),
+                                  DateTime.now(),
+                                ),
                                 onPray: _bind(widget.onPray, group),
                                 onRemove: _bind(widget.onRemove, group),
                                 onDetails: _bind(widget.onDetails, group),

@@ -78,7 +78,7 @@ class SampleCampaignRepository implements CampaignRepository {
         for (final c in rec.site(site)['campaigns'] as List<dynamic>)
           if (rec.landing(site, (c as Map<String, dynamic>)['slug'] as String)
               case final view?)
-            Campaign.fromView(view),
+            Campaign.fromView(view, api: c),
     ];
   }
 
