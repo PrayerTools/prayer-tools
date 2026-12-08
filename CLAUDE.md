@@ -13,7 +13,8 @@ The main goal of prayer.tools is **Discipleship Through Prayer**. Champions crea
 ## Commands
 
 ```bash
-bun run setup                         # install, fetch Nuxtinator layers into apps/admin/_layers, install again
+bun run setup                         # once: install, fetch Nuxtinator layers into apps/admin/_layers, install again
+bun run ensure                        # refetch only layers whose locked ref moved, then bun install; dev:*, all, test and typecheck run it first
 docker compose up -d --wait          # Postgres 16 + Mailpit (compose.yaml; ports from the repo-root .env)
 bun run scripts/db-setup.ts <db>      # roles pt2_admin (BYPASSRLS) / pt2_app (RLS) + a database, as PG_SUPERUSER_URL
 bun run dev:admin                     # admin SPA (NUXT_PORT; runs migrations on boot)

@@ -58,6 +58,8 @@ Needs [Bun](https://bun.sh) and Docker (Docker Desktop, OrbStack or similar). Po
    bun run dev:worker
    ```
 
+   `setup` is needed once. After a pull, `dev:*`, `all`, `test` and `typecheck` first run `bun run ensure`: it fetches only the Nuxtinator layers whose ref in `layers.lock.json` moved (each fetched layer records its ref in `_layers/<id>/.layer-ref`; no network when all are current), then runs `bun install`. If a fetch fails, it names the layer and stops rather than leaving Nuxt stuck on "Starting Nuxt…". `bun run setup` refetches every layer.
+
    Mail lands in Mailpit at http://localhost:8025 (or your `PT_MAILPIT_UI_PORT`). The public server only queues mail: once the admin app is running, copy the outbox public key from **Admin → Email** into `MAIL_OUTBOX_PUBLIC_KEY` in `apps/public/.env`.
 
 `docker compose down` stops the containers and keeps the database; `docker compose down -v` deletes it, after which step 3 and the seed run again. Changing Postgres' major version in `compose.yaml` needs that fresh start.
