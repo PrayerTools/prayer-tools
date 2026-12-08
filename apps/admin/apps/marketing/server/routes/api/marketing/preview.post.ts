@@ -11,7 +11,8 @@ export default defineMarketingHandler('marketing.access', async (event, tx, ctx)
   const token = signToken({ o: ctx.orgId, t: true }, host.secret())
   const rendered = await renderEmail(host, marketingTx(tx), ctx.orgId, { versions: input.versions, source_language: input.sourceLanguage }, lang, null, {
     unsubscribeUrl: unsubscribeUrls(host.unsubscribeBaseUrl(), token).page,
-    test: false
+    test: false,
+    purpose: await marketingAudiencePurpose(host, marketingTx(tx), ctx.orgId, input.audiences)
   })
   return rendered
 })

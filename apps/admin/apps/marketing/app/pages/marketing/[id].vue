@@ -195,11 +195,11 @@ async function remove() {
 
 const previewFn = (lang: string) => $fetch<{ subject: string, html: string, lang: string }>('/api/marketing/preview', {
   method: 'POST',
-  body: { versions: draft.value.versions, source_language: draft.value.source_language, lang }
+  body: { versions: draft.value.versions, source_language: draft.value.source_language, audiences: draft.value.audiences, lang }
 })
 const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marketing/test', {
   method: 'POST',
-  body: { versions: draft.value.versions, source_language: draft.value.source_language, lang }
+  body: { versions: draft.value.versions, source_language: draft.value.source_language, audiences: draft.value.audiences, lang }
 })).to
 </script>
 

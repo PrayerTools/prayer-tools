@@ -295,7 +295,9 @@ export interface MarketingHost {
   variables(tx: HostTx, orgId: string, lang: string, recipient: MarketingRecipient | null): Promise<Record<string, string>>
   renderContent(tx: HostTx, orgId: string, doc: TiptapDoc, opts: { lang: string, vars: Record<string, string> }): Promise<{ html: string, text: string }>
   // Branding and footer around the body.
-  wrap(tx: HostTx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }): Promise<{ html: string, text: string }>
+  // `purpose` is the consent purpose the recipient gets this email under, for
+  // the footer's reason line; null when unknown.
+  wrap(tx: HostTx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean, purpose?: string | null }): Promise<{ html: string, text: string }>
   sender(tx: HostTx, orgId: string): Promise<MarketingSender>
   // The Email pages' wording for the org; missing parts use the layer's.
   copy?(tx: HostTx, orgId: string): Promise<Partial<MarketingCopy>>

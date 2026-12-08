@@ -46,6 +46,14 @@ const REASON: Record<string, string> = {
   ar: 'تصلك هذه الرسالة لأنك وافقت على تلقي رسائل من {site}.'
 }
 
+const REASON_CHAMPION: Record<string, string> = {
+  en: 'You are receiving this because you created a campaign.',
+  es: 'Recibes este correo porque creaste una campaña.',
+  fr: 'Vous recevez ce message parce que vous avez créé une campagne.',
+  pt: 'Você está recebendo isto porque criou uma campanha.',
+  ar: 'تصلك هذه الرسالة لأنك أنشأت حملة.'
+}
+
 // `{first_name}` when the person gave no name.
 const FRIEND: Record<string, string> = { en: 'friend', es: 'amigo', fr: 'ami', pt: 'amigo', ar: 'صديقي' }
 
@@ -174,8 +182,9 @@ function renderBody(mail: SiteMailContext, doc: TiptapDoc, opts: { lang: string,
   }
 }
 
-function wrapEmail(mail: SiteMailContext, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
-  const reason = (REASON[lang] ?? REASON.en!).replace('{site}', mail.siteName)
+function wrapEmail(mail: SiteMailContext, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean, purpose?: string | null }) {
+  const reasons = opts.purpose === PURPOSE_CHAMPION_UPDATES ? REASON_CHAMPION : REASON
+  const reason = (reasons[lang] ?? reasons.en!).replace('{site}', mail.siteName)
   const text = [body.text, '', '—', reason]
   if (opts.unsubscribeUrl) text.push(`${emailT(lang, 'footer.unsubscribe')}: ${opts.unsubscribeUrl}`)
   return {
@@ -293,7 +302,7 @@ export const ptMarketingHost = {
     return renderBody((await siteInfo(tx, orgId)).mail, doc, opts)
   },
 
-  async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
+  async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean, purpose?: string | null }) {
     return wrapEmail((await siteInfo(tx, orgId)).mail, lang, body, opts)
   },
 
@@ -403,7 +412,7 @@ export const ptOrgMarketingOptions = {
     return renderBody(await loadOrgMailContext(tx, orgId), doc, opts)
   },
 
-  async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
+  async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean, purpose?: string | null }) {
     return wrapEmail(await loadOrgMailContext(tx, orgId), lang, body, opts)
   },
 

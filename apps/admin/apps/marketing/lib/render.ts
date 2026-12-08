@@ -84,7 +84,7 @@ export async function renderEmail(
   email: { versions: EmailVersions, source_language: string },
   wantedLang: string,
   recipient: MarketingRecipient | null,
-  opts: { unsubscribeUrl: string | null, test: boolean, vars?: Record<string, string> }
+  opts: { unsubscribeUrl: string | null, test: boolean, vars?: Record<string, string>, purpose?: string | null }
 ): Promise<RenderedEmail> {
   const lang = pickLanguage(email.versions, email.source_language, wantedLang)
   const v = email.versions[lang] ?? email.versions[email.source_language]!
@@ -92,6 +92,6 @@ export async function renderEmail(
   const subject = fillVars(v.subject, vars)
   const preheader = fillVars(v.preheader ?? '', vars)
   const body = await host.renderContent(tx, orgId, v.content, { lang, vars })
-  const wrapped = await host.wrap(tx, orgId, lang, { html: preheaderHtml(preheader) + body.html, text: body.text }, { unsubscribeUrl: opts.unsubscribeUrl, test: opts.test })
+  const wrapped = await host.wrap(tx, orgId, lang, { html: preheaderHtml(preheader) + body.html, text: body.text }, { unsubscribeUrl: opts.unsubscribeUrl, test: opts.test, purpose: opts.purpose ?? null })
   return { lang, subject, preheader, html: wrapped.html, text: wrapped.text }
 }

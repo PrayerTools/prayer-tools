@@ -13,7 +13,8 @@ export default defineMarketingHandler('marketing.send', async (event, tx, ctx) =
   const urls = unsubscribeUrls(host.unsubscribeBaseUrl(), signToken({ o: ctx.orgId, t: true }, host.secret()))
   const firstName = user.name.trim().split(/\s+/)[0] || ''
   const rendered = await renderEmail(host, marketingTx(tx), ctx.orgId, { versions: input.versions, source_language: input.sourceLanguage }, lang,
-    { contactId: null, channelId: null, address: user.email, language: lang, firstName }, { unsubscribeUrl: urls.page, test: true })
+    { contactId: null, channelId: null, address: user.email, language: lang, firstName },
+    { unsubscribeUrl: urls.page, test: true, purpose: await marketingAudiencePurpose(host, marketingTx(tx), ctx.orgId, input.audiences) })
   const sender = await host.sender(marketingTx(tx), ctx.orgId)
   const sent = await host.send({
     to: user.email,
