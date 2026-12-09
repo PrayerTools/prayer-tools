@@ -56,6 +56,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-09: The home page links to My prayer as "My prayer times" (header, hero, footer), so visitors see it is the campaigns they signed up to pray for, not ones they lead; the My prayer intro says the same.
 - 2026-12-08: Single-card site pages (unsubscribe, stop reminders, start again, link expired, not found, archived) use `PageCard`; their main buttons carry icons and their extra links are buttons.
 - 2026-12-08: Sign-in confirmation page (`ConfirmIdentityView`) uses the My prayer heading with the action in a `SectionCard`; the email-check notice after Google / Apple sign-in explains why the email is needed and that it happens once.
 - 2026-11-17: `SectionCard` is the container for content on public pages, starting with the manage page; solid buttons stay readable in dark mode through `--ui-text-inverted`.

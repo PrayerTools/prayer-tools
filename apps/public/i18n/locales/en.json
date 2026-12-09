@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "My prayer",
-    "intro": "See and manage every campaign you pray with. Enter your email and we will send you a link to sign in.",
+    "intro": "See every campaign you signed up to pray for, and change your prayer times, reminders and emails. Enter your email and we will send you a link to sign in.",
     "sign_in": "Sign in",
     "send_link": "Email me my link",
     "google": "Continue with Google",
@@ -517,6 +517,7 @@
     "title": "Discipleship Through Prayer",
     "intro": "Prayer campaigns for the places and peoples you care about. Gather your community around a shared purpose, guide them with daily prayer content, and help them build a regular rhythm of prayer.",
     "start": "Start a prayer campaign",
+    "my": "My prayer times",
     "sign_in": "Sign in",
     "features": "Help people begin praying and keep growing",
     "coverage_title": "Catalyze prayer",

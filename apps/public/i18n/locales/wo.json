@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "Samay ñaan",
-    "intro": "Gis te saytu kampaañ yépp yi ngay ñaan. Dugalal sa email te dinañu la yónne ab lien ngir dugg.",
+    "intro": "Gis kampaañ yépp yi nga bindu ngir ñaan, te soppi say waxtu ñaan, say fàttali ak say email. Dugalal sa email te dinañu la yónne ab lien ngir dugg.",
     "sign_in": "Dugg",
     "send_link": "Yónne ma sama lien",
     "google": "Wéy ak Google",
@@ -517,6 +517,7 @@
     "title": "Def ay taalibe ci ñaan",
     "intro": "Kampaañu ñaan ngir bérab yi ak xeet yi nga fonk. Dajaleel sa mbooloo ci benn jubluwaay, gindi leen ak ñaan bés bu nekk, te dimbali leen ñu am aada ñaan bu sax.",
     "start": "Tàmbali ab kampaañu ñaan",
+    "my": "Samay waxtu ñaan",
     "sign_in": "Dugg",
     "features": "Dimbali nit ñi ñu tàmbali ñaan te wéy di yokku",
     "coverage_title": "Taal ñaan",

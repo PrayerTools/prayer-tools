@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "Dualarım",
-    "intro": "Dua etdiyiniz bütün kampaniyaları görün və idarə edin. E-poçtunuzu daxil edin, sizə giriş linki göndərək.",
+    "intro": "Dua etmək üçün qeydiyyatdan keçdiyiniz bütün kampaniyaları görün, dua vaxtlarınızı, xatırlatmaları və e-poçtları dəyişin. E-poçtunuzu daxil edin, sizə giriş linki göndərək.",
     "sign_in": "Daxil olun",
     "send_link": "Linkimi e-poçtla göndərin",
     "google": "Google ilə davam edin",
@@ -517,6 +517,7 @@
     "title": "Dua vasitəsilə şagirdlik",
     "intro": "Qayğısına qaldığınız yerlər və xalqlar üçün dua kampaniyaları. İcmanızı ümumi məqsəd ətrafında toplayın, gündəlik dua mövzuları ilə onlara yol göstərin və müntəzəm dua ritmi qurmağa kömək edin.",
     "start": "Dua kampaniyası başladın",
+    "my": "Dua vaxtlarım",
     "sign_in": "Daxil olun",
     "features": "İnsanlara dua etməyə başlamağa və böyüməyə kömək edin",
     "coverage_title": "Duaya təkan verin",
