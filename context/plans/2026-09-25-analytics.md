@@ -1,5 +1,7 @@
 # Analytics — Statinator
 
+> Plan written 2026-09-25, kept as written. How things work now: the living docs listed in [context/README.md](../README.md) and the decisions in [decisions/](../decisions/).
+
 Events go through our own server first (the Doxa daisy-chain pattern), not from the browser to Statinator. The platform records what it needs for per-site and per-campaign stats and forwards to Statinator for cross-site analytics. Event names and payload conventions follow current prayer.tools campaigns. Wire it with the `/statinator` skill.
 
 ## Flow

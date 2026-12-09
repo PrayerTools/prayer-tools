@@ -1,5 +1,7 @@
 # Architecture — with orgs
 
+> Plan written 2026-10-19, kept as written. How things work now: the living docs listed in [context/README.md](../README.md) and the decisions in [decisions/](../decisions/).
+
 Each site is a Nuxtinator org. The admin app is built from shared Nuxtinator layers, and prayer.tools' own features live in a prayer.tools layer. Per-site isolation comes from Nuxtinator's tenancy, the same way for every layer.
 
 The alternative (Nuxtinator single-tenant, sites and teams built in prayer.tools, copied code instead of shared layers) is on the `no-orgs` branch.
@@ -31,7 +33,7 @@ The public server and worker are not Nuxt layers. Logic they share with the admi
 
 - **Org = site.** The org slug is the site slug (`{slug}.prayer.tools`); reserved names (`app`, `api`, `go`, `www`, `info`, `billing`, …) are refused, and so is an address another site sends its email from. A site can't be named Prayer.Tools. The same rules apply wherever an org is created or renamed. Custom domains live in `site_domain`, keyed by org.
 - **Staff org** for the prayer.tools team: the platform CRM (champions, "news from Prayer.Tools" consent), platform inbox, platform email, and the feedback board (the Feedback and Views apps, which no site has).
-- **Roles:** owner, editor, mobilizer, translator, viewer as fixed tenancy roles (see [admin-app.md](admin-app.md)). Tenancy's custom roles and per-org role overrides are hidden.
+- **Roles:** owner, editor, mobilizer, translator, viewer as fixed tenancy roles (see [admin-app.md](2026-09-24-admin-app.md)). Tenancy's custom roles and per-org role overrides are hidden.
 - **Apps:** every layer is on for every site: the apps are host-controlled and turned on when a site is created; site owners can't switch them.
 - **Invites and team screens** come from tenancy.
 - **Operators** (prayer.tools staff) reach any site through Nuxtinator's operator path.
@@ -58,7 +60,7 @@ The public server and worker are not Nuxt layers. Logic they share with the admi
 A request sees one org. These features visit sites one at a time; none reads two orgs in one query. One site is the default everywhere: picking a site, emailing that site's subscribers and that site's contacts are the main screens; cross-site features are secondary actions and never the default screen.
 
 - **Your sites.** After login, the sites list comes from the user's memberships, each site read inside its own org: name, live address, role, status, current campaign and people count, with pending invitations to the user's verified email at the top (accept or decline there). Operators can search all sites.
-- **Personal library.** Email templates, images and reusable blocks belong to the champion, not to a site, and can be used on any of their sites. Using one on a site makes a copy there. It is a Nuxtinator personal app (`library`, on for everyone): its tables have no org and an owner policy on `app.current_user`, which the personal-app handlers set; they hold no intercessor data. Prayer-content libraries follow the same ownership (see [libraries.md](libraries.md)). Sharing with specific people is deferred.
+- **Personal library.** Email templates, images and reusable blocks belong to the champion, not to a site, and can be used on any of their sites. Using one on a site makes a copy there. It is a Nuxtinator personal app (`library`, on for everyone): its tables have no org and an owner policy on `app.current_user`, which the personal-app handlers set; they hold no intercessor data. Prayer-content libraries follow the same ownership (see [libraries.md](2026-09-25-libraries.md)). Sharing with specific people is deferred.
 - **Multi-site sends** (an advanced screen). The composer lists every site where the champion may send. They write once and pick sites and audiences; the send becomes one send per site, each inside its own org with that site's sender, branding, consent and unsubscribe link. A parent record owned by the champion (under the personal library's owner policy) ties them together and shows combined results.
   - **Recipients are worked out inside each site's org**, on the RLS role, one site after another; then duplicates are removed across the sites.
   - **One email per person.** A person on several of the chosen sites gets one email, from the most recently joined of those sites where they consented to updates. The parent record keeps only a fingerprint of each address to deduplicate.

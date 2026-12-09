@@ -4,7 +4,7 @@
 
 ## Where it shows
 
-- **Prayer page:** next to the campaign home link, whenever at least one person is praying. The viewer is one of them, so someone praying alone sees "1 person praying now". It refreshes with each ping, every 30 seconds.
+- **Prayer page:** next to the campaign home link, whenever at least one person is praying. The viewer is one of them, so someone praying alone sees "1 person praying now". It refreshes with each ping: at 0, 30 and 60 seconds, then every 60 seconds.
 - **Landing page:** in the hero, whenever at least one person is praying. The number is taken when the page is rendered.
 - **Stats:** a "Praying now" tile in the public stats grid.
 - **App API:** `praying_now` on the site endpoint and in each ping response.
@@ -16,7 +16,8 @@ Sites can turn it off with the setting "Show how many are praying right now", wh
 The number of different people with a live [prayer session](README.md#prayer-sessions) on the site:
 
 - **Per site.** It counts everyone praying on any of the site's campaigns, never other sites.
-- **Live** means the session pinged in the last 90 seconds, started within the last 6 hours, and hasn't had Amen. A person drops out about 90 seconds after they close the page or hide the tab, and as soon as they press Amen.
+- **Live** means the session pinged in the last 5 minutes, started within the last 6 hours, and hasn't had Amen. A person drops out up to about 5 minutes after they close the page or hide the tab, and as soon as they press Amen.
+- **Cached for a minute.** Each public server process keeps the count for a site for a minute, so pings and pages share one count instead of each running it.
 - **People, not pages.** One person with several entries or tabs open counts once:
   - On the web, sessions from the same browser share a visitor key: an HMAC of the browser's analytics id (`pt_vid` in localStorage), keyed by the platform secret, the site and the UTC date. The key changes every day, so stored sessions can't be used to follow a browser from one day to the next.
   - In the app, sessions are matched by the person's account.

@@ -1,6 +1,6 @@
 # Mobile app to-dos
 
-The mobile app is not built yet and will be a separate codebase. This file lists what [USE_CASES.md](../USE_CASES.md) expects of the app that this repo's side of it (the app API under `/v1` on the `api.` host, and the worker's push notifications) can't do yet. None of it is needed until the app exists. The plan for the app is in [plans/mobile-app.md](../plans/mobile-app.md).
+The mobile app is not built yet and will be a separate codebase. This file lists what [USE_CASES.md](../USE_CASES.md) expects of the app that this repo's side of it (the app API under `/v1` on the `api.` host, and the worker's push notifications) can't do yet. None of it is needed until the app exists. The plan for the app is in [plans/2026-09-24-mobile-app.md](../plans/2026-09-24-mobile-app.md).
 
 ## 1. Thank-you push has no call to action
 

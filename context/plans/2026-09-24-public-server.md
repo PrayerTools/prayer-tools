@@ -1,5 +1,7 @@
 # Public server — site domains and `api.prayer.tools`
 
+> Plan written 2026-09-24, kept as written. How things work now: the living docs listed in [context/README.md](../README.md) and the decisions in [decisions/](../decisions/).
+
 Everything intercessors touch: sites, signup, prayer content, subscriber self-service, the My prayer page, and the API used by the mobile app. Server-rendered Nuxt app, separate from the admin app.
 
 ## Hosts it serves
@@ -10,7 +12,7 @@ Everything intercessors touch: sites, signup, prayer content, subscriber self-se
 - `go.prayer.tools` — short links, app deep links, QR targets
 - `prayer.tools/my` — the My prayer page (see below)
 
-Host middleware resolves the site from the hostname (`site_domain`), runs inside that site's org (see [architecture.md](architecture.md)) and serves the site's current campaign. `api.` and `go.` skip site resolution.
+Host middleware resolves the site from the hostname (`site_domain`), runs inside that site's org (see [architecture.md](2026-10-19-architecture.md)) and serves the site's current campaign. `api.` and `go.` skip site resolution.
 
 ## Why a separate app
 
@@ -24,7 +26,7 @@ Host middleware resolves the site from the hostname (`site_domain`), runs inside
 
 - Landing, signup and coverage, daily prayer content, stats, contact / stories — per campaign, per language
 - Past campaigns reachable (e.g. `/2025/stats`)
-- Side campaigns at their own address (e.g. `/ramadan-2027`), with their own landing page (see [campaign-setup.md](campaign-setup.md))
+- Side campaigns at their own address (e.g. `/ramadan-2027`), with their own landing page (see [campaign-setup.md](2026-09-25-campaign-setup.md))
 - Subscriber manage page (see below)
 - Calendar feed (webcal subscription) and one-off `.ics`
 - Embeddable signup / coverage widget for external sites (replaces the WordPress shortcodes)
@@ -65,7 +67,7 @@ While a side campaign is upcoming or running, the site's landing page shows a ca
 - Web signup uses email, verified by the email link, or Google / Apple sign-in, which gives an already-verified email (an account with admin access confirms by email the first time, see My prayer). Apple's "Hide My Email" gives a relay address, so the same person typing their real email later becomes a second person.
 - After signing up, the person lands on today's prayer content with a note to confirm their email. No reminders are sent until the email is verified; an unverified signup is deleted once its confirmation link has expired, 7 days after the last one was sent.
 - An address already confirmed on the site, e.g. someone in the main campaign joining a side campaign, gets its chosen times by email: "Add these prayer times?", one button, valid 7 days, single use. Confirming adds them and lands on that campaign. A browser that already holds the address's manage cookie adds them at once. The form shows the same "check your email" message either way. A confirmed subscription vouches only for its own address: its account's, or, while it has no account, its contact's primary email when that address is flagged verified on the site. A signup with any other address is new and unconfirmed and gets the confirmation email.
-- Every commitment has days and a reminder time; duration depends on the campaign's goal (see [campaign-setup.md](campaign-setup.md)).
+- Every commitment has days and a reminder time; duration depends on the campaign's goal (see [campaign-setup.md](2026-09-25-campaign-setup.md)).
 - On 24/7 campaigns each recurring prayer time is chosen on a coverage picker: the hours that most need someone are listed first, then a grid of the 24 hours shaded by how covered each is from now to the campaign's end (only the chosen weekdays for weekly), then the slots of the chosen hour. One line gives the numbers for the selected time ("still open on 12 of 30 days"). Specific dates are picked on the prayer calendar page. Other goals ask for a plain reminder time.
 - Consent boxes, unchecked: updates from this site, news from Prayer.Tools, and any custom options the champion added.
 - Turnstile and rate limiting on public endpoints.
@@ -159,8 +161,8 @@ One place where a person manages their account and every campaign they pray in.
 
 ## Analytics relay
 
-Same-origin `/api/collect` and `/api/collect/heartbeat` on every site host (and `api.prayer.tools` for the app): record per-site stats, then forward to Statinator. See [analytics.md](analytics.md).
+Same-origin `/api/collect` and `/api/collect/heartbeat` on every site host (and `api.prayer.tools` for the app): record per-site stats, then forward to Statinator. See [analytics.md](2026-09-25-analytics.md).
 
 ## Legacy URLs
 
-Serves the WordPress URL shapes (manage magic links, `/prayer/fuel/` links, ICS feeds) for migrated sites and redirects to the new pages; any `fuel` URL redirects to its prayer content URL. See [migration.md](migration.md).
+Serves the WordPress URL shapes (manage magic links, `/prayer/fuel/` links, ICS feeds) for migrated sites and redirects to the new pages; any `fuel` URL redirects to its prayer content URL. See [migration.md](2026-09-24-migration.md).

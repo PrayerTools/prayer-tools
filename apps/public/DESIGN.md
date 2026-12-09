@@ -27,6 +27,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 ## Colours and dark mode
 
 - Use `bg-white`, `text-stone-*`, `border-stone-*` and `bg-stone-*`. `app/assets/css/dark-theme.css` maps them to the dark palette, so they work in both modes. A colour outside these needs its own `.dark` rule in that file.
+- The light and dark primary colours are both rendered as CSS variables and the `.dark` class picks one. Never compute markup from `useColorMode()` during server rendering: dark-mode visitors get a hydration mismatch that Vue doesn't repair in production.
 - Buttons take the site's colour through Nuxt UI's `primary`. The text on a solid primary button is `--ui-text-inverted`, which campaign sites set from the brand's on-colour so it stays readable when a champion picks a light colour.
 
 ## Buttons
@@ -41,7 +42,16 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - All interface text is translated in every language in `i18n/locales/`; a new string goes into all of them.
 - Body text says something the title doesn't. No line that repeats the heading.
 - When the page asks for an unexpected step (check your email, press a button), say why in one sentence and whether it happens again.
+- Date ranges come from an i18n string, not `Intl.DateTimeFormat.formatRange`, whose whitespace differs between server and browser.
 - Notices at the top of a page are a soft `UAlert` with a title; one that needs the reason too adds a `description`.
+
+## Landing page and prayer page
+
+- Sections after the hero are full-width bands alternating between two tones, the signup band included.
+- Dates, goal and count sit in an "Our progress" section, not in the hero. It says "people committed to pray" (not "praying", which is the live count), and is hidden for start-anytime campaigns, which have no shared dates or target. Ongoing campaigns also show how many have signed up since the start, when that is bigger.
+- "Why we pray" shows only text the champion wrote; there is no default. The About section holds the campaign's about text.
+- Content below the fold rises into view as it is scrolled to (`v-reveal`). Nothing is hidden without JavaScript, with reduced motion, in print, or in the editor preview.
+- The prayer timer shows whole minutes, a ring that fills, and four dots that light up in turn over 10 seconds: a number changing every second distracts, and a display that changes rarely looks stopped.
 
 ## Pages that emailed links open
 
@@ -59,4 +69,5 @@ Newest first. One line each: the date, the decision, and where it shows.
 - 2026-12-09: The home page links to My prayer as "My prayer times" (header, hero, footer), so visitors see it is the campaigns they signed up to pray for, not ones they lead; the My prayer intro says the same.
 - 2026-12-08: Single-card site pages (unsubscribe, stop reminders, start again, link expired, not found, archived) use `PageCard`; their main buttons carry icons and their extra links are buttons.
 - 2026-12-08: Sign-in confirmation page (`ConfirmIdentityView`) uses the My prayer heading with the action in a `SectionCard`; the email-check notice after Google / Apple sign-in explains why the email is needed and that it happens once.
+- 2026-11-24: Landing page from the front-end review: "Our progress" section, alternating bands, scroll-reveal, "Why we pray" only from the champion's text; prayer timer on the prayer page; both primary colours rendered as CSS variables.
 - 2026-11-17: `SectionCard` is the container for content on public pages, starting with the manage page; solid buttons stay readable in dark mode through `--ui-text-inverted`.

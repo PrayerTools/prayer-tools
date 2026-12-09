@@ -1,5 +1,7 @@
 # Content libraries
 
+> Plan written 2026-09-25, kept as written. How things work now: the living docs listed in [context/README.md](../README.md) and the decisions in [decisions/](../decisions/).
+
 Reusable prayer content that champions can use directly or modify. prayer.tools curates libraries; champions can create their own and ask for them to be shared with everyone.
 
 ## What a library is

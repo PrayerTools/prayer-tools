@@ -1,5 +1,7 @@
 # Mobile app
 
+> Plan written 2026-09-24, kept as written. How things work now: the living docs listed in [context/README.md](../README.md) and the decisions in [decisions/](../decisions/).
+
 One app where an intercessor follows campaigns on several sites, each with one or more prayer times.
 
 ## Starting point

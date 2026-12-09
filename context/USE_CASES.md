@@ -2,6 +2,8 @@
 
 Who prayer.tools is for and what each of them needs to do. Drawn from the plans, the session logs and our design conversations. Items marked *(not built)* are planned but missing; *(open)* are undecided.
 
+This file stays big picture: what each persona needs to do. Permissions, data models, counting rules and other implementation questions belong in [plans/](plans/README.md).
+
 The mobile app is not built yet. What it still needs is kept in [mobile-app/todos.md](mobile-app/todos.md).
 
 ## Personas

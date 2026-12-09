@@ -1,5 +1,7 @@
 # Migration from WordPress
 
+> Plan written 2026-09-24, kept as written. How things work now: the living docs listed in [context/README.md](../README.md) and the decisions in [decisions/](../decisions/).
+
 Source: the WordPress multisite (Disciple.Tools theme + `disciple-tools-prayer-campaigns` plugin, one subsite per champion, production on `*.prayer.tools` and `*.pray4movement.org`).
 
 ## Strategy

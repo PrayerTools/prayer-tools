@@ -1,5 +1,7 @@
 # Campaign setup
 
+> Plan written 2026-09-25, kept as written. How things work now: the living docs listed in [context/README.md](../README.md) and the decisions in [decisions/](../decisions/).
+
 There are no campaign types. A campaign is described by four setup answers; templates pre-fill them, and display and behaviour follow from them. The options and defaults live in code; a campaign stores its answers. A relaunch starts from the previous campaign's answers and can change them.
 
 ## Setup answers
@@ -74,13 +76,13 @@ Every campaign shows the number of people signed up, whatever its goal.
 
 ## End of a campaign
 
-- **Shared calendar:** when the campaign ends, by its end date or by the champion, reminders stop and everyone gets the end-of-campaign thank-you with the champion's optional message and call to action (see [admin-app.md](admin-app.md)).
+- **Shared calendar:** when the campaign ends, by its end date or by the champion, reminders stop and everyone gets the end-of-campaign thank-you with the champion's optional message and call to action (see [admin-app.md](2026-09-24-admin-app.md)).
 - **Personal start:** when a person opens the last entry, their subscription becomes `completed` and reminders stop; it never loops back to day 1. They get the same thank-you and call to action. When the champion ends the campaign, people part-way through stop there and get the campaign's thank-you; those who had finished are not thanked again.
 - The call to action is where a campaign hands people on, e.g. a 4-day crisis campaign's "Join the 12-day campaign".
 
 ## Templates
 
-A template is a preset of the setup answers, an end-of-campaign call to action and the libraries it suggests (see [libraries.md](libraries.md)). Templates live in code; the champion never sees the word "type".
+A template is a preset of the setup answers, an end-of-campaign call to action and the libraries it suggests (see [libraries.md](2026-09-25-libraries.md)). Templates live in code; the champion never sees the word "type".
 
 | Template | Start | End | Cadence |
 |---|---|---|---|

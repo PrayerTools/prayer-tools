@@ -1,6 +1,6 @@
 # Development context (for everyone working in this repo)
 
-Monorepo for prayer.tools v3 (with orgs). Plans live in `context/plans/` — they are the spec.
+Monorepo for prayer.tools v3 (with orgs). Plans live in `context/plans/`, dated and kept as written; how things work now is in the living docs listed in `context/README.md`.
 
 ## Layout
 
@@ -23,7 +23,8 @@ Monorepo for prayer.tools v3 (with orgs). Plans live in `context/plans/` — the
   - The test suites (`scripts/test-db.ts`) build the test DB's URLs from `PT_TEST_DB` and `PT_PG_PORT`.
 - Migrations run when the admin app boots; `scripts/migrate.ts` runs the same set standalone (the test suites use it), loading layer migrations from `NUXTINATOR_SOURCE_DIR` when set.
 - Mailpit: SMTP localhost:`PT_SMTP_PORT` (`SMTP_PORT` in the admin app and the worker), UI http://localhost:`PT_MAILPIT_UI_PORT`, which the public smoke test also reads (`MAIL_TRANSPORT=smtp`, `MAIL_DOMAIN=mail.localhost` in the admin app and the worker; the public server gets `MAIL_OUTBOX_PUBLIC_KEY` from Admin → Email).
-- Sites in dev: `http://<slug>.localhost:3480`; platform host (My prayer) `http://localhost:3480/my`; API `http://api.localhost:3480`; go host `http://go.localhost:3480`. (`PT_SITE_BASE_HOST=localhost:3480`.) Browsers refuse `localhost` as a cookie domain, so there sites get the My prayer sign-in by hand-off. To try the sign-in shared across subdomain sites, use `PT_SITE_BASE_HOST=lvh.me:3480` and `PT_SITE_SCHEME=http` in every app, and start the public server with `--host 127.0.0.1` (`lvh.me` and its subdomains resolve to 127.0.0.1).
+- Sites in dev: `http://<slug>.localhost:3480`; platform host (My prayer) `http://localhost:3480/my`; API `http://api.localhost:3480`; go host `http://go.localhost:3480`. (`PT_SITE_BASE_HOST=localhost:3480`.) Browsers refuse `localhost` as a cookie domain, so there sites get the My prayer sign-in by hand-off. To try the sign-in shared across subdomain sites, use `PT_SITE_BASE_HOST=lvh.me:3480` and `PT_SITE_SCHEME=http` in every app, and start the public server with `--host 127.0.0.1` (`lvh.me` and its subdomains resolve to 127.0.0.1). Cookies ignore ports: a second public server on another port shares the dev server's sign-in, so testing there can sign you out.
+- Worktrees: run `bun install` in the worktree. A symlinked root `node_modules` resolves the `@prayertools/*` workspace links into the main checkout, so the worktree silently runs the main checkout's `packages/shared`.
 
 ## RLS and scopes
 
@@ -41,8 +42,10 @@ Monorepo for prayer.tools v3 (with orgs). Plans live in `context/plans/` — the
   - `pt_job` — the worker's queue; jobs carry their site and run inside it.
   - `marketing_parent_recipient` — a multi-site send's one-email-per-person ledger: an address fingerprint (SHA-256) and the site the person was assigned to. Only the worker writes and reads it, inside each site's org in turn; its upsert has to replace a row assigned to another of the send's sites, which an org-only policy would refuse. No API serves it.
 - The worker's BYPASSRLS connection only finds due work and does housekeeping; recipients are worked out inside each site's org on the RLS role.
+- Scripts and jobs that create or link contacts or set consents do that work in `withOrg(app, …)` on `APP_DATABASE_URL`, as `scripts/wp-import/index.ts` does. The shared CRM helpers (`upsertContact`, `claimEmailChannel`, `linkContactToAccount`, …) find contacts by address and rely on RLS to stay in the current site; on the admin role `withOrg` sets the org but nothing enforces it, so they match entries on other sites. Dry-run such scripts and check the result per site, not only totals.
 - jsonb writes: use `jsonb(value)` from `@prayertools/shared/db/json` (a bare `JSON.stringify` stores a jsonb *string*). Arrays: `pgArray(values, 'text' | 'smallint' | …)`.
 - DATE columns come back as `YYYY-MM-DD` strings from `createDb` (shared); from Nuxtinator's `db` in the admin app they come back as Dates — normalize with `toIsoDate`.
+- With prepared statements (`DB_PREPARE=true`), write ON CONFLICT constants as literals (`sql.lit`): targets built from parameters fail once a statement uses a generic plan. Pass `timestamptz[]` parameters as `Date[]`, not an array-literal string.
 
 ## Conventions (the user's standing rules)
 
