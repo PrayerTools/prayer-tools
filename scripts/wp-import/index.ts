@@ -187,7 +187,8 @@ async function addDrafts(b: typeof blogs[number], orgId: string, out: SiteReport
     const campaigns = new Map<number, CampaignRow>()
     for (const p of plans) {
       const row = rows.find(r => r.slug === p.slug)
-      if (row) campaigns.set(p.wpId, row as CampaignRow)
+      // The WordPress name is the title the first import gave the campaign's library.
+      if (row) campaigns.set(p.wpId, { ...row, name: p.name } as CampaignRow)
       else out.warnings.push(`${p.slug}: no campaign with this address in v3; its drafts weren't added`)
     }
     out.content = await importContent(wp, b.blog_id, tx, { campaigns, images, unknown: unknownKinds, draftsOnly: true })
@@ -454,6 +455,7 @@ const totals = {
   fuelDraftEntries: report.reduce((n, r) => n + (r.content?.draftEntries ?? 0), 0),
   fuelDraftsShadowed: report.reduce((n, r) => n + (r.content?.draftsShadowed ?? 0), 0),
   sitesWithDraftsAdded: report.filter(r => r.result === 'drafts added' && r.content?.draftEntries).length,
+  fuelOtherStatus: report.reduce((n, r) => n + (r.content?.otherStatus ?? 0), 0),
   fuelNoCampaignOrDay: sum(r => r.content?.noCampaignOrDay ?? 0),
   fuelCampaignDeleted: sum(r => r.content?.campaignDeleted ?? 0),
   fuelPostsCombined: sum(r => r.content?.combinedPosts ?? 0),

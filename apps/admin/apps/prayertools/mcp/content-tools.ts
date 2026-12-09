@@ -208,7 +208,7 @@ const readContentTool = defineMcpTool({
       const e = await ptSiteEntry(tx, sl.id, day, lang)
       if (!e.doc) continue
       const { blocks, exact } = docBlocks(e.doc)
-      days.push({ day, blocks, exact, stale: e.stale, draft: e.draft })
+      days.push({ day, blocks, exact, stale: e.stale, draft: e.draft || e.sourceDraft })
     }
     const follows = !!sl.library_id && sl.frozen_version === null
     return result(
@@ -231,7 +231,7 @@ const writeContentTool = defineMcpTool({
     site_library: idInput('Site library id from get_campaign_content.'),
     language: langInput,
     days: writeDaysInput,
-    draft: z.boolean().optional().describe('true saves the days as drafts, false publishes them. Left out, a day keeps its state and a new day is published (a new translation follows its default-language day). In the default language it applies to every language of the day.')
+    draft: z.boolean().optional().describe('true saves the days as drafts, false publishes them. Left out, a day keeps its state and a new day is published. A draft default-language day hides that day in every language.')
   }).strict(),
   handler: (input, ctx) => run(() => inSite(ctx, input.org, 'pt.content.translate', async (tx, tenant) => {
     const { lang } = await siteLanguage(tx, input.language)
@@ -252,7 +252,7 @@ const writeContentTool = defineMcpTool({
 const setContentDraftTool = defineMcpTool({
   name: 'set_content_draft',
   title: 'Publish or Unpublish Content',
-  description: `Publish days of a site's own content library, or make them drafts that intercessors don't see (at most ${MAX_DAYS} per call). In the default language it applies to every language of each day; in another language to that translation only. A followed catalog library has no drafts.`,
+  description: `Publish days of a site's own content library, or make them drafts that intercessors don't see (at most ${MAX_DAYS} per call). A draft default-language day hides that day in every language; a draft translation hides only that language. A followed catalog library has no drafts.`,
   appId: SITE_APP,
   scope: 'pt.content.translate',
   input: z.object({

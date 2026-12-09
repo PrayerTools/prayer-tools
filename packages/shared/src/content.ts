@@ -29,7 +29,15 @@ export interface CampaignLibraryRow {
   entryCount: number
 }
 
-export async function campaignLibraries(tx: Tx, campaignId: string): Promise<CampaignLibraryRow[]> {
+// A site copy's entry `e` is shown unless it, or its day in the site's default language, is a draft.
+const entryShown = sql<boolean>`NOT e.draft AND NOT EXISTS (
+  SELECT 1 FROM pt_site_entry s
+  JOIN pt_site_library sl ON sl.id = s.site_library_id
+  JOIN pt_site p ON p.org_id = sl.org_id
+  WHERE s.site_library_id = e.site_library_id AND s.day = e.day AND s.language = p.default_language AND s.draft)`
+
+// `drafts` counts a site copy's draft days in `entryCount`.
+export async function campaignLibraries(tx: Tx, campaignId: string, opts: { drafts?: boolean } = {}): Promise<CampaignLibraryRow[]> {
   const rows = await tx
     .selectFrom('pt_campaign_library as cl')
     .innerJoin('pt_site_library as sl', 'sl.id', 'cl.site_library_id')
@@ -45,7 +53,9 @@ export async function campaignLibraries(tx: Tx, campaignId: string): Promise<Cam
   for (const r of rows) {
     let entryCount = Number(r.libEntryCount ?? 0)
     if (!r.libraryId || r.frozenVersion !== null) {
-      const c = await tx.selectFrom('pt_site_entry').select(eb => eb.fn.max('day').as('max')).where('site_library_id', '=', r.siteLibraryId).where('draft', '=', false).executeTakeFirst()
+      let q = tx.selectFrom('pt_site_entry as e').select(eb => eb.fn.max('e.day').as('max')).where('e.site_library_id', '=', r.siteLibraryId)
+      if (!opts.drafts) q = q.where(entryShown)
+      const c = await q.executeTakeFirst()
       entryCount = Number(c?.max ?? 0)
     }
     out.push({ siteLibraryId: r.siteLibraryId, libraryId: r.libraryId, title: r.title, cadence: r.cadence, frozenVersion: r.frozenVersion, credit: r.credit ?? null, license: r.license ?? null, entryCount })
@@ -71,12 +81,12 @@ async function libraryEntry(tx: Tx, libraryId: string, day: number, languages: s
 
 async function siteEntry(tx: Tx, siteLibraryId: string, day: number, languages: string[]): Promise<{ doc: TiptapDoc, language: string } | null> {
   const rows = await tx
-    .selectFrom('pt_site_entry')
-    .select(['language', 'content'])
-    .where('site_library_id', '=', siteLibraryId)
-    .where('day', '=', day)
-    .where('language', 'in', languages)
-    .where('draft', '=', false)
+    .selectFrom('pt_site_entry as e')
+    .select(['e.language', 'e.content'])
+    .where('e.site_library_id', '=', siteLibraryId)
+    .where('e.day', '=', day)
+    .where('e.language', 'in', languages)
+    .where(entryShown)
     .execute()
   for (const lang of languages) {
     const hit = rows.find(r => r.language === lang)
@@ -102,18 +112,18 @@ export async function dayContent(tx: Tx, campaignId: string, day: number, langua
 }
 
 // The number of entries a campaign's content covers (the longest library),
-// counting a site copy's published days only.
-export async function contentLength(tx: Tx, campaignId: string): Promise<number> {
-  const libs = await campaignLibraries(tx, campaignId)
+// counting a site copy's published days only unless `drafts` is set.
+export async function contentLength(tx: Tx, campaignId: string, opts: { drafts?: boolean } = {}): Promise<number> {
+  const libs = await campaignLibraries(tx, campaignId, opts)
   return libs.reduce((max, l) => Math.max(max, l.entryCount), 0)
 }
 
-// `contentLength` as a SQL expression for set-based queries; `campaignId` is
-// a column reference such as `sql.ref('k.id')`.
+// `contentLength` with drafts, as a SQL expression for set-based queries;
+// `campaignId` is a column reference such as `sql.ref('k.id')`.
 export function contentLengthSql(campaignId: RawBuilder<unknown>): RawBuilder<number> {
   return sql<number>`coalesce((
     SELECT max(CASE WHEN sl.library_id IS NOT NULL AND sl.frozen_version IS NULL THEN l.entry_count
-                    ELSE (SELECT max(e.day) FROM pt_site_entry e WHERE e.site_library_id = sl.id AND NOT e.draft) END)
+                    ELSE (SELECT max(e.day) FROM pt_site_entry e WHERE e.site_library_id = sl.id) END)
     FROM pt_campaign_library cl
     JOIN pt_site_library sl ON sl.id = cl.site_library_id
     LEFT JOIN pt_library l ON l.id = sl.library_id
@@ -122,12 +132,12 @@ export function contentLengthSql(campaignId: RawBuilder<unknown>): RawBuilder<nu
 }
 
 // The number of entries a campaign runs for: its own length, or for a
-// personal-start campaign without one, its content's length. Null when
-// unbounded.
+// personal-start campaign without one, its content's length with draft days,
+// so drafting the last days doesn't end journeys early. Null when unbounded.
 export async function campaignEntries(tx: Tx, c: CampaignDates & { id: string }): Promise<number | null> {
   const n = campaignLength(c)
   if (n !== null || c.end_mode !== 'days') return n
-  return await contentLength(tx, c.id)
+  return await contentLength(tx, c.id, { drafts: true })
 }
 
 // Placeholder values filled into library text so one library reads naturally

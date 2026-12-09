@@ -32,7 +32,7 @@ interface Lib {
   staleCount: number
 }
 
-interface Entry { source: string, doc: Record<string, any> | null, stale: boolean, edited: boolean, draft: boolean, languages: string[] }
+interface Entry { source: string, doc: Record<string, any> | null, stale: boolean, edited: boolean, draft: boolean, sourceDraft: boolean, languages: string[] }
 
 const { data: site, can } = usePtSite()
 const { data: meta } = usePtMeta()
@@ -137,14 +137,15 @@ const vars = computed(() => {
 // ── Day status in the chosen language ───────────────────────────────────
 const filled = computed(() => libraries.value.map(l => new Set(l.entryDays[lang.value] ?? [])))
 const stale = computed(() => new Set(libraries.value.flatMap(l => l.staleDays[lang.value] ?? [])))
-const drafts = computed(() => new Set(libraries.value.flatMap(l => l.draftDays[lang.value] ?? [])))
+const drafts = computed(() => libraries.value.map(l => new Set(l.draftDays[lang.value] ?? [])))
 type DayState = 'done' | 'partial' | 'empty' | 'stale' | 'draft'
 function dayState(n: number): DayState {
   const have = filled.value.filter(s => s.has(n)).length
   if (!have) return 'empty'
-  if (drafts.value.has(n)) return 'draft'
+  const drafted = drafts.value.filter(s => s.has(n)).length
+  if (drafted === have) return 'draft'
   if (stale.value.has(n)) return 'stale'
-  return have === filled.value.length ? 'done' : 'partial'
+  return have - drafted === filled.value.length ? 'done' : 'partial'
 }
 const STATE_UI: Record<DayState, { icon: string, class: string, label: string }> = {
   done: { icon: 'i-lucide-circle-check', class: 'text-(--ui-success)', label: 'Written' },
@@ -225,9 +226,12 @@ const saving = ref(false)
 async function save(l: Lib, asDraft?: boolean) {
   saving.value = true
   try {
-    await $fetch('/api/pt/content/entry', { method: 'PUT', body: { siteLibraryId: l.siteLibraryId, day: day.value, lang: lang.value, doc: draft.value ?? { type: 'doc', content: [] }, draft: asDraft } })
+    const res = await $fetch('/api/pt/content/entry', { method: 'PUT', body: { siteLibraryId: l.siteLibraryId, day: day.value, lang: lang.value, doc: draft.value ?? { type: 'doc', content: [] }, draft: asDraft } })
     const what = `${unit.value} ${day.value} in ${langName(lang.value)}`
-    toast.ok(asDraft ? `Saved ${what} as a draft` : asDraft === false ? `Published ${what}` : `Saved ${what}`)
+    const waits = res.sourceDraft ? sourceDraftNote(day.value) : undefined
+    if (asDraft === false) toast.ok(`Published ${what}`, waits)
+    else if (res.draft) toast.ok(`Saved ${what} as a draft`, asDraft ? undefined : 'It is not shown on your site until it is published.')
+    else toast.ok(`Saved ${what}`, waits)
     stopEdit()
     await refresh()
     await loadEntries()
@@ -258,12 +262,16 @@ async function setDraft(l: Lib, asDraft: boolean) {
   try {
     await $fetch('/api/pt/content/entry-draft', { method: 'POST', body: { siteLibraryId: l.siteLibraryId, day: day.value, lang: lang.value, draft: asDraft } })
     const what = `${unit.value} ${day.value} in ${langName(lang.value)}`
-    toast.ok(asDraft ? `${Unit.value} ${day.value} in ${langName(lang.value)} is a draft` : `Published ${what}`, asDraft ? 'It is no longer shown on your site.' : undefined)
     await refresh()
     await loadEntries()
+    const waits = entries.value[l.siteLibraryId]?.sourceDraft ? sourceDraftNote(day.value) : undefined
+    toast.ok(asDraft ? `${Unit.value} ${day.value} in ${langName(lang.value)} is a draft` : `Published ${what}`, asDraft ? 'It is no longer shown on your site.' : waits)
   } catch (err) {
     toast.fail(err)
   }
+}
+function sourceDraftNote(n: number): string {
+  return `It is shown once ${unit.value} ${n} in ${langName(defaultLang.value)} is published.`
 }
 function draftNote(n: number): string {
   const d = dateOf(n)
@@ -683,13 +691,13 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
               :actions="canEdit ? [{ label: 'Keep as is', variant: 'soft', onClick: () => markCurrent(l) }] : []"
             />
             <UAlert
-              v-if="entries[l.siteLibraryId]?.draft && editingId !== l.siteLibraryId"
+              v-if="(entries[l.siteLibraryId]?.draft || entries[l.siteLibraryId]?.sourceDraft) && editingId !== l.siteLibraryId"
               color="info"
               variant="subtle"
               icon="i-lucide-file-pen-line"
-              title="Draft: not shown on your site"
-              :description="draftNote(day)"
-              :actions="canEdit ? [{ label: 'Publish', icon: 'i-lucide-send', variant: 'solid', onClick: () => setDraft(l, false) }] : []"
+              :title="entries[l.siteLibraryId]?.draft ? 'Draft: not shown on your site' : `Not shown: ${langName(defaultLang)} is a draft`"
+              :description="entries[l.siteLibraryId]?.sourceDraft ? sourceDraftNote(day) : draftNote(day)"
+              :actions="canEdit && entries[l.siteLibraryId]?.draft ? [{ label: 'Publish', icon: 'i-lucide-send', variant: 'solid', onClick: () => setDraft(l, false) }] : []"
             />
             <template v-if="editingId === l.siteLibraryId">
               <UAlert

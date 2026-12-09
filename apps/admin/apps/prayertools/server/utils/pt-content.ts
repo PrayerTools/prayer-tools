@@ -79,11 +79,10 @@ async function campaignContentMatches(tx: Tx, campaignId: string, pattern: strin
   return false
 }
 
-// A campaign's stacked libraries with entry counts, language coverage, and
-// the days each language has an entry (and is out of date, or a draft) for.
-// `entryCount` and `coverage` count what intercessors see, so drafts are left
-// out; `lastDay` is the last day written, drafts included.
+// A campaign's stacked libraries with each language's entry, stale and draft days (a draft default-language day
+// is a draft in every language). `entryCount` and `coverage` leave drafts out; `lastDay` includes them.
 export async function ptCampaignLibraries(tx: Tx, campaignId: string, languages: string[]) {
+  const site = await ptSite(tx)
   const rows = await tx
     .selectFrom('pt_campaign_library as cl')
     .innerJoin('pt_site_library as sl', 'sl.id', 'cl.site_library_id')
@@ -102,15 +101,17 @@ export async function ptCampaignLibraries(tx: Tx, campaignId: string, languages:
       ? (await tx.selectFrom('pt_library_entry').select(['day', 'language'])
           .where('library_id', '=', r.library_id!).where('published', 'is not', null).execute()).map(e => ({ ...e, stale: false, draft: false }))
       : await tx.selectFrom('pt_site_entry').select(['day', 'language', 'stale', 'draft']).where('site_library_id', '=', r.id).execute()
+    const sourceDrafts = new Set(entries.filter(e => e.draft && e.language === site.default_language).map(e => e.day))
+    const hidden = (e: { day: number, draft: boolean }) => e.draft || sourceDrafts.has(e.day)
     const entryDays: Record<string, number[]> = {}
     const staleDays: Record<string, number[]> = {}
     const draftDays: Record<string, number[]> = {}
     for (const e of entries) {
       ;(entryDays[e.language] ??= []).push(e.day)
       if (e.stale) (staleDays[e.language] ??= []).push(e.day)
-      if (e.draft) (draftDays[e.language] ??= []).push(e.day)
+      if (hidden(e)) (draftDays[e.language] ??= []).push(e.day)
     }
-    const published = entries.filter(e => !e.draft)
+    const published = entries.filter(e => !hidden(e))
     const coverage: Record<string, number> = {}
     for (const e of published) coverage[e.language] = (coverage[e.language] ?? 0) + 1
     const entryCount = follows ? Number(r.entry_count ?? 0) : Math.max(0, ...published.map(e => e.day))
@@ -132,7 +133,7 @@ export async function ptCampaignLibraries(tx: Tx, campaignId: string, languages:
       entryDays,
       staleDays,
       draftDays,
-      draftCount: entries.filter(e => e.draft).length,
+      draftCount: entries.filter(hidden).length,
       missingLanguages: languages.filter(l => (coverage[l] ?? 0) < entryCount),
       staleCount: entries.filter(e => e.stale).length
     })
@@ -141,7 +142,7 @@ export async function ptCampaignLibraries(tx: Tx, campaignId: string, languages:
 }
 
 // One entry of a site library: the library's published text while the site
-// follows it, the site's copy otherwise.
+// follows it, the site's copy otherwise. `sourceDraft`: the day is a draft in the default language.
 export async function ptSiteEntry(tx: Tx, siteLibraryId: string, day: number, lang: string) {
   const sl = await ptSiteLibrary(tx, siteLibraryId)
   if (!Number.isInteger(day) || day < 1) ptBadRequest('Invalid day.')
@@ -149,16 +150,17 @@ export async function ptSiteEntry(tx: Tx, siteLibraryId: string, day: number, la
   if (follows) {
     const rows = await tx.selectFrom('pt_library_entry').select(['language', 'published']).where('library_id', '=', sl.library_id!).where('day', '=', day).where('published', 'is not', null).execute()
     const hit = rows.find(r => r.language === lang)
-    return { source: 'library', doc: (hit?.published ?? null) as TiptapDoc | null, stale: false, edited: false, draft: false, languages: rows.map(r => r.language) }
+    return { source: 'library', doc: (hit?.published ?? null) as TiptapDoc | null, stale: false, edited: false, draft: false, sourceDraft: false, languages: rows.map(r => r.language) }
   }
+  const site = await ptSite(tx)
   const rows = await tx.selectFrom('pt_site_entry').select(['language', 'content', 'stale', 'edited', 'draft']).where('site_library_id', '=', sl.id).where('day', '=', day).execute()
   const hit = rows.find(r => r.language === lang)
-  return { source: 'site', doc: (hit?.content ?? null) as TiptapDoc | null, stale: hit?.stale ?? false, edited: hit?.edited ?? false, draft: hit?.draft ?? false, languages: rows.map(r => r.language) }
+  const sourceDraft = lang !== site.default_language && !!rows.find(r => r.language === site.default_language)?.draft
+  return { source: 'site', doc: (hit?.content ?? null) as TiptapDoc | null, stale: hit?.stale ?? false, edited: hit?.edited ?? false, draft: hit?.draft ?? false, sourceDraft, languages: rows.map(r => r.language) }
 }
 
-// The site language and day of an entry write, checked, with the permission
-// that language needs: pt.content.write for the default, pt.content.translate
-// for the others.
+// Checks an entry write's language and day, and the permission that language needs:
+// pt.content.write for the default, pt.content.translate for the others.
 async function ptEntryTarget(tx: Tx, ctx: TenantContext, b: { day?: number, lang?: string }) {
   const site = await ptSite(tx)
   const lang = String(b.lang ?? '')
@@ -170,11 +172,8 @@ async function ptEntryTarget(tx: Tx, ctx: TenantContext, b: { day?: number, lang
   return { lang, day, isSource }
 }
 
-// Saves one entry (day × language) of a site library, freezing a followed
-// library's copy first. An existing entry keeps its draft state unless
-// `draft` is given; a new one is published, or for a translation takes the
-// default language's state, so a draft day isn't shown in another language.
-// A `draft` given for the default language applies to the whole day.
+// Saves one entry (day × language), freezing a followed library's copy first. Without `draft` an entry keeps
+// its state and a new one is published; `sourceDraft` says a translation is hidden by its draft default-language day.
 export async function ptSaveSiteEntry(tx: Tx, ctx: TenantContext, b: { siteLibraryId?: string, day?: number, lang?: string, doc?: unknown, followsEdit?: boolean, draft?: boolean }) {
   const { lang, day, isSource } = await ptEntryTarget(tx, ctx, b)
   const doc = ptDoc(b.doc)
@@ -182,18 +181,19 @@ export async function ptSaveSiteEntry(tx: Tx, ctx: TenantContext, b: { siteLibra
   const siteLibraryId = String(b.siteLibraryId ?? '')
   await ptFreezeCopy(tx, siteLibraryId)
   const now = new Date()
-  const draft = typeof b.draft === 'boolean' ? b.draft : !isSource && await ptSourceIsDraft(tx, siteLibraryId, day)
-  await tx.insertInto('pt_site_entry')
+  const draft = b.draft ?? false
+  const saved = await tx.insertInto('pt_site_entry')
     .values({ site_library_id: siteLibraryId, day, language: lang, content: jsonb(doc), edited: true, stale: false, draft, updated_at: now } as never)
     .onConflict(oc => oc.columns(['site_library_id', 'day', 'language']).doUpdateSet({
       content: jsonb(doc) as never, edited: true, stale: false, updated_at: now, ...(typeof b.draft === 'boolean' ? { draft: b.draft } : {})
     }))
-    .execute()
+    .returning('draft')
+    .executeTakeFirstOrThrow()
   if (isSource) {
-    await tx.updateTable('pt_site_entry').set({ stale: true, ...(typeof b.draft === 'boolean' ? { draft: b.draft } : {}) })
+    await tx.updateTable('pt_site_entry').set({ stale: true })
       .where('site_library_id', '=', siteLibraryId).where('day', '=', day).where('language', '!=', lang).execute()
   }
-  return { ok: true }
+  return { ok: true, draft: saved.draft, sourceDraft: !isSource && await ptSourceIsDraft(tx, siteLibraryId, day) }
 }
 
 async function ptSourceIsDraft(tx: Tx, siteLibraryId: string, day: number): Promise<boolean> {
@@ -203,21 +203,16 @@ async function ptSourceIsDraft(tx: Tx, siteLibraryId: string, day: number): Prom
   return row?.draft ?? false
 }
 
-// Makes an entry of the site's own copy a draft or publishes it: in the
-// default language the whole day, in another language that translation only.
-// A followed library's days are its published text, so they have no draft state.
+// Drafts or publishes one entry of the site's own copy; a draft default-language entry hides the day in every
+// language. A followed library's days are its published text, so they have no draft state.
 export async function ptSetEntryDraft(tx: Tx, ctx: TenantContext, b: { siteLibraryId?: string, day?: number, lang?: string, draft?: boolean }) {
-  const { lang, day, isSource } = await ptEntryTarget(tx, ctx, b)
+  const { lang, day } = await ptEntryTarget(tx, ctx, b)
   if (typeof b.draft !== 'boolean') ptBadRequest('Say whether the entry is a draft.')
   const sl = await ptSiteLibrary(tx, String(b.siteLibraryId ?? ''))
   if (sl.library_id && sl.frozen_version === null) ptBadRequest('This prayer guide is followed, so its days are always shown. Edit a day first to give your site its own copy.')
   const res = await tx.updateTable('pt_site_entry').set({ draft: b.draft })
     .where('site_library_id', '=', sl.id).where('day', '=', day).where('language', '=', lang).executeTakeFirst()
   if (!Number(res.numUpdatedRows)) ptNotFound('Nothing is written for that day yet.')
-  if (isSource) {
-    await tx.updateTable('pt_site_entry').set({ draft: b.draft })
-      .where('site_library_id', '=', sl.id).where('day', '=', day).where('language', '!=', lang).execute()
-  }
   return { ok: true }
 }
 

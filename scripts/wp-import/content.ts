@@ -28,6 +28,7 @@ export interface ContentCounts {
   drafts: number
   draftEntries: number
   draftsShadowed: number
+  otherStatus: number
   noCampaignOrDay: number
   campaignDeleted: number
   combinedPosts: number
@@ -41,16 +42,15 @@ interface DayPost { post: WpPost, campaign: CampaignRow, day: number, language: 
 
 const DRAFT_STATUSES = new Set(['draft', 'pending', 'private'])
 
-// `draftsOnly` adds the unpublished posts to a site imported before: each
-// campaign's own content gets the draft days it has no entry for, and nothing
-// else on the site changes.
+// `draftsOnly` adds only the unpublished posts to a site imported before, as
+// draft days its imported library has no entry for.
 export async function importContent(wp: SQL, blogId: number, tx: Tx, input: {
   campaigns: Map<number, CampaignRow>
   images: ContentImages
   unknown: Map<string, number>
   draftsOnly?: boolean
 }): Promise<ContentCounts> {
-  const counts: ContentCounts = { posts: 0, entries: 0, drafts: 0, draftEntries: 0, draftsShadowed: 0, noCampaignOrDay: 0, campaignDeleted: 0, combinedPosts: 0, identicalDropped: 0, languages: {}, pastEnd: [] }
+  const counts: ContentCounts = { posts: 0, entries: 0, drafts: 0, draftEntries: 0, draftsShadowed: 0, otherStatus: 0, noCampaignOrDay: 0, campaignDeleted: 0, combinedPosts: 0, identicalDropped: 0, languages: {}, pastEnd: [] }
 
   for (const [wpId, c] of input.draftsOnly ? [] : input.campaigns) {
     const b = c.branding as CampaignBranding
@@ -76,7 +76,7 @@ export async function importContent(wp: SQL, blogId: number, tx: Tx, input: {
     counts.posts++
     const draft = DRAFT_STATUSES.has(p.post_status)
     if (draft) counts.drafts++
-    else if (p.post_status !== 'publish' && p.post_status !== 'future') continue
+    else if (p.post_status !== 'publish' && p.post_status !== 'future') { counts.otherStatus++; continue }
     const m = meta.get(p.ID)
     const linked = Number(first(m, 'linked_campaign')) || 0
     const day = Number(first(m, 'day')) || 0
@@ -121,7 +121,7 @@ export async function importContent(wp: SQL, blogId: number, tx: Tx, input: {
   for (const c of input.campaigns.values()) {
     const own = entries.filter(e => e.campaignId === c.id)
     if (!own.length) continue
-    const existing = input.draftsOnly ? await ownLibrary(tx, c.id) : null
+    const existing = input.draftsOnly ? await importedLibrary(tx, c.id, c.name) : null
     const lib = existing ?? await tx.insertInto('pt_site_library').values({ library_id: null, title: c.name, cadence: c.cadence }).returning('id').executeTakeFirstOrThrow()
     let written = 0
     for (let i = 0; i < own.length; i += 200) {
@@ -144,9 +144,9 @@ export async function importContent(wp: SQL, blogId: number, tx: Tx, input: {
   return counts
 }
 
-// The campaign's first content written for the site, where an earlier import put its posts.
-async function ownLibrary(tx: Tx, campaignId: string): Promise<{ id: string } | null> {
+// The site library an earlier import put the campaign's posts in: its own copy titled with the campaign's name.
+async function importedLibrary(tx: Tx, campaignId: string, title: string): Promise<{ id: string } | null> {
   return await tx.selectFrom('pt_campaign_library as cl').innerJoin('pt_site_library as sl', 'sl.id', 'cl.site_library_id')
-    .select('sl.id').where('cl.campaign_id', '=', campaignId).where('sl.library_id', 'is', null)
+    .select('sl.id').where('cl.campaign_id', '=', campaignId).where('sl.library_id', 'is', null).where('sl.title', '=', title)
     .orderBy('cl.position').executeTakeFirst() ?? null
 }
