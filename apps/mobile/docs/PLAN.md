@@ -1,6 +1,6 @@
 # Plan: port DOXA's structure to Prayer.Tools, styled like the site
 
-Source app: `/Users/nath/Work/GO/DOXA/doxa-prayer-mobile-app` (v2.2.4).
+Source app: the DOXA prayer mobile app (v2.2.4).
 
 The app reuses DOXA's screens, layouts and components, but looks like
 v3.prayer.tools: cream `#fffaf5` / navy `#202833` / orange `#f58220`, the

@@ -27,7 +27,7 @@ The step test is the one to compare changes with: the step where latency climbs 
 
 ## Running it on do.prayer.tools
 
-The test droplet is `prayertools-test` (private address `10.136.0.4`; its public address is in DigitalOcean). Commands marked **droplet** run there as `deploy` in `/srv/prayertools`. `$WORKER` is the worker image the droplet runs (`docker compose images worker`).
+The test droplet's name and addresses are in DigitalOcean. Commands marked **droplet** run there as `deploy` in `/srv/prayertools`. `$WORKER` is the worker image the droplet runs (`docker compose images worker`).
 
 ### 1. Prepare
 
@@ -50,7 +50,7 @@ A separate droplet, so the test measures the server and not the generator:
 ```sh
 doctl compute droplet create pt-loadgen --image ubuntu-24-04-x64 --size s-2vcpu-4gb --region nyc1 \
   --vpc-uuid <default-nyc1 VPC id> --ssh-keys <key-id> --wait
-doctl compute firewall add-rules c9ddc42f-532c-4dfe-a83b-e8d255020256 --inbound-rules "protocol:tcp,ports:443,droplet_id:<pt-loadgen id>"
+doctl compute firewall add-rules <test firewall id> --inbound-rules "protocol:tcp,ports:443,droplet_id:<pt-loadgen id>"
 ```
 
 On the generator, install k6 from Grafana's apt repository (https://grafana.com/docs/k6/latest/set-up/install-k6/), run `ulimit -n 65535`, and copy over `load.js` and `targets.json` (`/srv/wp/load` on the test droplet).
@@ -68,11 +68,11 @@ docker run --rm --network prayertools_default --env-file worker.env -v /srv/wp/l
 and `docker stats` in another. Then, from the generator:
 
 ```sh
-k6 run -e PROFILE=smoke -e ORIGIN=10.136.0.4 load.js
-k6 run -e PROFILE=steady -e ORIGIN=10.136.0.4 load.js
-k6 run -e PROFILE=step -e ORIGIN=10.136.0.4 --out csv=step.csv load.js
-k6 run -e PROFILE=spike -e ORIGIN=10.136.0.4 load.js
-k6 run -e PROFILE=soak -e ORIGIN=10.136.0.4 load.js
+k6 run -e PROFILE=smoke -e ORIGIN=<test droplet private address> load.js
+k6 run -e PROFILE=steady -e ORIGIN=<test droplet private address> load.js
+k6 run -e PROFILE=step -e ORIGIN=<test droplet private address> --out csv=step.csv load.js
+k6 run -e PROFILE=spike -e ORIGIN=<test droplet private address> load.js
+k6 run -e PROFILE=soak -e ORIGIN=<test droplet private address> load.js
 ```
 
 For the spike, arm the reminders right after starting k6, so they fall due at its peak (droplet):
@@ -89,9 +89,9 @@ That makes 30,000 of the seeded reminders due 5–7 minutes from now, a Fajr bur
 Run steady and spike on `s-2vcpu-4gb`, then resize and run them again:
 
 ```sh
-doctl compute droplet-action power-off 625201383 --wait
-doctl compute droplet-action resize 625201383 --size s-2vcpu-4gb-amd --wait
-doctl compute droplet-action power-on 625201383 --wait
+doctl compute droplet-action power-off <test droplet id> --wait
+doctl compute droplet-action resize <test droplet id> --size s-2vcpu-4gb-amd --wait
+doctl compute droplet-action power-on <test droplet id> --wait
 ```
 
 The disk stays the same size, so the resize can be reversed.
