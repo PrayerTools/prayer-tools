@@ -6,7 +6,7 @@ import { registerAppCategory } from '#core/server/utils/app-categories'
 import { registerRailItem } from '#core/server/utils/rail-registry'
 import { registerAdminSection } from '#core/server/utils/admin-section-registry'
 import { registerShareTable } from '#core/server/utils/share-registry'
-import { registerCrmConsentPurpose } from '#crm/server'
+import { registerCrmConsentPurpose, unregisterCrmConsentPurpose } from '#crm/server'
 import { getRegisteredRecordType, registerRecordType } from '#records/server'
 import { registerAiFeature } from '#ai/server'
 import { registerScope } from '#oauth/scopes'
@@ -96,6 +96,9 @@ export default defineNitroPlugin(() => {
   // Site owners hold the admin role; the CRM's schema builder and permissions matrix stay hidden from them.
   withholdFromAdmin(['records.schema.manage'])
 
+  // The CRM layer's default purposes; prayer.tools sends under its own.
+  unregisterCrmConsentPurpose('marketing')
+  unregisterCrmConsentPurpose('transactional')
   registerCrmConsentPurpose('site_updates', { title: 'Updates from this site', description: 'Campaign news and relaunch invitations from this site.' })
   registerCrmConsentPurpose('platform_news', { title: 'News from Prayer.Tools', description: 'Platform news, held in the staff org.' })
   registerCrmConsentPurpose('go_news', { title: 'Gospel Ambition News', description: 'Occasional communication from GospelAmbition.org, held in the staff org and kept in step with the Gospel Ambition CRM.' })
