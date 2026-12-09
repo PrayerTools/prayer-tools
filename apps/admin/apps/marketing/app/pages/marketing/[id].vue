@@ -47,10 +47,11 @@ const editable = computed(() => isDraft.value && !!meta.value?.canSend)
 async function loadEmail() {
   if (id.value === 'new') return
   const res = await $fetch<{ email: Email, pending: number, skipReasons: Record<string, number> }>(`/api/marketing/emails/${id.value}`)
+  const firstLoad = !email.value
   email.value = res.email
   pending.value = res.pending
   skipReasons.value = res.skipReasons
-  if (res.email.status === 'draft' || !draft.value.versions[res.email.source_language]) {
+  if (res.email.status === 'draft' || firstLoad) {
     draft.value = { versions: res.email.versions, source_language: res.email.source_language, audiences: res.email.audiences }
   }
 }
