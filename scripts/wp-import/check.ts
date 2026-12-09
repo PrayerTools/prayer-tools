@@ -65,14 +65,14 @@ async function checkSite(orgId: string, base: string, wpBlog: { blog_id: number,
     const entries = await db.selectFrom('pt_site_entry as e')
       .innerJoin('pt_campaign_library as cl', 'cl.site_library_id', 'e.site_library_id')
       .innerJoin('pt_campaign as c', 'c.id', 'cl.campaign_id')
-      .select(['c.slug', 'c.start_mode', 'c.start_date', 'c.end_mode', 'c.end_date', 'c.length_days', 'c.cadence', 'c.timezone', 'e.day', 'e.language', 'e.content'])
+      .select(['c.slug', 'c.start_mode', 'c.start_date', 'c.end_mode', 'c.end_date', 'c.length_days', 'c.cadence', 'c.timezone', 'e.day', 'e.language', 'e.content', 'e.draft'])
       .where('e.org_id', '=', orgId).orderBy('c.start_date', 'desc').orderBy('e.day').execute()
     // v3 shows a day from its date up to the campaign's last day; days past
     // the end are imported but not shown, and the import report lists them.
     const shown = entries.filter((e) => {
       const length = campaignLength(e as never)
       const today = e.start_mode === 'date' && e.start_date ? entryNumber(e.start_date, e.cadence, todayIn(e.timezone)) : Infinity
-      return (length === null || e.day <= length) && e.day <= today
+      return !e.draft && (length === null || e.day <= length) && e.day <= today
     })
     const picks = shown.length <= sample ? shown : Array.from({ length: sample }, (_, i) => shown[Math.floor(i * (shown.length - 1) / Math.max(1, sample - 1))]!)
     const wpTitles = new Set<string>()
@@ -158,17 +158,22 @@ async function checkSite(orgId: string, base: string, wpBlog: { blog_id: number,
   add('confirmed subscribers match WordPress', Number(v3Subs?.n ?? 0) === confirmed.size, `WordPress ${confirmed.size}, v3 ${v3Subs?.n}`)
 
   const wpCampaignIds = new Set((await postsOf(wp, blogId, 'campaigns')).map(c => c.ID))
-  const fuel = (await postsOf(wp, blogId, 'landing')).filter(p => p.post_status === 'publish' || p.post_status === 'future')
+  // Unpublished posts are draft days, unless their day and language has a published post.
+  const fuel = (await postsOf(wp, blogId, 'landing')).filter(p => ['publish', 'future', 'draft', 'pending', 'private'].includes(p.post_status))
   const fmeta = await metaOf(wp, blogId, fuel.map(p => p.ID))
   const days = new Set<string>()
+  const draftDays = new Set<string>()
   for (const p of fuel) {
     const m = fmeta.get(p.ID)
     const linked = Number(first(m, 'linked_campaign')) || 0
     const day = Number(first(m, 'day')) || 0
-    if (linked && day > 0 && wpCampaignIds.has(linked)) days.add(`${linked}|${day}|${languageOf(first(m, 'post_language') ?? 'en_US')}`)
+    if (linked && day > 0 && wpCampaignIds.has(linked)) (p.post_status === 'publish' || p.post_status === 'future' ? days : draftDays).add(`${linked}|${day}|${languageOf(first(m, 'post_language') ?? 'en_US')}`)
   }
-  const [v3Entries] = await db.selectFrom('pt_site_entry').select(eb => eb.fn.countAll<string>().as('n')).where('org_id', '=', orgId).execute()
-  add('prayer content days match WordPress', Number(v3Entries?.n ?? 0) === days.size, `WordPress ${days.size}, v3 ${v3Entries?.n}`)
+  for (const k of days) draftDays.delete(k)
+  const v3Count = async (draft: boolean) => Number((await db.selectFrom('pt_site_entry').select(eb => eb.fn.countAll<string>().as('n')).where('org_id', '=', orgId).where('draft', '=', draft).executeTakeFirst())?.n ?? 0)
+  const [v3Published, v3Drafts] = [await v3Count(false), await v3Count(true)]
+  add('prayer content days match WordPress', v3Published === days.size, `WordPress ${days.size}, v3 ${v3Published}`)
+  add('prayer content drafts match WordPress', v3Drafts === draftDays.size, `WordPress ${draftDays.size}, v3 ${v3Drafts}`)
 
   if (await tableExists(wp, table(blogId, 'comments'))) {
     // Stories in a format the importer doesn't know, or whose address can't be found, aren't imported.

@@ -15,6 +15,7 @@ Reusable prayer content that champions can use directly or modify. prayer.tools 
 - **Modify:** the first edit to any entry gives the site its own copy of that library, frozen at the version it was on. From then on library updates never change the site's copy, edited and unedited entries alike. Other libraries the site uses keep following until they are edited too.
   - The champion sees when the library has a newer version, can compare, and can choose to take it, which replaces their edits to that library.
   - An edit in one language leaves the entry's other languages on the library's text; the champion is offered AI translation of the edit or can mark those languages as following their edit.
+- **Drafts:** a day of the site's own content (its copy, or content written for the site) can be a draft, per language: the team sees and edits it, intercessors don't, and the day shows nothing until it is published (another language falls back to the default as usual). Making the default language a draft or publishing it applies to the day's other languages too; a new translation of a draft day starts as a draft. Content counts, the launch checklist and "until the content runs out" count published days only. A followed library has no drafts: its published text is always shown.
 - **Relaunch:** a new campaign reuses the same libraries, picking up the latest published version of each library the site hasn't edited; edited copies carry over.
 
 ## Metadata

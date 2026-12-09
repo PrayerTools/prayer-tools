@@ -45,7 +45,7 @@ export async function campaignLibraries(tx: Tx, campaignId: string): Promise<Cam
   for (const r of rows) {
     let entryCount = Number(r.libEntryCount ?? 0)
     if (!r.libraryId || r.frozenVersion !== null) {
-      const c = await tx.selectFrom('pt_site_entry').select(eb => eb.fn.max('day').as('max')).where('site_library_id', '=', r.siteLibraryId).executeTakeFirst()
+      const c = await tx.selectFrom('pt_site_entry').select(eb => eb.fn.max('day').as('max')).where('site_library_id', '=', r.siteLibraryId).where('draft', '=', false).executeTakeFirst()
       entryCount = Number(c?.max ?? 0)
     }
     out.push({ siteLibraryId: r.siteLibraryId, libraryId: r.libraryId, title: r.title, cadence: r.cadence, frozenVersion: r.frozenVersion, credit: r.credit ?? null, license: r.license ?? null, entryCount })
@@ -76,6 +76,7 @@ async function siteEntry(tx: Tx, siteLibraryId: string, day: number, languages: 
     .where('site_library_id', '=', siteLibraryId)
     .where('day', '=', day)
     .where('language', 'in', languages)
+    .where('draft', '=', false)
     .execute()
   for (const lang of languages) {
     const hit = rows.find(r => r.language === lang)
@@ -85,7 +86,7 @@ async function siteEntry(tx: Tx, siteLibraryId: string, day: number, languages: 
 }
 
 // Content blocks for one entry number, in the wanted language with the
-// site's default as fallback.
+// site's default as fallback. Draft days of a site's copy are left out.
 export async function dayContent(tx: Tx, campaignId: string, day: number, language: string, fallbackLanguage: string): Promise<ContentBlock[]> {
   if (day < 1) return []
   const langs = [...new Set([language, fallbackLanguage])]
@@ -100,7 +101,8 @@ export async function dayContent(tx: Tx, campaignId: string, day: number, langua
   return blocks
 }
 
-// The number of entries a campaign's content covers (the longest library).
+// The number of entries a campaign's content covers (the longest library),
+// counting a site copy's published days only.
 export async function contentLength(tx: Tx, campaignId: string): Promise<number> {
   const libs = await campaignLibraries(tx, campaignId)
   return libs.reduce((max, l) => Math.max(max, l.entryCount), 0)
@@ -111,7 +113,7 @@ export async function contentLength(tx: Tx, campaignId: string): Promise<number>
 export function contentLengthSql(campaignId: RawBuilder<unknown>): RawBuilder<number> {
   return sql<number>`coalesce((
     SELECT max(CASE WHEN sl.library_id IS NOT NULL AND sl.frozen_version IS NULL THEN l.entry_count
-                    ELSE (SELECT max(e.day) FROM pt_site_entry e WHERE e.site_library_id = sl.id) END)
+                    ELSE (SELECT max(e.day) FROM pt_site_entry e WHERE e.site_library_id = sl.id AND NOT e.draft) END)
     FROM pt_campaign_library cl
     JOIN pt_site_library sl ON sl.id = cl.site_library_id
     LEFT JOIN pt_library l ON l.id = sl.library_id

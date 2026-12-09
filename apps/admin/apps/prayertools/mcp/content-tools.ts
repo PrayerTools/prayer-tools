@@ -14,7 +14,7 @@ import { jsonb } from '@prayertools/shared/db/json'
 import { textIn } from '@prayertools/shared/translatable'
 import type { TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
 import { ptSite, ptTx } from '../server/utils/pt-context'
-import { ptAddCampaignContent, ptCampaignLibraries, ptSaveSiteEntry, ptSiteEntry, ptSiteLibrary } from '../server/utils/pt-content'
+import { ptAddCampaignContent, ptCampaignLibraries, ptSaveSiteEntry, ptSetEntryDraft, ptSiteEntry, ptSiteLibrary } from '../server/utils/pt-content'
 import { ptLibraryEditableBy, ptLibraryMeta, ptSaveLibraryDraft } from '../server/utils/pt-libraries'
 import { ptTranslate } from '../server/utils/pt-translate'
 import { ptProcessImage } from '../server/utils/pt-images'
@@ -107,7 +107,7 @@ const getLibraryTool = defineMcpTool({
 const campaignContentTool = defineMcpTool({
   name: 'get_campaign_content',
   title: 'Get Campaign Content',
-  description: 'The content libraries stacked on a campaign (shown together each day, in order), with entry counts, which days exist and are out of date in each language, and whether the site follows a library or has its own copy. Use a library\'s `id` (the site library id) with read_content and write_content.',
+  description: 'The content libraries stacked on a campaign (shown together each day, in order), with entry counts, which days exist, are out of date and are drafts in each language, and whether the site follows a library or has its own copy. Counts and coverage leave drafts out; lastDay includes them. Use a library\'s `id` (the site library id) with read_content and write_content.',
   appId: SITE_APP,
   scope: 'pt.site.read',
   readOnly: true,
@@ -189,7 +189,7 @@ function dayRange(from: number, to: number | undefined): number[] {
 const readContentTool = defineMcpTool({
   name: 'read_content',
   title: 'Read Content',
-  description: `A range of days of one of a site's content libraries in one language, as blocks. At most ${MAX_DAYS} days per call. Days marked stale are out of date with the default language.`,
+  description: `A range of days of one of a site's content libraries in one language, as blocks. At most ${MAX_DAYS} days per call. Days marked stale are out of date with the default language; days marked draft aren't shown to intercessors.`,
   appId: SITE_APP,
   scope: 'pt.site.read',
   readOnly: true,
@@ -208,7 +208,7 @@ const readContentTool = defineMcpTool({
       const e = await ptSiteEntry(tx, sl.id, day, lang)
       if (!e.doc) continue
       const { blocks, exact } = docBlocks(e.doc)
-      days.push({ day, blocks, exact, stale: e.stale })
+      days.push({ day, blocks, exact, stale: e.stale, draft: e.draft })
     }
     const follows = !!sl.library_id && sl.frozen_version === null
     return result(
@@ -223,14 +223,15 @@ const writeDaysInput = z.array(z.object({ day: dayInput, blocks: blocksInput }).
 const writeContentTool = defineMcpTool({
   name: 'write_content',
   title: 'Write Content',
-  description: `Write days of a site's content library in one language (at most ${MAX_DAYS} per call), replacing those days. Writing the default language needs content-edit permission and marks the day's other languages out of date; other languages need translate permission. If the site follows a catalog library, the first write gives the site its own frozen copy, so later updates to that library no longer arrive. ${CONTENT_GUIDANCE}`,
+  description: `Write days of a site's content library in one language (at most ${MAX_DAYS} per call), replacing those days. Writing the default language needs content-edit permission and marks the day's other languages out of date; other languages need translate permission. If the site follows a catalog library, the first write gives the site its own frozen copy, so later updates to that library no longer arrive. Pass draft: true to prepare days intercessors don't see yet. ${CONTENT_GUIDANCE}`,
   appId: SITE_APP,
   scope: 'pt.content.translate',
   input: z.object({
     org: orgInput,
     site_library: idInput('Site library id from get_campaign_content.'),
     language: langInput,
-    days: writeDaysInput
+    days: writeDaysInput,
+    draft: z.boolean().optional().describe('true saves the days as drafts, false publishes them. Left out, a day keeps its state and a new day is published (a new translation follows its default-language day). In the default language it applies to every language of the day.')
   }).strict(),
   handler: (input, ctx) => run(() => inSite(ctx, input.org, 'pt.content.translate', async (tx, tenant) => {
     const { lang } = await siteLanguage(tx, input.language)
@@ -238,13 +239,35 @@ const writeContentTool = defineMcpTool({
     const froze = !!sl.library_id && sl.frozen_version === null
     for (const d of input.days) {
       const doc = await blocksDoc(ctx.auth.userId, lang, d.blocks)
-      await ptSaveSiteEntry(tx, tenant, { siteLibraryId: sl.id, day: d.day, lang, doc })
+      await ptSaveSiteEntry(tx, tenant, { siteLibraryId: sl.id, day: d.day, lang, doc, draft: input.draft })
     }
-    await audit(ctx, tx, 'UPDATE', 'pt_site_entry', sl.id, { language: lang, days: input.days.map(d => d.day) })
+    await audit(ctx, tx, 'UPDATE', 'pt_site_entry', sl.id, { language: lang, days: input.days.map(d => d.day), ...(input.draft !== undefined ? { draft: input.draft } : {}) })
     return result(
-      `Saved ${input.days.length} day(s) in ${lang}.${froze ? ' The site now has its own copy of this library; updates to the catalog library no longer reach it.' : ''}`,
+      `Saved ${input.days.length} day(s) in ${lang}${input.draft ? ' as drafts' : ''}.${froze ? ' The site now has its own copy of this library; updates to the catalog library no longer reach it.' : ''}`,
       { ok: true, frozeCopy: froze, adminUrl: adminLink(tenant.orgSlug, '/site/content') }
     )
+  }))
+})
+
+const setContentDraftTool = defineMcpTool({
+  name: 'set_content_draft',
+  title: 'Publish or Unpublish Content',
+  description: `Publish days of a site's own content library, or make them drafts that intercessors don't see (at most ${MAX_DAYS} per call). In the default language it applies to every language of each day; in another language to that translation only. A followed catalog library has no drafts.`,
+  appId: SITE_APP,
+  scope: 'pt.content.translate',
+  input: z.object({
+    org: orgInput,
+    site_library: idInput('Site library id from get_campaign_content.'),
+    language: langInput,
+    days: z.array(dayInput).min(1).max(MAX_DAYS),
+    draft: z.boolean().describe('true makes the days drafts, false publishes them.')
+  }).strict(),
+  handler: (input, ctx) => run(() => inSite(ctx, input.org, 'pt.content.translate', async (tx, tenant) => {
+    const { lang } = await siteLanguage(tx, input.language)
+    const sl = await ptSiteLibrary(tx, input.site_library)
+    for (const day of input.days) await ptSetEntryDraft(tx, tenant, { siteLibraryId: sl.id, day, lang, draft: input.draft })
+    await audit(ctx, tx, 'UPDATE', 'pt_site_entry', sl.id, { language: lang, days: input.days, draft: input.draft })
+    return result(`${input.draft ? 'Made' : 'Published'} ${input.days.length} day(s) in ${lang}${input.draft ? ' drafts' : ''}.`, { ok: true, adminUrl: adminLink(tenant.orgSlug, '/site/content') })
   }))
 })
 
@@ -414,6 +437,7 @@ export const contentTools = [
   reorderContentTool,
   readContentTool,
   writeContentTool,
+  setContentDraftTool,
   translateContentTool,
   createLibraryTool,
   writeLibraryTool,

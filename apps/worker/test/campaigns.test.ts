@@ -12,6 +12,7 @@ import { endCampaign } from '@prayertools/shared/campaign-end'
 import { peopleCount } from '@prayertools/shared/stats'
 import { refreshReminders, updateCommitment } from '@prayertools/shared/subscriptions'
 import { normalizeCampaign } from '@prayertools/shared/campaigns'
+import { contentLength, dayContent } from '@prayertools/shared/content'
 import { closeEndedCampaigns, completePersonalStart } from '../src/daily/campaigns'
 import { drainJobs } from '../src/jobs/processor'
 import { THANK_YOU_BATCH } from '../src/jobs/thank-you'
@@ -452,6 +453,38 @@ describe('personal-start completion', () => {
     expect((await jobsOf(orgId)).map(j => j.type)).toEqual(['thank_you_person'])
     const sub = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_subscription').select('status').where('id', '=', person.subscriptionId).executeTakeFirstOrThrow())
     expect(sub.status).toBe('active')
+  })
+})
+
+describe('draft prayer content', () => {
+  it('is left out of the day shown and of the content length', async () => {
+    const { orgId } = await createSite(env, { languages: ['en', 'fr'] })
+    const today = todayIn(TZ)
+    const campaignId = await createCampaign(env, orgId, { startMode: 'join', endMode: 'days', lengthDays: null })
+    const done = await createSubscriber(env, orgId, campaignId)
+    await addCommitment(env, orgId, done.subscriptionId, campaignId, { startsOn: addDays(today, -6), entriesDone: 3 })
+    const doc = (text: string) => jsonb({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+    await withOrg(env.admin, orgId, async (tx) => {
+      const lib = await tx.insertInto('pt_site_library').values({ title: 'Weeks', cadence: 'daily' }).returning('id').executeTakeFirstOrThrow()
+      await tx.insertInto('pt_campaign_library').values({ campaign_id: campaignId, site_library_id: lib.id }).execute()
+      for (let day = 1; day <= 5; day++) {
+        await tx.insertInto('pt_site_entry').values({ site_library_id: lib.id, day, language: 'en', content: doc(`en ${day}`), draft: day > 3 }).execute()
+      }
+      await tx.insertInto('pt_site_entry').values({ site_library_id: lib.id, day: 2, language: 'fr', content: doc('fr 2'), draft: true }).execute()
+    })
+
+    await withOrg(env.admin, orgId, async (tx) => {
+      expect(await contentLength(tx, campaignId)).toBe(3)
+      const text = async (day: number, lang: string) => (await dayContent(tx, campaignId, day, lang, 'en')).map(b => JSON.stringify(b.doc).match(/"text":"([^"]+)"/)?.[1])
+      expect(await text(3, 'en')).toEqual(['en 3'])
+      expect(await text(4, 'en')).toEqual([])
+      expect(await text(2, 'fr')).toEqual(['en 2'])
+    })
+
+    const ctx = testCtx(env)
+    await completePersonalStart(ctx, ctx.log)
+    const status = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_subscription').select('status').where('id', '=', done.subscriptionId).executeTakeFirstOrThrow())
+    expect(status.status).toBe('completed')
   })
 })
 

@@ -23,14 +23,16 @@ interface Lib {
   credit: string | null
   license: string | null
   entryCount: number
+  lastDay: number
   coverage: Record<string, number>
   entryDays: Record<string, number[]>
   staleDays: Record<string, number[]>
+  draftDays: Record<string, number[]>
   missingLanguages: string[]
   staleCount: number
 }
 
-interface Entry { source: string, doc: Record<string, any> | null, stale: boolean, edited: boolean, languages: string[] }
+interface Entry { source: string, doc: Record<string, any> | null, stale: boolean, edited: boolean, draft: boolean, languages: string[] }
 
 const { data: site, can } = usePtSite()
 const { data: meta } = usePtMeta()
@@ -52,7 +54,7 @@ const monthly = computed(() => campaign.value?.cadence === 'monthly')
 const unit = computed(() => ptUnit(campaign.value?.cadence ?? 'daily'))
 const Unit = computed(() => ptUnitTitle(campaign.value?.cadence ?? 'daily'))
 const length = computed(() => campaign.value ? campaignLength(campaign.value) : null)
-const lastEntry = computed(() => Math.max(0, ...libraries.value.map(l => l.entryCount)))
+const lastEntry = computed(() => Math.max(0, ...libraries.value.map(l => l.lastDay)))
 const anchor = computed(() => campaign.value?.start_mode === 'date' ? campaign.value.start_date : null)
 const todayEntry = computed(() => {
   const c = campaign.value
@@ -135,10 +137,12 @@ const vars = computed(() => {
 // ── Day status in the chosen language ───────────────────────────────────
 const filled = computed(() => libraries.value.map(l => new Set(l.entryDays[lang.value] ?? [])))
 const stale = computed(() => new Set(libraries.value.flatMap(l => l.staleDays[lang.value] ?? [])))
-type DayState = 'done' | 'partial' | 'empty' | 'stale'
+const drafts = computed(() => new Set(libraries.value.flatMap(l => l.draftDays[lang.value] ?? [])))
+type DayState = 'done' | 'partial' | 'empty' | 'stale' | 'draft'
 function dayState(n: number): DayState {
   const have = filled.value.filter(s => s.has(n)).length
   if (!have) return 'empty'
+  if (drafts.value.has(n)) return 'draft'
   if (stale.value.has(n)) return 'stale'
   return have === filled.value.length ? 'done' : 'partial'
 }
@@ -146,9 +150,11 @@ const STATE_UI: Record<DayState, { icon: string, class: string, label: string }>
   done: { icon: 'i-lucide-circle-check', class: 'text-(--ui-success)', label: 'Written' },
   partial: { icon: 'i-lucide-circle-dot', class: 'text-(--ui-warning)', label: 'Partly written' },
   stale: { icon: 'i-lucide-clock-alert', class: 'text-(--ui-warning)', label: 'Out of date' },
+  draft: { icon: 'i-lucide-file-pen-line', class: 'text-(--ui-info)', label: 'Draft, not shown' },
   empty: { icon: 'i-lucide-circle-dashed', class: 'text-(--ui-text-dimmed)', label: 'Not written yet' }
 }
 const doneCount = computed(() => days.value.filter(n => !pastEnd(n) && dayState(n) === 'done').length)
+const draftCount = computed(() => days.value.filter(n => dayState(n) === 'draft').length)
 
 // ── Entries for the chosen day ──────────────────────────────────────────
 const entries = ref<Record<string, Entry>>({})
@@ -213,12 +219,15 @@ function applyNav(next: { day: number, lang: string }) {
   lang.value = next.lang
 }
 
+// `asDraft` true saves the day as a draft, false publishes it, and left out
+// keeps its state (a new day is published).
 const saving = ref(false)
-async function save(l: Lib) {
+async function save(l: Lib, asDraft?: boolean) {
   saving.value = true
   try {
-    await $fetch('/api/pt/content/entry', { method: 'PUT', body: { siteLibraryId: l.siteLibraryId, day: day.value, lang: lang.value, doc: draft.value ?? { type: 'doc', content: [] } } })
-    toast.ok(`Saved ${unit.value} ${day.value} in ${langName(lang.value)}`)
+    await $fetch('/api/pt/content/entry', { method: 'PUT', body: { siteLibraryId: l.siteLibraryId, day: day.value, lang: lang.value, doc: draft.value ?? { type: 'doc', content: [] }, draft: asDraft } })
+    const what = `${unit.value} ${day.value} in ${langName(lang.value)}`
+    toast.ok(asDraft ? `Saved ${what} as a draft` : asDraft === false ? `Published ${what}` : `Saved ${what}`)
     stopEdit()
     await refresh()
     await loadEntries()
@@ -243,6 +252,24 @@ async function aiTranslate(l: Lib) {
   } finally {
     translating.value = null
   }
+}
+
+async function setDraft(l: Lib, asDraft: boolean) {
+  try {
+    await $fetch('/api/pt/content/entry-draft', { method: 'POST', body: { siteLibraryId: l.siteLibraryId, day: day.value, lang: lang.value, draft: asDraft } })
+    const what = `${unit.value} ${day.value} in ${langName(lang.value)}`
+    toast.ok(asDraft ? `${Unit.value} ${day.value} in ${langName(lang.value)} is a draft` : `Published ${what}`, asDraft ? 'It is no longer shown on your site.' : undefined)
+    await refresh()
+    await loadEntries()
+  } catch (err) {
+    toast.fail(err)
+  }
+}
+function draftNote(n: number): string {
+  const d = dateOf(n)
+  return d
+    ? `Once published, it is shown from ${ptFormatDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}.`
+    : `Once published, people see it when they reach ${unit.value} ${n}.`
 }
 
 async function markCurrent(l: Lib) {
@@ -425,7 +452,9 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
             {{ Unit }}s of the campaign
           </h2>
           <p class="text-xs text-(--ui-text-muted)">
-            {{ length ? `${doneCount} of ${length}` : doneCount }} written in {{ langName(lang) }}
+            {{ length ? `${doneCount} of ${length}` : doneCount }} written in {{ langName(lang) }}<template v-if="draftCount">
+              · {{ ptPlural(draftCount, 'draft', 'drafts') }}
+            </template>
           </p>
         </template>
         <nav
@@ -610,6 +639,15 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
                   @click="aiTranslate(l)"
                 />
                 <UButton
+                  v-if="!l.follows && entries[l.siteLibraryId]?.doc && !entries[l.siteLibraryId]?.draft"
+                  size="sm"
+                  color="neutral"
+                  variant="ghost"
+                  icon="i-lucide-eye-off"
+                  label="Make draft"
+                  @click="setDraft(l, true)"
+                />
+                <UButton
                   v-if="entries[l.siteLibraryId]?.doc"
                   size="sm"
                   icon="i-lucide-pencil"
@@ -644,6 +682,15 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
               :description="`${langName(defaultLang)} was changed after this translation was written.`"
               :actions="canEdit ? [{ label: 'Keep as is', variant: 'soft', onClick: () => markCurrent(l) }] : []"
             />
+            <UAlert
+              v-if="entries[l.siteLibraryId]?.draft && editingId !== l.siteLibraryId"
+              color="info"
+              variant="subtle"
+              icon="i-lucide-file-pen-line"
+              title="Draft: not shown on your site"
+              :description="draftNote(day)"
+              :actions="canEdit ? [{ label: 'Publish', icon: 'i-lucide-send', variant: 'solid', onClick: () => setDraft(l, false) }] : []"
+            />
             <template v-if="editingId === l.siteLibraryId">
               <UAlert
                 v-if="l.follows"
@@ -671,10 +718,19 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
                   @click="stopEdit"
                 />
                 <UButton
-                  :label="`Save ${unit} ${day} · ${langName(lang)}`"
+                  v-if="!l.follows && (!entries[l.siteLibraryId]?.doc || entries[l.siteLibraryId]?.draft)"
+                  :label="entries[l.siteLibraryId]?.draft ? 'Save draft' : 'Save as draft'"
+                  icon="i-lucide-file-pen-line"
+                  color="neutral"
+                  variant="outline"
+                  :loading="saving"
+                  @click="save(l, true)"
+                />
+                <UButton
+                  :label="`${entries[l.siteLibraryId]?.draft ? 'Publish' : 'Save'} ${unit} ${day} · ${langName(lang)}`"
                   icon="i-lucide-check"
                   :loading="saving"
-                  @click="save(l)"
+                  @click="save(l, entries[l.siteLibraryId]?.draft ? false : undefined)"
                 />
               </div>
             </template>

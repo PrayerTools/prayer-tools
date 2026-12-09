@@ -61,7 +61,8 @@ WordPress saves a recurring rule as a rule row plus one row per prayer time (tag
 
 ## Prayer content
 
-- Only what WordPress shows: published or scheduled posts with `linked_campaign` and `day`, whose campaign still exists. Drafts, private posts and posts without a campaign or day are skipped.
+- Published or scheduled posts with `linked_campaign` and `day`, whose campaign still exists, become entries. Draft, pending and private posts become draft entries, which champions see in the admin and intercessors don't, unless their day and language has a published post. Posts without a campaign or day are skipped.
+- `--add-drafts` adds only the draft entries to sites an earlier run imported, leaving everything else on them as it is.
 - A post without `post_language` is English.
 - A day with several posts in one language becomes one entry with all of them, newest first, each under its title; exact copies are dropped.
 - Converted to Tiptap with what the content editor supports: headings, lists, verses, tables, columns, text colour, highlight, superscript / subscript, images (with their link), audio and video. Google Maps embeds become a "View map" link; embeds with no v3 equivalent (Spotify, Google Drive, WordPress post embeds…) are dropped and reported.
