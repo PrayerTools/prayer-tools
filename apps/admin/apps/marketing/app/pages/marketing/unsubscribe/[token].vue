@@ -4,7 +4,7 @@ definePageMeta({ layout: false, tenantExempt: true })
 
 const route = useRoute()
 const token = String(route.params.token ?? '')
-const info = ref<{ test: boolean, address: string, sites: { id: string, name: string }[] } | null>(null)
+const info = ref<{ test: boolean, address: string, sites: { id: string, name: string }[], lists: string[] } | null>(null)
 const state = ref<'loading' | 'ready' | 'invalid' | 'done' | 'error'>('loading')
 
 onMounted(async () => {
@@ -25,10 +25,12 @@ async function confirm() {
   }
 }
 
-const siteNames = computed(() => {
-  const names = info.value?.sites.map(s => s.name) ?? []
-  return names.length <= 1 ? (names[0] ?? 'this site') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
-})
+function joinNames(names: string[]): string {
+  return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
+const siteNames = computed(() => joinNames(info.value?.sites.map(s => s.name) ?? []) || 'this site')
+const listNames = computed(() => joinNames(info.value?.lists ?? []))
 </script>
 
 <template>
@@ -69,12 +71,22 @@ const siteNames = computed(() => {
         v-else-if="state === 'ready'"
         class="space-y-4"
       >
-        <h1 class="text-lg font-semibold">
-          Stop emails from {{ siteNames }}?
-        </h1>
-        <p class="text-sm text-(--ui-text-muted)">
-          {{ info?.address }} will no longer get news and updates from {{ siteNames }}. Your prayer reminders don't change.
-        </p>
+        <template v-if="listNames">
+          <h1 class="text-lg font-semibold">
+            Unsubscribe from {{ listNames }}?
+          </h1>
+          <p class="text-sm text-(--ui-text-muted)">
+            {{ info?.address }} will no longer get {{ listNames }}. Other emails you signed up for and your prayer reminders don't change.
+          </p>
+        </template>
+        <template v-else>
+          <h1 class="text-lg font-semibold">
+            Stop emails from {{ siteNames }}?
+          </h1>
+          <p class="text-sm text-(--ui-text-muted)">
+            {{ info?.address }} will no longer get news and updates from {{ siteNames }}. Your prayer reminders don't change.
+          </p>
+        </template>
         <UButton
           label="Unsubscribe"
           block
@@ -88,7 +100,16 @@ const siteNames = computed(() => {
         <h1 class="text-lg font-semibold">
           You're unsubscribed
         </h1>
-        <p class="text-sm text-(--ui-text-muted)">
+        <p
+          v-if="listNames"
+          class="text-sm text-(--ui-text-muted)"
+        >
+          You won't get {{ listNames }} any more. Other emails you signed up for and your prayer reminders continue as before.
+        </p>
+        <p
+          v-else
+          class="text-sm text-(--ui-text-muted)"
+        >
           You won't get news and updates from {{ siteNames }} any more. Your prayer reminders continue as before.
         </p>
       </div>

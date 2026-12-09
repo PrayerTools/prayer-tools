@@ -314,6 +314,9 @@ export interface MarketingHost {
   // The org's email channel for an address, if any.
   findChannel?(tx: HostTx, orgId: string, address: string): Promise<string | null>
   withdrawConsent(tx: HostTx, channelId: string, purpose: string, capture: ConsentWithdrawal): Promise<boolean>
+  // What a purpose's emails are called on the unsubscribe page, to follow
+  // "will no longer get", e.g. "updates for campaign leaders"; null when unnamed.
+  listName?(tx: HostTx, orgId: string, purpose: string): Promise<string | null>
 
   send(mail: MarketingMail): Promise<MarketingSendResult>
 

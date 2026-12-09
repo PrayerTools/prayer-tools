@@ -56,6 +56,10 @@ export function routeMarketingHost({ shared, pick }: RouteHostOptions): Marketin
       const host = await hostFor(tx, orgId)
       return host.multiOrgSends ? await host.multiOrgSends(tx, orgId) : true
     },
+    async listName(tx, orgId, purpose) {
+      const host = await hostFor(tx, orgId)
+      return host.listName ? await host.listName(tx, orgId, purpose) : null
+    },
     suppressedAmong: async (tx, orgId, addresses) => (await hostFor(tx, orgId)).suppressedAmong(tx, orgId, addresses),
     async findChannel(tx, orgId, address) {
       const host = await hostFor(tx, orgId)

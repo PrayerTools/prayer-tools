@@ -5,7 +5,7 @@
 // app registers it at boot; the worker passes it to `processMarketing`.
 import { sql } from 'kysely'
 import { platformConfig } from './config'
-import { CHAMPION_TAG, customPurpose, OPT_OUT_PURPOSES, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, PURPOSE_SITE_UPDATES, PURPOSE_STAFF_UPDATES, setConsent } from './crm'
+import { CHAMPION_TAG, customPurpose, OPT_OUT_PURPOSES, PURPOSE_CHAMPION_UPDATES, PURPOSE_GO_NEWS, PURPOSE_PLATFORM_NEWS, PURPOSE_SITE_UPDATES, PURPOSE_STAFF_UPDATES, setConsent } from './crm'
 import type { PtCampaignTable, TiptapDoc } from './db/schema'
 import type { Tx } from './db/scope'
 import { suppressedAmong } from './email/suppression'
@@ -52,6 +52,23 @@ const REASON_CHAMPION: Record<string, string> = {
   fr: 'Vous recevez ce message parce que vous avez créé une campagne.',
   pt: 'Você está recebendo isto porque criou uma campanha.',
   ar: 'تصلك هذه الرسالة لأنك أنشأت حملة.'
+}
+
+// What each list is called on the unsubscribe page, after "will no longer get".
+async function listNameFor(tx: Tx, orgId: string, purpose: string): Promise<string | null> {
+  if (purpose === PURPOSE_CHAMPION_UPDATES) return 'updates for campaign leaders'
+  if (purpose === PURPOSE_PLATFORM_NEWS) return 'News from Prayer.Tools'
+  if (purpose === PURPOSE_STAFF_UPDATES) return 'updates for staff admins'
+  if (purpose === PURPOSE_GO_NEWS) return 'Gospel Ambition News'
+  const org = await tx.selectFrom('orgs').select('name').where('id', '=', orgId).executeTakeFirst()
+  if (!org) return null
+  if (purpose === PURPOSE_SITE_UPDATES) return `news and updates from ${org.name}`
+  if (purpose.startsWith('custom:')) {
+    const option = await tx.selectFrom('pt_consent_option').select('label').where('org_id', '=', orgId).where('key', '=', purpose.slice('custom:'.length)).executeTakeFirst()
+    const label = option ? textIn(option.label, 'en').trim() : ''
+    return label ? `emails from ${org.name} you agreed to with “${label}”` : null
+  }
+  return null
 }
 
 // `{first_name}` when the person gave no name.
@@ -334,6 +351,10 @@ export const ptMarketingHost = {
     })
   },
 
+  async listName(tx: Tx, orgId: string, purpose: string): Promise<string | null> {
+    return await listNameFor(tx, orgId, purpose)
+  },
+
   async send(mail: { to: string, fromName: string, fromLocal: string, replyTo: string | null, subject: string, html: string, text: string, unsubscribeUrl: string | null, orgId: string, ref?: string }) {
     const res = await sendPtMail({
       stream: PT_STREAMS.marketing.id,
@@ -385,6 +406,7 @@ export const ptOrgMarketingOptions = {
   unsubscribeBaseUrl: ptMarketingHost.unsubscribeBaseUrl,
   suppressedAmong: ptMarketingHost.suppressedAmong,
   withdrawConsent: ptMarketingHost.withdrawConsent,
+  listName: ptMarketingHost.listName,
   send: ptMarketingHost.send,
   complaintCount: ptMarketingHost.complaintCount,
   throttlePerMinute: ptMarketingHost.throttlePerMinute,
