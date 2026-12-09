@@ -6,6 +6,7 @@ import { sql } from 'kysely'
 import { jsonb } from '@prayertools/shared/db/json'
 import { CHAMPION_TAG, ensureSystemUser, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, PURPOSE_STAFF_UPDATES, setConsent, upsertContact } from '@prayertools/shared/crm'
 import { unsubscribeInSite } from '@prayertools/shared/unsubscribe-all'
+import { accountById, optInChampion, tagChampion } from '@prayertools/shared/accounts'
 import { isCampaignSite, ptOrgMarketingOptions } from '@prayertools/shared/marketing-host'
 import { audienceCounts } from '../lib/audiences'
 import { processMarketing } from '../lib/deliver'
@@ -158,12 +159,13 @@ describe('generic host', () => {
 })
 
 describe('champions', () => {
-  // A verified contact tagged champion, with no consent on record.
-  async function addChampion(orgId: string): Promise<{ channelId: string, contactId: string }> {
+  // A verified contact tagged champion, opted in unless `optIn` is false.
+  async function addChampion(orgId: string, optIn = true): Promise<{ channelId: string, contactId: string }> {
     return await withOrg(env.app, orgId, async (tx) => {
       const { channelId, contactId } = await upsertContact(tx, { email: testEmail(env, 'champ'), name: 'Cleo Champion', source: 'test' })
       await tx.updateTable('crm_channels').set({ verified: true }).where('id', '=', channelId).execute()
       await sql`INSERT INTO records_field_entries (record_id, field_key, payload, normalized_value) VALUES (${contactId}, 'tags', ${jsonb({ value: CHAMPION_TAG })}, ${CHAMPION_TAG})`.execute(tx)
+      if (optIn) await optInChampion(tx, channelId, 'test')
       return { channelId, contactId }
     })
   }
@@ -175,6 +177,25 @@ describe('champions', () => {
     const { channelId } = await addChampion(orgId)
     expect(await count(orgId)).toBe(1)
     await withOrg(env.app, orgId, tx => ptMarketingHosts.withdrawConsent(tx, channelId, PURPOSE_CHAMPION_UPDATES, { source: 'test', surface: 'unsubscribe' }))
+    expect(await count(orgId)).toBe(0)
+  })
+
+  it('leaves out a champion who never opted in', async () => {
+    const { orgId } = await createOrg()
+    await addChampion(orgId, false)
+    expect(await count(orgId)).toBe(0)
+  })
+
+  it('opts a new champion in and keeps an earlier opt-out', async () => {
+    const { orgId } = await createOrg()
+    const userId = await createUser(env)
+    await env.admin.updateTable('users').set({ verified: true }).where('id', '=', userId).execute()
+    const account = (await accountById(env.admin as never, userId))!
+    await withOrg(env.app, orgId, tx => tagChampion(tx, { ...account, email: account.email! }, 'test'))
+    expect(await count(orgId)).toBe(1)
+    const channelId = await withOrg(env.app, orgId, async tx => (await tx.selectFrom('crm_channels').select('id').where('normalized_value', '=', account.email!.toLowerCase()).executeTakeFirstOrThrow()).id)
+    await withOrg(env.app, orgId, tx => ptMarketingHosts.withdrawConsent(tx, channelId, PURPOSE_CHAMPION_UPDATES, { source: 'test', surface: 'unsubscribe' }))
+    await withOrg(env.app, orgId, tx => tagChampion(tx, { ...account, email: account.email! }, 'test'))
     expect(await count(orgId)).toBe(0)
   })
 

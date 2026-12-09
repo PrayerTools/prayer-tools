@@ -22,11 +22,12 @@ export const PURPOSE_SITE_UPDATES = 'site_updates'
 export const PURPOSE_PLATFORM_NEWS = 'platform_news'
 // Gospel Ambition News, held in the staff org next to News from Prayer.Tools.
 export const PURPOSE_GO_NEWS = 'go_news'
-// Prayer.Tools updates to champions, held in the staff org. Opt-out: every
-// champion gets them until they unsubscribe.
+// Prayer.Tools updates to champions, held in the staff org. A champion is
+// opted in when they create a site and can opt out.
 export const PURPOSE_CHAMPION_UPDATES = 'champion_updates'
+// Mail to the staff org's admins. Opt-out: every admin gets it until they unsubscribe.
 export const PURPOSE_STAFF_UPDATES = 'staff_updates'
-export const OPT_OUT_PURPOSES = [PURPOSE_CHAMPION_UPDATES, PURPOSE_STAFF_UPDATES]
+export const OPT_OUT_PURPOSES = [PURPOSE_STAFF_UPDATES]
 export const CHAMPION_TAG = 'champion'
 export const customPurpose = (key: string) => `custom:${key}`
 

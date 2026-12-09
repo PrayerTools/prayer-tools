@@ -99,8 +99,7 @@ export default defineNitroPlugin(() => {
   registerCrmConsentPurpose('site_updates', { title: 'Updates from this site', description: 'Campaign news and relaunch invitations from this site.' })
   registerCrmConsentPurpose('platform_news', { title: 'News from Prayer.Tools', description: 'Platform news, held in the staff org.' })
   registerCrmConsentPurpose('go_news', { title: 'Gospel Ambition News', description: 'Occasional communication from GospelAmbition.org, held in the staff org and kept in step with the Gospel Ambition CRM.' })
-  registerCrmConsentPurpose('champion_updates', { title: 'Updates for champions', description: 'Prayer.Tools updates to everyone who has created a site, held in the staff org. Sent unless they opt out.' })
-  registerCrmConsentPurpose('staff_updates', { title: 'Staff updates', description: 'Prayer.Tools mail to the staff org\'s admins. Sent unless they opt out.' })
+  registerCrmConsentPurpose('champion_updates', { title: 'Updates for champions', description: 'Prayer.Tools updates to everyone who has created a site, held in the staff org. Granted when they create a site; they can opt out.' })
 
   registerAiFeature({ key: 'pt.translate', label: 'Prayer.Tools — translate content and site text' })
 })

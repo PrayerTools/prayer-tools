@@ -7,7 +7,7 @@
 import { sql } from 'kysely'
 import { withOrg, type Db, type Tx } from './db/scope'
 import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, takeAuthCode, type AuthCode } from './auth-codes'
-import { CHAMPION_TAG, normalizeEmail, primaryEmailOf, replaceContactEmail, setContactName, upsertContact } from './crm'
+import { CHAMPION_TAG, normalizeEmail, primaryEmailOf, PURPOSE_CHAMPION_UPDATES, replaceContactEmail, setConsent, setContactName, upsertContact } from './crm'
 import { jsonb } from './db/json'
 import { isLanguage } from './languages'
 import { enqueue } from './jobs'
@@ -259,13 +259,22 @@ export async function linkContactToAccount(tx: Tx, contactId: string, account: A
   await syncContactFromAccount(tx, contactId, account)
 }
 
-// Champions are contacts in the staff org's CRM, tagged for platform mailings.
-// Runs inside the staff org.
+// Champions are contacts in the staff org's CRM, tagged for platform mailings
+// and opted into updates for champions. Runs inside the staff org.
 export async function tagChampion(tx: Tx, account: Account & { email: string }, source: string): Promise<void> {
-  const { contactId } = await upsertContact(tx, { email: account.email, name: account.display_name, data: { pt_role: 'champion' }, source, actorLabel: 'prayer.tools' })
+  const { contactId, channelId } = await upsertContact(tx, { email: account.email, name: account.display_name, data: { pt_role: 'champion' }, source, actorLabel: 'prayer.tools' })
   await linkContactToAccount(tx, contactId, account)
   await tx.insertInto('records_field_entries' as never).values({ record_id: contactId, field_key: 'tags', payload: jsonb({ value: CHAMPION_TAG }), normalized_value: CHAMPION_TAG } as never)
     .onConflict(oc => oc.doNothing()).execute()
+  await optInChampion(tx, channelId, source)
+}
+
+// Opts a champion's address into updates for champions, unless it already
+// holds a choice: an earlier opt-out stays.
+export async function optInChampion(tx: Tx, channelId: string, source: string): Promise<boolean> {
+  const existing = await tx.selectFrom('crm_channel_consents').select('id').where('channel_id', '=', channelId).where('purpose', '=', PURPOSE_CHAMPION_UPDATES).executeTakeFirst()
+  if (existing) return false
+  return await setConsent(tx, channelId, PURPOSE_CHAMPION_UPDATES, true, { wording: { key: 'consent.champion_updates' }, surface: 'site_creation', source })
 }
 
 // Copies the account's name and address onto its contact in each of the
