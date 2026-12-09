@@ -1,4 +1,4 @@
-// Seeds one or more local sites per use case in USE_CASES.md: an ongoing
+// Seeds one or more local sites per use case in context/USE_CASES.md: an ongoing
 // country site with side campaigns, a yearly Ramadan site, a crisis response,
 // a start-anytime devotional, a school, a church and a mission agency's
 // network of sites, each campaign with intercessors. Dates are relative to

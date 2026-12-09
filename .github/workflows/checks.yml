@@ -1,6 +1,6 @@
 name: Checks
 
-# Typecheck and tests. Runs on pull requests, and images.yml calls it before
+# Typecheck, tests, and the docs lint (privacy leaks, stale references). Runs on pull requests, and images.yml calls it before
 # building, so no image (staging or production) is built from a failing commit.
 on:
   pull_request:
@@ -45,3 +45,20 @@ jobs:
         run: bun run scripts/db-setup.ts "$PT_TEST_DB"
 
       - run: bun run test
+
+  # The repo is public: docs must not leak secrets or private infrastructure details, and links and paths in them must resolve.
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint docs for privacy leaks and stale references
+        env:
+          CONTEXT_LINT_DENYLIST: ${{ secrets.CONTEXT_LINT_DENYLIST }}
+        run: node scripts/lint-context.mjs --skip identifier,doc-age
+
+      - name: Scan for secrets
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks dir . --redact --no-banner

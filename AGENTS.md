@@ -1,14 +1,16 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for AI coding agents working in this repository.
 
-prayer.tools v3 ("with orgs"): every prayer site is a Nuxtinator org. Bun monorepo, Nuxt 4 + Nuxt UI 4, Postgres via Kysely. `plans/` is the spec (start at `plans/README.md`); `README.md` lists where the build differs from the plans or stops short. `docs/dev-context.md` holds the full RLS rules and local environment notes.
+Read `context/README.md` before working: it indexes the living docs and the dated decisions in `context/decisions/`.
+
+prayer.tools v3 ("with orgs"): every prayer site is a Nuxtinator org. Bun monorepo, Nuxt 4 + Nuxt UI 4, Postgres via Kysely. `context/plans/` is the spec (start at `context/plans/README.md`); `README.md` lists where the build differs from the plans or stops short. `context/dev-context.md` holds the full RLS rules and local environment notes.
 
 This project is a re-implementation of https://github.com/DiscipleTools/disciple-tools-prayer-campaigns that was built on Disciple.Tools. 
 
 ## Purpose
 
-The main goal of prayer.tools is **Discipleship Through Prayer**. Champions create campaigns for people groups, locations and events, usually around a cause or a goal. Prayer changes the place, and it also changes the intercessor who prays, so campaigns teach and equip intercessors through biblical, strategic prayer content. Personas and use cases are in `USE_CASES.md`.
+The main goal of prayer.tools is **Discipleship Through Prayer**. Champions create campaigns for people groups, locations and events, usually around a cause or a goal. Prayer changes the place, and it also changes the intercessor who prays, so campaigns teach and equip intercessors through biblical, strategic prayer content. Personas and use cases are in `context/USE_CASES.md`.
 
 ## Commands
 
@@ -28,6 +30,7 @@ bun pt --help                         # CLI for platform libraries (apps/cli): l
 bun run test        # shared, worker (test DB), public, marketing (test DB)
 bun run typecheck   # shared, public, admin (admin skips errors inside Nuxtinator layers); one app: bun run --cwd apps/<app> typecheck
 bun run --cwd apps/admin lint
+bun run lint:context   # docs: privacy leaks and stale links, paths, commands, identifiers (CI runs it)
 bun run smoke       # e2e against running dev servers; needs ADMIN_URL, DATABASE_URL, PUBLIC_URL, ADMIN_DATABASE_URL
 ```
 
@@ -54,12 +57,12 @@ Three processes on one Postgres, one Docker image each (`apps/<app>/Dockerfile`,
 - **`apps/worker`**: plain TS run by bun. Global reminder sweep (`FOR UPDATE SKIP LOCKED` on `next_reminder_utc`), Postgres job queue (`src/jobs/`), marketing delivery, and croner-scheduled sweeps (`src/daily/`). Nothing loops over every site; set-based queries find due work on the BYPASSRLS connection, then per-site writes run inside that site's org on the RLS role.
 - **`apps/mobile`**: the Flutter app (iOS and Android), a client of the public server's `/v1` app API. Dart, built with `flutter`, not bun; not a bun workspace and excluded from the Docker images (`.dockerignore`). A change to the `/v1` API and the matching app change can land in one PR.
 
-### Tenancy and RLS (summary; full rules in `docs/dev-context.md`)
+### Tenancy and RLS (summary; full rules in `context/dev-context.md`)
 
 - Two DB URLs everywhere: `DATABASE_URL` (BYPASSRLS: migrations, sweeps, operator views) and `APP_DATABASE_URL` (RLS: requests).
 - Site tables carry `org_id` with policy `tenant_isolation`. Use `withOrg(db, orgId, tx => …)`; inserts omit `org_id`. Person scope: `withPerson(db, userId, …)` for a person's own subscriptions/commitments across sites.
 - **One site per transaction, always.** Cross-site work visits each site in turn (`listUserOrgs` / `withOrgScope` from `#tenant/server`, `forEachOrg` in the worker).
-- User-owned tables (`pt_personal_*`, `marketing_template`, `marketing_parent`) use `user_isolation` via `withUserContext(event, { appId: PT_LIBRARY_APP }, …)`; library items shared with named people use core share tables and `user_read`/`user_update`/… policies instead (see `docs/dev-context.md`).
+- User-owned tables (`pt_personal_*`, `marketing_template`, `marketing_parent`) use `user_isolation` via `withUserContext(event, { appId: PT_LIBRARY_APP }, …)`; library items shared with named people use core share tables and `user_read`/`user_update`/… policies instead (see `context/dev-context.md`).
 - A new table with `org_id` but no RLS must be added to the allow-list in `apps/worker/test/isolation.test.ts`, or that test fails.
 - GUCs are `SET LOCAL` and `prepare: false`, so PgBouncer transaction mode works.
 - jsonb writes go through `jsonb(value)` from `@prayertools/shared/db/json` (bare `JSON.stringify` stores a jsonb string). Arrays use `pgArray(values, type)`.

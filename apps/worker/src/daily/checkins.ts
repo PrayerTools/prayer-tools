@@ -1,4 +1,4 @@
-// Email check-ins, found with one set-based query (rules in plans/README.md "Email check-ins").
+// Email check-ins, found with one set-based query (rules in context/plans/README.md "Email check-ins").
 // Anchor = latest of signup, activity, cycle start, last answer; an unanswered check-in after it is open.
 import { sql } from 'kysely'
 import { forEachOrg } from '@prayertools/shared/db/scope'

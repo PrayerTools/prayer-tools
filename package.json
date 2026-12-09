@@ -22,7 +22,8 @@
     "test": "bun run ensure && bun run --cwd packages/shared test && bun run --cwd apps/worker test && bun run --cwd apps/public test && cd apps/admin/apps/marketing && npx vitest run",
     "typecheck": "bun run ensure && bun run --cwd packages/shared typecheck && bun run --cwd apps/public typecheck && bun run --cwd apps/admin typecheck",
     "smoke": "node apps/admin/scripts/smoke.ts && bun run --cwd apps/public smoke",
-    "pt": "bun apps/cli/src/index.ts"
+    "pt": "bun apps/cli/src/index.ts",
+    "lint:context": "node scripts/lint-context.mjs"
   },
   "devDependencies": {
     "domhandler": "^6.0.1",

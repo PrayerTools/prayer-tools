@@ -1,6 +1,6 @@
-# CLAUDE.md: apps/mobile
+# AGENTS.md: apps/mobile
 
-The Flutter app (Dart). The repo-root CLAUDE.md still applies. This file adds the code style for the app. `README.md` covers running, theming, the Gallery and the data layer.
+The Flutter app (Dart). The repo-root AGENTS.md still applies. This file adds the code style for the app. `README.md` covers running, theming, the Gallery and the data layer.
 
 ## Keep it DRY
 
