@@ -193,6 +193,7 @@ async function deleteBlock(id: string) {
 
     <PtImagePicker
       v-model:open="uploadOpen"
+      :site="false"
       @select="() => { uploadOpen = false; refreshAssets() }"
     />
 
