@@ -30,7 +30,7 @@ bun pt --help                         # CLI for platform libraries (apps/cli): l
 bun run test        # shared, worker (test DB), public, marketing (test DB)
 bun run typecheck   # shared, public, admin (admin skips errors inside Nuxtinator layers); one app: bun run --cwd apps/<app> typecheck
 bun run --cwd apps/admin lint
-bun run lint:context   # docs: privacy leaks and stale links, paths, commands, identifiers (CI runs it)
+bun run lint:context   # docs: privacy leaks and stale links, paths, commands, identifiers (CI runs it without the identifier and doc-age checks)
 bun run smoke       # e2e against running dev servers; needs ADMIN_URL, DATABASE_URL, PUBLIC_URL, ADMIN_DATABASE_URL
 ```
 
