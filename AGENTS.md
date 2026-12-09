@@ -77,6 +77,7 @@ Three processes on one Postgres, one Docker image each (`apps/<app>/Dockerfile`,
 - The admin UI is English only; the public site is translated.
 - Nuxtinator improvements needed by prayer.tools are made in this repo (e.g. the marketing layer), not upstream. A flaw in a Nuxtinator layer's own code is fixed in Nuxtinator instead, so every host gets the fix; it reaches this repo through a layer release.
 - Don't read other worktrees (`.worktrees/`, `.claude/worktrees/`) or branches. Scope repo searches to `apps packages scripts deploy .github` rather than `.`.
+- The repo is public. Security reviews go in git-ignored `building/`. Security issues and PRs describe the behaviour change and what to check, with no attack steps, and fix commits are named `sec N`, not `#N`.
 - Never put the GO CRM's address (the value of `PT_GO_CRM_URL`) or its site-link token in anything public: code, comments, commits, PR or issue text, docs. Write `<the CRM's address>`.
 
 ## UI rules

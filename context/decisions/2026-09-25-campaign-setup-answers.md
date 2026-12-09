@@ -1,7 +1,7 @@
 # A campaign is four setup answers, not a type
 
 **Date:** 2026-09-25
-**Status:** accepted
+**Status:** accepted; the goal order and preselection are superseded by [2026-11-25-goal-step.md](2026-11-25-goal-step.md), and the crisis line by [2026-11-16-crisis-template.md](2026-11-16-crisis-template.md)
 
 ## Decision
 

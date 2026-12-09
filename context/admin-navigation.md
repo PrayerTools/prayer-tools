@@ -4,7 +4,9 @@ How the admin app (`app.prayer.tools`) is navigated. Registered in `apps/admin/a
 
 ## The rail
 
-The rail is the only main navigation; there is no app sidebar. Every entry means "this, for the current site". Switching sites is the header switcher's job ("Sites", "New site").
+The rail is the only main navigation; there is no app sidebar. It starts with "Your sites" (church icon, `/orgs`) on every page, core's launcher relabelled in `apps/admin/app/app.config.ts`, then a divider before the site's entries. Every site entry means "this, for the current site". Switching sites is the header switcher's job ("Sites", "New site").
+
+The rail opens with names showing (`rail.expanded: true`), because people don't know the icons; a browser's saved choice wins.
 
 | Heading | Entries |
 |---|---|
@@ -16,6 +18,10 @@ The rail is the only main navigation; there is no app sidebar. Every entry means
 Admin sits at the bottom, for operators only. The dashboard's links use the same groups.
 
 The Library (the champion's personal library) is not on the rail: it is used from inside campaigns and content and reached from Your sites.
+
+## Search
+
+The "Search…" box (⌘K / Ctrl+K) finds sites, campaigns across sites, and the current site's pages, tabs and settings, filtered by permission. The index is in code (`apps/admin/apps/prayertools/app/utils/pt-site-search.ts`): a new page or setting must be added there. Results open the page and tab but don't scroll to the field.
 
 ## Inside a section
 
