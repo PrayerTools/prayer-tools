@@ -48,6 +48,7 @@ const error = ref('')
 const saving = ref(false)
 const sending = ref(false)
 const acting = ref(false)
+const copying = ref(false)
 
 const isDraft = computed(() => !parent.value || parent.value.status === 'draft')
 
@@ -218,6 +219,26 @@ async function act(action: 'pause' | 'resume' | 'cancel') {
   }
 }
 
+// A new draft with this send's subject, body, audiences and the sites the user can still send from.
+async function copyAsDraft() {
+  if (!parent.value) return
+  copying.value = true
+  try {
+    const siteIds = parent.value.org_ids.filter(o => sites.value.some(s => s.id === o))
+    const codes = new Set(sites.value.filter(s => siteIds.includes(s.id)).flatMap(s => s.languages))
+    const versions: MarketingVersions = {}
+    for (const [lang, v] of Object.entries(parent.value.versions)) if (codes.has(lang)) versions[lang] = v
+    const source = versions[parent.value.source_language] ? parent.value.source_language : Object.keys(versions)[0] ?? [...codes][0]
+    const res = await $fetch<{ id: string }>('/api/marketing/multi', { method: 'POST', body: { versions, source_language: source, audiences: parent.value.audiences, org_ids: siteIds } })
+    await navigateTo(`/marketing/multi/${res.id}`)
+    toast.add({ title: 'Copied as a new draft', icon: 'i-lucide-copy', color: 'success' })
+  } catch (err) {
+    toast.add({ title: 'Could not copy', description: marketingErrorMessage(err), color: 'error' })
+  } finally {
+    copying.value = false
+  }
+}
+
 async function remove() {
   try {
     await $fetch(`/api/marketing/multi/${id.value}`, { method: 'DELETE' })
@@ -332,6 +353,15 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
           variant="soft"
           :loading="acting"
           @click="act('cancel')"
+        />
+        <UButton
+          v-if="sites.length"
+          label="Copy as new draft"
+          icon="i-lucide-copy"
+          color="neutral"
+          variant="outline"
+          :loading="copying"
+          @click="copyAsDraft"
         />
       </div>
       <USeparator label="The email" />

@@ -40,6 +40,7 @@ const error = ref('')
 const saving = ref(false)
 const sending = ref(false)
 const acting = ref(false)
+const copying = ref(false)
 
 const isDraft = computed(() => !email.value || email.value.status === 'draft')
 const editable = computed(() => isDraft.value && !!meta.value?.canSend)
@@ -185,6 +186,25 @@ async function act(action: 'pause' | 'resume' | 'cancel' | 'unschedule') {
   }
 }
 
+// A new draft with this email's subject, body and audiences, in the languages the site still runs.
+async function copyAsDraft() {
+  if (!email.value || !meta.value) return
+  copying.value = true
+  try {
+    const codes = meta.value.languages.map(l => l.code)
+    const versions: MarketingVersions = {}
+    for (const [lang, v] of Object.entries(email.value.versions)) if (codes.includes(lang)) versions[lang] = v
+    const source = versions[email.value.source_language] ? email.value.source_language : Object.keys(versions)[0] ?? meta.value.defaultLanguage
+    const res = await $fetch<{ id: string }>('/api/marketing/emails', { method: 'POST', body: { versions, source_language: source, audiences: email.value.audiences } })
+    await navigateTo({ path: `/marketing/${res.id}`, query: { step: 'details' } })
+    toast.add({ title: 'Copied as a new draft', icon: 'i-lucide-copy', color: 'success' })
+  } catch (err) {
+    toast.add({ title: 'Could not copy', description: marketingErrorMessage(err), color: 'error' })
+  } finally {
+    copying.value = false
+  }
+}
+
 async function remove() {
   try {
     await $fetch(`/api/marketing/emails/${id.value}`, { method: 'DELETE' })
@@ -312,6 +332,14 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
           variant="soft"
           :loading="acting"
           @click="act('cancel')"
+        />
+        <UButton
+          label="Copy as new draft"
+          icon="i-lucide-copy"
+          color="neutral"
+          variant="outline"
+          :loading="copying"
+          @click="copyAsDraft"
         />
       </div>
       <USeparator label="The email" />
