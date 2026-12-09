@@ -2,14 +2,14 @@
   "core": {
     "pkg": "@nuxtinator/core",
     "version": "^5",
-    "ref": "@nuxtinator/core@5.4.0",
+    "ref": "@nuxtinator/core@5.5.0",
     "source": "github:Nuxtinator/nuxtinator/layers/core",
     "tagPrefix": "@nuxtinator/core@"
   },
   "tenancy": {
     "pkg": "@nuxtinator/tenancy",
     "version": "latest",
-    "ref": "@nuxtinator/tenancy@4.3.0",
+    "ref": "@nuxtinator/tenancy@4.4.0",
     "source": "github:Nuxtinator/nuxtinator/layers/tenancy",
     "tagPrefix": "@nuxtinator/tenancy@"
   },
@@ -51,28 +51,28 @@
   "records": {
     "pkg": "@nuxtinator/records",
     "version": "latest",
-    "ref": "@nuxtinator/records@0.17.1",
+    "ref": "@nuxtinator/records@0.18.0",
     "source": "github:Nuxtinator/nuxtinator/layers/records",
     "tagPrefix": "@nuxtinator/records@"
   },
   "crm": {
     "pkg": "@nuxtinator/crm",
     "version": "latest",
-    "ref": "@nuxtinator/crm@0.7.1",
+    "ref": "@nuxtinator/crm@0.8.0",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/crm",
     "tagPrefix": "@nuxtinator/crm@"
   },
   "inbox": {
     "pkg": "@nuxtinator/inbox",
     "version": "^1",
-    "ref": "@nuxtinator/inbox@1.1.0",
+    "ref": "@nuxtinator/inbox@1.2.0",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/inbox",
     "tagPrefix": "@nuxtinator/inbox@"
   },
   "views": {
     "pkg": "@nuxtinator/views",
     "version": "latest",
-    "ref": "@nuxtinator/views@0.11.0",
+    "ref": "@nuxtinator/views@0.12.0",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/views",
     "tagPrefix": "@nuxtinator/views@"
   },

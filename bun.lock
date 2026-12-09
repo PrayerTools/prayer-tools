@@ -69,7 +69,7 @@
     },
     "apps/admin/_layers/core": {
       "name": "@nuxtinator/core",
-      "version": "5.4.0",
+      "version": "5.5.0",
       "dependencies": {
         "@bradenmacdonald/s3-lite-client": "^1.0.0",
         "@nuxtjs/i18n": "^10.6.0",
@@ -102,7 +102,7 @@
     },
     "apps/admin/_layers/crm": {
       "name": "@nuxtinator/crm",
-      "version": "0.7.1",
+      "version": "0.8.0",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
         "@nuxtinator/records": "*",
@@ -137,7 +137,7 @@
     },
     "apps/admin/_layers/inbox": {
       "name": "@nuxtinator/inbox",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "dependencies": {
         "croner": "^10.0.1",
         "dompurify": "^3.4.13",
@@ -216,7 +216,7 @@
     },
     "apps/admin/_layers/records": {
       "name": "@nuxtinator/records",
-      "version": "0.17.1",
+      "version": "0.18.0",
       "dependencies": {
         "fractional-indexing": "^3.2.0",
       },
@@ -254,7 +254,7 @@
     },
     "apps/admin/_layers/tenancy": {
       "name": "@nuxtinator/tenancy",
-      "version": "4.3.0",
+      "version": "4.4.0",
       "optionalDependencies": {
         "@nuxtinator/core": "*",
       },
@@ -274,7 +274,7 @@
     },
     "apps/admin/_layers/views": {
       "name": "@nuxtinator/views",
-      "version": "0.11.0",
+      "version": "0.12.0",
       "dependencies": {
         "fractional-indexing": "^3.2.0",
       },
