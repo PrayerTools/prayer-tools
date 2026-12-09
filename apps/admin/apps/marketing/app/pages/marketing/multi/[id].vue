@@ -233,6 +233,10 @@ async function copyAsDraft() {
     const codes = new Set(sites.value.filter(s => siteIds.includes(s.id)).flatMap(s => s.languages))
     const versions: MarketingVersions = {}
     for (const [lang, v] of Object.entries(parent.value.versions)) if (codes.has(lang)) versions[lang] = v
+    if (!Object.keys(versions).length) {
+      toast.add({ title: 'Could not copy', description: 'None of the languages this email is written in are available any more.', color: 'error' })
+      return
+    }
     const source = versions[parent.value.source_language] ? parent.value.source_language : Object.keys(versions)[0] ?? [...codes][0]
     const res = await $fetch<{ id: string }>('/api/marketing/multi', { method: 'POST', body: { versions, source_language: source, audiences: parent.value.audiences.filter(a => keys.has(a)), org_ids: siteIds } })
     await navigateTo(`/marketing/multi/${res.id}`)

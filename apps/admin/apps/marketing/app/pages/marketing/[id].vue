@@ -194,6 +194,10 @@ async function copyAsDraft() {
     const codes = meta.value.languages.map(l => l.code)
     const versions: MarketingVersions = {}
     for (const [lang, v] of Object.entries(email.value.versions)) if (codes.includes(lang)) versions[lang] = v
+    if (!Object.keys(versions).length) {
+      toast.add({ title: 'Could not copy', description: 'None of the languages this email is written in are available any more.', color: 'error' })
+      return
+    }
     const source = versions[email.value.source_language] ? email.value.source_language : Object.keys(versions)[0] ?? meta.value.defaultLanguage
     const keys = audiences.value.map(a => a.key)
     const res = await $fetch<{ id: string }>('/api/marketing/emails', { method: 'POST', body: { versions, source_language: source, audiences: email.value.audiences.filter(a => keys.includes(a)) } })
