@@ -10,7 +10,7 @@ What we know about this project and why it is the way it is: the living docs tha
 | [admin-navigation.md](admin-navigation.md) | The admin app's rail and in-section navigation. |
 | [dev-context.md](dev-context.md) | Conventions and local environment: layout, scripts, local setup, RLS and scopes, standing rules. |
 | [USE_CASES.md](USE_CASES.md) | Who prayer.tools is for and what each of them needs to do, with what is not built or still open. |
-| [features/](features/) | How built features work, with links to their code. `features/prayer-content/` covers the prayer page, Amen, group prayer, praying now and sharing. |
+| [features/](features/) | How built features work, with links to their code. `features/prayer-content/` covers the prayer page, Amen, group prayer, praying now and sharing; `features/staff-org-email.md` the staff org's email audiences and consent purposes. |
 | [mobile-app/todos.md](mobile-app/todos.md) | What the use cases expect of the mobile app that this repo's side can't do yet. |
 | [screenshots/](screenshots/) | Reference screenshots of past UI work. |
 
