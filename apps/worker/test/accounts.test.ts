@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { accountByEmail, deleteAccountIfUnused, deleteAccountOnRequest, syncAccountContacts } from '@prayertools/shared/accounts'
-import { claimEmailChannel, primaryEmailOf, setConsent } from '@prayertools/shared/crm'
+import { claimEmailChannel, primaryEmailOf, setConsent, upsertContact } from '@prayertools/shared/crm'
 import { createWebSignup, verifySubscription } from '@prayertools/shared/subscriptions'
 import { syncLinkedContacts } from '../src/daily/accounts'
 import { deleteUnusedAccounts, expireIdleDevices } from '../src/daily/retention'
@@ -267,5 +267,21 @@ describe('accounts', () => {
       expect(await deleteAccountOnRequest(env.app, userId)).toEqual({ deleted: false, reason })
       expect(await env.admin.selectFrom('users').select('id').where('id', '=', userId).execute()).toHaveLength(1)
     }
+  })
+})
+
+describe('address lookups', () => {
+  it('stay in the current site on the admin connection too', async () => {
+    const a = await createSite(env)
+    const b = await createSite(env)
+    const email = testEmail(env)
+    const inA = await withOrg(env.admin, a.orgId, tx => upsertContact(tx, { email, name: 'Ruth' }))
+    const inB = await withOrg(env.admin, b.orgId, tx => upsertContact(tx, { email, name: 'Ruth' }))
+    expect(inB.created).toBe(true)
+    expect(inB.contactId).not.toBe(inA.contactId)
+    expect(inB.channelId).not.toBe(inA.channelId)
+    const channels = await env.admin.selectFrom('crm_channels').select(['id', 'org_id']).where('id', 'in', [inA.channelId, inB.channelId]).execute()
+    expect(Object.fromEntries(channels.map(c => [c.id, c.org_id]))).toEqual({ [inA.channelId]: a.orgId, [inB.channelId]: b.orgId })
+    expect((await withOrg(env.admin, b.orgId, tx => claimEmailChannel(tx, email))).id).toBe(inB.channelId)
   })
 })

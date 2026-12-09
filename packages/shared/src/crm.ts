@@ -58,6 +58,10 @@ export function channelFingerprint(type: string, normalized: string): string {
   return createHash('sha256').update(`${type}:${normalized}`).digest('hex')
 }
 
+// The org `withOrg` set. Address lookups name it themselves, so they stay in one
+// org on the admin role too, which row-level security doesn't hold back.
+const currentOrg = sql<string>`nullif(current_setting('app.current_org', true), '')::uuid`
+
 export async function claimEmailChannel(tx: Tx, email: string): Promise<{ id: string, verified: boolean, value: string, normalized_value: string }> {
   const { normalized, valid } = normalizeEmail(email)
   if (!valid) throw Object.assign(new Error('Invalid email'), { statusCode: 400 })
@@ -69,6 +73,7 @@ export async function claimEmailChannel(tx: Tx, email: string): Promise<{ id: st
   return await tx
     .selectFrom('crm_channels')
     .select(['id', 'verified', 'value', 'normalized_value'])
+    .where('org_id', '=', currentOrg)
     .where('channel_type', '=', 'email')
     .where('normalized_value', '=', normalized)
     .executeTakeFirstOrThrow()
@@ -96,6 +101,8 @@ async function primaryContacts(tx: Tx, normalized: string) {
     .innerJoin('records_entries as r', 'r.id', 'cc.record_id')
     .leftJoin('users as u', 'u.id', 'r.user_id')
     .select(['r.id as contactId', 'ch.id as channelId', 'r.name as name', 'r.data as data'])
+    .where('ch.org_id', '=', currentOrg)
+    .where('r.org_id', '=', currentOrg)
     .where('ch.channel_type', '=', 'email')
     .where('ch.normalized_value', '=', normalized)
     .where('r.record_type', '=', 'contacts')
