@@ -7,6 +7,7 @@
 //   [--blogs 32,92]   only these subsites
 //   [--replace]       delete and re-import sites that already exist (otherwise they're skipped)
 //   [--no-content]    skip prayer content
+//   [--add-drafts]    for sites that already exist, add only the unpublished prayer content as drafts
 // PT_LEGACY_SITE_HOSTS=pray4movement.org keeps those subsites at their WordPress address (unset: it redirects);
 // on staging, PT_LEGACY_SITE_HOSTS=staging.pray4movement.org serves them at `<name>.staging.pray4movement.org`,
 // or a host elsewhere stands in: PT_LEGACY_SITE_HOSTS=pray4movements.org with WP_LEGACY_STAND_INS=pray4movement.org=pray4movements.org
@@ -35,7 +36,7 @@ import { grantNews, importSubscribers, type NewsRequest, type SubscriberCounts }
 import { importAccount, type ClearedAccount } from './accounts'
 
 const { values: args } = parseArgs({
-  options: { 'blogs': { type: 'string' }, 'replace': { type: 'boolean' }, 'no-content': { type: 'boolean' } }
+  options: { 'blogs': { type: 'string' }, 'replace': { type: 'boolean' }, 'no-content': { type: 'boolean' }, 'add-drafts': { type: 'boolean' } }
 })
 const url = process.env.DATABASE_URL
 if (!url) throw new Error('DATABASE_URL is required')
@@ -146,7 +147,7 @@ interface SiteReport {
   blogId: number
   domain: string
   slug: string
-  result: 'imported' | 'exists' | 'skipped'
+  result: 'imported' | 'exists' | 'skipped' | 'drafts added'
   status?: string
   campaigns?: number
   sideCampaigns?: number
@@ -166,22 +167,47 @@ interface SiteReport {
 const report: SiteReport[] = []
 const news: NewsRequest[] = []
 
+// The subsite's campaigns as v3 imports them.
+async function campaignPlans(blogId: number, domain: string) {
+  const posts = await postsOf(wp, blogId, 'campaigns')
+  const meta = await metaOf(wp, blogId, posts.map(p => p.ID))
+  const selected = Number((await options(wp, blogId, ['dt_campaign_selected_campaign'])).get('dt_campaign_selected_campaign')) || 0
+  const skippedCampaigns = emptyOverlaps(planCampaigns(posts, meta, now, domain, selected), await campaignUse(wp, blogId), selected)
+  const kept = posts.filter(p => !skippedCampaigns.has(p.ID))
+  const plans = planCampaigns(kept, meta, now, domain, selected)
+  return { posts, meta, selected, skippedCampaigns, plans }
+}
+
+// Adds a site's unpublished prayer content as drafts to the site an earlier
+// run imported, matching its campaigns by address.
+async function addDrafts(b: typeof blogs[number], orgId: string, out: SiteReport): Promise<SiteReport> {
+  const { plans } = await campaignPlans(b.blog_id, b.domain)
+  await withOrg(app, orgId, async (tx) => {
+    const rows = await tx.selectFrom('pt_campaign').selectAll().execute()
+    const campaigns = new Map<number, CampaignRow>()
+    for (const p of plans) {
+      const row = rows.find(r => r.slug === p.slug)
+      // The WordPress name is the title the first import gave the campaign's library.
+      if (row) campaigns.set(p.wpId, { ...row, name: p.name } as CampaignRow)
+      else out.warnings.push(`${p.slug}: no campaign with this address in v3; its drafts weren't added`)
+    }
+    out.content = await importContent(wp, b.blog_id, tx, { campaigns, images, unknown: unknownKinds, draftsOnly: true })
+  })
+  return { ...out, result: 'drafts added' }
+}
+
 async function importBlog(b: typeof blogs[number]): Promise<SiteReport> {
   const slug = slugs.get(b.blog_id)!
   const out: SiteReport = { blogId: b.blog_id, domain: b.domain, slug, result: 'imported', warnings: [] }
   if (Number(b.spam) === 1) return { ...out, result: 'skipped', warnings: ['marked as spam'] }
   const existing = await db.selectFrom('orgs').select('id').where('slug', '=', slug).executeTakeFirst()
+  if (existing && args['add-drafts']) return await addDrafts(b, existing.id, out)
   if (existing && !args.replace) return { ...out, result: 'exists' }
   if (existing) await db.deleteFrom('orgs').where('id', '=', existing.id).execute()
 
   const opts = await options(wp, b.blog_id, ['blogname', 'WPLANG'])
-  const posts = await postsOf(wp, b.blog_id, 'campaigns')
-  const meta = await metaOf(wp, b.blog_id, posts.map(p => p.ID))
-  const selected = Number((await options(wp, b.blog_id, ['dt_campaign_selected_campaign'])).get('dt_campaign_selected_campaign')) || 0
-  const skippedCampaigns = emptyOverlaps(planCampaigns(posts, meta, now, b.domain, selected), await campaignUse(wp, b.blog_id), selected)
-  const kept = posts.filter(p => !skippedCampaigns.has(p.ID))
+  const { posts, meta, selected, skippedCampaigns, plans } = await campaignPlans(b.blog_id, b.domain)
   for (const p of posts) if (skippedCampaigns.has(p.ID)) out.warnings.push(`${p.post_title}: empty and overlaps another open-ended campaign; not imported`)
-  const plans = planCampaigns(kept, meta, now, b.domain, selected)
   shareHomeHeader(plans, selected)
   const places = await placesOf(wp, b.blog_id, meta)
   const peopleGroups = await peopleGroupsOf(wp, b.blog_id)
@@ -426,6 +452,10 @@ const totals = {
   fuelPosts: sum(r => r.content?.posts ?? 0),
   contentEntries: sum(r => r.content?.entries ?? 0),
   fuelDrafts: sum(r => r.content?.drafts ?? 0),
+  fuelDraftEntries: report.reduce((n, r) => n + (r.content?.draftEntries ?? 0), 0),
+  fuelDraftsShadowed: report.reduce((n, r) => n + (r.content?.draftsShadowed ?? 0), 0),
+  sitesWithDraftsAdded: report.filter(r => r.result === 'drafts added' && r.content?.draftEntries).length,
+  fuelOtherStatus: report.reduce((n, r) => n + (r.content?.otherStatus ?? 0), 0),
   fuelNoCampaignOrDay: sum(r => r.content?.noCampaignOrDay ?? 0),
   fuelCampaignDeleted: sum(r => r.content?.campaignDeleted ?? 0),
   fuelPostsCombined: sum(r => r.content?.combinedPosts ?? 0),

@@ -498,6 +498,8 @@ export interface PtSiteEntryTable {
   content: Json<TiptapDoc>
   edited: Generated<boolean>
   stale: Generated<boolean>
+  // Shown in the admin only; intercessors see the day as not written yet.
+  draft: Generated<boolean>
   updated_at: Timestamp
 }
 

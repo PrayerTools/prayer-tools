@@ -38,8 +38,10 @@ export async function contentBlocks(tx: Tx, data: SiteData, siteName: string, c:
 }
 
 // The last entry number content exists for, bounded by the campaign length.
+// A personal-start campaign counts draft days, as its journeys do, so a person
+// on one sees an empty day rather than no page.
 export async function lastEntry(tx: Tx, c: CampaignRow, length: number | null): Promise<number> {
-  const n = await contentLength(tx, c.id)
+  const n = await contentLength(tx, c.id, { drafts: c.start_mode === 'join' })
   return length ? Math.min(length, Math.max(n, 0)) || length : n
 }
 
