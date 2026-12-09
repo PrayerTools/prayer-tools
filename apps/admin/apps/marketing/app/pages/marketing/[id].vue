@@ -186,7 +186,7 @@ async function act(action: 'pause' | 'resume' | 'cancel' | 'unschedule') {
   }
 }
 
-// A new draft with this email's subject, body and audiences, in the languages the site still runs.
+// A new draft with this email's subject, body and audiences, in the languages and audiences the site still has.
 async function copyAsDraft() {
   if (!email.value || !meta.value) return
   copying.value = true
@@ -195,7 +195,8 @@ async function copyAsDraft() {
     const versions: MarketingVersions = {}
     for (const [lang, v] of Object.entries(email.value.versions)) if (codes.includes(lang)) versions[lang] = v
     const source = versions[email.value.source_language] ? email.value.source_language : Object.keys(versions)[0] ?? meta.value.defaultLanguage
-    const res = await $fetch<{ id: string }>('/api/marketing/emails', { method: 'POST', body: { versions, source_language: source, audiences: email.value.audiences } })
+    const keys = audiences.value.map(a => a.key)
+    const res = await $fetch<{ id: string }>('/api/marketing/emails', { method: 'POST', body: { versions, source_language: source, audiences: email.value.audiences.filter(a => keys.includes(a)) } })
     await navigateTo({ path: `/marketing/${res.id}`, query: { step: 'details' } })
     toast.add({ title: 'Copied as a new draft', icon: 'i-lucide-copy', color: 'success' })
   } catch (err) {
