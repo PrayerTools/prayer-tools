@@ -30,4 +30,4 @@ The "Search…" box (⌘K / Ctrl+K) finds sites, campaigns across sites, and the
 - Multi-site sends are never in the rail: "Send to several sites…" is in the overflow menu of a site's Email list and on each Library template, only when the user can send on at least two sites.
 - The CRM and the inbox keep their own in-page navigation. Champions never see the CRM's schema builder or permissions matrix.
 
-Decisions: [rail-only navigation](decisions/2026-10-19-rail-only-navigation.md), [menu headings](decisions/2026-11-25-admin-menu-headings.md), [campaign switcher](decisions/2026-10-27-landing-per-campaign-and-drafts.md).
+Decisions behind it: [one org per request](decisions/2026-10-19-one-org-per-request.md), [campaign switcher](decisions/2026-10-27-landing-per-campaign-and-drafts.md). Menu headings and other admin UI choices: [apps/admin/apps/prayertools/DESIGN.md](../apps/admin/apps/prayertools/DESIGN.md).

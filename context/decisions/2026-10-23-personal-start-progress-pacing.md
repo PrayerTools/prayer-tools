@@ -10,6 +10,10 @@
 - Missed days aren't skipped.
 - Reminders drop to weekly after 3 unopened.
 
+## Why
+
+- A start-anytime campaign works like a devotional with clear progress: a missed day is still done, and racing through the whole library in one sitting isn't made easy (Corsac).
+
 ## Ruled out
 
 - Calendar pacing

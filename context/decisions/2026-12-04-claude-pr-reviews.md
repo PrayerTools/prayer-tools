@@ -10,6 +10,10 @@
 - `@claude` runs Claude.
 - A repo Actions policy allows `pull_request_target` for that workflow only.
 
+## Why
+
+- With `pull_request`, pull requests from forks get no secrets, so they would get no review.
+
 ## Ruled out
 
-- `pull_request` (fork PRs get no secrets, so no review)
+- `pull_request`

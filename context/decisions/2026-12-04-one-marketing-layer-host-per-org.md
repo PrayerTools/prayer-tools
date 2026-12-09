@@ -9,6 +9,10 @@
 - Routing is in `apps/admin/server/marketing-hosts.ts`.
 - Multi-site sends and templates are for campaign sites only.
 
+## Why
+
+- Two layers would duplicate everything and claim the same app id, routes and tables twice.
+
 ## Ruled out
 
-- Two layers (everything duplicated, the same app id, routes and tables claimed twice)
+- Two marketing layers

@@ -11,6 +11,11 @@
 - `deploy.sh` keeps the current and previous release's images.
 - Extends [2026-12-01-deploy-pipeline.md](2026-12-01-deploy-pipeline.md).
 
+## Why
+
+- A release is a deliberate step, not every push. A tag is simpler than an approval environment that emails on every push (Corsac).
+- The deploy waits for the images so the tag can be pushed together with the commit, with nothing to remember later (Corsac).
+
 ## Ruled out
 
 - Required-reviewer environments

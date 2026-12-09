@@ -10,7 +10,10 @@
 - A campaign's state comes from its dates, never set by hand.
 - Between runs, signup becomes "Notify me when this campaign runs again".
 
+## Why
+
+- A "paused" state would stop everyone's reminders in the middle of a run.
+
 ## Ruled out
 
-- The scope document's seven states
-- Including "paused" (stopping everyone's reminders mid-run)
+- The scope document's seven states, including "paused"

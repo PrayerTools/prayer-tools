@@ -15,6 +15,6 @@
 
 ## Ruled out
 
-- Copying the thread component
+- A cross-site view of every inbox
+- Copying the inbox thread component (a `registerInboxThreadAction` hook was added in Nuxtinator instead)
 - A reserved tag
-- `registerInboxThreadAction` was added in Nuxtinator instead

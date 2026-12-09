@@ -5,10 +5,14 @@
 
 ## Decision
 
-- `{in_place}` / `{of_place}` hold per-language phrases typed by the champion, because the preposition depends on the place (en France, au Maroc).
+- `{in_place}` / `{of_place}` hold per-language phrases typed by the champion.
 - Only typed text is stored, and the fallbacks live in code.
 - Now stored per campaign (pt_T013).
-- This let the WordPress `[in location]` translations come in unchanged.
+
+## Why
+
+- The preposition depends on the place and the language (en France, au Maroc), so it can't be generated; WordPress used `[in location]` for the same reason.
+- Typed phrases let the WordPress `[in location]` translations come in unchanged.
 
 ## Ruled out
 

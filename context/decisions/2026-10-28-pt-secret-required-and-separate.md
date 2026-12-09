@@ -15,4 +15,4 @@
 ## Ruled out
 
 - One shared secret
-- And the fallback chain to `JWT_SECRET` or a dev string
+- A fallback to `JWT_SECRET` or a development string

@@ -14,4 +14,4 @@
 ## Ruled out
 
 - Anchoring to UTC (hides gaps)
-- And asking each affected intercessor to choose
+- Asking each affected intercessor to choose

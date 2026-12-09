@@ -12,6 +12,11 @@
 - Email is draft-only.
 - No personal data except the inbox (CRM/views tools off).
 
+## Why
+
+- The workflows to support: create sites and campaigns, set up prayer content, answer the inbox and draft newsletters. A champion with no site yet must be able to create one from an AI assistant, for example when a crisis breaks (Corsac).
+- The limits (one site per call, no personal data, email as drafts only) were chosen with the design; no reason was recorded.
+
 ## Ruled out
 
 - Operator tools

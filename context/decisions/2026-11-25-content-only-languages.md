@@ -12,7 +12,9 @@
 
 ## Why
 
-- Accepted cost: every code is a reserved slug.
+- Champions pray in languages the interface isn't translated into; they can still create content in them (Corsac).
+- A dropdown was confusing (Corsac).
+- Accepted cost: every language code is a reserved slug.
 
 ## Ruled out
 

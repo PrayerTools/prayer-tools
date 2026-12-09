@@ -10,7 +10,10 @@
 - Reminders are monthly only (1st, 15th or first weekday; `day_of_month`).
 - No slow-down after unopened emails, no 24/7, and a 100-day app inactivity window.
 
+## Why
+
+- The plugin's 30-day blocks drifted about 5 days a year against calendar months.
+
 ## Ruled out
 
 - The plugin's 30-day blocks and pre-expanded rows
-- Which drifted about 5 days a year

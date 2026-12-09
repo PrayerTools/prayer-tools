@@ -5,7 +5,7 @@
 
 ## Decision
 
-- The calendar is a one-off .ics download covering 365 days, with no event cap.
+- The calendar is a one-off .ics download covering 365 days, with no event cap. Old `/ics/` URLs still answer.
 
 ## Why
 
@@ -14,4 +14,4 @@
 
 ## Ruled out
 
-- Webcal subscription. Old `/ics/` URLs still answer
+- A webcal subscription

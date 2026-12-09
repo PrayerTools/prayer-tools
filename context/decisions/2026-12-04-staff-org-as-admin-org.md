@@ -11,6 +11,10 @@
 - The feedback board moved in from Go Apps, with prayer.tools accounts.
 - Operators still need a membership.
 
+## Why
+
+- Prayer.Tools needed its own place for News subscribers, feedback and communication, and feedback should use prayer.tools accounts (Corsac).
+
 ## Ruled out
 
 - Keeping feedback on Go Apps

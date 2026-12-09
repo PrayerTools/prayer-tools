@@ -11,6 +11,10 @@
 - A signed editor token lets a draft be framed only by the admin origin (private, noindex).
 - Text equal to the standard or template wording is never saved.
 
+## Why
+
+- Champions couldn't tell what a field ("top of the page", "why this campaign") changes without seeing the page next to it (Corsac).
+
 ## Ruled out
 
 - Nuxt Studio (git-file content, no tenancy)
