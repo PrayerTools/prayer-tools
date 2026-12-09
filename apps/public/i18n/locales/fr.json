@@ -440,7 +440,7 @@
   },
   "my": {
     "title": "Ma prière",
-    "intro": "Consultez et gérez toutes les campagnes avec lesquelles vous priez. Saisissez votre adresse e-mail et nous vous enverrons un lien de connexion.",
+    "intro": "Retrouvez toutes les campagnes où vous avez choisi des temps de prière, et modifiez vos horaires, vos rappels et vos e-mails. Saisissez votre adresse e-mail et nous vous enverrons un lien de connexion.",
     "sign_in": "Se connecter",
     "send_link": "M'envoyer mon lien",
     "google": "Continuer avec Google",
@@ -514,6 +514,7 @@
     "title": "Le discipulat par la prière",
     "intro": "Des campagnes de prière pour les lieux et les peuples qui vous tiennent à cœur. Rassemblez votre communauté autour d’un objectif commun, guidez-la avec un contenu de prière quotidien et aidez-la à prendre un rythme régulier de prière.",
     "start": "Lancer une campagne de prière",
+    "my": "Mes temps de prière",
     "sign_in": "Se connecter",
     "features": "Aidez les gens à commencer à prier et à continuer de grandir",
     "coverage_title": "Mobilisez la prière",

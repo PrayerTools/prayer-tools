@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "La mia preghiera",
-    "intro": "Vedi e gestisci tutte le campagne con cui preghi. Inserisci la tua email e ti invieremo un link per accedere.",
+    "intro": "Vedi tutte le campagne in cui hai scelto di pregare e cambia i tuoi orari di preghiera, i promemoria e le email. Inserisci la tua email e ti invieremo un link per accedere.",
     "sign_in": "Accedi",
     "send_link": "Inviami il link via email",
     "google": "Continua con Google",
@@ -517,6 +517,7 @@
     "title": "Discepolato attraverso la preghiera",
     "intro": "Campagne di preghiera per i luoghi e i popoli che ti stanno a cuore. Raduna la tua comunità attorno a uno scopo comune, guidala con contenuti di preghiera quotidiani e aiutala a costruire un ritmo regolare di preghiera.",
     "start": "Avvia una campagna di preghiera",
+    "my": "I miei orari di preghiera",
     "sign_in": "Accedi",
     "features": "Aiuta le persone a iniziare a pregare e a continuare a crescere",
     "coverage_title": "Suscita la preghiera",

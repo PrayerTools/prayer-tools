@@ -21,7 +21,7 @@ onMounted(() => {
 <template>
   <div class="home-page min-h-dvh flex flex-col bg-[#fffaf5] text-[#202833] dark:text-slate-100" :style="themeStyle">
     <PlatformHeader>
-      <a href="/my" class="rounded-lg px-3 py-2 text-sm font-medium text-white/80 no-underline transition-colors hover:bg-white/10 hover:text-white">{{ t('my.title') }}</a>
+      <a href="/my" class="rounded-lg px-3 py-2 text-sm font-medium text-white/80 no-underline transition-colors hover:bg-white/10 hover:text-white">{{ t('home.my') }}</a>
       <UButton :to="adminUrl" external variant="ghost" color="neutral" class="rounded-full border border-white/30 px-5 py-2 text-sm font-medium text-white no-underline transition-colors hover:no-underline hover:bg-white/10" icon="i-lucide-log-in" :label="t('home.sign_in')" />
     </PlatformHeader>
     <main id="main" class="flex-1">
@@ -35,7 +35,7 @@ onMounted(() => {
         <p class="max-w-lg text-lg leading-relaxed text-white/85 text-pretty">{{ t('home.intro') }}</p>
         <div class="flex flex-wrap items-center gap-4 pt-2">
           <UButton :to="`${adminUrl}/orgs/new`" external size="xl" class="hero-cta rounded-full px-6 py-4 font-semibold" :label="t('home.start')" />
-          <UButton to="/my" external size="xl" color="neutral" variant="outline" icon="i-lucide-heart-handshake" class="hero-my-prayer rounded-full px-6 py-4 font-semibold" :label="t('my.title')" />
+          <UButton to="/my" external size="xl" color="neutral" variant="outline" icon="i-lucide-heart-handshake" class="hero-my-prayer rounded-full px-6 py-4 font-semibold" :label="t('home.my')" />
         </div>
         </div>
         </div>
@@ -60,7 +60,7 @@ onMounted(() => {
     <footer class="mx-6 border-t border-[#e8ded5] py-8 text-center text-sm text-stone-500 space-y-4">
       <nav aria-label="Footer" class="flex flex-wrap justify-center gap-x-6 gap-y-3 text-stone-700">
         <a href="/" class="hover:underline underline-offset-4">Home</a>
-        <a href="/my" class="hover:underline underline-offset-4">{{ t('my.title') }}</a>
+        <a href="/my" class="hover:underline underline-offset-4">{{ t('home.my') }}</a>
         <a :href="adminUrl" class="hover:underline underline-offset-4">{{ t('home.sign_in') }}</a>
         <a href="/privacy" class="hover:underline underline-offset-4">{{ t('footer.privacy') }}</a>
         <a href="/terms" class="hover:underline underline-offset-4">{{ t('footer.terms') }}</a>

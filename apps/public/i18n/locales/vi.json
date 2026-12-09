@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "Cầu nguyện của tôi",
-    "intro": "Xem và quản lý mọi chiến dịch bạn đang cầu nguyện cùng. Nhập email, chúng tôi sẽ gửi cho bạn liên kết để đăng nhập.",
+    "intro": "Xem mọi chiến dịch bạn đã đăng ký cầu nguyện, và thay đổi thời gian cầu nguyện, lời nhắc và email của bạn. Nhập email, chúng tôi sẽ gửi cho bạn liên kết để đăng nhập.",
     "sign_in": "Đăng nhập",
     "send_link": "Gửi liên kết qua email cho tôi",
     "google": "Tiếp tục với Google",
@@ -517,6 +517,7 @@
     "title": "Môn đồ hóa qua sự cầu nguyện",
     "intro": "Các chiến dịch cầu nguyện cho những nơi chốn và dân tộc bạn quan tâm. Quy tụ cộng đồng của bạn quanh một mục đích chung, hướng dẫn họ bằng nội dung cầu nguyện hằng ngày, và giúp họ xây dựng nhịp cầu nguyện đều đặn.",
     "start": "Bắt đầu một chiến dịch cầu nguyện",
+    "my": "Thời gian cầu nguyện của tôi",
     "sign_in": "Đăng nhập",
     "features": "Giúp mọi người bắt đầu cầu nguyện và không ngừng tăng trưởng",
     "coverage_title": "Khơi dậy sự cầu nguyện",

@@ -440,7 +440,7 @@
   },
   "my": {
     "title": "Mi oración",
-    "intro": "Consulta y administra todas las campañas con las que oras. Ingresa tu correo y te enviaremos un enlace para iniciar sesión.",
+    "intro": "Consulta todas las campañas en las que te inscribiste para orar y cambia tus horarios de oración, recordatorios y correos. Ingresa tu correo y te enviaremos un enlace para iniciar sesión.",
     "sign_in": "Iniciar sesión",
     "send_link": "Enviarme mi enlace",
     "google": "Continuar con Google",
@@ -514,6 +514,7 @@
     "title": "Discipulado a través de la oración",
     "intro": "Campañas de oración por los lugares y pueblos que te importan. Reúne a tu comunidad en torno a un propósito común, guíala con contenido de oración diario y ayúdala a crear un ritmo regular de oración.",
     "start": "Crear una campaña de oración",
+    "my": "Mis horarios de oración",
     "sign_in": "Iniciar sesión",
     "features": "Ayuda a las personas a empezar a orar y a seguir creciendo",
     "coverage_title": "Impulsa la oración",

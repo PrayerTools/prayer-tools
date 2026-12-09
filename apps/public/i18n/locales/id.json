@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "Doa Saya",
-    "intro": "Lihat dan kelola setiap kampanye tempat Anda berdoa. Masukkan email Anda dan kami akan mengirimkan tautan untuk masuk.",
+    "intro": "Lihat setiap kampanye yang Anda ikuti untuk berdoa, dan ubah waktu doa, pengingat, dan email Anda. Masukkan email Anda dan kami akan mengirimkan tautan untuk masuk.",
     "sign_in": "Masuk",
     "send_link": "Kirimkan tautan saya lewat email",
     "google": "Lanjutkan dengan Google",
@@ -517,6 +517,7 @@
     "title": "Pemuridan Melalui Doa",
     "intro": "Kampanye doa bagi tempat-tempat dan suku-suku bangsa yang Anda pedulikan. Himpunlah komunitas Anda dalam satu tujuan bersama, bimbing mereka dengan bahan doa harian, dan tolong mereka membangun kebiasaan doa yang teratur.",
     "start": "Mulai kampanye doa",
+    "my": "Waktu doa saya",
     "sign_in": "Masuk",
     "features": "Tolong orang mulai berdoa dan terus bertumbuh",
     "coverage_title": "Gerakkan doa",

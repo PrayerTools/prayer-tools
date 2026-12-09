@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "Mein Gebet",
-    "intro": "Sieh und verwalte alle Kampagnen, bei denen du mitbetest. Gib deine E-Mail-Adresse ein, und wir schicken dir einen Link zum Einloggen.",
+    "intro": "Sieh alle Kampagnen, für die du dich zum Beten angemeldet hast, und ändere deine Gebetszeiten, Erinnerungen und E-Mails. Gib deine E-Mail-Adresse ein, und wir schicken dir einen Link zum Einloggen.",
     "sign_in": "Einloggen",
     "send_link": "Link per E-Mail schicken",
     "google": "Weiter mit Google",
@@ -517,6 +517,7 @@
     "title": "Jüngerschaft durch Gebet",
     "intro": "Gebetskampagnen für die Orte und Völker, die dir am Herzen liegen. Sammle deine Gemeinschaft um ein gemeinsames Anliegen, leite sie mit täglichen Gebetsimpulsen an und hilf ihnen, einen regelmäßigen Gebetsrhythmus zu finden.",
     "start": "Starte eine Gebetskampagne",
+    "my": "Meine Gebetszeiten",
     "sign_in": "Einloggen",
     "features": "Hilf Menschen, mit dem Beten anzufangen und darin zu wachsen",
     "coverage_title": "Gebet entfachen",
