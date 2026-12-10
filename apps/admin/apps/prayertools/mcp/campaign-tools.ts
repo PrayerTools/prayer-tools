@@ -10,7 +10,7 @@ import { parseText, textIn } from '@prayertools/shared/translatable'
 import type { CampaignBranding, CampaignLanding, LandingCustomSection } from '@prayertools/shared/db/schema'
 import { ptTx } from '../server/utils/pt-context'
 import { ptCampaignDetail, ptCreateCampaign, ptUpdateCampaign } from '../server/utils/pt-campaigns'
-import { adminLink, audit, blocksDoc, blocksInput, docBlocks, idInput, INEXACT_NOTE, inSite, langInput, orgInput, result, run, siteLanguage, SITE_APP, withText } from './pt-mcp-helpers'
+import { adminLink, audit, blocksDoc, blocksInput, docBlocks, idInput, INEXACT_NOTE, inSite, langInput, orgInput, result, run, siteLanguage, SITE_APP, withText, type Tx } from './pt-mcp-helpers'
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('YYYY-MM-DD')
 
@@ -123,14 +123,14 @@ const getCampaignTool = defineMcpTool({
 
 const imageInput = z.object({
   src: z.string().url().optional(),
-  assetId: z.string().uuid().optional().describe('An image from list_images.'),
+  assetId: z.string().uuid().optional().describe('An image from the site\'s image library (list_images).'),
   alt: z.string().max(500).optional().describe('Required unless the image comes from list_images with alt text.')
 }).strict()
 
-async function heroBranding(userId: string, lang: string, current: CampaignBranding, image: z.infer<typeof imageInput> | null): Promise<Record<string, unknown>> {
+async function heroBranding(site: Tx, lang: string, current: CampaignBranding, image: z.infer<typeof imageInput> | null): Promise<Record<string, unknown>> {
   const { share_image_url: _share, ...hero } = current
   if (image === null) return {}
-  const doc = await blocksDoc(userId, lang, [{ type: 'image', ...image }])
+  const doc = await blocksDoc(site, lang, [{ type: 'image', ...image }])
   const attrs = doc.content?.[0]?.attrs as { src: string, alt: string }
   return { ...hero, image_url: attrs.src, image_asset_id: image.assetId, image_alt: withText(current.image_alt, lang, attrs.alt) }
 }
@@ -164,7 +164,7 @@ const updateCampaignTool = defineMcpTool({
     if (share_messages !== undefined) b.share = { messages: withText(parseText((c.share as { messages?: unknown } | null)?.messages), lang, share_messages) }
     if (end_message !== undefined) b.end_message = end_message === null ? null : withText(parseText(c.end_message), lang, end_message)
     if (cta !== undefined) b.cta = cta === null ? {} : { url: cta.url, label: withText(parseText((c.cta as { label?: unknown } | null)?.label), lang, cta.label) }
-    if (hero_image !== undefined) b.branding = await heroBranding(ctx.auth.userId, lang, (c.branding ?? {}) as CampaignBranding, hero_image)
+    if (hero_image !== undefined) b.branding = await heroBranding(tx, lang, (c.branding ?? {}) as CampaignBranding, hero_image)
     if (share_image_url !== undefined) b.share_image_url = share_image_url
     await ptUpdateCampaign(tx, tenant, c.id, b)
     await audit(ctx, tx, 'UPDATE', 'pt_campaign', c.id, { fields: Object.keys(b) })
@@ -257,22 +257,21 @@ const updateLandingTool = defineMcpTool({
     const { lang } = await siteLanguage(tx, input.language)
     const c = await campaignById(ptTx(tx), input.campaign, { drafts: true })
     if (!c) throw createError({ statusCode: 404, statusMessage: 'Campaign not found.' })
-    const userId = ctx.auth.userId
     const landing = { ...((c.landing ?? {}) as CampaignLanding) }
     if (input.subtitle !== undefined) landing.subtitle = input.subtitle === null ? undefined : withText(landing.subtitle, lang, input.subtitle)
     if (input.why !== undefined) {
       const why = Object.fromEntries(Object.entries(landing.why ?? {}).filter(([l]) => l !== lang))
-      if (input.why !== null) why[lang] = await blocksDoc(userId, lang, input.why)
+      if (input.why !== null) why[lang] = await blocksDoc(tx, lang, input.why)
       landing.why = why
     }
     if (input.about !== undefined) {
       const about = Object.fromEntries(Object.entries(landing.about ?? {}).filter(([l]) => l !== lang))
-      if (input.about !== null) about[lang] = await blocksDoc(userId, lang, input.about)
+      if (input.about !== null) about[lang] = await blocksDoc(tx, lang, input.about)
       landing.about = about
     }
     if (input.together !== undefined) {
       const together = Object.fromEntries(Object.entries(landing.together ?? {}).filter(([l]) => l !== lang))
-      if (input.together !== null) together[lang] = await blocksDoc(userId, lang, input.together)
+      if (input.together !== null) together[lang] = await blocksDoc(tx, lang, input.together)
       landing.together = together
     }
     if (input.custom) {
@@ -281,11 +280,11 @@ const updateLandingTool = defineMcpTool({
       for (const s of input.custom) {
         const prev = s.id ? existing.find(e => e.id === s.id) : undefined
         if (s.id && !prev) throw createError({ statusCode: 400, statusMessage: `No custom section ${s.id} on this landing page.` })
-        const image = s.image ? (await blocksDoc(userId, lang, [{ type: 'image', ...s.image }])).content?.[0]?.attrs as { src: string, alt: string } : null
+        const image = s.image ? (await blocksDoc(tx, lang, [{ type: 'image', ...s.image }])).content?.[0]?.attrs as { src: string, alt: string } : null
         custom.push({
           id: prev?.id ?? crypto.randomUUID(),
           heading: withText(prev?.heading, lang, s.heading),
-          body: s.body ? { ...prev?.body, [lang]: await blocksDoc(userId, lang, s.body) } : (prev?.body ?? {}),
+          body: s.body ? { ...prev?.body, [lang]: await blocksDoc(tx, lang, s.body) } : (prev?.body ?? {}),
           image_url: image ? image.src : prev?.image_url,
           image_alt: image ? withText(prev?.image_alt, lang, image.alt) : prev?.image_alt,
           video_url: s.video_url ?? prev?.video_url,

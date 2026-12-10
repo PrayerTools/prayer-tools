@@ -50,7 +50,7 @@ export default defineNitroPlugin(() => {
   // The champion's own library (templates, images, blocks) and multi-site
   // sends, the same from every site.
   registerPermissions([PT_LIBRARY_SHARE], { [PT_LIBRARY_SHARE]: { title: 'Share library items', description: 'Share your libraries, templates, images and blocks with named people.' } })
-  registerApp({ id: PT_LIBRARY_APP, title: 'Library', path: '/personal', icon: 'i-lucide-library-big', description: 'Your templates, images and blocks, usable on any of your sites.', scope: 'user', permissions: [...PT_PERSONAL_PERMISSIONS, PT_LIBRARY_SHARE], defaultStatus: 'default', order: 90 })
+  registerApp({ id: PT_LIBRARY_APP, title: 'Library', path: '/personal', icon: 'i-lucide-library-big', description: 'Your templates and blocks, usable on any of your sites.', scope: 'user', permissions: [...PT_PERSONAL_PERMISSIONS, PT_LIBRARY_SHARE], defaultStatus: 'default', order: 90 })
   for (const table of PT_SHARE_TABLES) registerShareTable({ appId: PT_LIBRARY_APP, table })
   registerPermissions([PT_OPERATOR_LIBRARIES], { [PT_OPERATOR_LIBRARIES]: { title: 'Manage platform libraries', description: 'Operators only: import, publish, export and delete platform libraries.' } })
   registerScope(PT_OPERATOR_LIBRARIES)
@@ -63,6 +63,7 @@ export default defineNitroPlugin(() => {
     ['site', 'Campaigns', '/@:orgSlug/site/campaigns', 'i-lucide-calendar-range', 'pt.site.read', 20, 'prayer'],
     ['site', 'Content', '/@:orgSlug/site/content', 'i-lucide-book-open', 'pt.setup.read', 30, 'prayer'],
     ['site', 'Landing page', '/@:orgSlug/site/landing', 'i-lucide-panels-top-left', 'pt.setup.read', 40],
+    ['site', 'Images', '/@:orgSlug/site/images', 'i-lucide-images', 'pt.setup.read', 45],
     ['crm', 'Intercessors', '/@:orgSlug/crm/contacts', 'i-lucide-users', 'crm.contacts.read', 50],
     ['site', 'Stats', '/@:orgSlug/site/stats', 'i-lucide-chart-line', 'pt.stats.read', 80, 'prayer'],
     ['site', 'Team', '/@:orgSlug/site/team', 'i-lucide-user-cog', 'org.members.read', 90, 'manage'],

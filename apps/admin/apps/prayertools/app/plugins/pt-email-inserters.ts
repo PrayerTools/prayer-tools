@@ -1,7 +1,7 @@
 // Lets the site email editor hold every node and mark prayer content can hold
 // (verses, videos, audio, buttons, tables, columns, colors, alignment), which
-// the shared renderer sends in email, and adds images and blocks from the
-// personal library to it.
+// the shared renderer sends in email, and adds images (the site's image
+// library on a site) and blocks from the personal library to it.
 import { registerMarketingExtensions, registerMarketingImageUpload, registerMarketingInserter } from '#marketing'
 import { toEmailEditorContent, type EmailEditorChange } from '@prayertools/shared/tiptap'
 import type { TiptapDoc } from '@prayertools/shared/db/schema'
@@ -27,10 +27,9 @@ export default defineNuxtPlugin(() => {
     }
   })
   registerMarketingImageUpload(async (file) => {
-    const form = new FormData()
-    form.append('file', file)
-    const res = await $fetch<{ asset: { url: string } }>('/api/pt/assets', { method: 'POST', body: form })
-    return { url: res.asset.url }
+    const site = await $fetch('/api/pt/site/images').then(() => true, () => false)
+    const image = await ptUploadImage(file, {}, site)
+    return { url: image.url }
   })
   registerMarketingInserter({
     id: 'pt-blocks',

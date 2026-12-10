@@ -82,10 +82,10 @@ function roleLabel(roles: string[]): string {
         />
         <UButton
           to="/personal"
-          icon="i-lucide-images"
+          icon="i-lucide-blocks"
           color="neutral"
           variant="outline"
-          label="My images & blocks"
+          label="My blocks"
         />
         <UButton
           to="/orgs/new"
