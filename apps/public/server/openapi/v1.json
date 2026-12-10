@@ -3,7 +3,7 @@
   "info": {
     "title": "Prayer.Tools mobile app API",
     "version": "1",
-    "description": "API used by the Prayer.Tools mobile app to browse prayer sites, read daily prayer content, record prayer and manage the device's own prayer commitments.\n\n**Versioning.** Every path is under `/v1`. The version is backward compatible: fields and operations are only ever added, never renamed or removed, and existing fields keep their meaning. Clients must ignore fields they do not know.\n\n**Authentication.** A device registers once with `POST /v1/devices` and receives a `credential`, returned only in that response and stored hashed on the server. Every route that acts for the device requires it as `Authorization: Bearer <credential>`. Public reads (site info, content, directory) and site reports need no credential. A device is an anonymous intercessor: no email address is ever collected by this API.\n\n**Reminders.** Commitments created through the app never get server email reminders; the app schedules its own local notifications from the commitment rules. `GET /v1/me/subscriptions` reports per site whether reminders should currently be scheduled.\n\n**Offline sync.** `POST /v1/sites/{slug}/amen` takes a client-generated UUID as the prayer session id. Repeats of the same id are ignored, so prayers made offline can be sent later (and retried) without being double counted.\n\n**Content.** Prayer content is returned as Tiptap (ProseMirror) JSON documents with site placeholders (site name, campaign name, place, dates, ...) already filled in.\n\n**Caching.** Public GET responses carry `Cache-Control` headers that allow shared/edge caching; see each operation.\n\n**Errors.** Errors are JSON objects with `statusCode` and `statusMessage` (see the `Error` schema). Rate limits are per client IP; a 429 carries a `Retry-After` header in seconds."
+    "description": "API used by the Prayer.Tools mobile app to browse prayer sites, read daily prayer content, record prayer and manage the device's own prayer commitments.\n\n**Versioning.** Every path is under `/v1`. The version is backward compatible: fields and operations are only ever added, never renamed or removed, and existing fields keep their meaning. Clients must ignore fields they do not know.\n\n**Authentication.** A device registers once with `POST /v1/devices` and receives a `credential`, returned only in that response and stored hashed on the server. Every route that acts for the device requires it as `Authorization: Bearer <credential>`. Public reads (site info, content, directory) and site reports need no credential. A device starts as an anonymous intercessor. Signing in with Google or Apple (`POST /v1/devices/me/identity`) moves it into an account with the provider's verified email address; no email address is collected otherwise.\n\n**Reminders.** Commitments created through the app never get server email reminders; the app schedules its own local notifications from the commitment rules. `GET /v1/me/subscriptions` reports per site whether reminders should currently be scheduled.\n\n**Offline sync.** `POST /v1/sites/{slug}/amen` takes a client-generated UUID as the prayer session id. Repeats of the same id are ignored, so prayers made offline can be sent later (and retried) without being double counted.\n\n**Content.** Prayer content is returned as Tiptap (ProseMirror) JSON documents with site placeholders (site name, campaign name, place, dates, ...) already filled in.\n\n**Caching.** Public GET responses carry `Cache-Control` headers that allow shared/edge caching; see each operation.\n\n**Errors.** Errors are JSON objects with `statusCode` and `statusMessage` (see the `Error` schema). Rate limits are per client IP; a 429 carries a `Retry-After` header in seconds."
   },
   "servers": [
     { "url": "https://api.prayer.tools", "description": "Production" },
@@ -101,6 +101,52 @@
         "responses": {
           "200": { "$ref": "#/components/responses/Ok" },
           "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/v1/devices/me/identity": {
+      "post": {
+        "tags": ["Devices"],
+        "operationId": "signInDevice",
+        "summary": "Sign in with Google or Apple",
+        "description": "Signs the device's person in with the ID token from Google's or Apple's own sign-in sheet on the device. The account is found as the web's sign-in finds it: by the identity, else by its verified email address, else a new account. Everything on the device's anonymous account (subscriptions, commitments, prayers and totals) moves into it; where the account already has an app subscription on a site, the device's commitments join it. The credential then acts for that account, and the anonymous account is deleted. The identity is linked to the account, as on the web, unless the account has admin access, which this API never grants. The account's name and email go on its contact on each of its sites. Google tokens must be issued to the server's Google client id or one of the app's; Apple tokens to the app's bundle id.",
+        "security": [{ "device": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["provider", "id_token"],
+                "properties": {
+                  "provider": { "type": "string", "enum": ["google", "apple"] },
+                  "id_token": { "type": "string", "maxLength": 6000, "description": "The provider's ID token (JWT)." },
+                  "name": { "type": "string", "maxLength": 200, "description": "Apple only: the given name Apple returns to the app on the first sign-in, which the token doesn't carry." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["intercessor_id", "name", "email"],
+                  "properties": {
+                    "intercessor_id": { "type": "string", "format": "uuid", "description": "The account the device now acts for." },
+                    "name": { "type": ["string", "null"] },
+                    "email": { "type": "string", "format": "email" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "description": "No credential, or the ID token wasn't accepted (expired, wrong audience, or an unverified email address).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
         }
       }
     },
