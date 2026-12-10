@@ -79,7 +79,7 @@
   "feedback": {
     "pkg": "@nuxtinator/feedback",
     "version": "latest",
-    "ref": "@nuxtinator/feedback@2.7.0",
+    "ref": "@nuxtinator/feedback@2.7.1",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/feedback",
     "tagPrefix": "@nuxtinator/feedback@"
   }
