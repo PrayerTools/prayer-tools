@@ -23,6 +23,7 @@ The landing page previews the start of today's entry: the first three paragraphs
 | Dated, not started | "Prayer starts on {date}" | none |
 | Dated, running | today's entry, in the campaign's time zone | 1 up to today's |
 | Dated, ended | the last day's entry | all |
+| Personal start, before its start date | "Prayer starts on {date}" | none |
 | Personal start | entry 1, or a recognised subscriber's own entry | all |
 
 Admin previews can open every entry. An entry outside the range returns a 404.
@@ -36,7 +37,7 @@ Admin previews can open every entry. An entry outside the range returns a 404.
 
 ## Personal-start campaigns
 
-On a personal-start campaign everyone starts at entry 1 whenever they join, and moves through the guide at their own pace.
+On a personal-start campaign everyone starts at entry 1 the day they join, and moves through the guide at their own pace. A campaign may set a start date: people who join before it start at entry 1 on that date, and their reminders wait for it.
 
 - A subscriber's commitment records how many entries they've done. Opening the entry they're on moves them forward, at most once per day in their own time zone (once per week on weekly campaigns, once per calendar month on monthly ones).
 - When the page recognises the subscriber (see [Prayer sessions](README.md#prayer-sessions)), `/pray` takes them to the entry they're on. If they have already moved forward today, it takes them to the entry they prayed today.
