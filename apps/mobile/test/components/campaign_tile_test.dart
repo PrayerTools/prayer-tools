@@ -2,10 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_prayer_tools/components/cards/campaign_tile.dart';
 import 'package:mobile_prayer_tools/components/misc/campaign_image.dart';
+import 'package:mobile_prayer_tools/services/locale_controller.dart';
 import 'package:mobile_prayer_tools/theme/app_theme.dart';
 
 Widget _row(List<Widget> tiles, {double textScale = 1}) => MaterialApp(
   theme: AppTheme.light(),
+  localizationsDelegates: appLocalizationsDelegates,
+  supportedLocales: appLocales,
   home: MediaQuery(
     data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
     child: Scaffold(

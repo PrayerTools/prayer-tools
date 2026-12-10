@@ -1,601 +1,1513 @@
-// The app's English strings, in code. Started as a copy of Prayer.Tools's generated
-// English localisations; edit them here directly.
-// ignore_for_file: unnecessary_brace_in_string_interps, unnecessary_string_interpolations, no_leading_underscores_for_local_identifiers
+import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-class AppStrings {
-  const AppStrings();
+import 'app_strings_en.dart';
 
-  /// Kept so call sites read like the old localisations lookup.
-  static AppStrings of(BuildContext context) => const AppStrings();
+// ignore_for_file: type=lint
 
-  String get localeName => 'en';
+/// Callers can lookup localized strings with an instance of AppStrings
+/// returned by `AppStrings.of(context)`.
+///
+/// Applications need to include `AppStrings.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'strings/app_strings.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppStrings.localizationsDelegates,
+///   supportedLocales: AppStrings.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppStrings.supportedLocales
+/// property.
+abstract class AppStrings {
+  AppStrings(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
-  String get appName => 'Prayer.Tools';
+  final String localeName;
 
-  String get home => 'Home';
-
-  String get pray => 'Pray';
-
-  String get campaigns => 'Campaigns';
-
-  String nCampaigns(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Campaigns',
-      one: '1 Campaign',
-      zero: 'No Campaigns',
-    );
-    return '$_temp0';
+  static AppStrings of(BuildContext context) {
+    return Localizations.of<AppStrings>(context, AppStrings)!;
   }
 
-  String get searchCampaigns => 'Search Campaigns';
-
-  String get prayerTimes => 'Prayer times';
-
-  String get yourPrayerTimes => 'Your prayer times';
-
-  String get settings => 'Settings';
-
-  String get language => 'Language';
-
-  String get retry => 'Retry';
-
-  String get couldNotLoadCampaignsMessage => 'Could not load campaigns.';
-
-  String get selectCampaign => 'Select a campaign';
-
-  String get deselect => 'Deselect';
-
-  String get campaign => 'Campaign';
-
-  String get couldNotLoadCampaignDetailsMessage =>
-      'Could not load campaign details.';
-
-  String get share => 'Share';
-
-  String get search => 'Search';
-
-  String get appearance => 'Appearance';
-
-  String get campaignsTab => 'Campaigns';
-
-  String get pauseAndPray => 'Pause & Pray';
-
-  String get select => 'Select';
-
-  String get selected => 'Selected';
-
-  String get yes => 'Yes';
-
-  String get no => 'No';
-
-  String get partial => 'Partial';
-
-  String get status => 'Status';
-
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count people praying',
-      one: '1 person praying',
-    );
-    return '$_temp0';
-  }
-
-  String get amen => 'Amen';
-
-  String get noCampaignSelected => 'Choose a campaign to start praying.';
-
-  String get couldNotLoadPrayerContent => 'Could not load prayer content.';
-
-  String get noPrayerContentAvailable => 'There is no prayer for this day.';
-
-  String get prayerThankYouTitle => 'Thank you for praying';
-
-  String get prayedToday => 'Prayed today';
-
-  String get pictureCreditLabel => 'Picture credit';
-
-  String get clearSearchLabel => 'Clear search';
-
-  String get forwardLabel => 'Forward';
-
-  String get prayerRecordedAnnouncement => 'Prayer recorded';
-
-  String prayingWithYou(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString praying now',
-    );
-    return '$_temp0';
-  }
-
-  String get newPrayerTime => 'New prayer time';
-
-  String get editPrayerTime => 'Edit prayer time';
-
-  String signUpToPray(String name) => 'When will you pray for $name?';
-
-  String prayerTimeNumber(int n) => 'Prayer time $n';
-
-  String get addAnotherTime => 'Add another time';
-
-  String get removeThisTime => 'Remove this time';
-
-  String get timezone => 'Time zone';
-
-  String get remindMeOnThisPhone => 'Remind me on this phone';
-
-  String get notificationsAreOff =>
-      'Notifications are off, so no reminder will appear.';
-
-  String get save => 'Save';
-
-  String get delete => 'Delete';
-
-  String get time => 'Time';
-
-  String get daysOfWeek => 'Days of week';
-
-  String get everyDay => 'Every day';
-
-  String get noDaysSelected => 'No days selected';
-
-  String get changeNotSaved =>
-      'A change couldn\'t be saved on Prayer.Tools, so it was undone.';
-
-  String get prayerTimeNotSavedEnded =>
-      'This campaign has ended, so the prayer time wasn\'t saved.';
-
-  String monthlyOnDay(int day) =>
-      day == 1 ? '1st of each month' : '${day}th of each month';
-
-  String monthlyOnWeekday(String weekday) => 'First $weekday of each month';
-
-  String get onChosenDates => 'On chosen dates';
-
-  String get dayOfMonth => 'Day of the month';
-
-  String get prayerLength => 'How long';
-
-  String minutesLabel(int minutes) =>
-      minutes == 1 ? '1 minute' : '$minutes minutes';
-
-  String get reminderNotificationTitle => 'Time to pray';
-
-  String get reminderNotificationBody =>
-      'Open Prayer.Tools to start today\'s prayer.';
-
-  String get notifications => 'Notifications';
-
-  String get notificationsEnabledStatus =>
-      'Notifications are on. Your prayer reminders will be delivered.';
-
-  String get notificationsDisabledStatus =>
-      'Notifications are turned off, so your prayer reminders won\'t appear.';
-
-  String get notificationsHowToEnable =>
-      'Tap below to open settings, then allow notifications for Prayer.Tools.';
-
-  String get exactAlarmsDisabledStatus =>
-      'Exact alarms aren\'t allowed for Prayer.Tools, so your prayer reminders may arrive several minutes late.';
-
-  String get allowExactAlarms => 'Allow exact alarms';
-
-  String get exactAlarmsPromptBody =>
-      'For your prayer reminders to arrive right on time, allow Prayer.Tools to use exact alarms.';
-
-  String get allow => 'Allow';
-
-  String get notNow => 'Not now';
-
-  String get enableNotifications => 'Enable notifications';
-
-  String get openSettings => 'Open settings';
-
-  String get wizardWelcomeTitle => 'Welcome to Prayer.Tools';
-
-  String get wizardWelcomeBody =>
-      'Prayer.Tools helps you join prayer campaigns for places and peoples. We\'ll help you choose a campaign and a time to pray.';
-
-  String get wizardGetStarted => 'Get started';
-
-  String get wizardChooseCampaignTitle => 'Choose a campaign';
-
-  String wizardConfirmCampaignTitle(String name) {
-    return 'Pray for $name?';
-  }
-
-  String get wizardConfirmCampaignBody =>
-      'We\'ll show you this campaign\'s prayers. Next, choose when you\'ll pray. You can change this later.';
-
-  String get wizardPrayerTimeTitle => 'Choose a time to pray';
-
-  String wizardPrayerTimeBody(String name) =>
-      'When will you pray for $name? We can remind you on this phone.';
-
-  String get back => 'Back';
-
-  String get continueLabel => 'Continue';
-
-  String get skip => 'Skip';
-
-  String get enableNotificationsPromptBody =>
-      'Enable notifications to also get these updates on your phone.';
-
-  String get enableNotificationsButton => 'Enable notifications';
-
-  String get signUp => 'Sign up';
-
-  String shareMessage(String name) {
-    return 'Pray with me for the $name — get the Prayer.Tools app:';
-  }
-
-  String get shareLink => 'Share link';
-
-  String scanToPray(String name) {
-    return 'Scan to get the app and pray for the $name';
-  }
-
-  String appVersion(String version) {
-    return 'Version $version';
-  }
-
-  String get previousDay => 'Previous day';
-
-  String get nextDay => 'Next day';
-
-  String get pressBackAgainToExit => 'Press back again to exit';
-
-  String get notificationsEnabled => 'Notifications enabled';
-
-  String get notificationsDisabled => 'Notifications disabled';
-
-  String get cancel => 'Cancel';
-
-  String get chooseCampaign => 'Choose a campaign';
-
-  String get addAnotherCampaign => 'Add another campaign';
-
-  String get moreActions => 'More actions';
-
-  String campaignEndedTitle(String name) => '$name has ended';
-
-  String get campaignEndedThanks =>
-      'Thank you for praying. Every prayer you prayed for this campaign was heard.';
-
-  String prayersCount(num count) => intl.Intl.pluralLogic(
-    count,
-    locale: localeName,
-    one: '1 prayer',
-    other: '$count prayers',
-  );
-
-  /// Time spent praying: "45 min", "3 h 20 min", "2 h".
-  String prayedTime(int minutes) {
-    final h = minutes ~/ 60;
-    final m = minutes % 60;
-    if (h == 0) return '$m min';
-    return m == 0 ? '$h h' : '$h h $m min';
-  }
-
-  String get seeHowItWent => 'See how it went';
-
-  String get clearFromHome => 'Clear from Home';
-
-  String get pastCampaigns => 'Past campaigns';
-
-  String get noPastCampaigns =>
-      'Campaigns you have prayed for are listed here once they end or you leave them.';
-
-  String get showAsGrid => 'Show as grid';
-
-  String get showAsCarousel => 'Show as carousel';
-
-  String removeCampaignTitle(String name) {
-    return 'Stop praying for $name?';
-  }
-
-  String get removeCampaignBody =>
-      'They will be removed from your home screen. You can add them again at any time.';
-
-  String lastPrayerTimeIntro(String name) =>
-      'This is your last prayer time for $name.';
-
-  String removeCampaignPrayerTimes(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Its $count prayer times will be deleted.',
-      one: 'Its prayer time will be deleted.',
-    );
-    return '$_temp0';
-  }
-
-  String get stopPraying => 'Stop praying';
-
-  String get noPrayerTimesYet => 'No prayer times yet';
-
-  String get reminderCampaign => 'Campaign';
-
-  String get sortEarliestFirst => 'Earliest first';
-
-  String get sortByCampaign => 'By campaign';
-
-  String get noCampaignsForPrayerTime =>
-      'Choose a campaign to sign up for a prayer time.';
-
-  String reminderNotificationBodyForGroup(String name) {
-    return 'Open Prayer.Tools to pray for $name.';
-  }
-
-  String prayForNextGroup(String name) {
-    return 'Pray for $name';
-  }
-
-  String get map => 'Map';
-
-  String get filters => 'Filters';
-
-  String get allLanguages => 'All languages';
-
-  String get allStatuses => 'All statuses';
-
-  String nSelected(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count selected',
-      one: '1 selected',
-      zero: 'None selected',
-    );
-    return '$_temp0';
-  }
-
-  String get clear => 'Clear';
-
-  String get done => 'Done';
-
-  String get clearFilters => 'Clear filters';
-
-  String get chooseDay => 'Choose a day';
+  static const LocalizationsDelegate<AppStrings> delegate =
+      _AppStringsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer.Tools'**
+  String get appName;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @pray.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray'**
+  String get pray;
+
+  /// No description provided for @campaigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaigns'**
+  String get campaigns;
+
+  /// No description provided for @nCampaigns.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No Campaigns} =1{1 Campaign} other{{count} Campaigns}}'**
+  String nCampaigns(num count);
+
+  /// No description provided for @searchCampaigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Campaigns'**
+  String get searchCampaigns;
+
+  /// No description provided for @prayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get prayerTimes;
+
+  /// No description provided for @yourPrayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer times'**
+  String get yourPrayerTimes;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @couldNotLoadCampaignsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load campaigns.'**
+  String get couldNotLoadCampaignsMessage;
+
+  /// No description provided for @selectCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a campaign'**
+  String get selectCampaign;
+
+  /// No description provided for @deselect.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect'**
+  String get deselect;
+
+  /// No description provided for @campaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get campaign;
+
+  /// No description provided for @couldNotLoadCampaignDetailsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load campaign details.'**
+  String get couldNotLoadCampaignDetailsMessage;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// Theme: follow the device's light or dark mode.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @campaignsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaigns'**
+  String get campaignsTab;
+
+  /// No description provided for @pauseAndPray.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause & Pray'**
+  String get pauseAndPray;
+
+  /// No description provided for @select.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get select;
+
+  /// No description provided for @selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selected;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get partial;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @nPeopleCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person praying} other{{count} people praying}}'**
+  String nPeopleCommitted(num count);
+
+  /// No description provided for @amen.
+  ///
+  /// In en, this message translates to:
+  /// **'Amen'**
+  String get amen;
+
+  /// No description provided for @noCampaignSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a campaign to start praying.'**
+  String get noCampaignSelected;
+
+  /// No description provided for @couldNotLoadPrayerContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load prayer content.'**
+  String get couldNotLoadPrayerContent;
+
+  /// No description provided for @noPrayerContentAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no prayer for this day.'**
+  String get noPrayerContentAvailable;
+
+  /// No description provided for @prayerThankYouTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for praying'**
+  String get prayerThankYouTitle;
+
+  /// No description provided for @prayedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed today'**
+  String get prayedToday;
+
+  /// No description provided for @pictureCreditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture credit'**
+  String get pictureCreditLabel;
+
+  /// No description provided for @clearSearchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearchLabel;
+
+  /// No description provided for @forwardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward'**
+  String get forwardLabel;
+
+  /// No description provided for @prayerRecordedAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer recorded'**
+  String get prayerRecordedAnnouncement;
+
+  /// No description provided for @prayingWithYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} praying now}}'**
+  String prayingWithYou(num count);
+
+  /// No description provided for @newPrayerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'New prayer time'**
+  String get newPrayerTime;
+
+  /// No description provided for @editPrayerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit prayer time'**
+  String get editPrayerTime;
+
+  /// No description provided for @signUpToPray.
+  ///
+  /// In en, this message translates to:
+  /// **'When will you pray for {name}?'**
+  String signUpToPray(String name);
+
+  /// No description provided for @prayerTimeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer time {n}'**
+  String prayerTimeNumber(int n);
+
+  /// No description provided for @addAnotherTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another time'**
+  String get addAnotherTime;
+
+  /// No description provided for @removeThisTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this time'**
+  String get removeThisTime;
+
+  /// No description provided for @timezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get timezone;
+
+  /// No description provided for @remindMeOnThisPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me on this phone'**
+  String get remindMeOnThisPhone;
+
+  /// No description provided for @notificationsAreOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off, so no reminder will appear.'**
+  String get notificationsAreOff;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @time.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get time;
+
+  /// No description provided for @daysOfWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Days of week'**
+  String get daysOfWeek;
+
+  /// No description provided for @everyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get everyDay;
+
+  /// No description provided for @noDaysSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No days selected'**
+  String get noDaysSelected;
+
+  /// No description provided for @changeNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'A change couldn\'t be saved on Prayer.Tools, so it was undone.'**
+  String get changeNotSaved;
+
+  /// No description provided for @prayerTimeNotSavedEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This campaign has ended, so the prayer time wasn\'t saved.'**
+  String get prayerTimeNotSavedEnded;
+
+  /// No description provided for @monthlyOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{day, plural, =1{1st of each month} other{{day}th of each month}}'**
+  String monthlyOnDay(int day);
+
+  /// No description provided for @monthlyOnWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'First {weekday} of each month'**
+  String monthlyOnWeekday(String weekday);
+
+  /// No description provided for @onChosenDates.
+  ///
+  /// In en, this message translates to:
+  /// **'On chosen dates'**
+  String get onChosenDates;
+
+  /// No description provided for @dayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month'**
+  String get dayOfMonth;
+
+  /// No description provided for @prayerLength.
+  ///
+  /// In en, this message translates to:
+  /// **'How long'**
+  String get prayerLength;
+
+  /// No description provided for @minutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String minutesLabel(int minutes);
+
+  /// No description provided for @reminderNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to pray'**
+  String get reminderNotificationTitle;
+
+  /// No description provided for @reminderNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Prayer.Tools to start today\'s prayer.'**
+  String get reminderNotificationBody;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationsEnabledStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are on. Your prayer reminders will be delivered.'**
+  String get notificationsEnabledStatus;
+
+  /// No description provided for @notificationsDisabledStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off, so your prayer reminders won\'t appear.'**
+  String get notificationsDisabledStatus;
+
+  /// No description provided for @notificationsHowToEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap below to open settings, then allow notifications for Prayer.Tools.'**
+  String get notificationsHowToEnable;
+
+  /// No description provided for @exactAlarmsDisabledStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact alarms aren\'t allowed for Prayer.Tools, so your prayer reminders may arrive several minutes late.'**
+  String get exactAlarmsDisabledStatus;
+
+  /// No description provided for @allowExactAlarms.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow exact alarms'**
+  String get allowExactAlarms;
+
+  /// No description provided for @exactAlarmsPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For your prayer reminders to arrive right on time, allow Prayer.Tools to use exact alarms.'**
+  String get exactAlarmsPromptBody;
+
+  /// No description provided for @allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allow;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @enableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get enableNotifications;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @wizardWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Prayer.Tools'**
+  String get wizardWelcomeTitle;
+
+  /// No description provided for @wizardWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer.Tools helps you join prayer campaigns for places and peoples. We\'ll help you choose a campaign and a time to pray.'**
+  String get wizardWelcomeBody;
+
+  /// No description provided for @wizardGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get wizardGetStarted;
+
+  /// No description provided for @wizardChooseCampaignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a campaign'**
+  String get wizardChooseCampaignTitle;
+
+  /// No description provided for @wizardConfirmCampaignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray for {name}?'**
+  String wizardConfirmCampaignTitle(String name);
+
+  /// No description provided for @wizardConfirmCampaignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll show you this campaign\'s prayers. Next, choose when you\'ll pray. You can change this later.'**
+  String get wizardConfirmCampaignBody;
+
+  /// No description provided for @wizardPrayerTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time to pray'**
+  String get wizardPrayerTimeTitle;
+
+  /// No description provided for @wizardPrayerTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When will you pray for {name}? We can remind you on this phone.'**
+  String wizardPrayerTimeBody(String name);
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @enableNotificationsPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications to also get these updates on your phone.'**
+  String get enableNotificationsPromptBody;
+
+  /// No description provided for @enableNotificationsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get enableNotificationsButton;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get signUp;
+
+  /// No description provided for @shareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray with me for the {name} — get the Prayer.Tools app:'**
+  String shareMessage(String name);
+
+  /// No description provided for @shareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link'**
+  String get shareLink;
+
+  /// No description provided for @scanToPray.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to get the app and pray for the {name}'**
+  String scanToPray(String name);
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(String version);
+
+  /// No description provided for @previousDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDay;
+
+  /// No description provided for @nextDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nextDay;
+
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit'**
+  String get pressBackAgainToExit;
+
+  /// No description provided for @notificationsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications enabled'**
+  String get notificationsEnabled;
+
+  /// No description provided for @notificationsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications disabled'**
+  String get notificationsDisabled;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @chooseCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a campaign'**
+  String get chooseCampaign;
+
+  /// No description provided for @addAnotherCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another campaign'**
+  String get addAnotherCampaign;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @campaignEndedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has ended'**
+  String campaignEndedTitle(String name);
+
+  /// No description provided for @campaignEndedThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for praying. Every prayer you prayed for this campaign was heard.'**
+  String get campaignEndedThanks;
+
+  /// No description provided for @prayersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 prayer} other{{count} prayers}}'**
+  String prayersCount(num count);
+
+  /// No description provided for @seeHowItWent.
+  ///
+  /// In en, this message translates to:
+  /// **'See how it went'**
+  String get seeHowItWent;
+
+  /// No description provided for @clearFromHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear from Home'**
+  String get clearFromHome;
+
+  /// No description provided for @pastCampaigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Past campaigns'**
+  String get pastCampaigns;
+
+  /// No description provided for @noPastCampaigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaigns you have prayed for are listed here once they end or you leave them.'**
+  String get noPastCampaigns;
+
+  /// No description provided for @showAsGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as grid'**
+  String get showAsGrid;
+
+  /// No description provided for @showAsCarousel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as carousel'**
+  String get showAsCarousel;
+
+  /// No description provided for @removeCampaignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop praying for {name}?'**
+  String removeCampaignTitle(String name);
+
+  /// No description provided for @removeCampaignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They will be removed from your home screen. You can add them again at any time.'**
+  String get removeCampaignBody;
+
+  /// No description provided for @lastPrayerTimeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your last prayer time for {name}.'**
+  String lastPrayerTimeIntro(String name);
+
+  /// No description provided for @removeCampaignPrayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Its prayer time will be deleted.} other{Its {count} prayer times will be deleted.}}'**
+  String removeCampaignPrayerTimes(num count);
+
+  /// No description provided for @stopPraying.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop praying'**
+  String get stopPraying;
+
+  /// No description provided for @noPrayerTimesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No prayer times yet'**
+  String get noPrayerTimesYet;
+
+  /// No description provided for @reminderCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get reminderCampaign;
+
+  /// No description provided for @sortEarliestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Earliest first'**
+  String get sortEarliestFirst;
+
+  /// No description provided for @sortByCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'By campaign'**
+  String get sortByCampaign;
+
+  /// No description provided for @noCampaignsForPrayerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a campaign to sign up for a prayer time.'**
+  String get noCampaignsForPrayerTime;
+
+  /// No description provided for @reminderNotificationBodyForGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Prayer.Tools to pray for {name}.'**
+  String reminderNotificationBodyForGroup(String name);
+
+  /// No description provided for @prayForNextGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pray for {name}'**
+  String prayForNextGroup(String name);
+
+  /// No description provided for @map.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get map;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @allLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'All languages'**
+  String get allLanguages;
+
+  /// No description provided for @allStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'All statuses'**
+  String get allStatuses;
+
+  /// No description provided for @nSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None selected} =1{1 selected} other{{count} selected}}'**
+  String nSelected(num count);
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @chooseDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get chooseDay;
 
   /// A personal-start campaign's day, on the bar above its prayer.
-  String dayNumber(int day) => 'Day $day';
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String dayNumber(int day);
 
-  String dayOfTotal(int day, int total) => 'Day $day of $total';
+  /// No description provided for @dayOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {total}'**
+  String dayOfTotal(int day, int total);
 
   /// A day of a personal-start campaign the person hasn't reached yet.
-  String dayLocked(int day) => 'Day $day, not open yet';
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}, not open yet'**
+  String dayLocked(int day);
 
   /// A day the person has already prayed.
-  String dayPrayed(int day) => 'Day $day, prayed';
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}, prayed'**
+  String dayPrayed(int day);
 
   /// The upcoming campaign's countdown, on its card and the Pray tab.
-  String startsInDays(num days) => intl.Intl.pluralLogic(
-    days,
-    locale: localeName,
-    one: 'Starts tomorrow',
-    other: 'Starts in $days days',
-  );
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Starts tomorrow} other{Starts in {days} days}}'**
+  String startsInDays(num days);
 
-  String get campaignNotStartedTitle => 'This campaign hasn’t started yet';
+  /// No description provided for @campaignNotStartedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This campaign hasn’t started yet'**
+  String get campaignNotStartedTitle;
 
   /// [date] is when it starts, [days] how long until then.
-  String campaignNotStartedBody(String date, num days) =>
-      'It starts on $date, ${days == 1 ? 'tomorrow' : 'in $days days'}. '
-      'Its first prayer will be here that day.';
+  ///
+  /// In en, this message translates to:
+  /// **'It starts on {date}, {days, plural, =1{tomorrow} other{in {days} days}}. Its first prayer will be here that day.'**
+  String campaignNotStartedBody(String date, num days);
 
-  String get campaignNotStartedBodyUndated =>
-      'Its first prayer will be here on the day it starts.';
+  /// No description provided for @campaignNotStartedBodyUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'Its first prayer will be here on the day it starts.'**
+  String get campaignNotStartedBodyUndated;
 
-  String get seeCampaignDetails => 'See the campaign';
+  /// No description provided for @seeCampaignDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See the campaign'**
+  String get seeCampaignDetails;
 
   /// Above the date bar of a campaign that has ended.
-  String campaignEndedNote(String date) =>
-      'This campaign ended on $date. You can still read its prayers.';
+  ///
+  /// In en, this message translates to:
+  /// **'This campaign ended on {date}. You can still read its prayers.'**
+  String campaignEndedNote(String date);
 
-  String get campaignEndedNoteUndated =>
-      'This campaign has ended. You can still read its prayers.';
+  /// No description provided for @campaignEndedNoteUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'This campaign has ended. You can still read its prayers.'**
+  String get campaignEndedNoteUndated;
 
   /// Above the day bar of a personal-start campaign the person has finished.
-  String get campaignFinishedNote =>
-      'You’ve prayed every day of this campaign. You can read them again here.';
+  ///
+  /// In en, this message translates to:
+  /// **'You’ve prayed every day of this campaign. You can read them again here.'**
+  String get campaignFinishedNote;
 
-  // Campaign cards, filters and Details. Section headings and the between-
-  // campaigns wording follow the website's English strings
-  // (apps/public/i18n/locales/en.json).
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
 
-  String get details => 'Details';
+  /// No description provided for @landingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign'**
+  String get landingTab;
 
-  String get landingTab => 'Campaign';
+  /// No description provided for @aboutTab.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTab;
 
-  String get aboutTab => 'About';
+  /// No description provided for @campaignType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get campaignType;
 
-  String get campaignType => 'Type';
+  /// No description provided for @allTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get allTypes;
 
-  String get allTypes => 'All types';
+  /// No description provided for @templateRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get templateRamadan;
 
-  String get templateRamadan => 'Ramadan';
+  /// No description provided for @templateCrisis.
+  ///
+  /// In en, this message translates to:
+  /// **'Crisis'**
+  String get templateCrisis;
 
-  String get templateCrisis => 'Crisis';
+  /// No description provided for @templateOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get templateOngoing;
 
-  String get templateOngoing => 'Ongoing';
+  /// No description provided for @templateOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get templateOther;
 
-  String get templateOther => 'Other';
+  /// No description provided for @stateUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get stateUpcoming;
 
-  String get stateUpcoming => 'Upcoming';
+  /// No description provided for @stateActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get stateActive;
 
-  String get stateActive => 'Live now';
+  /// No description provided for @stateEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get stateEnded;
 
-  String get stateEnded => 'Ended';
+  /// No description provided for @campaignFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get campaignFinished;
 
-  String get campaignFinished => 'Finished';
+  /// No description provided for @campaignUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer available'**
+  String get campaignUnavailable;
 
-  String get campaignUnavailable => 'No longer available';
+  /// No description provided for @removeCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeCampaign;
 
-  String get removeCampaign => 'Remove';
+  /// No description provided for @prayerLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get prayerLanguage;
 
-  String get prayerLanguage => 'Prayer language';
+  /// No description provided for @prayerLanguageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The language the app and its prayers are shown in. A campaign you set to its own language keeps it.'**
+  String get prayerLanguageHint;
 
-  String get prayerLanguageHint =>
-      'The language prayers are shown in. The app itself stays in English for now.';
+  /// No description provided for @sameAsApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as app'**
+  String get sameAsApp;
 
-  String get sameAsApp => 'Same as app';
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
 
-  String get sortBy => 'Sort by';
+  /// No description provided for @sortStartingSoonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting soonest'**
+  String get sortStartingSoonest;
 
-  String get sortStartingSoonest => 'Starting soonest';
+  /// No description provided for @sortFurthestFromGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Furthest from goal'**
+  String get sortFurthestFromGoal;
 
-  String get sortFurthestFromGoal => 'Furthest from goal';
+  /// No description provided for @sortAlphabetical.
+  ///
+  /// In en, this message translates to:
+  /// **'A–Z'**
+  String get sortAlphabetical;
 
-  String get sortAlphabetical => 'A–Z';
+  /// No description provided for @startsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String startsOn(String date);
 
-  String startsOn(String date) => 'Starts $date';
+  /// No description provided for @endedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String endedOn(String date);
 
-  String endedOn(String date) => 'Ended $date';
+  /// No description provided for @liveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Live now · until {date}'**
+  String liveUntil(String date);
 
-  String liveUntil(String date) => 'Live now · until $date';
+  /// No description provided for @liveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get liveNow;
 
-  String get liveNow => 'Live now';
+  /// No description provided for @startAnyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Start any day'**
+  String get startAnyDay;
 
-  String get startAnyDay => 'Start any day';
+  /// No description provided for @goalPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of goal'**
+  String goalPercent(num percent);
 
-  String goalPercent(num percent) => '$percent% of goal';
+  /// No description provided for @landingGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our progress'**
+  String get landingGoalTitle;
 
-  String get landingGoalTitle => 'Our progress';
+  /// No description provided for @landingWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why we pray'**
+  String get landingWhyTitle;
 
-  String get landingWhyTitle => 'Why we pray';
+  /// No description provided for @landingAboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About this campaign'**
+  String get landingAboutTitle;
 
-  String get landingAboutTitle => 'About this campaign';
+  /// No description provided for @landingAboutTitleRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'About Ramadan'**
+  String get landingAboutTitleRamadan;
 
-  String get landingAboutTitleRamadan => 'About Ramadan';
+  /// No description provided for @landingStoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stories'**
+  String get landingStoriesTitle;
 
-  String get landingStoriesTitle => 'Stories';
+  /// No description provided for @landingHowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get landingHowTitle;
 
-  String get landingHowTitle => 'How it works';
+  /// No description provided for @landingSignupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up to pray'**
+  String get landingSignupTitle;
 
-  List<String> get landingHowSteps => const [
-    'Sign up to pray',
-    'Receive reminders',
-    'Spend time in prayer',
-    'Encounter God as you pray',
-  ];
+  /// No description provided for @landingSignupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time to pray and receive reminders.'**
+  String get landingSignupIntro;
 
-  String get landingSignupTitle => 'Sign up to pray';
+  /// No description provided for @landingTodayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s prayer'**
+  String get landingTodayTitle;
 
-  String get landingSignupIntro =>
-      'Choose a time to pray and receive reminders.';
+  /// No description provided for @continuePraying.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep reading and pray'**
+  String get continuePraying;
 
-  String get landingTodayTitle => "Today's prayer";
+  /// No description provided for @landingShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite others to pray'**
+  String get landingShareTitle;
 
-  String get continuePraying => 'Keep reading and pray';
+  /// No description provided for @landingShareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer grows when friends pray together. Share this campaign with someone who would join you.'**
+  String get landingShareBody;
 
-  String get landingShareTitle => 'Invite others to pray';
+  /// No description provided for @landingContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get landingContactTitle;
 
-  String get landingShareBody =>
-      'Prayer grows when friends pray together. Share this campaign with someone who would join you.';
+  /// No description provided for @landingContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions about this campaign, or found a typo in the prayer guide? Send us a message.'**
+  String get landingContactBody;
 
-  String get landingContactTitle => 'Contact us';
+  /// No description provided for @landingSideNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Also happening now'**
+  String get landingSideNow;
 
-  String get landingContactBody =>
-      'Questions about this campaign, or found a typo in the prayer guide? Send us a message.';
+  /// No description provided for @landingSideSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get landingSideSoon;
 
-  String get landingSideNow => 'Also happening now';
+  /// No description provided for @storyAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get storyAnonymous;
 
-  String get landingSideSoon => 'Coming up';
+  /// No description provided for @signedUpSince.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person has signed up since {date}} other{{count} people have signed up since {date}}}'**
+  String signedUpSince(num count, String date);
 
-  String get storyAnonymous => 'Anonymous';
+  /// No description provided for @aboutTogetherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why we pray together'**
+  String get aboutTogetherTitle;
 
-  String signedUpSince(num count, String date) => intl.Intl.pluralLogic(
-    count,
-    locale: localeName,
-    one: '1 person has signed up since $date',
-    other: '$count people have signed up since $date',
+  /// No description provided for @aboutPrayerToolsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why Prayer.Tools'**
+  String get aboutPrayerToolsTitle;
+
+  /// No description provided for @aboutPrayerToolsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer.Tools exists for discipleship through prayer. Prayer changes the people and places we pray for, and it changes us as we pray. We built prayer campaigns so that anyone who carries a people, a place or an event on their heart can gather others to pray, and help them pray in ways that are both biblical and strategic.\n\nPrayer.Tools is free for every campaign. It runs on a heavenly economy: people give their time, skills and money so that others can use these tools freely, just as we have freely received (Matthew 10:8). If these tools help you pray, you can be part of that by giving.'**
+  String get aboutPrayerToolsBody;
+
+  /// No description provided for @betweenThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for praying'**
+  String get betweenThanks;
+
+  /// No description provided for @betweenEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This campaign has ended.'**
+  String get betweenEnded;
+
+  /// No description provided for @betweenResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Final results'**
+  String get betweenResults;
+
+  /// No description provided for @betweenAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{campaign} is running again'**
+  String betweenAgainTitle(String campaign);
+
+  /// No description provided for @betweenNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me when this campaign runs again'**
+  String get betweenNotifyTitle;
+
+  /// No description provided for @betweenNotifyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify me'**
+  String get betweenNotifyButton;
+
+  /// No description provided for @nCommitments.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person prayed} other{{count} people prayed}}'**
+  String nCommitments(num count);
+
+  /// No description provided for @openCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Find out more'**
+  String get openCampaign;
+
+  /// No description provided for @feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get feedback;
+
+  /// No description provided for @sendFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get sendFeedback;
+
+  /// No description provided for @feedbackIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotted a problem or have an idea? Tell the Prayer.Tools team.'**
+  String get feedbackIntro;
+
+  /// No description provided for @feedbackProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get feedbackProblem;
+
+  /// No description provided for @feedbackIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get feedbackIdea;
+
+  /// No description provided for @feedbackProblemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong?'**
+  String get feedbackProblemLabel;
+
+  /// No description provided for @feedbackIdeaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your idea?'**
+  String get feedbackIdeaLabel;
+
+  /// No description provided for @feedbackYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get feedbackYourName;
+
+  /// No description provided for @feedbackYourEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email (optional)'**
+  String get feedbackYourEmail;
+
+  /// No description provided for @feedbackEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'So we can reply to you'**
+  String get feedbackEmailHint;
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot of this screen'**
+  String get feedbackScreenshot;
+
+  /// No description provided for @feedbackIncludeScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Include a screenshot'**
+  String get feedbackIncludeScreenshot;
+
+  /// No description provided for @feedbackScreenshotHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Of the screen you were on'**
+  String get feedbackScreenshotHint;
+
+  /// No description provided for @feedbackDetailsIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your app version, device model and the screen you were on are sent with it, to help us look into it.'**
+  String get feedbackDetailsIncluded;
+
+  /// No description provided for @feedbackSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your feedback was sent.'**
+  String get feedbackSent;
+
+  /// No description provided for @feedbackOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your feedback. Check your connection and try again.'**
+  String get feedbackOffline;
+
+  /// No description provided for @feedbackTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You have sent several in a short time. Please try again in a minute.'**
+  String get feedbackTooMany;
+
+  /// No description provided for @feedbackInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your email address.'**
+  String get feedbackInvalidEmail;
+
+  /// No description provided for @feedbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your feedback. Please try again later.'**
+  String get feedbackFailed;
+
+  /// Time spent praying, under an hour: "45 min".
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String prayedMinutes(int minutes);
+
+  /// Time spent praying, whole hours: "2 h".
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String prayedHours(int hours);
+
+  /// Time spent praying: "3 h 20 min".
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String prayedHoursMinutes(int hours, int minutes);
+
+  /// How it works, step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up to pray'**
+  String get landingHowStep1;
+
+  /// How it works, step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive reminders'**
+  String get landingHowStep2;
+
+  /// How it works, step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend time in prayer'**
+  String get landingHowStep3;
+
+  /// How it works, step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Encounter God as you pray'**
+  String get landingHowStep4;
+}
+
+class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
+  const _AppStringsDelegate();
+
+  @override
+  Future<AppStrings> load(Locale locale) {
+    return SynchronousFuture<AppStrings>(lookupAppStrings(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppStringsDelegate old) => false;
+}
+
+AppStrings lookupAppStrings(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppStringsEn();
+  }
+
+  throw FlutterError(
+    'AppStrings.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
   );
-
-  String get aboutTogetherTitle => 'Why we pray together';
-
-  String get aboutPrayerToolsTitle => 'Why Prayer.Tools';
-
-  String get aboutPrayerToolsBody =>
-      'Prayer.Tools exists for discipleship through prayer. Prayer changes the people and places we pray for, and it changes us as we pray. We built prayer campaigns so that anyone who carries a people, a place or an event on their heart can gather others to pray, and help them pray in ways that are both biblical and strategic.\n\nPrayer.Tools is free for every campaign. It runs on a heavenly economy: people give their time, skills and money so that others can use these tools freely, just as we have freely received (Matthew 10:8). If these tools help you pray, you can be part of that by giving.';
-
-  String get betweenThanks => 'Thank you for praying';
-
-  String get betweenEnded => 'This campaign has ended.';
-
-  String get betweenResults => 'Final results';
-
-  String betweenAgainTitle(String campaign) => '$campaign is running again';
-
-  String get betweenNotifyTitle => 'Notify me when this campaign runs again';
-
-  String get betweenNotifyButton => 'Notify me';
-
-  String nCommitments(num count) => intl.Intl.pluralLogic(
-    count,
-    locale: localeName,
-    one: '1 person prayed',
-    other: '$count people prayed',
-  );
-
-  String get openCampaign => 'Find out more';
-
-  String get feedback => 'Feedback';
-
-  String get sendFeedback => 'Send feedback';
-
-  String get feedbackIntro =>
-      'Spotted a problem or have an idea? Tell the Prayer.Tools team.';
-
-  String get feedbackProblem => 'Problem';
-
-  String get feedbackIdea => 'Idea';
-
-  String get feedbackProblemLabel => 'What went wrong?';
-
-  String get feedbackIdeaLabel => 'What is your idea?';
-
-  String get feedbackYourName => 'Your name';
-
-  String get feedbackYourEmail => 'Your email (optional)';
-
-  String get feedbackEmailHint => 'So we can reply to you';
-
-  String get feedbackSend => 'Send';
-
-  String get feedbackScreenshot => 'Screenshot of this screen';
-
-  String get feedbackIncludeScreenshot => 'Include a screenshot';
-
-  String get feedbackScreenshotHint => 'Of the screen you were on';
-
-  String get feedbackDetailsIncluded =>
-      'Your app version, device model and the screen you were on are sent '
-      'with it, to help us look into it.';
-
-  String get feedbackSent => 'Thank you! Your feedback was sent.';
-
-  String get feedbackOffline =>
-      'Could not send your feedback. Check your connection and try again.';
-
-  String get feedbackTooMany =>
-      'You have sent several in a short time. Please try again in a minute.';
-
-  String get feedbackInvalidEmail => 'Please check your email address.';
-
-  String get feedbackFailed =>
-      'Could not send your feedback. Please try again later.';
 }

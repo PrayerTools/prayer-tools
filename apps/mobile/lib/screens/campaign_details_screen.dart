@@ -27,10 +27,10 @@ import '../models/prayer_content.dart';
 import '../services/campaign_format.dart';
 import '../services/campaign_names.dart';
 import '../services/campaigns_service.dart';
-import '../services/locale_controller.dart';
 import '../services/open_external.dart';
 import '../services/prayer_content_service.dart';
 import '../strings/app_strings.dart';
+import '../strings/composed_strings.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -65,7 +65,7 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
     }
     return fetchCampaignDetail(
       slug,
-      lang: localeController.value.languageCode,
+      lang: app.language.code.value,
       forceRefresh: forceRefresh,
     );
   }
@@ -90,7 +90,7 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
               child: CachedDataBuilder<CampaignDetail>(
                 cacheKey: campaignDetailCacheKey(
                   widget.slug ?? '',
-                  localeController.value.languageCode,
+                  app.language.code.value,
                 ),
                 fetch: _load,
                 loading: (context) => const CampaignDetailsSkeleton(),

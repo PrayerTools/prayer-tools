@@ -1,21 +1,83 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
+import '../strings/app_strings.dart';
 import 'hyphenation_service.dart';
 
-/// The app is English-only for now; strings live in `lib/strings/`. The
-/// controller stays so the hyphenation and content code that reads the
-/// current language keeps one place to ask.
+/// The language the app's own text falls back to.
 const Locale defaultLocale = Locale('en');
 
-/// Every language the app is offered in.
-const List<Locale> appLocales = <Locale>[defaultLocale];
+/// Every language the app's own text is translated into: the website's
+/// interface languages (`UI_LANGUAGES` in packages/shared/src/languages.ts),
+/// as `lib/l10n/` holds them.
+const List<Locale> appLocales = AppStrings.supportedLocales;
 
+/// The locale the app's text is shown in. It follows the person's one
+/// language setting (`app.language`, which also picks the prayers' language
+/// — decided 2026-12-10): that language when the app is translated into it,
+/// otherwise English.
 final ValueNotifier<Locale> localeController = ValueNotifier<Locale>(
   defaultLocale,
 );
 
-/// Loads the hyphenation patterns before any text is laid out.
-Future<void> loadLocale() async {
-  await preloadHyphenator(defaultLocale);
-  localeController.value = defaultLocale;
+/// The app's text locale for language [code], as the server writes it
+/// (`fr`, `zh-hant`): its own when the app is translated into it, else
+/// English.
+Locale uiLocaleFor(String code) {
+  final parts = code.toLowerCase().split('-');
+  final Locale wanted = switch (parts) {
+    ['zh', 'hant', ...] => const Locale.fromSubtags(
+      languageCode: 'zh',
+      scriptCode: 'Hant',
+    ),
+    // Simplified is the Chinese the app's `zh` is written in.
+    ['zh', ...] => const Locale('zh'),
+    [final language, ...] => Locale(language),
+    _ => defaultLocale,
+  };
+  return appLocales.contains(wanted) ? wanted : defaultLocale;
+}
+
+/// Shows the app's text in language [code], loading its hyphenation
+/// patterns before any text is laid out.
+Future<void> loadLocale(String code) async {
+  final locale = uiLocaleFor(code);
+  await preloadHyphenator(locale);
+  localeController.value = locale;
+}
+
+/// The app's text where there is no [BuildContext] to look it up, such as
+/// the reminder notifications scheduled in the background.
+AppStrings currentStrings() => lookupAppStrings(localeController.value);
+
+/// Material's and Cupertino's own text (date pickers, back buttons) for the
+/// app's languages, falling back to English for one Flutter doesn't
+/// translate (Wolof), so every screen still has them.
+const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
+  AppStrings.delegate,
+  _FallbackDelegate(GlobalMaterialLocalizations.delegate),
+  _FallbackDelegate(GlobalCupertinoLocalizations.delegate),
+  GlobalWidgetsLocalizations.delegate,
+];
+
+class _FallbackDelegate<T> extends LocalizationsDelegate<T> {
+  const _FallbackDelegate(this._inner);
+
+  final LocalizationsDelegate<T> _inner;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<T> load(Locale locale) =>
+      _inner.load(_inner.isSupported(locale) ? locale : defaultLocale);
+
+  @override
+  bool shouldReload(_FallbackDelegate<T> old) => false;
+
+  @override
+  Type get type => T;
 }

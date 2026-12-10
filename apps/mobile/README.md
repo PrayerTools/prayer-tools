@@ -97,8 +97,22 @@ Decisions and the server behaviour they rest on are in
 
 ## Strings
 
-English only, written in Dart in `lib/strings/app_strings.dart` (started from
-DOXA's English strings). Call sites use `AppStrings.of(context).name`.
+The app's own text is in `lib/l10n/`: `app_en.arb` is the source, with one
+ARB file per language the website's interface is translated into
+(`UI_LANGUAGES` in `packages/shared/src/languages.ts`). `flutter gen-l10n`
+(run by `flutter run` and `flutter build` too; settings in `l10n.yaml`)
+generates `lib/strings/app_strings*.dart`, which are checked in. Call sites
+use `AppStrings.of(context).name`; code without a `BuildContext` uses
+`currentStrings()`. Wording built from several messages, such as "3 h 20 min",
+is in `lib/strings/composed_strings.dart`.
+
+To add or change text, edit `app_en.arb` (with an `@key` description when the
+context isn't obvious), add the key to every other ARB file, and run
+`flutter gen-l10n`. Missing translations fall back to English and are listed
+in `build/untranslated_messages.json`.
+
+The app's text follows the one language setting in Settings, which also
+picks the prayers' language (decision D25 in `docs/data-layer.md`).
 
 ## Deep links
 

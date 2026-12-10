@@ -10,6 +10,7 @@ import '../layouts/page_scaffold.dart';
 import '../state/app_state.dart';
 import '../state/past_campaigns.dart';
 import '../strings/app_strings.dart';
+import '../strings/composed_strings.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';

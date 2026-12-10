@@ -223,7 +223,12 @@ class _SheetRoute<T> extends PageRoute<T> implements SheetDrag {
   bool get barrierDismissible => true;
 
   @override
-  String? get barrierLabel => 'Dismiss';
+  String? get barrierLabel => switch (navigator?.context) {
+    final context? => MaterialLocalizations.of(
+      context,
+    ).modalBarrierDismissLabel,
+    null => null,
+  };
 
   @override
   bool get opaque => false;
