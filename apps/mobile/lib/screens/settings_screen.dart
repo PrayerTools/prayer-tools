@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../components/account/account_section.dart';
 import '../components/inputs/prayer_language_field.dart';
 import '../components/misc/hyphenated_text.dart';
 import '../models/campaign.dart';
@@ -40,6 +41,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const AccountSection(),
+                const SizedBox(height: AppSpacing.xl),
                 HyphenatedText(l.appearance, style: AppTypography.titleMedium),
                 const SizedBox(height: AppSpacing.md),
                 const ThemeModeSelector(),

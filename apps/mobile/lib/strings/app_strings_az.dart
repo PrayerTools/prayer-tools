@@ -46,6 +46,36 @@ class AppStringsAz extends AppStrings {
   String get settings => 'Ayarlar';
 
   @override
+  String get accountSection => 'Hesab';
+
+  @override
+  String get signInIntro =>
+      'Kampaniyalarınız və dualarınız hər telefonda və prayer.tools-da olsun deyə daxil olun.';
+
+  @override
+  String get signInWithGoogle => 'Google ilə daxil olun';
+
+  @override
+  String get signInWithApple => 'Apple ilə daxil olun';
+
+  @override
+  String get signInNamedNote =>
+      'İzlədiyiniz kampaniyalar adınızı və e-poçtunuzu görəcək.';
+
+  @override
+  String signedInAs(String email) {
+    return '$email kimi daxil olmusunuz';
+  }
+
+  @override
+  String get signInFailed =>
+      'Daxil olmaq alınmadı. Zəhmət olmasa, yenidən cəhd edin.';
+
+  @override
+  String get signInOffline =>
+      'Daxil olmaq mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.';
+
+  @override
   String get language => 'Dil';
 
   @override

@@ -275,4 +275,49 @@ void main() {
       );
     },
   );
+
+  test(
+    'a campaign followed on another phone of the account comes onto this one',
+    () async {
+      h.account.me = {
+        'subscriptions': [
+          _site(
+            campaigns: [
+              _campaign(commitments: [_commitment(serverId())]),
+              {
+                'id': 'c-2',
+                'slug': 'lent',
+                'name': 'Lent 2027',
+                'status': 'active',
+                'start_mode': 'date',
+                'commitments': [
+                  {
+                    ..._commitment('server-lent', time: '06:30'),
+                    'campaign_id': 'c-2',
+                  },
+                ],
+              },
+              {
+                'id': 'c-3',
+                'slug': 'advent',
+                'name': 'Advent 2026',
+                'status': 'ended',
+                'commitments': [
+                  {..._commitment('server-advent'), 'campaign_id': 'c-3'},
+                ],
+              },
+            ],
+          ),
+        ],
+      };
+      await h.sync.pull();
+      final lent = h.campaigns.value.bySlug('pray-paris~lent')!;
+      expect((lent.name, lent.campaignId), ('Lent 2027', 'c-2'));
+      expect(h.prayerTimes.forCampaign('pray-paris~lent').single.time, '06:30');
+      // Ended: nothing left to pray in.
+      expect(h.campaigns.value.contains('pray-paris~advent'), isFalse);
+      // Already on the server: nothing is sent for it.
+      expect(await h.pending(), 0);
+    },
+  );
 }

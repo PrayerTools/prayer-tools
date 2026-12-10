@@ -46,6 +46,32 @@ class AppStringsZh extends AppStrings {
   String get settings => '设置';
 
   @override
+  String get accountSection => '账号';
+
+  @override
+  String get signInIntro => '登录后，您的活动和祷告会出现在每部手机上，也会出现在 prayer.tools 上。';
+
+  @override
+  String get signInWithGoogle => '使用 Google 登录';
+
+  @override
+  String get signInWithApple => '通过 Apple 登录';
+
+  @override
+  String get signInNamedNote => '您关注的活动将能看到您的名字和电子邮箱。';
+
+  @override
+  String signedInAs(String email) {
+    return '已登录：$email';
+  }
+
+  @override
+  String get signInFailed => '登录未成功。请重试。';
+
+  @override
+  String get signInOffline => '无法登录。请检查网络连接后重试。';
+
+  @override
   String get language => '语言';
 
   @override
@@ -901,6 +927,32 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get settings => '設定';
+
+  @override
+  String get accountSection => '帳號';
+
+  @override
+  String get signInIntro => '登入後，您的禱告活動和禱告內容會出現在每支手機上，也會出現在 prayer.tools 上。';
+
+  @override
+  String get signInWithGoogle => '使用 Google 帳戶登入';
+
+  @override
+  String get signInWithApple => '使用 Apple 登入';
+
+  @override
+  String get signInNamedNote => '您關注的禱告活動將能看到您的名字和電子郵件。';
+
+  @override
+  String signedInAs(String email) {
+    return '已登入為 $email';
+  }
+
+  @override
+  String get signInFailed => '登入未成功。請再試一次。';
+
+  @override
+  String get signInOffline => '無法登入。請檢查網路連線後再試一次。';
 
   @override
   String get language => '語言';

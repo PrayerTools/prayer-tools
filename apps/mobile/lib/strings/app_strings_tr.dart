@@ -46,6 +46,35 @@ class AppStringsTr extends AppStrings {
   String get settings => 'Ayarlar';
 
   @override
+  String get accountSection => 'Hesap';
+
+  @override
+  String get signInIntro =>
+      'Kampanyalarınızın ve dualarınızın her telefonda ve prayer.tools\'ta olması için giriş yapın.';
+
+  @override
+  String get signInWithGoogle => 'Google ile giriş yap';
+
+  @override
+  String get signInWithApple => 'Apple ile giriş yap';
+
+  @override
+  String get signInNamedNote =>
+      'Takip ettiğiniz kampanyalar adınızı ve e-posta adresinizi görecek.';
+
+  @override
+  String signedInAs(String email) {
+    return '$email olarak giriş yapıldı';
+  }
+
+  @override
+  String get signInFailed => 'Giriş yapılamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get signInOffline =>
+      'Giriş yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.';
+
+  @override
   String get language => 'Dil';
 
   @override

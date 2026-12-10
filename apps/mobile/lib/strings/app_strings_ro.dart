@@ -47,6 +47,35 @@ class AppStringsRo extends AppStrings {
   String get settings => 'Setări';
 
   @override
+  String get accountSection => 'Cont';
+
+  @override
+  String get signInIntro =>
+      'Autentificați-vă ca să aveți campaniile și rugăciunile pe orice telefon și pe prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Conectați-vă cu Google';
+
+  @override
+  String get signInWithApple => 'Conectați-vă cu Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Campaniile pe care le urmăriți vor vedea numele și e-mailul dumneavoastră.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Autentificat ca $email';
+  }
+
+  @override
+  String get signInFailed => 'Autentificarea nu a reușit. Încercați din nou.';
+
+  @override
+  String get signInOffline =>
+      'Autentificarea nu a fost posibilă. Verificați conexiunea și încercați din nou.';
+
+  @override
   String get language => 'Limbă';
 
   @override

@@ -208,6 +208,35 @@ class SubscribedCampaignsArea implements OutboxHandler {
     return true;
   }
 
+  /// Follows a campaign the server lists for the person that this phone
+  /// doesn't follow: one followed on another phone of the account they
+  /// signed in to. The server already has it, so nothing is queued. Its name
+  /// and picture are brought up to date by [refreshFrom].
+  Future<void> adopt({
+    required String siteSlug,
+    required String campaignSlug,
+    required String name,
+    String? campaignId,
+    bool personalStart = false,
+  }) async {
+    final key = '$siteSlug~$campaignSlug';
+    if (state.value.contains(key)) return;
+    await _db
+        .into(_db.followedCampaigns)
+        .insert(
+          FollowedCampaignsCompanion.insert(
+            key: key,
+            siteSlug: siteSlug,
+            campaignSlug: campaignSlug,
+            campaignId: Value(campaignId),
+            name: name,
+            personalStart: Value(personalStart),
+            followedAt: _clock(),
+          ),
+        );
+    await _reload();
+  }
+
   /// Stops following [slug]. Its prayer times go first, through
   /// `PrayerTimesArea.removeForCampaign`; leaving the last campaign of a
   /// site leaves the site on the server.

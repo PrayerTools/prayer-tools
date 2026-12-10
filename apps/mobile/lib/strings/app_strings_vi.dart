@@ -46,6 +46,35 @@ class AppStringsVi extends AppStrings {
   String get settings => 'Cài đặt';
 
   @override
+  String get accountSection => 'Tài khoản';
+
+  @override
+  String get signInIntro =>
+      'Đăng nhập để giữ các chiến dịch và lời cầu nguyện của bạn trên mọi điện thoại và trên prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Đăng nhập bằng Google';
+
+  @override
+  String get signInWithApple => 'Đăng nhập bằng Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Các chiến dịch bạn theo dõi sẽ thấy tên và email của bạn.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Đã đăng nhập với $email';
+  }
+
+  @override
+  String get signInFailed => 'Đăng nhập không thành công. Vui lòng thử lại.';
+
+  @override
+  String get signInOffline =>
+      'Không thể đăng nhập. Hãy kiểm tra kết nối mạng rồi thử lại.';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

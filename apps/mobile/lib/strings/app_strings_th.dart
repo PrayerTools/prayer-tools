@@ -46,6 +46,34 @@ class AppStringsTh extends AppStrings {
   String get settings => 'การตั้งค่า';
 
   @override
+  String get accountSection => 'บัญชี';
+
+  @override
+  String get signInIntro =>
+      'เข้าสู่ระบบเพื่อให้แคมเปญและคำอธิษฐานของคุณอยู่บนโทรศัพท์ทุกเครื่องและบน prayer.tools';
+
+  @override
+  String get signInWithGoogle => 'ลงชื่อเข้าใช้ด้วย Google';
+
+  @override
+  String get signInWithApple => 'ลงชื่อเข้าใช้ด้วย Apple';
+
+  @override
+  String get signInNamedNote => 'แคมเปญที่คุณติดตามจะเห็นชื่อและอีเมลของคุณ';
+
+  @override
+  String signedInAs(String email) {
+    return 'เข้าสู่ระบบในชื่อ $email';
+  }
+
+  @override
+  String get signInFailed => 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง';
+
+  @override
+  String get signInOffline =>
+      'เข้าสู่ระบบไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
   String get language => 'ภาษา';
 
   @override

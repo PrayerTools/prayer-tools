@@ -49,6 +49,35 @@ class AppStringsAr extends AppStrings {
   String get settings => 'الإعدادات';
 
   @override
+  String get accountSection => 'الحساب';
+
+  @override
+  String get signInIntro =>
+      'سجّل الدخول لتبقى حملاتك وصلواتك على كل هاتف وعلى prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'تسجيل الدخول باستخدام Google';
+
+  @override
+  String get signInWithApple => 'تسجيل الدخول باستخدام Apple';
+
+  @override
+  String get signInNamedNote =>
+      'ستَرى الحملات التي تتابعها اسمك وبريدك الإلكتروني.';
+
+  @override
+  String signedInAs(String email) {
+    return 'مسجّل الدخول باسم $email';
+  }
+
+  @override
+  String get signInFailed => 'لم ينجح تسجيل الدخول. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get signInOffline =>
+      'تعذّر تسجيل الدخول. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
   String get language => 'اللغة';
 
   @override

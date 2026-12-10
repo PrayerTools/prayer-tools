@@ -52,6 +52,11 @@ abstract interface class AccountRepository {
   /// `PATCH /v1/devices/me`.
   Future<void> patchDevice(Map<String, dynamic> body);
 
+  /// `POST /v1/devices/me/identity`: signs in with a Google or Apple ID
+  /// token, moving this phone's account into the person's account. Returns
+  /// the account (`intercessor_id`, `name`, `email`).
+  Future<Map<String, dynamic>> signIn(Map<String, dynamic> body);
+
   /// `PUT /v1/sites/<site>/subscription`: joins the site or updates the
   /// subscription's language and time zone. Returns the subscription.
   Future<Map<String, dynamic>> putSubscription(

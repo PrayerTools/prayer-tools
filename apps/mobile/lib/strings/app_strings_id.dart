@@ -46,6 +46,35 @@ class AppStringsId extends AppStrings {
   String get settings => 'Pengaturan';
 
   @override
+  String get accountSection => 'Akun';
+
+  @override
+  String get signInIntro =>
+      'Masuk agar kampanye dan doa Anda ada di setiap ponsel dan di prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Masuk dengan Google';
+
+  @override
+  String get signInWithApple => 'Masuk dengan Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Kampanye yang Anda ikuti akan melihat nama dan email Anda.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Masuk sebagai $email';
+  }
+
+  @override
+  String get signInFailed => 'Gagal masuk. Silakan coba lagi.';
+
+  @override
+  String get signInOffline =>
+      'Tidak dapat masuk. Periksa koneksi Anda dan coba lagi.';
+
+  @override
   String get language => 'Bahasa';
 
   @override

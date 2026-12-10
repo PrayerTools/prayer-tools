@@ -46,6 +46,33 @@ class AppStringsKo extends AppStrings {
   String get settings => '설정';
 
   @override
+  String get accountSection => '계정';
+
+  @override
+  String get signInIntro =>
+      '로그인하면 모든 휴대폰과 prayer.tools에서 캠페인과 기도를 그대로 볼 수 있습니다.';
+
+  @override
+  String get signInWithGoogle => 'Google로 로그인';
+
+  @override
+  String get signInWithApple => 'Apple로 로그인';
+
+  @override
+  String get signInNamedNote => '팔로우하는 캠페인에 이름과 이메일이 표시됩니다.';
+
+  @override
+  String signedInAs(String email) {
+    return '$email(으)로 로그인됨';
+  }
+
+  @override
+  String get signInFailed => '로그인하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get signInOffline => '로그인할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+
+  @override
   String get language => '언어';
 
   @override

@@ -1,1 +1,5 @@
 #include "Generated.xcconfig"
+// Google sign-in on iOS returns to the app through this URL scheme: the iOS
+// client id reversed, e.g. com.googleusercontent.apps.1234-abcd. Set it with
+// the GOOGLE_IOS_CLIENT_ID dart-define (see lib/services/social_sign_in.dart).
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.unset

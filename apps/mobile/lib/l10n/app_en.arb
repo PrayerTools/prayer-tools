@@ -16,6 +16,24 @@
   "prayerTimes": "Prayer times",
   "yourPrayerTimes": "Your prayer times",
   "settings": "Settings",
+  "accountSection": "Account",
+  "@accountSection": {
+    "description": "Settings section heading: who the person is signed in as, or sign-in."
+  },
+  "signInIntro": "Sign in to keep your campaigns and prayers on every phone, and on prayer.tools.",
+  "signInWithGoogle": "Sign in with Google",
+  "signInWithApple": "Sign in with Apple",
+  "signInNamedNote": "Campaigns you follow will see your name and email.",
+  "signedInAs": "Signed in as {email}",
+  "@signedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signInFailed": "Sign-in didn't work. Please try again.",
+  "signInOffline": "Could not sign in. Check your connection and try again.",
   "language": "Language",
   "retry": "Retry",
   "couldNotLoadCampaignsMessage": "Could not load campaigns.",

@@ -46,6 +46,35 @@ class AppStringsTe extends AppStrings {
   String get settings => 'సెట్టింగ్‌లు';
 
   @override
+  String get accountSection => 'ఎకౌంటు';
+
+  @override
+  String get signInIntro =>
+      'మీ క్యాంపెయిన్‌లు, ప్రార్థనలు ప్రతి ఫోన్‌లో, prayer.tools లో ఉండేలా సైన్ ఇన్ చేయండి.';
+
+  @override
+  String get signInWithGoogle => 'Google తో సైన్ ఇన్ చేయండి';
+
+  @override
+  String get signInWithApple => 'Apple తో సైన్ ఇన్ చేయండి';
+
+  @override
+  String get signInNamedNote =>
+      'మీరు ఫాలో అయ్యే క్యాంపెయిన్‌లు మీ పేరు, ఈమెయిల్ చూస్తాయి.';
+
+  @override
+  String signedInAs(String email) {
+    return '$email గా సైన్ ఇన్ అయ్యారు';
+  }
+
+  @override
+  String get signInFailed => 'సైన్ ఇన్ కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get signInOffline =>
+      'సైన్ ఇన్ చేయలేకపోయాము. మీ కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.';
+
+  @override
   String get language => 'భాష';
 
   @override

@@ -1,0 +1,120 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/api/api_client.dart';
+import '../../services/app_log.dart';
+import '../../services/social_sign_in.dart';
+import '../../state/app_state.dart';
+import '../../state/identity.dart';
+import '../../strings/app_strings.dart';
+import '../../theme/app_palette.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/app_typography.dart';
+import '../buttons/action_button.dart';
+import '../misc/hyphenated_text.dart';
+
+/// Settings' Account section: who the person is signed in as, or Google and
+/// Apple sign-in. Signing in is optional; it keeps the person's campaigns
+/// and prayers on every phone and on prayer.tools, and names them to the
+/// campaigns they follow, which it says before they choose.
+class AccountSection extends StatefulWidget {
+  const AccountSection({super.key});
+
+  @override
+  State<AccountSection> createState() => _AccountSectionState();
+}
+
+class _AccountSectionState extends State<AccountSection> {
+  late final Future<bool> _apple = appleSignInAvailable();
+  bool _busy = false;
+
+  Future<void> _signIn(
+    String provider,
+    Future<ProviderSignIn?> Function() sheet,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppStrings.of(context);
+    setState(() => _busy = true);
+    try {
+      final result = await sheet();
+      if (result == null) return;
+      await app.signIn(provider, result.idToken, name: result.name);
+    } on ApiException catch (e, s) {
+      if (!e.isNetwork) reportError(e, s, reason: 'sign-in refused');
+      messenger.showSnackBar(
+        SnackBar(
+          content: HyphenatedText(
+            e.isNetwork ? l.signInOffline : l.signInFailed,
+          ),
+        ),
+      );
+    } catch (e, s) {
+      reportError(e, s, reason: 'sign-in failed');
+      messenger.showSnackBar(SnackBar(content: HyphenatedText(l.signInFailed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppStrings.of(context);
+    return ValueListenableBuilder<SignedInAccount?>(
+      valueListenable: app.identity.account,
+      builder: (context, account, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          HyphenatedText(l.accountSection, style: AppTypography.titleMedium),
+          if (account != null)
+            _signedIn(context, l, account)
+          else
+            ..._signInButtons(context, l),
+        ],
+      ),
+    );
+  }
+
+  Widget _signedIn(BuildContext context, AppStrings l, SignedInAccount a) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.xxs,
+        children: [
+          if (a.name case final name? when name.isNotEmpty)
+            HyphenatedText(name, style: AppTypography.bodyLarge),
+          HyphenatedText(
+            l.signedInAs(a.email),
+            style: AppTypography.bodySmall.copyWith(
+              color: context.palette.textMuted,
+            ),
+          ),
+        ],
+      );
+
+  List<Widget> _signInButtons(BuildContext context, AppStrings l) => [
+    HyphenatedText(l.signInIntro, style: AppTypography.bodyMedium),
+    FutureBuilder<bool>(
+      future: _apple,
+      builder: (context, snapshot) => snapshot.data == true
+          ? ActionButton.fullWidth(
+              label: l.signInWithApple,
+              icon: const Icon(Icons.apple),
+              color: ActionButtonColor.white,
+              isOutlined: true,
+              onPressed: _busy ? null : () => _signIn('apple', signInWithApple),
+            )
+          : const SizedBox.shrink(),
+    ),
+    if (googleSignInAvailable)
+      ActionButton.fullWidth(
+        label: l.signInWithGoogle,
+        icon: const Icon(Icons.account_circle_outlined),
+        color: ActionButtonColor.white,
+        isOutlined: true,
+        onPressed: _busy ? null : () => _signIn('google', signInWithGoogle),
+      ),
+    HyphenatedText(
+      l.signInNamedNote,
+      style: AppTypography.caption.copyWith(color: context.palette.textMuted),
+    ),
+  ];
+}

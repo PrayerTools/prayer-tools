@@ -46,6 +46,35 @@ class AppStringsNl extends AppStrings {
   String get settings => 'Instellingen';
 
   @override
+  String get accountSection => 'Account';
+
+  @override
+  String get signInIntro =>
+      'Log in om uw campagnes en gebeden op elke telefoon en op prayer.tools te hebben.';
+
+  @override
+  String get signInWithGoogle => 'Inloggen met Google';
+
+  @override
+  String get signInWithApple => 'Inloggen met Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Campagnes die u volgt, zien uw naam en e-mailadres.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Ingelogd als $email';
+  }
+
+  @override
+  String get signInFailed => 'Inloggen is niet gelukt. Probeer het opnieuw.';
+
+  @override
+  String get signInOffline =>
+      'Kon niet inloggen. Controleer uw verbinding en probeer het opnieuw.';
+
+  @override
   String get language => 'Taal';
 
   @override

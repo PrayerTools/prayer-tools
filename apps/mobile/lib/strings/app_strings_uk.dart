@@ -48,6 +48,35 @@ class AppStringsUk extends AppStrings {
   String get settings => 'Налаштування';
 
   @override
+  String get accountSection => 'Обліковий запис';
+
+  @override
+  String get signInIntro =>
+      'Увійдіть, щоб ваші кампанії й молитви були на кожному телефоні та на prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Увійти через Google';
+
+  @override
+  String get signInWithApple => 'Увійти з Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Кампанії, на які ви підписані, бачитимуть ваше ім\'я та електронну адресу.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Ви увійшли як $email';
+  }
+
+  @override
+  String get signInFailed => 'Не вдалося увійти. Спробуйте ще раз.';
+
+  @override
+  String get signInOffline =>
+      'Не вдалося увійти. Перевірте з\'єднання й спробуйте ще раз.';
+
+  @override
   String get language => 'Мова';
 
   @override

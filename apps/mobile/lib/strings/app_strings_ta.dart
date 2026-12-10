@@ -46,6 +46,35 @@ class AppStringsTa extends AppStrings {
   String get settings => 'அமைப்புகள்';
 
   @override
+  String get accountSection => 'கணக்கு';
+
+  @override
+  String get signInIntro =>
+      'உங்கள் செயல்பாடுகளும் ஜெபங்களும் ஒவ்வொரு போனிலும் prayer.tools-இலும் இருக்க உள்நுழையவும்.';
+
+  @override
+  String get signInWithGoogle => 'Google மூலம் உள்நுழைக';
+
+  @override
+  String get signInWithApple => 'Apple மூலம் உள்நுழைக';
+
+  @override
+  String get signInNamedNote =>
+      'நீங்கள் பின்தொடரும் செயல்பாடுகள் உங்கள் பெயரையும் ஈமெயிலையும் பார்க்கும்.';
+
+  @override
+  String signedInAs(String email) {
+    return '$email ஆக உள்நுழைந்துள்ளீர்கள்';
+  }
+
+  @override
+  String get signInFailed => 'உள்நுழைய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get signInOffline =>
+      'உள்நுழைய முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
   String get language => 'மொழி';
 
   @override

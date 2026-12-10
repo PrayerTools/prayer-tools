@@ -46,6 +46,35 @@ class AppStringsHi extends AppStrings {
   String get settings => 'सेटिंग्स';
 
   @override
+  String get accountSection => 'अकाउंट';
+
+  @override
+  String get signInIntro =>
+      'साइन इन करें, ताकि आपके अभियान और प्रार्थनाएँ हर फ़ोन पर और prayer.tools पर रहें।';
+
+  @override
+  String get signInWithGoogle => 'Google से साइन इन करें';
+
+  @override
+  String get signInWithApple => 'Apple से साइन इन करें';
+
+  @override
+  String get signInNamedNote =>
+      'आप जिन अभियानों को फ़ॉलो करते हैं, वे आपका नाम और ईमेल देखेंगे।';
+
+  @override
+  String signedInAs(String email) {
+    return '$email के रूप में साइन इन';
+  }
+
+  @override
+  String get signInFailed => 'साइन इन नहीं हो सका। कृपया फिर से प्रयास करें।';
+
+  @override
+  String get signInOffline =>
+      'साइन इन नहीं हो सका। अपना कनेक्शन जाँचें और फिर से प्रयास करें।';
+
+  @override
   String get language => 'भाषा';
 
   @override

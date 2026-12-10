@@ -46,6 +46,35 @@ class AppStringsPt extends AppStrings {
   String get settings => 'Configurações';
 
   @override
+  String get accountSection => 'Conta';
+
+  @override
+  String get signInIntro =>
+      'Entre para ter suas campanhas e orações em todos os seus celulares e em prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Fazer login com o Google';
+
+  @override
+  String get signInWithApple => 'Iniciar sessão com a Apple';
+
+  @override
+  String get signInNamedNote =>
+      'As campanhas que você segue verão seu nome e seu e-mail.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Conectado como $email';
+  }
+
+  @override
+  String get signInFailed => 'Não foi possível entrar. Tente novamente.';
+
+  @override
+  String get signInOffline =>
+      'Não foi possível entrar. Verifique sua conexão e tente novamente.';
+
+  @override
   String get language => 'Idioma';
 
   @override

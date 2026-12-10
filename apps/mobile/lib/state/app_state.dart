@@ -176,6 +176,20 @@ class AppState {
     await content.storeAhead();
   }
 
+  /// Signs in with Google or Apple (see [IdentityArea.signIn]): sends what's
+  /// waiting first, so the server moves everything on this phone into the
+  /// account, then pulls the account's campaigns from its other phones.
+  Future<SignedInAccount> signIn(
+    String provider,
+    String idToken, {
+    String? name,
+  }) async {
+    await outbox.retryNow();
+    final account = await identity.signIn(provider, idToken, name: name);
+    await sync.pull();
+    return account;
+  }
+
   /// Onboarding just ended: register and send what was queued during it.
   Future<void> onboardingEnded() => outbox.flush();
 

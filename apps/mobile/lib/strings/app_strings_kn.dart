@@ -46,6 +46,35 @@ class AppStringsKn extends AppStrings {
   String get settings => 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು';
 
   @override
+  String get accountSection => 'ಖಾತೆ';
+
+  @override
+  String get signInIntro =>
+      'ನಿಮ್ಮ ಅಭಿಯಾನಗಳು ಮತ್ತು ಪ್ರಾರ್ಥನೆಗಳು ಪ್ರತಿ ಫೋನಿನಲ್ಲಿ ಮತ್ತು prayer.tools ನಲ್ಲಿ ಇರುವಂತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.';
+
+  @override
+  String get signInWithGoogle => 'Google ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ';
+
+  @override
+  String get signInWithApple => 'Apple ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ';
+
+  @override
+  String get signInNamedNote =>
+      'ನೀವು ಅನುಸರಿಸುವ ಅಭಿಯಾನಗಳು ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಇಮೇಲ್ ಅನ್ನು ನೋಡುತ್ತವೆ.';
+
+  @override
+  String signedInAs(String email) {
+    return '$email ಆಗಿ ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ';
+  }
+
+  @override
+  String get signInFailed => 'ಸೈನ್ ಇನ್ ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get signInOffline =>
+      'ಸೈನ್ ಇನ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
   String get language => 'ಭಾಷೆ';
 
   @override

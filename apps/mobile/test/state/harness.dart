@@ -70,6 +70,18 @@ class FakeAccount implements AccountRepository {
       _run('patchDevice', '', body, () => null);
 
   @override
+  Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async => _run(
+    'signIn',
+    '',
+    body,
+    () => {
+      'intercessor_id': 'account-1',
+      'name': 'Ada',
+      'email': 'ada@example.com',
+    },
+  ) as Map<String, dynamic>;
+
+  @override
   Future<Map<String, dynamic>> putSubscription(
     String site,
     Map<String, dynamic> body,

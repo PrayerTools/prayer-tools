@@ -48,6 +48,35 @@ class AppStringsRu extends AppStrings {
   String get settings => 'Настройки';
 
   @override
+  String get accountSection => 'Аккаунт';
+
+  @override
+  String get signInIntro =>
+      'Войдите, чтобы ваши кампании и молитвы были на любом телефоне и на prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Войти через Google';
+
+  @override
+  String get signInWithApple => 'Вход с Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Кампании, на которые вы подписаны, будут видеть ваше имя и адрес эл. почты.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Вы вошли как $email';
+  }
+
+  @override
+  String get signInFailed => 'Не удалось войти. Попробуйте ещё раз.';
+
+  @override
+  String get signInOffline =>
+      'Не удалось войти. Проверьте подключение и попробуйте ещё раз.';
+
+  @override
   String get language => 'Язык';
 
   @override

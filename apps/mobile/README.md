@@ -114,6 +114,26 @@ in `build/untranslated_messages.json`.
 The app's text follows the one language setting in Settings, which also
 picks the prayers' language (decision D25 in `docs/data-layer.md`).
 
+## Sign-in
+
+Signing in is optional (Settings → Account): Google and Apple, through their
+native sheets, then `POST /v1/devices/me/identity`, which merges this
+phone's anonymous account into the person's account (see
+`context/decisions/2026-12-10-app-sign-in.md`). Each provider shows only
+when it is configured for the build:
+
+- **Apple** (iOS only): the Sign in with Apple capability
+  (`ios/Runner/Runner.entitlements`) must be enabled on the App ID. The
+  server accepts tokens for the bundle id (`PT_APP_APPLE_BUNDLE_ID`, default
+  `tools.prayer.app`).
+- **Google**: `--dart-define=GOOGLE_SERVER_CLIENT_ID=<the web client id>`,
+  the same one as the server's `NUXT_SOCIAL_AUTH_GOOGLE_CLIENT_ID`. On iOS
+  also `--dart-define=GOOGLE_IOS_CLIENT_ID=<iOS client id>` and its reversed
+  form as `GOOGLE_REVERSED_CLIENT_ID` in `ios/Flutter/Debug.xcconfig` and
+  `Release.xcconfig` (the URL scheme Google returns through). Android needs
+  an Android OAuth client for the package name and signing key's SHA-1 in
+  the same Google Cloud project.
+
 ## Deep links
 
 | Link | Opens |

@@ -46,6 +46,35 @@ class AppStringsEs extends AppStrings {
   String get settings => 'Ajustes';
 
   @override
+  String get accountSection => 'Cuenta';
+
+  @override
+  String get signInIntro =>
+      'Inicia sesión para tener tus campañas y oraciones en todos tus teléfonos y en prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Iniciar sesión con Google';
+
+  @override
+  String get signInWithApple => 'Iniciar sesión con Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Las campañas que sigues verán tu nombre y tu correo.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Sesión iniciada como $email';
+  }
+
+  @override
+  String get signInFailed => 'No se pudo iniciar sesión. Inténtalo de nuevo.';
+
+  @override
+  String get signInOffline =>
+      'No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
   String get language => 'Idioma';
 
   @override

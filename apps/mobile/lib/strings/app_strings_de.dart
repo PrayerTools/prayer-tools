@@ -46,6 +46,36 @@ class AppStringsDe extends AppStrings {
   String get settings => 'Einstellungen';
 
   @override
+  String get accountSection => 'Konto';
+
+  @override
+  String get signInIntro =>
+      'Melde dich an, um deine Kampagnen und Gebete auf jedem Handy und auf prayer.tools zu haben.';
+
+  @override
+  String get signInWithGoogle => 'Mit Google anmelden';
+
+  @override
+  String get signInWithApple => 'Mit Apple anmelden';
+
+  @override
+  String get signInNamedNote =>
+      'Kampagnen, denen du folgst, sehen deinen Namen und deine E-Mail-Adresse.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Angemeldet als $email';
+  }
+
+  @override
+  String get signInFailed =>
+      'Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.';
+
+  @override
+  String get signInOffline =>
+      'Anmeldung nicht möglich. Prüfe deine Verbindung und versuche es noch einmal.';
+
+  @override
   String get language => 'Sprache';
 
   @override

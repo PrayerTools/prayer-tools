@@ -46,6 +46,35 @@ class AppStringsNe extends AppStrings {
   String get settings => 'सेटिङहरू';
 
   @override
+  String get accountSection => 'खाता';
+
+  @override
+  String get signInIntro =>
+      'आफ्ना अभियान र प्रार्थनाहरू हरेक फोनमा र prayer.tools मा राख्न साइन इन गर्नुहोस्।';
+
+  @override
+  String get signInWithGoogle => 'Google मार्फत साइन इन गर्नुहोस्';
+
+  @override
+  String get signInWithApple => 'Apple मार्फत साइन इन गर्नुहोस्';
+
+  @override
+  String get signInNamedNote =>
+      'तपाईंले पछ्याउने अभियानहरूले तपाईंको नाम र इमेल देख्नेछन्।';
+
+  @override
+  String signedInAs(String email) {
+    return '$email को रूपमा साइन इन गरिएको';
+  }
+
+  @override
+  String get signInFailed => 'साइन इन हुन सकेन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get signInOffline =>
+      'साइन इन गर्न सकिएन। आफ्नो इन्टरनेट जडान जाँच गरेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
   String get language => 'भाषा';
 
   @override

@@ -199,6 +199,54 @@ abstract class AppStrings {
   /// **'Settings'**
   String get settings;
 
+  /// Settings section heading: who the person is signed in as, or sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSection;
+
+  /// No description provided for @signInIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to keep your campaigns and prayers on every phone, and on prayer.tools.'**
+  String get signInIntro;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @signInWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Apple'**
+  String get signInWithApple;
+
+  /// No description provided for @signInNamedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaigns you follow will see your name and email.'**
+  String get signInNamedNote;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String signedInAs(String email);
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in didn\'t work. Please try again.'**
+  String get signInFailed;
+
+  /// No description provided for @signInOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in. Check your connection and try again.'**
+  String get signInOffline;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

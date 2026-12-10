@@ -46,6 +46,36 @@ class AppStringsUr extends AppStrings {
   String get settings => 'ترتیبات';
 
   @override
+  String get accountSection => 'اکاؤنٹ';
+
+  @override
+  String get signInIntro =>
+      'سائن اِن کریں تاکہ آپ کی مہمات اور دعائیں ہر فون پر اور prayer.tools پر رہیں۔';
+
+  @override
+  String get signInWithGoogle => 'Google کے ساتھ سائن اِن کریں';
+
+  @override
+  String get signInWithApple => 'Apple کے ساتھ سائن اِن کریں';
+
+  @override
+  String get signInNamedNote =>
+      'جن مہمات کو آپ فالو کرتے ہیں وہ آپ کا نام اور ای میل دیکھ سکیں گی۔';
+
+  @override
+  String signedInAs(String email) {
+    return '$email کے طور پر سائن اِن';
+  }
+
+  @override
+  String get signInFailed =>
+      'سائن اِن نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔';
+
+  @override
+  String get signInOffline =>
+      'سائن اِن نہیں ہو سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
+
+  @override
   String get language => 'زبان';
 
   @override

@@ -144,6 +144,16 @@ class SampleAccountRepository implements AccountRepository {
       _log('device update');
 
   @override
+  Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async {
+    _log('sign-in with ${body['provider']}');
+    return {
+      'intercessor_id': 'sample-account',
+      'name': 'Sample',
+      'email': 'sample@example.com',
+    };
+  }
+
+  @override
   Future<Map<String, dynamic>> putSubscription(
     String site,
     Map<String, dynamic> body,

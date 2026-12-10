@@ -46,6 +46,34 @@ class AppStringsWo extends AppStrings {
   String get settings => 'Paramet yi';
 
   @override
+  String get accountSection => 'Kont';
+
+  @override
+  String get signInIntro =>
+      'Duggal ngir sa kampaañ yi ak sa ñaan yi nekk ci telefon yépp ak ci prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Dugg ak Google';
+
+  @override
+  String get signInWithApple => 'Dugg ak Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Kampaañ yi ngay topp dinañu gis sa tur ak sa email.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Dugg nga ni $email';
+  }
+
+  @override
+  String get signInFailed => 'Mënunu la dugal. Jéemaatal.';
+
+  @override
+  String get signInOffline => 'Mënunu la dugal. Seetal sa internet te jéemaat.';
+
+  @override
   String get language => 'Làkk';
 
   @override
