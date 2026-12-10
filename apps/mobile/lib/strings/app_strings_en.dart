@@ -152,15 +152,10 @@ class AppStringsEn extends AppStrings {
 
   @override
   String prayingWithYou(num count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
-      locale: localeName,
-    );
-    final String countString = countNumberFormat.format(count);
-
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString praying now',
+      other: '$count praying now',
     );
     return '$_temp0';
   }
@@ -548,12 +543,14 @@ class AppStringsEn extends AppStrings {
   }
 
   @override
+  String get startsTomorrow => 'Starts tomorrow';
+
+  @override
   String startsInDays(num days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
       other: 'Starts in $days days',
-      one: 'Starts tomorrow',
     );
     return '$_temp0';
   }
@@ -562,12 +559,16 @@ class AppStringsEn extends AppStrings {
   String get campaignNotStartedTitle => 'This campaign hasn’t started yet';
 
   @override
+  String campaignNotStartedTomorrow(String date) {
+    return 'It starts on $date, tomorrow. Its first prayer will be here that day.';
+  }
+
+  @override
   String campaignNotStartedBody(String date, num days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
       other: 'in $days days',
-      one: 'tomorrow',
     );
     return 'It starts on $date, $_temp0. Its first prayer will be here that day.';
   }

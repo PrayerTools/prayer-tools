@@ -5,7 +5,31 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_strings_ar.dart';
+import 'app_strings_az.dart';
+import 'app_strings_de.dart';
 import 'app_strings_en.dart';
+import 'app_strings_es.dart';
+import 'app_strings_fr.dart';
+import 'app_strings_hi.dart';
+import 'app_strings_id.dart';
+import 'app_strings_it.dart';
+import 'app_strings_kn.dart';
+import 'app_strings_ko.dart';
+import 'app_strings_ne.dart';
+import 'app_strings_nl.dart';
+import 'app_strings_pt.dart';
+import 'app_strings_ro.dart';
+import 'app_strings_ru.dart';
+import 'app_strings_ta.dart';
+import 'app_strings_te.dart';
+import 'app_strings_th.dart';
+import 'app_strings_tr.dart';
+import 'app_strings_uk.dart';
+import 'app_strings_ur.dart';
+import 'app_strings_vi.dart';
+import 'app_strings_wo.dart';
+import 'app_strings_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +116,34 @@ abstract class AppStrings {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('az'),
+    Locale('de'),
+    Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
+    Locale('kn'),
+    Locale('ko'),
+    Locale('ne'),
+    Locale('nl'),
+    Locale('pt'),
+    Locale('ro'),
+    Locale('ru'),
+    Locale('ta'),
+    Locale('te'),
+    Locale('th'),
+    Locale('tr'),
+    Locale('uk'),
+    Locale('ur'),
+    Locale('vi'),
+    Locale('wo'),
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+  ];
 
   /// No description provided for @appName.
   ///
@@ -928,10 +979,16 @@ abstract class AppStrings {
   /// **'Day {day}, prayed'**
   String dayPrayed(int day);
 
+  /// The upcoming campaign's countdown when it starts tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts tomorrow'**
+  String get startsTomorrow;
+
   /// The upcoming campaign's countdown, on its card and the Pray tab.
   ///
   /// In en, this message translates to:
-  /// **'{days, plural, =1{Starts tomorrow} other{Starts in {days} days}}'**
+  /// **'{days, plural, other{Starts in {days} days}}'**
   String startsInDays(num days);
 
   /// No description provided for @campaignNotStartedTitle.
@@ -940,10 +997,16 @@ abstract class AppStrings {
   /// **'This campaign hasn’t started yet'**
   String get campaignNotStartedTitle;
 
+  /// [date] is when the campaign starts: tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'It starts on {date}, tomorrow. Its first prayer will be here that day.'**
+  String campaignNotStartedTomorrow(String date);
+
   /// [date] is when it starts, [days] how long until then.
   ///
   /// In en, this message translates to:
-  /// **'It starts on {date}, {days, plural, =1{tomorrow} other{in {days} days}}. Its first prayer will be here that day.'**
+  /// **'It starts on {date}, {days, plural, other{in {days} days}}. Its first prayer will be here that day.'**
   String campaignNotStartedBody(String date, num days);
 
   /// No description provided for @campaignNotStartedBodyUndated.
@@ -1490,18 +1553,103 @@ class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'az',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'kn',
+    'ko',
+    'ne',
+    'nl',
+    'pt',
+    'ro',
+    'ru',
+    'ta',
+    'te',
+    'th',
+    'tr',
+    'uk',
+    'ur',
+    'vi',
+    'wo',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppStringsDelegate old) => false;
 }
 
 AppStrings lookupAppStrings(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppStringsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppStringsAr();
+    case 'az':
+      return AppStringsAz();
+    case 'de':
+      return AppStringsDe();
     case 'en':
       return AppStringsEn();
+    case 'es':
+      return AppStringsEs();
+    case 'fr':
+      return AppStringsFr();
+    case 'hi':
+      return AppStringsHi();
+    case 'id':
+      return AppStringsId();
+    case 'it':
+      return AppStringsIt();
+    case 'kn':
+      return AppStringsKn();
+    case 'ko':
+      return AppStringsKo();
+    case 'ne':
+      return AppStringsNe();
+    case 'nl':
+      return AppStringsNl();
+    case 'pt':
+      return AppStringsPt();
+    case 'ro':
+      return AppStringsRo();
+    case 'ru':
+      return AppStringsRu();
+    case 'ta':
+      return AppStringsTa();
+    case 'te':
+      return AppStringsTe();
+    case 'th':
+      return AppStringsTh();
+    case 'tr':
+      return AppStringsTr();
+    case 'uk':
+      return AppStringsUk();
+    case 'ur':
+      return AppStringsUr();
+    case 'vi':
+      return AppStringsVi();
+    case 'wo':
+      return AppStringsWo();
+    case 'zh':
+      return AppStringsZh();
   }
 
   throw FlutterError(

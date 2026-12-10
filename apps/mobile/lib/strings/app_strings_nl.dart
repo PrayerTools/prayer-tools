@@ -1,0 +1,892 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Dutch Flemish (`nl`).
+class AppStringsNl extends AppStrings {
+  AppStringsNl([String locale = 'nl']) : super(locale);
+
+  @override
+  String get appName => 'Prayer.Tools';
+
+  @override
+  String get home => 'Start';
+
+  @override
+  String get pray => 'Bidden';
+
+  @override
+  String get campaigns => 'Campagnes';
+
+  @override
+  String nCampaigns(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count campagnes',
+      one: '1 campagne',
+      zero: 'Geen campagnes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCampaigns => 'Campagnes zoeken';
+
+  @override
+  String get prayerTimes => 'Gebedstijden';
+
+  @override
+  String get yourPrayerTimes => 'Uw gebedstijden';
+
+  @override
+  String get settings => 'Instellingen';
+
+  @override
+  String get language => 'Taal';
+
+  @override
+  String get retry => 'Opnieuw proberen';
+
+  @override
+  String get couldNotLoadCampaignsMessage => 'Kon de campagnes niet laden.';
+
+  @override
+  String get selectCampaign => 'Kies een campagne';
+
+  @override
+  String get deselect => 'Deselecteren';
+
+  @override
+  String get campaign => 'Campagne';
+
+  @override
+  String get couldNotLoadCampaignDetailsMessage =>
+      'Kon de campagnegegevens niet laden.';
+
+  @override
+  String get share => 'Delen';
+
+  @override
+  String get search => 'Zoeken';
+
+  @override
+  String get appearance => 'Weergave';
+
+  @override
+  String get themeSystem => 'Systeem';
+
+  @override
+  String get themeLight => 'Licht';
+
+  @override
+  String get themeDark => 'Donker';
+
+  @override
+  String get campaignsTab => 'Campagnes';
+
+  @override
+  String get pauseAndPray => 'Stil & bid';
+
+  @override
+  String get select => 'Selecteren';
+
+  @override
+  String get selected => 'Geselecteerd';
+
+  @override
+  String get yes => 'Ja';
+
+  @override
+  String get no => 'Nee';
+
+  @override
+  String get partial => 'Gedeeltelijk';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String nPeopleCommitted(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensen bidden',
+      one: '1 persoon bidt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get amen => 'Amen';
+
+  @override
+  String get noCampaignSelected =>
+      'Kies een campagne om te beginnen met bidden.';
+
+  @override
+  String get couldNotLoadPrayerContent => 'Kon het gebed niet laden.';
+
+  @override
+  String get noPrayerContentAvailable => 'Er is geen gebed voor deze dag.';
+
+  @override
+  String get prayerThankYouTitle => 'Bedankt voor uw gebed';
+
+  @override
+  String get prayedToday => 'Vandaag gebeden';
+
+  @override
+  String get pictureCreditLabel => 'Fotobron';
+
+  @override
+  String get clearSearchLabel => 'Zoekopdracht wissen';
+
+  @override
+  String get forwardLabel => 'Vooruit';
+
+  @override
+  String get prayerRecordedAnnouncement => 'Gebed vastgelegd';
+
+  @override
+  String prayingWithYou(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bidden nu',
+      one: '$count bidt nu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPrayerTime => 'Nieuwe gebedstijd';
+
+  @override
+  String get editPrayerTime => 'Gebedstijd bewerken';
+
+  @override
+  String signUpToPray(String name) {
+    return 'Wanneer gaat u bidden voor $name?';
+  }
+
+  @override
+  String prayerTimeNumber(int n) {
+    return 'Gebedstijd $n';
+  }
+
+  @override
+  String get addAnotherTime => 'Nog een tijd toevoegen';
+
+  @override
+  String get removeThisTime => 'Deze tijd verwijderen';
+
+  @override
+  String get timezone => 'Tijdzone';
+
+  @override
+  String get remindMeOnThisPhone => 'Herinner mij op deze telefoon';
+
+  @override
+  String get notificationsAreOff =>
+      'Meldingen staan uit, dus er verschijnt geen herinnering.';
+
+  @override
+  String get save => 'Opslaan';
+
+  @override
+  String get delete => 'Verwijderen';
+
+  @override
+  String get time => 'Tijd';
+
+  @override
+  String get daysOfWeek => 'Dagen van de week';
+
+  @override
+  String get everyDay => 'Elke dag';
+
+  @override
+  String get noDaysSelected => 'Geen dagen gekozen';
+
+  @override
+  String get changeNotSaved =>
+      'Een wijziging kon niet worden opgeslagen bij Prayer.Tools en is daarom ongedaan gemaakt.';
+
+  @override
+  String get prayerTimeNotSavedEnded =>
+      'Deze campagne is afgelopen, dus de gebedstijd is niet opgeslagen.';
+
+  @override
+  String monthlyOnDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: 'De ${day}e van elke maand',
+      one: 'De 1e van elke maand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyOnWeekday(String weekday) {
+    return 'Eerste $weekday van elke maand';
+  }
+
+  @override
+  String get onChosenDates => 'Op gekozen data';
+
+  @override
+  String get dayOfMonth => 'Dag van de maand';
+
+  @override
+  String get prayerLength => 'Hoe lang';
+
+  @override
+  String minutesLabel(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minuten',
+      one: '1 minuut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationTitle => 'Tijd om te bidden';
+
+  @override
+  String get reminderNotificationBody =>
+      'Open Prayer.Tools om met het gebed van vandaag te beginnen.';
+
+  @override
+  String get notifications => 'Meldingen';
+
+  @override
+  String get notificationsEnabledStatus =>
+      'Meldingen staan aan. Uw gebedsherinneringen worden bezorgd.';
+
+  @override
+  String get notificationsDisabledStatus =>
+      'Meldingen staan uit, dus uw gebedsherinneringen verschijnen niet.';
+
+  @override
+  String get notificationsHowToEnable =>
+      'Tik hieronder om de instellingen te openen en sta daar meldingen toe voor Prayer.Tools.';
+
+  @override
+  String get exactAlarmsDisabledStatus =>
+      'Exacte alarmen zijn niet toegestaan voor Prayer.Tools, dus uw gebedsherinneringen kunnen een paar minuten te laat komen.';
+
+  @override
+  String get allowExactAlarms => 'Exacte alarmen toestaan';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'Sta Prayer.Tools toe exacte alarmen te gebruiken, zodat uw gebedsherinneringen precies op tijd komen.';
+
+  @override
+  String get allow => 'Toestaan';
+
+  @override
+  String get notNow => 'Niet nu';
+
+  @override
+  String get enableNotifications => 'Meldingen inschakelen';
+
+  @override
+  String get openSettings => 'Instellingen openen';
+
+  @override
+  String get wizardWelcomeTitle => 'Welkom bij Prayer.Tools';
+
+  @override
+  String get wizardWelcomeBody =>
+      'Met Prayer.Tools bidt u mee in gebedscampagnes voor plaatsen en volken. We helpen u een campagne en een tijd om te bidden te kiezen.';
+
+  @override
+  String get wizardGetStarted => 'Aan de slag';
+
+  @override
+  String get wizardChooseCampaignTitle => 'Kies een campagne';
+
+  @override
+  String wizardConfirmCampaignTitle(String name) {
+    return 'Bidden voor $name?';
+  }
+
+  @override
+  String get wizardConfirmCampaignBody =>
+      'We laten u de gebeden van deze campagne zien. Kies daarna wanneer u gaat bidden. U kunt dit later wijzigen.';
+
+  @override
+  String get wizardPrayerTimeTitle => 'Kies een tijd om te bidden';
+
+  @override
+  String wizardPrayerTimeBody(String name) {
+    return 'Wanneer gaat u bidden voor $name? We kunnen u herinneren op deze telefoon.';
+  }
+
+  @override
+  String get back => 'Terug';
+
+  @override
+  String get continueLabel => 'Doorgaan';
+
+  @override
+  String get skip => 'Overslaan';
+
+  @override
+  String get enableNotificationsPromptBody =>
+      'Schakel meldingen in om deze berichten ook op uw telefoon te ontvangen.';
+
+  @override
+  String get enableNotificationsButton => 'Meldingen inschakelen';
+
+  @override
+  String get signUp => 'Aanmelden';
+
+  @override
+  String shareMessage(String name) {
+    return 'Bid met mij mee voor $name — download de Prayer.Tools-app:';
+  }
+
+  @override
+  String get shareLink => 'Link delen';
+
+  @override
+  String scanToPray(String name) {
+    return 'Scan om de app te downloaden en voor $name te bidden';
+  }
+
+  @override
+  String appVersion(String version) {
+    return 'Versie $version';
+  }
+
+  @override
+  String get previousDay => 'Vorige dag';
+
+  @override
+  String get nextDay => 'Volgende dag';
+
+  @override
+  String get pressBackAgainToExit => 'Druk nogmaals op terug om af te sluiten';
+
+  @override
+  String get notificationsEnabled => 'Meldingen ingeschakeld';
+
+  @override
+  String get notificationsDisabled => 'Meldingen uitgeschakeld';
+
+  @override
+  String get cancel => 'Annuleren';
+
+  @override
+  String get chooseCampaign => 'Kies een campagne';
+
+  @override
+  String get addAnotherCampaign => 'Nog een campagne toevoegen';
+
+  @override
+  String get moreActions => 'Meer acties';
+
+  @override
+  String campaignEndedTitle(String name) {
+    return '$name is afgelopen';
+  }
+
+  @override
+  String get campaignEndedThanks =>
+      'Bedankt voor uw gebed. Elk gebed dat u voor deze campagne hebt gebeden, is gehoord.';
+
+  @override
+  String prayersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gebeden',
+      one: '1 gebed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeHowItWent => 'Bekijk hoe het ging';
+
+  @override
+  String get clearFromHome => 'Van Start verwijderen';
+
+  @override
+  String get pastCampaigns => 'Eerdere campagnes';
+
+  @override
+  String get noPastCampaigns =>
+      'Campagnes waarvoor u hebt gebeden, staan hier zodra ze zijn afgelopen of u ermee bent gestopt.';
+
+  @override
+  String get showAsGrid => 'Als raster tonen';
+
+  @override
+  String get showAsCarousel => 'Als carrousel tonen';
+
+  @override
+  String removeCampaignTitle(String name) {
+    return 'Stoppen met bidden voor $name?';
+  }
+
+  @override
+  String get removeCampaignBody =>
+      'De campagne verdwijnt van uw startscherm. U kunt haar op elk moment weer toevoegen.';
+
+  @override
+  String lastPrayerTimeIntro(String name) {
+    return 'Dit is uw laatste gebedstijd voor $name.';
+  }
+
+  @override
+  String removeCampaignPrayerTimes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'De $count gebedstijden ervan worden verwijderd.',
+      one: 'De gebedstijd ervan wordt verwijderd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopPraying => 'Stoppen met bidden';
+
+  @override
+  String get noPrayerTimesYet => 'Nog geen gebedstijden';
+
+  @override
+  String get reminderCampaign => 'Campagne';
+
+  @override
+  String get sortEarliestFirst => 'Vroegste eerst';
+
+  @override
+  String get sortByCampaign => 'Per campagne';
+
+  @override
+  String get noCampaignsForPrayerTime =>
+      'Kies een campagne om u aan te melden voor een gebedstijd.';
+
+  @override
+  String reminderNotificationBodyForGroup(String name) {
+    return 'Open Prayer.Tools om voor $name te bidden.';
+  }
+
+  @override
+  String prayForNextGroup(String name) {
+    return 'Bid voor $name';
+  }
+
+  @override
+  String get map => 'Kaart';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get allLanguages => 'Alle talen';
+
+  @override
+  String get allStatuses => 'Alle statussen';
+
+  @override
+  String nSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geselecteerd',
+      one: '1 geselecteerd',
+      zero: 'Niets geselecteerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'Wissen';
+
+  @override
+  String get done => 'Klaar';
+
+  @override
+  String get clearFilters => 'Filters wissen';
+
+  @override
+  String get chooseDay => 'Kies een dag';
+
+  @override
+  String dayNumber(int day) {
+    return 'Dag $day';
+  }
+
+  @override
+  String dayOfTotal(int day, int total) {
+    return 'Dag $day van $total';
+  }
+
+  @override
+  String dayLocked(int day) {
+    return 'Dag $day, nog niet open';
+  }
+
+  @override
+  String dayPrayed(int day) {
+    return 'Dag $day, gebeden';
+  }
+
+  @override
+  String get startsTomorrow => 'Begint morgen';
+
+  @override
+  String startsInDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Begint over $days dagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignNotStartedTitle => 'Deze campagne is nog niet begonnen';
+
+  @override
+  String campaignNotStartedTomorrow(String date) {
+    return 'Ze begint op $date, morgen. Het eerste gebed staat hier op die dag.';
+  }
+
+  @override
+  String campaignNotStartedBody(String date, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'over $days dagen',
+    );
+    return 'Ze begint op $date, $_temp0. Het eerste gebed staat hier op die dag.';
+  }
+
+  @override
+  String get campaignNotStartedBodyUndated =>
+      'Het eerste gebed staat hier op de dag dat ze begint.';
+
+  @override
+  String get seeCampaignDetails => 'Bekijk de campagne';
+
+  @override
+  String campaignEndedNote(String date) {
+    return 'Deze campagne is afgelopen op $date. U kunt de gebeden nog steeds lezen.';
+  }
+
+  @override
+  String get campaignEndedNoteUndated =>
+      'Deze campagne is afgelopen. U kunt de gebeden nog steeds lezen.';
+
+  @override
+  String get campaignFinishedNote =>
+      'U hebt elke dag van deze campagne gebeden. U kunt de gebeden hier opnieuw lezen.';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get landingTab => 'Campagne';
+
+  @override
+  String get aboutTab => 'Over';
+
+  @override
+  String get campaignType => 'Type';
+
+  @override
+  String get allTypes => 'Alle types';
+
+  @override
+  String get templateRamadan => 'Ramadan';
+
+  @override
+  String get templateCrisis => 'Crisis';
+
+  @override
+  String get templateOngoing => 'Doorlopend';
+
+  @override
+  String get templateOther => 'Overig';
+
+  @override
+  String get stateUpcoming => 'Binnenkort';
+
+  @override
+  String get stateActive => 'Nu bezig';
+
+  @override
+  String get stateEnded => 'Afgelopen';
+
+  @override
+  String get campaignFinished => 'Voltooid';
+
+  @override
+  String get campaignUnavailable => 'Niet meer beschikbaar';
+
+  @override
+  String get removeCampaign => 'Verwijderen';
+
+  @override
+  String get prayerLanguage => 'Taal';
+
+  @override
+  String get prayerLanguageHint =>
+      'De taal waarin de app en de gebeden worden getoond. Een campagne waarvoor u een eigen taal hebt gekozen, houdt die taal.';
+
+  @override
+  String get sameAsApp => 'Zelfde als app';
+
+  @override
+  String get sortBy => 'Sorteren op';
+
+  @override
+  String get sortStartingSoonest => 'Begint het eerst';
+
+  @override
+  String get sortFurthestFromGoal => 'Verst van het doel';
+
+  @override
+  String get sortAlphabetical => 'A–Z';
+
+  @override
+  String startsOn(String date) {
+    return 'Begint op $date';
+  }
+
+  @override
+  String endedOn(String date) {
+    return 'Afgelopen op $date';
+  }
+
+  @override
+  String liveUntil(String date) {
+    return 'Nu bezig · tot $date';
+  }
+
+  @override
+  String get liveNow => 'Nu bezig';
+
+  @override
+  String get startAnyDay => 'Begin op elke dag';
+
+  @override
+  String goalPercent(num percent) {
+    return '$percent% van het doel';
+  }
+
+  @override
+  String get landingGoalTitle => 'Onze voortgang';
+
+  @override
+  String get landingWhyTitle => 'Waarom we bidden';
+
+  @override
+  String get landingAboutTitle => 'Over deze campagne';
+
+  @override
+  String get landingAboutTitleRamadan => 'Over de Ramadan';
+
+  @override
+  String get landingStoriesTitle => 'Verhalen';
+
+  @override
+  String get landingHowTitle => 'Hoe het werkt';
+
+  @override
+  String get landingSignupTitle => 'Meld u aan om te bidden';
+
+  @override
+  String get landingSignupIntro =>
+      'Kies een tijd om te bidden en ontvang herinneringen.';
+
+  @override
+  String get landingTodayTitle => 'Gebed van vandaag';
+
+  @override
+  String get continuePraying => 'Lees verder en bid';
+
+  @override
+  String get landingShareTitle => 'Nodig anderen uit om te bidden';
+
+  @override
+  String get landingShareBody =>
+      'Gebed groeit wanneer vrienden samen bidden. Deel deze campagne met iemand die met u mee wil bidden.';
+
+  @override
+  String get landingContactTitle => 'Neem contact op';
+
+  @override
+  String get landingContactBody =>
+      'Vragen over deze campagne, of een tikfout gevonden in de gebedsgids? Stuur ons een bericht.';
+
+  @override
+  String get landingSideNow => 'Ook nu bezig';
+
+  @override
+  String get landingSideSoon => 'Binnenkort';
+
+  @override
+  String get storyAnonymous => 'Anoniem';
+
+  @override
+  String signedUpSince(num count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sinds $date hebben $count mensen zich aangemeld',
+      one: 'Sinds $date heeft 1 persoon zich aangemeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutTogetherTitle => 'Waarom we samen bidden';
+
+  @override
+  String get aboutPrayerToolsTitle => 'Waarom Prayer.Tools';
+
+  @override
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools bestaat voor discipelschap door gebed. Gebed verandert de mensen en plaatsen waarvoor we bidden, en het verandert ons terwijl we bidden. We hebben gebedscampagnes gebouwd zodat iedereen die een volk, een plaats of een gebeurtenis op het hart draagt, anderen kan samenbrengen om te bidden, en hen kan helpen bidden op een manier die zowel bijbels als strategisch is.\n\nPrayer.Tools is gratis voor elke campagne. Het draait op een hemelse economie: mensen geven hun tijd, gaven en geld, zodat anderen deze middelen gratis kunnen gebruiken, zoals wij het ook om niet ontvangen hebben (Matteüs 10:8). Helpen deze middelen u om te bidden? Dan kunt u daar met een gift aan bijdragen.';
+
+  @override
+  String get betweenThanks => 'Bedankt voor uw gebed';
+
+  @override
+  String get betweenEnded => 'Deze campagne is afgelopen.';
+
+  @override
+  String get betweenResults => 'Eindresultaten';
+
+  @override
+  String betweenAgainTitle(String campaign) {
+    return '$campaign gaat opnieuw van start';
+  }
+
+  @override
+  String get betweenNotifyTitle =>
+      'Laat het mij weten als deze campagne opnieuw van start gaat';
+
+  @override
+  String get betweenNotifyButton => 'Houd mij op de hoogte';
+
+  @override
+  String nCommitments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mensen hebben gebeden',
+      one: '1 persoon heeft gebeden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openCampaign => 'Meer informatie';
+
+  @override
+  String get feedback => 'Feedback';
+
+  @override
+  String get sendFeedback => 'Feedback sturen';
+
+  @override
+  String get feedbackIntro =>
+      'Een probleem gezien of een idee? Laat het het team van Prayer.Tools weten.';
+
+  @override
+  String get feedbackProblem => 'Probleem';
+
+  @override
+  String get feedbackIdea => 'Idee';
+
+  @override
+  String get feedbackProblemLabel => 'Wat ging er mis?';
+
+  @override
+  String get feedbackIdeaLabel => 'Wat is uw idee?';
+
+  @override
+  String get feedbackYourName => 'Uw naam';
+
+  @override
+  String get feedbackYourEmail => 'Uw e-mailadres (optioneel)';
+
+  @override
+  String get feedbackEmailHint => 'Zodat we u kunnen antwoorden';
+
+  @override
+  String get feedbackSend => 'Versturen';
+
+  @override
+  String get feedbackScreenshot => 'Schermafbeelding van dit scherm';
+
+  @override
+  String get feedbackIncludeScreenshot => 'Schermafbeelding meesturen';
+
+  @override
+  String get feedbackScreenshotHint => 'Van het scherm waarop u was';
+
+  @override
+  String get feedbackDetailsIncluded =>
+      'Uw appversie, toesteltype en het scherm waarop u was, worden meegestuurd, zodat we het beter kunnen uitzoeken.';
+
+  @override
+  String get feedbackSent => 'Bedankt! Uw feedback is verstuurd.';
+
+  @override
+  String get feedbackOffline =>
+      'Kon uw feedback niet versturen. Controleer uw verbinding en probeer het opnieuw.';
+
+  @override
+  String get feedbackTooMany =>
+      'U hebt er in korte tijd meerdere verstuurd. Probeer het over een minuut opnieuw.';
+
+  @override
+  String get feedbackInvalidEmail => 'Controleer uw e-mailadres.';
+
+  @override
+  String get feedbackFailed =>
+      'Kon uw feedback niet versturen. Probeer het later opnieuw.';
+
+  @override
+  String prayedMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String prayedHours(int hours) {
+    return '$hours u';
+  }
+
+  @override
+  String prayedHoursMinutes(int hours, int minutes) {
+    return '$hours u $minutes min';
+  }
+
+  @override
+  String get landingHowStep1 => 'Meld u aan om te bidden';
+
+  @override
+  String get landingHowStep2 => 'Ontvang herinneringen';
+
+  @override
+  String get landingHowStep3 => 'Neem tijd voor gebed';
+
+  @override
+  String get landingHowStep4 => 'Ontmoet God terwijl u bidt';
+}

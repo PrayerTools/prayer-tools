@@ -1,0 +1,1720 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppStringsZh extends AppStrings {
+  AppStringsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appName => 'Prayer.Tools';
+
+  @override
+  String get home => '首页';
+
+  @override
+  String get pray => '祷告';
+
+  @override
+  String get campaigns => '活动';
+
+  @override
+  String nCampaigns(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个活动',
+      one: '1 个活动',
+      zero: '没有活动',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCampaigns => '搜索活动';
+
+  @override
+  String get prayerTimes => '祷告时间';
+
+  @override
+  String get yourPrayerTimes => '您的祷告时间';
+
+  @override
+  String get settings => '设置';
+
+  @override
+  String get language => '语言';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get couldNotLoadCampaignsMessage => '无法加载活动。';
+
+  @override
+  String get selectCampaign => '选择一个活动';
+
+  @override
+  String get deselect => '取消选择';
+
+  @override
+  String get campaign => '活动';
+
+  @override
+  String get couldNotLoadCampaignDetailsMessage => '无法加载活动详情。';
+
+  @override
+  String get share => '分享';
+
+  @override
+  String get search => '搜索';
+
+  @override
+  String get appearance => '外观';
+
+  @override
+  String get themeSystem => '跟随系统';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get campaignsTab => '活动';
+
+  @override
+  String get pauseAndPray => '停下来祷告';
+
+  @override
+  String get select => '选择';
+
+  @override
+  String get selected => '已选择';
+
+  @override
+  String get yes => '是';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get partial => '部分';
+
+  @override
+  String get status => '状态';
+
+  @override
+  String nPeopleCommitted(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人在祷告',
+      one: '1 人在祷告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get amen => '阿们';
+
+  @override
+  String get noCampaignSelected => '选择一个活动，开始祷告。';
+
+  @override
+  String get couldNotLoadPrayerContent => '无法加载祷告内容。';
+
+  @override
+  String get noPrayerContentAvailable => '这一天没有祷告内容。';
+
+  @override
+  String get prayerThankYouTitle => '感谢您的祷告';
+
+  @override
+  String get prayedToday => '今天已祷告';
+
+  @override
+  String get pictureCreditLabel => '图片来源';
+
+  @override
+  String get clearSearchLabel => '清除搜索';
+
+  @override
+  String get forwardLabel => '前进';
+
+  @override
+  String get prayerRecordedAnnouncement => '已记录祷告';
+
+  @override
+  String prayingWithYou(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人正在祷告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPrayerTime => '新的祷告时间';
+
+  @override
+  String get editPrayerTime => '编辑祷告时间';
+
+  @override
+  String signUpToPray(String name) {
+    return '您什么时候为 $name 祷告？';
+  }
+
+  @override
+  String prayerTimeNumber(int n) {
+    return '祷告时间 $n';
+  }
+
+  @override
+  String get addAnotherTime => '再添加一个时间';
+
+  @override
+  String get removeThisTime => '删除这个时间';
+
+  @override
+  String get timezone => '时区';
+
+  @override
+  String get remindMeOnThisPhone => '在这部手机上提醒我';
+
+  @override
+  String get notificationsAreOff => '通知已关闭，因此不会显示提醒。';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get delete => '删除';
+
+  @override
+  String get time => '时间';
+
+  @override
+  String get daysOfWeek => '星期几';
+
+  @override
+  String get everyDay => '每天';
+
+  @override
+  String get noDaysSelected => '未选择日期';
+
+  @override
+  String get changeNotSaved => '有一项更改未能保存到 Prayer.Tools，已撤销。';
+
+  @override
+  String get prayerTimeNotSavedEnded => '本活动已结束，因此祷告时间未保存。';
+
+  @override
+  String monthlyOnDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: '每月 $day 日',
+      one: '每月 1 日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyOnWeekday(String weekday) {
+    return '每月第一个$weekday';
+  }
+
+  @override
+  String get onChosenDates => '在选定的日期';
+
+  @override
+  String get dayOfMonth => '每月几号';
+
+  @override
+  String get prayerLength => '时长';
+
+  @override
+  String minutesLabel(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes 分钟',
+      one: '1 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationTitle => '祷告时间到了';
+
+  @override
+  String get reminderNotificationBody => '打开 Prayer.Tools，开始今天的祷告。';
+
+  @override
+  String get notifications => '通知';
+
+  @override
+  String get notificationsEnabledStatus => '通知已开启，您会收到祷告提醒。';
+
+  @override
+  String get notificationsDisabledStatus => '通知已关闭，因此不会显示您的祷告提醒。';
+
+  @override
+  String get notificationsHowToEnable => '点击下方打开设置，然后允许 Prayer.Tools 发送通知。';
+
+  @override
+  String get exactAlarmsDisabledStatus =>
+      'Prayer.Tools 未获准使用精确闹钟，因此您的祷告提醒可能会晚几分钟。';
+
+  @override
+  String get allowExactAlarms => '允许精确闹钟';
+
+  @override
+  String get exactAlarmsPromptBody => '为了让祷告提醒准时到达，请允许 Prayer.Tools 使用精确闹钟。';
+
+  @override
+  String get allow => '允许';
+
+  @override
+  String get notNow => '以后再说';
+
+  @override
+  String get enableNotifications => '开启通知';
+
+  @override
+  String get openSettings => '打开设置';
+
+  @override
+  String get wizardWelcomeTitle => '欢迎使用 Prayer.Tools';
+
+  @override
+  String get wizardWelcomeBody =>
+      'Prayer.Tools 帮助您参与为各地和各族群代祷的祷告活动。我们会帮您选择一个活动和一个祷告时间。';
+
+  @override
+  String get wizardGetStarted => '开始';
+
+  @override
+  String get wizardChooseCampaignTitle => '选择一个活动';
+
+  @override
+  String wizardConfirmCampaignTitle(String name) {
+    return '为 $name 祷告？';
+  }
+
+  @override
+  String get wizardConfirmCampaignBody =>
+      '我们会为您显示这个活动的祷告内容。接下来，选择您什么时候祷告。之后可以随时更改。';
+
+  @override
+  String get wizardPrayerTimeTitle => '选择一个祷告时间';
+
+  @override
+  String wizardPrayerTimeBody(String name) {
+    return '您什么时候为 $name 祷告？我们可以在这部手机上提醒您。';
+  }
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get continueLabel => '继续';
+
+  @override
+  String get skip => '跳过';
+
+  @override
+  String get enableNotificationsPromptBody => '开启通知，也能在手机上收到这些更新。';
+
+  @override
+  String get enableNotificationsButton => '开启通知';
+
+  @override
+  String get signUp => '报名';
+
+  @override
+  String shareMessage(String name) {
+    return '和我一起为 $name 祷告。下载 Prayer.Tools 应用程序：';
+  }
+
+  @override
+  String get shareLink => '分享链接';
+
+  @override
+  String scanToPray(String name) {
+    return '扫码下载应用程序，为 $name 祷告';
+  }
+
+  @override
+  String appVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get previousDay => '前一天';
+
+  @override
+  String get nextDay => '后一天';
+
+  @override
+  String get pressBackAgainToExit => '再按一次返回键退出';
+
+  @override
+  String get notificationsEnabled => '通知已开启';
+
+  @override
+  String get notificationsDisabled => '通知已关闭';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get chooseCampaign => '选择一个活动';
+
+  @override
+  String get addAnotherCampaign => '再添加一个活动';
+
+  @override
+  String get moreActions => '更多操作';
+
+  @override
+  String campaignEndedTitle(String name) {
+    return '$name 已结束';
+  }
+
+  @override
+  String get campaignEndedThanks => '感谢您的祷告。您为这个活动献上的每一个祷告，神都垂听了。';
+
+  @override
+  String prayersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次祷告',
+      one: '1 次祷告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeHowItWent => '查看活动成果';
+
+  @override
+  String get clearFromHome => '从首页移除';
+
+  @override
+  String get pastCampaigns => '往期活动';
+
+  @override
+  String get noPastCampaigns => '您参与祷告的活动结束后，或您离开活动后，会列在这里。';
+
+  @override
+  String get showAsGrid => '以网格显示';
+
+  @override
+  String get showAsCarousel => '以轮播显示';
+
+  @override
+  String removeCampaignTitle(String name) {
+    return '停止为 $name 祷告？';
+  }
+
+  @override
+  String get removeCampaignBody => '它会从您的首页移除。您可以随时再次添加。';
+
+  @override
+  String lastPrayerTimeIntro(String name) {
+    return '这是您为 $name 设定的最后一个祷告时间。';
+  }
+
+  @override
+  String removeCampaignPrayerTimes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '它的 $count 个祷告时间将被删除。',
+      one: '它的祷告时间将被删除。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopPraying => '停止祷告';
+
+  @override
+  String get noPrayerTimesYet => '还没有祷告时间';
+
+  @override
+  String get reminderCampaign => '活动';
+
+  @override
+  String get sortEarliestFirst => '最早的在前';
+
+  @override
+  String get sortByCampaign => '按活动';
+
+  @override
+  String get noCampaignsForPrayerTime => '选择一个活动，报名祷告时间。';
+
+  @override
+  String reminderNotificationBodyForGroup(String name) {
+    return '打开 Prayer.Tools，为 $name 祷告。';
+  }
+
+  @override
+  String prayForNextGroup(String name) {
+    return '为 $name 祷告';
+  }
+
+  @override
+  String get map => '地图';
+
+  @override
+  String get filters => '筛选';
+
+  @override
+  String get allLanguages => '所有语言';
+
+  @override
+  String get allStatuses => '所有状态';
+
+  @override
+  String nSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已选 $count 项',
+      one: '已选 1 项',
+      zero: '未选择',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => '清除';
+
+  @override
+  String get done => '完成';
+
+  @override
+  String get clearFilters => '清除筛选';
+
+  @override
+  String get chooseDay => '选择一天';
+
+  @override
+  String dayNumber(int day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String dayOfTotal(int day, int total) {
+    return '第 $day 天，共 $total 天';
+  }
+
+  @override
+  String dayLocked(int day) {
+    return '第 $day 天，尚未开放';
+  }
+
+  @override
+  String dayPrayed(int day) {
+    return '第 $day 天，已祷告';
+  }
+
+  @override
+  String get startsTomorrow => '明天开始';
+
+  @override
+  String startsInDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天后开始',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignNotStartedTitle => '本活动尚未开始';
+
+  @override
+  String campaignNotStartedTomorrow(String date) {
+    return '本活动将于 $date 开始，就在明天。第一篇祷告内容会在那天出现在这里。';
+  }
+
+  @override
+  String campaignNotStartedBody(String date, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '还有 $days 天',
+    );
+    return '本活动将于 $date 开始，$_temp0。第一篇祷告内容会在那天出现在这里。';
+  }
+
+  @override
+  String get campaignNotStartedBodyUndated => '第一篇祷告内容会在活动开始当天出现在这里。';
+
+  @override
+  String get seeCampaignDetails => '查看活动';
+
+  @override
+  String campaignEndedNote(String date) {
+    return '本活动已于 $date 结束。您仍可以阅读其中的祷告内容。';
+  }
+
+  @override
+  String get campaignEndedNoteUndated => '本活动已结束。您仍可以阅读其中的祷告内容。';
+
+  @override
+  String get campaignFinishedNote => '您已完成本活动每一天的祷告，可以在这里再次阅读。';
+
+  @override
+  String get details => '详情';
+
+  @override
+  String get landingTab => '活动';
+
+  @override
+  String get aboutTab => '关于';
+
+  @override
+  String get campaignType => '类型';
+
+  @override
+  String get allTypes => '所有类型';
+
+  @override
+  String get templateRamadan => '斋月';
+
+  @override
+  String get templateCrisis => '危机';
+
+  @override
+  String get templateOngoing => '长期';
+
+  @override
+  String get templateOther => '其他';
+
+  @override
+  String get stateUpcoming => '即将开始';
+
+  @override
+  String get stateActive => '正在进行';
+
+  @override
+  String get stateEnded => '已结束';
+
+  @override
+  String get campaignFinished => '已完成';
+
+  @override
+  String get campaignUnavailable => '已无法使用';
+
+  @override
+  String get removeCampaign => '移除';
+
+  @override
+  String get prayerLanguage => '语言';
+
+  @override
+  String get prayerLanguageHint => '应用程序及其祷告内容所用的语言。您为某个活动单独设定的语言会保持不变。';
+
+  @override
+  String get sameAsApp => '与应用程序相同';
+
+  @override
+  String get sortBy => '排序方式';
+
+  @override
+  String get sortStartingSoonest => '最快开始';
+
+  @override
+  String get sortFurthestFromGoal => '距离目标最远';
+
+  @override
+  String get sortAlphabetical => '按名称';
+
+  @override
+  String startsOn(String date) {
+    return '$date 开始';
+  }
+
+  @override
+  String endedOn(String date) {
+    return '已于 $date 结束';
+  }
+
+  @override
+  String liveUntil(String date) {
+    return '正在进行 · 至 $date';
+  }
+
+  @override
+  String get liveNow => '正在进行';
+
+  @override
+  String get startAnyDay => '随时可以开始';
+
+  @override
+  String goalPercent(num percent) {
+    return '已达目标的 $percent%';
+  }
+
+  @override
+  String get landingGoalTitle => '我们的进展';
+
+  @override
+  String get landingWhyTitle => '我们为何祷告';
+
+  @override
+  String get landingAboutTitle => '关于本活动';
+
+  @override
+  String get landingAboutTitleRamadan => '关于斋月';
+
+  @override
+  String get landingStoriesTitle => '见证故事';
+
+  @override
+  String get landingHowTitle => '如何运作';
+
+  @override
+  String get landingSignupTitle => '报名祷告';
+
+  @override
+  String get landingSignupIntro => '选择一个祷告时间，并接收提醒。';
+
+  @override
+  String get landingTodayTitle => '今日祷告';
+
+  @override
+  String get continuePraying => '继续阅读并祷告';
+
+  @override
+  String get landingShareTitle => '邀请别人一起祷告';
+
+  @override
+  String get landingShareBody => '朋友一起祷告，祷告就更兴旺。把本活动分享给愿意和您一起祷告的人吧。';
+
+  @override
+  String get landingContactTitle => '联系我们';
+
+  @override
+  String get landingContactBody => '对本活动有疑问，或在祷告指南中发现错别字？请给我们留言。';
+
+  @override
+  String get landingSideNow => '正在进行';
+
+  @override
+  String get landingSideSoon => '即将开始';
+
+  @override
+  String get storyAnonymous => '匿名';
+
+  @override
+  String signedUpSince(num count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '自 $date 起已有 $count 人报名',
+      one: '自 $date 起已有 1 人报名',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutTogetherTitle => '我们为何一起祷告';
+
+  @override
+  String get aboutPrayerToolsTitle => '为什么是 Prayer.Tools';
+
+  @override
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools 的存在是为了透过祷告造就门徒。祷告改变我们所代祷的人和地方，也在我们祷告的时候改变我们自己。我们建立祷告活动，是为了让每一个心里记挂某个族群、某个地方或某件事的人，都能召集别人一起祷告，并帮助他们以既合乎圣经又有策略的方式祷告。\n\nPrayer.Tools 对所有活动都是免费的。它靠着天国的经济运作：人们献上时间、技能和金钱，让别人可以白白使用这些工具，正如我们白白地得来（马太福音10章8节）。如果这些工具帮助了您祷告，您也可以通过奉献参与其中。';
+
+  @override
+  String get betweenThanks => '感谢您的祷告';
+
+  @override
+  String get betweenEnded => '本活动已结束。';
+
+  @override
+  String get betweenResults => '最终结果';
+
+  @override
+  String betweenAgainTitle(String campaign) {
+    return '$campaign 再次开始了';
+  }
+
+  @override
+  String get betweenNotifyTitle => '本活动再次举办时通知我';
+
+  @override
+  String get betweenNotifyButton => '通知我';
+
+  @override
+  String nCommitments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人参与了祷告',
+      one: '1 人参与了祷告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openCampaign => '了解更多';
+
+  @override
+  String get feedback => '反馈';
+
+  @override
+  String get sendFeedback => '发送反馈';
+
+  @override
+  String get feedbackIntro => '发现了问题，或有什么想法？请告诉 Prayer.Tools 团队。';
+
+  @override
+  String get feedbackProblem => '问题';
+
+  @override
+  String get feedbackIdea => '想法';
+
+  @override
+  String get feedbackProblemLabel => '出了什么问题？';
+
+  @override
+  String get feedbackIdeaLabel => '您有什么想法？';
+
+  @override
+  String get feedbackYourName => '您的名字';
+
+  @override
+  String get feedbackYourEmail => '您的电子邮箱（选填）';
+
+  @override
+  String get feedbackEmailHint => '方便我们回复您';
+
+  @override
+  String get feedbackSend => '发送';
+
+  @override
+  String get feedbackScreenshot => '当前屏幕的截图';
+
+  @override
+  String get feedbackIncludeScreenshot => '附上截图';
+
+  @override
+  String get feedbackScreenshotHint => '您刚才所在的屏幕';
+
+  @override
+  String get feedbackDetailsIncluded => '您的应用版本、设备型号和刚才所在的屏幕会一并发送，帮助我们查找问题。';
+
+  @override
+  String get feedbackSent => '谢谢！您的反馈已发送。';
+
+  @override
+  String get feedbackOffline => '无法发送反馈。请检查网络连接后重试。';
+
+  @override
+  String get feedbackTooMany => '您在短时间内发送了多条反馈。请一分钟后再试。';
+
+  @override
+  String get feedbackInvalidEmail => '请检查您的电子邮箱地址。';
+
+  @override
+  String get feedbackFailed => '无法发送反馈。请稍后再试。';
+
+  @override
+  String prayedMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String prayedHours(int hours) {
+    return '$hours 小时';
+  }
+
+  @override
+  String prayedHoursMinutes(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String get landingHowStep1 => '报名祷告';
+
+  @override
+  String get landingHowStep2 => '接收提醒';
+
+  @override
+  String get landingHowStep3 => '花时间祷告';
+
+  @override
+  String get landingHowStep4 => '在祷告中遇见神';
+}
+
+/// The translations for Chinese, using the Han script (`zh_Hant`).
+class AppStringsZhHant extends AppStringsZh {
+  AppStringsZhHant() : super('zh_Hant');
+
+  @override
+  String get appName => 'Prayer.Tools';
+
+  @override
+  String get home => '首頁';
+
+  @override
+  String get pray => '禱告';
+
+  @override
+  String get campaigns => '禱告活動';
+
+  @override
+  String nCampaigns(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個禱告活動',
+      one: '1 個禱告活動',
+      zero: '沒有禱告活動',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCampaigns => '搜尋禱告活動';
+
+  @override
+  String get prayerTimes => '禱告時間';
+
+  @override
+  String get yourPrayerTimes => '您的禱告時間';
+
+  @override
+  String get settings => '設定';
+
+  @override
+  String get language => '語言';
+
+  @override
+  String get retry => '重試';
+
+  @override
+  String get couldNotLoadCampaignsMessage => '無法載入禱告活動。';
+
+  @override
+  String get selectCampaign => '選擇一個禱告活動';
+
+  @override
+  String get deselect => '取消選擇';
+
+  @override
+  String get campaign => '禱告活動';
+
+  @override
+  String get couldNotLoadCampaignDetailsMessage => '無法載入禱告活動的詳細資料。';
+
+  @override
+  String get share => '分享';
+
+  @override
+  String get search => '搜尋';
+
+  @override
+  String get appearance => '外觀';
+
+  @override
+  String get themeSystem => '跟隨系統';
+
+  @override
+  String get themeLight => '淺色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get campaignsTab => '活動';
+
+  @override
+  String get pauseAndPray => '停下來禱告';
+
+  @override
+  String get select => '選擇';
+
+  @override
+  String get selected => '已選擇';
+
+  @override
+  String get yes => '是';
+
+  @override
+  String get no => '否';
+
+  @override
+  String get partial => '部分';
+
+  @override
+  String get status => '狀態';
+
+  @override
+  String nPeopleCommitted(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人在禱告',
+      one: '1 人在禱告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get amen => '阿們';
+
+  @override
+  String get noCampaignSelected => '選擇一個禱告活動，開始禱告。';
+
+  @override
+  String get couldNotLoadPrayerContent => '無法載入禱告內容。';
+
+  @override
+  String get noPrayerContentAvailable => '這一天沒有禱告內容。';
+
+  @override
+  String get prayerThankYouTitle => '感謝您的禱告';
+
+  @override
+  String get prayedToday => '今天已禱告';
+
+  @override
+  String get pictureCreditLabel => '圖片來源';
+
+  @override
+  String get clearSearchLabel => '清除搜尋';
+
+  @override
+  String get forwardLabel => '前進';
+
+  @override
+  String get prayerRecordedAnnouncement => '已記錄禱告';
+
+  @override
+  String prayingWithYou(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人正在禱告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPrayerTime => '新的禱告時間';
+
+  @override
+  String get editPrayerTime => '編輯禱告時間';
+
+  @override
+  String signUpToPray(String name) {
+    return '您什麼時候為 $name 禱告？';
+  }
+
+  @override
+  String prayerTimeNumber(int n) {
+    return '禱告時間 $n';
+  }
+
+  @override
+  String get addAnotherTime => '新增另一個時間';
+
+  @override
+  String get removeThisTime => '移除這個時間';
+
+  @override
+  String get timezone => '時區';
+
+  @override
+  String get remindMeOnThisPhone => '在這支手機上提醒我';
+
+  @override
+  String get notificationsAreOff => '通知已關閉，因此不會顯示提醒。';
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get delete => '刪除';
+
+  @override
+  String get time => '時間';
+
+  @override
+  String get daysOfWeek => '星期幾';
+
+  @override
+  String get everyDay => '每天';
+
+  @override
+  String get noDaysSelected => '未選擇日子';
+
+  @override
+  String get changeNotSaved => '有一項變更無法儲存到 Prayer.Tools，因此已復原。';
+
+  @override
+  String get prayerTimeNotSavedEnded => '此禱告活動已結束，因此未儲存禱告時間。';
+
+  @override
+  String monthlyOnDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: '每月 $day 日',
+      one: '每月 1 日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyOnWeekday(String weekday) {
+    return '每月第一個$weekday';
+  }
+
+  @override
+  String get onChosenDates => '在選定的日期';
+
+  @override
+  String get dayOfMonth => '每月幾號';
+
+  @override
+  String get prayerLength => '時長';
+
+  @override
+  String minutesLabel(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes 分鐘',
+      one: '1 分鐘',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationTitle => '禱告時間到了';
+
+  @override
+  String get reminderNotificationBody => '開啟 Prayer.Tools，開始今天的禱告。';
+
+  @override
+  String get notifications => '通知';
+
+  @override
+  String get notificationsEnabledStatus => '通知已開啟，您會收到禱告提醒。';
+
+  @override
+  String get notificationsDisabledStatus => '通知已關閉，因此不會顯示您的禱告提醒。';
+
+  @override
+  String get notificationsHowToEnable => '點選下方開啟設定，然後允許 Prayer.Tools 傳送通知。';
+
+  @override
+  String get exactAlarmsDisabledStatus =>
+      'Prayer.Tools 未獲准使用精確鬧鐘，因此您的禱告提醒可能會晚幾分鐘。';
+
+  @override
+  String get allowExactAlarms => '允許精確鬧鐘';
+
+  @override
+  String get exactAlarmsPromptBody => '為了讓禱告提醒準時送達，請允許 Prayer.Tools 使用精確鬧鐘。';
+
+  @override
+  String get allow => '允許';
+
+  @override
+  String get notNow => '以後再說';
+
+  @override
+  String get enableNotifications => '開啟通知';
+
+  @override
+  String get openSettings => '開啟設定';
+
+  @override
+  String get wizardWelcomeTitle => '歡迎使用 Prayer.Tools';
+
+  @override
+  String get wizardWelcomeBody =>
+      'Prayer.Tools 幫助您參與為各地和各族群代禱的禱告活動。我們會幫您選擇一個禱告活動和禱告時間。';
+
+  @override
+  String get wizardGetStarted => '開始';
+
+  @override
+  String get wizardChooseCampaignTitle => '選擇一個禱告活動';
+
+  @override
+  String wizardConfirmCampaignTitle(String name) {
+    return '為 $name 禱告？';
+  }
+
+  @override
+  String get wizardConfirmCampaignBody =>
+      '我們會為您顯示此禱告活動的禱告內容。接下來，請選擇您什麼時候禱告。之後可以隨時更改。';
+
+  @override
+  String get wizardPrayerTimeTitle => '選擇禱告時間';
+
+  @override
+  String wizardPrayerTimeBody(String name) {
+    return '您什麼時候為 $name 禱告？我們可以在這支手機上提醒您。';
+  }
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get continueLabel => '繼續';
+
+  @override
+  String get skip => '略過';
+
+  @override
+  String get enableNotificationsPromptBody => '開啟通知，也能在手機上收到這些消息。';
+
+  @override
+  String get enableNotificationsButton => '開啟通知';
+
+  @override
+  String get signUp => '報名';
+
+  @override
+  String shareMessage(String name) {
+    return '和我一起為 $name 禱告。下載 Prayer.Tools App：';
+  }
+
+  @override
+  String get shareLink => '分享連結';
+
+  @override
+  String scanToPray(String name) {
+    return '掃描下載 App，為 $name 禱告';
+  }
+
+  @override
+  String appVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get previousDay => '前一天';
+
+  @override
+  String get nextDay => '後一天';
+
+  @override
+  String get pressBackAgainToExit => '再按一次返回鍵即可離開';
+
+  @override
+  String get notificationsEnabled => '通知已開啟';
+
+  @override
+  String get notificationsDisabled => '通知已關閉';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get chooseCampaign => '選擇一個禱告活動';
+
+  @override
+  String get addAnotherCampaign => '新增另一個禱告活動';
+
+  @override
+  String get moreActions => '更多動作';
+
+  @override
+  String campaignEndedTitle(String name) {
+    return '$name 已結束';
+  }
+
+  @override
+  String get campaignEndedThanks => '感謝您的禱告。您為此禱告活動獻上的每一個禱告，神都垂聽了。';
+
+  @override
+  String prayersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次禱告',
+      one: '1 次禱告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeHowItWent => '查看活動成果';
+
+  @override
+  String get clearFromHome => '從首頁移除';
+
+  @override
+  String get pastCampaigns => '過去的禱告活動';
+
+  @override
+  String get noPastCampaigns => '您參與禱告的活動結束後，或您離開活動後，會列在這裡。';
+
+  @override
+  String get showAsGrid => '以格狀顯示';
+
+  @override
+  String get showAsCarousel => '以輪播顯示';
+
+  @override
+  String removeCampaignTitle(String name) {
+    return '停止為 $name 禱告？';
+  }
+
+  @override
+  String get removeCampaignBody => '它會從您的首頁移除。您可以隨時再次新增。';
+
+  @override
+  String lastPrayerTimeIntro(String name) {
+    return '這是您為 $name 設定的最後一個禱告時間。';
+  }
+
+  @override
+  String removeCampaignPrayerTimes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '它的 $count 個禱告時間將被刪除。',
+      one: '它的禱告時間將被刪除。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopPraying => '停止禱告';
+
+  @override
+  String get noPrayerTimesYet => '還沒有禱告時間';
+
+  @override
+  String get reminderCampaign => '禱告活動';
+
+  @override
+  String get sortEarliestFirst => '最早的在前';
+
+  @override
+  String get sortByCampaign => '依禱告活動';
+
+  @override
+  String get noCampaignsForPrayerTime => '選擇一個禱告活動，報名禱告時間。';
+
+  @override
+  String reminderNotificationBodyForGroup(String name) {
+    return '開啟 Prayer.Tools，為 $name 禱告。';
+  }
+
+  @override
+  String prayForNextGroup(String name) {
+    return '為 $name 禱告';
+  }
+
+  @override
+  String get map => '地圖';
+
+  @override
+  String get filters => '篩選';
+
+  @override
+  String get allLanguages => '所有語言';
+
+  @override
+  String get allStatuses => '所有狀態';
+
+  @override
+  String nSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已選擇 $count 項',
+      one: '已選擇 1 項',
+      zero: '未選擇',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => '清除';
+
+  @override
+  String get done => '完成';
+
+  @override
+  String get clearFilters => '清除篩選';
+
+  @override
+  String get chooseDay => '選擇一天';
+
+  @override
+  String dayNumber(int day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String dayOfTotal(int day, int total) {
+    return '第 $day 天，共 $total 天';
+  }
+
+  @override
+  String dayLocked(int day) {
+    return '第 $day 天，尚未開放';
+  }
+
+  @override
+  String dayPrayed(int day) {
+    return '第 $day 天，已禱告';
+  }
+
+  @override
+  String get startsTomorrow => '明天開始';
+
+  @override
+  String startsInDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天後開始',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignNotStartedTitle => '此禱告活動尚未開始';
+
+  @override
+  String campaignNotStartedTomorrow(String date) {
+    return '此禱告活動將於 $date 開始，就在明天。第一篇禱告內容會在那天出現在這裡。';
+  }
+
+  @override
+  String campaignNotStartedBody(String date, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '還有 $days 天',
+    );
+    return '此禱告活動將於 $date 開始，$_temp0。第一篇禱告內容會在那天出現在這裡。';
+  }
+
+  @override
+  String get campaignNotStartedBodyUndated => '第一篇禱告內容會在活動開始當天出現在這裡。';
+
+  @override
+  String get seeCampaignDetails => '查看禱告活動';
+
+  @override
+  String campaignEndedNote(String date) {
+    return '此禱告活動已於 $date 結束。您仍可以閱讀其中的禱告內容。';
+  }
+
+  @override
+  String get campaignEndedNoteUndated => '此禱告活動已結束。您仍可以閱讀其中的禱告內容。';
+
+  @override
+  String get campaignFinishedNote => '您已完成此禱告活動每一天的禱告，可以在這裡再次閱讀。';
+
+  @override
+  String get details => '詳細資料';
+
+  @override
+  String get landingTab => '活動';
+
+  @override
+  String get aboutTab => '關於';
+
+  @override
+  String get campaignType => '類型';
+
+  @override
+  String get allTypes => '所有類型';
+
+  @override
+  String get templateRamadan => '齋月';
+
+  @override
+  String get templateCrisis => '危機';
+
+  @override
+  String get templateOngoing => '長期';
+
+  @override
+  String get templateOther => '其他';
+
+  @override
+  String get stateUpcoming => '即將開始';
+
+  @override
+  String get stateActive => '進行中';
+
+  @override
+  String get stateEnded => '已結束';
+
+  @override
+  String get campaignFinished => '已完成';
+
+  @override
+  String get campaignUnavailable => '已無法使用';
+
+  @override
+  String get removeCampaign => '移除';
+
+  @override
+  String get prayerLanguage => '語言';
+
+  @override
+  String get prayerLanguageHint => 'App 及其禱告內容所使用的語言。您為某個禱告活動單獨設定的語言會保持不變。';
+
+  @override
+  String get sameAsApp => '與 App 相同';
+
+  @override
+  String get sortBy => '排序方式';
+
+  @override
+  String get sortStartingSoonest => '最快開始';
+
+  @override
+  String get sortFurthestFromGoal => '距離目標最遠';
+
+  @override
+  String get sortAlphabetical => '依名稱';
+
+  @override
+  String startsOn(String date) {
+    return '$date 開始';
+  }
+
+  @override
+  String endedOn(String date) {
+    return '已於 $date 結束';
+  }
+
+  @override
+  String liveUntil(String date) {
+    return '進行中 · 至 $date';
+  }
+
+  @override
+  String get liveNow => '進行中';
+
+  @override
+  String get startAnyDay => '隨時可以開始';
+
+  @override
+  String goalPercent(num percent) {
+    return '已達目標的 $percent%';
+  }
+
+  @override
+  String get landingGoalTitle => '我們的進度';
+
+  @override
+  String get landingWhyTitle => '我們為何禱告';
+
+  @override
+  String get landingAboutTitle => '關於此禱告活動';
+
+  @override
+  String get landingAboutTitleRamadan => '關於齋月';
+
+  @override
+  String get landingStoriesTitle => '見證分享';
+
+  @override
+  String get landingHowTitle => '如何運作';
+
+  @override
+  String get landingSignupTitle => '報名禱告';
+
+  @override
+  String get landingSignupIntro => '選擇一個禱告時間，並接收提醒。';
+
+  @override
+  String get landingTodayTitle => '今日禱告';
+
+  @override
+  String get continuePraying => '繼續閱讀並禱告';
+
+  @override
+  String get landingShareTitle => '邀請他人一起禱告';
+
+  @override
+  String get landingShareBody => '朋友們一起禱告，禱告就會不斷擴展。把這個禱告活動分享給願意和您一起禱告的人。';
+
+  @override
+  String get landingContactTitle => '聯絡我們';
+
+  @override
+  String get landingContactBody => '對此禱告活動有疑問，或在禱告指引中發現錯字嗎？請傳訊息給我們。';
+
+  @override
+  String get landingSideNow => '同時進行中';
+
+  @override
+  String get landingSideSoon => '即將開始';
+
+  @override
+  String get storyAnonymous => '匿名';
+
+  @override
+  String signedUpSince(num count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '自 $date 起已有 $count 人報名',
+      one: '自 $date 起已有 1 人報名',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutTogetherTitle => '我們為何一起禱告';
+
+  @override
+  String get aboutPrayerToolsTitle => '為什麼是 Prayer.Tools';
+
+  @override
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools 的存在是為了透過禱告造就門徒。禱告改變我們所代禱的人和地方，也在我們禱告時改變我們自己。我們建立禱告活動，好讓每一位心中記掛某個族群、地方或事件的人，都能召聚別人一起禱告，並幫助他們以合乎聖經又有策略的方式禱告。\n\nPrayer.Tools 對每個禱告活動都是免費的。它靠著天國的經濟運作：有人擺上時間、技能和金錢，讓別人可以白白使用這些工具，正如我們白白地得來（馬太福音10章8節）。如果這些工具幫助您禱告，您也可以藉著奉獻參與其中。';
+
+  @override
+  String get betweenThanks => '感謝您的禱告';
+
+  @override
+  String get betweenEnded => '此禱告活動已結束。';
+
+  @override
+  String get betweenResults => '最終結果';
+
+  @override
+  String betweenAgainTitle(String campaign) {
+    return '$campaign 再次舉辦';
+  }
+
+  @override
+  String get betweenNotifyTitle => '此禱告活動再次舉辦時通知我';
+
+  @override
+  String get betweenNotifyButton => '通知我';
+
+  @override
+  String nCommitments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人參與禱告',
+      one: '1 人參與禱告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openCampaign => '了解更多';
+
+  @override
+  String get feedback => '意見回饋';
+
+  @override
+  String get sendFeedback => '傳送意見回饋';
+
+  @override
+  String get feedbackIntro => '發現了問題，或有什麼想法？請告訴 Prayer.Tools 團隊。';
+
+  @override
+  String get feedbackProblem => '問題';
+
+  @override
+  String get feedbackIdea => '想法';
+
+  @override
+  String get feedbackProblemLabel => '出了什麼問題？';
+
+  @override
+  String get feedbackIdeaLabel => '您有什麼想法？';
+
+  @override
+  String get feedbackYourName => '您的名字';
+
+  @override
+  String get feedbackYourEmail => '您的電子郵件（選填）';
+
+  @override
+  String get feedbackEmailHint => '方便我們回覆您';
+
+  @override
+  String get feedbackSend => '送出';
+
+  @override
+  String get feedbackScreenshot => '此畫面的螢幕截圖';
+
+  @override
+  String get feedbackIncludeScreenshot => '附上螢幕截圖';
+
+  @override
+  String get feedbackScreenshotHint => '您剛才所在的畫面';
+
+  @override
+  String get feedbackDetailsIncluded => '您的 App 版本、裝置型號和剛才所在的畫面會一併送出，幫助我們查明問題。';
+
+  @override
+  String get feedbackSent => '謝謝！您的意見回饋已送出。';
+
+  @override
+  String get feedbackOffline => '無法送出您的意見回饋。請檢查網路連線後再試一次。';
+
+  @override
+  String get feedbackTooMany => '您在短時間內送出了多則回饋。請一分鐘後再試。';
+
+  @override
+  String get feedbackInvalidEmail => '請檢查您的電子郵件地址。';
+
+  @override
+  String get feedbackFailed => '無法送出您的意見回饋。請稍後再試。';
+
+  @override
+  String prayedMinutes(int minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String prayedHours(int hours) {
+    return '$hours 小時';
+  }
+
+  @override
+  String prayedHoursMinutes(int hours, int minutes) {
+    return '$hours 小時 $minutes 分鐘';
+  }
+
+  @override
+  String get landingHowStep1 => '報名禱告';
+
+  @override
+  String get landingHowStep2 => '接收提醒';
+
+  @override
+  String get landingHowStep3 => '花時間禱告';
+
+  @override
+  String get landingHowStep4 => '在禱告中遇見神';
+}

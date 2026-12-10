@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'locale_controller.dart';
+
 import 'package:intl/intl.dart' as intl;
 
 import '../strings/app_strings.dart';
@@ -30,8 +33,9 @@ String fullWeekdayLabel(BuildContext context, int weekday) {
   // 2024-01-01 is a Monday, so the day-of-month lines up with DateTime's
   // weekday numbering (1=Mon ... 7=Sun).
   final date = DateTime(2024, 1, weekday);
-  return intl.DateFormat.EEEE(Localizations.localeOf(context).toString())
-      .format(date);
+  return intl.DateFormat.EEEE(
+    dateLocaleOf(Localizations.localeOf(context).toString()),
+  ).format(date);
 }
 
 /// When [t] falls, in a few words: "Every day", "M · W · F", "15th of each

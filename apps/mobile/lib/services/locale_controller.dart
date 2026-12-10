@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
+import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 
 import '../strings/app_strings.dart';
@@ -81,3 +82,9 @@ class _FallbackDelegate<T> extends LocalizationsDelegate<T> {
   @override
   Type get type => T;
 }
+
+/// The locale to format dates in for the app's text locale [name] (`fr`,
+/// `zh_Hant`): its own where the intl package has its formats, else English
+/// (Wolof has none).
+String dateLocaleOf(String name) =>
+    intl.DateFormat.localeExists(name) ? name : defaultLocale.languageCode;

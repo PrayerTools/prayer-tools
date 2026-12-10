@@ -62,8 +62,7 @@
   "@prayingWithYou": {
     "placeholders": {
       "count": {
-        "type": "num",
-        "format": "compact"
+        "type": "num"
       }
     }
   },
@@ -324,7 +323,11 @@
       }
     }
   },
-  "startsInDays": "{days, plural, =1{Starts tomorrow} other{Starts in {days} days}}",
+  "startsTomorrow": "Starts tomorrow",
+  "@startsTomorrow": {
+    "description": "The upcoming campaign's countdown when it starts tomorrow."
+  },
+  "startsInDays": "{days, plural, other{Starts in {days} days}}",
   "@startsInDays": {
     "description": "The upcoming campaign's countdown, on its card and the Pray tab.",
     "placeholders": {
@@ -334,7 +337,16 @@
     }
   },
   "campaignNotStartedTitle": "This campaign hasn’t started yet",
-  "campaignNotStartedBody": "It starts on {date}, {days, plural, =1{tomorrow} other{in {days} days}}. Its first prayer will be here that day.",
+  "campaignNotStartedTomorrow": "It starts on {date}, tomorrow. Its first prayer will be here that day.",
+  "@campaignNotStartedTomorrow": {
+    "description": "[date] is when the campaign starts: tomorrow.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignNotStartedBody": "It starts on {date}, {days, plural, other{in {days} days}}. Its first prayer will be here that day.",
   "@campaignNotStartedBody": {
     "description": "[date] is when it starts, [days] how long until then.",
     "placeholders": {
