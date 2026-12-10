@@ -24,6 +24,29 @@ const EXAMPLE_STORIES = [
   <section :data-pt-section="props.customId ? undefined : props.section" :data-pt-custom="props.customId" class="rounded-xl border-2 border-dashed border-stone-300 bg-stone-100 p-6 text-stone-600" dir="ltr">
     <h2 class="text-2xl font-bold text-stone-500">{{ props.title }}</h2>
     <p class="mt-2 text-sm">{{ HINTS[props.section] }}</p>
+    <!-- The shape of a day's prayer content: a heading, text, a Scripture passage and the button to keep praying. -->
+    <div v-if="props.section === 'today'" class="mt-4 overflow-hidden rounded-xl border border-stone-200 bg-white opacity-70" aria-hidden="true">
+      <div class="space-y-3 px-5 pt-6 pb-6 sm:px-8">
+        <div class="h-5 w-2/5 rounded bg-stone-300" />
+        <div class="space-y-2">
+          <div class="h-3 w-full rounded bg-stone-200" />
+          <div class="h-3 w-11/12 rounded bg-stone-200" />
+          <div class="h-3 w-4/5 rounded bg-stone-200" />
+        </div>
+        <div class="space-y-2 border-s-4 border-stone-300 ps-4">
+          <div class="h-3 w-5/6 rounded bg-stone-200" />
+          <div class="h-3 w-2/3 rounded bg-stone-200" />
+          <div class="h-2.5 w-1/4 rounded bg-stone-300" />
+        </div>
+        <div class="space-y-2">
+          <div class="h-3 w-full rounded bg-stone-200" />
+          <div class="h-3 w-3/4 rounded bg-stone-200" />
+        </div>
+      </div>
+      <div class="flex justify-center border-t border-stone-200 px-5 py-5">
+        <div class="h-10 w-48 rounded-md bg-stone-300" />
+      </div>
+    </div>
     <div v-if="props.section === 'stories'" class="mt-4 grid gap-4 sm:grid-cols-2 opacity-70">
       <figure v-for="(s, i) in EXAMPLE_STORIES" :key="i" class="m-0 rounded-xl bg-white border border-stone-200 p-5">
         <span class="mb-2 inline-block rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600">Example</span>

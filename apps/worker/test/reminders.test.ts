@@ -5,6 +5,8 @@ import { suppress } from '@prayertools/shared/email/suppression'
 import { emailHash } from '@prayertools/shared/tokens'
 import { parseLink } from '@prayertools/shared/links'
 import { runReminderSweep } from '../src/reminders'
+import { insertCommitment } from '@prayertools/shared/subscriptions'
+import { addDays, localDateOf, todayIn } from '@prayertools/shared/dates'
 import { addCommitment, cleanup, closeEnv, createCampaign, createSite, createSubscriber, mailsTo, testCtx, testEnv, type TestEnv } from './helpers'
 
 let env: TestEnv
@@ -230,6 +232,31 @@ describe('reminder sweep', () => {
     expect(mailsTo(ctx.mails, done.email)).toHaveLength(0)
     expect((await commitmentRow(orgId, onEntry)).next_reminder_utc).not.toBeNull()
     expect((await commitmentRow(orgId, finished)).next_reminder_utc).toBeNull()
+  })
+
+  it('holds a personal-start reminder until the campaign start date for someone who signed up before it', async () => {
+    const { orgId } = await createSite(env)
+    const tz = 'America/New_York'
+    const start = addDays(todayIn(tz), 5)
+    const campaignId = await createCampaign(env, orgId, { startMode: 'join', endMode: 'days', lengthDays: 4, startDate: start, timezone: tz })
+    const { subscriptionId, email } = await createSubscriber(env, orgId, campaignId)
+    const commitment = await withOrg(env.app, orgId, async (tx) => {
+      const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', subscriptionId).executeTakeFirstOrThrow()
+      const campaign = await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow()
+      return await insertCommitment(tx, sub, campaign, { time: '07:00', timezone: tz })
+    })
+    const first = commitment.next_reminder_utc!
+    expect(localDateOf(first, tz)).toBe(start)
+
+    const ctx = testCtx(env)
+    ctx.setNow(new Date(Date.now() + 86_400_000))
+    await runReminderSweep(ctx, ctx.log)
+    expect(mailsTo(ctx.mails, email)).toHaveLength(0)
+
+    ctx.setNow(new Date(first.getTime() + 30_000))
+    await runReminderSweep(ctx, ctx.log)
+    expect(mailsTo(ctx.mails, email)).toHaveLength(1)
+    expect(mailsTo(ctx.mails, email)[0]!.text).toContain('/pray/1')
   })
 
   it('skips the personal-start reminder on a day the person already moved forward', async () => {

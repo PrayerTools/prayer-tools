@@ -1,5 +1,5 @@
-import { SETUP_DEFAULTS, suggestedStartDate } from '@prayertools/shared/setup'
-import { addDays, todayIn } from '@prayertools/shared/dates'
+import { monthlyStartDate, SETUP_DEFAULTS, suggestedStartDate } from '@prayertools/shared/setup'
+import { addDays, addMonths, todayIn } from '@prayertools/shared/dates'
 import type { SitePlaceWording } from '@prayertools/shared/place'
 import type { PersonalTemplateSetup } from '@prayertools/shared/db/schema'
 import type { SetupDraft } from '../components/PtSetupForm.vue'
@@ -85,7 +85,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
     if (!t) return
     d.setup = { ...d.setup, ...(t.setup as Partial<SetupDraft>) }
     if (t.setup.length_days && d.setup.start_mode === 'date') d.setup.length_days = null
-    const start = d.setup.start_mode === 'date' ? suggestedStartDate(key, todayIn(d.timezone)) : null
+    const start = suggestedStartDate(key, todayIn(d.timezone))
     if (start) d.setup.start_date = start
     if (!d.name.trim() || d.name === suggestedName.value) {
       suggestedName.value = templateName(key, start)
@@ -122,6 +122,23 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
     if (!draft.value.setup.end_date) fillEndDate()
   })
 
+  // A dated campaign the template gave no dates starts tomorrow (a monthly one
+  // on the 1st of a month) and runs for the template's length, or 30 days (two
+  // months for a monthly one), until the champion chooses its dates.
+  const STARTING_DAYS = 30
+  function fillStartingDates() {
+    const d = draft.value
+    if (d.setup.start_mode !== 'date') return
+    const tomorrow = addDays(todayIn(d.timezone), 1)
+    if (!d.setup.start_date) d.setup.start_date = d.setup.cadence === 'monthly' ? monthlyStartDate(tomorrow, tomorrow) : tomorrow
+    if (d.setup.end_mode !== 'date' || d.setup.end_date) return
+    fillEndDate()
+    if (d.setup.end_date) return
+    d.setup.end_date = d.setup.cadence === 'monthly'
+      ? addDays(addMonths(d.setup.start_date, 2), -1)
+      : addDays(d.setup.start_date, STARTING_DAYS - 1)
+  }
+
   // The campaign routes' request body. A relaunch without an end date leaves
   // it to the server, which keeps the previous campaign's length.
   function toBody(): Record<string, unknown> {
@@ -143,5 +160,5 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
     return body
   }
 
-  return { draft, fillFrom, chooseTemplate, choosePersonalTemplate, toBody }
+  return { draft, fillFrom, chooseTemplate, choosePersonalTemplate, fillStartingDates, toBody }
 }

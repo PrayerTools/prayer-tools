@@ -2,7 +2,7 @@
 import type { PageView } from '~~/shared/view'
 
 defineProps<{ page: Extract<PageView, { kind: 'about' }> }>()
-const { site, link, aboutTitle } = useSite()
+const { site, link, aboutTitle, st } = useSite()
 const { t } = useI18n()
 const name = computed(() => site.value.campaign?.name ?? site.value.name)
 useHead({ title: () => `${t('nav.about')} · ${name.value}` })
@@ -24,14 +24,14 @@ useHead({ title: () => `${t('nav.about')} · ${name.value}` })
       </section>
 
       <section v-if="page.together" aria-labelledby="together-title" class="text-center">
-        <LandingHeading :title="t('about.together_title')" title-id="together-title" />
+        <LandingHeading :title="st('about.together_title')" title-id="together-title" />
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div dir="auto" :lang="site.lang" class="pt-content pt-centered mx-auto max-w-prose" v-html="page.together" />
       </section>
 
-      <section aria-labelledby="prayertools-title" class="text-center">
-        <LandingHeading :title="t('about.prayertools_title')" title-id="prayertools-title" />
-        <p class="mx-auto max-w-prose whitespace-pre-line text-lg leading-[1.75] text-stone-800">{{ t('about.prayertools_body') }}</p>
+      <section v-if="page.prayertools" aria-labelledby="prayertools-title" class="text-center">
+        <LandingHeading :title="st('about.prayertools_title')" title-id="prayertools-title" />
+        <p class="mx-auto max-w-prose whitespace-pre-line text-lg leading-[1.75] text-stone-800">{{ st('about.prayertools_body') }}</p>
         <UButton :href="site.donateUrl" variant="outline" icon="i-lucide-heart" :label="t('footer.give')" class="mt-6" />
       </section>
 

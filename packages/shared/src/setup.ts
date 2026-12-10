@@ -82,10 +82,12 @@ export const TEMPLATES: readonly CampaignTemplate[] = [
     hiddenSections: [],
     cta: 'none'
   },
+  // Fixed dates by default; the champion can make it start anytime, so each
+  // person begins at day 1 however many days after the start they find it.
   {
     key: 'disaster_4',
     setup: { start_mode: 'date', end_mode: 'date', length_days: 4, cadence: 'daily' },
-    open: ['start_date', 'goal', 'track_time'],
+    open: ['start_mode', 'start_date', 'goal', 'track_time'],
     topics: ['crisis'],
     hiddenSections: ['stories'],
     cta: 'next_campaign'
@@ -93,7 +95,7 @@ export const TEMPLATES: readonly CampaignTemplate[] = [
   {
     key: 'anytime',
     setup: { start_mode: 'join', end_mode: 'days', length_days: null, cadence: 'daily' },
-    open: ['cadence', 'goal', 'track_time'],
+    open: ['start_date', 'cadence', 'goal', 'track_time'],
     topics: [],
     hiddenSections: [],
     cta: 'none'
@@ -111,7 +113,7 @@ export const RAMADAN_START_DATES = [
 ] as const
 
 // Start date a template suggests, on or after `today`; null when it has none.
-// A 4-day crisis campaign starts tomorrow, leaving a day to prepare its content.
+// A crisis campaign starts tomorrow, leaving a day to prepare its content.
 export function suggestedStartDate(key: string, today: string): string | null {
   if (key === 'disaster_4') return addDays(today, 1)
   if (key !== 'ramadan') return null
@@ -171,7 +173,6 @@ export function applyTemplate(key: string | CampaignTemplate, chosen: Partial<Se
   if (merged.start_mode === 'join' && merged.end_mode === 'date') merged.end_mode = 'days'
   if (merged.end_mode !== 'days') merged.length_days = null
   if (merged.end_mode !== 'date') merged.end_date = null
-  if (merged.start_mode === 'join') merged.start_date = null
   return merged
 }
 
@@ -184,6 +185,8 @@ export function validateSetup(a: SetupAnswers, kind: CampaignKind | null = null)
   if (!GOALS.includes(a.goal)) errors.push('goal')
   if (!CADENCES.includes(a.cadence)) errors.push('cadence')
   if (a.start_mode === 'date' && !isIsoDate(a.start_date)) errors.push('start_date')
+  // A personal-start campaign may have a start date: nobody begins before it.
+  if (a.start_mode === 'join' && a.start_date !== null && !isIsoDate(a.start_date)) errors.push('start_date')
   if (a.start_mode === 'date' && a.end_mode === 'days') errors.push('end_mode')
   if (a.start_mode === 'join' && a.end_mode === 'date') errors.push('end_mode')
   if (a.end_mode === 'date') {
@@ -239,7 +242,7 @@ export type CampaignStatus = 'upcoming' | 'active' | 'ended'
 export function campaignStatus(c: CampaignDates, now: Date = new Date()): CampaignStatus {
   if (c.ended_at) return 'ended'
   const today = todayIn(c.timezone, now)
-  if (c.start_mode === 'date' && c.start_date && today < c.start_date) return 'upcoming'
+  if (c.start_date && today < c.start_date) return 'upcoming'
   if (c.end_mode === 'date' && c.end_date && today > c.end_date) return 'ended'
   return 'active'
 }

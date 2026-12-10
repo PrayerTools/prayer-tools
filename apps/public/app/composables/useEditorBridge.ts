@@ -9,14 +9,18 @@ interface EditorMessage {
   branding?: unknown
   brand?: unknown
   strings?: unknown
+  campaign?: unknown
+  languages?: unknown
   section?: string
   id?: string
+  // A part of a section or of the site header, such as the title or the logo.
+  part?: string
   afterRender?: boolean
 }
 
 // Inside the admin landing-page editor's frame: renders the editor's unsaved
 // changes, outlines sections on hover and tells the editor which section was
-// clicked. Links and forms do nothing in the frame.
+// clicked. The editor can outline a part (`data-pt-part`) instead of a section. Links and forms do nothing in the frame.
 export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
   if (import.meta.server) return
   const admin = view.value?.host === 'site' ? view.value.site.editor?.adminOrigin : null
@@ -36,7 +40,7 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
       const next = await $fetch<ViewResponse>('/api/editor/view', {
         method: 'POST',
         query: { pt_edit: token },
-        body: { path: location.pathname, landing: msg.landing, description: msg.description, branding: msg.branding, brand: msg.brand, strings: msg.strings }
+        body: { path: location.pathname, landing: msg.landing, description: msg.description, branding: msg.branding, brand: msg.brand, strings: msg.strings, campaign: msg.campaign, languages: msg.languages }
       })
       if (n === seq) {
         view.value = next
@@ -53,17 +57,24 @@ export function useEditorBridge(view: Ref<ViewResponse | undefined>) {
   // The selected section keeps its outline through re-renders: a style rule
   // targets it by attribute instead of a class on the element.
   let selectedStyle: HTMLStyleElement | null = null
-  function selectorFor(section: string | undefined, id: string | undefined) {
+  function selectorFor(section: string | undefined, id: string | undefined, part?: string) {
+    if (part) return `[data-pt-part="${CSS.escape(part)}"]`
     return id ? `[data-pt-custom="${CSS.escape(id)}"]` : `[data-pt-section="${CSS.escape(section ?? '')}"]`
   }
-  function markSelected(selector: string) {
+  // The editor's yellow (amber-400), the color of the open section in the
+  // admin beside the frame. A section is outlined inside its edges; a part,
+  // which may be a line of text on a photo or the brand color, just outside
+  // with a glow.
+  function markSelected(selector: string, part = false) {
     selectedStyle ??= document.head.appendChild(document.createElement('style'))
-    selectedStyle.textContent = `.pt-editor ${selector} { outline: 3px solid #6366f1; outline-offset: -4px; }`
+    selectedStyle.textContent = part
+      ? `.pt-editor ${selector} { outline: 3px solid #fbbf24; outline-offset: 6px; border-radius: 8px; box-shadow: 0 0 24px 8px rgb(251 191 36 / 0.45); }`
+      : `.pt-editor ${selector} { outline: 3px solid #fbbf24; outline-offset: -4px; }`
   }
 
   function focus(msg: EditorMessage) {
-    const selector = selectorFor(msg.section, msg.id)
-    markSelected(selector)
+    const selector = selectorFor(msg.section, msg.id, msg.part)
+    markSelected(selector, !!msg.part)
     if (msg.afterRender) {
       pendingFocus = { ...msg, afterRender: false }
       return

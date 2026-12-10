@@ -89,13 +89,16 @@ export async function ptLaunchChecklist(tx: Transaction<Database>, campaignId?: 
           required: false,
           to: `/site/landing${forCampaign}`
         }]),
-    {
-      key: 'description',
-      label: 'Search and link-preview description written',
-      done: hasText(description),
-      required: false,
-      to: `/site/landing/look${forCampaign}`
-    },
+    // Without its own description, a campaign's link previews use its "why we pray" text.
+    ...(whyHidden
+      ? [{
+          key: 'description',
+          label: 'Search and link-preview description written',
+          done: hasText(description),
+          required: false,
+          to: `/site/landing/look${forCampaign}`
+        }]
+      : []),
     {
       key: 'image',
       label: 'Hero image chosen',

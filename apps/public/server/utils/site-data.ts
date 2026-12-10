@@ -1,7 +1,7 @@
 // Site and campaign data every page needs, read inside the site's org.
 import type { Selectable } from 'kysely'
 import type { Tx } from '@prayertools/shared/db/scope'
-import type { CampaignBranding, CampaignShare, PtSiteTable, SiteBranding, TranslatableText } from '@prayertools/shared/db/schema'
+import type { CampaignBranding, CampaignShare, PtSiteTable, SiteBranding } from '@prayertools/shared/db/schema'
 import { campaignEndDate, campaignLength, campaignStatus, defaultDuration, durationOptions, durationRule, goalTarget, isSideCampaign, pickCurrentCampaign, slotMinutes } from '@prayertools/shared/setup'
 import { entryNumber } from '@prayertools/shared/schedule'
 import { todayIn } from '@prayertools/shared/dates'
@@ -10,6 +10,7 @@ import { campaignSegment, loadCampaigns } from '@prayertools/shared/campaigns'
 import { siteSettings, type SiteSettings } from '@prayertools/shared/site'
 import { getLanguage, languageDir, UI_LANGUAGES } from '@prayertools/shared/languages'
 import { textIn } from '@prayertools/shared/translatable'
+import { campaignDescription } from '@prayertools/shared/i18n/landing'
 import { heroAlt, heroImage } from '@prayertools/shared/hero-images'
 import { brandColor } from '@prayertools/shared/colors'
 import { goOrigin, platformConfig, platformOrigin } from '@prayertools/shared/config'
@@ -17,6 +18,7 @@ import { EDITABLE_SITE_STRINGS } from '@prayertools/shared/site-strings'
 import type { CampaignState, CampaignView, SideCampaignView, SiteView } from '../../shared/view'
 import type { SiteContext } from './site-context'
 import { editorDefaults } from './editor'
+import { contentVars } from './content'
 
 export type SiteRow = Selectable<PtSiteTable>
 
@@ -130,7 +132,7 @@ export async function buildSiteView(tx: Tx, ctx: SiteContext, data: SiteData, la
     logoUrl: branding.logo_url ?? null,
     image,
     shareImageUrl: look.share_image_url ?? image?.url ?? null,
-    description: textIn(campaign?.description as TranslatableText | null, lang, def),
+    description: campaign ? campaignDescription(campaign as Parameters<typeof campaignDescription>[0], lang, def, contentVars(data, ctx.name, campaign, lang)) : '',
     status: site.status,
     preview: ctx.preview,
     editor: ctx.editor ? { adminOrigin: new URL(cfg.adminUrl).origin, defaults: editorDefaults(uiLanguage(lang), campaign?.template_key ?? null) } : null,

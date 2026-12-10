@@ -16,7 +16,7 @@ import { videoEmbed } from '@prayertools/shared/video'
 import type { TranslatableText, CampaignLanding, SignupFieldKind } from '@prayertools/shared/db/schema'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
 import { platformConfig } from '@prayertools/shared/config'
-import { isSideCampaign } from '@prayertools/shared/setup'
+import { isSideCampaign, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { nextStep, nextStepCampaign, prayingIn } from '@prayertools/shared/next-step'
 import { notifyOffer } from '@prayertools/shared/notify-requests'
 import { restartLinkValid } from '@prayertools/shared/subscriptions'
@@ -60,15 +60,22 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
     if (draft && campaign) {
       const edited = {
         ...campaign,
+        ...draft.campaign,
         landing: draft.landing,
         description: draft.description,
         ...(draft.branding ? { branding: draft.branding } : {})
       }
       data.campaigns = data.campaigns.map(c => c.id === edited.id ? edited : c)
-      if (data.current?.campaign.id === edited.id) data.current = { ...data.current, campaign: edited }
+      if (data.current?.campaign.id === edited.id) {
+        // Draft dates can make the campaign upcoming or active.
+        const picked = draft.campaign ? pickCurrentCampaign(data.campaigns) : null
+        data.current = { ...data.current, campaign: edited, ...(picked?.campaign.id === edited.id ? { state: picked.state } : {}) }
+      }
       campaign = edited
     }
     if (draft?.brand) data.site = { ...data.site, branding: { ...(data.site.branding ?? {}), ...draft.brand } }
+    // The page keeps its language; the draft's languages show in the language switcher.
+    if (draft?.languages) data.site = { ...data.site, ...draft.languages }
     const site = await buildSiteView(tx, ctx, data, lang, campaign, url.pathname)
     if (draft) site.strings = withDraftStrings(site.strings, draft.strings)
     const cv = site.campaign
@@ -283,7 +290,8 @@ function aboutPage(ctx: SiteContext, data: SiteData, campaign: CampaignRow, lang
     const doc = landingDoc(kind, landing[kind], campaign.template_key, lang, def)
     return doc ? docHtml({ [lang]: doc }, lang, def, vars) : ''
   }
-  return { kind: 'about', template: campaign.template_key, about: html('about'), together: html('together') }
+  const hidden = landing.about_hidden ?? []
+  return { kind: 'about', template: campaign.template_key, about: html('about'), together: hidden.includes('together') ? '' : html('together'), prayertools: !hidden.includes('prayertools') }
 }
 
 // The person is known only from a manage session or a sign-in; anyone else

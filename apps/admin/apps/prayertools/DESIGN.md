@@ -7,14 +7,17 @@ Add a rule here when a design decision is made, and a line to the decision log a
 ## Setup wizard
 
 - **Start:** "How do you want to start?" shows template cards (pills say what each fills in), then "Blank campaign" after an "or". Nothing is preselected. A blank campaign that looks like Ramadan gets a nudge, and dated blanks that overlap Ramadan get Ramadan guides suggested. Switching template replaces only the names a template filled in.
-- **Goal step:** no goal is recommended or preselected. The order is "Amount of prayer", "Number of people", 24/7. The prayer target is entered as hours per day. Defaults come from `DEFAULT_GOAL_TARGET` (100 people; 1,500 minutes, so it doesn't read as 24/7) and are stored only when changed. Switching goal resets the target; "track time" is on by default. A reason line sits under the question, unlike core's rule.
+- **Stages:** Start (site onboarding only), Landing page, Prayer content, About page, Publish, shown as a stepper. There is no link preview stage: until a campaign has its own description, search results, shared links, the app and the directory show the opening of "Why we pray" (about 160 characters), else the subtitle, as the page shows them; this is worked out when shown, never stored, and the checklist asks for a description only when "Why we pray" is hidden. Choosing how to start creates the campaign with the template's answers, so the preview has a page; a dated campaign the template gives no dates starts tomorrow for the template's length or 30 days until the champion sets them.
+- **Landing page walk-through:** the questions go from the top of the page down, beside the live page, with what each answer changes outlined there: campaign name, header image, color, logo, languages, subtitle, then each section, one stop each. The campaign type, dates, timezone (right under the dates) and goal are asked at the signup section; the progress section above it says the goal is chosen there. The About section's text is written here too. Languages come before the first text so the rest can be written per language. On a site's later campaigns the color, logo and languages start ticked. Each question's save status sits beside its Done button, so nothing moves under the cursor.
+- **Goal step:** no goal is recommended or preselected; the template's goal waits for the champion's choice until the walk-through passes the signup section. The order is "Amount of prayer", "Number of people", 24/7. The prayer target is entered as hours per day. Defaults come from `DEFAULT_GOAL_TARGET` (100 people; 1,500 minutes, so it doesn't read as 24/7) and are stored only when changed. Switching goal resets the target; "track time" is on by default. A reason line sits under the question, unlike core's rule.
 - **Content doesn't block publishing:** prayer content is `important`, not `required`. It shows a red "(missing)", but the campaign can still be published. "Write my own content" comes first and is the default; its library is created on Continue, not on click.
-- **One section open at a time** in the Look and Landing steps: the others show as ticked chips or headings, and Done saves and opens the next. "Next up: Publish" is always available on Landing. The standalone pages keep everything open.
-- **The wizard never links out.** Steps say where something can be done after setup. A tester looped between a link out and the checklist.
+- **One question open at a time** in the landing walk-through and the About page stage: the others show as ticked chips or headings, and Done saves and opens the next. "Next up" on the landing page waits for a goal. The standalone pages keep everything open.
+- **The wizard never links out**, except to write prayer content: the checklist's prayer content items open the content editor. Steps say where something can be done after setup. A tester looped between a link out and the checklist.
 - **Autosave:** the inline steps and the landing editor autosave, and changing step saves what's waiting first. Autosave doesn't refetch (that would drop text typed during the save), and nothing saves until the loaded state is marked, so loading template text never triggers a save. Creating a campaign stays a button, and the Look and sharing rows keep Save / Cancel. This departs on purpose from core's SaveBar rule for forms.
 
 ## Landing editor
 
+- The selected section is yellow (amber-400) on both sides, in light and dark: a ring around its block in the editor and an outline in the preview, around the whole section or, for a part such as the title or the subtitle, just outside it with a glow. Hovering a section in the preview outlines it in the same yellow, dashed. Empty parts and sections show as dashed placeholders that only the editor's preview shows.
 - Translation is done by switching the page language: field labels name the language ("Subtitle (French)"). The per-field "Translations (n/m)" expander is removed here only. On wide screens the language switcher sits in the preview's sticky toolbar.
 
 ## Content and libraries
@@ -39,6 +42,9 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-10: The About page's "Why we pray together" and "Why Prayer.Tools" can be hidden and reworded; the checklist's prayer content items open the content editor.
+- 2026-12-10: Selected sections and parts are the same yellow in the editor and its preview.
+- 2026-12-10: The setup wizard walks the landing page from the top down beside the live page; type, dates and goal at the signup section; content and the About page after. Link previews fall back to "Why we pray", so the wizard has no link preview stage.
 - 2026-12-08: Random brand colours never pick slate; alt text optional for decorative images (header, logo, share image).
 - 2026-12-07: The setup wizard never links out; own content's status and Remove sit under "Write my own content".
 - 2026-12-04: Template picker with "Blank campaign" after an "or"; Scripture lookup defaults to BSB.
