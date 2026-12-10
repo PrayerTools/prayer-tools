@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { withOrg } from '@prayertools/shared/db/scope'
+import { addDays, todayIn, toIsoDate } from '@prayertools/shared/dates'
 import { CommitmentLimitError, createWebSignup, insertCommitment, MAX_COMMITMENTS_PER_CAMPAIGN, type RuleInput } from '@prayertools/shared/subscriptions'
 import { cleanup, closeEnv, createCampaign, createSite, createSubscriber, testEnv, type TestEnv } from './helpers'
 
@@ -51,3 +52,27 @@ describe('commitment limits', () => {
     expect(await p.count()).toBe(MAX_COMMITMENTS_PER_CAMPAIGN)
   })
 })
+
+describe('personal-start campaign with a start date', () => {
+  async function startsOn(startDate: string) {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { startMode: 'join', endMode: 'days', lengthDays: 4, startDate })
+    const { subscriptionId } = await createSubscriber(env, orgId, campaignId)
+    const c = await withOrg(env.app, orgId, async (tx) => {
+      const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', subscriptionId).executeTakeFirstOrThrow()
+      const campaign = await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow()
+      return await insertCommitment(tx, sub, campaign, { time: '08:00', timezone: TZ })
+    })
+    return toIsoDate(c.starts_on as unknown as string)
+  }
+
+  it('starts people who sign up before the start date on it, at day 1', async () => {
+    const start = addDays(todayIn(TZ), 5)
+    expect(await startsOn(start)).toBe(start)
+  })
+
+  it('starts people who sign up after the start date on the day they sign up', async () => {
+    expect(await startsOn(addDays(todayIn(TZ), -3))).toBe(todayIn(TZ))
+  })
+})
+

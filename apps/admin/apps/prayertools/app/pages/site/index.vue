@@ -34,7 +34,7 @@ const phaseText = computed(() => {
   const c = campaign.value
   if (!c) return 'No campaign yet.'
   if (!c.published_at) return `${c.name} is a draft. Finish its setup and publish it to put it on your site.`
-  if (c.start_mode === 'join' && c.status !== 'ended') return `${c.name}: open since ${ptFormatDate(c.start_date)}. Each person starts when they join.`
+  if (c.start_mode === 'join' && c.status === 'active') return c.start_date ? `${c.name}: open since ${ptFormatDate(c.start_date)}. Each person starts when they join.` : `${c.name}: open. Each person starts when they join.`
   if (c.status === 'upcoming') {
     const n = daysUntil(c.start_date!)
     return `${c.name} starts ${ptFormatDate(c.start_date)} (in ${n} ${n === 1 ? 'day' : 'days'}). Signup is open.`

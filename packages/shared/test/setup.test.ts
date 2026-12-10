@@ -189,10 +189,26 @@ describe('applyTemplate', () => {
     expect(applyTemplate('disaster_4', { start_date: '2026-09-28' }).end_date).toBe('2026-10-01')
   })
 
+  it('a 4-day disaster made to start anytime keeps its start date', () => {
+    const answers = applyTemplate('disaster_4', { start_mode: 'join', end_mode: 'days', start_date: '2026-09-28' })
+    expect(answers).toMatchObject({ start_mode: 'join', start_date: '2026-09-28', end_mode: 'days', end_date: null })
+    expect(validateSetup(answers)).toEqual([])
+  })
+
   it('keeps the answers the champion changed from the template', () => {
     expect(applyTemplate('disaster_4', { start_date: '2027-02-08', end_date: '2027-02-19' }).end_date).toBe('2027-02-19')
     expect(applyTemplate('ramadan', { start_date: '2027-02-08', end_date: '2027-02-20', cadence: 'weekly' })).toMatchObject({ end_date: '2027-02-20', cadence: 'weekly' })
     expect(validateSetup(applyTemplate('disaster_4', { start_date: '2027-02-08', end_date: '2027-02-19' }), 'side')).toEqual([])
+  })
+
+  it('start anytime may have a start date, and is upcoming until it', () => {
+    const answers = applyTemplate('anytime', { start_date: '2026-12-20' })
+    expect(answers.start_date).toBe('2026-12-20')
+    expect(validateSetup(answers)).toEqual([])
+    expect(validateSetup({ ...answers, start_date: 'soon' })).toEqual(['start_date'])
+    const now = new Date('2026-12-10T12:00:00Z')
+    expect(campaignStatus({ ...answers, timezone: 'UTC' }, now)).toBe('upcoming')
+    expect(campaignStatus({ ...answers, start_date: null, timezone: 'UTC' }, now)).toBe('active')
   })
 
   it('start anytime: personal start that follows the content, daily or weekly', () => {

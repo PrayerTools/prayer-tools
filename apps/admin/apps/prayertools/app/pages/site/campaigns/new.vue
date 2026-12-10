@@ -29,10 +29,18 @@ const { draft, fillFrom, chooseTemplate, choosePersonalTemplate, fillStartingDat
 function startFrom(key: string) {
   draft.value.setup = { ...draft.value.setup, start_date: null, end_date: null }
   chooseTemplate(key)
+  datedForSide()
   fillStartingDates()
 }
 function startFromPersonal(t: PtPersonalTemplateOption) {
   choosePersonalTemplate(t)
+  datedForSide()
+  fillStartingDates()
+}
+// A side campaign runs on dates, so one that would start when each person joins gets dates.
+function datedForSide() {
+  if (relaunchOf.value || kind.value !== 'side' || draft.value.setup.start_mode === 'date') return
+  draft.value.setup = { ...draft.value.setup, start_mode: 'date', end_mode: 'date', start_date: null, end_date: null, length_days: null }
   fillStartingDates()
 }
 watch(previous, (p) => {
@@ -97,12 +105,7 @@ watch([site, meta, existing], ([s, m, e]) => {
   const template = current?.template_key && offeredTemplates(todayIn(s.site.timezone)).includes(current.template_key) ? current.template_key : 'generic'
   startFrom(kind.value === 'side' ? 'generic' : template)
 }, { immediate: true })
-// A side campaign runs on dates, so one that starts when each person joins gets dates.
-watch(kind, (k) => {
-  if (relaunchOf.value || k !== 'side' || draft.value.setup.start_mode === 'date') return
-  draft.value.setup = { ...draft.value.setup, start_mode: 'date', end_mode: 'date', start_date: null, end_date: null, length_days: null }
-  fillStartingDates()
-})
+watch(kind, datedForSide)
 const kindItems = [
   { value: 'main', label: 'Main campaign', description: 'Shows at your site\'s address. A site runs one main campaign at a time.' },
   { value: 'side', label: 'Side campaign', description: 'Runs alongside your main campaign at its own address, with its own landing page and dates. Your home page links to it while it runs.' }

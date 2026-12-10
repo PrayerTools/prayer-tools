@@ -85,7 +85,7 @@ export function usePtCampaignDraft(opts: PtCampaignDraftOptions = {}) {
     if (!t) return
     d.setup = { ...d.setup, ...(t.setup as Partial<SetupDraft>) }
     if (t.setup.length_days && d.setup.start_mode === 'date') d.setup.length_days = null
-    const start = d.setup.start_mode === 'date' ? suggestedStartDate(key, todayIn(d.timezone)) : null
+    const start = suggestedStartDate(key, todayIn(d.timezone))
     if (start) d.setup.start_date = start
     if (!d.name.trim() || d.name === suggestedName.value) {
       suggestedName.value = templateName(key, start)

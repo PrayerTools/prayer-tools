@@ -50,8 +50,9 @@ export interface RuleInput {
 
 // A commitment's date window: shared-calendar campaigns run from the later of
 // the campaign start and the join date to the campaign end; personal-start
-// commitments run from the person's own start and store no end: a person
-// finishes by reaching the last entry (see progress.ts).
+// commitments run from the person's own start, never before the campaign's
+// start date when it has one, and store no end: a person finishes by reaching
+// the last entry (see progress.ts).
 export async function commitmentWindow(tx: Tx, campaign: CampaignRow, subscriptionId: string | null, tz: string): Promise<{ starts_on: string, ends_on: string | null }> {
   const c = normalizeCampaign(campaign)
   const today = todayIn(tz)
@@ -68,6 +69,7 @@ export async function commitmentWindow(tx: Tx, campaign: CampaignRow, subscripti
       const f = toIsoDate(first?.first as string | null | undefined)
       if (f) anchor = f
     }
+    if (c.start_date && c.start_date > anchor) anchor = c.start_date
     return { starts_on: anchor, ends_on: null }
   }
   const start = c.start_date && c.start_date > today ? c.start_date : today
@@ -122,7 +124,10 @@ export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: C
     if (existing) {
       const entries = await campaignEntries(tx, normalizeCampaign(campaign))
       if (entries && existing.entries_done >= entries) {
-        await tx.updateTable('pt_commitment').set({ entries_done: 0, advanced_on: null, finished_at: null, starts_on: todayIn(input.timezone || existing.timezone) }).where('id', '=', existing.id).execute()
+        const today = todayIn(input.timezone || existing.timezone)
+        const start = normalizeCampaign(campaign).start_date
+        const restart = start && start > today ? start : today
+        await tx.updateTable('pt_commitment').set({ entries_done: 0, advanced_on: null, finished_at: null, starts_on: restart }).where('id', '=', existing.id).execute()
       }
       return (await updateCommitment(tx, sub, existing.id, input))!
     }
