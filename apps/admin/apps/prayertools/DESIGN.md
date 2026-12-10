@@ -33,6 +33,8 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 - One stored upload (rotated, at most 1600px WebP), cropped per use: the logo is a freeform PNG crop, the share image a 1200×630 JPEG, and the hero keeps a focal point dragged in a wide-and-phone frame. The source and crop rectangle are kept for re-cropping.
 - Alt text is optional for the header image, logo and share image, with a hint to leave it empty when the image is decorative. It stays required for content, custom-section and library images.
+- On a site, the image picker lists the site's image library, shared by its team, and uploads go into it. On pages outside a site (prayer libraries, blocks, the staff's email) it only uploads.
+- The Images page (under Site) archives and restores images; there is no delete. The image panel's Save and Archive sit under the fields, because the feedback button covers the bottom right of a panel's footer.
 
 ## Colours
 
@@ -42,6 +44,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-10: Images page under Site with Library and Archived views and no delete; image panel actions under the fields; the header picker's built-in group is "Built-in images".
 - 2026-12-10: The About page's "Why we pray together" and "Why Prayer.Tools" can be hidden and reworded; the checklist's prayer content items open the content editor.
 - 2026-12-10: Selected sections and parts are the same yellow in the editor and its preview.
 - 2026-12-10: The setup wizard walks the landing page from the top down beside the live page; type, dates and goal at the signup section; content and the About page after. Link previews fall back to "Why we pray", so the wizard has no link preview stage.

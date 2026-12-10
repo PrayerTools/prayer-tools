@@ -10,7 +10,7 @@ The rail opens with names showing (`rail.expanded: true`), because people don't 
 
 | Heading | Entries |
 |---|---|
-| Site | Dashboard, Landing page |
+| Site | Dashboard, Landing page, Images |
 | Prayer | Campaigns, Content, Stats |
 | Communication | Intercessors (the CRM's contacts), Inbox, Email |
 | Manage | Team, Settings |

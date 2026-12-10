@@ -161,7 +161,7 @@ The champion or the mobilizer:
 ### Run many sites (mission agency or other network)
 - Switch between sites from one login; each site's intercessors stay isolated from the others.
 - Start each site from common templates and content, following the organization's prayer rhythms *(not built)*.
-- Reuse email templates, images and blocks from the personal library on any site.
+- Reuse email templates and blocks from the personal library on any site. Images live in each site's image library, shared by its team.
 - Send one email to several sites: each person gets it once, from the most recent site they joined.
 - Give partners a Viewer role for stats.
 
