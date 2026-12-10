@@ -57,8 +57,9 @@ onBeforeUnmount(() => {
 })
 
 // `afterRender` waits for the frame to show the editor's latest changes, such as a new section order.
-function focus(section: string, id?: string, afterRender = false) {
-  if (ready.value) post({ type: 'focus', section, id, afterRender })
+// `part` outlines a part of the page instead of the section, such as the title or the logo.
+function focus(section: string, id?: string, afterRender = false, part?: string) {
+  if (ready.value) post({ type: 'focus', section, id, afterRender, part })
 }
 // Loads the page again, for changes the draft doesn't carry, such as a new story.
 function reload() {

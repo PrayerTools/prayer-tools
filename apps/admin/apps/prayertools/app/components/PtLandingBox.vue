@@ -10,8 +10,8 @@ const props = withDefaults(defineProps<{
   description?: string
   icon: string
   selected: boolean
-  // null for sections that always show.
-  shown: boolean | null
+  // null for sections that always show; undefined for a question that isn't a section.
+  shown?: boolean | null
   canToggle: boolean
   // Which ways the section can move; absent for a section that stays in place.
   move?: { up: boolean, down: boolean }
@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<{
   // Hides the fields of any section, as while a section is dragged.
   collapsed?: boolean
   done?: boolean
-}>(), { open: undefined, collapsed: false, done: false })
+}>(), { shown: undefined, open: undefined, collapsed: false, done: false })
 const emit = defineEmits<{ 'select': [], 'activate': [], 'update:shown': [value: boolean], 'update:open': [value: boolean], 'move': [by: -1 | 1], 'drag-start': [], 'drag-end': [] }>()
 
 const collapsible = computed(() => props.open !== undefined)
@@ -150,7 +150,7 @@ function onDragStart(e: DragEvent) {
           label="Always shown"
         />
         <USwitch
-          v-else
+          v-else-if="props.shown !== undefined"
           :model-value="props.shown"
           :disabled="!canToggle"
           label="Show"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isTemplateDoc, landingDoc, templateDoc } from '../src/i18n/landing'
+import { campaignDescription, isTemplateDoc, landingDoc, templateDoc, WHY_DESCRIPTION_LENGTH } from '../src/i18n/landing'
 import { textDoc, tiptapToText } from '../src/tiptap'
 
 const own = textDoc('Our own words.')
@@ -40,3 +40,28 @@ describe('landing template texts', () => {
     expect(isTemplateDoc('about', own, 'ramadan', 'en')).toBe(false)
   })
 })
+
+describe('campaignDescription', () => {
+  const text = (values: Record<string, string>) => ({ source: 'en', values, stale: [] })
+  const campaign = (description: ReturnType<typeof text> | null, why: Record<string, ReturnType<typeof textDoc>> = {}) => ({ description, landing: { why }, template_key: 'generic' })
+
+  it('uses the campaign\'s own description first', () => {
+    expect(campaignDescription(campaign(text({ en: 'Pray for the city.' }), { en: own }), 'en', 'en')).toBe('Pray for the city.')
+  })
+
+  it('falls back to the "why we pray" text, with its placeholders filled', () => {
+    expect(campaignDescription(campaign(null, { en: textDoc('We pray for {place}.\n\nEvery day.') }), 'en', 'en', { place: 'Istanbul' })).toBe('We pray for Istanbul. Every day.')
+  })
+
+  it('cuts a long "why" text at a word', () => {
+    const long = Array.from({ length: 60 }, (_, i) => `word${i}`).join(' ')
+    const out = campaignDescription(campaign(null, { en: textDoc(long) }), 'en', 'en')
+    expect(out.length).toBeLessThanOrEqual(WHY_DESCRIPTION_LENGTH)
+    expect(out).toMatch(/word\d+…$/)
+  })
+
+  it('is empty with neither', () => {
+    expect(campaignDescription(campaign(null), 'en', 'en')).toBe('')
+  })
+})
+

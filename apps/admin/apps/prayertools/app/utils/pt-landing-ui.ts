@@ -1,5 +1,6 @@
 // Landing page editor copy: what each fixed section shows, its icon, and the
 // guidance a campaign template gives for the champion's own "why" and about texts.
+import type { PtAutosaveStatus } from '../composables/usePtAutosave'
 
 const SECTION_INFO: Record<string, { description: string, icon: string }> = {
   top: { description: 'Heading, subtitle, hero image and the signup button.', icon: 'i-lucide-panel-top' },
@@ -20,8 +21,9 @@ export const PT_LANDING_SECTION_INFO: Record<string, { title: string, descriptio
   Object.entries(SECTION_INFO).map(([key, info]) => [key, { title: PT_LABELS.landingSection[key] ?? key, ...info }])
 )
 
-// The editor block for the selected section.
-export const PT_LANDING_SELECTED = 'ring-2 ring-(--ui-primary) dark:ring-amber-400'
+// The editor block for the selected section, in the yellow the preview outlines it with.
+// The dark variant outranks the card's own dark ring color.
+export const PT_LANDING_SELECTED = 'ring-2 ring-amber-400 dark:ring-amber-400'
 
 // The site's own wording for each section's standard text (pt_site_string
 // keys); the first field is the section heading.
@@ -63,4 +65,24 @@ const GUIDANCE: Record<string, Record<string, string>> = {
 
 export function ptLandingGuidance(key: string, template: string | null | undefined): string | null {
   return GUIDANCE[key]?.[template ?? 'generic'] ?? GUIDANCE[key]?.generic ?? null
+}
+
+// A question the setup wizard asks among the landing page's sections
+// (PtLandingEditor's `stops`), written in its slot `stop-<target>`. A stop
+// whose target is a section's adds its questions to that section instead.
+export interface PtLandingStop {
+  target: string
+  title?: string
+  description?: string
+  icon?: string
+  // The row it follows, such as 'top-image'; absent for the first row.
+  after?: string
+  // What the preview outlines while it is open: a section, or a part such as 'title' or 'logo'.
+  focus: { section: string, part?: string }
+  // Saves the answer when Done is clicked; false keeps the stop open.
+  done?: () => Promise<boolean> | boolean
+  // Why Done can't be clicked yet.
+  blocked?: string
+  // How saving the answer is going, shown beside Done.
+  saving?: { status: PtAutosaveStatus, error: string | null, retry: () => void }
 }

@@ -195,7 +195,7 @@ const linkSections = computed(() => [
         variant="subtle"
         icon="i-lucide-list-todo"
         title="Your site isn't set up yet"
-        description="Pick up where you left off: campaign, address and languages, content, landing page, look and publish."
+        description="Pick up where you left off: landing page, prayer content, About page and publish."
         :actions="[
           { label: 'Continue setup', to: '/site/setup', trailingIcon: 'i-lucide-arrow-right' },
           { label: 'I\'ll use the menus instead', variant: 'ghost', color: 'neutral', onClick: dismissOnboarding }

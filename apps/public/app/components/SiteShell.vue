@@ -85,12 +85,12 @@ async function signOut() {
     </div>
     <header data-pt-site-header class="sticky top-0 z-40 transition-[background-color,box-shadow]" :class="[overlay && '-mb-15', overlay && scrolled === false ? ['text-(--brand-text)', site.image && !site.image.tint && 'pt-untinted'] : 'brand-bg', scrolled && 'shadow-md']">
       <div class="max-w-5xl mx-auto px-4 h-15 flex items-center gap-1">
-        <NuxtLink :to="link()" class="flex items-center gap-3 font-bold text-lg me-auto min-w-0">
+        <NuxtLink :to="link()" class="flex items-center gap-3 font-bold text-lg me-auto min-w-0" data-pt-part="logo">
           <img v-if="site.logoUrl" :src="site.logoUrl" alt="" class="h-9 w-auto">
           <span dir="auto" class="truncate">{{ site.name }}</span>
         </NuxtLink>
         <ShareButton v-if="showShare" icon-only />
-        <LanguageSwitcher />
+        <span class="flex" data-pt-part="languages"><LanguageSwitcher /></span>
         <AccountMenu v-if="showAccount" :account="me?.account ?? null" :ready="meReady" :sign-in-href="signInHref" :items="accountItems" />
         <nav :aria-label="t('nav.label')">
           <UDropdownMenu :items="menu" :content="{ align: 'end' }">

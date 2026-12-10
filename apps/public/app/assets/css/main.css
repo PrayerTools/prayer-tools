@@ -111,5 +111,5 @@ html:has(.public-campaign) { scroll-padding-top: 3.75rem; }
 
 /* Admin landing-page editor preview: sections are click targets. */
 .pt-editor [data-pt-section], .pt-editor [data-pt-custom] { cursor: pointer; outline: 2px dashed transparent; outline-offset: -4px; }
-.pt-editor [data-pt-section]:hover, .pt-editor [data-pt-custom]:hover { outline-color: #6366f1; }
+.pt-editor [data-pt-section]:hover, .pt-editor [data-pt-custom]:hover { outline-color: #fbbf24; }
 .pt-editor .video iframe { pointer-events: none; }

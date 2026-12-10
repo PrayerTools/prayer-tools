@@ -9,17 +9,19 @@
 // last clicked or has the open row. `guided` (the setup wizard) shows one card
 // at a time with all its rows open and the other cards as chips: Done saves the
 // card, shrinks it to its chip and opens the next one, and a chip opens its
-// card again. Once every card is done, a button labelled `saveLabel` leaves the
-// editor (`saved`). Leaving the editor saves what is open too.
+// card again. Done on the last card left to do leaves the editor (`saved`).
+// Leaving the editor saves what is open too. `cards` shows only those cards,
+// as the setup wizard's About page stage does.
 import type { CampaignBranding, CampaignLanding, ImageCrop, SiteBranding, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
 import { DEFAULT_BRAND_COLOR } from '@prayertools/shared/colors'
 import { campaignSegment, campaignUrl } from '@prayertools/shared/campaigns'
 import { textIn } from '@prayertools/shared/translatable'
 import { isEmptyDoc } from '@prayertools/shared/tiptap'
-import { isTemplateDoc, templateDoc } from '@prayertools/shared/i18n/landing'
+import { campaignDescription, isTemplateDoc, templateDoc } from '@prayertools/shared/i18n/landing'
+import type { AboutPageSection } from '@prayertools/shared/landing'
 import { languageFlag } from '@prayertools/shared/languages'
 
-const props = withDefaults(defineProps<{ campaignId: string, guided?: boolean, saveLabel?: string, focus?: string }>(), { guided: false, saveLabel: 'Save and continue', focus: undefined })
+const props = withDefaults(defineProps<{ campaignId: string, guided?: boolean, focus?: string, cards?: ('site' | 'link' | 'about')[] }>(), { guided: false, focus: undefined, cards: undefined })
 const emit = defineEmits<{ saved: [] }>()
 
 const { data: site, refresh: refreshSite, can } = usePtSite()
@@ -32,10 +34,10 @@ const campaign = computed(() => campaignData.value?.campaign ?? null)
 const canWrite = computed(() => can('pt.site.write'))
 const canTranslate = computed(() => can('pt.content.translate'))
 
-type Part = 'color' | 'logo' | 'description' | 'image' | 'aboutText' | 'together'
+type Part = 'color' | 'logo' | 'description' | 'image' | 'aboutText' | 'together' | 'prayertools'
 type Card = 'site' | 'link' | 'about'
-const CARDS: Card[] = ['site', 'link', 'about']
-const CARD_PARTS: Record<Card, Part[]> = { site: ['color', 'logo'], link: ['description', 'image'], about: ['aboutText', 'together'] }
+const CARDS: Card[] = (['site', 'link', 'about'] as Card[]).filter(c => !props.cards || props.cards.includes(c))
+const CARD_PARTS: Record<Card, Part[]> = { site: ['color', 'logo'], link: ['description', 'image'], about: ['aboutText', 'together', 'prayertools'] }
 const cardOf = (part: Part): Card => CARDS.find(c => CARD_PARTS[c].includes(part))!
 // `focus` opens that row (or its card in the wizard), e.g. from the publish checklist.
 const focusPart = CARDS.flatMap(c => CARD_PARTS[c]).find(p => p === props.focus) ?? null
@@ -43,7 +45,7 @@ const focusPart = CARDS.flatMap(c => CARD_PARTS[c]).find(p => p === props.focus)
 const open = ref<Part | null>(props.guided ? null : focusPart)
 const done = ref<Part[]>([])
 // In the wizard one card is open, the others are chips.
-const activeCard = ref<Card | null>(props.guided ? (focusPart ? cardOf(focusPart) : 'site') : null)
+const activeCard = ref<Card | null>(props.guided ? (focusPart ? cardOf(focusPart) : CARDS[0]!) : null)
 const doneCards = ref<Card[]>([])
 const allDone = computed(() => CARDS.every(c => doneCards.value.includes(c)))
 const rowOpen = (part: Part) => props.guided ? activeCard.value === cardOf(part) : open.value === part
@@ -60,8 +62,11 @@ function resetBrand() {
 // (also the landing page's About section) and the text about praying together.
 type Docs = Record<string, TiptapDoc | null>
 const texts = ref<{ about: Docs, together: Docs }>({ about: {}, together: {} })
+// The About page's standard sections the site hid.
+const aboutHidden = ref<AboutPageSection[]>([])
 function resetCampaign() {
   const c = campaign.value
+  aboutHidden.value = [...(c?.landing?.about_hidden ?? [])] as AboutPageSection[]
   const b = c?.branding
   description.value = c?.description ?? null
   share.value = { url: b?.share_image_url, sourceUrl: b?.share_image_source_url, crop: b?.share_image_crop }
@@ -118,6 +123,10 @@ function cropped(r: { url: string, sourceUrl: string, crop: ImageCrop }) {
 
 const defaultLanguage = computed(() => site.value?.site.default_language ?? 'en')
 const descriptionText = computed(() => textIn(description.value, defaultLanguage.value, defaultLanguage.value))
+// What search results and shared links show: the description, or the opening of "Why we pray" until one is written.
+const linkDescription = computed(() => campaign.value
+  ? campaignDescription({ description: description.value, landing: (campaign.value.landing ?? null) as { why?: Record<string, TiptapDoc> } | null, template_key: campaign.value.template_key }, defaultLanguage.value, defaultLanguage.value)
+  : '')
 const heroUrl = computed(() => campaign.value?.branding?.image_url)
 // Links show the share image, or the hero image when there is none.
 const linkImage = computed(() => shareImage.value ?? heroUrl.value)
@@ -125,10 +134,11 @@ const pageUrl = computed(() => site.value && campaign.value ? campaignUrl(site.v
 const linkHost = computed(() => pageUrl.value ? new URL(pageUrl.value).host : '')
 const dir = computed(() => meta.value?.languages.find(l => l.code === defaultLanguage.value)?.dir ?? 'ltr')
 const segment = computed(() => campaign.value ? campaignSegment(campaign.value, site.value?.currentCampaign?.id) : null)
-const draft = computed(() => ({ landing: { ...campaign.value?.landing, about: texts.value.about, together: texts.value.together }, description: description.value, branding: campaign.value?.branding ?? {}, brand: brand.value, strings: {} }))
-const preview = ref<'site' | 'link' | 'about'>('site')
+const preview = ref<'site' | 'link' | 'about'>(CARDS[0]!)
+const previewLang = computed(() => preview.value === 'about' ? aboutLang.value : defaultLanguage.value)
+const draft = computed(() => ({ landing: { ...campaign.value?.landing, about: texts.value.about, together: texts.value.together, about_hidden: aboutHidden.value }, description: description.value, branding: campaign.value?.branding ?? {}, brand: brand.value, strings: preview.value === 'about' ? aboutWording.value[aboutLang.value] ?? {} : {} }))
 watch(open, (p) => {
-  if (p) preview.value = p === 'description' || p === 'image' ? 'link' : p === 'aboutText' || p === 'together' ? 'about' : 'site'
+  if (p) preview.value = p === 'description' || p === 'image' ? 'link' : p === 'aboutText' || p === 'together' || p === 'prayertools' ? 'about' : 'site'
 }, { immediate: true })
 watch(activeCard, (c) => {
   if (c) preview.value = c
@@ -161,9 +171,83 @@ function textState(kind: 'about' | 'together'): 'standard' | 'own' | 'empty' {
 const TEXT_STATE = { standard: 'The standard text', own: 'Your own words', empty: 'Not written yet' }
 // The About page's rows, top to bottom as the page shows them.
 const ABOUT_ROWS = [
-  { part: 'aboutText', kind: 'about', label: 'About this campaign', placeholder: 'Tell visitors about the people, place or event you pray for.', help: 'Your own section at the top of the About page, above Why we pray together. It is also the About section on your landing page.' },
-  { part: 'together', kind: 'together', label: 'Why we pray together', placeholder: 'Why does praying together matter for this campaign?', help: 'The About page is a page of its own, linked from the top of the landing page. It shows your section, this text about praying together, and a short note about Prayer.Tools.' }
+  { part: 'aboutText', kind: 'about', section: null, label: 'About this campaign', placeholder: 'Tell visitors about the people, place or event you pray for.', help: 'Your own section at the top of the About page, above Why we pray together. It is also the About section on your landing page.' },
+  { part: 'together', kind: 'together', section: 'together', label: 'Why we pray together', placeholder: 'Why does praying together matter for this campaign?', help: 'The About page is a page of its own, linked from the top of the landing page. It shows your section, this text about praying together, and a short note about Prayer.Tools.' },
+  { part: 'prayertools', kind: null, section: 'prayertools', label: 'Why Prayer.Tools', placeholder: '', help: 'A short note at the bottom of the About page on why Prayer.Tools exists and how it is funded, with a Give button.' }
 ] as const
+type AboutRow = typeof ABOUT_ROWS[number]
+
+// The headings of the About page's standard sections and the note about
+// Prayer.Tools are the site's wording per language, over the standard wording
+// the preview reports. Text left equal to the standard wording is not stored.
+const ABOUT_WORDING = ['about.together_title', 'about.prayertools_title', 'about.prayertools_body'] as const
+type AboutWordingKey = typeof ABOUT_WORDING[number]
+const { data: strings } = useFetch<{ strings: { key: string, language: string, value: string }[] }>('/api/pt/strings', { key: 'pt-strings' })
+const aboutWording = ref<Record<string, Record<string, string>>>({})
+let savedAboutWording: Record<string, Record<string, string>> = {}
+function resetAboutWording() {
+  const out: Record<string, Record<string, string>> = {}
+  for (const row of strings.value?.strings ?? []) {
+    if ((ABOUT_WORDING as readonly string[]).includes(row.key)) out[row.language] = { ...out[row.language], [row.key]: row.value }
+  }
+  aboutWording.value = out
+  savedAboutWording = JSON.parse(JSON.stringify(out))
+}
+watch(strings, resetAboutWording, { immediate: true })
+const standardWording = ref<Record<string, Record<string, string>>>({})
+function onPreviewDefaults(defaults: Record<string, string>) {
+  standardWording.value = { ...standardWording.value, [previewLang.value]: defaults }
+}
+function wordingValue(key: AboutWordingKey) {
+  return aboutWording.value[aboutLang.value]?.[key] ?? standardWording.value[aboutLang.value]?.[key] ?? ''
+}
+function setWording(key: AboutWordingKey, value: string) {
+  aboutWording.value = { ...aboutWording.value, [aboutLang.value]: { ...aboutWording.value[aboutLang.value], [key]: value } }
+}
+function isOwnWording(key: AboutWordingKey) {
+  const own = aboutWording.value[aboutLang.value]?.[key]
+  return own !== undefined && own.trim() !== (standardWording.value[aboutLang.value]?.[key] ?? '').trim()
+}
+function resetWording(key: AboutWordingKey) {
+  const { [key]: _removed, ...rest } = aboutWording.value[aboutLang.value] ?? {}
+  aboutWording.value = { ...aboutWording.value, [aboutLang.value]: rest }
+}
+async function saveAboutWording() {
+  const s = site.value!
+  for (const l of s.site.languages) {
+    if (l === s.site.default_language ? !canWrite.value : !canTranslate.value) continue
+    for (const key of ABOUT_WORDING) {
+      let value = (aboutWording.value[l]?.[key] ?? '').trim()
+      if (value === (standardWording.value[l]?.[key] ?? '').trim()) value = ''
+      if (value !== (savedAboutWording[l]?.[key] ?? '').trim()) {
+        await $fetch('/api/pt/strings', { method: 'PUT', body: { key, language: l, value } })
+        savedAboutWording[l] = { ...savedAboutWording[l], [key]: value }
+      }
+    }
+  }
+}
+
+// Whether an About page section shows; outside the wizard a switch saves at once.
+function aboutShown(section: AboutPageSection) {
+  return !aboutHidden.value.includes(section)
+}
+async function setAboutShown(section: AboutPageSection, show: boolean) {
+  aboutHidden.value = show ? aboutHidden.value.filter(s => s !== section) : [...new Set([...aboutHidden.value, section])]
+  if (props.guided || !canWrite.value || !campaignData.value) return
+  const landing = { ...campaignData.value.campaign.landing, about_hidden: aboutHidden.value }
+  try {
+    await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: { landing } })
+    campaignData.value.campaign.landing = landing
+  } catch (err) {
+    toast.fail(err)
+  }
+}
+function aboutRowValue(r: AboutRow) {
+  if (r.section && !aboutShown(r.section)) return 'Hidden'
+  if (!r.kind) return isOwnWording('about.prayertools_title') || isOwnWording('about.prayertools_body') ? TEXT_STATE.own : TEXT_STATE.standard
+  if (r.part === 'aboutText' && textState(r.kind) === 'empty') return 'Not written yet: add your own section above Why we pray together'
+  return TEXT_STATE[textState(r.kind)]
+}
 const previewKey = usePtPreviewKey()
 const aboutPageUrl = computed(() => pageUrl.value ? ptPreviewUrl(`${pageUrl.value.replace(/\/$/, '')}/about`, previewKey.value) : null)
 const aiTranslate = usePtAiTranslate()
@@ -189,16 +273,17 @@ async function save(part: Part): Promise<boolean> {
     if (part === 'color' || part === 'logo') {
       if (canWrite.value) await $fetch('/api/pt/site', { method: 'PATCH', body: { branding: brand.value } })
       await refreshSite()
-    } else if (part === 'aboutText' || part === 'together') {
+    } else if (part === 'aboutText' || part === 'together' || part === 'prayertools') {
       // The rest of the landing page is saved as it is; translators save each translation on its own.
       const kind = part === 'aboutText' ? 'about' : 'together'
       if (canWrite.value) {
-        await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: { landing: { ...campaign.value?.landing, about: texts.value.about, together: texts.value.together } } })
-      } else if (canTranslate.value) {
+        await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: { landing: { ...campaign.value?.landing, about: texts.value.about, together: texts.value.together, about_hidden: aboutHidden.value } } })
+      } else if (canTranslate.value && part !== 'prayertools') {
         for (const [lang, value] of Object.entries(texts.value[kind])) {
           if (lang !== defaultLanguage.value && value) await $fetch('/api/pt/site/translation', { method: 'PUT', body: { lang, campaignId: props.campaignId, field: kind, value } })
         }
       }
+      await saveAboutWording()
       await refreshCampaign()
     } else if (canWrite.value) {
       await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: part === 'description' ? { description: description.value } : { share_image_url: share.value.url ?? null, share_image_source_url: share.value.sourceUrl ?? null, share_image_crop: share.value.crop ?? null } })
@@ -236,6 +321,7 @@ async function saveCard(card: Card): Promise<boolean> {
 async function finishCard(card: Card) {
   if (!await saveCard(card)) return
   if (!doneCards.value.includes(card)) doneCards.value = [...doneCards.value, card]
+  if (allDone.value) return emit('saved')
   activeCard.value = CARDS.slice(CARDS.indexOf(card) + 1).find(c => !doneCards.value.includes(c)) ?? CARDS.find(c => !doneCards.value.includes(c)) ?? null
 }
 async function openCard(card: Card) {
@@ -245,6 +331,7 @@ async function openCard(card: Card) {
 function cancel(part: Part) {
   if (part === 'color' || part === 'logo') resetBrand()
   else resetCampaign()
+  if (part === 'together' || part === 'prayertools') resetAboutWording()
   open.value = null
 }
 async function flush(): Promise<boolean> {
@@ -269,6 +356,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
     <div class="grid gap-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:items-start">
       <div class="min-w-0 space-y-6">
         <PtLookChip
+          v-if="CARDS.includes('site')"
           title="Site look"
           :collapsed="guided && activeCard !== 'site'"
           :done="doneCards.includes('site')"
@@ -457,6 +545,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
         </PtLookChip>
 
         <PtLookChip
+          v-if="CARDS.includes('link')"
           title="Search and link preview"
           :collapsed="guided && activeCard !== 'link'"
           :done="doneCards.includes('link')"
@@ -469,7 +558,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
               alt=""
               class="h-5 aspect-[1200/630] shrink-0 rounded-sm object-cover"
             >
-            <span class="truncate">{{ descriptionText || 'No description' }}</span>
+            <span class="truncate">{{ linkDescription || 'No description' }}</span>
           </template>
           <UCard>
             <template #header>
@@ -490,7 +579,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
               <SettingsRow
                 id="pt-look-description"
                 label="Description"
-                :value="descriptionText || 'Not written'"
+                :value="descriptionText || (linkDescription ? 'Not written: links show the start of “Why we pray”' : 'Not written')"
                 :open="rowOpen('description')"
               >
                 <template #actions>
@@ -522,7 +611,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                     <PtLinkPreview
                       class="lg:hidden"
                       :title="site.org.name"
-                      :description="descriptionText"
+                      :description="linkDescription"
                       :image="linkImage"
                       :host="linkHost"
                       :url="pageUrl"
@@ -622,7 +711,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                     <PtLinkPreview
                       class="lg:hidden"
                       :title="site.org.name"
-                      :description="descriptionText"
+                      :description="linkDescription"
                       :image="linkImage"
                       :host="linkHost"
                       :url="pageUrl"
@@ -655,6 +744,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
         </PtLookChip>
 
         <PtLookChip
+          v-if="CARDS.includes('about')"
           title="About page"
           :collapsed="guided && activeCard !== 'about'"
           :done="doneCards.includes('about')"
@@ -683,7 +773,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                 v-for="r in ABOUT_ROWS"
                 :key="r.part"
                 :label="r.label"
-                :value="r.part === 'aboutText' && textState(r.kind) === 'empty' ? 'Not written yet: add your own section above Why we pray together' : TEXT_STATE[textState(r.kind)]"
+                :value="aboutRowValue(r)"
                 :open="rowOpen(r.part)"
               >
                 <template #actions>
@@ -692,8 +782,15 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                     name="i-lucide-circle-check"
                     class="size-5 text-(--ui-success)"
                   />
+                  <USwitch
+                    v-if="r.section"
+                    :model-value="aboutShown(r.section)"
+                    :disabled="!canWrite"
+                    label="Show"
+                    @update:model-value="(v) => setAboutShown(r.section!, v)"
+                  />
                   <UButton
-                    v-if="!rowOpen(r.part) && r.part === 'aboutText' && textState(r.kind) === 'empty'"
+                    v-if="!rowOpen(r.part) && r.kind === 'about' && textState(r.kind) === 'empty'"
                     label="Add a section"
                     icon="i-lucide-plus"
                     size="sm"
@@ -723,7 +820,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                         class="w-44"
                       />
                       <UButton
-                        v-if="!aboutIsSource && canEditAbout && aiTranslate"
+                        v-if="r.kind && !aboutIsSource && canEditAbout && aiTranslate"
                         size="sm"
                         variant="soft"
                         icon="i-lucide-languages"
@@ -732,7 +829,42 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                         @click="translateText(r.kind)"
                       />
                     </div>
-                    <UFormField>
+                    <UFormField
+                      v-for="key in (r.section === 'together' ? ['about.together_title'] : r.section === 'prayertools' ? ['about.prayertools_title', 'about.prayertools_body'] : []) as AboutWordingKey[]"
+                      :key="key"
+                      :label="key.endsWith('_body') ? 'Text' : 'Heading'"
+                    >
+                      <template #hint>
+                        <UButton
+                          v-if="isOwnWording(key) && canEditAbout"
+                          size="xs"
+                          variant="link"
+                          color="neutral"
+                          label="Revert to default"
+                          class="p-0"
+                          @click="resetWording(key)"
+                        />
+                      </template>
+                      <UTextarea
+                        v-if="key.endsWith('_body')"
+                        :model-value="wordingValue(key)"
+                        :rows="6"
+                        autoresize
+                        :dir="aboutDir"
+                        :disabled="!canEditAbout"
+                        class="w-full"
+                        @update:model-value="v => setWording(key, String(v))"
+                      />
+                      <UInput
+                        v-else
+                        :model-value="wordingValue(key)"
+                        :dir="aboutDir"
+                        :disabled="!canEditAbout"
+                        class="w-full"
+                        @update:model-value="v => setWording(key, String(v))"
+                      />
+                    </UFormField>
+                    <UFormField v-if="r.kind">
                       <template #label>
                         {{ r.label }} <InfoTip :text="r.help" />
                       </template>
@@ -752,7 +884,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
                       />
                     </UFormField>
                     <p
-                      v-if="textState(r.kind) === 'standard'"
+                      v-if="r.kind && textState(r.kind) === 'standard'"
                       class="text-xs text-(--ui-text-muted)"
                     >
                       This is the standard text every campaign starts with. Visitors see it until you change it.
@@ -793,22 +925,6 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
             </template>
           </UCard>
         </PtLookChip>
-        <Transition
-          enter-active-class="transition-opacity duration-300"
-          enter-from-class="opacity-0"
-        >
-          <div
-            v-if="guided && allDone"
-            class="flex justify-end"
-          >
-            <UButton
-              size="lg"
-              trailing-icon="i-lucide-arrow-right"
-              :label="saveLabel"
-              @click="emit('saved')"
-            />
-          </div>
-        </Transition>
       </div>
 
       <div class="hidden lg:block sticky top-20">
@@ -823,7 +939,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
             v-if="showsLink"
             key="link"
             :title="site.org.name"
-            :description="descriptionText"
+            :description="linkDescription"
             :image="linkImage"
             :host="linkHost"
             :url="pageUrl"
@@ -835,10 +951,11 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
             :site-url="site.url"
             :campaign-slug="segment ?? undefined"
             :page="preview === 'about' ? 'about' : undefined"
-            :lang="preview === 'about' ? aboutLang : site.site.default_language"
+            :lang="previewLang"
             :default-language="site.site.default_language"
             :draft="draft"
             class="flex h-[calc(100dvh-6rem)]"
+            @defaults="onPreviewDefaults"
           />
         </Transition>
       </div>

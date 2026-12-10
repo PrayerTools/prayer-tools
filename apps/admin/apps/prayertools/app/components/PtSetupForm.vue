@@ -4,7 +4,8 @@
 // dates or (unless withLength is false) length, the goal and, unless
 // withCadence is false, the cadence. A
 // template pre-fills them; answers the template fixes are shown but locked,
-// and `dated` (side campaigns) locks a start and an end date.
+// and `dated` (side campaigns) locks a start and an end date. The slot
+// `after-dates` adds a question right after the dates, such as the timezone.
 import { addDays, daysBetween, todayIn } from '@prayertools/shared/dates'
 import { entryNumber } from '@prayertools/shared/schedule'
 import { DEFAULT_GOAL_TARGET, monthlyStartDate } from '@prayertools/shared/setup'
@@ -308,6 +309,12 @@ const lengthLabel = computed(() => {
           </div>
         </UFormField>
       </template>
+    </section>
+    <section
+      v-if="$slots['after-dates']"
+      class="py-6 first:pt-0 last:pb-0"
+    >
+      <slot name="after-dates" />
     </section>
     <section class="space-y-4 py-6 first:pt-0 last:pb-0">
       <UFormField
