@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Confirm it's you",
-    "body": "Confirm your sign-in with {provider}",
+    "body": "This links {provider} to your Prayer.Tools account. From then on, {provider} signs you in directly.",
     "confirm": "Finish signing in"
   },
   "notice": {
@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "My prayer",
-    "intro": "See and manage every campaign you pray with. Enter your email and we will send you a link to sign in.",
+    "intro": "See every campaign you signed up to pray for, and change your prayer times, reminders and emails. Enter your email and we will send you a link to sign in.",
     "sign_in": "Sign in",
     "send_link": "Email me my link",
     "google": "Continue with Google",
@@ -474,6 +474,8 @@
     "notice_stopped_all": "All your prayer reminders and emails have stopped.",
     "notice_link_sent": "Check your email for your link.",
     "notice_social_failed": "Signing in didn't work. Try again, or have a link emailed to you.",
+    "notice_identity_link_sent": "Check your email to finish signing in with {provider}",
+    "notice_identity_link_sent_body": "Your account has admin access, so the first time you sign in with {provider} we confirm it's you with a link sent to your email. You only do this once; after that, {provider} signs you in directly.",
     "status_active": "Active",
     "status_inactive": "Paused",
     "status_completed": "Completed",
@@ -515,6 +517,7 @@
     "title": "Discipleship Through Prayer",
     "intro": "Prayer campaigns for the places and peoples you care about. Gather your community around a shared purpose, guide them with daily prayer content, and help them build a regular rhythm of prayer.",
     "start": "Start a prayer campaign",
+    "my": "My prayer times",
     "sign_in": "Sign in",
     "features": "Help people begin praying and keep growing",
     "coverage_title": "Catalyze prayer",

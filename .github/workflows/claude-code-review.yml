@@ -21,7 +21,7 @@ jobs:
       id-token: write
 
     steps:
-      # Checks out the base branch, so a PR cannot change the CLAUDE.md or .claude/ settings the review runs with.
+      # Checks out the base branch, so a PR cannot change the AGENTS.md or .claude/ settings the review runs with.
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
@@ -44,7 +44,7 @@ jobs:
             2. Run `gh pr view ${{ github.event.pull_request.number }} --comments` to read existing comments. Do NOT repeat issues that have already been raised.
             3. The checkout is the base branch, not the PR. For each changed file, read the surrounding code in the checkout to understand how the change fits; for files the PR adds, use `gh api repos/${{ github.repository }}/contents/<path>?ref=${{ github.event.pull_request.head.sha }}` (the content is base64).
             4. Use grep/glob to trace callers, imports, and dependencies of changed functions to verify nothing is broken.
-            5. Read CLAUDE.md, and docs/dev-context.md when the PR touches the database, RLS, or tenancy.
+            5. Read AGENTS.md, and context/dev-context.md when the PR touches the database, RLS, or tenancy.
 
             ## What to check
 

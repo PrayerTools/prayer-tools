@@ -2,21 +2,21 @@
   "core": {
     "pkg": "@nuxtinator/core",
     "version": "^5",
-    "ref": "@nuxtinator/core@5.2.1",
+    "ref": "@nuxtinator/core@5.5.0",
     "source": "github:Nuxtinator/nuxtinator/layers/core",
     "tagPrefix": "@nuxtinator/core@"
   },
   "tenancy": {
     "pkg": "@nuxtinator/tenancy",
     "version": "latest",
-    "ref": "@nuxtinator/tenancy@4.3.0",
+    "ref": "@nuxtinator/tenancy@4.4.0",
     "source": "github:Nuxtinator/nuxtinator/layers/tenancy",
     "tagPrefix": "@nuxtinator/tenancy@"
   },
   "mail": {
     "pkg": "@nuxtinator/mail",
     "version": "latest",
-    "ref": "@nuxtinator/mail@1.2.0",
+    "ref": "@nuxtinator/mail@1.3.0",
     "source": "github:Nuxtinator/nuxtinator/layers/mail",
     "tagPrefix": "@nuxtinator/mail@"
   },
@@ -44,42 +44,42 @@
   "ai": {
     "pkg": "@nuxtinator/ai",
     "version": "latest",
-    "ref": "@nuxtinator/ai@0.11.0",
+    "ref": "@nuxtinator/ai@0.11.1",
     "source": "github:Nuxtinator/nuxtinator/layers/ai",
     "tagPrefix": "@nuxtinator/ai@"
   },
   "records": {
     "pkg": "@nuxtinator/records",
     "version": "latest",
-    "ref": "@nuxtinator/records@0.14.0",
+    "ref": "@nuxtinator/records@0.18.0",
     "source": "github:Nuxtinator/nuxtinator/layers/records",
     "tagPrefix": "@nuxtinator/records@"
   },
   "crm": {
     "pkg": "@nuxtinator/crm",
     "version": "latest",
-    "ref": "@nuxtinator/crm@0.7.0",
+    "ref": "@nuxtinator/crm@0.8.1",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/crm",
     "tagPrefix": "@nuxtinator/crm@"
   },
   "inbox": {
     "pkg": "@nuxtinator/inbox",
     "version": "^1",
-    "ref": "@nuxtinator/inbox@1.1.0",
+    "ref": "@nuxtinator/inbox@1.2.0",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/inbox",
     "tagPrefix": "@nuxtinator/inbox@"
   },
   "views": {
     "pkg": "@nuxtinator/views",
     "version": "latest",
-    "ref": "@nuxtinator/views@0.9.1",
+    "ref": "@nuxtinator/views@0.12.0",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/views",
     "tagPrefix": "@nuxtinator/views@"
   },
   "feedback": {
     "pkg": "@nuxtinator/feedback",
     "version": "latest",
-    "ref": "@nuxtinator/feedback@2.3.0",
+    "ref": "@nuxtinator/feedback@2.7.0",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/feedback",
     "tagPrefix": "@nuxtinator/feedback@"
   }

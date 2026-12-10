@@ -108,6 +108,14 @@ export function marketingDraftInput(body: Record<string, unknown>, languages: st
   return { versions, sourceLanguage, audiences }
 }
 
+// The consent purpose the chosen audiences share, so previews and tests show
+// the footer recipients get; null when they differ or none is chosen.
+export async function marketingAudiencePurpose(host: MarketingHost, tx: MarketingTx, orgId: string, keys: string[]): Promise<string | null> {
+  if (!keys.length) return null
+  const purposes = new Set((await host.listAudiences(tx, orgId)).filter(a => keys.includes(a.key)).map(a => a.purpose))
+  return purposes.size === 1 ? [...purposes][0]! : null
+}
+
 export function marketingScheduleTime(raw: unknown): Date {
   if (raw === null || raw === undefined || raw === '') return new Date()
   const d = new Date(String(raw))

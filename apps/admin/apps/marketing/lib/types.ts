@@ -295,7 +295,9 @@ export interface MarketingHost {
   variables(tx: HostTx, orgId: string, lang: string, recipient: MarketingRecipient | null): Promise<Record<string, string>>
   renderContent(tx: HostTx, orgId: string, doc: TiptapDoc, opts: { lang: string, vars: Record<string, string> }): Promise<{ html: string, text: string }>
   // Branding and footer around the body.
-  wrap(tx: HostTx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }): Promise<{ html: string, text: string }>
+  // `purpose` is the consent purpose the recipient gets this email under, for
+  // the footer's reason line; null when unknown.
+  wrap(tx: HostTx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean, purpose?: string | null }): Promise<{ html: string, text: string }>
   sender(tx: HostTx, orgId: string): Promise<MarketingSender>
   // The Email pages' wording for the org; missing parts use the layer's.
   copy?(tx: HostTx, orgId: string): Promise<Partial<MarketingCopy>>
@@ -312,6 +314,9 @@ export interface MarketingHost {
   // The org's email channel for an address, if any.
   findChannel?(tx: HostTx, orgId: string, address: string): Promise<string | null>
   withdrawConsent(tx: HostTx, channelId: string, purpose: string, capture: ConsentWithdrawal): Promise<boolean>
+  // What a purpose's emails are called on the unsubscribe page, to follow
+  // "will no longer get", e.g. "updates for campaign leaders"; null when unnamed.
+  listName?(tx: HostTx, orgId: string, purpose: string): Promise<string | null>
 
   send(mail: MarketingMail): Promise<MarketingSendResult>
 

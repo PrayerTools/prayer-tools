@@ -1,6 +1,6 @@
 name: Checks
 
-# Typecheck and tests. Runs on pull requests, and images.yml calls it before
+# Typecheck, tests, and the docs lint (privacy leaks, stale references). Runs on pull requests, and images.yml calls it before
 # building, so no image (staging or production) is built from a failing commit.
 on:
   pull_request:
@@ -45,3 +45,25 @@ jobs:
         run: bun run scripts/db-setup.ts "$PT_TEST_DB"
 
       - run: bun run test
+
+  # The repo is public: docs must not leak secrets or private infrastructure details, and links and paths in them must resolve.
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # The identifier and doc-age checks need the fetched Nuxtinator layers and full history, so they run locally only.
+      - name: Lint docs for privacy leaks and stale references
+        env:
+          CONTEXT_LINT_DENYLIST: ${{ secrets.CONTEXT_LINT_DENYLIST }}
+        run: node scripts/lint-context.mjs --skip identifier,doc-age
+
+      - name: Scan for secrets
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" dir . --redact --no-banner

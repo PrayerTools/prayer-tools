@@ -1,7 +1,8 @@
-// A host for any org with a CRM: audiences are CRM consent purposes or CRM
-// tags, the name and sender come from the org, and the placeholders are the
+// A host for any org with a CRM: audiences are CRM consent purposes, CRM
+// tags or member roles, the name and sender come from the org, and the placeholders are the
 // person's first name and the org's name. Sending, suppressions, consent
 // writes and turning the body into HTML are the install's services, passed in.
+import { sql } from 'kysely'
 import type { AudienceMember, HostTx, MarketingHost, MarketingLanguage, MarketingSender, MarketingVariable } from './types'
 import { escapeHtml } from './render'
 
@@ -15,12 +16,14 @@ export interface GenericAudience {
   // The audience is the contacts with this CRM tag, instead of everyone opted
   // into `purpose`.
   tag?: string
+  // The audience is the org's members holding this role, instead of contacts.
+  role?: string
 }
 
 type Services = Pick<MarketingHost,
   'personalAppId' | 'secret' | 'unsubscribeBaseUrl' | 'renderContent' | 'suppressedAmong'
   | 'withdrawConsent' | 'send' | 'complaintCount' | 'throttlePerMinute'
-> & Partial<Pick<MarketingHost, 'consentedAmong' | 'optOutPurposes' | 'findChannel' | 'complaintPauseRate' | 'mcpContent' | 'copy'>>
+> & Partial<Pick<MarketingHost, 'consentedAmong' | 'optOutPurposes' | 'findChannel' | 'complaintPauseRate' | 'mcpContent' | 'copy' | 'listName'>>
 
 export interface GenericHostOptions extends Services {
   audiences(tx: HostTx, orgId: string): Promise<GenericAudience[]> | GenericAudience[]
@@ -126,6 +129,41 @@ async function taggedMembers(tx: HostTx, tag: string, offered: Offered, lookup: 
   }))
 }
 
+// The org's members with `role` and a verified account address, in their
+// account's language when the org offers it. Each address gets an email
+// channel in the org's CRM, which consent and unsubscribes are recorded on.
+async function roleMembers(tx: HostTx, orgId: string, role: string, offered: Offered, lookup: AccountLanguages): Promise<AudienceMember[]> {
+  const rows: { userId: string, email: string, name: string, joined: Date }[] = await tx
+    .selectFrom('memberships as m')
+    .innerJoin('users as u', 'u.id', 'm.user_id')
+    .select(['u.id as userId', 'u.email as email', 'u.display_name as name', 'm.created_at as joined'])
+    .where('m.org_id', '=', orgId)
+    .where(sql<boolean>`${role} = any(m.roles)`)
+    .where('u.verified', '=', true)
+    .where('u.email', 'is not', null)
+    .where('u.email', '<>', '')
+    .execute()
+  const byUser = lookup && rows.length ? await lookup(tx, rows.map(r => r.userId)) : new Map<string, string>()
+  const codes = new Set(offered.languages.map(l => l.code))
+  const out: AudienceMember[] = []
+  for (const r of rows) {
+    const address = r.email.trim().toLowerCase()
+    await tx.insertInto('crm_channels').values({ channel_type: 'email', value: address, normalized_value: address }).onConflict(oc => oc.doNothing()).execute()
+    const channel = await tx.selectFrom('crm_channels').select('id').where('channel_type', '=', 'email').where('normalized_value', '=', address).executeTakeFirstOrThrow()
+    const contact = await tx.selectFrom('records_entries').select('id').where('user_id', '=', r.userId).where('record_type', '=', 'contacts').where('closed_at', 'is', null).executeTakeFirst()
+    const language = byUser.get(r.userId)
+    out.push({
+      contactId: contact?.id ?? null,
+      channelId: channel.id,
+      address,
+      language: language && codes.has(language) ? language : offered.defaultLanguage,
+      joinedAt: new Date(r.joined),
+      firstName: firstNameOf(r.name, address)
+    })
+  }
+  return out
+}
+
 function plainWrap(orgName: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
   const reason = `You are receiving this because you agreed to receive emails from ${orgName}.`
   const unsubscribe = opts.unsubscribeUrl ? ` <a href="${escapeHtml(opts.unsubscribeUrl)}">Unsubscribe</a>` : ''
@@ -150,6 +188,7 @@ export function createGenericMarketingHost(opts: GenericHostOptions): MarketingH
     async resolveAudience(tx, orgId, key) {
       const audience = (await audiences(tx, orgId)).find(a => a.key === key)
       if (!audience) return []
+      if (audience.role) return await roleMembers(tx, orgId, audience.role, languages, accountLanguages)
       return audience.tag ? await taggedMembers(tx, audience.tag, languages, accountLanguages) : await consentMembers(tx, audience.purpose, languages, accountLanguages)
     },
 

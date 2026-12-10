@@ -848,6 +848,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
       :open="!!picker"
       :language="site.site.default_language"
       crop-next
+      alt-optional
       @update:open="(v) => { if (!v) picker = null }"
       @select="picked"
     />

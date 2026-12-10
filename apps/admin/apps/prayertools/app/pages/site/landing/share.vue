@@ -452,6 +452,7 @@ async function setShareImage(image: { url: string, sourceUrl: string, crop: Imag
         v-model:open="pickingImage"
         :language="site.site.default_language"
         crop-next
+        alt-optional
         @select="(a) => { pickingImage = false; cropping = { src: a.url, crop: null } }"
       />
       <PtCropModal

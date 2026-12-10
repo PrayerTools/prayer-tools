@@ -220,6 +220,7 @@ describe('go_crm job', () => {
     const staff = await env.admin.selectFrom('orgs').select('id').where('slug', '=', 'staff').executeTakeFirstOrThrow()
     await withOrg(env.admin, staff.id, async (tx) => {
       const contact = await upsertContact(tx, { email: owner, name: 'owner', source: 'test' })
+      await setConsent(tx, contact.channelId, 'champion_updates', true, { wording: { key: 'test' }, surface: 'test', source: 'test' })
       await setConsent(tx, contact.channelId, 'champion_updates', false, { wording: { key: 'test' }, surface: 'test', source: 'test' })
     })
     await queueGoCrm(env.admin, { kind: 'champion', orgId, campaignId: null }, { orgId })

@@ -17,6 +17,10 @@ describe('randomBrandColor', () => {
     for (let i = 0; i < 50; i++) expect(BRAND_COLOR_PRESETS).toContain(randomBrandColor())
   })
 
+  it('never picks slate', () => {
+    for (let i = 0; i < 200; i++) expect(randomBrandColor()).not.toBe('#334155')
+  })
+
   it('only offers presets readable on a white page', () => {
     for (const c of BRAND_COLOR_PRESETS) expect(brandColor(c).tooPale).toBe(false)
   })

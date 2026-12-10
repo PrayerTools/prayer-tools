@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Bunun siz olduğunuzu təsdiqləyin",
-    "body": "{provider} ilə daxil olmağınızı təsdiqləyin",
+    "body": "Bu, {provider} hesabını Prayer.Tools hesabınıza bağlayır. Bundan sonra {provider} sizi birbaşa daxil edir.",
     "confirm": "Daxil olmağı tamamlayın"
   },
   "notice": {
@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "Dualarım",
-    "intro": "Dua etdiyiniz bütün kampaniyaları görün və idarə edin. E-poçtunuzu daxil edin, sizə giriş linki göndərək.",
+    "intro": "Dua etmək üçün qeydiyyatdan keçdiyiniz bütün kampaniyaları görün, dua vaxtlarınızı, xatırlatmaları və e-poçtları dəyişin. E-poçtunuzu daxil edin, sizə giriş linki göndərək.",
     "sign_in": "Daxil olun",
     "send_link": "Linkimi e-poçtla göndərin",
     "google": "Google ilə davam edin",
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Bütün dua xatırlatmalarınız və e-poçtlarınız dayandırıldı.",
     "notice_link_sent": "Linkiniz üçün e-poçtunuzu yoxlayın.",
     "notice_social_failed": "Daxil olmaq alınmadı. Yenidən cəhd edin və ya linkin e-poçtla göndərilməsini istəyin.",
+    "notice_identity_link_sent": "{provider} ilə girişi tamamlamaq üçün e-poçtunuzu yoxlayın",
+    "notice_identity_link_sent_body": "Hesabınızın idarəetmə icazəsi var, ona görə də {provider} ilə ilk dəfə daxil olanda bunun siz olduğunuzu e-poçtunuza göndərilən linklə təsdiqləyirik. Bunu yalnız bir dəfə edirsiniz; bundan sonra {provider} sizi birbaşa daxil edir.",
     "status_active": "Aktiv",
     "status_inactive": "Dayandırılıb",
     "status_completed": "Tamamlanıb",
@@ -515,6 +517,7 @@
     "title": "Dua vasitəsilə şagirdlik",
     "intro": "Qayğısına qaldığınız yerlər və xalqlar üçün dua kampaniyaları. İcmanızı ümumi məqsəd ətrafında toplayın, gündəlik dua mövzuları ilə onlara yol göstərin və müntəzəm dua ritmi qurmağa kömək edin.",
     "start": "Dua kampaniyası başladın",
+    "my": "Dua vaxtlarım",
     "sign_in": "Daxil olun",
     "features": "İnsanlara dua etməyə başlamağa və böyüməyə kömək edin",
     "coverage_title": "Duaya təkan verin",

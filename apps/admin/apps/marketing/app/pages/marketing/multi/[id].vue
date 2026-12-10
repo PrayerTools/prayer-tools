@@ -42,11 +42,13 @@ const parent = ref<Parent | null>(null)
 const parts = ref<SitePart[]>([])
 const audienceSites = ref<{ site: { id: string, name: string }, audiences: AudienceRow[], combined: number }[]>([])
 const people = ref(0)
+const audienceLanguages = ref<Record<string, number>>({})
 const previewSite = ref<string | undefined>(undefined)
 const error = ref('')
 const saving = ref(false)
 const sending = ref(false)
 const acting = ref(false)
+const copying = ref(false)
 
 const isDraft = computed(() => !parent.value || parent.value.status === 'draft')
 
@@ -101,12 +103,14 @@ async function loadAudiences() {
   if (!orgIds.value.length || !isDraft.value) {
     audienceSites.value = []
     people.value = 0
+    audienceLanguages.value = {}
     return
   }
   try {
-    const res = await $fetch<{ sites: typeof audienceSites.value, people: number }>('/api/marketing/multi/audiences', { method: 'POST', body: { org_ids: orgIds.value, selected: draft.value.audiences } })
+    const res = await $fetch<{ sites: typeof audienceSites.value, people: number, languages: Record<string, number> }>('/api/marketing/multi/audiences', { method: 'POST', body: { org_ids: orgIds.value, selected: draft.value.audiences } })
     audienceSites.value = res.sites
     people.value = res.people
+    audienceLanguages.value = res.languages
   } catch (err) {
     error.value = marketingErrorMessage(err)
   }
@@ -212,6 +216,35 @@ async function act(action: 'pause' | 'resume' | 'cancel') {
     toast.add({ title: 'That didn\'t work', description: marketingErrorMessage(err), color: 'error' })
   } finally {
     acting.value = false
+  }
+}
+
+// The send's sites the user can still send from; a copy goes to these.
+const copySiteIds = computed(() => parent.value?.org_ids.filter(o => sites.value.some(s => s.id === o)) ?? [])
+
+// A new draft with this send's subject, body and audiences, on the sites, languages and audiences still available.
+async function copyAsDraft() {
+  if (!parent.value || !copySiteIds.value.length) return
+  copying.value = true
+  try {
+    const siteIds = copySiteIds.value
+    const available = await $fetch<{ sites: { audiences: AudienceRow[] }[] }>('/api/marketing/multi/audiences', { method: 'POST', body: { org_ids: siteIds, selected: [] } })
+    const keys = new Set(available.sites.flatMap(s => s.audiences.map(a => a.key)))
+    const codes = new Set(sites.value.filter(s => siteIds.includes(s.id)).flatMap(s => s.languages))
+    const versions: MarketingVersions = {}
+    for (const [lang, v] of Object.entries(parent.value.versions)) if (codes.has(lang)) versions[lang] = v
+    if (!Object.keys(versions).length) {
+      toast.add({ title: 'Could not copy', description: 'None of the languages this email is written in are available any more.', color: 'error' })
+      return
+    }
+    const source = versions[parent.value.source_language] ? parent.value.source_language : Object.keys(versions)[0] ?? [...codes][0]
+    const res = await $fetch<{ id: string }>('/api/marketing/multi', { method: 'POST', body: { versions, source_language: source, audiences: parent.value.audiences.filter(a => keys.has(a)), org_ids: siteIds } })
+    await navigateTo(`/marketing/multi/${res.id}`)
+    toast.add({ title: 'Copied as a new draft', icon: 'i-lucide-copy', color: 'success' })
+  } catch (err) {
+    toast.add({ title: 'Could not copy', description: marketingErrorMessage(err), color: 'error' })
+  } finally {
+    copying.value = false
   }
 }
 
@@ -330,6 +363,15 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
           :loading="acting"
           @click="act('cancel')"
         />
+        <UButton
+          v-if="copySiteIds.length"
+          label="Copy as new draft"
+          icon="i-lucide-copy"
+          color="neutral"
+          variant="outline"
+          :loading="copying"
+          @click="copyAsDraft"
+        />
       </div>
       <USeparator label="The email" />
     </template>
@@ -378,6 +420,7 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
         v-if="languages.length"
         v-model="draft"
         :languages="languages"
+        :audience-languages="audienceLanguages"
         :variables="variables"
         :preview="previewFn"
         :send-test="testFn"

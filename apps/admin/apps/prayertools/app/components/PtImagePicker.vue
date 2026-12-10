@@ -3,6 +3,8 @@
 // Uploads always go to the personal library so they can be reused on any site.
 // With `heroFor`, it also offers the built-in hero images, the template's first.
 // With `cropNext`, it says the chosen image opens in the cropper.
+// With `altOptional`, an upload may skip its description (headers, logos and share
+// images, which are decoration or have no alt text on the page).
 import { HERO_IMAGES, heroImagesFor, type HeroImage } from '@prayertools/shared/hero-images'
 
 interface Asset {
@@ -17,7 +19,7 @@ interface Asset {
 
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ select: [{ url: string, alt: string, credit: string | null, asset: Asset }], hero: [url: string] }>()
-const props = withDefaults(defineProps<{ language?: string, heroFor?: string | null, cropNext?: boolean }>(), { language: 'en', heroFor: undefined, cropNext: false })
+const props = withDefaults(defineProps<{ language?: string, heroFor?: string | null, cropNext?: boolean, altOptional?: boolean }>(), { language: 'en', heroFor: undefined, cropNext: false, altOptional: false })
 const description = computed(() => [
   props.heroFor === undefined ? 'Your image library. Images you upload can be reused on any of your sites.' : 'A photo of your own of the place or people you pray for works best. Images you upload can be reused on any of your sites.',
   props.cropNext ? 'You can crop the image in the next step.' : ''
@@ -44,12 +46,12 @@ function altOf(a: Asset): string {
 }
 
 async function upload() {
-  if (!file.value || !alt.value.trim()) return
+  if (!file.value || (!props.altOptional && !alt.value.trim())) return
   uploading.value = true
   try {
     const form = new FormData()
     form.append('file', file.value)
-    form.append('alt', JSON.stringify({ source: props.language, values: { [props.language]: alt.value.trim() } }))
+    if (alt.value.trim()) form.append('alt', JSON.stringify({ source: props.language, values: { [props.language]: alt.value.trim() } }))
     if (credit.value.trim()) form.append('credit', credit.value.trim())
     const res = await $fetch<{ asset: Asset }>('/api/pt/assets', { method: 'POST', body: form })
     file.value = null
@@ -88,9 +90,9 @@ function choose(a: Asset) {
           />
           <div class="grid sm:grid-cols-2 gap-3">
             <UFormField
-              label="Describe the image"
-              help="Read aloud to people who can't see it."
-              required
+              :label="altOptional ? 'Describe the image (optional)' : 'Describe the image'"
+              :help="altOptional ? 'Read aloud to people who can\'t see it. Leave it empty if the image is only decoration.' : 'Read aloud to people who can\'t see it.'"
+              :required="!altOptional"
             >
               <UInput
                 v-model="alt"
@@ -109,7 +111,7 @@ function choose(a: Asset) {
             :label="cropNext ? 'Upload and crop' : 'Upload and use'"
             icon="i-lucide-upload"
             :loading="uploading"
-            :disabled="!file || !alt.trim()"
+            :disabled="!file || (!altOptional && !alt.trim())"
             @click="upload"
           />
         </div>

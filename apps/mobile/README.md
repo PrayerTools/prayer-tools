@@ -1,8 +1,7 @@
 # Prayer.Tools mobile app
 
 Flutter app for praying for campaigns on prayer.tools. Its screens, layouts and
-components are ported from the DOXA prayer app
-(`/Users/nath/Work/GO/DOXA/doxa-prayer-mobile-app`); its look follows
+components are ported from the DOXA prayer app; its look follows
 v3.prayer.tools: cream and navy, an orange brand colour, the system font and a
 dark theme. See [docs/PLAN.md](docs/PLAN.md) for the plan and decisions.
 

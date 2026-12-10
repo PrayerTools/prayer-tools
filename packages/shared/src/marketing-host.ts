@@ -5,7 +5,7 @@
 // app registers it at boot; the worker passes it to `processMarketing`.
 import { sql } from 'kysely'
 import { platformConfig } from './config'
-import { CHAMPION_TAG, customPurpose, OPT_OUT_PURPOSES, PURPOSE_CHAMPION_UPDATES, PURPOSE_PLATFORM_NEWS, PURPOSE_SITE_UPDATES, setConsent } from './crm'
+import { CHAMPION_TAG, customPurpose, OPT_OUT_PURPOSES, PURPOSE_CHAMPION_UPDATES, PURPOSE_GO_NEWS, PURPOSE_PLATFORM_NEWS, PURPOSE_SITE_UPDATES, PURPOSE_STAFF_UPDATES, setConsent } from './crm'
 import type { PtCampaignTable, TiptapDoc } from './db/schema'
 import type { Tx } from './db/scope'
 import { suppressedAmong } from './email/suppression'
@@ -44,6 +44,31 @@ const REASON: Record<string, string> = {
   fr: 'Vous recevez ce message parce que vous avez accepté de recevoir des e-mails de {site}.',
   pt: 'Você está recebendo isto porque aceitou receber e-mails de {site}.',
   ar: 'تصلك هذه الرسالة لأنك وافقت على تلقي رسائل من {site}.'
+}
+
+const REASON_CHAMPION: Record<string, string> = {
+  en: 'You are receiving this because you created a campaign.',
+  es: 'Recibes este correo porque creaste una campaña.',
+  fr: 'Vous recevez ce message parce que vous avez créé une campagne.',
+  pt: 'Você está recebendo isto porque criou uma campanha.',
+  ar: 'تصلك هذه الرسالة لأنك أنشأت حملة.'
+}
+
+// What each list is called on the unsubscribe page, after "will no longer get".
+async function listNameFor(tx: Tx, orgId: string, purpose: string): Promise<string | null> {
+  if (purpose === PURPOSE_CHAMPION_UPDATES) return 'updates for campaign leaders'
+  if (purpose === PURPOSE_PLATFORM_NEWS) return 'News from Prayer.Tools'
+  if (purpose === PURPOSE_STAFF_UPDATES) return 'updates for staff admins'
+  if (purpose === PURPOSE_GO_NEWS) return 'Gospel Ambition News'
+  const org = await tx.selectFrom('orgs').select('name').where('id', '=', orgId).executeTakeFirst()
+  if (!org) return null
+  if (purpose === PURPOSE_SITE_UPDATES) return `news and updates from ${org.name}`
+  if (purpose.startsWith('custom:')) {
+    const option = await tx.selectFrom('pt_consent_option').select('label').where('org_id', '=', orgId).where('key', '=', purpose.slice('custom:'.length)).executeTakeFirst()
+    const label = option ? textIn(option.label, 'en').trim() : ''
+    return label ? `emails from ${org.name} you agreed to with “${label}”` : null
+  }
+  return null
 }
 
 // `{first_name}` when the person gave no name.
@@ -174,8 +199,9 @@ function renderBody(mail: SiteMailContext, doc: TiptapDoc, opts: { lang: string,
   }
 }
 
-function wrapEmail(mail: SiteMailContext, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
-  const reason = (REASON[lang] ?? REASON.en!).replace('{site}', mail.siteName)
+function wrapEmail(mail: SiteMailContext, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean, purpose?: string | null }) {
+  const reasons = opts.purpose === PURPOSE_CHAMPION_UPDATES ? REASON_CHAMPION : REASON
+  const reason = (reasons[lang] ?? reasons.en!).replace('{site}', mail.siteName)
   const text = [body.text, '', '—', reason]
   if (opts.unsubscribeUrl) text.push(`${emailT(lang, 'footer.unsubscribe')}: ${opts.unsubscribeUrl}`)
   return {
@@ -293,7 +319,7 @@ export const ptMarketingHost = {
     return renderBody((await siteInfo(tx, orgId)).mail, doc, opts)
   },
 
-  async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
+  async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean, purpose?: string | null }) {
     return wrapEmail((await siteInfo(tx, orgId)).mail, lang, body, opts)
   },
 
@@ -323,6 +349,10 @@ export const ptMarketingHost = {
       ip: capture.ip ?? null,
       userAgent: capture.userAgent ?? null
     })
+  },
+
+  async listName(tx: Tx, orgId: string, purpose: string): Promise<string | null> {
+    return await listNameFor(tx, orgId, purpose)
   },
 
   async send(mail: { to: string, fromName: string, fromLocal: string, replyTo: string | null, subject: string, html: string, text: string, unsubscribeUrl: string | null, orgId: string, ref?: string }) {
@@ -368,14 +398,15 @@ export async function isCampaignSite(tx: Tx, orgId: string): Promise<boolean> {
   return !!await tx.selectFrom('pt_site').select('org_id').where('org_id', '=', orgId).executeTakeFirst()
 }
 
-// prayer.tools' services for the generic host, News from Prayer.Tools and
-// champions as the audiences, and the Prayer.Tools look.
+// prayer.tools' services for the generic host, News from Prayer.Tools,
+// champions and the org's admins as the audiences, and the Prayer.Tools look.
 export const ptOrgMarketingOptions = {
   personalAppId: ptMarketingHost.personalAppId,
   secret: ptMarketingHost.secret,
   unsubscribeBaseUrl: ptMarketingHost.unsubscribeBaseUrl,
   suppressedAmong: ptMarketingHost.suppressedAmong,
   withdrawConsent: ptMarketingHost.withdrawConsent,
+  listName: ptMarketingHost.listName,
   send: ptMarketingHost.send,
   complaintCount: ptMarketingHost.complaintCount,
   throttlePerMinute: ptMarketingHost.throttlePerMinute,
@@ -394,7 +425,8 @@ export const ptOrgMarketingOptions = {
   audiences() {
     return [
       { key: PURPOSE_PLATFORM_NEWS, label: 'News from Prayer.Tools', description: 'Everyone who opted in to News from Prayer.Tools.', purpose: PURPOSE_PLATFORM_NEWS },
-      { key: 'champions', label: 'Champions', description: 'Everyone who has created a site, unless they unsubscribed from updates for champions.', purpose: PURPOSE_CHAMPION_UPDATES, tag: CHAMPION_TAG }
+      { key: 'champions', label: 'Champions', description: 'Everyone who has created a site, unless they unsubscribed from updates for champions.', purpose: PURPOSE_CHAMPION_UPDATES, tag: CHAMPION_TAG },
+      { key: 'staff_admins', label: 'Staff admins', description: 'The admins of this org, unless they unsubscribed from staff updates.', purpose: PURPOSE_STAFF_UPDATES, role: 'admin' }
     ]
   },
 
@@ -402,7 +434,7 @@ export const ptOrgMarketingOptions = {
     return renderBody(await loadOrgMailContext(tx, orgId), doc, opts)
   },
 
-  async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean }) {
+  async wrap(tx: Tx, orgId: string, lang: string, body: { html: string, text: string }, opts: { unsubscribeUrl: string | null, test: boolean, purpose?: string | null }) {
     return wrapEmail(await loadOrgMailContext(tx, orgId), lang, body, opts)
   },
 

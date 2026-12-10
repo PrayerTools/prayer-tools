@@ -105,13 +105,13 @@ export async function withdrawNewsForAccountRemoval(userId: string, email: strin
 
 // Staff-org email channels of the account's champion contacts (tagged when
 // they create a site): contacts linked to the account or holding its address.
-async function championChannels(tx: Tx, userId: string, email: string | null): Promise<{ id: string, optedOut: boolean }[]> {
+async function championChannels(tx: Tx, userId: string, email: string | null): Promise<{ id: string, optedIn: boolean }[]> {
   const normalized = email ? normalizeEmail(email).normalized : null
-  const rows = await sql<{ id: string, opted_out: boolean }>`
+  const rows = await sql<{ id: string, opted_in: boolean }>`
     SELECT DISTINCT ch.id, EXISTS (
       SELECT 1 FROM crm_channel_consents k
-      WHERE k.channel_id = ch.id AND k.purpose = ${PURPOSE_CHAMPION_UPDATES} AND k.status = 'opt_out'
-    ) AS opted_out
+      WHERE k.channel_id = ch.id AND k.purpose = ${PURPOSE_CHAMPION_UPDATES} AND k.status = 'opt_in'
+    ) AS opted_in
     FROM records_field_entries t
     JOIN records_entries r ON r.id = t.record_id
     JOIN crm_contact_channels cc ON cc.record_id = r.id
@@ -120,13 +120,13 @@ async function championChannels(tx: Tx, userId: string, email: string | null): P
       AND ch.channel_type = 'email' AND r.closed_at IS NULL
       AND (r.user_id = ${userId} OR ch.normalized_value = ${normalized})
   `.execute(tx)
-  return rows.rows.map(r => ({ id: r.id, optedOut: r.opted_out }))
+  return rows.rows.map(r => ({ id: r.id, optedIn: r.opted_in }))
 }
 
 // Whether the account gets updates for champions; null when it isn't a champion.
 export async function championUpdatesGranted(userId: string, email: string | null): Promise<boolean | null> {
   const channels = await withOrg(useDb(), await staffOrgId(), tx => championChannels(tx, userId, email))
-  return channels.length ? channels.some(c => !c.optedOut) : null
+  return channels.length ? channels.some(c => c.optedIn) : null
 }
 
 export async function setChampionUpdates(userId: string, email: string | null, grant: boolean, capture: Omit<ConsentCapture, 'wording'>): Promise<boolean> {

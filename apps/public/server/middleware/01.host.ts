@@ -19,7 +19,7 @@ import { siteAliasTarget } from '../utils/site-alias'
 import { editorAccess } from '../utils/editor'
 import { setFrameHeaders } from '../utils/framing'
 import { claimHandoff, confirmEmailChange, confirmSocialSignIn, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
-import { finishSocialSignIn, startSocialSignIn } from '../utils/social-sign-in'
+import { finishSocialSignIn, startedIdentityLink, startSocialSignIn } from '../utils/social-sign-in'
 
 const ASSET_PREFIXES = ['/_nuxt/', '/__nuxt', '/@', '/node_modules/', '/_fonts/', '/__vite', '/api/_nuxt_icon/', '/_i18n/']
 
@@ -106,6 +106,11 @@ export default defineEventHandler(async (event) => {
       limit(event, 'confirm', 30, 60_000)
       return await confirmSocialSignIn(event, decodeURIComponent(confirm[1]!))
     }
+    // Opened in the browser that started the sign-in, the link needs no button press.
+    if (confirm && event.method === 'GET' && startedIdentityLink(event, decodeURIComponent(confirm[1]!))) {
+      limit(event, 'confirm', 30, 60_000)
+      return await confirmSocialSignIn(event, decodeURIComponent(confirm[1]!))
+    }
     const m = pathname.match(/^\/my\/(login|email|email-undo)\/([^/]+)$/)
     if (m && isGet) {
       const code = decodeURIComponent(m[2]!)
@@ -117,7 +122,7 @@ export default defineEventHandler(async (event) => {
     const social = pathname.match(/^\/my\/(google|apple)(\/callback)?$/)
     if (social && !social[2] && isGet) return startSocialSignIn(event, social[1] as 'google' | 'apple')
     if (social?.[2] && (isGet || event.method === 'POST')) return await finishSocialSignIn(event, social[1] as 'google' | 'apple')
-    if (pathname === '/my' || pathname.startsWith('/my/') || pathname.startsWith('/api/my/') || pathname === '/api/view') return
+    if (pathname === '/my' || pathname.startsWith('/my/') || pathname.startsWith('/api/my/') || pathname === '/api/view' || pathname === '/api/feedback-sign-in') return
     return notFound(event)
   }
 

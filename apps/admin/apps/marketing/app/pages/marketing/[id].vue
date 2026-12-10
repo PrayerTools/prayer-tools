@@ -35,10 +35,12 @@ const skipReasons = ref<Record<string, number>>({})
 const draft = ref<MarketingDraft>({ versions: {}, source_language: 'en', audiences: [] })
 const audiences = ref<Audience[]>([])
 const combined = ref(0)
+const audienceLanguages = ref<Record<string, number>>({})
 const error = ref('')
 const saving = ref(false)
 const sending = ref(false)
 const acting = ref(false)
+const copying = ref(false)
 
 const isDraft = computed(() => !email.value || email.value.status === 'draft')
 const editable = computed(() => isDraft.value && !!meta.value?.canSend)
@@ -46,19 +48,21 @@ const editable = computed(() => isDraft.value && !!meta.value?.canSend)
 async function loadEmail() {
   if (id.value === 'new') return
   const res = await $fetch<{ email: Email, pending: number, skipReasons: Record<string, number> }>(`/api/marketing/emails/${id.value}`)
+  const firstLoad = !email.value
   email.value = res.email
   pending.value = res.pending
   skipReasons.value = res.skipReasons
-  if (res.email.status === 'draft' || !draft.value.versions[res.email.source_language]) {
+  if (res.email.status === 'draft' || firstLoad) {
     draft.value = { versions: res.email.versions, source_language: res.email.source_language, audiences: res.email.audiences }
   }
 }
 
 async function loadAudiences() {
   try {
-    const res = await $fetch<{ audiences: Audience[], combined: number }>('/api/marketing/audiences', { query: { selected: draft.value.audiences.join(',') } })
+    const res = await $fetch<{ audiences: Audience[], combined: number, languages: Record<string, number> }>('/api/marketing/audiences', { query: { selected: draft.value.audiences.join(',') } })
     audiences.value = res.audiences
     combined.value = res.combined
+    audienceLanguages.value = res.languages
   } catch (err) {
     error.value = marketingErrorMessage(err)
   }
@@ -182,6 +186,30 @@ async function act(action: 'pause' | 'resume' | 'cancel' | 'unschedule') {
   }
 }
 
+// A new draft with this email's subject, body and audiences, in the languages and audiences the site still has.
+async function copyAsDraft() {
+  if (!email.value || !meta.value) return
+  copying.value = true
+  try {
+    const codes = meta.value.languages.map(l => l.code)
+    const versions: MarketingVersions = {}
+    for (const [lang, v] of Object.entries(email.value.versions)) if (codes.includes(lang)) versions[lang] = v
+    if (!Object.keys(versions).length) {
+      toast.add({ title: 'Could not copy', description: 'None of the languages this email is written in are available any more.', color: 'error' })
+      return
+    }
+    const source = versions[email.value.source_language] ? email.value.source_language : Object.keys(versions)[0] ?? meta.value.defaultLanguage
+    const keys = audiences.value.map(a => a.key)
+    const res = await $fetch<{ id: string }>('/api/marketing/emails', { method: 'POST', body: { versions, source_language: source, audiences: email.value.audiences.filter(a => keys.includes(a)) } })
+    await navigateTo({ path: `/marketing/${res.id}`, query: { step: 'details' } })
+    toast.add({ title: 'Copied as a new draft', icon: 'i-lucide-copy', color: 'success' })
+  } catch (err) {
+    toast.add({ title: 'Could not copy', description: marketingErrorMessage(err), color: 'error' })
+  } finally {
+    copying.value = false
+  }
+}
+
 async function remove() {
   try {
     await $fetch(`/api/marketing/emails/${id.value}`, { method: 'DELETE' })
@@ -193,11 +221,11 @@ async function remove() {
 
 const previewFn = (lang: string) => $fetch<{ subject: string, html: string, lang: string }>('/api/marketing/preview', {
   method: 'POST',
-  body: { versions: draft.value.versions, source_language: draft.value.source_language, lang }
+  body: { versions: draft.value.versions, source_language: draft.value.source_language, audiences: draft.value.audiences, lang }
 })
 const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marketing/test', {
   method: 'POST',
-  body: { versions: draft.value.versions, source_language: draft.value.source_language, lang }
+  body: { versions: draft.value.versions, source_language: draft.value.source_language, audiences: draft.value.audiences, lang }
 })).to
 </script>
 
@@ -310,6 +338,14 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
           :loading="acting"
           @click="act('cancel')"
         />
+        <UButton
+          label="Copy as new draft"
+          icon="i-lucide-copy"
+          color="neutral"
+          variant="outline"
+          :loading="copying"
+          @click="copyAsDraft"
+        />
       </div>
       <USeparator label="The email" />
     </template>
@@ -327,6 +363,7 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
       <MarketingComposer
         v-model="draft"
         :languages="meta.languages"
+        :audience-languages="audienceLanguages"
         :variables="meta.variables"
         :preview="previewFn"
         :send-test="testFn"

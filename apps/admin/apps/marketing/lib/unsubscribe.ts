@@ -12,6 +12,9 @@ export interface UnsubscribeInfo {
   test: boolean
   address: string
   sites: { id: string, name: string }[]
+  // What the person stops getting, from the host's list names; empty when
+  // any list has no name, and the page then speaks of the sites' emails.
+  lists: string[]
 }
 
 export function maskAddress(address: string): string {
@@ -54,13 +57,36 @@ export async function describeUnsubscribe(host: MarketingHost, db: MarketingDb, 
   if (!p) return null
   if (p.t) {
     const org = await db.selectFrom('orgs').select(['id', 'name']).where('id', '=', p.o).executeTakeFirst()
-    return { test: true, address: '', sites: org ? [org] : [] }
+    return { test: true, address: '', sites: org ? [org] : [], lists: [] }
   }
   const t = await findTarget(db, p)
   if (!t) return null
   const ids = targetOrgs(t)
   const orgs = await db.selectFrom('orgs').select(['id', 'name']).where('id', 'in', ids).execute()
-  return { test: false, address: maskAddress(t.address), sites: ids.map(id => orgs.find(o => o.id === id)).filter(o => !!o).map(o => ({ id: o!.id, name: o!.name })) }
+  return {
+    test: false,
+    address: maskAddress(t.address),
+    sites: ids.map(id => orgs.find(o => o.id === id)).filter(o => !!o).map(o => ({ id: o!.id, name: o!.name })),
+    lists: await listNames(host, db, t)
+  }
+}
+
+// The names of the lists unsubscribing withdraws, in every org it reaches.
+async function listNames(host: MarketingHost, db: MarketingDb, t: Target): Promise<string[]> {
+  if (!host.listName) return []
+  const names: string[] = []
+  for (const orgId of targetOrgs(t)) {
+    const unnamed = await inOrg(db, orgId, async (tx) => {
+      for (const purpose of await withdrawnPurposes(host, tx, orgId, t)) {
+        const name = await host.listName!(tx, orgId, purpose)
+        if (!name) return true
+        if (!names.includes(name)) names.push(name)
+      }
+      return false
+    })
+    if (unnamed) return []
+  }
+  return names
 }
 
 export interface UnsubscribeResult {
@@ -74,6 +100,17 @@ async function purposesOf(host: MarketingHost, tx: MarketingTx, orgId: string, e
   return new Set(emails.flatMap(e => e.audiences).map(k => known.get(k)?.purpose).filter((x): x is string => !!x))
 }
 
+// The purposes unsubscribing withdraws in one org: the audiences of the email
+// (or of every email in its multi-site send), plus the delivery's own purpose.
+async function withdrawnPurposes(host: MarketingHost, tx: MarketingTx, orgId: string, t: Target): Promise<Set<string>> {
+  const emails = t.parentId
+    ? await tx.selectFrom('marketing_email').select(['id', 'audiences']).where('parent_id', '=', t.parentId).execute()
+    : await tx.selectFrom('marketing_email').select(['id', 'audiences']).where('id', '=', t.emailId).execute()
+  const purposes = await purposesOf(host, tx, orgId, emails)
+  if (orgId === t.orgId && t.purpose) purposes.add(t.purpose)
+  return purposes
+}
+
 export async function applyUnsubscribe(host: MarketingHost, db: MarketingDb, token: string, capture: ConsentWithdrawal): Promise<UnsubscribeResult | null> {
   const p = verifyToken(token, host.secret())
   if (!p) return null
@@ -84,11 +121,7 @@ export async function applyUnsubscribe(host: MarketingHost, db: MarketingDb, tok
   const sites: string[] = []
   for (const orgId of targetOrgs(t)) {
     const changed = await inOrg(db, orgId, async (tx) => {
-      const emails = t.parentId
-        ? await tx.selectFrom('marketing_email').select(['id', 'audiences']).where('parent_id', '=', t.parentId).execute()
-        : await tx.selectFrom('marketing_email').select(['id', 'audiences']).where('id', '=', t.emailId).execute()
-      const purposes = await purposesOf(host, tx, orgId, emails)
-      if (orgId === t.orgId && t.purpose) purposes.add(t.purpose)
+      const purposes = await withdrawnPurposes(host, tx, orgId, t)
       if (!purposes.size) return 0
       const channelId = orgId === t.orgId
         ? t.channelId

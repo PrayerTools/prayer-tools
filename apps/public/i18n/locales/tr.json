@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Kimliğinizi doğrulayın",
-    "body": "{provider} ile girişinizi onaylayın",
+    "body": "Bu, {provider} hesabını Prayer.Tools hesabınıza bağlar. Bundan sonra {provider} sizi doğrudan giriş yaptırır.",
     "confirm": "Girişi tamamla"
   },
   "notice": {
@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "Dualarım",
-    "intro": "Dua ettiğiniz tüm kampanyaları görün ve yönetin. E-posta adresinizi girin, size giriş bağlantısı gönderelim.",
+    "intro": "Dua etmek için kaydolduğunuz tüm kampanyaları görün; dua zamanlarınızı, hatırlatıcıları ve e-postaları değiştirin. E-posta adresinizi girin, size giriş bağlantısı gönderelim.",
     "sign_in": "Giriş yap",
     "send_link": "Bağlantımı e-postayla gönder",
     "google": "Google ile devam et",
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Tüm dua hatırlatmalarınız ve e-postalarınız durduruldu.",
     "notice_link_sent": "Bağlantınız için e-postanızı kontrol edin.",
     "notice_social_failed": "Giriş yapılamadı. Tekrar deneyin ya da size e-postayla bir bağlantı gönderilmesini isteyin.",
+    "notice_identity_link_sent": "{provider} ile girişi tamamlamak için e-postanızı kontrol edin",
+    "notice_identity_link_sent_body": "Hesabınızın yönetici erişimi var, bu yüzden {provider} ile ilk girişinizde siz olduğunuzu e-postanıza gönderilen bir bağlantıyla doğruluyoruz. Bunu yalnızca bir kez yaparsınız; sonrasında {provider} sizi doğrudan giriş yaptırır.",
     "status_active": "Etkin",
     "status_inactive": "Duraklatıldı",
     "status_completed": "Tamamlandı",
@@ -515,6 +517,7 @@
     "title": "Dua Yoluyla Öğrencilik",
     "intro": "Önem verdiğiniz yerler ve halklar için dua kampanyaları. Topluluğunuzu ortak bir amaç etrafında toplayın, onlara günlük dua içerikleriyle yol gösterin ve düzenli bir dua alışkanlığı edinmelerine yardım edin.",
     "start": "Bir dua kampanyası başlatın",
+    "my": "Dua zamanlarım",
     "sign_in": "Giriş yap",
     "features": "İnsanların dua etmeye başlamasına ve büyümeye devam etmesine yardım edin",
     "coverage_title": "Duayı harekete geçirin",

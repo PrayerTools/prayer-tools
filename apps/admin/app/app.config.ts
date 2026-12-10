@@ -15,6 +15,8 @@ export default defineAppConfig({
   // The rail starts with Your sites on every page, then lists the current
   // site's sections; org settings are not offered to site owners.
   rail: {
+    // Names show next to the icons until a person hides them, since the icons alone are unfamiliar.
+    expanded: true,
     launcher: { title: 'Your sites', icon: 'i-lucide-church', path: '/orgs' },
     orgSettings: false
   }

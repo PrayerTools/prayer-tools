@@ -75,7 +75,7 @@ export interface PtUserDeviceTable {
   last_seen_at: Timestamp
 }
 
-export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo' | 'identity_link'
+export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo' | 'identity_link' | 'feedback'
 
 export interface PtAuthCodeTable {
   id: Generated<string>
@@ -498,6 +498,8 @@ export interface PtSiteEntryTable {
   content: Json<TiptapDoc>
   edited: Generated<boolean>
   stale: Generated<boolean>
+  // Shown in the admin only; intercessors see the day as not written yet.
+  draft: Generated<boolean>
   updated_at: Timestamp
 }
 

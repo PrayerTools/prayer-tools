@@ -13,7 +13,7 @@ Started 2026-12-07. Paths are relative to the repo root.
 
 | # | Decision | Why |
 | --- | --- | --- |
-| D1 | One class per area (subscriptions, reminders, prayer, outbox, identity) holds that area's logic and state as a `ValueNotifier`, and takes its repository through its constructor. Screens may be refactored to fit. | Each piece of logic lives in one place and can be tested without the UI. This follows `apps/mobile/CLAUDE.md`: composition, and interfaces at the borders. |
+| D1 | One class per area (subscriptions, reminders, prayer, outbox, identity) holds that area's logic and state as a `ValueNotifier`, and takes its repository through its constructor. Screens may be refactored to fit. | Each piece of logic lives in one place and can be tested without the UI. This follows `apps/mobile/AGENTS.md`: composition, and interfaces at the borders. |
 | D2 | Explicit states are small state machines, one for each entity's sync status and one for each flow (signup, device registration, outbox), written as Dart `sealed` classes with an exhaustive `switch`. There is no single app-wide state machine. | The areas change independently. One global machine would multiply its states and couple the areas together. |
 | D3 | Offline first. A choice made on the device applies at once and goes into an outbox, which sends it to the server and retries. A change made on the server comes back to the device when the app pulls. | People pray offline. `POST /v1/sites/<slug>/amen` already deduplicates on an id the client generates. |
 | D4 | The device registers (`POST /v1/devices`) when the person finishes or skips onboarding, or earlier if an action needs a credential first. Analytics events before that are queued and sent once the device is registered. | `/v1/collect` needs a credential. Registering at the end of onboarding counts everyone who gets past the first screens, without creating an account for an install that is opened and closed straight away. |
@@ -110,9 +110,9 @@ None.
 | Check Home's campaign carousel and switcher with many campaigns | Backlog card under "Create prototype" | D32 |
 | Ask a campaign's own sign-up questions and consents in the app | Backlog card under "Create prototype" | D29 |
 | Schedule prayer reminders for every kind of prayer time, within iOS's 64-notification limit | Backlog card under "Create prototype" | D27 |
-| Return a reliable `updated_at` from `/v1`, bumped by every write | `plans/mobile-app.md`, Later: "Last write wins across devices" | A8 |
+| Return a reliable `updated_at` from `/v1`, bumped by every write | `context/plans/2026-09-24-mobile-app.md`, Later: "Last write wins across devices" | A8 |
 | Link or merge a device account into a Google/Apple account | Backlog card "Link an email to an app account with a magic link that opens the app" | A9 |
-| A `/v1` way to bring back a `completed` subscription | `plans/mobile-app.md`: "Praying a finished campaign again" | A5 |
+| A `/v1` way to bring back a `completed` subscription | `context/plans/2026-09-24-mobile-app.md`: "Praying a finished campaign again" | A5 |
 
 ## Build plan
 

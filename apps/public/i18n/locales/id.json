@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Pastikan bahwa ini Anda",
-    "body": "Konfirmasi proses masuk Anda dengan {provider}",
+    "body": "Ini menautkan {provider} ke akun Prayer.Tools Anda. Setelah itu, {provider} langsung memasukkan Anda.",
     "confirm": "Selesaikan proses masuk"
   },
   "notice": {
@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "Doa Saya",
-    "intro": "Lihat dan kelola setiap kampanye tempat Anda berdoa. Masukkan email Anda dan kami akan mengirimkan tautan untuk masuk.",
+    "intro": "Lihat setiap kampanye yang Anda ikuti untuk berdoa, dan ubah waktu doa, pengingat, dan email Anda. Masukkan email Anda dan kami akan mengirimkan tautan untuk masuk.",
     "sign_in": "Masuk",
     "send_link": "Kirimkan tautan saya lewat email",
     "google": "Lanjutkan dengan Google",
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Semua pengingat doa dan email Anda telah dihentikan.",
     "notice_link_sent": "Periksa email Anda untuk tautan Anda.",
     "notice_social_failed": "Gagal masuk. Coba lagi, atau minta tautan dikirim ke email Anda.",
+    "notice_identity_link_sent": "Periksa email Anda untuk menyelesaikan masuk dengan {provider}",
+    "notice_identity_link_sent_body": "Akun Anda memiliki akses admin, jadi saat pertama kali masuk dengan {provider} kami memastikan itu Anda dengan tautan yang dikirim ke email Anda. Ini hanya perlu sekali; setelah itu, {provider} langsung memasukkan Anda.",
     "status_active": "Aktif",
     "status_inactive": "Dijeda",
     "status_completed": "Selesai",
@@ -515,6 +517,7 @@
     "title": "Pemuridan Melalui Doa",
     "intro": "Kampanye doa bagi tempat-tempat dan suku-suku bangsa yang Anda pedulikan. Himpunlah komunitas Anda dalam satu tujuan bersama, bimbing mereka dengan bahan doa harian, dan tolong mereka membangun kebiasaan doa yang teratur.",
     "start": "Mulai kampanye doa",
+    "my": "Waktu doa saya",
     "sign_in": "Masuk",
     "features": "Tolong orang mulai berdoa dan terus bertumbuh",
     "coverage_title": "Gerakkan doa",

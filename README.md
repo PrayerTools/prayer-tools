@@ -1,6 +1,6 @@
 # prayer.tools v3 — with orgs
 
-Implementation of the plans in [plans/](plans/): each site is a Nuxtinator org; the admin app is Nuxtinator (core, tenancy, mail, social-auth, oauth, mcp, ai, records, crm, inbox, views, feedback) plus a prayer.tools layer and a marketing layer; the public server and the worker are separate processes on the same Postgres. The mobile app (Flutter) lives in `apps/mobile` and talks to the public server's app API.
+Implementation of the plans in [context/plans/](context/plans/): each site is a Nuxtinator org; the admin app is Nuxtinator (core, tenancy, mail, social-auth, oauth, mcp, ai, records, crm, inbox, views, feedback) plus a prayer.tools layer and a marketing layer; the public server and the worker are separate processes on the same Postgres. The mobile app (Flutter) lives in `apps/mobile` and talks to the public server's app API.
 
 ## Layout
 
@@ -11,9 +11,9 @@ Implementation of the plans in [plans/](plans/): each site is a Nuxtinator org; 
 | `apps/public` | Site domains, `api.` (app API, OpenAPI at `/v1/openapi.json`), `go.`, and `/my` — Nuxt SSR with i18n (the 26 languages in `UI_LANGUAGES`; others fall back to English UI). |
 | `apps/mobile` | The Flutter app for intercessors (iOS and Android), on the `api.` host's `/v1` API. Built and released with Flutter's own tooling (see `apps/mobile/README.md`), not bun; it is no bun workspace and is left out of the Docker images. Its history up to the move is that of the former `mobile-prayer-tools` repo. |
 | `apps/worker` | Reminder sweep, job queue (thank-yous, check-ins, domain alerts, push announcements), marketing delivery, hourly/daily sweeps (closing campaigns, personal-start completion, check-ins, unverified cleanup, app inactivity, stats refresh, domain health, retention, partitions). |
-| `scripts/` | `db-setup.ts` (roles + database), `migrate.ts` (migrations without booting the admin app), `seed-dev.ts` (sample library and sites), `seed-use-cases.ts` (a site per use case in `USE_CASES.md`), `admin-shots.ts` (screenshots + console errors). |
+| `scripts/` | `db-setup.ts` (roles + database), `migrate.ts` (migrations without booting the admin app), `seed-dev.ts` (sample library and sites), `seed-use-cases.ts` (a site per use case in `context/USE_CASES.md`), `admin-shots.ts` (screenshots + console errors). |
 | `compose.yaml` | Postgres and Mailpit for local development (production's compose files are in `deploy/`). |
-| `docs/dev-context.md` | Conventions and local environment for anyone working here. |
+| `context/` | Project knowledge: the plans (the spec), conventions and local environment (`dev-context.md`), use cases, feature notes, and dated decisions. Index in `context/README.md`. |
 
 ## Local setup
 
@@ -58,6 +58,8 @@ Needs [Bun](https://bun.sh) and Docker (Docker Desktop, OrbStack or similar). Po
    bun run dev:worker
    ```
 
+   `setup` is needed once. After a pull, `dev:*`, `all`, `test` and `typecheck` first run `bun run ensure`: it fetches only the Nuxtinator layers whose ref in `layers.lock.json` moved (each fetched layer records its ref in `_layers/<id>/.layer-ref`; no network when all are current), then runs `bun install`. If a fetch fails, it names the layer and stops rather than leaving Nuxt stuck on "Starting Nuxt…". `bun run setup` refetches every layer.
+
    Mail lands in Mailpit at http://localhost:8025 (or your `PT_MAILPIT_UI_PORT`). The public server only queues mail: once the admin app is running, copy the outbox public key from **Admin → Email** into `MAIL_OUTBOX_PUBLIC_KEY` in `apps/public/.env`.
 
 `docker compose down` stops the containers and keeps the database; `docker compose down -v` deletes it, after which step 3 and the seed run again. Changing Postgres' major version in `compose.yaml` needs that fresh start.
@@ -92,7 +94,7 @@ bun pt libraries delete ramadan-2026            # refuses while sites follow it;
 bun pt packs unzip pack.zip                     # pack zip → pack folder
 ```
 
-Sign-in is OAuth (needs `OAUTH_CONSENT_COOKIE_SECRET` and `OAUTH_ALLOW_DCR=true` on the admin app) with the `pt.operator.libraries` scope; the routes under `/api/pt/admin/libraries` that accept it also check `users.is_admin` on every call. Tokens go to the macOS Keychain or `secret-tool`, else `~/.config/prayertools/credentials.json`. A pack's `key` matches it to its library ahead of the title, and `push` refuses to overwrite entries edited in the admin since the last push unless given `--overwrite`.
+Sign-in is OAuth (needs `OAUTH_CONSENT_COOKIE_SECRET` and `OAUTH_ALLOW_DCR=true` on the admin app) with the `pt.operator.libraries` scope; the routes under `/api/pt/admin/libraries` that accept it also check `users.is_admin` on every call. Tokens go to the macOS Keychain or `secret-tool`, else to a credentials file readable only by the user. A pack's `key` matches it to its library ahead of the title, and `push` refuses to overwrite entries edited in the admin since the last push unless given `--overwrite`.
 
 ## Tests
 
@@ -108,7 +110,7 @@ One image per process: `apps/<app>/Dockerfile`, built with the repo root as cont
 
 On the droplets Cloudflare is in front of Caddy. Caddy (`deploy/Caddyfile.*`) accepts `X-Forwarded-For` only from Cloudflare's published ranges, so the header it passes on ends with the visitor's address followed by Cloudflare's; the admin app steps over trusted proxies from the right (`NUXT_TRUSTED_PROXIES`, default `loopback,private,cloudflare`) and so reaches the visitor. The admin app's cookies carry the prefix `__Host-pt_admin_` (`NUXT_PUBLIC_COOKIE_PREFIX`) in staging and production, which keeps sites under the same domain from setting them; it needs HTTPS, so local development uses a plain prefix.
 
-A push to `main` that changes server files (the paths in `.github/workflows/images.yml`) runs the typecheck and tests (`.github/workflows/checks.yml`, also run on pull requests), then builds the images and deploys them to staging; a failing check builds and deploys nothing. Pushing a `server-*` tag on a commit in `main` deploys that commit's images to production (`.github/workflows/deploy-production.yml`); a push that only changes `apps/mobile` or docs builds nothing.
+A push to `main` that changes server files (the paths in `.github/workflows/images.yml`) runs the typecheck and tests (`.github/workflows/checks.yml`, also run on pull requests), then builds the images and deploys them to staging; a failing check builds and deploys nothing. Pushing a `server-*` tag on a commit in `main` deploys that commit's images to production (`.github/workflows/deploy-production.yml`), waiting for their build if it is still running and failing if it fails, so a tag can go out with its commit: `git tag server-<date> && git push --atomic origin main server-<date>`. A push that only changes `apps/mobile` or docs builds nothing.
 
 The admin app and the public server answer `GET /_health/live` (the process is serving) and `GET /_health/ready` (the database answers and, on the admin app, boot migrations have finished; 503 otherwise) on any host, never cached. Both return the commit the image was built from (`PT_RELEASE`, a build argument). Each image's `HEALTHCHECK` calls the first.
 

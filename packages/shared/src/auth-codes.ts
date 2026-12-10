@@ -1,8 +1,9 @@
 // Single-use codes for a person's account, stored hashed in `pt_auth_code`:
 // emailed sign-in links, the hand-off of a sign-in to another host (the
 // admin app, a site's own domain), confirmation of a new address, the
-// old address's way to undo that change, and confirmation of a Google /
-// Apple sign-in to an account with admin access.
+// old address's way to undo that change, confirmation of a Google /
+// Apple sign-in to an account with admin access, and the feedback widget's
+// sign-in as the person signed in on a site.
 import type { Selectable } from 'kysely'
 import type { Db, Tx } from './db/scope'
 import type { AuthCodePurpose, PtAuthCodeTable } from './db/schema'

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { Editor, JSONContent } from '@tiptap/vue-3'
-import type { EditorToolbarItem } from '@nuxt/ui'
+import TextAlign from '@tiptap/extension-text-align'
+import type { EditorCustomHandlers, EditorSuggestionMenuItem, EditorToolbarItem } from '@nuxt/ui'
 import type { MarketingDoc, MarketingVariable } from '../utils/marketing-ui'
-import { getMarketingExtensions, getMarketingInserters, marketingFitContent, type MarketingInsert, type MarketingInsertItem, type MarketingInserter } from '../utils/marketing-inserters'
+import type { EditorView } from '@tiptap/pm/view'
+import { getMarketingExtensions, getMarketingImageUpload, getMarketingInserters, marketingFitContent, type MarketingInsert, type MarketingInsertItem, type MarketingInserter } from '../utils/marketing-inserters'
 
 const props = withDefaults(defineProps<{
   variables?: MarketingVariable[]
@@ -39,7 +41,17 @@ const items: EditorToolbarItem[][] = [
     { 'kind': 'mark', 'mark': 'bold', 'icon': 'i-lucide-bold', 'aria-label': 'Bold' },
     { 'kind': 'mark', 'mark': 'italic', 'icon': 'i-lucide-italic', 'aria-label': 'Italic' },
     { 'kind': 'mark', 'mark': 'underline', 'icon': 'i-lucide-underline', 'aria-label': 'Underline' },
-    { 'kind': 'link', 'icon': 'i-lucide-link', 'aria-label': 'Link' }
+    { 'kind': 'link', 'icon': 'i-lucide-link', 'aria-label': 'Link' },
+    {
+      'icon': 'i-lucide-align-left',
+      'aria-label': 'Align',
+      'content': { align: 'start' },
+      'items': [
+        { kind: 'textAlign', align: 'left', label: 'Left', icon: 'i-lucide-align-left' },
+        { kind: 'textAlign', align: 'center', label: 'Centre', icon: 'i-lucide-align-center' },
+        { kind: 'textAlign', align: 'right', label: 'Right', icon: 'i-lucide-align-right' }
+      ]
+    } as EditorToolbarItem
   ],
   [
     { 'kind': 'bulletList', 'icon': 'i-lucide-list', 'aria-label': 'Bullet list' },
@@ -58,7 +70,10 @@ function insert(editor: Editor, key: string) {
 
 const toast = useToast()
 const inserters = getMarketingInserters()
-const extensions = getMarketingExtensions()
+const extensions = [
+  TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
+  ...getMarketingExtensions().filter(e => e.name !== 'textAlign')
+]
 const pickerOpen = ref<string | null>(null)
 const menuItems = ref<Record<string, MarketingInsertItem[]>>({})
 let pickerEditor: Editor | null = null
@@ -81,6 +96,93 @@ function onPicked(ins: MarketingInserter, picked: unknown) {
   pickerOpen.value = null
   if (pickerEditor && ins.picker) insertContent(pickerEditor, ins.picker.toInsert(picked as never))
 }
+
+// Pasted image files are uploaded through the host and inserted where the cursor is once stored.
+const imageUpload = getMarketingImageUpload()
+const editorProps = {
+  handlePaste(view: EditorView, event: ClipboardEvent) {
+    const files = [...(event.clipboardData?.files ?? [])].filter(f => f.type.startsWith('image/'))
+    if (!files.length || !imageUpload || props.disabled) return false
+    event.preventDefault()
+    for (const file of files) void pasteImage(view, file, imageUpload)
+    return true
+  }
+}
+
+async function pasteImage(view: EditorView, file: File, upload: NonNullable<typeof imageUpload>) {
+  const pending = toast.add({ title: 'Uploading image…', icon: 'i-lucide-loader-circle', color: 'neutral', duration: 0 })
+  try {
+    const { url, alt } = await upload(file)
+    const node = view.state.schema.nodes.image?.create({ src: url, alt: alt ?? '' })
+    if (node && !view.isDestroyed) view.dispatch(view.state.tr.replaceSelectionWith(node).scrollIntoView())
+  } catch (err) {
+    toast.add({ title: 'The image could not be uploaded.', description: err instanceof Error ? err.message : undefined, icon: 'i-lucide-circle-alert', color: 'error' })
+  } finally {
+    toast.remove(pending.id)
+  }
+}
+
+// The "/" menu: the toolbar's blocks, then the host's inserters and the placeholders.
+type SlashItem = EditorSuggestionMenuItem & { inserterId?: string, itemId?: string, variableKey?: string }
+
+const handlers: EditorCustomHandlers = {
+  marketingPicker: {
+    canExecute: () => !props.disabled,
+    execute: (editor: Editor, item?: SlashItem) => {
+      const ins = inserters.find(i => i.id === item?.inserterId)
+      if (ins) openPicker(editor, ins)
+      return editor.chain()
+    },
+    isActive: () => false
+  },
+  marketingInsertItem: {
+    canExecute: () => !props.disabled,
+    execute: (editor: Editor, item?: SlashItem) => {
+      const found = menuItems.value[item?.inserterId ?? '']?.find(i => i.id === item?.itemId)
+      if (found) insertContent(editor, found.insert())
+      return editor.chain()
+    },
+    isActive: () => false
+  },
+  marketingVariable: {
+    canExecute: () => !props.disabled,
+    execute: (editor: Editor, item?: SlashItem) => {
+      if (item?.variableKey) insert(editor, item.variableKey)
+      return editor.chain()
+    },
+    isActive: () => false
+  }
+}
+
+const slashItems = computed(() => {
+  const groups: SlashItem[][] = [[
+    { type: 'label', label: 'Text' },
+    { kind: 'paragraph', label: 'Paragraph', icon: 'i-lucide-type' },
+    { kind: 'heading', level: 2, label: 'Heading', icon: 'i-lucide-heading-2' },
+    { kind: 'heading', level: 3, label: 'Subheading', icon: 'i-lucide-heading-3' },
+    { kind: 'bulletList', label: 'Bullet list', icon: 'i-lucide-list' },
+    { kind: 'orderedList', label: 'Numbered list', icon: 'i-lucide-list-ordered' },
+    { kind: 'blockquote', label: 'Quote', icon: 'i-lucide-text-quote' },
+    { kind: 'horizontalRule', label: 'Divider', icon: 'i-lucide-minus' }
+  ] as SlashItem[]]
+  for (const ins of inserters) {
+    if (ins.picker) {
+      groups.push([{ kind: 'marketingPicker', inserterId: ins.id, label: ins.label, icon: ins.icon } as SlashItem])
+    } else if (menuItems.value[ins.id]?.length) {
+      groups.push([
+        { type: 'label', label: ins.label },
+        ...menuItems.value[ins.id]!.map(i => ({ kind: 'marketingInsertItem', inserterId: ins.id, itemId: i.id, label: i.label, icon: ins.icon }) as SlashItem)
+      ])
+    }
+  }
+  if (props.variables.length) {
+    groups.push([
+      { type: 'label', label: 'Placeholders' },
+      ...props.variables.map(v => ({ kind: 'marketingVariable', variableKey: v.key, label: v.label, description: `{${v.key}}`, icon: 'i-lucide-braces' }) as SlashItem)
+    ])
+  }
+  return groups as EditorSuggestionMenuItem[][]
+})
 
 function insertContent(editor: Editor, insert: MarketingInsert) {
   if (props.disabled) return
@@ -115,9 +217,11 @@ function insertContent(editor: Editor, insert: MarketingInsert) {
       v-slot="{ editor }"
       v-model="doc"
       content-type="json"
-      placeholder="Write your email…"
+      placeholder="Write your email, or type / to add a heading, image or placeholder…"
       :extensions="extensions"
+      :handlers="handlers"
       :image="image"
+      :editor-props="editorProps"
       :editable="!props.disabled"
       :text-direction="props.dir"
       :ui="{ base: 'px-4 py-3 prose-sm max-w-none focus:outline-none min-h-64' }"
@@ -169,6 +273,11 @@ function insertContent(editor: Editor, insert: MarketingInsert) {
           />
         </UDropdownMenu>
       </div>
+      <UEditorSuggestionMenu
+        :editor="editor"
+        :items="slashItems"
+        plugin-key="marketingSlashMenu"
+      />
     </UEditor>
     <template
       v-for="ins in inserters"

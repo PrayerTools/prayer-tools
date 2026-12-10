@@ -101,7 +101,14 @@ ready 3002 30 || rollback "the second public server process did not become ready
 sleep 5
 [ -n "$(docker compose ps -q --status running worker)" ] || rollback "the worker is not running"
 
-# Images no container uses are removed after a week; the previous release stays for rollback.
-docker image prune -af --filter "until=168h" >> "$LOG" 2>&1 || true
+# Keeps only this release's images and the previous release's, for rollback.
+keep="^($tag|${prev:-$tag})\$"
+for app in admin public worker; do
+  docker image ls --format '{{.Tag}}' "${prefix:-prayertools-}$app" \
+    | grep -v -E -e "$keep" -e '^<none>$' \
+    | sed "s|^|${prefix:-prayertools-}$app:|" \
+    | xargs -r docker image rm >> "$LOG" 2>&1 || true
+done
+docker image prune -f >> "$LOG" 2>&1 || true
 
 log "deployed $tag"

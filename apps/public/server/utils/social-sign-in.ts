@@ -6,7 +6,7 @@ import type { H3Event } from 'h3'
 import { createHash } from 'node:crypto'
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from 'jose'
 import { platformConfig, platformOrigin } from '@prayertools/shared/config'
-import { randomToken, signJson, verifySignedJson } from '@prayertools/shared/tokens'
+import { hashToken, randomToken, signJson, verifySignedJson } from '@prayertools/shared/tokens'
 import { IDENTITY_LINK_MINUTES, safeReturnPath } from '@prayertools/shared/auth-codes'
 import { accountForIdentity, issueIdentityLink, type Account, type IdentityProfile } from '@prayertools/shared/accounts'
 import { identityLinkEmail } from '@prayertools/shared/email/templates'
@@ -25,6 +25,10 @@ export function socialProviderName(provider: SocialProvider): string {
 }
 
 const FLOW_COOKIE = 'pt_social'
+// Marks the browser that started a sign-in whose emailed link it may open
+// without pressing the confirm button: it holds the hash of that link's code.
+const LINK_COOKIE = 'pt_identity_link'
+const LINK_COOKIE_PATH = '/my/confirm'
 const FLOW_SECONDS = 600
 const CANCELLED = new Set(['access_denied', 'user_cancelled_authorize'])
 const jwks = {
@@ -126,7 +130,7 @@ export async function finishSocialSignIn(event: H3Event, provider: SocialProvide
   const signIn = await accountForIdentity(useDb(), provider, profile, flow.lang)
   if (signIn.confirm) {
     await sendIdentityLink(event, provider, profile.subject, signIn.account, flow)
-    return backToMy(event, flow.next, 'link_sent')
+    return backToMy(event, flow.next, 'identity_link_sent', provider)
   }
   await startAccountSession(event, signIn.account.id)
   return sendRedirect(event, flow.next, 302)
@@ -137,13 +141,24 @@ export async function finishSocialSignIn(event: H3Event, provider: SocialProvide
 async function sendIdentityLink(event: H3Event, provider: SocialProvider, subject: string, account: Account, flow: Flow): Promise<void> {
   const code = await issueIdentityLink(useDb(), account, provider, subject, flow.next)
   if (!code || !account.email) return
+  setCookie(event, LINK_COOKIE, hashToken(code), { httpOnly: true, sameSite: 'lax', secure: requestScheme(event) === 'https', path: LINK_COOKIE_PATH, maxAge: IDENTITY_LINK_MINUTES * 60 })
   const mail = identityLinkEmail(flow.lang ?? account.language ?? 'en', `${platformOrigin()}/my/confirm/${code}`, PROVIDER_NAMES[provider], IDENTITY_LINK_MINUTES)
   background(event, queueAccountMail({ stream: 'confirmations', to: account.email, rendered: mail }))
 }
 
-function backToMy(event: H3Event, next: string, notice: string | null) {
+// True when this browser started the sign-in the emailed `code` finishes, so
+// opening the link is the person's own click and not a mail scanner's.
+export function startedIdentityLink(event: H3Event, code: string): boolean {
+  const held = getCookie(event, LINK_COOKIE)
+  if (!held || held !== hashToken(code)) return false
+  deleteCookie(event, LINK_COOKIE, { httpOnly: true, sameSite: 'lax', secure: requestScheme(event) === 'https', path: LINK_COOKIE_PATH })
+  return true
+}
+
+function backToMy(event: H3Event, next: string, notice: string | null, provider?: SocialProvider) {
   const q = new URLSearchParams()
   if (notice) q.set('notice', notice)
+  if (provider) q.set('provider', provider)
   if (next !== '/my') q.set('continue', next)
   return sendRedirect(event, q.size ? `/my?${q}` : '/my', 302)
 }

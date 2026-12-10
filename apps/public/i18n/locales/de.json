@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "Bestätige, dass du es bist",
-    "body": "Bestätige das Einloggen mit {provider}",
+    "body": "Damit wird {provider} mit deinem Prayer.Tools-Konto verbunden. Danach meldet {provider} dich direkt an.",
     "confirm": "Einloggen abschließen"
   },
   "notice": {
@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "Mein Gebet",
-    "intro": "Sieh und verwalte alle Kampagnen, bei denen du mitbetest. Gib deine E-Mail-Adresse ein, und wir schicken dir einen Link zum Einloggen.",
+    "intro": "Sieh alle Kampagnen, für die du dich zum Beten angemeldet hast, und ändere deine Gebetszeiten, Erinnerungen und E-Mails. Gib deine E-Mail-Adresse ein, und wir schicken dir einen Link zum Einloggen.",
     "sign_in": "Einloggen",
     "send_link": "Link per E-Mail schicken",
     "google": "Weiter mit Google",
@@ -474,6 +474,8 @@
     "notice_stopped_all": "Alle deine Gebetserinnerungen und E-Mails wurden beendet.",
     "notice_link_sent": "Schau in deine E-Mails, dort findest du deinen Link.",
     "notice_social_failed": "Das Einloggen hat nicht geklappt. Versuche es noch einmal oder lass dir einen Link per E-Mail schicken.",
+    "notice_identity_link_sent": "Schau in deine E-Mails, um die Anmeldung mit {provider} abzuschließen",
+    "notice_identity_link_sent_body": "Dein Konto hat Admin-Zugriff. Deshalb bestätigen wir bei der ersten Anmeldung mit {provider} mit einem Link per E-Mail, dass du es bist. Das ist nur einmal nötig; danach meldet {provider} dich direkt an.",
     "status_active": "Aktiv",
     "status_inactive": "Pausiert",
     "status_completed": "Abgeschlossen",
@@ -515,6 +517,7 @@
     "title": "Jüngerschaft durch Gebet",
     "intro": "Gebetskampagnen für die Orte und Völker, die dir am Herzen liegen. Sammle deine Gemeinschaft um ein gemeinsames Anliegen, leite sie mit täglichen Gebetsimpulsen an und hilf ihnen, einen regelmäßigen Gebetsrhythmus zu finden.",
     "start": "Starte eine Gebetskampagne",
+    "my": "Meine Gebetszeiten",
     "sign_in": "Einloggen",
     "features": "Hilf Menschen, mit dem Beten anzufangen und darin zu wachsen",
     "coverage_title": "Gebet entfachen",

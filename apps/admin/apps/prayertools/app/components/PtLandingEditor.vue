@@ -746,7 +746,7 @@ async function translateText(kind: TemplateText) {
                         :default-language="site.site.default_language"
                         :language="lang"
                         :label="inLang('Image description (alt text)')"
-                        required
+                        help="Read aloud to people who can't see it. Leave it empty if the image is only decoration."
                         :disabled="!canEditLang"
                       />
                       <UFormField label="Image credit (shown from an info icon on the image)">
@@ -1141,6 +1141,7 @@ async function translateText(kind: TemplateText) {
       :language="site!.site.default_language"
       :hero-for="source?.templateKey ?? null"
       crop-next
+      alt-optional
       @update:open="(v) => { if (!v) heroPicker = false }"
       @hero="pickedLibraryHero"
       @select="pickedHero"

@@ -405,7 +405,7 @@
   },
   "confirm_identity": {
     "title": "确认是您本人",
-    "body": "确认使用 {provider} 登录",
+    "body": "这会将 {provider} 关联到您的 Prayer.Tools 账户。之后 {provider} 会直接为您登录。",
     "confirm": "完成登录"
   },
   "notice": {
@@ -443,7 +443,7 @@
   },
   "my": {
     "title": "我的祷告",
-    "intro": "查看并管理您参与的所有活动。输入您的电子邮箱，我们会给您发送登录链接。",
+    "intro": "查看您报名参与祷告的所有活动，并更改您的祷告时间、提醒和邮件。输入您的电子邮箱，我们会给您发送登录链接。",
     "sign_in": "登录",
     "send_link": "把链接发到我的邮箱",
     "google": "使用 Google 继续",
@@ -474,6 +474,8 @@
     "notice_stopped_all": "您的所有祷告提醒和邮件已停止。",
     "notice_link_sent": "请查收邮件中的链接。",
     "notice_social_failed": "登录未成功。请重试，或让我们通过邮件给您发送链接。",
+    "notice_identity_link_sent": "请查收邮件，完成使用 {provider} 登录",
+    "notice_identity_link_sent_body": "您的账户有管理权限，因此首次使用 {provider} 登录时，我们会通过发送到您邮箱的链接确认是您本人。只需确认一次；之后 {provider} 会直接为您登录。",
     "status_active": "进行中",
     "status_inactive": "已暂停",
     "status_completed": "已完成",
@@ -515,6 +517,7 @@
     "title": "透过祷告造就门徒",
     "intro": "为您所关心的地方和族群发起祷告活动。让您的群体围绕共同的目标聚集，用每日祷告内容引导他们，帮助他们建立规律的祷告节奏。",
     "start": "发起祷告活动",
+    "my": "我的祷告时间",
     "sign_in": "登录",
     "features": "帮助人们开始祷告，并不断成长",
     "coverage_title": "激发祷告",
