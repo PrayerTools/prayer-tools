@@ -60,7 +60,12 @@ describe('campaignDescription', () => {
     expect(out).toMatch(/word\d+…$/)
   })
 
-  it('is empty with neither', () => {
+  it('falls back to the subtitle when there is no "why we pray" text', () => {
+    const c = { ...campaign(null), landing: { subtitle: text({ en: 'Four days for the coast.' }) } }
+    expect(campaignDescription(c, 'en', 'en')).toBe('Four days for the coast.')
+  })
+
+  it('is empty with none of them', () => {
     expect(campaignDescription(campaign(null), 'en', 'en')).toBe('')
   })
 })

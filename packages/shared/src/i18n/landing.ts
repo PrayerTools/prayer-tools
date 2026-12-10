@@ -202,11 +202,12 @@ export function landingDoc(kind: TemplateText, own: Record<string, TiptapDoc> | 
 // The length of a description drawn from the "why we pray" text: about what search results show.
 export const WHY_DESCRIPTION_LENGTH = 160
 
-// A campaign's search and link-preview description in a language: its own
-// description, else the opening of its "why we pray" text, cut at a word.
+// A campaign's description for search results, shared links, the app and the
+// directory, in a language: its own description, else the opening of its "why
+// we pray" text cut at a word, else its subtitle, each as the page shows it.
 // `vars` fill the placeholders the text may use, such as the place.
 export function campaignDescription(
-  c: { description: TranslatableText | null, landing: { why?: Record<string, TiptapDoc> } | null, template_key: string | null },
+  c: { description: TranslatableText | null, landing: { why?: Record<string, TiptapDoc>, subtitle?: TranslatableText } | null, template_key: string | null },
   lang: string,
   defaultLang: string,
   vars?: Record<string, string>
@@ -214,6 +215,7 @@ export function campaignDescription(
   const own = textIn(c.description, lang, defaultLang).trim()
   if (own) return own
   const text = tiptapToText(landingDoc('why', c.landing?.why, c.template_key, lang, defaultLang), vars).replace(/\s+/g, ' ').trim()
+  if (!text) return textIn(c.landing?.subtitle ?? null, lang, defaultLang).trim()
   if (text.length <= WHY_DESCRIPTION_LENGTH) return text
   const cut = text.slice(0, WHY_DESCRIPTION_LENGTH - 1)
   const space = cut.lastIndexOf(' ')

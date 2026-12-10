@@ -17,7 +17,7 @@ export default definePtHandler('pt.site.manage', async (event, tx, ctx) => {
   const fresh = {
     slug: ctx.orgSlug,
     name: ctx.orgName,
-    ...directoryCampaignFields(current, site.default_language),
+    ...directoryCampaignFields(current, site.default_language, ctx.orgName),
     languages: pgArray(site.languages),
     status: 'requested' as const,
     requested_at: new Date(),

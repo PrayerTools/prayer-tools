@@ -123,10 +123,16 @@ function cropped(r: { url: string, sourceUrl: string, crop: ImageCrop }) {
 
 const defaultLanguage = computed(() => site.value?.site.default_language ?? 'en')
 const descriptionText = computed(() => textIn(description.value, defaultLanguage.value, defaultLanguage.value))
-// What search results and shared links show: the description, or the opening of "Why we pray" until one is written.
+// What search results and shared links show: the description, or until one is
+// written the opening of "Why we pray", else the subtitle.
 const linkDescription = computed(() => campaign.value
-  ? campaignDescription({ description: description.value, landing: (campaign.value.landing ?? null) as { why?: Record<string, TiptapDoc> } | null, template_key: campaign.value.template_key }, defaultLanguage.value, defaultLanguage.value)
+  ? campaignDescription({ description: description.value, landing: campaign.value.landing, template_key: campaign.value.template_key }, defaultLanguage.value, defaultLanguage.value)
   : '')
+const unwrittenDescription = computed(() => {
+  if (!linkDescription.value) return 'Not written'
+  const whyShown = campaignDescription({ description: null, landing: { why: campaign.value?.landing?.why as Record<string, TiptapDoc> | undefined }, template_key: campaign.value?.template_key ?? null }, defaultLanguage.value, defaultLanguage.value)
+  return whyShown ? 'Not written: links show the start of “Why we pray”' : 'Not written: links show the subtitle'
+})
 const heroUrl = computed(() => campaign.value?.branding?.image_url)
 // Links show the share image, or the hero image when there is none.
 const linkImage = computed(() => shareImage.value ?? heroUrl.value)
@@ -579,7 +585,7 @@ watch(() => !!site.value && !!campaign.value, async (ready) => {
               <SettingsRow
                 id="pt-look-description"
                 label="Description"
-                :value="descriptionText || (linkDescription ? 'Not written: links show the start of “Why we pray”' : 'Not written')"
+                :value="descriptionText || unwrittenDescription"
                 :open="rowOpen('description')"
               >
                 <template #actions>

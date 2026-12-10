@@ -35,7 +35,7 @@ export async function sitesWithRecentActivity(ctx: WorkerContext, now: Date): Pr
 }
 
 async function refreshDirectory(tx: Tx, orgId: string, now: Date): Promise<boolean> {
-  const entry = await tx.selectFrom('pt_directory_entry').select('status').where('org_id', '=', orgId).where('status', 'in', ['listed', 'requested']).executeTakeFirst()
+  const entry = await tx.selectFrom('pt_directory_entry').select(['status', 'name']).where('org_id', '=', orgId).where('status', 'in', ['listed', 'requested']).executeTakeFirst()
   if (!entry) return false
   const current = pickCurrentCampaign(await loadCampaigns(tx), now)
   const people = current ? await peopleCount(tx, current.campaign, now) : 0
@@ -46,7 +46,7 @@ async function refreshDirectory(tx: Tx, orgId: string, now: Date): Promise<boole
       people_count: people,
       campaign_name: current?.campaign.name ?? null,
       campaign_starts_on: current?.campaign.start_date ?? null,
-      ...directoryCampaignFields(current?.campaign, site?.default_language ?? 'en'),
+      ...directoryCampaignFields(current?.campaign, site?.default_language ?? 'en', entry.name),
       updated_at: now
     })
     .where('org_id', '=', orgId)
