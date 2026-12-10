@@ -1,9 +1,10 @@
 import 'package:intl/intl.dart' as intl;
 
-import '../data/db/app_database.dart' show CampaignServerState;
 import '../models/campaign.dart';
+import '../state/subscribed_campaigns.dart';
 import '../strings/app_strings.dart';
 import 'campaign_days.dart';
+import 'campaign_names.dart';
 
 /// When [c] runs, in a few words: "Starts 6 Dec", "Live now · until 28 Dec",
 /// "Start any day", "Ended 12 Dec".
@@ -66,3 +67,15 @@ String? campaignStartsLabel(AppStrings l, Campaign? c, DateTime now) {
   final days = daysUntilStart(c, now);
   return days == null ? l.stateUpcoming : l.startsInDays(days);
 }
+
+/// What a followed campaign's card or tile says in place of Pray: why it no
+/// longer runs for this person, or when it starts. Both null while it can be
+/// prayed.
+({String? closed, String? starts}) followedCampaignLabels(
+  AppStrings l,
+  SubscribedCampaign group,
+  DateTime now,
+) => (
+  closed: campaignClosedLabel(l, group.serverState),
+  starts: campaignStartsLabel(l, knownCampaign(group.slug), now),
+);

@@ -103,6 +103,7 @@ class Commitments extends Table {
   TextColumn get time => text()();
   TextColumn get timezone => text()();
   IntColumn get durationMin => integer().nullable()();
+
   /// Paused on the server: out of coverage and stats. The app never sets it
   /// (board card "Decide whether app users can pause a prayer time…").
   BoolColumn get paused => boolean().withDefault(const Constant(false))();

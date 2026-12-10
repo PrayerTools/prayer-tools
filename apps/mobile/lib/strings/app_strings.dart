@@ -268,6 +268,12 @@ class AppStrings {
 
   String get addAnotherCampaign => 'Add another campaign';
 
+  String get moreActions => 'More actions';
+
+  String get showAsGrid => 'Show as grid';
+
+  String get showAsCarousel => 'Show as carousel';
+
   String removeCampaignTitle(String name) {
     return 'Stop praying for $name?';
   }

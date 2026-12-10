@@ -18,6 +18,7 @@ import 'services/pray_override_controller.dart';
 import 'services/referral_controller.dart';
 import 'services/reminders_notifications.dart';
 import 'state/app_state.dart';
+import 'services/home_layout.dart';
 import 'services/theme_mode_controller.dart';
 import 'services/wizard_completion_controller.dart';
 import 'strings/app_strings.dart';
@@ -37,6 +38,7 @@ Future<void> main() async {
     loadThemeMode(),
     loadReferredCampaign(),
     loadPrayerTimeSort(),
+    homeLayout.load(),
   ]);
   // Names and brand colours for every campaign, so the Pray tab and home
   // cards are themed from their first frame.

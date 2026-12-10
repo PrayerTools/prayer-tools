@@ -12,7 +12,7 @@ import '../misc/campaign_image.dart';
 import 'elevated_card.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/check_icon.dart';
-import '../misc/status_pill.dart';
+import '../misc/campaign_state_pill.dart';
 
 class CampaignCard extends StatelessWidget {
   const CampaignCard({
@@ -70,11 +70,7 @@ class CampaignCard extends StatelessWidget {
           HyphenatedText(look.name, style: AppTypography.h2),
           CampaignImage(look: look, size: 169.0),
           if (closedLabel case final label?) ...[
-            StatusPill(
-              label: label,
-              color: context.palette.textMuted,
-              icon: Icons.event_busy,
-            ),
+            CampaignStatePill.closed(label),
             if (onRemove != null)
               ActionButton(
                 label: l.removeCampaign,
@@ -83,11 +79,7 @@ class CampaignCard extends StatelessWidget {
                 isOutlined: true,
               ),
           ] else if (startsLabel case final label?)
-            StatusPill(
-              label: label,
-              color: context.palette.secondary,
-              icon: Icons.event,
-            )
+            CampaignStatePill.starts(label)
           else if (onPray != null)
             prayedToday
                 // Muted, with a check: today's prayer is done.
