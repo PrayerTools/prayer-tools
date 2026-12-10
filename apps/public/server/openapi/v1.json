@@ -553,6 +553,34 @@
           "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
+    },
+    "/v1/sites/{slug}/leave": {
+      "post": {
+        "tags": ["Subscriptions"],
+        "operationId": "leaveCampaign",
+        "summary": "Leave one campaign",
+        "description": "Ends the device's commitments in the campaign today, as the web's manage page does: they stop reminding and stop counting toward the campaign, but stay on record, so the campaign appears in `past` of `GET /v1/me/subscriptions`. The subscription to the site stays; delete it to leave the site. Leaving a campaign without commitments does nothing.",
+        "security": [{ "device": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["campaign"],
+                "properties": { "campaign": { "type": "string", "format": "uuid", "description": "The campaign's id." } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
     }
   },
   "components": {
@@ -873,7 +901,7 @@
       },
       "SiteSubscription": {
         "type": "object",
-        "required": ["site", "subscription", "reminders", "campaigns"],
+        "required": ["site", "subscription", "reminders", "campaigns", "past"],
         "properties": {
           "site": {
             "type": "object",
@@ -900,6 +928,22 @@
                   }
                 }
               ]
+            }
+          },
+          "past": {
+            "type": "array",
+            "description": "Campaigns on this site that are behind the person: ones they have prayer times in or have prayed in, other than the site's current campaign and those not ended that they still have prayer times in. Includes campaigns they left. The same list as the web's My prayer \"Past\".",
+            "items": {
+              "type": "object",
+              "required": ["id", "slug", "name", "status", "prayers", "minutes"],
+              "properties": {
+                "id": { "type": "string", "format": "uuid" },
+                "slug": { "type": "string" },
+                "name": { "type": "string" },
+                "status": { "type": "string", "enum": ["upcoming", "active", "ended"] },
+                "prayers": { "type": "integer", "description": "Prayers the person recorded in this campaign." },
+                "minutes": { "type": "integer", "description": "Minutes the person prayed in this campaign." }
+              }
             }
           }
         }
