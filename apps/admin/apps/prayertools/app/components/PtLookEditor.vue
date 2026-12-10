@@ -100,8 +100,8 @@ const cropOpen = computed({
   get: () => !!cropping.value,
   set: (v: boolean) => { if (!v) cropping.value = null }
 })
-function picked(a: { url: string, asset: { id: string } }) {
-  cropping.value = { use: picker.value === 'logo' ? 'logo' : 'share', src: a.url, crop: null, assetId: a.asset.id }
+function picked(a: { url: string, asset: { id: string | null } }) {
+  cropping.value = { use: picker.value === 'logo' ? 'logo' : 'share', src: a.url, crop: null, assetId: a.asset.id ?? undefined }
   picker.value = null
 }
 function recrop(use: 'logo' | 'share') {

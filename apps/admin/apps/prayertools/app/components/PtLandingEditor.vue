@@ -117,8 +117,8 @@ const heroCropOpen = computed({
   get: () => !!heroCrop.value,
   set: (v: boolean) => { if (!v) heroCrop.value = null }
 })
-function pickedHero(a: { url: string, credit: string | null, asset: { id: string, alt: TranslatableText | null } }) {
-  heroCrop.value = { src: a.url, crop: null, picked: { image_asset_id: a.asset.id, image_alt: a.asset.alt ?? undefined, image_credit: a.credit ?? undefined } }
+function pickedHero(a: { url: string, credit: string | null, asset: { id: string | null, alt: TranslatableText | null } }) {
+  heroCrop.value = { src: a.url, crop: null, picked: { image_asset_id: a.asset.id ?? undefined, image_alt: a.asset.alt ?? undefined, image_credit: a.credit ?? undefined } }
   heroPicker.value = false
 }
 function recropHero() {

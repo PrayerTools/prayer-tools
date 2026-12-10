@@ -8,6 +8,7 @@ export const PT_PERMISSIONS = [
   'pt.messages.write',
   'pt.content.write',
   'pt.content.translate',
+  'pt.images.manage',
   'pt.stats.read',
   'pt.intercessors.read',
   'pt.intercessors.write',
@@ -23,6 +24,12 @@ export const PT_PERSONAL_PERMISSIONS: readonly PtPermission[] = ['pt.sites.creat
 
 export type PtPermission = typeof PT_PERMISSIONS[number]
 
+// Any of these lets a team member upload images to the site's library: each
+// edits something that can show an image.
+export const PT_IMAGE_UPLOAD_PERMISSIONS: readonly PtPermission[] = [
+  'pt.site.write', 'pt.campaigns.write', 'pt.messages.write', 'pt.content.write', 'pt.content.translate', 'pt.email.send', 'pt.images.manage'
+]
+
 export const PT_PERMISSION_META: Record<PtPermission, { title: string, description: string }> = {
   'pt.access': { title: 'Open the site', description: 'Required to open the site in the admin app.' },
   'pt.site.read': { title: 'View site setup', description: 'See campaigns, content, landing page and settings.' },
@@ -33,13 +40,14 @@ export const PT_PERMISSION_META: Record<PtPermission, { title: string, descripti
   'pt.messages.write': { title: 'Edit campaign messages', description: 'Share messages, the end-of-campaign message and call to action, and publishing stories.' },
   'pt.content.write': { title: 'Edit content', description: 'Choose libraries and edit prayer content.' },
   'pt.content.translate': { title: 'Translate content', description: 'Edit translations of content and custom sections.' },
+  'pt.images.manage': { title: 'Manage images', description: 'Change the descriptions and credits of the site\'s images, and archive them.' },
   'pt.stats.read': { title: 'View stats', description: 'See counts and activity (no personal data).' },
   'pt.intercessors.read': { title: 'View intercessors', description: 'See intercessors and their details.' },
   'pt.intercessors.write': { title: 'Edit intercessors', description: 'Change intercessors\' subscriptions and prayer times.' },
   'pt.intercessors.export': { title: 'Export intercessors', description: 'Download the intercessor CSV.' },
   'pt.email.send': { title: 'Send site email', description: 'Write and send site emails and test emails.' },
   'pt.sites.create': { title: 'Create sites', description: 'Create new prayer sites.' },
-  'pt.library.write': { title: 'Edit your library', description: 'Create and edit your own prayer libraries and images.' }
+  'pt.library.write': { title: 'Edit your library', description: 'Create and edit your own prayer libraries and blocks.' }
 }
 
 // Site roles. The owner is the tenancy `admin` role (every permission);
@@ -58,7 +66,7 @@ export const PT_STATIC_ROLES: { key: Exclude<PtRoleKey, 'admin'>, name: string, 
     description: 'Content, email, settings, and intercessors including their details.',
     permissions: [
       ...VIEWER, SETUP,
-      'pt.site.write', 'pt.campaigns.write', 'pt.messages.write', 'pt.content.write', 'pt.content.translate',
+      'pt.site.write', 'pt.campaigns.write', 'pt.messages.write', 'pt.content.write', 'pt.content.translate', 'pt.images.manage',
       'pt.intercessors.read', 'pt.intercessors.write', 'pt.intercessors.export', 'pt.email.send',
       'crm.access', 'crm.contacts.read', 'crm.contacts.create', 'crm.contacts.update', 'crm.contacts.view_all',
       'inbox.access', 'inbox.send',

@@ -6,11 +6,8 @@ import { sql } from 'kysely'
 import { createError } from 'h3'
 import { defineMcpTool, mcpLog } from '#mcp-layer'
 import { db } from '#core/server/utils/database'
-import { runInUserTransaction } from '#core/server/utils/personal-apps'
 import { LICENSES } from '@prayertools/shared/content'
-import { PT_LIBRARY_APP } from '@prayertools/shared/site'
 import { rateLimit } from '@prayertools/shared/rate-limit'
-import { jsonb } from '@prayertools/shared/db/json'
 import { textIn } from '@prayertools/shared/translatable'
 import type { TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
 import { ptSite, ptTx } from '../server/utils/pt-context'
@@ -20,6 +17,7 @@ import { ptTranslate } from '../server/utils/pt-translate'
 import { ptProcessImage } from '../server/utils/pt-images'
 import { ptFetchImage } from '../server/utils/pt-fetch-image'
 import { ptImageUploadUrl } from '../server/utils/pt-image-upload'
+import { ptAddSiteImage, ptNeedImageUpload } from '../server/utils/pt-site-images'
 import { adminLink, audit, blocksDoc, blocksInput, CONTENT_GUIDANCE, docBlocks, idInput, INEXACT_NOTE, inSite, langInput, orgInput, result, run, siteLanguage, SITE_APP, withText } from './pt-mcp-helpers'
 
 const MAX_DAYS = 31
@@ -238,7 +236,7 @@ const writeContentTool = defineMcpTool({
     const sl = await ptSiteLibrary(tx, input.site_library)
     const froze = !!sl.library_id && sl.frozen_version === null
     for (const d of input.days) {
-      const doc = await blocksDoc(ctx.auth.userId, lang, d.blocks)
+      const doc = await blocksDoc(tx, lang, d.blocks)
       await ptSaveSiteEntry(tx, tenant, { siteLibraryId: sl.id, day: d.day, lang, doc, draft: input.draft })
     }
     await audit(ctx, tx, 'UPDATE', 'pt_site_entry', sl.id, { language: lang, days: input.days.map(d => d.day), ...(input.draft !== undefined ? { draft: input.draft } : {}) })
@@ -351,7 +349,7 @@ const writeLibraryTool = defineMcpTool({
   handler: (input, ctx) => run(async () => {
     await ptLibraryEditableBy({ userId: ctx.auth.userId, isAdmin: false }, input.library)
     for (const d of input.days) {
-      const doc = await blocksDoc(ctx.auth.userId, input.language, d.blocks)
+      const doc = await blocksDoc(null, input.language, d.blocks)
       await ptSaveLibraryDraft(input.library, d.day, input.language, doc)
     }
     await mcpLog('UPDATE', 'pt_library', input.library, ctx, { language: input.language, days: input.days.map(d => d.day) })
@@ -362,65 +360,74 @@ const writeLibraryTool = defineMcpTool({
 const listImagesTool = defineMcpTool({
   name: 'list_images',
   title: 'List Images',
-  description: 'Images in your image library, usable on any of your sites: pass an id as an image block\'s assetId, or use its url.',
-  scope: 'pt.library.write',
+  description: 'Images in the site\'s image library, shared by its team: pass an id as an image block\'s assetId in this site\'s content, or use its url.',
+  appId: SITE_APP,
+  scope: 'pt.site.read',
   readOnly: true,
-  input: z.object({ language: languageCode.default('en').describe('Language of the alt text returned.') }).strict(),
-  handler: (input, ctx) => run(async () => {
-    const userId = ctx.auth.userId
-    const rows = await runInUserTransaction(userId, { appId: PT_LIBRARY_APP }, tx => ptTx(tx).selectFrom('pt_personal_asset')
+  input: z.object({ org: orgInput, language: languageCode.default('en').describe('Language of the alt text returned.') }).strict(),
+  handler: (input, ctx) => run(() => inSite(ctx, input.org, 'pt.site.read', async (tx) => {
+    const rows = await ptTx(tx).selectFrom('pt_site_image')
       .select(['id', 'url', 'url_small', 'width', 'height', 'alt', 'credit', 'created_at'])
-      .where('owner_user_id', '=', userId).orderBy('created_at', 'desc').limit(200).execute())
+      .where('archived_at', 'is', null).orderBy('created_at', 'desc').limit(200).execute()
     const images = rows.map(r => ({ ...r, alt: textIn(r.alt as TranslatableText, input.language ?? 'en') }))
     return result(`${images.length} image(s).`, { images })
-  })
+  }))
 })
+
+const storeOnlyInput = z.boolean().optional()
+  .describe('true only stores the image, for a prayer library or an email outside a site: it gets a url but no id and joins no image library.')
 
 const addImageTool = defineMcpTool({
   name: 'add_image_from_url',
   title: 'Add Image From URL',
-  description: 'Download a JPEG, PNG, WebP, GIF or AVIF image (up to 12 MB) from a public URL into your image library. Use only images the champion has the right to use, and describe them for people who can\'t see them.',
-  scope: 'pt.library.write',
+  description: 'Download a JPEG, PNG, WebP, GIF or AVIF image (up to 12 MB) from a public URL into the site\'s image library. Use only images the champion has the right to use, and describe them for people who can\'t see them.',
+  scope: 'pt.site.read',
   input: z.object({
+    org: orgInput,
     url: z.string().url(),
     alt: z.string().min(1).max(500).describe('What the image shows, for people who can\'t see it.'),
     language: languageCode.default('en').describe('Language of the alt text.'),
-    credit: z.string().max(200).optional().describe('Photographer or source.')
+    credit: z.string().max(200).optional().describe('Photographer or source.'),
+    store_only: storeOnlyInput
   }).strict(),
   handler: (input, ctx) => run(async () => {
     const userId = ctx.auth.userId
+    if (!input.store_only) await inSite(ctx, input.org, 'pt.site.read', async (_tx, tenant) => ptNeedImageUpload(tenant.perms))
     if (!rateLimit(`upload:${userId}`, 60, 3600_000).ok) throw createError({ statusCode: 429, statusMessage: 'Too many uploads. Try again later.' })
     const { data } = await ptFetchImage(input.url, MAX_IMAGE_BYTES)
     const img = await ptProcessImage(data)
-    const row = await runInUserTransaction(userId, { appId: PT_LIBRARY_APP }, tx => ptTx(tx).insertInto('pt_personal_asset').values({
-      owner_user_id: userId,
-      storage_key: img.key,
-      url: img.url,
-      url_small: img.urlSmall,
-      content_type: 'image/webp',
-      width: img.width,
-      height: img.height,
-      alt: jsonb(withText(null, input.language ?? 'en', input.alt.trim())),
-      credit: input.credit?.trim() || null
-    } as never).returning(['id', 'url']).executeTakeFirstOrThrow())
-    await mcpLog('CREATE', 'pt_personal_asset', row.id, ctx, { source: input.url })
-    return result('Image added to your library.', { id: row.id, url: row.url })
+    if (input.store_only) return result('Image stored.', { url: img.url })
+    const row = await inSite(ctx, input.org, 'pt.site.read', async (tx, tenant) => {
+      ptNeedImageUpload(tenant.perms)
+      const image = await ptAddSiteImage(ptTx(tx), userId, img, { alt: withText(null, input.language ?? 'en', input.alt.trim()), credit: input.credit?.trim() || null })
+      await audit(ctx, tx, 'CREATE', 'pt_site_image', image.id, { source: input.url })
+      return image
+    })
+    return result('Image added to the site\'s image library.', { id: row.id, url: row.url })
   })
 })
 
 const beginImageUploadTool = defineMcpTool({
   name: 'begin_image_upload',
   title: 'Upload Image',
-  description: 'Add an image file from your computer (JPEG, PNG, WebP, GIF or AVIF, up to 12 MB) to your image library. Returns a one-hour uploadUrl: PUT the raw bytes to it with the file\'s Content-Type, e.g. `curl -X PUT -H \'Content-Type: image/png\' --data-binary @<path> "<uploadUrl>"`. The response is JSON with the image\'s `id` and `url`: use the url as an image block\'s src in an email, or the id as an image block\'s assetId in prayer content. Use only images the champion has the right to use, and describe them for people who can\'t see them.',
-  scope: 'pt.library.write',
+  description: 'Add an image file from your computer (JPEG, PNG, WebP, GIF or AVIF, up to 12 MB) to the site\'s image library. Returns a one-hour uploadUrl: PUT the raw bytes to it with the file\'s Content-Type, e.g. `curl -X PUT -H \'Content-Type: image/png\' --data-binary @<path> "<uploadUrl>"`. The response is JSON with the image\'s `id` and `url`: use the url as an image block\'s src in an email, or the id as an image block\'s assetId in the site\'s content. Use only images the champion has the right to use, and describe them for people who can\'t see them.',
+  scope: 'pt.site.read',
   input: z.object({
+    org: orgInput,
     alt: z.string().min(1).max(500).describe('What the image shows, for people who can\'t see it.'),
     language: languageCode.default('en').describe('Language of the alt text.'),
-    credit: z.string().max(200).optional().describe('Photographer or source.')
+    credit: z.string().max(200).optional().describe('Photographer or source.'),
+    store_only: storeOnlyInput
   }).strict(),
   handler: (input, ctx) => run(async () => {
-    const upload = ptImageUploadUrl(ctx.auth.userId, { alt: input.alt.trim(), lang: input.language ?? 'en', credit: input.credit?.trim() || null })
-    return result('PUT the image to uploadUrl; the response has its id and url.', {
+    const orgId = input.store_only
+      ? null
+      : await inSite(ctx, input.org, 'pt.site.read', async (_tx, tenant) => {
+          ptNeedImageUpload(tenant.perms)
+          return tenant.orgId
+        })
+    const upload = ptImageUploadUrl(ctx.auth.userId, orgId, { alt: input.alt.trim(), lang: input.language ?? 'en', credit: input.credit?.trim() || null })
+    return result(`PUT the image to uploadUrl; the response has its ${orgId ? 'id and url' : 'url'}.`, {
       uploadUrl: upload.url,
       method: 'PUT',
       expiresAt: upload.expiresAt.toISOString()

@@ -479,6 +479,23 @@ export interface PtCampaignTable {
   updated_at: Timestamp
 }
 
+// An image in a site's library, shared by the site's team. An archived image
+// is left out of the library; content that uses it keeps working.
+export interface PtSiteImageTable {
+  id: Generated<string>
+  org_id: Generated<string>
+  url: string
+  url_small: string | null
+  storage_key: string | null
+  width: number | null
+  height: number | null
+  alt: Json<TranslatableText | null> | null
+  credit: string | null
+  added_by: string | null
+  created_at: Timestamp
+  archived_at: NullableTimestamp
+}
+
 export interface PtSiteLibraryTable {
   id: Generated<string>
   org_id: Generated<string>
@@ -807,6 +824,7 @@ export interface PtTables {
   pt_site: PtSiteTable
   pt_campaign: PtCampaignTable
   pt_site_library: PtSiteLibraryTable
+  pt_site_image: PtSiteImageTable
   pt_site_entry: PtSiteEntryTable
   pt_campaign_library: PtCampaignLibraryTable
   pt_subscription: PtSubscriptionTable

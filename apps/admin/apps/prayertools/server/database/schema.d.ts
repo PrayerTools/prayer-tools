@@ -15,6 +15,7 @@ declare global {
     pt_library: PtTables['pt_library']
     pt_library_entry: PtTables['pt_library_entry']
     pt_personal_asset: PtTables['pt_personal_asset']
+    pt_site_image: PtTables['pt_site_image']
     pt_personal_block: PtTables['pt_personal_block']
     pt_personal_template: PtTables['pt_personal_template']
     pt_library_shares: PtTables['pt_library_shares']

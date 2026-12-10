@@ -11,7 +11,7 @@ import { blocksToDoc, CONTENT_BLOCKS_HELP, ContentBlocksError, docToBlocks, type
 import { platformConfig } from '@prayertools/shared/config'
 import { setText, textIn } from '@prayertools/shared/translatable'
 import type { TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
-import { ptAdminDb } from '../server/utils/pt-context'
+import { ptTx } from '../server/utils/pt-context'
 
 export type Tx = Transaction<Database>
 
@@ -39,7 +39,7 @@ const leafBlocks = [
   z.object({
     type: z.literal('image'),
     src: z.string().url().optional().describe('Image URL. Use assetId for an image from list_images instead.'),
-    assetId: z.string().uuid().optional().describe('An image from list_images; its alt text is used when alt is left out.'),
+    assetId: z.string().uuid().optional().describe('An image from the site\'s image library (list_images), in a site\'s content; its alt text is used when alt is left out.'),
     alt: z.string().max(500).optional(),
     width: z.number().int().positive().max(4000).optional(),
     href: z.string().max(2000).optional().describe('Where clicking the image goes, e.g. a map link.')
@@ -96,18 +96,19 @@ export function adminLink(orgSlug: string | null, path: string): string {
 }
 
 // Blocks to a Tiptap doc. Image blocks naming an assetId take that image's
-// URL (and alt text, unless given) from the caller's image library.
-export async function blocksDoc(userId: string, lang: string, blocks: BlockInput[]): Promise<TiptapDoc> {
+// URL (and alt text, unless given) from the image library of the site whose
+// transaction `site` is; without a site, images need their src.
+export async function blocksDoc(site: Tx | null, lang: string, blocks: BlockInput[]): Promise<TiptapDoc> {
   const leaves = blocks.flatMap(b => b.type === 'columns' ? b.columns.flat() : [b])
   const ids = [...new Set(leaves.flatMap(b => b.type === 'image' && b.assetId && !b.src ? [b.assetId] : []))]
-  const assets = ids.length
-    ? await ptAdminDb().selectFrom('pt_personal_asset').select(['id', 'url', 'alt']).where('owner_user_id', '=', userId).where('id', 'in', ids).execute()
+  const assets = ids.length && site
+    ? await ptTx(site).selectFrom('pt_site_image').select(['id', 'url', 'alt']).where('id', 'in', ids).execute()
     : []
   const resolve = (b: LeafBlockInput, at: string): ContentBlock => {
     if (b.type === 'heading') return { ...b, level: b.level ?? 2 }
     if (b.type !== 'image') return b
     const asset = b.assetId ? assets.find(a => a.id === b.assetId) : undefined
-    if (b.assetId && !b.src && !asset) throw new ContentBlocksError(`${at}: image ${b.assetId} is not in your image library`)
+    if (b.assetId && !b.src && !asset) throw new ContentBlocksError(site ? `${at}: image ${b.assetId} is not in this site's image library` : `${at}: give the image's src; assetId works only in a site's content`)
     const src = b.src ?? asset?.url ?? ''
     const alt = b.alt ?? (asset ? textIn(asset.alt as TranslatableText, lang) : '')
     return { type: 'image', src, alt, ...(b.width ? { width: b.width } : {}), ...(b.href ? { href: b.href } : {}) }
