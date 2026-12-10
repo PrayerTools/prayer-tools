@@ -1,7 +1,6 @@
 // The site's image library: images any team member can pick, added by
 // uploading (from the admin or an AI client) and kept until archived.
 import type { H3Event } from 'h3'
-import type { TenantContext } from '#tenant/server'
 import { jsonb } from '@prayertools/shared/db/json'
 import { parseText } from '@prayertools/shared/translatable'
 import { rateLimit } from '@prayertools/shared/rate-limit'
@@ -12,12 +11,13 @@ import { PT_IMAGE_UPLOAD_PERMISSIONS } from '../../app/utils/pt-permissions'
 export const PT_MAX_IMAGE_BYTES = 12 * 1024 * 1024
 const UPLOAD_TYPES = /^image\/(jpeg|png|webp|gif|avif|heic|heif)$/
 
-export function ptCanUploadImages(ctx: TenantContext): boolean {
-  return PT_IMAGE_UPLOAD_PERMISSIONS.some(p => ctx.perms.has(p as never))
+// Whether someone holding `perms` in a site may add images to its library.
+export function ptCanUploadImages(perms: ReadonlySet<string>): boolean {
+  return PT_IMAGE_UPLOAD_PERMISSIONS.some(p => perms.has(p))
 }
 
-export function ptNeedImageUpload(ctx: TenantContext): void {
-  if (!ptCanUploadImages(ctx)) throw createError({ statusCode: 403, statusMessage: 'You can\'t add images to this site.' })
+export function ptNeedImageUpload(perms: ReadonlySet<string>): void {
+  if (!ptCanUploadImages(perms)) throw createError({ statusCode: 403, statusMessage: 'You can\'t add images to this site.' })
 }
 
 // An image upload from the admin's forms: multipart `file`, optional `alt`
@@ -31,7 +31,12 @@ export async function ptReadImageForm(event: H3Event, userId: string): Promise<{
   if (file.data.length > PT_MAX_IMAGE_BYTES) ptBadRequest('Images can be up to 12 MB.')
   if (!UPLOAD_TYPES.test(file.type ?? '')) ptBadRequest('Upload a JPEG, PNG, WebP, GIF or AVIF image.')
   const altRaw = parts?.find(p => p.name === 'alt')?.data.toString('utf8')
-  const parsed = altRaw ? parseText(JSON.parse(altRaw)) : null
+  let parsed: TranslatableText | null = null
+  try {
+    parsed = altRaw ? parseText(JSON.parse(altRaw)) : null
+  } catch {
+    ptBadRequest('The image\'s description couldn\'t be read.')
+  }
   const alt = parsed && Object.values(parsed.values).some(v => v.trim()) ? parsed : null
   const credit = parts?.find(p => p.name === 'credit')?.data.toString('utf8').trim().slice(0, 200) || null
   return { data: file.data, alt, credit }

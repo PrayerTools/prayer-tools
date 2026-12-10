@@ -8,5 +8,5 @@ export default definePtHandler('pt.site.read', async (event, tx, ctx) => {
     .where('i.archived_at', archived ? 'is not' : 'is', null)
     .orderBy(archived ? 'i.archived_at' : 'i.created_at', 'desc')
     .execute()
-  return { images, canUpload: ptCanUploadImages(ctx), canManage: ctx.perms.has('pt.images.manage' as never) }
+  return { images, canUpload: ptCanUploadImages(ctx.perms), canManage: ctx.perms.has('pt.images.manage' as never) }
 })

@@ -381,7 +381,7 @@ const addImageTool = defineMcpTool({
   name: 'add_image_from_url',
   title: 'Add Image From URL',
   description: 'Download a JPEG, PNG, WebP, GIF or AVIF image (up to 12 MB) from a public URL into the site\'s image library. Use only images the champion has the right to use, and describe them for people who can\'t see them.',
-  scope: 'pt.library.write',
+  scope: 'pt.site.read',
   input: z.object({
     org: orgInput,
     url: z.string().url(),
@@ -392,13 +392,13 @@ const addImageTool = defineMcpTool({
   }).strict(),
   handler: (input, ctx) => run(async () => {
     const userId = ctx.auth.userId
-    if (!input.store_only) await inSite(ctx, input.org, 'pt.site.read', async (_tx, tenant) => ptNeedImageUpload(tenant))
+    if (!input.store_only) await inSite(ctx, input.org, 'pt.site.read', async (_tx, tenant) => ptNeedImageUpload(tenant.perms))
     if (!rateLimit(`upload:${userId}`, 60, 3600_000).ok) throw createError({ statusCode: 429, statusMessage: 'Too many uploads. Try again later.' })
     const { data } = await ptFetchImage(input.url, MAX_IMAGE_BYTES)
     const img = await ptProcessImage(data)
     if (input.store_only) return result('Image stored.', { url: img.url })
     const row = await inSite(ctx, input.org, 'pt.site.read', async (tx, tenant) => {
-      ptNeedImageUpload(tenant)
+      ptNeedImageUpload(tenant.perms)
       const image = await ptAddSiteImage(ptTx(tx), userId, img, { alt: withText(null, input.language ?? 'en', input.alt.trim()), credit: input.credit?.trim() || null })
       await audit(ctx, tx, 'CREATE', 'pt_site_image', image.id, { source: input.url })
       return image
@@ -411,7 +411,7 @@ const beginImageUploadTool = defineMcpTool({
   name: 'begin_image_upload',
   title: 'Upload Image',
   description: 'Add an image file from your computer (JPEG, PNG, WebP, GIF or AVIF, up to 12 MB) to the site\'s image library. Returns a one-hour uploadUrl: PUT the raw bytes to it with the file\'s Content-Type, e.g. `curl -X PUT -H \'Content-Type: image/png\' --data-binary @<path> "<uploadUrl>"`. The response is JSON with the image\'s `id` and `url`: use the url as an image block\'s src in an email, or the id as an image block\'s assetId in the site\'s content. Use only images the champion has the right to use, and describe them for people who can\'t see them.',
-  scope: 'pt.library.write',
+  scope: 'pt.site.read',
   input: z.object({
     org: orgInput,
     alt: z.string().min(1).max(500).describe('What the image shows, for people who can\'t see it.'),
@@ -423,7 +423,7 @@ const beginImageUploadTool = defineMcpTool({
     const orgId = input.store_only
       ? null
       : await inSite(ctx, input.org, 'pt.site.read', async (_tx, tenant) => {
-          ptNeedImageUpload(tenant)
+          ptNeedImageUpload(tenant.perms)
           return tenant.orgId
         })
     const upload = ptImageUploadUrl(ctx.auth.userId, orgId, { alt: input.alt.trim(), lang: input.language ?? 'en', credit: input.credit?.trim() || null })

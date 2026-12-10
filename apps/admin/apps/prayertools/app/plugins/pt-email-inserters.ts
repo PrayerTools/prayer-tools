@@ -15,6 +15,10 @@ const NOTES: Record<EmailEditorChange, string> = {
 }
 
 export default defineNuxtPlugin(() => {
+  const router = useRouter()
+  // Whether each org the editor has been open in is a site, so an upload
+  // asks once per org.
+  const isSite = new Map<string, Promise<boolean>>()
   registerMarketingExtensions('pt', ptContentExtensions)
   registerMarketingInserter({
     id: 'pt-image',
@@ -27,8 +31,9 @@ export default defineNuxtPlugin(() => {
     }
   })
   registerMarketingImageUpload(async (file) => {
-    const site = await $fetch('/api/pt/site/images').then(() => true, () => false)
-    const image = await ptUploadImage(file, {}, site)
+    const slug = String(router.currentRoute.value.params.orgSlug ?? '')
+    if (!isSite.has(slug)) isSite.set(slug, $fetch('/api/pt/site').then(() => true, () => false))
+    const image = await ptUploadImage(file, {}, !!slug && await isSite.get(slug)!)
     return { url: image.url }
   })
   registerMarketingInserter({
