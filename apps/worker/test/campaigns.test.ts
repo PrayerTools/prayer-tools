@@ -576,4 +576,45 @@ describe('moving forward in a start-anytime campaign', () => {
     expect(await open(5, new Date(now.getTime() - 48 * HOUR))).toMatchObject({ current: 5 })
     expect(await state()).toMatchObject({ entries_done: 4, advanced_on: today })
   })
+
+  it('backdated prayers catch a person up to the calendar, never past it', async () => {
+    const DAY = 86_400_000
+    const { orgId } = await createSite(env)
+    const today = todayIn(TZ)
+    const campaignId = await createCampaign(env, orgId, { startMode: 'join', endMode: 'days', lengthDays: 30 })
+    const person = await createSubscriber(env, orgId, campaignId)
+    const commitment = await addCommitment(env, orgId, person.subscriptionId, campaignId, { startsOn: addDays(today, -2), entriesDone: 0 })
+    const now = new Date()
+    const open = (entry: number, at: Date) => withOrg(env.app, orgId, async (tx) => {
+      const campaign = normalizeCampaign(await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow())
+      return await openEntry(tx, person.subscriptionId, campaign, entry, now, at)
+    })
+    const state = () => withOrg(env.admin, orgId, tx => tx.selectFrom('pt_commitment').select(['entries_done', 'advanced_on']).where('id', '=', commitment).executeTakeFirstOrThrow())
+
+    // A prayer dated before they started doesn't count.
+    expect(await open(1, new Date(now.getTime() - 10 * DAY))).toMatchObject({ current: 1 })
+    // Rising backdated prayers, one a day from 80 days back, can't step them
+    // through an entry per request: they get as far as today allows (entry 3,
+    // started two days ago) and no further.
+    for (let back = 80; back >= 0; back--) {
+      const { current } = (await open((await state()).entries_done + 1, new Date(now.getTime() - back * DAY)))!
+      expect(current).toBeLessThanOrEqual(4)
+    }
+    expect(await state()).toMatchObject({ entries_done: 3, advanced_on: today })
+  })
+
+  it('a prayer stamped just past midnight counts for today', async () => {
+    const { orgId } = await createSite(env)
+    const today = todayIn(TZ)
+    const campaignId = await createCampaign(env, orgId, { startMode: 'join', endMode: 'days', lengthDays: 10 })
+    const person = await createSubscriber(env, orgId, campaignId)
+    const commitment = await addCommitment(env, orgId, person.subscriptionId, campaignId, { startsOn: today, entriesDone: 0 })
+    const now = new Date()
+    await withOrg(env.app, orgId, async (tx) => {
+      const campaign = normalizeCampaign(await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow())
+      return await openEntry(tx, person.subscriptionId, campaign, 1, now, new Date(now.getTime() + 86_400_000))
+    })
+    const row = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_commitment').select(['entries_done', 'advanced_on']).where('id', '=', commitment).executeTakeFirstOrThrow())
+    expect(row).toMatchObject({ entries_done: 1, advanced_on: today })
+  })
 })
