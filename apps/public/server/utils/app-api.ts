@@ -7,6 +7,7 @@ import { hashToken, shortCode } from '@prayertools/shared/tokens'
 import type { CampaignRow, CommitmentRow, SubscriptionRow } from '@prayertools/shared/subscriptions'
 import { campaignStatus, defaultDuration, durationOptions, durationRule, goalTarget, isSideCampaign, slotMinutes } from '@prayertools/shared/setup'
 import { toIsoDate } from '@prayertools/shared/dates'
+import { campaignEntries } from '@prayertools/shared/content'
 import { useDb } from './db'
 
 export interface Device {
@@ -99,8 +100,14 @@ export function commitmentJson(c: CommitmentRow) {
   }
 }
 
+// How many entries a personal-start campaign has, for `campaignJson`. Other
+// campaigns don't use it, so they skip the content lookup it can take.
+export async function joinEntries(tx: Tx, c: CampaignRow): Promise<number | null> {
+  return c.start_mode === 'join' ? await campaignEntries(tx, c) : null
+}
+
 // `entries`: how many entries a personal-start campaign has, from
-// `campaignEntries`.
+// `joinEntries`.
 export function campaignJson(c: CampaignRow, siteDefaultDuration: number, entries: number | null) {
   return {
     id: c.id,

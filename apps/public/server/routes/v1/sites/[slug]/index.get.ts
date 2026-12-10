@@ -12,8 +12,7 @@ import type { CampaignBranding, SiteBranding, TranslatableText } from '@prayerto
 import { useDb } from '../../../../utils/db'
 import { SHORT_CACHE, setCache } from '../../../../utils/request'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
-import { campaignEntries } from '@prayertools/shared/content'
-import { apiSite, campaignJson } from '../../../../utils/app-api'
+import { apiSite, campaignJson, joinEntries } from '../../../../utils/app-api'
 
 export default defineEventHandler(async (event) => {
   const site = await apiSite(getRouterParam(event, 'slug'))
@@ -27,7 +26,7 @@ export default defineEventHandler(async (event) => {
     const branding = (row.branding ?? {}) as SiteBranding
     const hero = (current?.campaign.branding ?? {}) as CampaignBranding
     const bc = brandColor(branding.color)
-    const json = async (c: typeof campaigns[number]) => campaignJson(c, settings.default_duration_min, await campaignEntries(tx, c))
+    const json = async (c: typeof campaigns[number]) => campaignJson(c, settings.default_duration_min, await joinEntries(tx, c))
     return {
       slug: site.slug,
       name: site.name,
