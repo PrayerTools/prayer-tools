@@ -270,6 +270,35 @@ class AppStrings {
 
   String get moreActions => 'More actions';
 
+  String campaignEndedTitle(String name) => '$name has ended';
+
+  String get campaignEndedThanks =>
+      'Thank you for praying. Every prayer you prayed for this campaign was heard.';
+
+  String prayersCount(num count) => intl.Intl.pluralLogic(
+    count,
+    locale: localeName,
+    one: '1 prayer',
+    other: '$count prayers',
+  );
+
+  /// Time spent praying: "45 min", "3 h 20 min", "2 h".
+  String prayedTime(int minutes) {
+    final h = minutes ~/ 60;
+    final m = minutes % 60;
+    if (h == 0) return '$m min';
+    return m == 0 ? '$h h' : '$h h $m min';
+  }
+
+  String get seeHowItWent => 'See how it went';
+
+  String get clearFromHome => 'Clear from Home';
+
+  String get pastCampaigns => 'Past campaigns';
+
+  String get noPastCampaigns =>
+      'Campaigns you have prayed for are listed here once they end or you leave them.';
+
   String get showAsGrid => 'Show as grid';
 
   String get showAsCarousel => 'Show as carousel';

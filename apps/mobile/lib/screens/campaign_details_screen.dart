@@ -1,7 +1,6 @@
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../components/buttons/action_button.dart';
 import '../components/buttons/subscribe_campaign_button.dart';
@@ -21,7 +20,6 @@ import '../components/nav/sheet_header.dart';
 import '../components/nav/sheet_page.dart';
 import '../components/prayer_content/prayer_doc_view.dart';
 import '../components/widgets/campaign_details_skeleton.dart';
-import '../config/app_links.dart';
 import '../layouts/page_scaffold.dart';
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
@@ -611,7 +609,6 @@ class _ShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    final url = AppLinks.campaign(campaign.slug).toString();
     return SectionCard.titled(
       title: l.landingShareTitle,
       children: [
@@ -625,16 +622,10 @@ class _ShareCard extends StatelessWidget {
             label: l.landingShareTitle,
             isOutlined: true,
             color: ActionButtonColor.white,
-            onPressed: () => showShareCampaignModal(
+            onPressed: () => shareCampaign(
               context,
-              url: url,
-              campaignName: campaign.name,
-              onShareLink: (origin) => SharePlus.instance.share(
-                ShareParams(
-                  text: '${l.shareMessage(campaign.name)} $url',
-                  sharePositionOrigin: origin,
-                ),
-              ),
+              slug: campaign.slug,
+              name: campaign.name,
             ),
           ),
         ),

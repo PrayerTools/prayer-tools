@@ -180,6 +180,10 @@ class SampleAccountRepository implements AccountRepository {
       _log('prayer time removal on $site');
 
   @override
+  Future<void> leaveCampaign(String site, Map<String, dynamic> body) async =>
+      _log('campaign left on $site: ${jsonEncode(body)}');
+
+  @override
   Future<void> amen(String site, Map<String, dynamic> body) async =>
       _log('amen on $site: ${jsonEncode(body)}');
 

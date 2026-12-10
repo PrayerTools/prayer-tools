@@ -206,4 +206,73 @@ void main() {
     await h.sync.pull();
     expect(progress().done, 3);
   });
+
+  test(
+    'the past campaigns are the ones the pull lists, kept on the phone',
+    () async {
+      h.account.me = {
+        'subscriptions': [
+          {
+            ..._site(),
+            'past': [
+              {
+                'id': 'c-0',
+                'slug': '2026',
+                'name': 'Ramadan 2026',
+                'status': 'ended',
+                'prayers': 12,
+                'minutes': 200,
+              },
+            ],
+          },
+        ],
+      };
+      await h.sync.pull();
+      final past = h.past.byKey('pray-paris~2026')!;
+      expect(past.name, 'Ramadan 2026');
+      expect(past.siteName, 'Pray for Paris');
+      expect(past.ended, isTrue);
+      expect((past.prayers, past.minutes), (12, 200));
+
+      // Read back from the phone, as at the next launch.
+      await h.past.load();
+      expect(h.past.value.single.key, 'pray-paris~2026');
+
+      // A pull that lists none clears them.
+      h.account.me = {
+        'subscriptions': [_site()],
+      };
+      await h.sync.pull();
+      expect(h.past.value, isEmpty);
+    },
+  );
+
+  test(
+    'clearing an ended campaign leaves it rather than deleting its times',
+    () async {
+      await h.campaigns.setServerState(
+        'pray-paris~2027',
+        CampaignServerState.ended,
+      );
+      await h.prayerTimes.forgetForCampaign('pray-paris~2027');
+      expect(
+        await h.campaigns.unfollow('pray-paris~2027', keepHistory: true),
+        isTrue,
+      );
+      await h.send();
+
+      expect(h.prayerTimes.value, isEmpty);
+      expect(h.campaigns.value.isEmpty, isTrue);
+      expect(h.account.callsOf('deleteCommitment'), isEmpty);
+      expect(h.account.callsOf('leaveCampaign').single.body, {
+        'campaign': 'c-1',
+      });
+      // The site's last campaign: the site is left too, after the campaign.
+      final methods = [for (final c in h.account.calls) c.method];
+      expect(
+        methods.indexOf('leaveCampaign'),
+        lessThan(methods.indexOf('deleteSubscription')),
+      );
+    },
+  );
 }

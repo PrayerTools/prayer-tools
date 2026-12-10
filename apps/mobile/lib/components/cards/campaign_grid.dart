@@ -21,6 +21,7 @@ class CampaignGrid extends StatelessWidget {
     required this.groups,
     this.onPray,
     this.onRemove,
+    this.onCelebrate,
     this.onDetails,
     this.onShare,
     this.onAdd,
@@ -29,6 +30,9 @@ class CampaignGrid extends StatelessWidget {
   final List<SubscribedCampaign> groups;
   final ValueChanged<SubscribedCampaign>? onPray;
   final ValueChanged<SubscribedCampaign>? onRemove;
+
+  /// Opens an ended campaign's celebration, offered on its card.
+  final ValueChanged<SubscribedCampaign>? onCelebrate;
   final ValueChanged<SubscribedCampaign>? onDetails;
   final ValueChanged<SubscribedCampaign>? onShare;
   final VoidCallback? onAdd;
@@ -106,6 +110,7 @@ class CampaignGrid extends StatelessWidget {
     startsLabel: labels.starts,
     onPray: _bind(onPray, group),
     onRemove: _bind(onRemove, group),
+    onCelebrate: group.hasEnded ? _bind(onCelebrate, group) : null,
     onDetails: _bind(onDetails, group),
     onShare: _bind(onShare, group),
   );

@@ -25,6 +25,7 @@ class CampaignTile extends StatelessWidget {
     this.startsLabel,
     this.onPray,
     this.onRemove,
+    this.onCelebrate,
     this.onShare,
     this.onDetails,
   });
@@ -50,6 +51,9 @@ class CampaignTile extends StatelessWidget {
   final String? startsLabel;
   final VoidCallback? onPray;
   final VoidCallback? onRemove;
+
+  /// See [CampaignCard.onCelebrate]: tapping the tile opens it.
+  final VoidCallback? onCelebrate;
   final VoidCallback? onShare;
   final VoidCallback? onDetails;
 
@@ -67,7 +71,7 @@ class CampaignTile extends StatelessWidget {
       padding: padding,
       // The corner menu is its own control.
       mergeSemantics: false,
-      onTap: _canPray ? onPray ?? onDetails : onDetails,
+      onTap: _canPray ? onPray ?? onDetails : onCelebrate ?? onDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
@@ -113,9 +117,11 @@ class CampaignTile extends StatelessWidget {
   Widget _menu(BuildContext context, AppStrings l) {
     final actions = <(String, AppIconName, VoidCallback)>[
       if (_canPray && onPray != null) (l.pray, AppIconName.pray, onPray!),
+      if (onCelebrate != null)
+        (l.seeHowItWent, AppIconName.heart, onCelebrate!),
       if (onDetails != null) (l.details, AppIconName.person, onDetails!),
       if (onShare != null) (l.share, AppIconName.share, onShare!),
-      if (closedLabel != null && onRemove != null)
+      if (closedLabel != null && onCelebrate == null && onRemove != null)
         (l.removeCampaign, AppIconName.trash, onRemove!),
     ];
     final p = context.palette;

@@ -4,6 +4,7 @@ import '../data/repositories.dart';
 import '../services/app_log.dart';
 import 'identity.dart';
 import 'outbox.dart';
+import 'past_campaigns.dart';
 import 'prayer_times.dart';
 import 'subscribed_campaigns.dart';
 
@@ -20,6 +21,7 @@ class SyncArea {
     required this._outbox,
     required this._campaigns,
     required this._prayerTimes,
+    required this._past,
   }) {
     _outbox.onSiteGone = _siteGone;
     _outbox.onCredentialRejected = _replayAll;
@@ -31,6 +33,7 @@ class SyncArea {
   final Outbox _outbox;
   final SubscribedCampaignsArea _campaigns;
   final PrayerTimesArea _prayerTimes;
+  final PastCampaignsArea _past;
 
   bool _pulling = false;
 
@@ -62,14 +65,19 @@ class SyncArea {
 
   Future<void> _merge(Map<String, dynamic> body) async {
     final listed = <String>{};
+    final past = <PastCampaign>[];
     for (final raw in body['subscriptions'] as List<dynamic>? ?? const []) {
       final entry = raw as Map<String, dynamic>;
       final site = entry['site'] as Map<String, dynamic>;
       final slug = site['slug'] as String;
       listed.add(slug);
       await _mergeSite(slug, site, entry);
+      for (final p in entry['past'] as List<dynamic>? ?? const []) {
+        past.add(PastCampaign.fromApi(site, p as Map<String, dynamic>));
+      }
     }
     await _lostSites(listed);
+    await _past.replace(past);
   }
 
   Future<void> _mergeSite(

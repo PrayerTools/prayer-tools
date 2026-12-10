@@ -222,6 +222,10 @@ class ApiAccountRepository implements AccountRepository {
       _client.send('DELETE', _api('/v1/sites/$site/commitments/$id'));
 
   @override
+  Future<void> leaveCampaign(String site, Map<String, dynamic> body) =>
+      _client.send('POST', _api('/v1/sites/$site/leave'), body: body);
+
+  @override
   Future<void> amen(String site, Map<String, dynamic> body) =>
       _client.send('POST', _api('/v1/sites/$site/amen'), body: body);
 

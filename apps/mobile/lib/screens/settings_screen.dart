@@ -69,6 +69,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => context.push('/settings/notifications'),
                   ),
                 ),
+                _SettingsLink(
+                  title: l.pastCampaigns,
+                  warn: false,
+                  onTap: () => context.push('/settings/past-campaigns'),
+                ),
                 const _VersionLabel(),
               ],
             ),

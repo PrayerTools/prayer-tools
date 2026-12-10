@@ -30,6 +30,7 @@ enum OutboxKind {
   deleteCommitment,
   amen,
   collect,
+  leaveCampaign,
 }
 
 /// A campaign the person follows, keyed `<site>~<campaign>` as the rest of

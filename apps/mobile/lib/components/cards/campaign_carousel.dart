@@ -30,6 +30,7 @@ class CampaignCarousel extends StatefulWidget {
     required this.activeSlug,
     this.onPray,
     this.onRemove,
+    this.onCelebrate,
     this.onDetails,
     this.onShare,
     this.onAdd,
@@ -46,6 +47,9 @@ class CampaignCarousel extends StatefulWidget {
 
   /// Offered on a campaign that no longer runs for this person.
   final ValueChanged<SubscribedCampaign>? onRemove;
+
+  /// Opens an ended campaign's celebration, offered on its card.
+  final ValueChanged<SubscribedCampaign>? onCelebrate;
   final ValueChanged<SubscribedCampaign>? onDetails;
   final ValueChanged<SubscribedCampaign>? onShare;
 
@@ -319,6 +323,9 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
                               startsLabel: labels(group).starts,
                               onPray: _bind(widget.onPray, group),
                               onRemove: _bind(widget.onRemove, group),
+                              onCelebrate: group.hasEnded
+                                  ? _bind(widget.onCelebrate, group)
+                                  : null,
                               onDetails: _bind(widget.onDetails, group),
                               onShare: _bind(widget.onShare, group),
                             ),

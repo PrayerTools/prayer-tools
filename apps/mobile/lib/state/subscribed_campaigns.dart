@@ -58,6 +58,9 @@ class SubscribedCampaign {
   /// Still running for this person: reminders and prayer apply.
   bool get isOpen => serverState == CampaignServerState.open;
 
+  /// The campaign itself has ended: there is a celebration for it.
+  bool get hasEnded => serverState == CampaignServerState.ended;
+
   factory SubscribedCampaign._fromRow(FollowedCampaign row) =>
       SubscribedCampaign(
         slug: row.key,
@@ -208,10 +211,24 @@ class SubscribedCampaignsArea implements OutboxHandler {
   /// Stops following [slug]. Its prayer times go first, through
   /// `PrayerTimesArea.removeForCampaign`; leaving the last campaign of a
   /// site leaves the site on the server.
-  Future<void> unfollow(String slug) async {
+  ///
+  /// With [keepHistory] the campaign is left on the server instead, as the
+  /// web's manage page leaves one: its prayer times end there but stay on
+  /// record, so it shows among the past campaigns. Its prayer times are then
+  /// forgotten on the phone only (`PrayerTimesArea.forgetForCampaign`).
+  /// Needs the campaign's server id; returns false, doing nothing, without
+  /// it.
+  Future<bool> unfollow(String slug, {bool keepHistory = false}) async {
     final g = state.value.bySlug(slug);
-    if (g == null) return;
+    if (g == null) return false;
+    final campaignId = g.campaignId;
+    if (keepHistory && campaignId == null) return false;
     await _db.transaction(() async {
+      if (keepHistory) {
+        await _outbox.add(g.siteSlug, OutboxKind.leaveCampaign, {
+          'body': {'campaign': campaignId},
+        }, subject: slug);
+      }
       await (_db.delete(
         _db.followedCampaigns,
       )..where((c) => c.key.equals(slug))).go();
@@ -231,6 +248,7 @@ class SubscribedCampaignsArea implements OutboxHandler {
       await _prefs.remove(_activeKey);
     }
     await _reload();
+    return true;
   }
 
   Future<void> setActive(String slug) async {

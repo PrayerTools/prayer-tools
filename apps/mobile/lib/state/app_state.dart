@@ -17,6 +17,7 @@ import '../services/campaign_names.dart';
 import '../services/device_timezone.dart';
 import 'identity.dart';
 import 'outbox.dart';
+import 'past_campaigns.dart';
 import 'prayer.dart';
 import 'prayer_content.dart';
 import 'prayer_language.dart';
@@ -41,6 +42,7 @@ class AppState {
     required this.content,
     required this.prayer,
     required this.sync,
+    required this.past,
     required this.onboarded,
   });
 
@@ -56,6 +58,7 @@ class AppState {
   final PrayerContentArea content;
   final PrayerArea prayer;
   final SyncArea sync;
+  final PastCampaignsArea past;
 
   /// Whether onboarding has ended (finished or skipped): until then nothing
   /// is sent and the device doesn't register (decision D4).
@@ -130,6 +133,7 @@ class AppState {
       content: contentRepository,
       campaignOf: campaignOf,
     );
+    final past = PastCampaignsArea();
     final sync = SyncArea(
       db: database,
       account: account,
@@ -137,12 +141,14 @@ class AppState {
       outbox: outbox,
       campaigns: campaigns,
       prayerTimes: prayerTimes,
+      past: past,
     );
     await Future.wait([
       identity.load(),
       campaigns.load(),
       prayerTimes.load(),
       prayer.load(),
+      past.load(),
     ]);
     return AppState._(
       config: config,
@@ -157,6 +163,7 @@ class AppState {
       content: content,
       prayer: prayer,
       sync: sync,
+      past: past,
       onboarded: onboarded,
     );
   }
@@ -189,7 +196,12 @@ class AppState {
     await db.clearAll();
     await identity.forget();
     await SharedPreferencesAsync().clear();
-    await Future.wait([campaigns.load(), prayerTimes.load(), prayer.load()]);
+    await Future.wait([
+      campaigns.load(),
+      prayerTimes.load(),
+      prayer.load(),
+      past.load(),
+    ]);
   }
 }
 

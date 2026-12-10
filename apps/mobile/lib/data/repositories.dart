@@ -78,6 +78,10 @@ abstract interface class AccountRepository {
   /// `DELETE /v1/sites/<site>/commitments/<id>`.
   Future<void> deleteCommitment(String site, String id);
 
+  /// `POST /v1/sites/<site>/leave`: leaves one campaign, keeping its prayer
+  /// times on record.
+  Future<void> leaveCampaign(String site, Map<String, dynamic> body);
+
   /// `POST /v1/sites/<site>/amen`.
   Future<void> amen(String site, Map<String, dynamic> body);
 

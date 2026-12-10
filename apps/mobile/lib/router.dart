@@ -14,6 +14,7 @@ import 'screens/debug_screen.dart';
 import 'screens/gallery_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/notification_permission_settings_screen.dart';
+import 'screens/past_campaigns_screen.dart';
 import 'screens/campaign_details_screen.dart';
 import 'screens/campaign_prayer_screen.dart';
 import 'screens/campaigns_screen.dart';
@@ -274,6 +275,12 @@ final GoRouter appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       builder: (_, _) => const RootPopScope(child: SettingsScreen()),
       routes: [
+        GoRoute(
+          name: 'settings-past-campaigns',
+          path: 'past-campaigns',
+          parentNavigatorKey: _rootNavigatorKey,
+          builder: (_, _) => const RootPopScope(child: PastCampaignsScreen()),
+        ),
         GoRoute(
           name: 'settings-notifications',
           path: 'notifications',
