@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
+import 'components/misc/screen_capture.dart';
 import 'components/misc/splash_transition.dart';
 import 'config/server_config.dart';
 import 'router.dart';
@@ -74,8 +75,11 @@ class PrayerToolsApp extends StatelessWidget {
         locale: localeController.value,
         // The splash sits over everything, as the launch screen it continues
         // did.
-        builder: (context, child) =>
-            SplashTransition(child: child ?? const SizedBox.shrink()),
+        // The capture boundary sits under it, so a feedback screenshot shows
+        // the app, not the splash.
+        builder: (context, child) => SplashTransition(
+          child: ScreenCaptureBoundary(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

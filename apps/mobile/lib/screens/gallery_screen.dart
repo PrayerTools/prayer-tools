@@ -374,13 +374,19 @@ class _GalleryBodyState extends State<_GalleryBody> {
 
   Widget _topNavSection() => Section(
     title: 'Top nav bar',
-    description: 'Centred title + right-aligned settings cog. Back variant.',
+    description:
+        'Centred title + right-aligned feedback button and settings cog. '
+        'Back variant.',
     child: Column(
       children: [
         _framed(
           SizedBox(
             height: kToolbarHeight,
-            child: TopNavBar(context: context, onSettings: () {}),
+            child: TopNavBar(
+              context: context,
+              onSettings: () {},
+              onFeedback: () {},
+            ),
           ),
         ),
         _framed(

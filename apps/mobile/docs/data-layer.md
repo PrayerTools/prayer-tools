@@ -110,9 +110,9 @@ None.
 | Check Home's campaign carousel and switcher with many campaigns | Backlog card under "Create prototype" | D32 |
 | Ask a campaign's own sign-up questions and consents in the app | Backlog card under "Create prototype" | D29 |
 | Schedule prayer reminders for every kind of prayer time, within iOS's 64-notification limit | Backlog card under "Create prototype" | D27 |
-| Return a reliable `updated_at` from `/v1`, bumped by every write | Not yet a card | A8 |
-| Link or merge a device account into a Google/Apple account | Not yet a card | A9 |
-| A `/v1` way to bring back a `completed` subscription | Not yet a card | A5 |
+| Return a reliable `updated_at` from `/v1`, bumped by every write | `plans/mobile-app.md`, Later: "Last write wins across devices" | A8 |
+| Link or merge a device account into a Google/Apple account | Backlog card "Link an email to an app account with a magic link that opens the app" | A9 |
+| A `/v1` way to bring back a `completed` subscription | `plans/mobile-app.md`: "Praying a finished campaign again" | A5 |
 
 ## Build plan
 

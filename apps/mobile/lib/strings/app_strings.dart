@@ -517,4 +517,50 @@ class AppStrings {
   );
 
   String get openCampaign => 'Find out more';
+
+  String get feedback => 'Feedback';
+
+  String get sendFeedback => 'Send feedback';
+
+  String get feedbackIntro =>
+      'Spotted a problem or have an idea? Tell the Prayer.Tools team.';
+
+  String get feedbackProblem => 'Problem';
+
+  String get feedbackIdea => 'Idea';
+
+  String get feedbackProblemLabel => 'What went wrong?';
+
+  String get feedbackIdeaLabel => 'What is your idea?';
+
+  String get feedbackYourName => 'Your name';
+
+  String get feedbackYourEmail => 'Your email (optional)';
+
+  String get feedbackEmailHint => 'So we can reply to you';
+
+  String get feedbackSend => 'Send';
+
+  String get feedbackScreenshot => 'Screenshot of this screen';
+
+  String get feedbackIncludeScreenshot => 'Include a screenshot';
+
+  String get feedbackScreenshotHint => 'Of the screen you were on';
+
+  String get feedbackDetailsIncluded =>
+      'Your app version, device model and the screen you were on are sent '
+      'with it, to help us look into it.';
+
+  String get feedbackSent => 'Thank you! Your feedback was sent.';
+
+  String get feedbackOffline =>
+      'Could not send your feedback. Check your connection and try again.';
+
+  String get feedbackTooMany =>
+      'You have sent several in a short time. Please try again in a minute.';
+
+  String get feedbackInvalidEmail => 'Please check your email address.';
+
+  String get feedbackFailed =>
+      'Could not send your feedback. Please try again later.';
 }

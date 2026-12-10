@@ -96,7 +96,7 @@ class AppState {
 
     identity = IdentityArea(
       account: account,
-      deviceInfo: () => _deviceInfo(language.code.value),
+      deviceInfo: () => deviceInfo(language.code.value),
     );
     final outbox = Outbox(
       db: database,
@@ -196,7 +196,9 @@ class AppState {
 /// The app's state, built in `main`.
 late AppState app;
 
-Future<Map<String, dynamic>> _deviceInfo(String language) async {
+/// The app and device, as the server is told at registration and the
+/// feedback board with each submission.
+Future<Map<String, dynamic>> deviceInfo(String language) async {
   final info = await PackageInfo.fromPlatform();
   return {
     'platform': Platform.operatingSystem,

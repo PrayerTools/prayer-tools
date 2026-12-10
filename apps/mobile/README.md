@@ -171,5 +171,16 @@ artwork when it is available.
 ## Not included yet
 
 Glossary, update prompt, Firebase Crashlytics, OneSignal push, analytics,
-referral/install tracking, feedback form, account and storage settings, and
-languages other than English.
+referral/install tracking, account and storage settings, and languages other
+than English.
+
+## Feedback
+
+The speech-bubble button beside the settings cog opens a feedback sheet
+(`components/feedback/feedback_sheet.dart`). It posts to the "Prayer.Tools
+Mobile app" project on the go-apps Feedback board, through the public endpoint
+the board's web widget uses (`POST https://apps.gospelambition.org/api/v1/feedback`;
+`services/feedback_client.dart`). Each item carries the screen's route, the
+app version, the device model and OS, and, unless the person switches it off,
+a screenshot taken just before the sheet opened. `--dart-define=PT_FEEDBACK_HOST=…`
+and `PT_FEEDBACK_PROJECT=…` point a build at another board.
