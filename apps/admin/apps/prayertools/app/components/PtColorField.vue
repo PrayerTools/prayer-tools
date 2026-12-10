@@ -21,8 +21,9 @@ const info = computed(() => brandColor(parseHex(color.value) ? color.value : DEF
   <UFormField
     :label="label ?? 'Brand color'"
     description="Used for buttons, headers and emails."
+    class="@container"
   >
-    <div class="flex flex-col sm:flex-row gap-4">
+    <div class="flex flex-col @md:flex-row gap-4">
       <UColorPicker
         :model-value="info.color"
         @update:model-value="(v: string | undefined) => { if (v) color = v }"

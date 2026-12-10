@@ -63,7 +63,7 @@ function onDragStart(e: DragEvent) {
     @focusin="emit('select')"
   >
     <template #header>
-      <div class="flex items-start gap-3">
+      <div class="flex flex-wrap items-start gap-3">
         <span
           v-if="move"
           draggable="true"
@@ -100,7 +100,7 @@ function onDragStart(e: DragEvent) {
           class="size-5 shrink-0 mt-0.5"
           :class="shown === false ? 'text-(--ui-text-dimmed)' : 'text-(--ui-primary)'"
         />
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 basis-40">
           <p
             class="font-medium"
             :class="{ 'text-(--ui-text-muted)': shown === false }"
@@ -116,47 +116,49 @@ function onDragStart(e: DragEvent) {
             </slot>
           </p>
         </div>
-        <slot name="actions" />
-        <div
-          v-if="move"
-          class="flex shrink-0"
-          @click.stop
-        >
-          <UButton
-            size="xs"
-            variant="ghost"
+        <div class="flex items-center gap-3 ms-auto">
+          <slot name="actions" />
+          <div
+            v-if="move"
+            class="flex shrink-0"
+            @click.stop
+          >
+            <UButton
+              size="xs"
+              variant="ghost"
+              color="neutral"
+              icon="i-lucide-arrow-up"
+              aria-label="Move up"
+              data-pt-move="-1"
+              :disabled="!move.up"
+              @click="moveBy(-1)"
+            />
+            <UButton
+              size="xs"
+              variant="ghost"
+              color="neutral"
+              icon="i-lucide-arrow-down"
+              aria-label="Move down"
+              data-pt-move="1"
+              :disabled="!move.down"
+              @click="moveBy(1)"
+            />
+          </div>
+          <UBadge
+            v-if="props.shown === null"
+            variant="subtle"
             color="neutral"
-            icon="i-lucide-arrow-up"
-            aria-label="Move up"
-            data-pt-move="-1"
-            :disabled="!move.up"
-            @click="moveBy(-1)"
+            label="Always shown"
           />
-          <UButton
-            size="xs"
-            variant="ghost"
-            color="neutral"
-            icon="i-lucide-arrow-down"
-            aria-label="Move down"
-            data-pt-move="1"
-            :disabled="!move.down"
-            @click="moveBy(1)"
+          <USwitch
+            v-else-if="props.shown !== undefined"
+            :model-value="props.shown"
+            :disabled="!canToggle"
+            label="Show"
+            @click.stop
+            @update:model-value="v => emit('update:shown', v)"
           />
         </div>
-        <UBadge
-          v-if="props.shown === null"
-          variant="subtle"
-          color="neutral"
-          label="Always shown"
-        />
-        <USwitch
-          v-else-if="props.shown !== undefined"
-          :model-value="props.shown"
-          :disabled="!canToggle"
-          label="Show"
-          @click.stop
-          @update:model-value="v => emit('update:shown', v)"
-        />
       </div>
     </template>
     <template
