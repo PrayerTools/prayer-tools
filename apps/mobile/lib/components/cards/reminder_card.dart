@@ -3,10 +3,13 @@ import 'package:mobile_prayer_tools/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_palette.dart';
+import '../../theme/campaign_theme.dart';
 import '../../theme/app_typography.dart';
 import '../misc/app_icon.dart';
 import '../misc/hyphenated_text.dart';
 
+/// One prayer time: its campaign, when, which days, and the switch for this
+/// phone's reminder, in the campaign's [brand] colour.
 class ReminderCard extends StatelessWidget {
   const ReminderCard({
     super.key,
@@ -14,14 +17,15 @@ class ReminderCard extends StatelessWidget {
     required this.daysSummary,
     required this.enabled,
     this.campaignName,
+    this.brand,
     this.onToggle,
     this.onTap,
   });
 
-  /// The group this reminder is for. Null only for a reminder left over from
-  /// before reminders belonged to a group, which is shown without a label
-  /// rather than hidden.
   final String? campaignName;
+
+  /// The campaign's brand colour, or null for the app's own.
+  final Color? brand;
   final String time;
   final String daysSummary;
   final bool enabled;
@@ -29,7 +33,12 @@ class ReminderCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => CampaignTheme(
+    brand: brand,
+    child: Builder(builder: _card),
+  );
+
+  Widget _card(BuildContext context) {
     return ElevatedAppCard(
       onTap: onTap,
       padding: AppSpacing.xl,

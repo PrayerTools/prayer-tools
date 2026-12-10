@@ -1,17 +1,25 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
+
 import '../build_env.dart';
 
 /// The base host every server address is derived from, as the server's own
-/// `PT_SITE_BASE_HOST`: `prayer.tools` for production builds, the staging
-/// server `v3.prayer.tools` for every other build, or `localhost:3031` for a
-/// local server. `--dart-define=PT_BASE_HOST=…` overrides it.
+/// `PT_SITE_BASE_HOST`: `prayer.tools` for production builds, the local dev
+/// server `localhost:3031` (`bun run all`) for debug builds, and the staging
+/// server `v3.prayer.tools` for other release builds.
+/// `--dart-define=PT_BASE_HOST=…` overrides it, e.g. for a debug build on a
+/// physical phone, where `localhost` is the phone itself.
 ///
 /// The special value [sampleBaseHost] runs the app on the recorded sample
 /// responses in `assets/sample/api/`, with no server at all.
 const String buildBaseHost = String.fromEnvironment(
   'PT_BASE_HOST',
-  defaultValue: isProductionBuild ? 'prayer.tools' : 'v3.prayer.tools',
+  defaultValue: isProductionBuild
+      ? 'prayer.tools'
+      : kDebugMode
+      ? 'localhost:3031'
+      : 'v3.prayer.tools',
 );
 
 /// The base host that selects the bundled sample data instead of a server.

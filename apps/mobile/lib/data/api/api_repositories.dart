@@ -61,10 +61,15 @@ class ApiCampaignRepository implements CampaignRepository {
       );
       final campaigns = [
         for (final c in body['campaigns'] as List<dynamic>? ?? const [])
-          (c as Map<String, dynamic>)['slug'] as String,
+          c as Map<String, dynamic>,
       ];
       final loaded = await Future.wait(
-        campaigns.map((c) => _landing(site, c).then(Campaign.fromView)),
+        campaigns.map(
+          (c) => _landing(
+            site,
+            c['slug'] as String,
+          ).then((view) => Campaign.fromView(view, api: c)),
+        ),
       );
       return loaded;
     } on ApiException catch (e, s) {

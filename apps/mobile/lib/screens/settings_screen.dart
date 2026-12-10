@@ -55,10 +55,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     exactAlarmsBlocked,
                   ]),
                   builder: (context, _) => _SettingsLink(
-                    title: l.reminders,
+                    title: l.prayerTimes,
                     warn:
                         notificationsBlocked.value || exactAlarmsBlocked.value,
-                    onTap: () => context.push('/reminders'),
+                    onTap: () => context.push('/prayer-times'),
                   ),
                 ),
                 ValueListenableBuilder<bool>(

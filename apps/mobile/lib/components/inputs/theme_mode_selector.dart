@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../services/theme_mode_controller.dart';
-import '../../theme/app_palette.dart';
-import '../../theme/app_typography.dart';
+import 'segmented_field.dart';
 
 /// System / Light / Dark, as a segmented control. Writes the choice through
 /// [setThemeMode], so it persists and the whole app follows.
@@ -11,35 +10,23 @@ class ThemeModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeModeController,
-      builder: (context, mode, _) => SegmentedButton<ThemeMode>(
-        showSelectedIcon: false,
-        segments: [
+      builder: (context, mode, _) => SegmentedField<ThemeMode>(
+        options: [
           for (final m in ThemeMode.values)
-            ButtonSegment<ThemeMode>(
+            SegmentedOption(
               value: m,
-              label: Text(themeModeLabel(m)),
-              icon: Icon(switch (m) {
+              label: themeModeLabel(m),
+              icon: switch (m) {
                 ThemeMode.system => Icons.brightness_auto_outlined,
                 ThemeMode.light => Icons.light_mode_outlined,
                 ThemeMode.dark => Icons.dark_mode_outlined,
-              }, size: 18),
+              },
             ),
         ],
-        selected: {mode},
-        onSelectionChanged: (s) => setThemeMode(s.first),
-        style: ButtonStyle(
-          textStyle: WidgetStateProperty.all(AppTypography.bodySmall),
-          side: WidgetStateProperty.all(BorderSide(color: p.border)),
-          backgroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? p.primary : p.surface,
-          ),
-          foregroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? p.onPrimary : p.text,
-          ),
-        ),
+        value: mode,
+        onChanged: setThemeMode,
       ),
     );
   }

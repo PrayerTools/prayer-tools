@@ -27,7 +27,8 @@ class PrayerCalendarArgs {
   /// The earliest day with a prayer — the campaign's start.
   final DateTime firstDay;
 
-  /// Today: there are no prayers for days that haven't come yet.
+  /// Today, or the campaign's last day once it has ended: there are no
+  /// prayers for days that haven't come yet.
   final DateTime lastDay;
 }
 
@@ -53,11 +54,19 @@ class _PrayerCalendarScreenState extends State<PrayerCalendarScreen> {
   late final DateTime _last = DateUtils.dateOnly(widget.args.lastDay);
   late final DateTime _selected = DateUtils.dateOnly(widget.args.selected);
 
-  /// Months from the first day's to today's, inclusive.
-  late final int _monthCount = DateUtils.monthDelta(_first, _last) + 1;
+  /// Months from the first day's to the last day's, inclusive; at least one,
+  /// should the first come after the last.
+  late final int _monthCount = (DateUtils.monthDelta(_first, _last) + 1).clamp(
+    1,
+    1 << 20,
+  );
 
-  /// Page 0 is today's month; each page further on is a month earlier. The
-  /// view is reversed, so the earlier months sit toward the start of the row.
+  /// Today, ringed in the grid: the last day while the campaign runs.
+  late final DateTime _today = DateUtils.dateOnly(DateTime.now());
+
+  /// Page 0 is the last day's month; each page further on is a month earlier.
+  /// The view is reversed, so the earlier months sit toward the start of the
+  /// row.
   late final PageController _pages = PageController(
     initialPage: DateUtils.monthDelta(
       _selected,
@@ -155,7 +164,7 @@ class _PrayerCalendarScreenState extends State<PrayerCalendarScreen> {
                   itemBuilder: (context, page) => _MonthGrid(
                     month: _monthAt(page),
                     selected: _selected,
-                    today: _last,
+                    today: _today,
                     selectable: _selectable,
                     onPick: _pick,
                   ),
@@ -163,18 +172,20 @@ class _PrayerCalendarScreenState extends State<PrayerCalendarScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Center(
-              child: TextButton(
-                onPressed: () => _pick(_last),
-                child: Text(
-                  material.currentDateLabel,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: context.palette.secondary,
-                    fontWeight: FontWeight.w600,
+            // Back to today, while the campaign still runs to today.
+            if (DateUtils.isSameDay(_last, _today))
+              Center(
+                child: TextButton(
+                  onPressed: () => _pick(_last),
+                  child: Text(
+                    material.currentDateLabel,
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: context.palette.secondary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

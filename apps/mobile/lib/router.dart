@@ -7,6 +7,7 @@ import 'app_shell.dart';
 import 'components/nav/root_pop_scope.dart';
 import 'components/nav/sheet_page.dart';
 import 'components/prayer_content/prayer_calendar_sheet.dart';
+import 'components/prayer_content/prayer_day_list_sheet.dart';
 import 'components/nav/swipeable_branch_container.dart';
 import 'data/sample/sample_state.dart';
 import 'screens/debug_screen.dart';
@@ -18,7 +19,7 @@ import 'screens/campaign_prayer_screen.dart';
 import 'screens/campaigns_screen.dart';
 import 'screens/pray_deep_link_screen.dart';
 import 'screens/pray_screen.dart';
-import 'screens/reminders_screen.dart';
+import 'screens/prayer_times_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/wizard_screen.dart';
 import 'services/haptic_route_observer.dart';
@@ -50,11 +51,13 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
 );
 
 /// Whether [uri] is the Pray tab — on it, or choosing a day for it from the
-/// calendar sheet over it. The tab's prayer session and a deep link's override
-/// both last while the calendar is open: picking a day is still praying here.
+/// calendar or the day list over it. The tab's prayer session and a deep
+/// link's override both last while either is open: picking a day is still
+/// praying here.
 bool isPrayTabLocation(Uri uri) =>
     uri.path == '/pray' ||
-    (uri.path == '/calendar' && uri.queryParameters['from'] == 'pray');
+    ((uri.path == '/calendar' || uri.path == '/days') &&
+        uri.queryParameters['from'] == 'pray');
 
 final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
@@ -205,6 +208,28 @@ final GoRouter appRouter = GoRouter(
         );
       },
     ),
+    // The days of a personal-start campaign, to pick one to pray; the
+    // calendar's counterpart. Pops with the picked day.
+    GoRoute(
+      name: 'prayer-days',
+      path: '/days',
+      parentNavigatorKey: _rootNavigatorKey,
+      pageBuilder: (_, state) {
+        final extra = state.extra;
+        return SheetPage<int>(
+          key: state.pageKey,
+          name: state.name,
+          child: RootPopScope(
+            child: PrayerDayListScreen(
+              // Opened cold, with nothing to say which days: day 1.
+              args: extra is PrayerDayListArgs
+                  ? extra
+                  : const PrayerDayListArgs(selected: 1, latest: 1, prayed: 0),
+            ),
+          ),
+        );
+      },
+    ),
     GoRoute(
       name: 'campaign-details',
       path: '/campaigns/:slug',
@@ -258,14 +283,14 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
-    // Reminders used to be a tab; it now opens from Settings, and from the
-    // home screen's reminder card and call to action. Pushed above the tabs
-    // like Settings, so back returns to wherever it was opened from.
+    // The person's prayer times, by campaign. Opens from Settings, the home
+    // screen and a campaign's details page. Pushed above the tabs like
+    // Settings, so back returns to wherever it was opened from.
     GoRoute(
-      name: 'reminders',
-      path: '/reminders',
+      name: 'prayerTimes',
+      path: '/prayer-times',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (_, _) => const RootPopScope(child: RemindersScreen()),
+      builder: (_, _) => const RootPopScope(child: PrayerTimesScreen()),
     ),
     // Dev-only screens. The Debug button that opens /debug is already hidden in
     // release (see TopNavBar), but the routes themselves were still reachable by

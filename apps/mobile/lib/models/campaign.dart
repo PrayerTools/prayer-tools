@@ -80,6 +80,7 @@ class Campaign {
     this.defaultDuration,
     this.defaultLanguage = 'en',
     this.languages = const [],
+    this.entries,
   });
 
   final String siteSlug;
@@ -138,6 +139,11 @@ class Campaign {
   /// The site's languages.
   final List<CampaignLanguage> languages;
 
+  /// Personal-start campaigns: how many entries it has, and so the day a
+  /// person has finished it. Null for date campaigns and for personal-start
+  /// ones that never end.
+  final int? entries;
+
   /// The site's languages by their own names, as the filters list them.
   Iterable<String> get languageNames => languages.map((l) => l.name);
 
@@ -185,8 +191,13 @@ class Campaign {
 
   /// From one campaign's landing page view (`/api/view?path=/<campaign>`),
   /// whose `site.campaign` describes the campaign and whose `page` is either
-  /// its landing page or, once it has ended, the between-campaigns page.
-  static Campaign fromView(Map<String, dynamic> view) {
+  /// its landing page or, once it has ended, the between-campaigns page; and
+  /// the campaign as `/v1/sites/<slug>` lists it ([api]), for what the view
+  /// doesn't say.
+  static Campaign fromView(
+    Map<String, dynamic> view, {
+    Map<String, dynamic>? api,
+  }) {
     final site = view['site'] as Map<String, dynamic>;
     final campaign = site['campaign'] as Map<String, dynamic>;
     final page = view['page'] as Map<String, dynamic>;
@@ -233,6 +244,7 @@ class Campaign {
               name: l['native'] as String,
             ),
       ],
+      entries: (api?['entries'] as num?)?.toInt(),
     );
   }
 }

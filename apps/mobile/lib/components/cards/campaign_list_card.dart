@@ -66,12 +66,7 @@ class CampaignListCard extends StatelessWidget {
             spacing: AppSpacing.md,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CampaignImage(
-                name: c.name,
-                imageUrl: c.imageUrl,
-                logoUrl: c.logoUrl,
-                brandColor: c.brandColor,
-              ),
+              CampaignImage(look: CampaignLook.of(c)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

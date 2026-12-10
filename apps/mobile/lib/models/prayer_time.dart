@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../services/entry_progress.dart';
+
 /// A prayer time: when the person means to pray for a campaign, in the
 /// server's commitment shape (decision D6). The app's reminders are worked
 /// out from these.
@@ -18,9 +20,10 @@ class PrayerTime {
     this.dates = const [],
     this.durationMin,
     this.paused = false,
+    this.remind = true,
     this.startsOn,
     this.endsOn,
-    this.currentEntry,
+    this.progress,
   });
 
   /// Generated on the device.
@@ -54,15 +57,21 @@ class PrayerTime {
   final String timezone;
   final int? durationMin;
 
-  /// Reminders are off for this prayer time.
+  /// Paused on the server, which takes it out of the campaign's coverage and
+  /// stats. Kept as the server says; the app doesn't change it.
   final bool paused;
+
+  /// Whether this phone sends a reminder at this time. Device only: the
+  /// server never hears of it.
+  final bool remind;
 
   /// `YYYY-MM-DD`, from the server.
   final String? startsOn;
   final String? endsOn;
 
-  /// Personal-start campaigns: the entry the person is on.
-  final int? currentEntry;
+  /// Personal-start campaigns: how far the person has come, as the server
+  /// last said.
+  final EntryProgress? progress;
 
   int get hour => int.parse(time.split(':')[0]);
   int get minute => int.parse(time.split(':')[1]);
@@ -92,14 +101,14 @@ class PrayerTime {
   };
 
   /// What the server accepts to change this prayer time
-  /// (`PATCH /v1/sites/<site>/commitments/<id>`): the rule and the pause.
+  /// (`PATCH /v1/sites/<site>/commitments/<id>`): the rule and its time zone.
   Map<String, dynamic> toPatchJson() => {
     'frequency': frequency,
     'days_of_week': daysOfWeek,
     'day_of_month': dayOfMonth,
     'time': time,
+    'timezone': timezone,
     'duration_min': durationMin,
-    'paused': paused,
   };
 
   /// One commitment from the server, for [campaignKey].
@@ -127,20 +136,24 @@ class PrayerTime {
     paused: json['paused'] == true,
     startsOn: json['starts_on'] as String?,
     endsOn: json['ends_on'] as String?,
-    currentEntry: (json['current_entry'] as num?)?.toInt(),
+    progress: EntryProgress.fromCommitment(
+      (json['current_entry'] as num?)?.toInt(),
+      json['advanced_on'] as String?,
+    ),
   );
 
   /// This prayer time with the fields the server decides (its id, the dates
-  /// it runs between, the entry the person is on) taken from [server], and
+  /// it runs between, how far the person has come) taken from [server], and
   /// everything the person chose kept.
   PrayerTime withServerFields(PrayerTime server) => copyWith(
     serverId: server.serverId,
     startsOn: server.startsOn,
     endsOn: server.endsOn,
-    currentEntry: server.currentEntry,
+    progress: server.progress,
   );
 
-  /// Whether [other] says the same thing as this prayer time, ignoring ids.
+  /// Whether [other] says the same thing as this prayer time, ignoring ids
+  /// and the device's own [remind].
   bool sameRuleAs(PrayerTime other) =>
       campaignKey == other.campaignKey &&
       kind == other.kind &&
@@ -154,7 +167,7 @@ class PrayerTime {
       paused == other.paused &&
       startsOn == other.startsOn &&
       endsOn == other.endsOn &&
-      currentEntry == other.currentEntry;
+      progress == other.progress;
 
   PrayerTime copyWith({
     String? serverId,
@@ -169,9 +182,10 @@ class PrayerTime {
     String? timezone,
     int? durationMin,
     bool? paused,
+    bool? remind,
     String? startsOn,
     String? endsOn,
-    int? currentEntry,
+    EntryProgress? progress,
   }) => PrayerTime(
     id: id,
     serverId: serverId ?? this.serverId,
@@ -185,9 +199,10 @@ class PrayerTime {
     timezone: timezone ?? this.timezone,
     durationMin: durationMin ?? this.durationMin,
     paused: paused ?? this.paused,
+    remind: remind ?? this.remind,
     startsOn: startsOn ?? this.startsOn,
     endsOn: endsOn ?? this.endsOn,
-    currentEntry: currentEntry ?? this.currentEntry,
+    progress: progress ?? this.progress,
   );
 }
 

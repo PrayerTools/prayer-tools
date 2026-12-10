@@ -34,7 +34,9 @@ class AppStrings {
 
   String get searchCampaigns => 'Search Campaigns';
 
-  String get reminders => 'Reminders';
+  String get prayerTimes => 'Prayer times';
+
+  String get yourPrayerTimes => 'Your prayer times';
 
   String get settings => 'Settings';
 
@@ -57,13 +59,9 @@ class AppStrings {
 
   String get search => 'Search';
 
-  String get browseCampaigns => 'Browse campaigns';
-
   String get appearance => 'Appearance';
 
   String get campaignsTab => 'Campaigns';
-
-  String get setReminder => 'Set reminder';
 
   String get pauseAndPray => 'Pause & Pray';
 
@@ -95,7 +93,7 @@ class AppStrings {
 
   String get couldNotLoadPrayerContent => 'Could not load prayer content.';
 
-  String get noPrayerContentAvailable => 'No prayer content for today.';
+  String get noPrayerContentAvailable => 'There is no prayer for this day.';
 
   String get prayerThankYouTitle => 'Thank you for praying';
 
@@ -123,9 +121,24 @@ class AppStrings {
     return '$_temp0';
   }
 
-  String get newReminder => 'New reminder';
+  String get newPrayerTime => 'New prayer time';
 
-  String get editReminder => 'Edit reminder';
+  String get editPrayerTime => 'Edit prayer time';
+
+  String signUpToPray(String name) => 'When will you pray for $name?';
+
+  String prayerTimeNumber(int n) => 'Prayer time $n';
+
+  String get addAnotherTime => 'Add another time';
+
+  String get removeThisTime => 'Remove this time';
+
+  String get timezone => 'Time zone';
+
+  String get remindMeOnThisPhone => 'Remind me on this phone';
+
+  String get notificationsAreOff =>
+      'Notifications are off, so no reminder will appear.';
 
   String get save => 'Save';
 
@@ -158,8 +171,6 @@ class AppStrings {
 
   String minutesLabel(int minutes) =>
       minutes == 1 ? '1 minute' : '$minutes minutes';
-
-  String get noRemindersYet => 'No reminders yet';
 
   String get reminderNotificationTitle => 'Time to pray';
 
@@ -196,7 +207,7 @@ class AppStrings {
   String get wizardWelcomeTitle => 'Welcome to Prayer.Tools';
 
   String get wizardWelcomeBody =>
-      'Prayer.Tools helps you join prayer campaigns for places and peoples. We\'ll help you choose a campaign, set a reminder, and stay in the loop.';
+      'Prayer.Tools helps you join prayer campaigns for places and peoples. We\'ll help you choose a campaign and a time to pray.';
 
   String get wizardGetStarted => 'Get started';
 
@@ -207,12 +218,12 @@ class AppStrings {
   }
 
   String get wizardConfirmCampaignBody =>
-      'We\'ll show you prayer content and reminders for this campaign. You can change this later.';
+      'We\'ll show you this campaign\'s prayers. Next, choose when you\'ll pray. You can change this later.';
 
-  String get wizardSetReminderTitle => 'Set a prayer reminder';
+  String get wizardPrayerTimeTitle => 'Choose a time to pray';
 
-  String get wizardSetReminderBody =>
-      'We\'ll send you a gentle nudge at the time you choose. You can skip this and add reminders later.';
+  String wizardPrayerTimeBody(String name) =>
+      'When will you pray for $name? We can remind you on this phone.';
 
   String get back => 'Back';
 
@@ -253,23 +264,9 @@ class AppStrings {
 
   String get cancel => 'Cancel';
 
-  String addCampaignConfirm(String name) {
-    return 'Do you want to start praying for $name?';
-  }
-
   String get chooseCampaign => 'Choose a campaign';
 
   String get addAnotherCampaign => 'Add another campaign';
-
-  String campaignLimitTitle(num count) {
-    return 'You are praying for $count campaigns';
-  }
-
-  String campaignLimitBody(String name) {
-    return 'That is as many as you can pray for at once. To add $name, choose one to stop praying for.';
-  }
-
-  String get swapCampaignAction => 'Swap';
 
   String removeCampaignTitle(String name) {
     return 'Stop praying for $name?';
@@ -278,22 +275,31 @@ class AppStrings {
   String get removeCampaignBody =>
       'They will be removed from your home screen. You can add them again at any time.';
 
-  String removeCampaignReminders(num count) {
+  String lastPrayerTimeIntro(String name) =>
+      'This is your last prayer time for $name.';
+
+  String removeCampaignPrayerTimes(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Its $count reminders will be deleted.',
-      one: 'Its reminder will be deleted.',
+      other: 'Its $count prayer times will be deleted.',
+      one: 'Its prayer time will be deleted.',
     );
     return '$_temp0';
   }
 
   String get stopPraying => 'Stop praying';
 
-  String get noCampaignsForReminder =>
-      'Choose a campaign before setting a reminder.';
+  String get noPrayerTimesYet => 'No prayer times yet';
 
   String get reminderCampaign => 'Campaign';
+
+  String get sortEarliestFirst => 'Earliest first';
+
+  String get sortByCampaign => 'By campaign';
+
+  String get noCampaignsForPrayerTime =>
+      'Choose a campaign to sign up for a prayer time.';
 
   String reminderNotificationBodyForGroup(String name) {
     return 'Open Prayer.Tools to pray for $name.';
@@ -329,6 +335,48 @@ class AppStrings {
   String get clearFilters => 'Clear filters';
 
   String get chooseDay => 'Choose a day';
+
+  /// A personal-start campaign's day, on the bar above its prayer.
+  String dayNumber(int day) => 'Day $day';
+
+  String dayOfTotal(int day, int total) => 'Day $day of $total';
+
+  /// A day of a personal-start campaign the person hasn't reached yet.
+  String dayLocked(int day) => 'Day $day, not open yet';
+
+  /// A day the person has already prayed.
+  String dayPrayed(int day) => 'Day $day, prayed';
+
+  /// The upcoming campaign's countdown, on its card and the Pray tab.
+  String startsInDays(num days) => intl.Intl.pluralLogic(
+    days,
+    locale: localeName,
+    one: 'Starts tomorrow',
+    other: 'Starts in $days days',
+  );
+
+  String get campaignNotStartedTitle => 'This campaign hasn’t started yet';
+
+  /// [date] is when it starts, [days] how long until then.
+  String campaignNotStartedBody(String date, num days) =>
+      'It starts on $date, ${days == 1 ? 'tomorrow' : 'in $days days'}. '
+      'Its first prayer will be here that day.';
+
+  String get campaignNotStartedBodyUndated =>
+      'Its first prayer will be here on the day it starts.';
+
+  String get seeCampaignDetails => 'See the campaign';
+
+  /// Above the date bar of a campaign that has ended.
+  String campaignEndedNote(String date) =>
+      'This campaign ended on $date. You can still read its prayers.';
+
+  String get campaignEndedNoteUndated =>
+      'This campaign has ended. You can still read its prayers.';
+
+  /// Above the day bar of a personal-start campaign the person has finished.
+  String get campaignFinishedNote =>
+      'You’ve prayed every day of this campaign. You can read them again here.';
 
   // Campaign cards, filters and Details. Section headings and the between-
   // campaigns wording follow the website's English strings
@@ -469,4 +517,50 @@ class AppStrings {
   );
 
   String get openCampaign => 'Find out more';
+
+  String get feedback => 'Feedback';
+
+  String get sendFeedback => 'Send feedback';
+
+  String get feedbackIntro =>
+      'Spotted a problem or have an idea? Tell the Prayer.Tools team.';
+
+  String get feedbackProblem => 'Problem';
+
+  String get feedbackIdea => 'Idea';
+
+  String get feedbackProblemLabel => 'What went wrong?';
+
+  String get feedbackIdeaLabel => 'What is your idea?';
+
+  String get feedbackYourName => 'Your name';
+
+  String get feedbackYourEmail => 'Your email (optional)';
+
+  String get feedbackEmailHint => 'So we can reply to you';
+
+  String get feedbackSend => 'Send';
+
+  String get feedbackScreenshot => 'Screenshot of this screen';
+
+  String get feedbackIncludeScreenshot => 'Include a screenshot';
+
+  String get feedbackScreenshotHint => 'Of the screen you were on';
+
+  String get feedbackDetailsIncluded =>
+      'Your app version, device model and the screen you were on are sent '
+      'with it, to help us look into it.';
+
+  String get feedbackSent => 'Thank you! Your feedback was sent.';
+
+  String get feedbackOffline =>
+      'Could not send your feedback. Check your connection and try again.';
+
+  String get feedbackTooMany =>
+      'You have sent several in a short time. Please try again in a minute.';
+
+  String get feedbackInvalidEmail => 'Please check your email address.';
+
+  String get feedbackFailed =>
+      'Could not send your feedback. Please try again later.';
 }

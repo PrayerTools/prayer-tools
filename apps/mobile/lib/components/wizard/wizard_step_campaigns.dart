@@ -29,18 +29,20 @@ class WizardStepCampaigns extends StatelessWidget {
           Expanded(
             child: CampaignsList(
               onSelect: controller.proposeCampaign,
-              onSelectionConfirmed: (_) => controller.next(),
+              // Signed up from the campaign's details page: that sheet
+              // asked for the prayer time, so onboarding is done.
+              onSelectionConfirmed: (_) => controller.complete(context),
               listBottomPadding: keyboardInset + AppSpacing.lg,
             ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              // Skip carries on without a campaign; one can be added later
-              // from the Campaigns tab.
+              // Skip finishes onboarding without a campaign; one can be
+              // added later from the Campaigns tab.
               ActionButton(
                 label: l.skip,
-                onPressed: controller.skipCampaign,
+                onPressed: () => controller.complete(context),
                 isOutlined: true,
                 color: ActionButtonColor.white,
               ),

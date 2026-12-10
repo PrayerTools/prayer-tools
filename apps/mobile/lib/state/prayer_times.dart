@@ -8,6 +8,7 @@ import '../data/api/api_client.dart';
 import '../data/db/app_database.dart';
 import '../models/campaign.dart';
 import '../models/prayer_time.dart';
+import '../services/entry_progress.dart';
 import 'outbox.dart';
 import 'subscribed_campaigns.dart';
 
@@ -49,6 +50,13 @@ class PrayerTimesArea implements OutboxHandler {
       if (t.campaignKey == campaignKey) t,
   ];
 
+  /// The followed campaigns a new prayer time can go to: the open ones,
+  /// except a personal-start campaign that already has its one (D24).
+  List<SubscribedCampaign> campaignsTakingNewTimes() => [
+    for (final g in _campaigns.value.list)
+      if (g.isOpen && !(g.personalStart && forCampaign(g.slug).isNotEmpty)) g,
+  ];
+
   /// A new id for a prayer time made on the device.
   static String newId() => _uuid.v4();
 
@@ -79,25 +87,12 @@ class PrayerTimesArea implements OutboxHandler {
     await _reload();
   }
 
-  /// Saves a change to a prayer time. Moving it to another campaign removes
-  /// it and adds a new one there, since the server can't move a commitment.
+  /// Saves a change to a prayer time. A change to [PrayerTime.remind] alone
+  /// stays on the device.
   Future<void> update(PrayerTime time) async {
     final before = _byId(time.id);
-    if (before == null) return;
-    if (before.campaignKey != time.campaignKey) {
-      await remove(time.id);
-      return add(
-        _withRule(
-          PrayerTime(
-            id: newId(),
-            campaignKey: time.campaignKey,
-            time: time.time,
-            timezone: time.timezone,
-          ),
-          time,
-        ),
-      );
-    }
+    if (before == null || before.campaignKey != time.campaignKey) return;
+    if (before.sameRuleAs(time)) return setRemind(time.id, time.remind);
     final campaign = _campaigns.value.bySlug(time.campaignKey);
     if (campaign == null) return;
     await _db.transaction(() async {
@@ -118,11 +113,15 @@ class PrayerTimesArea implements OutboxHandler {
     await _reload();
   }
 
-  /// Turns [id]'s reminders off or back on.
-  Future<void> setPaused(String id, bool paused) async {
+  /// Turns this phone's reminder for [id] on or off. The prayer time stays
+  /// as it is on the server.
+  Future<void> setRemind(String id, bool remind) async {
     final t = _byId(id);
-    if (t == null || t.paused == paused) return;
-    await update(t.copyWith(paused: paused));
+    if (t == null || t.remind == remind) return;
+    await (_db.update(_db.commitments)..where((c) => c.id.equals(id))).write(
+      CommitmentsCompanion(remind: Value(remind)),
+    );
+    await _reload();
   }
 
   /// Removes a prayer time. One the server never heard of just goes.
@@ -225,7 +224,7 @@ class PrayerTimesArea implements OutboxHandler {
         json,
         id: row.id,
         campaignKey: campaignKey,
-      );
+      ).copyWith(remind: row.remind);
       if (!server.sameRuleAs(_fromRow(row))) {
         await (_db.update(
           _db.commitments,
@@ -334,7 +333,7 @@ class PrayerTimesArea implements OutboxHandler {
     time: rule.time,
     timezone: rule.timezone,
     durationMin: rule.durationMin,
-    paused: rule.paused,
+    remind: rule.remind,
   );
 
   PrayerTime _withPatch(PrayerTime t, Map<String, dynamic> patch) => t.copyWith(
@@ -346,8 +345,8 @@ class PrayerTimesArea implements OutboxHandler {
     dayOfMonth: (patch['day_of_month'] as num?)?.toInt(),
     clearDayOfMonth: patch['day_of_month'] == null,
     time: patch['time'] as String?,
+    timezone: patch['timezone'] as String?,
     durationMin: (patch['duration_min'] as num?)?.toInt(),
-    paused: patch['paused'] as bool?,
   );
 
   PrayerTime _fromRow(Commitment r) => PrayerTime(
@@ -363,9 +362,10 @@ class PrayerTimesArea implements OutboxHandler {
     timezone: r.timezone,
     durationMin: r.durationMin,
     paused: r.paused,
+    remind: r.remind,
     startsOn: r.startsOn,
     endsOn: r.endsOn,
-    currentEntry: r.currentEntry,
+    progress: EntryProgress.fromCommitment(r.currentEntry, r.advancedOn),
   );
 
   /// [t] as an update to its row, keeping when it was made.
@@ -385,9 +385,11 @@ class PrayerTimesArea implements OutboxHandler {
     timezone: t.timezone,
     durationMin: Value(t.durationMin),
     paused: Value(t.paused),
+    remind: Value(t.remind),
     startsOn: Value(t.startsOn),
     endsOn: Value(t.endsOn),
-    currentEntry: Value(t.currentEntry),
+    currentEntry: Value(t.progress == null ? null : t.progress!.done + 1),
+    advancedOn: Value(t.progress?.advancedOn),
     createdAt: _clock(),
   );
 }

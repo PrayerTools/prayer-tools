@@ -5,15 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/api/api_client.dart';
 import '../data/db/app_database.dart';
 import '../models/campaign.dart';
+import '../services/entry_progress.dart';
 import 'outbox.dart';
 import 'prayer_language.dart';
 
 export '../data/db/app_database.dart' show CampaignServerState;
-
-/// The most campaigns one person may pray for at once. The cap is only
-/// user-visible at the point of adding a sixth: see the swap flow in
-/// `campaign_subscription_flow.dart`.
-const int kMaxCampaigns = 5;
 
 /// A campaign the person follows.
 @immutable
@@ -29,6 +25,7 @@ class SubscribedCampaign {
     this.personalStart = false,
     this.language,
     this.serverState = CampaignServerState.open,
+    this.progress = EntryProgress.start,
   });
 
   /// The campaign's key, `<site>~<campaign>`.
@@ -54,6 +51,10 @@ class SubscribedCampaign {
   /// campaign without a prayer time.
   final DateTime followedAt;
 
+  /// Personal-start campaigns: how far the person has come, by the device's
+  /// count and the server's, whichever is further.
+  final EntryProgress progress;
+
   /// Still running for this person: reminders and prayer apply.
   bool get isOpen => serverState == CampaignServerState.open;
 
@@ -69,6 +70,10 @@ class SubscribedCampaign {
         language: row.language,
         serverState: row.serverState,
         followedAt: row.followedAt,
+        progress: EntryProgress(
+          done: row.entriesDone,
+          advancedOn: row.advancedOn,
+        ),
       );
 }
 
@@ -89,7 +94,6 @@ class SubscribedCampaigns {
   static const empty = SubscribedCampaigns(list: <SubscribedCampaign>[]);
 
   bool get isEmpty => list.isEmpty;
-  bool get isFull => list.length >= kMaxCampaigns;
   bool contains(String slug) => list.any((g) => g.slug == slug);
 
   SubscribedCampaign? bySlug(String slug) {
@@ -171,11 +175,10 @@ class SubscribedCampaignsArea implements OutboxHandler {
   String languageOf(SubscribedCampaign g) => g.language ?? _language.code.value;
 
   /// Follows [campaign] and makes it active. Returns false when it is
-  /// already followed or the cap is reached: callers at the cap offer the
-  /// swap flow instead.
+  /// already followed. Callers add its prayer times straight after
+  /// (`savePrayerTimes`): a followed campaign always has one.
   Future<bool> follow(Campaign campaign) async {
-    final current = state.value;
-    if (current.contains(campaign.slug) || current.isFull) return false;
+    if (state.value.contains(campaign.slug)) return false;
     await _db.transaction(() async {
       await _db
           .into(_db.followedCampaigns)
@@ -318,6 +321,40 @@ class SubscribedCampaignsArea implements OutboxHandler {
       );
     }
     if (changed) await _reload();
+  }
+
+  /// [slug]'s entry [entry] was prayed on [today]: the person moves forward
+  /// when it was the one they were on (see [EntryProgress.prayed]).
+  Future<void> recordPrayed(
+    String slug,
+    int entry, {
+    required String cadence,
+    required int? entries,
+  }) async {
+    final g = state.value.bySlug(slug);
+    if (g == null || !g.personalStart) return;
+    await _setProgress(g, g.progress.prayed(entry, cadence, _clock(), entries));
+  }
+
+  /// What the server says of how far the person has come in [slug]: kept
+  /// when it is further than the device's own count.
+  Future<void> mergeProgress(String slug, EntryProgress server) async {
+    final g = state.value.bySlug(slug);
+    if (g == null || !g.personalStart) return;
+    await _setProgress(g, g.progress.furthest(server));
+  }
+
+  Future<void> _setProgress(SubscribedCampaign g, EntryProgress next) async {
+    if (next == g.progress) return;
+    await (_db.update(
+      _db.followedCampaigns,
+    )..where((c) => c.key.equals(g.slug))).write(
+      FollowedCampaignsCompanion(
+        entriesDone: Value(next.done),
+        advancedOn: Value(next.advancedOn),
+      ),
+    );
+    await _reload();
   }
 
   /// Records what the server said about [slug] (decision D19).

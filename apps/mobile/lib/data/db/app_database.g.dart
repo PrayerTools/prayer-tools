@@ -121,6 +121,29 @@ class $FollowedCampaignsTable extends FollowedCampaigns
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _entriesDoneMeta = const VerificationMeta(
+    'entriesDone',
+  );
+  @override
+  late final GeneratedColumn<int> entriesDone = GeneratedColumn<int>(
+    'entries_done',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _advancedOnMeta = const VerificationMeta(
+    'advancedOn',
+  );
+  @override
+  late final GeneratedColumn<String> advancedOn = GeneratedColumn<String>(
+    'advanced_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     key,
@@ -133,6 +156,8 @@ class $FollowedCampaignsTable extends FollowedCampaigns
     language,
     serverState,
     followedAt,
+    entriesDone,
+    advancedOn,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -216,6 +241,21 @@ class $FollowedCampaignsTable extends FollowedCampaigns
     } else if (isInserting) {
       context.missing(_followedAtMeta);
     }
+    if (data.containsKey('entries_done')) {
+      context.handle(
+        _entriesDoneMeta,
+        entriesDone.isAcceptableOrUnknown(
+          data['entries_done']!,
+          _entriesDoneMeta,
+        ),
+      );
+    }
+    if (data.containsKey('advanced_on')) {
+      context.handle(
+        _advancedOnMeta,
+        advancedOn.isAcceptableOrUnknown(data['advanced_on']!, _advancedOnMeta),
+      );
+    }
     return context;
   }
 
@@ -267,6 +307,14 @@ class $FollowedCampaignsTable extends FollowedCampaigns
         DriftSqlType.dateTime,
         data['${effectivePrefix}followed_at'],
       )!,
+      entriesDone: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}entries_done'],
+      )!,
+      advancedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}advanced_on'],
+      ),
     );
   }
 
@@ -302,6 +350,11 @@ class FollowedCampaign extends DataClass
   final String? language;
   final CampaignServerState serverState;
   final DateTime followedAt;
+
+  /// Personal-start campaigns: entries prayed, and the day (`YYYY-MM-DD`)
+  /// the person last moved forward (`EntryProgress`).
+  final int entriesDone;
+  final String? advancedOn;
   const FollowedCampaign({
     required this.key,
     required this.siteSlug,
@@ -313,6 +366,8 @@ class FollowedCampaign extends DataClass
     this.language,
     required this.serverState,
     required this.followedAt,
+    required this.entriesDone,
+    this.advancedOn,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -337,6 +392,10 @@ class FollowedCampaign extends DataClass
       );
     }
     map['followed_at'] = Variable<DateTime>(followedAt);
+    map['entries_done'] = Variable<int>(entriesDone);
+    if (!nullToAbsent || advancedOn != null) {
+      map['advanced_on'] = Variable<String>(advancedOn);
+    }
     return map;
   }
 
@@ -358,6 +417,10 @@ class FollowedCampaign extends DataClass
           : Value(language),
       serverState: Value(serverState),
       followedAt: Value(followedAt),
+      entriesDone: Value(entriesDone),
+      advancedOn: advancedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(advancedOn),
     );
   }
 
@@ -379,6 +442,8 @@ class FollowedCampaign extends DataClass
         serializer.fromJson<String>(json['serverState']),
       ),
       followedAt: serializer.fromJson<DateTime>(json['followedAt']),
+      entriesDone: serializer.fromJson<int>(json['entriesDone']),
+      advancedOn: serializer.fromJson<String?>(json['advancedOn']),
     );
   }
   @override
@@ -397,6 +462,8 @@ class FollowedCampaign extends DataClass
         $FollowedCampaignsTable.$converterserverState.toJson(serverState),
       ),
       'followedAt': serializer.toJson<DateTime>(followedAt),
+      'entriesDone': serializer.toJson<int>(entriesDone),
+      'advancedOn': serializer.toJson<String?>(advancedOn),
     };
   }
 
@@ -411,6 +478,8 @@ class FollowedCampaign extends DataClass
     Value<String?> language = const Value.absent(),
     CampaignServerState? serverState,
     DateTime? followedAt,
+    int? entriesDone,
+    Value<String?> advancedOn = const Value.absent(),
   }) => FollowedCampaign(
     key: key ?? this.key,
     siteSlug: siteSlug ?? this.siteSlug,
@@ -422,6 +491,8 @@ class FollowedCampaign extends DataClass
     language: language.present ? language.value : this.language,
     serverState: serverState ?? this.serverState,
     followedAt: followedAt ?? this.followedAt,
+    entriesDone: entriesDone ?? this.entriesDone,
+    advancedOn: advancedOn.present ? advancedOn.value : this.advancedOn,
   );
   FollowedCampaign copyWithCompanion(FollowedCampaignsCompanion data) {
     return FollowedCampaign(
@@ -445,6 +516,12 @@ class FollowedCampaign extends DataClass
       followedAt: data.followedAt.present
           ? data.followedAt.value
           : this.followedAt,
+      entriesDone: data.entriesDone.present
+          ? data.entriesDone.value
+          : this.entriesDone,
+      advancedOn: data.advancedOn.present
+          ? data.advancedOn.value
+          : this.advancedOn,
     );
   }
 
@@ -460,7 +537,9 @@ class FollowedCampaign extends DataClass
           ..write('personalStart: $personalStart, ')
           ..write('language: $language, ')
           ..write('serverState: $serverState, ')
-          ..write('followedAt: $followedAt')
+          ..write('followedAt: $followedAt, ')
+          ..write('entriesDone: $entriesDone, ')
+          ..write('advancedOn: $advancedOn')
           ..write(')'))
         .toString();
   }
@@ -477,6 +556,8 @@ class FollowedCampaign extends DataClass
     language,
     serverState,
     followedAt,
+    entriesDone,
+    advancedOn,
   );
   @override
   bool operator ==(Object other) =>
@@ -491,7 +572,9 @@ class FollowedCampaign extends DataClass
           other.personalStart == this.personalStart &&
           other.language == this.language &&
           other.serverState == this.serverState &&
-          other.followedAt == this.followedAt);
+          other.followedAt == this.followedAt &&
+          other.entriesDone == this.entriesDone &&
+          other.advancedOn == this.advancedOn);
 }
 
 class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
@@ -505,6 +588,8 @@ class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
   final Value<String?> language;
   final Value<CampaignServerState> serverState;
   final Value<DateTime> followedAt;
+  final Value<int> entriesDone;
+  final Value<String?> advancedOn;
   final Value<int> rowid;
   const FollowedCampaignsCompanion({
     this.key = const Value.absent(),
@@ -517,6 +602,8 @@ class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
     this.language = const Value.absent(),
     this.serverState = const Value.absent(),
     this.followedAt = const Value.absent(),
+    this.entriesDone = const Value.absent(),
+    this.advancedOn = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FollowedCampaignsCompanion.insert({
@@ -530,6 +617,8 @@ class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
     this.language = const Value.absent(),
     this.serverState = const Value.absent(),
     required DateTime followedAt,
+    this.entriesDone = const Value.absent(),
+    this.advancedOn = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : key = Value(key),
        siteSlug = Value(siteSlug),
@@ -547,6 +636,8 @@ class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
     Expression<String>? language,
     Expression<String>? serverState,
     Expression<DateTime>? followedAt,
+    Expression<int>? entriesDone,
+    Expression<String>? advancedOn,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -560,6 +651,8 @@ class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
       if (language != null) 'language': language,
       if (serverState != null) 'server_state': serverState,
       if (followedAt != null) 'followed_at': followedAt,
+      if (entriesDone != null) 'entries_done': entriesDone,
+      if (advancedOn != null) 'advanced_on': advancedOn,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -575,6 +668,8 @@ class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
     Value<String?>? language,
     Value<CampaignServerState>? serverState,
     Value<DateTime>? followedAt,
+    Value<int>? entriesDone,
+    Value<String?>? advancedOn,
     Value<int>? rowid,
   }) {
     return FollowedCampaignsCompanion(
@@ -588,6 +683,8 @@ class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
       language: language ?? this.language,
       serverState: serverState ?? this.serverState,
       followedAt: followedAt ?? this.followedAt,
+      entriesDone: entriesDone ?? this.entriesDone,
+      advancedOn: advancedOn ?? this.advancedOn,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -627,6 +724,12 @@ class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
     if (followedAt.present) {
       map['followed_at'] = Variable<DateTime>(followedAt.value);
     }
+    if (entriesDone.present) {
+      map['entries_done'] = Variable<int>(entriesDone.value);
+    }
+    if (advancedOn.present) {
+      map['advanced_on'] = Variable<String>(advancedOn.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -646,6 +749,8 @@ class FollowedCampaignsCompanion extends UpdateCompanion<FollowedCampaign> {
           ..write('language: $language, ')
           ..write('serverState: $serverState, ')
           ..write('followedAt: $followedAt, ')
+          ..write('entriesDone: $entriesDone, ')
+          ..write('advancedOn: $advancedOn, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1052,6 +1157,19 @@ class $CommitmentsTable extends Commitments
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _remindMeta = const VerificationMeta('remind');
+  @override
+  late final GeneratedColumn<bool> remind = GeneratedColumn<bool>(
+    'remind',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("remind" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _startsOnMeta = const VerificationMeta(
     'startsOn',
   );
@@ -1081,6 +1199,17 @@ class $CommitmentsTable extends Commitments
     aliasedName,
     true,
     type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _advancedOnMeta = const VerificationMeta(
+    'advancedOn',
+  );
+  @override
+  late final GeneratedColumn<String> advancedOn = GeneratedColumn<String>(
+    'advanced_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _deletedMeta = const VerificationMeta(
@@ -1123,9 +1252,11 @@ class $CommitmentsTable extends Commitments
     timezone,
     durationMin,
     paused,
+    remind,
     startsOn,
     endsOn,
     currentEntry,
+    advancedOn,
     deleted,
     createdAt,
   ];
@@ -1217,6 +1348,12 @@ class $CommitmentsTable extends Commitments
         paused.isAcceptableOrUnknown(data['paused']!, _pausedMeta),
       );
     }
+    if (data.containsKey('remind')) {
+      context.handle(
+        _remindMeta,
+        remind.isAcceptableOrUnknown(data['remind']!, _remindMeta),
+      );
+    }
     if (data.containsKey('starts_on')) {
       context.handle(
         _startsOnMeta,
@@ -1236,6 +1373,12 @@ class $CommitmentsTable extends Commitments
           data['current_entry']!,
           _currentEntryMeta,
         ),
+      );
+    }
+    if (data.containsKey('advanced_on')) {
+      context.handle(
+        _advancedOnMeta,
+        advancedOn.isAcceptableOrUnknown(data['advanced_on']!, _advancedOnMeta),
       );
     }
     if (data.containsKey('deleted')) {
@@ -1313,6 +1456,10 @@ class $CommitmentsTable extends Commitments
         DriftSqlType.bool,
         data['${effectivePrefix}paused'],
       )!,
+      remind: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}remind'],
+      )!,
       startsOn: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}starts_on'],
@@ -1324,6 +1471,10 @@ class $CommitmentsTable extends Commitments
       currentEntry: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}current_entry'],
+      ),
+      advancedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}advanced_on'],
       ),
       deleted: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -1368,12 +1519,21 @@ class Commitment extends DataClass implements Insertable<Commitment> {
   final String time;
   final String timezone;
   final int? durationMin;
+
+  /// Paused on the server: out of coverage and stats. The app never sets it
+  /// (board card "Decide whether app users can pause a prayer time…").
   final bool paused;
+
+  /// Whether this phone reminds the person at this time. Device only: the
+  /// prayer time stays active on the server either way.
+  final bool remind;
   final String? startsOn;
   final String? endsOn;
 
-  /// Personal-start campaigns: the entry the person is on.
+  /// Personal-start campaigns: the entry the person is on, and the day
+  /// (`YYYY-MM-DD`) they last moved forward, as the server last said.
   final int? currentEntry;
+  final String? advancedOn;
 
   /// Removed by the person; kept until the server has been told, so the
   /// outbox can name its server id.
@@ -1392,9 +1552,11 @@ class Commitment extends DataClass implements Insertable<Commitment> {
     required this.timezone,
     this.durationMin,
     required this.paused,
+    required this.remind,
     this.startsOn,
     this.endsOn,
     this.currentEntry,
+    this.advancedOn,
     required this.deleted,
     required this.createdAt,
   });
@@ -1429,6 +1591,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
       map['duration_min'] = Variable<int>(durationMin);
     }
     map['paused'] = Variable<bool>(paused);
+    map['remind'] = Variable<bool>(remind);
     if (!nullToAbsent || startsOn != null) {
       map['starts_on'] = Variable<String>(startsOn);
     }
@@ -1437,6 +1600,9 @@ class Commitment extends DataClass implements Insertable<Commitment> {
     }
     if (!nullToAbsent || currentEntry != null) {
       map['current_entry'] = Variable<int>(currentEntry);
+    }
+    if (!nullToAbsent || advancedOn != null) {
+      map['advanced_on'] = Variable<String>(advancedOn);
     }
     map['deleted'] = Variable<bool>(deleted);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -1465,6 +1631,7 @@ class Commitment extends DataClass implements Insertable<Commitment> {
           ? const Value.absent()
           : Value(durationMin),
       paused: Value(paused),
+      remind: Value(remind),
       startsOn: startsOn == null && nullToAbsent
           ? const Value.absent()
           : Value(startsOn),
@@ -1474,6 +1641,9 @@ class Commitment extends DataClass implements Insertable<Commitment> {
       currentEntry: currentEntry == null && nullToAbsent
           ? const Value.absent()
           : Value(currentEntry),
+      advancedOn: advancedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(advancedOn),
       deleted: Value(deleted),
       createdAt: Value(createdAt),
     );
@@ -1497,9 +1667,11 @@ class Commitment extends DataClass implements Insertable<Commitment> {
       timezone: serializer.fromJson<String>(json['timezone']),
       durationMin: serializer.fromJson<int?>(json['durationMin']),
       paused: serializer.fromJson<bool>(json['paused']),
+      remind: serializer.fromJson<bool>(json['remind']),
       startsOn: serializer.fromJson<String?>(json['startsOn']),
       endsOn: serializer.fromJson<String?>(json['endsOn']),
       currentEntry: serializer.fromJson<int?>(json['currentEntry']),
+      advancedOn: serializer.fromJson<String?>(json['advancedOn']),
       deleted: serializer.fromJson<bool>(json['deleted']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -1520,9 +1692,11 @@ class Commitment extends DataClass implements Insertable<Commitment> {
       'timezone': serializer.toJson<String>(timezone),
       'durationMin': serializer.toJson<int?>(durationMin),
       'paused': serializer.toJson<bool>(paused),
+      'remind': serializer.toJson<bool>(remind),
       'startsOn': serializer.toJson<String?>(startsOn),
       'endsOn': serializer.toJson<String?>(endsOn),
       'currentEntry': serializer.toJson<int?>(currentEntry),
+      'advancedOn': serializer.toJson<String?>(advancedOn),
       'deleted': serializer.toJson<bool>(deleted),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -1541,9 +1715,11 @@ class Commitment extends DataClass implements Insertable<Commitment> {
     String? timezone,
     Value<int?> durationMin = const Value.absent(),
     bool? paused,
+    bool? remind,
     Value<String?> startsOn = const Value.absent(),
     Value<String?> endsOn = const Value.absent(),
     Value<int?> currentEntry = const Value.absent(),
+    Value<String?> advancedOn = const Value.absent(),
     bool? deleted,
     DateTime? createdAt,
   }) => Commitment(
@@ -1559,9 +1735,11 @@ class Commitment extends DataClass implements Insertable<Commitment> {
     timezone: timezone ?? this.timezone,
     durationMin: durationMin.present ? durationMin.value : this.durationMin,
     paused: paused ?? this.paused,
+    remind: remind ?? this.remind,
     startsOn: startsOn.present ? startsOn.value : this.startsOn,
     endsOn: endsOn.present ? endsOn.value : this.endsOn,
     currentEntry: currentEntry.present ? currentEntry.value : this.currentEntry,
+    advancedOn: advancedOn.present ? advancedOn.value : this.advancedOn,
     deleted: deleted ?? this.deleted,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -1587,11 +1765,15 @@ class Commitment extends DataClass implements Insertable<Commitment> {
           ? data.durationMin.value
           : this.durationMin,
       paused: data.paused.present ? data.paused.value : this.paused,
+      remind: data.remind.present ? data.remind.value : this.remind,
       startsOn: data.startsOn.present ? data.startsOn.value : this.startsOn,
       endsOn: data.endsOn.present ? data.endsOn.value : this.endsOn,
       currentEntry: data.currentEntry.present
           ? data.currentEntry.value
           : this.currentEntry,
+      advancedOn: data.advancedOn.present
+          ? data.advancedOn.value
+          : this.advancedOn,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -1612,9 +1794,11 @@ class Commitment extends DataClass implements Insertable<Commitment> {
           ..write('timezone: $timezone, ')
           ..write('durationMin: $durationMin, ')
           ..write('paused: $paused, ')
+          ..write('remind: $remind, ')
           ..write('startsOn: $startsOn, ')
           ..write('endsOn: $endsOn, ')
           ..write('currentEntry: $currentEntry, ')
+          ..write('advancedOn: $advancedOn, ')
           ..write('deleted: $deleted, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -1635,9 +1819,11 @@ class Commitment extends DataClass implements Insertable<Commitment> {
     timezone,
     durationMin,
     paused,
+    remind,
     startsOn,
     endsOn,
     currentEntry,
+    advancedOn,
     deleted,
     createdAt,
   );
@@ -1657,9 +1843,11 @@ class Commitment extends DataClass implements Insertable<Commitment> {
           other.timezone == this.timezone &&
           other.durationMin == this.durationMin &&
           other.paused == this.paused &&
+          other.remind == this.remind &&
           other.startsOn == this.startsOn &&
           other.endsOn == this.endsOn &&
           other.currentEntry == this.currentEntry &&
+          other.advancedOn == this.advancedOn &&
           other.deleted == this.deleted &&
           other.createdAt == this.createdAt);
 }
@@ -1677,9 +1865,11 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
   final Value<String> timezone;
   final Value<int?> durationMin;
   final Value<bool> paused;
+  final Value<bool> remind;
   final Value<String?> startsOn;
   final Value<String?> endsOn;
   final Value<int?> currentEntry;
+  final Value<String?> advancedOn;
   final Value<bool> deleted;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
@@ -1696,9 +1886,11 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     this.timezone = const Value.absent(),
     this.durationMin = const Value.absent(),
     this.paused = const Value.absent(),
+    this.remind = const Value.absent(),
     this.startsOn = const Value.absent(),
     this.endsOn = const Value.absent(),
     this.currentEntry = const Value.absent(),
+    this.advancedOn = const Value.absent(),
     this.deleted = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1716,9 +1908,11 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     required String timezone,
     this.durationMin = const Value.absent(),
     this.paused = const Value.absent(),
+    this.remind = const Value.absent(),
     this.startsOn = const Value.absent(),
     this.endsOn = const Value.absent(),
     this.currentEntry = const Value.absent(),
+    this.advancedOn = const Value.absent(),
     this.deleted = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
@@ -1741,9 +1935,11 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     Expression<String>? timezone,
     Expression<int>? durationMin,
     Expression<bool>? paused,
+    Expression<bool>? remind,
     Expression<String>? startsOn,
     Expression<String>? endsOn,
     Expression<int>? currentEntry,
+    Expression<String>? advancedOn,
     Expression<bool>? deleted,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
@@ -1761,9 +1957,11 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
       if (timezone != null) 'timezone': timezone,
       if (durationMin != null) 'duration_min': durationMin,
       if (paused != null) 'paused': paused,
+      if (remind != null) 'remind': remind,
       if (startsOn != null) 'starts_on': startsOn,
       if (endsOn != null) 'ends_on': endsOn,
       if (currentEntry != null) 'current_entry': currentEntry,
+      if (advancedOn != null) 'advanced_on': advancedOn,
       if (deleted != null) 'deleted': deleted,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
@@ -1783,9 +1981,11 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     Value<String>? timezone,
     Value<int?>? durationMin,
     Value<bool>? paused,
+    Value<bool>? remind,
     Value<String?>? startsOn,
     Value<String?>? endsOn,
     Value<int?>? currentEntry,
+    Value<String?>? advancedOn,
     Value<bool>? deleted,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
@@ -1803,9 +2003,11 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
       timezone: timezone ?? this.timezone,
       durationMin: durationMin ?? this.durationMin,
       paused: paused ?? this.paused,
+      remind: remind ?? this.remind,
       startsOn: startsOn ?? this.startsOn,
       endsOn: endsOn ?? this.endsOn,
       currentEntry: currentEntry ?? this.currentEntry,
+      advancedOn: advancedOn ?? this.advancedOn,
       deleted: deleted ?? this.deleted,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
@@ -1855,6 +2057,9 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     if (paused.present) {
       map['paused'] = Variable<bool>(paused.value);
     }
+    if (remind.present) {
+      map['remind'] = Variable<bool>(remind.value);
+    }
     if (startsOn.present) {
       map['starts_on'] = Variable<String>(startsOn.value);
     }
@@ -1863,6 +2068,9 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
     }
     if (currentEntry.present) {
       map['current_entry'] = Variable<int>(currentEntry.value);
+    }
+    if (advancedOn.present) {
+      map['advanced_on'] = Variable<String>(advancedOn.value);
     }
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
@@ -1891,9 +2099,11 @@ class CommitmentsCompanion extends UpdateCompanion<Commitment> {
           ..write('timezone: $timezone, ')
           ..write('durationMin: $durationMin, ')
           ..write('paused: $paused, ')
+          ..write('remind: $remind, ')
           ..write('startsOn: $startsOn, ')
           ..write('endsOn: $endsOn, ')
           ..write('currentEntry: $currentEntry, ')
+          ..write('advancedOn: $advancedOn, ')
           ..write('deleted: $deleted, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
@@ -3081,6 +3291,8 @@ typedef $$FollowedCampaignsTableCreateCompanionBuilder =
       Value<String?> language,
       Value<CampaignServerState> serverState,
       required DateTime followedAt,
+      Value<int> entriesDone,
+      Value<String?> advancedOn,
       Value<int> rowid,
     });
 typedef $$FollowedCampaignsTableUpdateCompanionBuilder =
@@ -3095,6 +3307,8 @@ typedef $$FollowedCampaignsTableUpdateCompanionBuilder =
       Value<String?> language,
       Value<CampaignServerState> serverState,
       Value<DateTime> followedAt,
+      Value<int> entriesDone,
+      Value<String?> advancedOn,
       Value<int> rowid,
     });
 
@@ -3161,6 +3375,16 @@ class $$FollowedCampaignsTableFilterComposer
     column: $table.followedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<int> get entriesDone => $composableBuilder(
+    column: $table.entriesDone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get advancedOn => $composableBuilder(
+    column: $table.advancedOn,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$FollowedCampaignsTableOrderingComposer
@@ -3221,6 +3445,16 @@ class $$FollowedCampaignsTableOrderingComposer
     column: $table.followedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get entriesDone => $composableBuilder(
+    column: $table.entriesDone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get advancedOn => $composableBuilder(
+    column: $table.advancedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FollowedCampaignsTableAnnotationComposer
@@ -3270,6 +3504,16 @@ class $$FollowedCampaignsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get followedAt => $composableBuilder(
     column: $table.followedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get entriesDone => $composableBuilder(
+    column: $table.entriesDone,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get advancedOn => $composableBuilder(
+    column: $table.advancedOn,
     builder: (column) => column,
   );
 }
@@ -3324,6 +3568,8 @@ class $$FollowedCampaignsTableTableManager
                 Value<String?> language = const Value.absent(),
                 Value<CampaignServerState> serverState = const Value.absent(),
                 Value<DateTime> followedAt = const Value.absent(),
+                Value<int> entriesDone = const Value.absent(),
+                Value<String?> advancedOn = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FollowedCampaignsCompanion(
                 key: key,
@@ -3336,6 +3582,8 @@ class $$FollowedCampaignsTableTableManager
                 language: language,
                 serverState: serverState,
                 followedAt: followedAt,
+                entriesDone: entriesDone,
+                advancedOn: advancedOn,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3350,6 +3598,8 @@ class $$FollowedCampaignsTableTableManager
                 Value<String?> language = const Value.absent(),
                 Value<CampaignServerState> serverState = const Value.absent(),
                 required DateTime followedAt,
+                Value<int> entriesDone = const Value.absent(),
+                Value<String?> advancedOn = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FollowedCampaignsCompanion.insert(
                 key: key,
@@ -3362,6 +3612,8 @@ class $$FollowedCampaignsTableTableManager
                 language: language,
                 serverState: serverState,
                 followedAt: followedAt,
+                entriesDone: entriesDone,
+                advancedOn: advancedOn,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3600,9 +3852,11 @@ typedef $$CommitmentsTableCreateCompanionBuilder =
       required String timezone,
       Value<int?> durationMin,
       Value<bool> paused,
+      Value<bool> remind,
       Value<String?> startsOn,
       Value<String?> endsOn,
       Value<int?> currentEntry,
+      Value<String?> advancedOn,
       Value<bool> deleted,
       required DateTime createdAt,
       Value<int> rowid,
@@ -3621,9 +3875,11 @@ typedef $$CommitmentsTableUpdateCompanionBuilder =
       Value<String> timezone,
       Value<int?> durationMin,
       Value<bool> paused,
+      Value<bool> remind,
       Value<String?> startsOn,
       Value<String?> endsOn,
       Value<int?> currentEntry,
+      Value<String?> advancedOn,
       Value<bool> deleted,
       Value<DateTime> createdAt,
       Value<int> rowid,
@@ -3700,6 +3956,11 @@ class $$CommitmentsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get remind => $composableBuilder(
+    column: $table.remind,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get startsOn => $composableBuilder(
     column: $table.startsOn,
     builder: (column) => ColumnFilters(column),
@@ -3712,6 +3973,11 @@ class $$CommitmentsTableFilterComposer
 
   ColumnFilters<int> get currentEntry => $composableBuilder(
     column: $table.currentEntry,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get advancedOn => $composableBuilder(
+    column: $table.advancedOn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3795,6 +4061,11 @@ class $$CommitmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get remind => $composableBuilder(
+    column: $table.remind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get startsOn => $composableBuilder(
     column: $table.startsOn,
     builder: (column) => ColumnOrderings(column),
@@ -3807,6 +4078,11 @@ class $$CommitmentsTableOrderingComposer
 
   ColumnOrderings<int> get currentEntry => $composableBuilder(
     column: $table.currentEntry,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get advancedOn => $composableBuilder(
+    column: $table.advancedOn,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3875,6 +4151,9 @@ class $$CommitmentsTableAnnotationComposer
   GeneratedColumn<bool> get paused =>
       $composableBuilder(column: $table.paused, builder: (column) => column);
 
+  GeneratedColumn<bool> get remind =>
+      $composableBuilder(column: $table.remind, builder: (column) => column);
+
   GeneratedColumn<String> get startsOn =>
       $composableBuilder(column: $table.startsOn, builder: (column) => column);
 
@@ -3883,6 +4162,11 @@ class $$CommitmentsTableAnnotationComposer
 
   GeneratedColumn<int> get currentEntry => $composableBuilder(
     column: $table.currentEntry,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get advancedOn => $composableBuilder(
+    column: $table.advancedOn,
     builder: (column) => column,
   );
 
@@ -3936,9 +4220,11 @@ class $$CommitmentsTableTableManager
                 Value<String> timezone = const Value.absent(),
                 Value<int?> durationMin = const Value.absent(),
                 Value<bool> paused = const Value.absent(),
+                Value<bool> remind = const Value.absent(),
                 Value<String?> startsOn = const Value.absent(),
                 Value<String?> endsOn = const Value.absent(),
                 Value<int?> currentEntry = const Value.absent(),
+                Value<String?> advancedOn = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -3955,9 +4241,11 @@ class $$CommitmentsTableTableManager
                 timezone: timezone,
                 durationMin: durationMin,
                 paused: paused,
+                remind: remind,
                 startsOn: startsOn,
                 endsOn: endsOn,
                 currentEntry: currentEntry,
+                advancedOn: advancedOn,
                 deleted: deleted,
                 createdAt: createdAt,
                 rowid: rowid,
@@ -3976,9 +4264,11 @@ class $$CommitmentsTableTableManager
                 required String timezone,
                 Value<int?> durationMin = const Value.absent(),
                 Value<bool> paused = const Value.absent(),
+                Value<bool> remind = const Value.absent(),
                 Value<String?> startsOn = const Value.absent(),
                 Value<String?> endsOn = const Value.absent(),
                 Value<int?> currentEntry = const Value.absent(),
+                Value<String?> advancedOn = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
@@ -3995,9 +4285,11 @@ class $$CommitmentsTableTableManager
                 timezone: timezone,
                 durationMin: durationMin,
                 paused: paused,
+                remind: remind,
                 startsOn: startsOn,
                 endsOn: endsOn,
                 currentEntry: currentEntry,
+                advancedOn: advancedOn,
                 deleted: deleted,
                 createdAt: createdAt,
                 rowid: rowid,

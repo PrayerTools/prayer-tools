@@ -7,13 +7,12 @@ import 'package:go_router/go_router.dart';
 import '../models/campaign.dart';
 import 'app_log.dart';
 import 'locale_controller.dart';
-import 'campaign_subscription_flow.dart';
 import 'campaigns_service.dart';
 import 'referral_controller.dart';
 import '../state/app_state.dart';
 import 'wizard_completion_controller.dart';
 
-enum WizardStep { welcome, campaignsList, campaignConfirm, reminder }
+enum WizardStep { welcome, campaignsList, campaignConfirm, prayerTime }
 
 class WizardController extends ChangeNotifier {
   WizardController() {
@@ -28,11 +27,10 @@ class WizardController extends ChangeNotifier {
   Campaign? _candidateCampaign;
   bool _resolvingReferral = false;
 
-  // The campaign this wizard subscribed the user to (one they confirmed from
-  // the list), so it can be swapped out if they come back and choose another
-  // rather than ending up following both. Null when the campaign they chose
-  // was already followed before the wizard.
-  String? _subscribedPickSlug;
+  // The campaign confirmed for the prayer-time step. Nothing is followed
+  // until that step's Save, so going back and choosing another leaves nothing
+  // behind.
+  Campaign? _chosenCampaign;
 
   // Set in dispose() so async resolution continuations don't touch a disposed
   // notifier (notifyListeners() after dispose throws).
@@ -40,6 +38,7 @@ class WizardController extends ChangeNotifier {
 
   WizardStep get step => _step;
   Campaign? get candidateCampaign => _candidateCampaign;
+  Campaign? get chosenCampaign => _chosenCampaign;
 
   @override
   void dispose() {
@@ -77,7 +76,7 @@ class WizardController extends ChangeNotifier {
   /// deep link / in-app scan that fires setReferredCampaign mid-onboarding.
   /// Only auto-selects while the user is still choosing a group; the welcome
   /// step is owned by its CTA (which awaits the install-referrer race), and the
-  /// later reminder/news-signup steps are left alone so we don't yank the user
+  /// later prayer-time step is left alone so we don't yank the user
   /// backwards. A cleared slug (null) is a no-op, which also breaks any loop
   /// with [clearReferredCampaign].
   void _onReferredSlugChanged() {
@@ -138,26 +137,12 @@ class WizardController extends ChangeNotifier {
       case WizardStep.campaignsList:
       case WizardStep.campaignConfirm:
         return 1;
-      case WizardStep.reminder:
+      case WizardStep.prayerTime:
         return 2;
     }
   }
 
   bool get canGoBack => _step != WizardStep.welcome;
-
-  void next() {
-    switch (_step) {
-      case WizardStep.welcome:
-        _set(WizardStep.campaignsList);
-      case WizardStep.campaignsList:
-        _set(WizardStep.reminder);
-      case WizardStep.campaignConfirm:
-        _candidateCampaign = null;
-        _set(WizardStep.reminder);
-      case WizardStep.reminder:
-        break;
-    }
-  }
 
   void back() {
     switch (_step) {
@@ -168,7 +153,8 @@ class WizardController extends ChangeNotifier {
       case WizardStep.campaignConfirm:
         _candidateCampaign = null;
         _set(WizardStep.campaignsList);
-      case WizardStep.reminder:
+      case WizardStep.prayerTime:
+        _chosenCampaign = null;
         _set(WizardStep.campaignsList);
     }
   }
@@ -183,39 +169,23 @@ class WizardController extends ChangeNotifier {
     _set(WizardStep.campaignsList);
   }
 
-  /// The list's Skip: carries on to reminders without choosing a campaign.
-  void skipCampaign() {
-    _candidateCampaign = null;
-    _set(WizardStep.reminder);
-  }
-
-  /// The confirm step's Continue: follows the candidate group and moves on to
-  /// reminders.
-  Future<void> confirmCandidateCampaign() async {
+  /// The confirm step's Continue: moves on to choosing a prayer time for the
+  /// candidate. A campaign already followed has one, so onboarding ends.
+  void confirmCandidateCampaign(BuildContext context) {
     final g = _candidateCampaign;
     if (g == null) return;
-    await _subscribe(g);
-    if (_disposed) return;
-    next();
-  }
-
-  /// Follows [g], first dropping a different group this wizard subscribed to
-  /// earlier — along with any reminders the user set for it on the reminder
-  /// step — so going back and choosing again replaces the first choice.
-  Future<void> _subscribe(Campaign g) async {
-    final previous = _subscribedPickSlug;
-    if (previous != null && previous != g.slug) {
-      await removeCampaignAndPrayerTimes(previous);
-      _subscribedPickSlug = null;
+    _candidateCampaign = null;
+    if (app.campaigns.value.contains(g.slug)) {
+      complete(context);
+      return;
     }
-    final added = await app.campaigns.follow(g);
-    // Only a group this wizard added is the wizard's to swap out later; one
-    // the user already followed stays followed.
-    if (added) _subscribedPickSlug = g.slug;
+    _chosenCampaign = g;
+    _set(WizardStep.prayerTime);
   }
 
-  /// Finishes onboarding and routes to home: the reminder step's Save and
-  /// Skip both end here. The device registers now and sends what the person
+  /// Finishes onboarding and routes to home: the list's Skip, the
+  /// prayer-time step's Save, and a sign-up made from a campaign's details
+  /// page all end here. The device registers now and sends what the person
   /// chose during onboarding (decision D4).
   Future<void> complete(BuildContext context) async {
     await markWizardCompleted();

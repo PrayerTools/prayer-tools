@@ -686,7 +686,7 @@
       },
       "Commitment": {
         "type": "object",
-        "required": ["id", "campaign_id", "kind", "frequency", "days_of_week", "day_of_month", "time", "timezone", "duration_min", "dates", "starts_on", "ends_on", "paused", "current_entry"],
+        "required": ["id", "campaign_id", "kind", "frequency", "days_of_week", "day_of_month", "time", "timezone", "duration_min", "dates", "starts_on", "ends_on", "paused", "current_entry", "advanced_on"],
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "campaign_id": { "type": "string", "format": "uuid" },
@@ -701,12 +701,13 @@
           "starts_on": { "$ref": "#/components/schemas/IsoDate" },
           "ends_on": { "type": ["string", "null"], "format": "date", "description": "Last date (YYYY-MM-DD), or null when open-ended." },
           "paused": { "type": "boolean" },
-          "current_entry": { "type": "integer", "minimum": 1, "description": "Personal-start campaigns: the entry the person is on. They move forward one entry per day (week for weekly campaigns, calendar month for monthly ones) by opening or praying the entry they are on; past the last entry once they have finished." }
+          "current_entry": { "type": "integer", "minimum": 1, "description": "Personal-start campaigns: the entry the person is on. They move forward one entry per day (week for weekly campaigns, calendar month for monthly ones) by opening or praying the entry they are on; past the last entry once they have finished." },
+          "advanced_on": { "type": ["string", "null"], "format": "date", "description": "Personal-start campaigns: the day (in the commitment's timezone) the person last moved forward, or null before they first have. The entry after it opens the next day (week, calendar month)." }
         }
       },
       "Campaign": {
         "type": "object",
-        "required": ["id", "slug", "name", "kind", "status", "goal", "goal_target", "cadence", "start_mode", "start_date", "end_date", "length_days", "timezone", "duration", "duration_options", "default_duration_min", "slot_minutes"],
+        "required": ["id", "slug", "name", "kind", "status", "goal", "goal_target", "cadence", "start_mode", "start_date", "end_date", "length_days", "entries", "timezone", "duration", "duration_options", "default_duration_min", "slot_minutes"],
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "slug": { "type": "string" },
@@ -720,6 +721,7 @@
           "start_date": { "type": ["string", "null"], "format": "date" },
           "end_date": { "type": ["string", "null"], "format": "date" },
           "length_days": { "type": ["integer", "null"], "description": "Length for personal-start campaigns." },
+          "entries": { "type": ["integer", "null"], "description": "Personal-start campaigns: how many entries the campaign has; a person has finished once they have prayed this many. Null for date campaigns and for personal-start campaigns that never end." },
           "timezone": { "type": "string" },
           "duration": { "type": "string", "enum": ["required", "optional", "hidden"], "description": "Whether a commitment asks for `duration_min`." },
           "duration_options": { "type": "array", "items": { "type": "integer" }, "description": "The `duration_min` values a commitment may use. On 24/7 coverage campaigns these are whole multiples of `slot_minutes`." },

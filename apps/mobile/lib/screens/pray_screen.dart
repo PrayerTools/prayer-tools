@@ -96,9 +96,8 @@ class _PrayScreenState extends State<PrayScreen> {
       if (i > 0) list[i - 1].slug,
       if (i >= 0 && i < list.length - 1) list[i + 1].slug,
     ];
-    final today = DateTime.now();
     for (final s in slugs) {
-      await prefetchPrayer(slug: s, date: today);
+      await prefetchPrayer(slug: s, day: app.content.currentDay(s));
     }
   }
 

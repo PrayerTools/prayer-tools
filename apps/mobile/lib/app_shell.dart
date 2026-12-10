@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import 'components/feedback/feedback_sheet.dart';
 import 'components/misc/app_icon.dart';
 import 'components/misc/hyphenated_text.dart';
 import 'components/nav/bottom_nav_bar.dart';
@@ -117,6 +118,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   void _openSettings(BuildContext context) => context.push('/settings');
 
+  void _openFeedback(BuildContext context) =>
+      showFeedbackSheet(context, screen: GoRouter.of(context).state.uri.path);
+
   void _openDebug(BuildContext context) => context.push('/debug');
 
   void _openGallery(BuildContext context) => context.push('/gallery');
@@ -175,6 +179,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             appBar: TopNavBar(
               context: context,
               onSettings: () => _openSettings(context),
+              onFeedback: () => _openFeedback(context),
               onDebug: () => _openDebug(context),
               onGallery: () => _openGallery(context),
               settingsBadge:

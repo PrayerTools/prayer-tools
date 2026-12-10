@@ -6,6 +6,7 @@ import 'package:mobile_prayer_tools/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_typography.dart';
+import '../../theme/campaign_theme.dart';
 import '../buttons/action_button.dart';
 import '../misc/campaign_image.dart';
 import 'elevated_card.dart';
@@ -16,25 +17,19 @@ import '../misc/status_pill.dart';
 class CampaignCard extends StatelessWidget {
   const CampaignCard({
     super.key,
-    required this.name,
-    required this.imageUrl,
-    this.logoUrl,
-    this.brandColor,
+    required this.look,
     this.prayedToday = false,
     this.closedLabel,
+    this.startsLabel,
     this.onPray,
     this.onRemove,
     this.onShare,
     this.onDetails,
   });
 
-  final String name;
-  final String? imageUrl;
-
-  /// Shown in place of a photo the campaign doesn't have, with its brand
-  /// colour (see [CampaignImage]).
-  final String? logoUrl;
-  final Color? brandColor;
+  /// The campaign's name and picture. The card is themed in its brand
+  /// colour.
+  final CampaignLook look;
 
   /// Whether the user has already prayed for this group today. The Pray
   /// button then says so instead, and still opens the prayer, for anyone who
@@ -45,6 +40,10 @@ class CampaignCard extends StatelessWidget {
   /// "No longer available"), or null while it does (decision D19). The card
   /// then says so and offers [onRemove] in place of Pray.
   final String? closedLabel;
+
+  /// When the campaign starts ("Starts in 5 days"), or null once it has.
+  /// The card then says so in place of Pray: there is nothing to pray yet.
+  final String? startsLabel;
   final VoidCallback? onPray;
   final VoidCallback? onRemove;
 
@@ -56,19 +55,20 @@ class CampaignCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
+    return CampaignTheme(
+      brand: look.brandColor,
+      child: Builder(builder: (context) => _card(context, l)),
+    );
+  }
+
+  Widget _card(BuildContext context, AppStrings l) {
     return ElevatedAppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         spacing: AppSpacing.xl,
         children: [
-          HyphenatedText(name, style: AppTypography.h2),
-          CampaignImage(
-            name: name,
-            imageUrl: imageUrl,
-            logoUrl: logoUrl,
-            brandColor: brandColor,
-            size: 169.0,
-          ),
+          HyphenatedText(look.name, style: AppTypography.h2),
+          CampaignImage(look: look, size: 169.0),
           if (closedLabel case final label?) ...[
             StatusPill(
               label: label,
@@ -82,7 +82,13 @@ class CampaignCard extends StatelessWidget {
                 color: ActionButtonColor.white,
                 isOutlined: true,
               ),
-          ] else if (onPray != null)
+          ] else if (startsLabel case final label?)
+            StatusPill(
+              label: label,
+              color: context.palette.secondary,
+              icon: Icons.event,
+            )
+          else if (onPray != null)
             prayedToday
                 // Muted, with a check: today's prayer is done.
                 ? ActionButton.iconLabel(

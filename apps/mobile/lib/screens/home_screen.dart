@@ -1,20 +1,16 @@
 import 'package:mobile_prayer_tools/components/buttons/cta_button.dart';
 import 'package:mobile_prayer_tools/components/cards/campaign_carousel.dart';
-import 'package:mobile_prayer_tools/components/misc/app_icon.dart';
 import 'package:mobile_prayer_tools/components/misc/share_campaign_modal.dart';
 import 'package:mobile_prayer_tools/components/nav/sheet_page.dart';
 import 'package:mobile_prayer_tools/strings/app_strings.dart';
-import 'package:mobile_prayer_tools/layouts/design_scale.dart';
 import 'package:mobile_prayer_tools/layouts/page_scaffold.dart';
 import 'package:mobile_prayer_tools/router.dart';
 import 'package:mobile_prayer_tools/config/app_links.dart';
-import 'package:mobile_prayer_tools/models/prayer_time.dart';
 
 import '../services/campaign_subscription_flow.dart';
 import '../state/app_state.dart';
 import '../state/subscribed_campaigns.dart';
 
-import 'package:mobile_prayer_tools/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
@@ -22,14 +18,8 @@ import 'package:share_plus/share_plus.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  /// From this shortest side the device is a tablet, as in
-  /// BackgroundImageContainer.
-  static const double _tabletBreakpoint = 600;
-
   @override
   Widget build(BuildContext context) {
-    final isTablet =
-        MediaQuery.sizeOf(context).shortestSide >= _tabletBreakpoint;
     // A single ListView child wrapping this Column collapses every card's
     // loose (non-button) text into one merged semantics node — a screen reader
     // reads the whole page at once instead of stopping on each item. A
@@ -38,71 +28,9 @@ class HomeScreen extends StatelessWidget {
     // The page is laid out to fit the screen, so it never scrolls: flicking
     // up and down does nothing. The scroll view stays only so a very short
     // screen clips the bottom rather than throwing an overflow error.
-    if (!isTablet) {
-      return SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
-        child: PageContainer(
-          child: Column(
-            spacing: AppSpacing.xxl,
-            children: [
-              // The map button belongs with the campaigns, so it sits
-              // closer to them than to the reminders below.
-              Column(
-                spacing: AppSpacing.lg,
-                children: [
-                  _campaignsCardOrCTA(),
-                  UniformScale(
-                    scale: designScaleOf(context),
-                    child: const _BrowseCampaignsButton(),
-                  ),
-                ],
-              ),
-              UniformScale(
-                scale: designScaleOf(context),
-                child: _reminderSection(),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    // A tablet's screen is tall enough that the phone layout left about a
-    // third of it empty below the reminders. The cards stay at the top and the
-    // map button and reminders rest against the bottom, with the space between
-    // them. Like the phone layout it never scrolls.
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        physics: const NeverScrollableScrollPhysics(),
-        child: PageContainer(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: (constraints.maxHeight - AppSpacing.xxl * 2).clamp(
-                0.0,
-                double.infinity,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              spacing: AppSpacing.xxl,
-              children: [
-                _campaignsCardOrCTA(),
-                // Drawn at the same scale as the cards above, so the page
-                // keeps the phone design's proportions.
-                UniformScale(
-                  scale: designScaleOf(context),
-                  child: Column(
-                    spacing: AppSpacing.lg,
-                    children: [
-                      const _BrowseCampaignsButton(),
-                      _reminderSection(),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      child: PageContainer(child: _campaignsCardOrCTA()),
     );
   }
 
@@ -171,37 +99,4 @@ class HomeScreen extends StatelessWidget {
       ShareParams(text: text, sharePositionOrigin: origin),
     );
   }
-}
-
-/// Opens the Campaigns tab. Takes the place of DOXA's map button, which is
-/// left out for now.
-class _BrowseCampaignsButton extends StatelessWidget {
-  const _BrowseCampaignsButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return CtaButton(
-      label: AppStrings.of(context).browseCampaigns,
-      leadingIcon: const AppIcon(AppIconName.search),
-      onPressed: () => context.go('/campaigns'),
-    );
-  }
-}
-
-/// The reminder slot: the set-one-up CTA until the user has a reminder, then
-/// nothing — reminders are managed from Settings.
-Widget _reminderSection() {
-  return ValueListenableBuilder<List<PrayerTime>>(
-    valueListenable: app.prayerTimes.state,
-    builder: (context, times, _) {
-      final hasAny = times.isNotEmpty;
-      return hasAny
-          ? const SizedBox.shrink()
-          : CtaButton(
-              label: AppStrings.of(context).setReminder,
-              leadingIcon: const AppIcon(AppIconName.bell),
-              onPressed: () => context.push('/reminders'),
-            );
-    },
-  );
 }

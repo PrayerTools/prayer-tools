@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_prayer_tools/data/db/app_database.dart';
 import 'package:mobile_prayer_tools/models/prayer_time.dart';
+import 'package:mobile_prayer_tools/services/entry_progress.dart';
 
 import 'harness.dart';
 
@@ -157,5 +158,52 @@ void main() {
     await fresh.sync.pull();
     expect(fresh.account.callsOf('mySubscriptions'), isEmpty);
     await fresh.close();
+  });
+
+  test('a personal-start campaign takes the further of the device\'s day '
+      'and the server\'s', () async {
+    await h.campaigns.follow(
+      campaign(slug: 'walk', id: 'c-2', startMode: 'join'),
+    );
+    await h.campaigns.recordPrayed(
+      'pray-paris~walk',
+      1,
+      cadence: 'daily',
+      entries: 40,
+    );
+    Map<String, dynamic> server(int currentEntry) => {
+      'subscriptions': [
+        _site(
+          campaigns: [
+            {
+              'id': 'c-2',
+              'slug': 'walk',
+              'status': 'active',
+              'commitments': [
+                {
+                  ..._commitment('server-walk'),
+                  'campaign_id': 'c-2',
+                  'current_entry': currentEntry,
+                  'advanced_on': '2026-12-05',
+                },
+              ],
+            },
+          ],
+        ),
+      ],
+    };
+    EntryProgress progress() =>
+        h.campaigns.value.bySlug('pray-paris~walk')!.progress;
+    expect(progress().done, 1);
+
+    // Prayed further on the web: the server's day wins.
+    h.account.me = server(4);
+    await h.sync.pull();
+    expect(progress(), const EntryProgress(done: 3, advancedOn: '2026-12-05'));
+
+    // Behind the device: the device's day stays.
+    h.account.me = server(2);
+    await h.sync.pull();
+    expect(progress().done, 3);
   });
 }

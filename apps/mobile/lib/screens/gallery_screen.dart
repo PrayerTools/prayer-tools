@@ -23,6 +23,7 @@ import '../components/inputs/time_field.dart';
 import '../components/inputs/toggle_field.dart';
 import '../components/misc/app_icon.dart';
 import '../components/misc/app_image.dart';
+import '../components/misc/campaign_image.dart';
 import '../components/misc/hyphenated_text.dart';
 import '../components/misc/icon_set.dart';
 import '../components/misc/progress_dots.dart';
@@ -373,13 +374,19 @@ class _GalleryBodyState extends State<_GalleryBody> {
 
   Widget _topNavSection() => Section(
     title: 'Top nav bar',
-    description: 'Centred title + right-aligned settings cog. Back variant.',
+    description:
+        'Centred title + right-aligned feedback button and settings cog. '
+        'Back variant.',
     child: Column(
       children: [
         _framed(
           SizedBox(
             height: kToolbarHeight,
-            child: TopNavBar(context: context, onSettings: () {}),
+            child: TopNavBar(
+              context: context,
+              onSettings: () {},
+              onFeedback: () {},
+            ),
           ),
         ),
         _framed(
@@ -587,8 +594,13 @@ class _GalleryBodyState extends State<_GalleryBody> {
           onToggle: (v) => setState(() => _reminderOn = v),
         ),
         CampaignCard(
-          name: 'The Avar',
-          imageUrl: null,
+          look: const CampaignLook(name: 'The Avar'),
+          onPray: () {},
+          onDetails: () {},
+        ),
+        CampaignCard(
+          look: const CampaignLook(name: 'Ramadan 2027'),
+          startsLabel: 'Starts in 5 days',
           onPray: () {},
           onDetails: () {},
         ),

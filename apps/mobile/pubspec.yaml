@@ -60,6 +60,8 @@ dependencies:
   drift_flutter: ^0.3.1
   http: ^1.6.0
   uuid: ^4.6.0
+  http_parser: ^4.1.2
+  device_info_plus: ^13.3.0
 
 dev_dependencies:
   flutter_test:

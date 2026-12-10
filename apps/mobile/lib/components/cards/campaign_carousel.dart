@@ -7,7 +7,7 @@ import '../../layouts/design_scale.dart';
 import '../../theme/app_spacing.dart';
 import 'add_campaign_card.dart';
 import 'campaign_card.dart';
-import '../../theme/campaign_theme.dart';
+import '../misc/campaign_image.dart';
 import '../../services/campaign_format.dart';
 import '../../services/campaign_names.dart';
 import '../../strings/app_strings.dart';
@@ -53,7 +53,7 @@ class CampaignCarousel extends StatefulWidget {
   /// The "add another" card at the end; none when null.
   final VoidCallback? onAdd;
 
-  bool get _hasAddCard => onAdd != null && groups.length < kMaxCampaigns;
+  bool get _hasAddCard => onAdd != null;
 
   /// Called when the user settles on a group other than the active one — the
   /// home screen makes it the active group.
@@ -305,23 +305,26 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
                           child: _focusable(
                             i,
                             scale,
-                            CampaignTheme(
-                              brand: campaignBrandFor(group.slug),
-                              child: CampaignCard(
+                            CampaignCard(
+                              look: CampaignLook.known(
+                                group.slug,
                                 name: group.name,
                                 imageUrl: group.imageUrl,
-                                logoUrl: knownCampaign(group.slug)?.logoUrl,
-                                brandColor: campaignBrandFor(group.slug),
-                                prayedToday: prayedSlugs.contains(group.slug),
-                                closedLabel: campaignClosedLabel(
-                                  AppStrings.of(context),
-                                  group.serverState,
-                                ),
-                                onPray: _bind(widget.onPray, group),
-                                onRemove: _bind(widget.onRemove, group),
-                                onDetails: _bind(widget.onDetails, group),
-                                onShare: _bind(widget.onShare, group),
                               ),
+                              prayedToday: prayedSlugs.contains(group.slug),
+                              closedLabel: campaignClosedLabel(
+                                AppStrings.of(context),
+                                group.serverState,
+                              ),
+                              startsLabel: campaignStartsLabel(
+                                AppStrings.of(context),
+                                knownCampaign(group.slug),
+                                DateTime.now(),
+                              ),
+                              onPray: _bind(widget.onPray, group),
+                              onRemove: _bind(widget.onRemove, group),
+                              onDetails: _bind(widget.onDetails, group),
+                              onShare: _bind(widget.onShare, group),
                             ),
                           ),
                         ),

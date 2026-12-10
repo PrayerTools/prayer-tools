@@ -114,6 +114,8 @@ One place where a person manages their account and every campaign they pray in.
 - Prayer content as JSON (Tiptap) by site / campaign / day / language, edge-cacheable.
 - "Amen" submissions carry a client-generated id; repeats are ignored, so offline prayers can sync later without double counting.
 - Subscription status so the app can stop reminders for ended campaigns or inactive subscriptions.
+- A `completed` subscription becomes active again only when the app asks with `restart: true`; the person's personal-start commitment then starts again from day 1.
+- Later, with sign-in on several devices: subscriptions and commitments return an `updated_at` bumped by every write; a change sent with an older one gets 409 and the current row (see [2026-09-24-mobile-app.md](2026-09-24-mobile-app.md)).
 - Directory: paginated search over sites that opted in and were approved by a Prayer.Tools operator.
 - Report a site: goes to operators, who can unlist it.
 

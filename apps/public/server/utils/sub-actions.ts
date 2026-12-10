@@ -46,6 +46,7 @@ export async function patchCommitment(tx: Tx, sub: SubscriptionRow, id: string, 
   }
   const rule = parseRuleInput({ ...raw, kind: existing.kind })
   if (!rule || existing.kind !== 'recurring') bad('commitment')
+  if (rule.timezone && !isValidTimezone(rule.timezone)) bad('timezone')
   const campaign = await campaignOf(tx, existing.campaign_id)
   if (validateRuleForCampaign(rule, campaign).length) bad('commitment')
   await updateCommitment(tx, sub, id, {
@@ -53,6 +54,7 @@ export async function patchCommitment(tx: Tx, sub: SubscriptionRow, id: string, 
     days_of_week: rule.days_of_week,
     day_of_month: rule.day_of_month ?? null,
     time: rule.time,
+    ...(rule.timezone ? { timezone: rule.timezone } : {}),
     duration_min: rule.duration_min,
     ...(typeof raw.paused === 'boolean' ? { paused: raw.paused } : {})
   })

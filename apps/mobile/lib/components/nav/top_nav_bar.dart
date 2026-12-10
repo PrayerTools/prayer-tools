@@ -17,6 +17,7 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
     required BuildContext context,
     String? title,
     VoidCallback? onSettings,
+    VoidCallback? onFeedback,
     VoidCallback? onBack,
     VoidCallback? onDebug,
     VoidCallback? onGallery,
@@ -26,6 +27,7 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
     key: key,
     title: title,
     onSettings: onSettings,
+    onFeedback: onFeedback,
     settingsBadge: settingsBadge,
     onBack: onBack,
     onDebug: onDebug,
@@ -35,7 +37,11 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
       context,
       title: title,
       hasLeading: _hasLeading(onBack: onBack, onDebug: onDebug),
-      actionCount: _actionCount(onSettings: onSettings, trailing: trailing),
+      actionCount: _actionCount(
+        onSettings: onSettings,
+        onFeedback: onFeedback,
+        trailing: trailing,
+      ),
     ),
   );
 
@@ -43,6 +49,7 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     required this.title,
     required this.onSettings,
+    required this.onFeedback,
     required this.settingsBadge,
     required this.onBack,
     required this.onDebug,
@@ -53,6 +60,9 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
 
   final String? title;
   final VoidCallback? onSettings;
+
+  /// Opens the feedback sheet. Its button sits just before the settings cog.
+  final VoidCallback? onFeedback;
 
   /// Dots the settings cog when something inside it needs attention —
   /// reminders that can't fire as set. The Reminders tab carried this dot
@@ -78,8 +88,14 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
       onBack != null || (showDevTools && onDebug != null);
 
   /// Kept in step with the [actions] built below.
-  static int _actionCount({VoidCallback? onSettings, Widget? trailing}) =>
-      (trailing != null ? 1 : 0) + (onSettings != null ? 1 : 0);
+  static int _actionCount({
+    VoidCallback? onSettings,
+    VoidCallback? onFeedback,
+    Widget? trailing,
+  }) =>
+      (trailing != null ? 1 : 0) +
+      (onFeedback != null ? 1 : 0) +
+      (onSettings != null ? 1 : 0);
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +124,7 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
                 hasLeading: _hasLeading(onBack: onBack, onDebug: onDebug),
                 actionCount: _actionCount(
                   onSettings: onSettings,
+                  onFeedback: onFeedback,
                   trailing: trailing,
                 ),
               ),
@@ -125,6 +142,12 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
             ),
       actions: [
         ?trailing,
+        if (onFeedback != null)
+          IconButton(
+            icon: AppIcon(AppIconName.chat, color: context.palette.onChrome),
+            tooltip: l10n.feedback,
+            onPressed: onFeedback,
+          ),
         if (onSettings != null)
           IconButton(
             icon: Badge(
