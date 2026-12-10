@@ -69,7 +69,7 @@
     },
     "apps/admin/_layers/core": {
       "name": "@nuxtinator/core",
-      "version": "5.5.0",
+      "version": "5.6.0",
       "dependencies": {
         "@bradenmacdonald/s3-lite-client": "^1.0.0",
         "@nuxtjs/i18n": "^10.6.0",
@@ -118,7 +118,7 @@
     },
     "apps/admin/_layers/feedback": {
       "name": "@nuxtinator/feedback",
-      "version": "2.7.1",
+      "version": "2.8.0",
       "dependencies": {
         "marked": "^18.1.1",
         "zod": "^4.1.8",
@@ -216,7 +216,7 @@
     },
     "apps/admin/_layers/records": {
       "name": "@nuxtinator/records",
-      "version": "0.18.0",
+      "version": "0.20.0",
       "dependencies": {
         "fractional-indexing": "^3.2.0",
       },
@@ -274,7 +274,7 @@
     },
     "apps/admin/_layers/views": {
       "name": "@nuxtinator/views",
-      "version": "0.12.0",
+      "version": "0.12.1",
       "dependencies": {
         "fractional-indexing": "^3.2.0",
       },

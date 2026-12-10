@@ -2,7 +2,7 @@
   "core": {
     "pkg": "@nuxtinator/core",
     "version": "^5",
-    "ref": "@nuxtinator/core@5.5.0",
+    "ref": "@nuxtinator/core@5.6.0",
     "source": "github:Nuxtinator/nuxtinator/layers/core",
     "tagPrefix": "@nuxtinator/core@"
   },
@@ -51,7 +51,7 @@
   "records": {
     "pkg": "@nuxtinator/records",
     "version": "latest",
-    "ref": "@nuxtinator/records@0.18.0",
+    "ref": "@nuxtinator/records@0.20.0",
     "source": "github:Nuxtinator/nuxtinator/layers/records",
     "tagPrefix": "@nuxtinator/records@"
   },
@@ -72,14 +72,14 @@
   "views": {
     "pkg": "@nuxtinator/views",
     "version": "latest",
-    "ref": "@nuxtinator/views@0.12.0",
+    "ref": "@nuxtinator/views@0.12.1",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/views",
     "tagPrefix": "@nuxtinator/views@"
   },
   "feedback": {
     "pkg": "@nuxtinator/feedback",
     "version": "latest",
-    "ref": "@nuxtinator/feedback@2.7.1",
+    "ref": "@nuxtinator/feedback@2.8.0",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/feedback",
     "tagPrefix": "@nuxtinator/feedback@"
   }
