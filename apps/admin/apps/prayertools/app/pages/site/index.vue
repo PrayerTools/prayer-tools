@@ -34,7 +34,7 @@ const phaseText = computed(() => {
   const c = campaign.value
   if (!c) return 'No campaign yet.'
   if (!c.published_at) return `${c.name} is a draft. Finish its setup and publish it to put it on your site.`
-  if (c.start_mode === 'join' && c.status !== 'ended') return `${c.name}: open since ${ptFormatDate(c.start_date)}. Each person starts when they join.`
+  if (c.start_mode === 'join' && c.status === 'active') return c.start_date ? `${c.name}: open since ${ptFormatDate(c.start_date)}. Each person starts when they join.` : `${c.name}: open. Each person starts when they join.`
   if (c.status === 'upcoming') {
     const n = daysUntil(c.start_date!)
     return `${c.name} starts ${ptFormatDate(c.start_date)} (in ${n} ${n === 1 ? 'day' : 'days'}). Signup is open.`
@@ -195,7 +195,7 @@ const linkSections = computed(() => [
         variant="subtle"
         icon="i-lucide-list-todo"
         title="Your site isn't set up yet"
-        description="Pick up where you left off: campaign, address and languages, content, landing page, look and publish."
+        description="Pick up where you left off: landing page, prayer content, About page and publish."
         :actions="[
           { label: 'Continue setup', to: '/site/setup', trailingIcon: 'i-lucide-arrow-right' },
           { label: 'I\'ll use the menus instead', variant: 'ghost', color: 'neutral', onClick: dismissOnboarding }

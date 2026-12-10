@@ -374,6 +374,8 @@ export interface CampaignLanding {
   stories?: boolean
   // A side campaign's chosen stories; absent until it chooses.
   story_ids?: string[]
+  // The About page's standard sections the site hid (ABOUT_PAGE_SECTIONS).
+  about_hidden?: string[]
 }
 
 export interface CampaignShare {

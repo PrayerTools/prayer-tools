@@ -17,7 +17,7 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('YYYY-MM-DD')
 const setupFields = {
   template_key: z.enum(TEMPLATES.map(t => t.key) as [string, ...string[]]).optional()
     .describe('A template pre-fills the setup, e.g. "ramadan" (30 days from a start date). Defaults to "generic".'),
-  start_mode: z.enum(['date', 'join']).optional().describe('"date": everyone starts on start_date. "join": each person\'s day 1 is the day they sign up.'),
+  start_mode: z.enum(['date', 'join']).optional().describe('"date": everyone starts on start_date. "join": each person\'s day 1 is the day they sign up, or start_date when they sign up before it (start_date is optional for "join").'),
   start_date: date.nullable().optional(),
   end_mode: z.enum(['date', 'none', 'days']).optional().describe('"date": ends on end_date. "none": ongoing. "days": each person goes through length_days (join start only).'),
   end_date: date.nullable().optional(),

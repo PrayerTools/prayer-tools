@@ -2,8 +2,9 @@
 // about text, and the About page's text about praying together. No template
 // brings a "why" text. A site shows it until it writes its own, and it is
 // never stored.
-import type { TiptapDoc } from '../db/schema'
+import type { TiptapDoc, TranslatableText } from '../db/schema'
 import { isEmptyDoc, textDoc, tiptapToText } from '../tiptap'
+import { textIn } from '../translatable'
 
 export type TemplateText = 'why' | 'about' | 'together'
 
@@ -196,4 +197,27 @@ export function isTemplateDoc(kind: TemplateText, doc: TiptapDoc | null | undefi
 export function landingDoc(kind: TemplateText, own: Record<string, TiptapDoc> | undefined, templateKey: string | null | undefined, lang: string, defaultLang: string): TiptapDoc | null {
   const written = Object.fromEntries(Object.entries(own ?? {}).filter(([, doc]) => !isEmptyDoc(doc)))
   return written[lang] ?? written[defaultLang] ?? templateDoc(kind, templateKey, lang, defaultLang) ?? Object.values(written)[0] ?? null
+}
+
+// The length of a description drawn from the "why we pray" text: about what search results show.
+export const WHY_DESCRIPTION_LENGTH = 160
+
+// A campaign's description for search results, shared links, the app and the
+// directory, in a language: its own description, else the opening of its "why
+// we pray" text cut at a word, else its subtitle, each as the page shows it.
+// `vars` fill the placeholders the text may use, such as the place.
+export function campaignDescription(
+  c: { description: TranslatableText | null, landing: { why?: Record<string, TiptapDoc>, subtitle?: TranslatableText } | null, template_key: string | null },
+  lang: string,
+  defaultLang: string,
+  vars?: Record<string, string>
+): string {
+  const own = textIn(c.description, lang, defaultLang).trim()
+  if (own) return own
+  const text = tiptapToText(landingDoc('why', c.landing?.why, c.template_key, lang, defaultLang), vars).replace(/\s+/g, ' ').trim()
+  if (!text) return textIn(c.landing?.subtitle ?? null, lang, defaultLang).trim()
+  if (text.length <= WHY_DESCRIPTION_LENGTH) return text
+  const cut = text.slice(0, WHY_DESCRIPTION_LENGTH - 1)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > WHY_DESCRIPTION_LENGTH / 2 ? cut.slice(0, space) : cut).replace(/[\s.,;:!?-]+$/, '')}…`
 }

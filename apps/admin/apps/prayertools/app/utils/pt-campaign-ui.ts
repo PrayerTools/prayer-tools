@@ -61,6 +61,8 @@ export interface PtCampaign extends SetupState {
   ended_at: string | null
   // Null while the campaign is a draft being set up.
   published_at: string | null
+  // The campaign this one relaunches.
+  relaunch_of: string | null
   end_message: TranslatableText | null
   cta: { url?: string, label?: TranslatableText, mode?: 'none' } | null
   landing: CampaignLanding | null
@@ -71,9 +73,20 @@ export interface PtCampaign extends SetupState {
   progress: PtGoalProgress
 }
 
-// The steps of the campaign setup wizard (PtCampaignSetupSteps).
-export const PT_SETUP_STEPS = ['setup', 'languages', 'content', 'look', 'landing', 'publish'] as const
+// The stages of the campaign setup wizard (PtCampaignSetupSteps), in order.
+export const PT_SETUP_STEPS = ['start', 'landing', 'content', 'about', 'publish'] as const
 export type PtSetupStep = typeof PT_SETUP_STEPS[number]
+
+// Positions saved by earlier versions of the wizard, as the stage and stop they now are.
+const PT_SETUP_LEGACY: Record<string, string> = { setup: 'start', languages: 'landing:languages', look: 'landing', links: 'publish' }
+
+// A saved wizard position: the stage, and within the landing page walk-through
+// the stop, written 'landing:why'.
+export function ptParseSetupStep(saved: string | null | undefined): { step: PtSetupStep, stop: string | null } | null {
+  if (!saved) return null
+  const [step, stop] = (PT_SETUP_LEGACY[saved] ?? saved).split(':') as [PtSetupStep, string | undefined]
+  return PT_SETUP_STEPS.includes(step) ? { step, stop: step === 'landing' ? stop ?? null : null } : null
+}
 
 // The last day of a campaign's dates: the day it ended once it has, else its end date.
 export function ptCampaignEnd(c: Pick<PtCampaignSummary, 'end_mode' | 'end_date'> & { ended_at?: string | null, timezone?: string }): string | null {

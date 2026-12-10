@@ -6,9 +6,12 @@ import { goalProgress, prayingNowCached } from '@prayertools/shared/stats'
 import { pickCurrentCampaign } from '@prayertools/shared/setup'
 import { siteSettings, siteUrlFor } from '@prayertools/shared/site'
 import { textIn } from '@prayertools/shared/translatable'
+import { campaignDescription } from '@prayertools/shared/i18n/landing'
+import { placeholderVars } from '@prayertools/shared/content'
+import type { SitePlaceWording } from '@prayertools/shared/place'
 import { brandColor } from '@prayertools/shared/colors'
 import { getLanguage } from '@prayertools/shared/languages'
-import type { CampaignBranding, SiteBranding, TranslatableText } from '@prayertools/shared/db/schema'
+import type { CampaignBranding, SiteBranding } from '@prayertools/shared/db/schema'
 import { useDb } from '../../../../utils/db'
 import { SHORT_CACHE, setCache } from '../../../../utils/request'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
@@ -32,7 +35,7 @@ export default defineEventHandler(async (event) => {
       name: site.name,
       status: row.status,
       url: await siteUrlFor(tx, site.orgId, site.slug),
-      description: textIn(current?.campaign.description as TranslatableText | null, lang, row.default_language),
+      description: current ? campaignDescription(current.campaign as Parameters<typeof campaignDescription>[0], lang, row.default_language, placeholderVars({ siteName: site.name, campaignName: current.campaign.name, lang, place: current.campaign.place_name, placeWording: current.campaign.place_wording as SitePlaceWording | null, peopleGroup: current.campaign.people_group })) : '',
       language: lang,
       default_language: row.default_language,
       languages: row.languages.map(code => ({ code, name: getLanguage(code)?.native ?? code, dir: getLanguage(code)?.dir ?? 'ltr' })),

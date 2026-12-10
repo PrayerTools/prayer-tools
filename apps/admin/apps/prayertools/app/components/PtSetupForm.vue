@@ -4,7 +4,8 @@
 // dates or (unless withLength is false) length, the goal and, unless
 // withCadence is false, the cadence. A
 // template pre-fills them; answers the template fixes are shown but locked,
-// and `dated` (side campaigns) locks a start and an end date.
+// and `dated` (side campaigns) locks a start and an end date. The slot
+// `after-dates` adds a question right after the dates, such as the timezone.
 import { addDays, daysBetween, todayIn } from '@prayertools/shared/dates'
 import { entryNumber } from '@prayertools/shared/schedule'
 import { DEFAULT_GOAL_TARGET, monthlyStartDate } from '@prayertools/shared/setup'
@@ -94,7 +95,6 @@ function setDayCount(days: number | null) {
   dayCount.value = days
   if (days && state.value.start_date) state.value.end_date = addDays(state.value.start_date, days - 1)
 }
-const startToday = computed(() => ptFormatDate(new Date().toISOString().slice(0, 10)))
 // 24/7 coverage is a grid over the campaign's dates, so it needs both, and a
 // grid filled once a month stays empty, so monthly campaigns don't offer it.
 const datedCampaign = computed(() => state.value.start_mode === 'date' && state.value.end_mode === 'date')
@@ -272,10 +272,27 @@ const lengthLabel = computed(() => {
         </div>
       </template>
       <template v-else>
-        <UFormField label="Start">
-          <p class="text-sm">
-            Today, {{ startToday }}. Each person begins at {{ ptUnit(state.cadence) }} 1 when they sign up.
-          </p>
+        <UFormField
+          label="Start date (optional)"
+          :help="`People who sign up before it begin at ${ptUnit(state.cadence)} 1 on this date; anyone who signs up later begins at ${ptUnit(state.cadence)} 1 the day they sign up. Leave it empty to start as soon as the campaign is live.`"
+        >
+          <div class="flex items-center gap-2">
+            <UInput
+              :model-value="state.start_date ?? undefined"
+              type="date"
+              :disabled="!open('start_date')"
+              @update:model-value="(v) => { state.start_date = v ? String(v) : null }"
+            />
+            <UButton
+              v-if="state.start_date && open('start_date')"
+              size="sm"
+              variant="ghost"
+              color="neutral"
+              icon="i-lucide-x"
+              label="Clear"
+              @click="state.start_date = null"
+            />
+          </div>
         </UFormField>
         <UFormField
           v-if="withLength && state.end_mode === 'days'"
@@ -308,6 +325,12 @@ const lengthLabel = computed(() => {
           </div>
         </UFormField>
       </template>
+    </section>
+    <section
+      v-if="$slots['after-dates']"
+      class="py-6 first:pt-0 last:pb-0"
+    >
+      <slot name="after-dates" />
     </section>
     <section class="space-y-4 py-6 first:pt-0 last:pb-0">
       <UFormField

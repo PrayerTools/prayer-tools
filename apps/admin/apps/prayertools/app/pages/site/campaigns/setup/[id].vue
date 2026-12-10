@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// The setup wizard for one campaign: its answers, the site's languages, its
-// prayer content and landing page, then the checklist, a preview and Publish
-// (for a draft).
-import { PT_SETUP_STEPS, type PtCampaign, type PtSetupStep } from '../../../../utils/pt-campaign-ui'
+// The setup wizard for one campaign: its landing page from the top down, its
+// prayer content, About page and link previews, then the checklist, a preview
+// and Publish (for a draft). The stage and the landing page's open question are
+// in the address, so a reload comes back to them.
+import { ptParseSetupStep, type PtCampaign, type PtSetupStep } from '../../../../utils/pt-campaign-ui'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -16,9 +17,11 @@ watch(id, v => select(v), { immediate: true })
 const { data, refresh } = useFetch<{ campaign: PtCampaign }>(() => `/api/pt/campaigns/${id.value}`, { key: computed(() => `pt-campaign-${id.value}`) })
 const campaign = computed(() => data.value?.campaign ?? null)
 
-const step = computed<PtSetupStep>({
-  get: () => PT_SETUP_STEPS.includes(route.query.step as PtSetupStep) ? route.query.step as PtSetupStep : 'content',
-  set: v => router.replace({ query: { ...route.query, step: v } })
+const position = ptParseSetupStep(typeof route.query.step === 'string' ? route.query.step : null)
+const step = ref<PtSetupStep>(!position || position.step === 'start' ? 'landing' : position.step)
+const stop = ref<string | null>(typeof route.query.stop === 'string' ? route.query.stop : position?.stop ?? null)
+watch([step, stop], ([s, at]) => {
+  router.replace({ query: { ...route.query, step: s, stop: s === 'landing' && at ? at : undefined } })
 })
 
 const steps = ref<{ refreshChecklist: () => Promise<void> | undefined } | null>(null)
@@ -44,6 +47,7 @@ async function publish() {
     v-if="campaign && site"
     ref="steps"
     v-model:step="step"
+    v-model:stop="stop"
     :campaign="campaign"
     :reload="refresh"
     publish-label="Publish campaign"

@@ -207,7 +207,7 @@ export async function ptUpdateSite(tx: Transaction<Database>, ctx: TenantContext
   }
   if ('onboarding' in b && b.onboarding && typeof b.onboarding === 'object') {
     const o = b.onboarding as Record<string, unknown>
-    patch.onboarding = jsonb({ step: typeof o.step === 'string' ? o.step.slice(0, 40) : undefined, completed: o.completed === true })
+    patch.onboarding = jsonb({ step: typeof o.step === 'string' ? o.step.slice(0, 80) : undefined, completed: o.completed === true })
   }
   if (Object.keys(patch).length) {
     await tx.updateTable('pt_site').set({ ...patch, updated_at: new Date() } as never).where('org_id', '=', ctx.orgId).execute()

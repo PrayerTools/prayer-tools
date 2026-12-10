@@ -274,7 +274,7 @@ export type PageView =
   // `notify` offers the "notify me" form; `again` is the open run of the same
   // series, shown in its place.
   | { kind: 'between', template: string | null, stats: StatsView | null, endMessage: string, hasGuide: boolean, next: NextStep | null, notify: boolean, again: { campaign: string, path: string } | null }
-  | { kind: 'about', template: string | null, about: string, together: string }
+  | { kind: 'about', template: string | null, about: string, together: string, prayertools: boolean }
   | { kind: 'archived' }
   | { kind: 'not_started', startDate: string }
   // `nextDate`: link to `next` only once the viewer's local date reaches it.

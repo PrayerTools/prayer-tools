@@ -1,14 +1,17 @@
 // The admin landing-page editor shows the site in a frame. Its `pt_edit`
 // token lets the admin origin frame the site (draft or published) and render
-// the editor's unsaved landing page, hero image, color and logo.
+// the editor's unsaved landing page, hero image, color and logo, and the setup
+// wizard's unsaved campaign name, setup answers and site languages.
 import type { H3Event } from 'h3'
-import type { CampaignBranding, CampaignLanding, LandingCustomSection, SiteBranding, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
+import type { Cadence, CampaignBranding, CampaignLanding, EndMode, Goal, LandingCustomSection, SiteBranding, StartMode, TiptapDoc, TranslatableText } from '@prayertools/shared/db/schema'
+import { isIsoDate } from '@prayertools/shared/dates'
+import { isLanguage } from '@prayertools/shared/languages'
 import { editorTokenOrg } from '@prayertools/shared/links'
 import { parseText } from '@prayertools/shared/translatable'
 import { parseHex } from '@prayertools/shared/colors'
 import { videoEmbed } from '@prayertools/shared/video'
 import { EDITABLE_SITE_STRINGS } from '@prayertools/shared/site-strings'
-import { parseStoryIds } from '@prayertools/shared/landing'
+import { parseAboutHidden, parseStoryIds } from '@prayertools/shared/landing'
 import ar from '../../i18n/locales/ar.json'
 import en from '../../i18n/locales/en.json'
 import es from '../../i18n/locales/es.json'
@@ -50,6 +53,23 @@ export interface LandingDraft {
   brand?: SiteBranding
   // The editor's wording for the page language; an empty value means the standard wording.
   strings: Record<string, string>
+  // The campaign's name and setup answers; absent when the editor sends none.
+  campaign?: CampaignDraft
+  // The site's languages and default language.
+  languages?: { languages: string[], default_language: string }
+}
+
+export interface CampaignDraft {
+  name?: string
+  start_mode?: StartMode
+  start_date?: string | null
+  end_mode?: EndMode
+  end_date?: string | null
+  length_days?: number | null
+  goal?: Goal
+  goal_target?: number | null
+  cadence?: Cadence
+  track_time?: boolean
 }
 
 export function editorAccess(event: H3Event, orgId: string): boolean {
@@ -150,13 +170,58 @@ export function parseLandingDraft(input: unknown): LandingDraft {
       order: Array.isArray(l.order) ? (l.order as unknown[]).filter((s): s is string => typeof s === 'string') : undefined,
       custom,
       stories: typeof l.stories === 'boolean' ? l.stories : undefined,
-      story_ids: parseStoryIds(l.story_ids)
+      story_ids: parseStoryIds(l.story_ids),
+      about_hidden: parseAboutHidden(l.about_hidden)
     },
     description: parseText(b.description),
     branding: parseHero(b.branding),
     brand: parseBrand(b.brand),
-    strings: parseStrings(b.strings)
+    strings: parseStrings(b.strings),
+    campaign: parseCampaign(b.campaign),
+    languages: parseLanguages(b.languages)
   }
+}
+
+function oneOf<T extends string>(v: unknown, values: readonly T[]): T | undefined {
+  return values.includes(v as T) ? v as T : undefined
+}
+
+function count(v: unknown): number | null | undefined {
+  if (v === null) return null
+  return typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= 1_000_000 ? v : undefined
+}
+
+function date(v: unknown): string | null | undefined {
+  if (v === null) return null
+  return isIsoDate(v) ? v : undefined
+}
+
+function parseCampaign(input: unknown): CampaignDraft | undefined {
+  if (!input || typeof input !== 'object') return undefined
+  const c = input as Record<string, unknown>
+  const name = typeof c.name === 'string' && c.name.trim().length >= 2 ? c.name.trim().slice(0, 120) : undefined
+  const out: CampaignDraft = {
+    name,
+    start_mode: oneOf(c.start_mode, ['date', 'join'] as const),
+    start_date: date(c.start_date),
+    end_mode: oneOf(c.end_mode, ['date', 'none', 'days'] as const),
+    end_date: date(c.end_date),
+    length_days: count(c.length_days),
+    goal: oneOf(c.goal, ['people', 'prayer_time', 'coverage'] as const),
+    goal_target: count(c.goal_target),
+    cadence: oneOf(c.cadence, ['daily', 'weekly', 'monthly'] as const),
+    track_time: typeof c.track_time === 'boolean' ? c.track_time : undefined
+  }
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as CampaignDraft
+}
+
+function parseLanguages(input: unknown): LandingDraft['languages'] {
+  if (!input || typeof input !== 'object') return undefined
+  const l = input as Record<string, unknown>
+  const languages = Array.isArray(l.languages) ? [...new Set((l.languages as unknown[]).filter(isLanguage))].slice(0, 40) : []
+  if (!languages.length) return undefined
+  const def = isLanguage(l.default_language) && languages.includes(l.default_language) ? l.default_language : languages[0]!
+  return { languages, default_language: def }
 }
 
 function parseStrings(input: unknown): Record<string, string> {

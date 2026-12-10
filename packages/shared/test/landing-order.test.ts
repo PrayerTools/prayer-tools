@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { expandHiddenCustom, isHideableSection, isSectionHidden, landingOrder, storedLandingOrder, visibleSections } from '../src/landing'
+import { expandHiddenCustom, isHideableSection, isSectionHidden, landingOrder, parseAboutHidden, storedLandingOrder, visibleSections } from '../src/landing'
 
 const all = { hasStories: true, hasWhy: true, hasAbout: true, appAvailable: true, hasCustom: () => true }
 const custom = [{ id: 'a' }, { id: 'b' }]
@@ -81,5 +81,15 @@ describe('landing section visibility', () => {
     expect(isHideableSection('custom:a', [])).toBe(false)
     expect(isHideableSection('signup', [])).toBe(false)
     expect(isHideableSection('top', [])).toBe(false)
+  })
+})
+
+describe('parseAboutHidden', () => {
+  it('keeps the About page sections it knows, in their order', () => {
+    expect(parseAboutHidden(['prayertools', 'nope', 'together', 'together'])).toEqual(['together', 'prayertools'])
+  })
+  it('is undefined for nothing hidden or not a list', () => {
+    expect(parseAboutHidden([])).toBeUndefined()
+    expect(parseAboutHidden('together')).toBeUndefined()
   })
 })

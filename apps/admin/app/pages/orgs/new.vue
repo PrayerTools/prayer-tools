@@ -52,7 +52,7 @@ const slugMessage = computed(() => {
 const slugOk = computed(() => !!slugState.value?.available && slugState.value.slug === form.slug && !errors.value.slug)
 
 const introCards = computed(() => [
-  { icon: 'i-lucide-globe', title: 'Its own website', text: `At your-site.${meta.value?.siteBaseHost ?? 'prayer.tools'} (or your own domain), in the languages you choose.` },
+  { icon: 'i-lucide-globe', title: 'Its own website', text: `At your-site.${meta.value?.siteBaseHost ?? 'prayer.tools'}, in the languages you choose.` },
   { icon: 'i-lucide-bell-ring', title: 'People sign up to pray', text: 'They choose when to be reminded and get an email (or app notification) at that time.' },
   { icon: 'i-lucide-book-open', title: 'Daily prayer content', text: 'Guided prayers from our libraries, which you can use as they are or adapt, or your own.' },
   { icon: 'i-lucide-chart-line', title: 'You see it grow', text: 'People signed up, prayer time and coverage, and stories from those praying.' }

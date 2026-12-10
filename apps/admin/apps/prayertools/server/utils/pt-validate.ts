@@ -1,7 +1,7 @@
 import type { TranslatableText, LandingCustomSection, CampaignBranding, CampaignEmailText, CampaignLanding, CampaignShare, ImageCrop, SiteBranding, SiteEmailIdentity, TiptapDoc } from '@prayertools/shared/db/schema'
 import { parseText } from '@prayertools/shared/translatable'
 import { parseHex } from '@prayertools/shared/colors'
-import { isHideableSection, parseStoryIds, storedLandingOrder } from '@prayertools/shared/landing'
+import { isHideableSection, parseAboutHidden, parseStoryIds, storedLandingOrder } from '@prayertools/shared/landing'
 import { videoEmbed } from '@prayertools/shared/video'
 import { isEmptyDoc } from '@prayertools/shared/tiptap'
 import { PLATFORM_NAME, cleanSenderName, isPlatformName, senderLocalError } from '@prayertools/shared/site-names'
@@ -127,7 +127,7 @@ export function ptLanding(input: unknown): CampaignLanding {
   }
   const customIds = custom.map(s => s.id)
   const hidden = Array.isArray(l.hidden) ? (l.hidden as unknown[]).filter((s): s is string => typeof s === 'string' && isHideableSection(s, customIds)) : undefined
-  return clean({ subtitle: parseText(l.subtitle) ?? undefined, why, about, together, hidden, order: storedLandingOrder(l.order, customIds), custom, stories: typeof l.stories === 'boolean' ? l.stories : undefined, story_ids: parseStoryIds(l.story_ids) })
+  return clean({ subtitle: parseText(l.subtitle) ?? undefined, why, about, together, hidden, order: storedLandingOrder(l.order, customIds), custom, stories: typeof l.stories === 'boolean' ? l.stories : undefined, story_ids: parseStoryIds(l.story_ids), about_hidden: parseAboutHidden(l.about_hidden) })
 }
 
 export function ptShare(input: unknown): CampaignShare {

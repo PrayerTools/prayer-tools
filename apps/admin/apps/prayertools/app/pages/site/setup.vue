@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Onboarding, continued on the draft site: the campaign setup wizard for the
-// site's first campaign, ending in publishing the site. The current step is
-// saved on the site, so setup can be resumed.
-import { PT_SETUP_STEPS, type PtCampaign, type PtSetupStep } from '../../utils/pt-campaign-ui'
+// site's first campaign, ending in publishing the site. Where the champion is
+// in the wizard is saved on the site, so setup can be resumed.
+import { ptParseSetupStep, type PtCampaign, type PtSetupStep } from '../../utils/pt-campaign-ui'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -12,15 +12,23 @@ const route = useRoute()
 const slug = computed(() => String(route.params.orgSlug))
 const campaign = computed(() => (site.value?.currentCampaign ?? null) as PtCampaign | null)
 
-const step = ref<PtSetupStep>('setup')
+const step = ref<PtSetupStep>('start')
+const stop = ref<string | null>(null)
+const restored = ref(false)
 watch(site, (s) => {
-  const saved = s?.site.onboarding?.step as PtSetupStep | undefined
-  if (saved && PT_SETUP_STEPS.includes(saved) && step.value === 'setup') step.value = saved
+  if (!s || restored.value) return
+  const saved = ptParseSetupStep(s.site.onboarding?.step)
+  if (saved) {
+    step.value = saved.step
+    stop.value = saved.stop
+  }
+  if (step.value === 'start' && s.currentCampaign) step.value = 'landing'
+  restored.value = true
 }, { immediate: true })
-function go(next: PtSetupStep) {
-  step.value = next
-  $fetch('/api/pt/site', { method: 'PATCH', body: { onboarding: { step: next } } }).catch(() => {})
-}
+watch([step, stop], ([next, at]) => {
+  if (!restored.value) return
+  $fetch('/api/pt/site', { method: 'PATCH', body: { onboarding: { step: next === 'landing' && at ? `landing:${at}` : next } } }).catch(() => {})
+})
 
 const steps = ref<{ refreshChecklist: () => Promise<void> | undefined } | null>(null)
 const publishing = ref(false)
@@ -42,15 +50,16 @@ async function publish() {
 
 <template>
   <PtCampaignSetupSteps
+    v-if="restored"
     ref="steps"
-    :step="step"
+    v-model:step="step"
+    v-model:stop="stop"
     :campaign="campaign"
     :reload="refreshSite"
     onboarding
     publish-label="Publish site"
     :may-publish="can('pt.site.manage')"
     :publishing="publishing"
-    @update:step="go"
     @publish="publish"
   >
     <template #header>

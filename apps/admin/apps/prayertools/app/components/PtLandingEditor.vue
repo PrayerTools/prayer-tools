@@ -8,7 +8,13 @@
 // changes as they are made, and they save on their own. With `continueLabel`
 // (the setup wizard), one section is open at a time and the rest show as their
 // headings: Done ticks the open one and opens the next, and a button saves
-// what is still waiting and moves on. It edits one campaign's landing page and hero image;
+// what is still waiting and moves on. In the wizard the top section is two
+// stops, the header image and the subtitle, and the wizard's own `stops` (such
+// as the campaign name or the color) sit among the sections, each written in
+// the slot `stop-<target>`; a stop named for a section, such as the signup
+// section, adds its questions to it. `previewExtra` adds the wizard's unsaved answers to the preview,
+// and the preview outlines the part of the page the open stop changes.
+// It edits one campaign's landing page and hero image;
 // section headings and standard text are the site's, shared by all campaigns.
 // The color, logo, link-preview description and the About page's text about
 // praying together are edited in PtLookEditor; saving here keeps that text.
@@ -20,9 +26,20 @@ import { isTemplateDoc, templateDoc, type TemplateText } from '@prayertools/shar
 import { LANDING_STORY_LIMIT, customSectionId, customSectionKey, expandHiddenCustom, isSectionHidden, landingOrder, storedLandingOrder } from '@prayertools/shared/landing'
 import { videoEmbed } from '@prayertools/shared/video'
 import { campaignSegment, campaignUrl } from '@prayertools/shared/campaigns'
+import type { PtLandingStop } from '../utils/pt-landing-ui'
 
-const props = defineProps<{ campaignId: string, continueLabel?: string, focus?: string }>()
-const emit = defineEmits<{ continue: [] }>()
+const props = defineProps<{
+  campaignId: string
+  continueLabel?: string
+  focus?: string
+  stops?: PtLandingStop[]
+  previewExtra?: Record<string, unknown>
+  // Stops that start ticked, such as the site's color on its second campaign.
+  doneTargets?: string[]
+  // Why the wizard can't move on yet.
+  continueBlocked?: string
+}>()
+const emit = defineEmits<{ continue: [], open: [target: string], done: [targets: string[]] }>()
 
 interface CustomSection {
   id: string
@@ -85,6 +102,8 @@ const stories = ref(true)
 const storyIds = ref<string[] | undefined>()
 const custom = ref<CustomSection[]>([])
 const subtitle = ref<TranslatableText | null>(null)
+// The About page's hidden sections, edited in PtLookEditor and kept as they are here.
+const aboutHidden = ref<string[] | undefined>()
 const openIds = ref<string[]>([])
 watch(source, (src) => {
   const s = site.value
@@ -98,6 +117,7 @@ watch(source, (src) => {
   storyIds.value = src.landing.story_ids ? [...src.landing.story_ids] : undefined
   custom.value = JSON.parse(JSON.stringify(src.landing.custom ?? []))
   subtitle.value = src.landing.subtitle ?? null
+  aboutHidden.value = src.landing.about_hidden
   openIds.value = custom.value.filter(c => !c.heading.values[s.site.default_language]).map(c => c.id)
 }, { immediate: true })
 
@@ -177,6 +197,7 @@ watch([strings, site], () => {
 const standardWording = ref<Record<string, Record<string, string>>>({})
 function onPreviewDefaults(defaults: Record<string, string>) {
   standardWording.value = { ...standardWording.value, [lang.value]: defaults }
+  onPreviewReady()
 }
 function textValue(key: string) {
   return wording.value[lang.value]?.[key] ?? standardWording.value[lang.value]?.[key] ?? ''
@@ -216,21 +237,58 @@ const customIds = computed(() => custom.value.map(c => c.id))
 const pageOrder = computed(() => landingOrder(order.value, customIds.value))
 // The rows of the editor: the top section, then the page's order. A custom
 // section's row is `custom:<id>` and carries the section.
-const sections = computed(() => ['top', ...pageOrder.value].map((key, i, all) => {
+interface Row {
+  key: string
+  // The id of the row's element and of the selection: 'why', 'custom-<id>', or a stop's target.
+  target: string
+  custom?: CustomSection
+  stop?: PtLandingStop
+  title: string
+  description?: string
+  icon: string
+  required: boolean
+  // A wizard question rather than a section of its own: no show switch.
+  question?: boolean
+  move?: { up: boolean, down: boolean }
+  // What the preview outlines while the row is selected.
+  focus: { section: string, id?: string, part?: string }
+}
+const sectionRows = computed<Row[]>(() => ['top', ...pageOrder.value].map((key, i, all) => {
   const id = customSectionId(key)
   const section = id === null ? undefined : custom.value.find(c => c.id === id)
   return {
     key,
-    // The id of the row's element and of the selection: 'why', or 'custom-<id>'.
     target: section ? `custom-${section.id}` : key,
     custom: section,
     ...ptLandingSectionInfo(section ? 'custom' : key),
     ...(key === 'stories' && side.value ? { description: 'Stories from people who prayed, ones you choose for this campaign.' } : {}),
     title: section ? section.heading.values[site.value?.site.default_language ?? ''] || 'New section' : sectionTitle(key),
     required: !section && !(meta.value?.landing.hideable ?? []).includes(key),
-    move: key === 'top' || !canWrite.value ? undefined : { up: i > 1, down: i < all.length - 1 }
+    move: key === 'top' || !canWrite.value ? undefined : { up: i > 1, down: i < all.length - 1 },
+    focus: section ? { section: 'custom', id: section.id } : { section: key }
   }
 }))
+// The wizard asks the top section as two stops, and its own stops among the sections.
+const sections = computed<Row[]>(() => {
+  if (!wizard.value) return sectionRows.value
+  const rows = sectionRows.value.flatMap((r): Row[] => r.key !== 'top'
+    ? [r]
+    : [
+        { ...r, key: 'top-image', target: 'top-image', question: true, title: 'Header image', description: 'The picture at the top of the page, behind the campaign name.', icon: 'i-lucide-image' },
+        { ...r, key: 'top-subtitle', target: 'top-subtitle', question: true, title: 'Subtitle', description: 'Optional. A sentence under the campaign name.', icon: 'i-lucide-text', focus: { section: 'top', part: 'subtitle' } }
+      ])
+  for (const stop of props.stops ?? []) {
+    const section = rows.findIndex(r => r.target === stop.target)
+    if (section >= 0) {
+      rows[section] = { ...rows[section]!, stop }
+      continue
+    }
+    const row: Row = { key: stop.target, target: stop.target, stop, question: true, title: stop.title ?? stop.target, description: stop.description, icon: stop.icon ?? 'i-lucide-circle-help', required: true, focus: stop.focus }
+    const at = stop.after ? rows.findIndex(r => r.target === stop.after) + 1 : 0
+    rows.splice(at, 0, row)
+  }
+  return rows
+})
 // The stories section shows only when it is not hidden and the stories flag is on.
 function isShown(key: string) {
   return !isSectionHidden(hidden.value, key) && (key !== 'stories' || stories.value)
@@ -402,14 +460,19 @@ function setOpen(id: string, open: boolean) {
   openIds.value = open ? [...new Set([...openIds.value, id])] : openIds.value.filter(x => x !== id)
 }
 
-// In the wizard one section is open (by target: 'why', or 'custom-<id>'); Done ticks it and opens the next.
+// In the wizard one row is open (by target: 'why', 'custom-<id>' or a stop's); Done ticks it and opens the next.
 const wizard = computed(() => !!props.continueLabel)
-const activeTarget = ref<string | null>(props.continueLabel ? props.focus ?? 'top' : null)
-const doneTargets = ref<string[]>([])
+// The wizard's rows for what the checklist or a click on the preview names: the top section is the header image.
+const wizardTarget = (target: string) => target === 'top' || target === 'image' ? 'top-image' : target
+const activeTarget = ref<string | null>(props.continueLabel ? wizardTarget(props.focus ?? props.stops?.[0]?.target ?? 'top') : null)
+const doneTargets = ref<string[]>([...(props.doneTargets ?? [])])
+watch(activeTarget, (t) => {
+  if (t) emit('open', t)
+})
+watch(doneTargets, t => emit('done', t))
 function selectTarget(target: string) {
-  const id = target.startsWith('custom-') ? target.slice('custom-'.length) : null
-  if (id) select('custom', id)
-  else select(target)
+  const row = sections.value.find(r => r.target === target)
+  if (row) selectRow(row)
 }
 function openSection(target: string) {
   if (activeTarget.value === target) return
@@ -418,7 +481,17 @@ function openSection(target: string) {
   // Scrolls once the sections have finished growing and shrinking (300 ms), so it lands where the section ends up.
   setTimeout(() => document.getElementById(`pt-ed-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 320)
 }
-function finishSection(target: string) {
+const finishing = ref<string | null>(null)
+async function finishSection(target: string) {
+  const stop = sections.value.find(r => r.target === target)?.stop
+  if (stop?.done) {
+    finishing.value = target
+    try {
+      if (!await stop.done()) return
+    } finally {
+      finishing.value = null
+    }
+  }
   if (!doneTargets.value.includes(target)) doneTargets.value = [...doneTargets.value, target]
   const targets = sections.value.map(x => x.target)
   const following = targets.slice(targets.indexOf(target) + 1).find(t => !doneTargets.value.includes(t)) ?? targets.find(t => !doneTargets.value.includes(t))
@@ -482,8 +555,8 @@ async function uploadVideo(e: Event) {
   }
 }
 
-const draft = computed(() => ({ landing: { subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value }, description: source.value?.description ?? null, branding: hero.value, strings: wording.value[lang.value] ?? {} }))
-const preview = ref<{ focus: (section: string, id?: string, afterRender?: boolean) => void, reload: () => void }>()
+const draft = computed(() => ({ ...props.previewExtra, landing: { subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value, about_hidden: aboutHidden.value }, description: source.value?.description ?? null, branding: hero.value, strings: wording.value[lang.value] ?? {} }))
+const preview = ref<{ focus: (section: string, id?: string, afterRender?: boolean, part?: string) => void, reload: () => void }>()
 
 // The selected section ('why', or 'custom-<id>' for one custom section) stays
 // highlighted here and in the preview until another one is chosen.
@@ -494,22 +567,40 @@ function select(section: string, id?: string) {
   selected.value = target
   preview.value?.focus(section, id)
 }
-// `focus` names a section to select and scroll to once the page is loaded.
+function selectRow(row: Row) {
+  if (selected.value === row.target) return
+  selected.value = row.target
+  preview.value?.focus(row.focus.section, row.focus.id, false, row.focus.part)
+}
+// `focus` names a section to select and scroll to once the page is loaded. In
+// the wizard the rows before it count as done, as when setup is resumed.
 watch(source, async (s, before) => {
-  if (!s || before || !props.focus) return
-  selected.value = props.focus
+  if (!s || before) return
+  if (wizard.value && activeTarget.value) {
+    const targets = sections.value.map(r => r.target)
+    doneTargets.value = [...new Set([...doneTargets.value, ...targets.slice(0, Math.max(0, targets.indexOf(activeTarget.value)))])]
+  }
+  const target = wizard.value ? activeTarget.value : props.focus
+  if (!target) return
+  const row = sections.value.find(r => r.target === target)
+  selected.value = target
   await nextTick()
-  preview.value?.focus(props.focus, undefined, true)
-  document.getElementById(`pt-ed-${props.focus}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  if (row) preview.value?.focus(row.focus.section, row.focus.id, true, row.focus.part)
+  document.getElementById(`pt-ed-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }, { immediate: true })
 function onPreviewSelect(section: string, id?: string) {
   if (id && !openIds.value.includes(id)) openIds.value = [...openIds.value, id]
-  selected.value = id ? `custom-${id}` : section
+  selected.value = id ? `custom-${id}` : wizard.value ? wizardTarget(section) : section
   if (wizard.value) activeTarget.value = selected.value
   nextTick(() => document.getElementById(`pt-ed-${selected.value}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
+// A frame that has just loaded outlines the selected row again.
+function onPreviewReady() {
+  const row = sections.value.find(r => r.target === selected.value)
+  if (row) preview.value?.focus(row.focus.section, row.focus.id, false, row.focus.part)
+}
 
-const landingValue = () => ({ subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value })
+const landingValue = () => ({ subtitle: subtitle.value, why: why.value, about: about.value, together: together.value, hidden: hidden.value, order: order.value, stories: stories.value, story_ids: storyIds.value, custom: custom.value, about_hidden: aboutHidden.value })
 // Saved without refetching, so what is typed while a save runs stays.
 async function persist() {
   if (canWrite.value) await $fetch(`/api/pt/campaigns/${props.campaignId}`, { method: 'PATCH', body: { landing: landingValue(), branding: hero.value } })
@@ -609,13 +700,13 @@ async function translateText(kind: TemplateText) {
             :description="s.description"
             :icon="s.icon"
             :selected="selected === s.target"
-            :shown="s.required ? null : isShown(s.key)"
+            :shown="s.question ? undefined : s.required ? null : isShown(s.key)"
             :can-toggle="canWrite"
             :move="s.move"
             :open="wizard ? activeTarget === s.target : s.custom ? openIds.includes(s.custom.id) : undefined"
             :collapsed="dragging"
             :done="doneTargets.includes(s.target)"
-            @select="s.custom ? select('custom', s.custom.id) : select(s.key)"
+            @select="selectRow(s)"
             @activate="wizard && openSection(s.target)"
             @update:shown="(v: boolean) => setShown(s.key, v)"
             @update:open="(v: boolean) => wizard ? (v ? openSection(s.target) : activeTarget = null) : s.custom && setOpen(s.custom.id, v)"
@@ -643,6 +734,12 @@ async function translateText(kind: TemplateText) {
               />
             </template>
             <template #default>
+              <div
+                v-if="s.stop"
+                class="space-y-4"
+              >
+                <slot :name="`stop-${s.target}`" />
+              </div>
               <div
                 v-if="PT_LANDING_TEXT_FIELDS[s.key]"
                 class="space-y-3"
@@ -684,9 +781,9 @@ async function translateText(kind: TemplateText) {
                 </UFormField>
               </div>
 
-              <template v-if="s.key === 'top'">
+              <template v-if="s.key === 'top' || s.key === 'top-image' || s.key === 'top-subtitle'">
                 <div class="space-y-4">
-                  <UFormField>
+                  <UFormField v-if="s.key !== 'top-subtitle'">
                     <template #label>
                       Hero image <InfoTip text="Shown behind the top of this campaign's page, tinted with your color. The boxes show what wide screens and phones show; drag over the picture to move them." />
                     </template>
@@ -731,7 +828,7 @@ async function translateText(kind: TemplateText) {
                       </div>
                     </div>
                   </UFormField>
-                  <template v-if="hero.image_url">
+                  <template v-if="hero.image_url && s.key !== 'top-subtitle'">
                     <USwitch
                       :model-value="hero.tint !== false"
                       :disabled="!canWrite"
@@ -759,6 +856,7 @@ async function translateText(kind: TemplateText) {
                     </template>
                   </template>
                   <PtTranslatableInput
+                    v-if="s.key !== 'top-image'"
                     v-model="subtitle"
                     :languages="site.site.languages"
                     :default-language="site.site.default_language"
@@ -796,6 +894,12 @@ async function translateText(kind: TemplateText) {
                 </p>
               </div>
 
+              <p
+                v-else-if="s.key === 'goal' && wizard"
+                class="text-sm text-(--ui-text-muted)"
+              >
+                Shows your goal and how close you are to it. You choose the goal with the signup form, further down.
+              </p>
               <div
                 v-else-if="s.key === 'about'"
                 class="space-y-3"
@@ -1025,7 +1129,7 @@ async function translateText(kind: TemplateText) {
                 v-else-if="s.key === 'signup' && continueLabel"
                 class="text-sm text-(--ui-text-muted)"
               >
-                You can change the signup form's questions once the campaign is published, under Landing page › Signup form.
+                You can add your own questions to the signup form once the campaign is published, under Landing page › Signup form.
               </p>
               <ULink
                 v-else-if="s.key === 'signup'"
@@ -1040,10 +1144,23 @@ async function translateText(kind: TemplateText) {
               </ULink>
               <div
                 v-if="wizard"
-                class="flex justify-end"
+                class="flex items-center justify-end gap-3"
               >
+                <PtAutosaveStatus
+                  v-if="s.stop?.saving"
+                  :status="s.stop.saving.status"
+                  :error="s.stop.saving.error"
+                  class="me-auto"
+                  @retry="s.stop.saving.retry"
+                />
+                <span
+                  v-if="s.stop?.blocked"
+                  class="text-sm text-(--ui-text-muted)"
+                >{{ s.stop.blocked }}</span>
                 <UButton
                   label="Done"
+                  :loading="finishing === s.target"
+                  :disabled="!!s.stop?.blocked"
                   @click.stop="finishSection(s.target)"
                 />
               </div>
@@ -1073,9 +1190,16 @@ async function translateText(kind: TemplateText) {
             size="lg"
             trailing-icon="i-lucide-arrow-right"
             :loading="continuing"
+            :disabled="!!continueBlocked"
             @click="next"
           />
         </div>
+        <p
+          v-if="continueLabel && continueBlocked"
+          class="text-end text-sm text-(--ui-text-muted)"
+        >
+          {{ continueBlocked }}
+        </p>
       </div>
 
       <PtLandingPreview

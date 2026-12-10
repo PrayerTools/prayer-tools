@@ -4,12 +4,15 @@
 // each library that has one in place of the previous run's. A main campaign shows at the
 // site's address, one at a time; a side campaign runs beside it on fixed
 // dates at its own address. Its place and people group start as the current
-// campaign's (or, for a relaunch, the previous one's). How often there is new
-// content, and a personal-start campaign's length, are chosen in its setup
-// steps. It can also start from one of the champion's own templates.
+// campaign's (or, for a relaunch, the previous one's). A new campaign is
+// "How do you want to start?" (a template, one of the champion's own, or
+// blank) and then the setup wizard, which asks the rest; its dates are the
+// template's, or start tomorrow, and are asked here only when they would
+// overlap another main campaign. A relaunch asks its answers here.
 import { applyTemplate, offeredTemplates, overlappingCampaign } from '@prayertools/shared/setup'
 import { todayIn } from '@prayertools/shared/dates'
 import type { PtCampaign } from '../../../utils/pt-campaign-ui'
+import type { PtPersonalTemplateOption } from '../../../composables/usePtCampaignDraft'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -21,7 +24,25 @@ const toast = usePtToast()
 const { data: previous } = useFetch<{ campaign: PtCampaign }>(() => `/api/pt/campaigns/${relaunchOf.value}`, { immediate: !!relaunchOf.value, key: `pt-relaunch-${relaunchOf.value}` })
 
 const kind = ref<'side' | null>(route.query.kind === 'side' ? 'side' : null)
-const { draft, fillFrom, chooseTemplate, choosePersonalTemplate, toBody } = usePtCampaignDraft({ relaunch: () => !!relaunchOf.value })
+const { draft, fillFrom, chooseTemplate, choosePersonalTemplate, fillStartingDates, toBody } = usePtCampaignDraft({ relaunch: () => !!relaunchOf.value })
+// Each template choice starts from that template's dates, not the last one's.
+function startFrom(key: string) {
+  draft.value.setup = { ...draft.value.setup, start_date: null, end_date: null }
+  chooseTemplate(key)
+  datedForSide()
+  fillStartingDates()
+}
+function startFromPersonal(t: PtPersonalTemplateOption) {
+  choosePersonalTemplate(t)
+  datedForSide()
+  fillStartingDates()
+}
+// A side campaign runs on dates, so one that would start when each person joins gets dates.
+function datedForSide() {
+  if (relaunchOf.value || kind.value !== 'side' || draft.value.setup.start_mode === 'date') return
+  draft.value.setup = { ...draft.value.setup, start_mode: 'date', end_mode: 'date', start_date: null, end_date: null, length_days: null }
+  fillStartingDates()
+}
 watch(previous, (p) => {
   const c = p?.campaign
   if (!c) return
@@ -82,8 +103,9 @@ watch([site, meta, existing], ([s, m, e]) => {
   draft.value.peopleGroup = current?.people_group ?? ''
   draft.value.placeWording = { ...current?.place_wording }
   const template = current?.template_key && offeredTemplates(todayIn(s.site.timezone)).includes(current.template_key) ? current.template_key : 'generic'
-  chooseTemplate(kind.value === 'side' ? 'generic' : template)
+  startFrom(kind.value === 'side' ? 'generic' : template)
 }, { immediate: true })
+watch(kind, datedForSide)
 const kindItems = [
   { value: 'main', label: 'Main campaign', description: 'Shows at your site\'s address. A site runs one main campaign at a time.' },
   { value: 'side', label: 'Side campaign', description: 'Runs alongside your main campaign at its own address, with its own landing page and dates. Your home page links to it while it runs.' }
@@ -97,7 +119,13 @@ const saving = ref(false)
 async function create() {
   saving.value = true
   try {
-    const body: Record<string, unknown> = { ...toBody(), kind: kind.value }
+    const { goal, ...answers } = toBody()
+    // A new campaign's goal is chosen in the setup wizard; until then it is the template's.
+    const body: Record<string, unknown> = { ...answers, ...(goal ? { goal } : {}), kind: kind.value }
+    if (!relaunchOf.value) {
+      delete body.name
+      if (draft.value.name.trim().length >= 2) body.name = draft.value.name.trim()
+    }
     if (relaunchOf.value) body.relaunchOf = relaunchOf.value
     const replaced = offers.value.filter(o => editionChoice.value[o.siteLibraryId] !== KEEP_EDITION).map(o => [o.siteLibraryId, o.newest.id])
     if (replaced.length) body.editions = Object.fromEntries(replaced)
@@ -203,16 +231,46 @@ async function create() {
           </div>
         </UFormField>
         <PtCampaignFields
+          v-if="relaunchOf"
           v-model="draft"
-          :with-template="!relaunchOf"
-          :with-personal="!relaunchOf"
           :with-cadence="false"
           :with-length="false"
           :dated="kind === 'side'"
           :languages="site?.site.languages"
-          @choose="chooseTemplate"
-          @choose-personal="choosePersonalTemplate"
         />
+        <template v-else>
+          <PtTemplateChoice
+            v-model="draft.templateKey"
+            v-model:personal="draft.personalTemplateId"
+            :timezone="draft.timezone"
+            :chosen="draft.templateChosen"
+            with-personal
+            @choose="startFrom"
+            @choose-personal="startFromPersonal"
+          />
+          <div
+            v-if="clash && draft.setup.start_mode === 'date'"
+            class="grid gap-4 sm:grid-cols-2"
+          >
+            <UFormField label="Start date">
+              <UInput
+                v-model="draft.setup.start_date"
+                type="date"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField
+              v-if="draft.setup.end_mode === 'date'"
+              label="End date"
+            >
+              <UInput
+                v-model="draft.setup.end_date"
+                type="date"
+                class="w-full"
+              />
+            </UFormField>
+          </div>
+        </template>
       </div>
       <template #footer>
         <div class="flex items-center justify-end gap-3 flex-wrap">
@@ -226,11 +284,12 @@ async function create() {
             </template>
           </p>
           <UButton
-            :icon="relaunchOf ? 'i-lucide-rotate-ccw' : 'i-lucide-plus'"
-            :label="relaunchOf ? 'Relaunch' : 'Create campaign'"
+            :icon="relaunchOf ? 'i-lucide-rotate-ccw' : undefined"
+            :trailing-icon="relaunchOf ? undefined : 'i-lucide-arrow-right'"
+            :label="relaunchOf ? 'Relaunch' : 'Continue'"
             size="lg"
             :loading="saving"
-            :disabled="draft.name.trim().length < 2 || !draft.setup.goal || !!clash || (kind === 'side' && !relaunchOf && (!draft.setup.start_date || !draft.setup.end_date))"
+            :disabled="relaunchOf ? draft.name.trim().length < 2 || !draft.setup.goal || !!clash : !draft.templateChosen || !!clash"
             @click="create"
           />
         </div>

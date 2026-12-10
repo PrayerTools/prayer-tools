@@ -115,7 +115,7 @@ export async function createCampaign(env: TestEnv, orgId: string, o: CampaignOpt
     slug: `c${uid()}`,
     name: o.name ?? 'Test campaign',
     start_mode: startMode,
-    start_date: startMode === 'join' ? null : (o.startDate ?? '2026-01-01'),
+    start_date: startMode === 'join' ? (o.startDate ?? null) : (o.startDate ?? '2026-01-01'),
     end_mode: o.endMode ?? 'date',
     end_date: o.endMode === 'none' || o.endMode === 'days' ? null : (o.endDate ?? '2026-01-20'),
     length_days: o.lengthDays ?? null,

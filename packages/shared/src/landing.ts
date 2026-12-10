@@ -118,3 +118,15 @@ export async function landingStories(tx: Tx, side: { campaignId: string, storyId
   }
   return await q.orderBy('published_at', 'desc').limit(LANDING_STORY_LIMIT).execute()
 }
+
+// The About page's standard sections, under the campaign's own text: why we
+// pray together, and why Prayer.Tools. Each shows unless the site hides it.
+export const ABOUT_PAGE_SECTIONS = ['together', 'prayertools'] as const
+export type AboutPageSection = typeof ABOUT_PAGE_SECTIONS[number]
+
+// The About page sections a stored or submitted list hides, or undefined for none.
+export function parseAboutHidden(input: unknown): AboutPageSection[] | undefined {
+  if (!Array.isArray(input)) return undefined
+  const hidden = ABOUT_PAGE_SECTIONS.filter(s => input.includes(s))
+  return hidden.length ? hidden : undefined
+}
