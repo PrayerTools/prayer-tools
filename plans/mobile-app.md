@@ -22,6 +22,7 @@ Copy the Doxa prayer app (`doxa-prayer-mobile-app`, Flutter, open source, copyin
 - **Per-device credential** issued at registration, stored in Keychain / secure storage (survives reinstall on iOS). No bundled app secret; no id that doubles as a bearer token or returns plaintext email.
 - **Campaign lifecycle awareness.** The app refreshes campaign and subscription status on open; a silent push triggers rescheduling when a campaign ends or a subscription goes inactive, so reminders stop.
 - **Timezone** re-sent when it changes.
+- **Praying a finished campaign again.** Someone who has finished a personal-start campaign, or whose subscription is `completed`, can start again from the app, as a web signup can. The app sends `restart: true` with the subscription; the server makes it active again and the person's commitment starts again from day 1 today. Without the flag, `completed` stays as it is, so a late retry can't undo the finish.
 - **Per-site** branding, stats, praying-now and campaign start dates (Doxa has one global start date).
 - **Discovery** via deep links and QR (`*.prayer.tools`, `go.prayer.tools`) plus a paginated directory of operator-approved sites, with "Report this campaign" on each.
 - **Server-sent push** (announcements, relaunch invitations) — built on the platform side.
@@ -45,4 +46,5 @@ Copy the Doxa prayer app (`doxa-prayer-mobile-app`, Flutter, open source, copyin
 ## Later
 
 - **Email linking** — adds recovery on a new phone, the web manage and My prayer pages, optional email reminders and each site's custom signup fields (which creates the person's CRM contact on that site); magic link that opens the app (no codes). Merging an anonymous account into an existing email account is a repoint of the user id.
+- **Last write wins across devices**, needed once a person can change their choices somewhere other than one phone (a second device, or the web after email linking or Google / Apple sign-in). Subscriptions and commitments carry an `updated_at` that every write bumps, including the worker's and an admin's, and `/v1` returns it. The app keeps it for each row, sends it back with each change, and the server answers 409 with the current row when the row has changed since; the app then keeps the newer one. Until then the device wins on what it follows and its prayer times, and the server wins on status.
 - App Attest / Play Integrity if fake commitments appear.
