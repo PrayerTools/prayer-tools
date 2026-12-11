@@ -6,11 +6,12 @@
 // that account, and the identity is linked to it as on the web, so the same
 // login also works on My prayer.
 //
-// Refused, with nothing on the phone moved (`appSignIn`):
+// Refused, with nothing written and nothing on the phone moved (`appSignIn`):
 // - 403 `confirm_on_web`: an account with admin access this login isn't
 //   linked to yet. The web confirms by email before linking, so the app
 //   sends the person there to sign in once.
-// - 409 `signed_in_elsewhere`: the phone already acts for another account.
+// - 409 `signed_in_elsewhere`: the phone is already signed in, and this
+//   login belongs to another account or to none yet.
 import { appSignIn } from '@prayertools/shared/app-sign-in'
 import { useDb } from '../../../../utils/db'
 import { limit, readJson, str } from '../../../../utils/request'

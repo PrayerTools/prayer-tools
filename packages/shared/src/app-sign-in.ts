@@ -8,7 +8,7 @@ import { sql } from 'kysely'
 import type { Db, Tx } from './db/scope'
 import { withOrg, withPerson } from './db/scope'
 import type { Account, IdentityProfile } from './accounts'
-import { accountForIdentity, linkContactToAccount } from './accounts'
+import { accountByEmail, accountForIdentity, linkContactToAccount } from './accounts'
 import { upsertContact } from './crm'
 
 // Why a sign-in was turned down, as `POST /v1/devices/me/identity` says it:
@@ -23,15 +23,33 @@ export type AppSignIn = { account: Account, refused: null } | { account: null, r
 
 // Signs the phone acting for `deviceUserId` in with a provider identity: the
 // account is found as on the web (`accountForIdentity`), and the phone's
-// anonymous account joins it. Nothing on the phone moves when it is refused.
+// anonymous account joins it. A refusal writes nothing: a phone already
+// signed in is checked, read-only, before the account is looked up, since
+// that lookup can create an account or link the identity.
 export async function appSignIn(db: Db, deviceUserId: string, provider: 'google' | 'apple', profile: IdentityProfile, language: string | null): Promise<AppSignIn> {
+  const device = await db.selectFrom('users').select('email').where('id', '=', deviceUserId).executeTakeFirst()
+  if (device?.email && await identityOwner(db, provider, profile) !== deviceUserId) {
+    return { account: null, refused: 'signed_in_elsewhere' }
+  }
   const { account, confirm } = await accountForIdentity(db, provider, profile, language)
   if (account.id === deviceUserId) return { account, refused: null }
   if (confirm) return { account: null, refused: 'confirm_on_web' }
-  const device = await db.selectFrom('users').select('email').where('id', '=', deviceUserId).executeTakeFirst()
-  if (device?.email) return { account: null, refused: 'signed_in_elsewhere' }
   await joinAppAccount(db, deviceUserId, account)
   return { account, refused: null }
+}
+
+// The account `accountForIdentity` would find for this identity, found
+// without writing: the one it is linked to, else the one with its address.
+// Null when it would make a new account.
+async function identityOwner(db: Db, provider: 'google' | 'apple', profile: IdentityProfile): Promise<string | null> {
+  const linked = await db
+    .selectFrom('user_identities')
+    .select('user_id')
+    .where('provider', '=', provider)
+    .where('subject', '=', profile.subject)
+    .executeTakeFirst()
+  if (linked) return linked.user_id
+  return (await accountByEmail(db, profile.email))?.id ?? null
 }
 
 // Moves the phone's anonymous account `fromUserId` into `account`: its app

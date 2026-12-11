@@ -92,6 +92,30 @@ describe('signing in with Google or Apple in the app', () => {
     expect(await deviceUser(p.deviceId)).toBe(first.id)
   })
 
+  it('writes nothing when it refuses a phone already signed in', async () => {
+    const p = await phone()
+    const first = await createAccount()
+    await appSignIn(env.app, p.userId, 'google', profileFor(first.email!), null)
+    // A login with no account yet: none is made for it.
+    const newcomer = profileFor(testEmail(env))
+    expect(await appSignIn(env.app, first.id, 'google', newcomer, null)).toEqual({ account: null, refused: 'signed_in_elsewhere' })
+    expect(await accountByEmail(env.admin, newcomer.email)).toBeNull()
+    expect(await env.admin.selectFrom('user_identities').select('id').where('subject', '=', newcomer.subject).execute()).toHaveLength(0)
+    // A login for another account by its address: it isn't linked to it.
+    const other = await createAccount()
+    expect(await appSignIn(env.app, first.id, 'apple', profileFor(other.email!), null)).toEqual({ account: null, refused: 'signed_in_elsewhere' })
+    expect(await identitiesOf(other.id)).toHaveLength(0)
+  })
+
+  it('links a second provider to the account the phone is signed in to', async () => {
+    const p = await phone()
+    const account = await createAccount()
+    await appSignIn(env.app, p.userId, 'google', profileFor(account.email!), null)
+    const res = await appSignIn(env.app, account.id, 'apple', profileFor(account.email!), null)
+    expect(res).toMatchObject({ refused: null, account: { id: account.id } })
+    expect((await identitiesOf(account.id)).map(i => i.provider).sort()).toEqual(['apple', 'google'])
+  })
+
   it('lets a phone sign in again to the account it already acts for', async () => {
     const p = await phone()
     const account = await createAccount()
