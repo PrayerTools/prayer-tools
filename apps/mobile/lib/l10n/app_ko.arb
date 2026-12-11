@@ -17,6 +17,8 @@
   "signedInAs": "{email}(으)로 로그인됨",
   "signInFailed": "로그인하지 못했습니다. 다시 시도해 주세요.",
   "signInOffline": "로그인할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+  "signInConfirmOnWeb": "이 계정은 먼저 웹사이트에서 확인해야 합니다. 웹사이트에서 같은 Google 또는 Apple 계정으로 로그인한 다음 여기에서 다시 시도해 주세요.",
+  "openWebsite": "웹사이트 열기",
   "language": "언어",
   "retry": "다시 시도",
   "couldNotLoadCampaignsMessage": "캠페인을 불러오지 못했습니다.",

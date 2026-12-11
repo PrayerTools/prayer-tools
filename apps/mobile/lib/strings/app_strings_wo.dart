@@ -74,6 +74,13 @@ class AppStringsWo extends AppStrings {
   String get signInOffline => 'Mënunu la dugal. Seetal sa internet te jéemaat.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Fàww nga dëggal kont bii ci site web bi njëkk. Duggal fa ak benn login Google walla Apple bi, ba noppi jéemaat fii.';
+
+  @override
+  String get openWebsite => 'Ubbi site web bi';
+
+  @override
   String get language => 'Làkk';
 
   @override

@@ -17,6 +17,8 @@
   "signedInAs": "Accesso effettuato come {email}",
   "signInFailed": "Accesso non riuscito. Riprova.",
   "signInOffline": "Impossibile accedere. Controlla la connessione e riprova.",
+  "signInConfirmOnWeb": "Questo account deve prima essere confermato sul sito web. Accedi lì con lo stesso account Google o Apple, poi riprova qui.",
+  "openWebsite": "Apri il sito web",
   "language": "Lingua",
   "retry": "Riprova",
   "couldNotLoadCampaignsMessage": "Impossibile caricare le campagne.",

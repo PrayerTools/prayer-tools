@@ -17,6 +17,8 @@
   "signedInAs": "Connecté en tant que {email}",
   "signInFailed": "La connexion a échoué. Veuillez réessayer.",
   "signInOffline": "Impossible de vous connecter. Vérifiez votre connexion et réessayez.",
+  "signInConfirmOnWeb": "Ce compte doit d'abord être confirmé sur le site web. Connectez-vous-y avec le même identifiant Google ou Apple, puis réessayez ici.",
+  "openWebsite": "Ouvrir le site web",
   "language": "Langue",
   "retry": "Réessayer",
   "couldNotLoadCampaignsMessage": "Impossible de charger les campagnes.",

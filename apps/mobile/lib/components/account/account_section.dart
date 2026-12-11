@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/api/api_client.dart';
 import '../../services/app_log.dart';
+import '../../services/open_external.dart';
 import '../../services/social_sign_in.dart';
 import '../../state/app_state.dart';
 import '../../state/identity.dart';
@@ -40,6 +41,22 @@ class _AccountSectionState extends State<AccountSection> {
       if (result == null) return;
       await app.signIn(provider, result.idToken, name: result.name);
     } on ApiException catch (e, s) {
+      if (e.message == 'confirm_on_web') {
+        // An account with admin access: the website confirms this login by
+        // email and links it, after which signing in here works.
+        final website = app.config.platform('/my').toString();
+        messenger.showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 12),
+            content: HyphenatedText(l.signInConfirmOnWeb),
+            action: SnackBarAction(
+              label: l.openWebsite,
+              onPressed: () => openExternal(website),
+            ),
+          ),
+        );
+        return;
+      }
       if (!e.isNetwork) reportError(e, s, reason: 'sign-in refused');
       messenger.showSnackBar(
         SnackBar(

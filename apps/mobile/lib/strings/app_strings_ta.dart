@@ -75,6 +75,13 @@ class AppStringsTa extends AppStrings {
       'உள்நுழைய முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'இந்தக் கணக்கை முதலில் இணையதளத்தில் உறுதிப்படுத்த வேண்டும். அங்கே அதே Google அல்லது Apple உள்நுழைவுடன் உள்நுழைந்து, பிறகு இங்கே மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get openWebsite => 'இணையதளத்தைத் திற';
+
+  @override
   String get language => 'மொழி';
 
   @override

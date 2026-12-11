@@ -76,6 +76,13 @@ class AppStringsUr extends AppStrings {
       'سائن اِن نہیں ہو سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
 
   @override
+  String get signInConfirmOnWeb =>
+      'اس اکاؤنٹ کی پہلے ویب سائٹ پر تصدیق ضروری ہے۔ وہاں اسی Google یا Apple لاگ اِن سے سائن اِن کریں، پھر یہاں دوبارہ کوشش کریں۔';
+
+  @override
+  String get openWebsite => 'ویب سائٹ کھولیں';
+
+  @override
   String get language => 'زبان';
 
   @override

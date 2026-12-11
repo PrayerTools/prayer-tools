@@ -17,6 +17,8 @@
   "signedInAs": "Autentificat ca {email}",
   "signInFailed": "Autentificarea nu a reușit. Încercați din nou.",
   "signInOffline": "Autentificarea nu a fost posibilă. Verificați conexiunea și încercați din nou.",
+  "signInConfirmOnWeb": "Acest cont trebuie mai întâi confirmat pe site. Autentificați-vă acolo cu același cont Google sau Apple, apoi încercați din nou aici.",
+  "openWebsite": "Deschideți site-ul",
   "language": "Limbă",
   "retry": "Încercați din nou",
   "couldNotLoadCampaignsMessage": "Campaniile nu au putut fi încărcate.",

@@ -75,6 +75,13 @@ class AppStringsEn extends AppStrings {
       'Could not sign in. Check your connection and try again.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'This account needs confirming on the website first. Sign in there with the same Google or Apple login, then try again here.';
+
+  @override
+  String get openWebsite => 'Open the website';
+
+  @override
   String get language => 'Language';
 
   @override

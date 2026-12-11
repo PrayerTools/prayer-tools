@@ -72,6 +72,13 @@ class AppStringsZh extends AppStrings {
   String get signInOffline => '无法登录。请检查网络连接后重试。';
 
   @override
+  String get signInConfirmOnWeb =>
+      '此账户需要先在网站上确认。请在网站上使用同一个 Google 或 Apple 账号登录，然后在这里重试。';
+
+  @override
+  String get openWebsite => '打开网站';
+
+  @override
   String get language => '语言';
 
   @override
@@ -953,6 +960,13 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get signInOffline => '無法登入。請檢查網路連線後再試一次。';
+
+  @override
+  String get signInConfirmOnWeb =>
+      '此帳戶需要先在網站上確認。請在網站上使用同一個 Google 或 Apple 帳號登入，然後在這裡再試一次。';
+
+  @override
+  String get openWebsite => '開啟網站';
 
   @override
   String get language => '語言';

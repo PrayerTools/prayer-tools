@@ -76,6 +76,13 @@ class AppStringsDe extends AppStrings {
       'Anmeldung nicht möglich. Prüfe deine Verbindung und versuche es noch einmal.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Dieses Konto muss zuerst auf der Website bestätigt werden. Melde dich dort mit demselben Google- oder Apple-Login an und versuche es dann hier noch einmal.';
+
+  @override
+  String get openWebsite => 'Website öffnen';
+
+  @override
   String get language => 'Sprache';
 
   @override

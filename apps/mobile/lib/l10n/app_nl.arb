@@ -17,6 +17,8 @@
   "signedInAs": "Ingelogd als {email}",
   "signInFailed": "Inloggen is niet gelukt. Probeer het opnieuw.",
   "signInOffline": "Kon niet inloggen. Controleer uw verbinding en probeer het opnieuw.",
+  "signInConfirmOnWeb": "Dit account moet eerst op de website worden bevestigd. Log daar in met dezelfde Google- of Apple-login en probeer het daarna hier opnieuw.",
+  "openWebsite": "Website openen",
   "language": "Taal",
   "retry": "Opnieuw proberen",
   "couldNotLoadCampaignsMessage": "Kon de campagnes niet laden.",

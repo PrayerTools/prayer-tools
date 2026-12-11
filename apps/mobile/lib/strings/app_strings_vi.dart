@@ -75,6 +75,13 @@ class AppStringsVi extends AppStrings {
       'Không thể đăng nhập. Hãy kiểm tra kết nối mạng rồi thử lại.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Tài khoản này cần được xác nhận trên trang web trước. Hãy đăng nhập ở đó bằng cùng tài khoản Google hoặc Apple, rồi thử lại tại đây.';
+
+  @override
+  String get openWebsite => 'Mở trang web';
+
+  @override
   String get language => 'Ngôn ngữ';
 
   @override

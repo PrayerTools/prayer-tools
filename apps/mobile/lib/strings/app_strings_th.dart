@@ -74,6 +74,13 @@ class AppStringsTh extends AppStrings {
       'เข้าสู่ระบบไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
 
   @override
+  String get signInConfirmOnWeb =>
+      'ต้องยืนยันบัญชีนี้บนเว็บไซต์ก่อน เข้าสู่ระบบที่นั่นด้วยบัญชี Google หรือ Apple เดียวกัน แล้วลองอีกครั้งที่นี่';
+
+  @override
+  String get openWebsite => 'เปิดเว็บไซต์';
+
+  @override
   String get language => 'ภาษา';
 
   @override

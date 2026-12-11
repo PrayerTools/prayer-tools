@@ -77,6 +77,13 @@ class AppStringsRu extends AppStrings {
       'Не удалось войти. Проверьте подключение и попробуйте ещё раз.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Сначала этот аккаунт нужно подтвердить на сайте. Войдите там с тем же аккаунтом Google или Apple, а затем попробуйте снова здесь.';
+
+  @override
+  String get openWebsite => 'Открыть сайт';
+
+  @override
   String get language => 'Язык';
 
   @override

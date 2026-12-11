@@ -78,6 +78,13 @@ class AppStringsAr extends AppStrings {
       'تعذّر تسجيل الدخول. تحقّق من اتصالك وحاول مرة أخرى.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'يجب تأكيد هذا الحساب على الموقع الإلكتروني أولاً. سجّل الدخول هناك بحساب Google أو Apple نفسه، ثم حاول مرة أخرى هنا.';
+
+  @override
+  String get openWebsite => 'افتح الموقع الإلكتروني';
+
+  @override
   String get language => 'اللغة';
 
   @override

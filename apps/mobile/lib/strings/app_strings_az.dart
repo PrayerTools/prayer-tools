@@ -76,6 +76,13 @@ class AppStringsAz extends AppStrings {
       'Daxil olmaq mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Bu hesab əvvəlcə veb-saytda təsdiqlənməlidir. Orada eyni Google və ya Apple girişi ilə daxil olun, sonra burada yenidən cəhd edin.';
+
+  @override
+  String get openWebsite => 'Veb-saytı açın';
+
+  @override
   String get language => 'Dil';
 
   @override

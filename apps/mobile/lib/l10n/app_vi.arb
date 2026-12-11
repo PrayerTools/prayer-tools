@@ -17,6 +17,8 @@
   "signedInAs": "Đã đăng nhập với {email}",
   "signInFailed": "Đăng nhập không thành công. Vui lòng thử lại.",
   "signInOffline": "Không thể đăng nhập. Hãy kiểm tra kết nối mạng rồi thử lại.",
+  "signInConfirmOnWeb": "Tài khoản này cần được xác nhận trên trang web trước. Hãy đăng nhập ở đó bằng cùng tài khoản Google hoặc Apple, rồi thử lại tại đây.",
+  "openWebsite": "Mở trang web",
   "language": "Ngôn ngữ",
   "retry": "Thử lại",
   "couldNotLoadCampaignsMessage": "Không thể tải các chiến dịch.",

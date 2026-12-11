@@ -247,6 +247,18 @@ abstract class AppStrings {
   /// **'Could not sign in. Check your connection and try again.'**
   String get signInOffline;
 
+  /// The account has admin access, so its Google or Apple login must be confirmed by email on the website before the app can use it.
+  ///
+  /// In en, this message translates to:
+  /// **'This account needs confirming on the website first. Sign in there with the same Google or Apple login, then try again here.'**
+  String get signInConfirmOnWeb;
+
+  /// No description provided for @openWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the website'**
+  String get openWebsite;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:

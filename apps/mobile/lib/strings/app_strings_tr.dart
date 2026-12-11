@@ -75,6 +75,13 @@ class AppStringsTr extends AppStrings {
       'Giriş yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Bu hesabın önce web sitesinde onaylanması gerekiyor. Orada aynı Google veya Apple girişiyle oturum açın, sonra burada tekrar deneyin.';
+
+  @override
+  String get openWebsite => 'Web sitesini aç';
+
+  @override
   String get language => 'Dil';
 
   @override

@@ -75,6 +75,13 @@ class AppStringsNl extends AppStrings {
       'Kon niet inloggen. Controleer uw verbinding en probeer het opnieuw.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Dit account moet eerst op de website worden bevestigd. Log daar in met dezelfde Google- of Apple-login en probeer het daarna hier opnieuw.';
+
+  @override
+  String get openWebsite => 'Website openen';
+
+  @override
   String get language => 'Taal';
 
   @override

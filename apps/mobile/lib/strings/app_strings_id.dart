@@ -75,6 +75,13 @@ class AppStringsId extends AppStrings {
       'Tidak dapat masuk. Periksa koneksi Anda dan coba lagi.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Akun ini perlu dikonfirmasi di situs web terlebih dahulu. Masuklah di sana dengan login Google atau Apple yang sama, lalu coba lagi di sini.';
+
+  @override
+  String get openWebsite => 'Buka situs web';
+
+  @override
   String get language => 'Bahasa';
 
   @override

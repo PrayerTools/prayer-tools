@@ -75,6 +75,13 @@ class AppStringsHi extends AppStrings {
       'साइन इन नहीं हो सका। अपना कनेक्शन जाँचें और फिर से प्रयास करें।';
 
   @override
+  String get signInConfirmOnWeb =>
+      'इस खाते की पुष्टि पहले वेबसाइट पर करनी होगी। वहाँ उसी Google या Apple लॉगिन से साइन इन करें, फिर यहाँ दोबारा प्रयास करें।';
+
+  @override
+  String get openWebsite => 'वेबसाइट खोलें';
+
+  @override
   String get language => 'भाषा';
 
   @override

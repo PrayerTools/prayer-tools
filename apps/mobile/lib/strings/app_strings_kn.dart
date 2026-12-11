@@ -75,6 +75,13 @@ class AppStringsKn extends AppStrings {
       'ಸೈನ್ ಇನ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'ಈ ಖಾತೆಯನ್ನು ಮೊದಲು ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ದೃಢೀಕರಿಸಬೇಕು. ಅಲ್ಲಿ ಅದೇ Google ಅಥವಾ Apple ಲಾಗಿನ್‌ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ, ನಂತರ ಇಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get openWebsite => 'ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ';
+
+  @override
   String get language => 'ಭಾಷೆ';
 
   @override

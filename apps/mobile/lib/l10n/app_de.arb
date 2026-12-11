@@ -17,6 +17,8 @@
   "signedInAs": "Angemeldet als {email}",
   "signInFailed": "Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.",
   "signInOffline": "Anmeldung nicht möglich. Prüfe deine Verbindung und versuche es noch einmal.",
+  "signInConfirmOnWeb": "Dieses Konto muss zuerst auf der Website bestätigt werden. Melde dich dort mit demselben Google- oder Apple-Login an und versuche es dann hier noch einmal.",
+  "openWebsite": "Website öffnen",
   "language": "Sprache",
   "retry": "Erneut versuchen",
   "couldNotLoadCampaignsMessage": "Kampagnen konnten nicht geladen werden.",

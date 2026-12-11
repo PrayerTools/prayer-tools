@@ -17,6 +17,8 @@
   "signedInAs": "Masuk sebagai {email}",
   "signInFailed": "Gagal masuk. Silakan coba lagi.",
   "signInOffline": "Tidak dapat masuk. Periksa koneksi Anda dan coba lagi.",
+  "signInConfirmOnWeb": "Akun ini perlu dikonfirmasi di situs web terlebih dahulu. Masuklah di sana dengan login Google atau Apple yang sama, lalu coba lagi di sini.",
+  "openWebsite": "Buka situs web",
   "language": "Bahasa",
   "retry": "Coba lagi",
   "couldNotLoadCampaignsMessage": "Tidak dapat memuat kampanye.",

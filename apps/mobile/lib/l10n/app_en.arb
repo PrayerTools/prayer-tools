@@ -34,6 +34,11 @@
   },
   "signInFailed": "Sign-in didn't work. Please try again.",
   "signInOffline": "Could not sign in. Check your connection and try again.",
+  "signInConfirmOnWeb": "This account needs confirming on the website first. Sign in there with the same Google or Apple login, then try again here.",
+  "@signInConfirmOnWeb": {
+    "description": "The account has admin access, so its Google or Apple login must be confirmed by email on the website before the app can use it."
+  },
+  "openWebsite": "Open the website",
   "language": "Language",
   "retry": "Retry",
   "couldNotLoadCampaignsMessage": "Could not load campaigns.",

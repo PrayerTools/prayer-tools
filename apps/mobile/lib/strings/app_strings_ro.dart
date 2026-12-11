@@ -76,6 +76,13 @@ class AppStringsRo extends AppStrings {
       'Autentificarea nu a fost posibilă. Verificați conexiunea și încercați din nou.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Acest cont trebuie mai întâi confirmat pe site. Autentificați-vă acolo cu același cont Google sau Apple, apoi încercați din nou aici.';
+
+  @override
+  String get openWebsite => 'Deschideți site-ul';
+
+  @override
   String get language => 'Limbă';
 
   @override

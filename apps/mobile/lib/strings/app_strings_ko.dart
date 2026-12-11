@@ -73,6 +73,13 @@ class AppStringsKo extends AppStrings {
   String get signInOffline => '로그인할 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
 
   @override
+  String get signInConfirmOnWeb =>
+      '이 계정은 먼저 웹사이트에서 확인해야 합니다. 웹사이트에서 같은 Google 또는 Apple 계정으로 로그인한 다음 여기에서 다시 시도해 주세요.';
+
+  @override
+  String get openWebsite => '웹사이트 열기';
+
+  @override
   String get language => '언어';
 
   @override

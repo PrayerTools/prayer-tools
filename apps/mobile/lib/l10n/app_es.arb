@@ -17,6 +17,8 @@
   "signedInAs": "Sesión iniciada como {email}",
   "signInFailed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
   "signInOffline": "No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.",
+  "signInConfirmOnWeb": "Primero hay que confirmar esta cuenta en el sitio web. Inicia sesión allí con la misma cuenta de Google o Apple y vuelve a intentarlo aquí.",
+  "openWebsite": "Abrir el sitio web",
   "language": "Idioma",
   "retry": "Reintentar",
   "couldNotLoadCampaignsMessage": "No se pudieron cargar las campañas.",

@@ -75,6 +75,13 @@ class AppStringsTe extends AppStrings {
       'సైన్ ఇన్ చేయలేకపోయాము. మీ కనెక్షన్ చూసి మళ్ళీ ప్రయత్నించండి.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'ఈ ఖాతాను ముందుగా వెబ్‌సైట్‌లో నిర్ధారించాలి. అక్కడ అదే Google లేదా Apple లాగిన్‌తో సైన్ ఇన్ చేసి, తర్వాత ఇక్కడ మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get openWebsite => 'వెబ్‌సైట్ తెరవండి';
+
+  @override
   String get language => 'భాష';
 
   @override

@@ -17,6 +17,8 @@
   "signedInAs": "Dugg nga ni {email}",
   "signInFailed": "Mënunu la dugal. Jéemaatal.",
   "signInOffline": "Mënunu la dugal. Seetal sa internet te jéemaat.",
+  "signInConfirmOnWeb": "Fàww nga dëggal kont bii ci site web bi njëkk. Duggal fa ak benn login Google walla Apple bi, ba noppi jéemaat fii.",
+  "openWebsite": "Ubbi site web bi",
   "language": "Làkk",
   "retry": "Jéemaat",
   "couldNotLoadCampaignsMessage": "Mënunu yeb kampaañ yi.",

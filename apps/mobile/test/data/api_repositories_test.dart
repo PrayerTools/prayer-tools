@@ -103,11 +103,13 @@ void main() {
       '${local.site('pray-paris', '/api/view', {'path': '/2027'})}',
       'http://pray-paris.localhost:3031/api/view?path=%2F2027',
     );
+    expect('${local.platform('/my')}', 'http://localhost:3031/my');
     const live = ServerConfig('prayer.tools');
     expect(
       '${live.api('/v1/me/subscriptions')}',
       'https://api.prayer.tools/v1/me/subscriptions',
     );
+    expect('${live.platform('/my')}', 'https://prayer.tools/my');
   });
 
   test('the campaign list from the API matches the recorded sample', () async {

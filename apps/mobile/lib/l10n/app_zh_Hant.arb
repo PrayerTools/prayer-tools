@@ -17,6 +17,8 @@
   "signedInAs": "已登入為 {email}",
   "signInFailed": "登入未成功。請再試一次。",
   "signInOffline": "無法登入。請檢查網路連線後再試一次。",
+  "signInConfirmOnWeb": "此帳戶需要先在網站上確認。請在網站上使用同一個 Google 或 Apple 帳號登入，然後在這裡再試一次。",
+  "openWebsite": "開啟網站",
   "language": "語言",
   "retry": "重試",
   "couldNotLoadCampaignsMessage": "無法載入禱告活動。",

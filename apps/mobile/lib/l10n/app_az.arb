@@ -17,6 +17,8 @@
   "signedInAs": "{email} kimi daxil olmusunuz",
   "signInFailed": "Daxil olmaq alınmadı. Zəhmət olmasa, yenidən cəhd edin.",
   "signInOffline": "Daxil olmaq mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.",
+  "signInConfirmOnWeb": "Bu hesab əvvəlcə veb-saytda təsdiqlənməlidir. Orada eyni Google və ya Apple girişi ilə daxil olun, sonra burada yenidən cəhd edin.",
+  "openWebsite": "Veb-saytı açın",
   "language": "Dil",
   "retry": "Yenidən cəhd edin",
   "couldNotLoadCampaignsMessage": "Kampaniyaları yükləmək mümkün olmadı.",

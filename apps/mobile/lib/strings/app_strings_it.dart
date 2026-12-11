@@ -75,6 +75,13 @@ class AppStringsIt extends AppStrings {
       'Impossibile accedere. Controlla la connessione e riprova.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Questo account deve prima essere confermato sul sito web. Accedi lì con lo stesso account Google o Apple, poi riprova qui.';
+
+  @override
+  String get openWebsite => 'Apri il sito web';
+
+  @override
   String get language => 'Lingua';
 
   @override

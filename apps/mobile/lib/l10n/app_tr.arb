@@ -17,6 +17,8 @@
   "signedInAs": "{email} olarak giriş yapıldı",
   "signInFailed": "Giriş yapılamadı. Lütfen tekrar deneyin.",
   "signInOffline": "Giriş yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+  "signInConfirmOnWeb": "Bu hesabın önce web sitesinde onaylanması gerekiyor. Orada aynı Google veya Apple girişiyle oturum açın, sonra burada tekrar deneyin.",
+  "openWebsite": "Web sitesini aç",
   "language": "Dil",
   "retry": "Tekrar dene",
   "couldNotLoadCampaignsMessage": "Kampanyalar yüklenemedi.",

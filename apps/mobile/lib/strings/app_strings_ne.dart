@@ -75,6 +75,13 @@ class AppStringsNe extends AppStrings {
       'साइन इन गर्न सकिएन। आफ्नो इन्टरनेट जडान जाँच गरेर फेरि प्रयास गर्नुहोस्।';
 
   @override
+  String get signInConfirmOnWeb =>
+      'यो खाता पहिले वेबसाइटमा पुष्टि गर्नुपर्छ। त्यहाँ उही Google वा Apple लगइनबाट साइन इन गर्नुहोस्, अनि यहाँ फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get openWebsite => 'वेबसाइट खोल्नुहोस्';
+
+  @override
   String get language => 'भाषा';
 
   @override

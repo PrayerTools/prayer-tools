@@ -77,6 +77,13 @@ class AppStringsUk extends AppStrings {
       'Не вдалося увійти. Перевірте з\'єднання й спробуйте ще раз.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Спершу цей обліковий запис потрібно підтвердити на сайті. Увійдіть там з тим самим обліковим записом Google або Apple, а потім спробуйте ще раз тут.';
+
+  @override
+  String get openWebsite => 'Відкрити сайт';
+
+  @override
   String get language => 'Мова';
 
   @override

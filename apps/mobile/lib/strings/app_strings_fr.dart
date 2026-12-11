@@ -75,6 +75,13 @@ class AppStringsFr extends AppStrings {
       'Impossible de vous connecter. Vérifiez votre connexion et réessayez.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Ce compte doit d\'abord être confirmé sur le site web. Connectez-vous-y avec le même identifiant Google ou Apple, puis réessayez ici.';
+
+  @override
+  String get openWebsite => 'Ouvrir le site web';
+
+  @override
   String get language => 'Langue';
 
   @override

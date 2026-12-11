@@ -75,6 +75,13 @@ class AppStringsEs extends AppStrings {
       'No se pudo iniciar sesión. Revisa tu conexión e inténtalo de nuevo.';
 
   @override
+  String get signInConfirmOnWeb =>
+      'Primero hay que confirmar esta cuenta en el sitio web. Inicia sesión allí con la misma cuenta de Google o Apple y vuelve a intentarlo aquí.';
+
+  @override
+  String get openWebsite => 'Abrir el sitio web';
+
+  @override
   String get language => 'Idioma';
 
   @override
