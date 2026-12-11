@@ -160,6 +160,13 @@ describe('tables, audio, linked images and columns', () => {
     { type: 'column', content: [p('Pray for Rabat')] }
   ] }] })
 
+  it('places a centred or right-aligned image, with its link, in a wrapper that aligns it', () => {
+    const aligned = (textAlign: string | null, href?: string): TiptapDoc => ({ type: 'doc', content: [{ type: 'image', attrs: { src: 'https://cdn.example.org/map.webp', alt: 'Map', width: 240, textAlign, href } }] })
+    expect(tiptapToHtml(aligned('center'), { mode: 'email' })).toMatch(/^<div style="text-align:center;"><img src="https:\/\/cdn.example.org\/map.webp" alt="Map" width="240" style="[^"]*display:inline-block;" \/><\/div>$/)
+    expect(tiptapToHtml(aligned('right', 'https://example.org'))).toBe('<div style="text-align:right;"><a href="https://example.org" target="_blank" rel="noopener"><img src="https://cdn.example.org/map.webp" alt="Map" width="240" style="display:inline-block;" loading="lazy" /></a></div>')
+    expect(tiptapToHtml(aligned(null))).toBe('<img src="https://cdn.example.org/map.webp" alt="Map" width="240" loading="lazy" />')
+  })
+
   it('renders a table for the web in a scrolling wrapper', () => {
     expect(tiptapToHtml({ type: 'doc', content: [table] })).toBe(
       '<div class="table-scroll"><table><tbody><tr><th><p>Day</p></th><th><p>Focus</p></th></tr><tr><td colspan="2"><p>Families</p><p>Leaders</p></td></tr></tbody></table></div>'
