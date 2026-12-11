@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../components/buttons/action_button.dart';
-import '../components/misc/app_icon.dart';
 import '../components/misc/campaign_image.dart';
 import '../components/misc/close_icon.dart';
+import '../components/misc/confetti_cannons.dart';
 import '../components/misc/hyphenated_text.dart';
-import '../components/misc/share_campaign_modal.dart';
+import '../components/nav/sheet_page.dart';
 import '../layouts/page_scaffold.dart';
 import '../services/campaign_subscription_flow.dart';
 import '../state/app_state.dart';
@@ -21,7 +21,7 @@ import '../theme/app_typography.dart';
 import '../theme/campaign_theme.dart';
 
 /// Celebrates a followed campaign that has ended: thanks the person, shows
-/// what they prayed, and offers to share it or clear it from Home. Clearing
+/// what they prayed, and offers its page or to clear it from Home. Clearing
 /// keeps it, with its prayers, among the past campaigns in Settings.
 ///
 /// Shown once by itself when Home first sees the campaign ended
@@ -92,14 +92,15 @@ class CampaignCelebrationScreen extends StatelessWidget {
                         builder: (context, _, _) =>
                             _Totals(entry: app.past.byKey(group.slug)),
                       ),
+                      // Until the champion's own call to action reaches the
+                      // app (board card "Show the champion's call to action
+                      // and next campaign when a campaign ends in the app"),
+                      // the way on is the campaign's page.
                       ActionButton.fullWidth(
-                        label: l.share,
-                        icon: const AppIcon(AppIconName.share),
-                        color: ActionButtonColor.secondary,
-                        onPressed: () => shareCampaign(
+                        label: l.seeCampaignDetails,
+                        onPressed: () => pushSheet<void>(
                           context,
-                          slug: group.slug,
-                          name: group.name,
+                          '/campaigns/${group.slug}',
                         ),
                       ),
                       ActionButton.fullWidth(
@@ -123,6 +124,18 @@ class CampaignCelebrationScreen extends StatelessWidget {
                 icon: CloseIcon(color: p.text),
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            Positioned.fill(
+              child: ConfettiCannons(
+                colors: [
+                  p.primary,
+                  p.primaryTint,
+                  p.secondary,
+                  p.success,
+                  p.warning,
+                  p.partial,
+                ],
               ),
             ),
           ],

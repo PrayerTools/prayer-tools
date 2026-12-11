@@ -138,7 +138,7 @@ listed under "Questions to work through" at the end.
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Share button | `ShareButton.vue`: native share or WhatsApp, copy link | `components/misc/share_campaign_modal.dart`: QR code and share sheet, on details, Home cards and the celebration | Different: QR in the app, no copy-link |
+| Share button | `ShareButton.vue`: native share or WhatsApp, copy link | `components/misc/share_campaign_modal.dart`: QR code and share sheet, on details and Home cards | Different: QR in the app, no copy-link |
 | Link shared | the site's own URL with `?r=<referral>` (`useSite.ts` `shareUrl`) | `https://prayer.tools/app/<site>~<campaign>` (`config/app_links.dart`), no referral | Different (Q6) |
 | Share message | the champion's per-language message (`site.shareMessage`) | the app's own text | Different (Q2) |
 | Share prompts | after sign-up, 3rd and 7th Amen | none | Planned (card) |
