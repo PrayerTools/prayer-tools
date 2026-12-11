@@ -25,6 +25,7 @@ class AccountSection extends StatefulWidget {
 
 class _AccountSectionState extends State<AccountSection> {
   late final Future<bool> _apple = appleSignInAvailable();
+  late final Future<bool> _google = googleSignInAvailable();
   bool _busy = false;
 
   Future<void> _signIn(
@@ -104,14 +105,20 @@ class _AccountSectionState extends State<AccountSection> {
             )
           : const SizedBox.shrink(),
     ),
-    if (googleSignInAvailable)
-      ActionButton.fullWidth(
-        label: l.signInWithGoogle,
-        icon: const Icon(Icons.account_circle_outlined),
-        color: ActionButtonColor.white,
-        isOutlined: true,
-        onPressed: _busy ? null : () => _signIn('google', signInWithGoogle),
-      ),
+    FutureBuilder<bool>(
+      future: _google,
+      builder: (context, snapshot) => snapshot.data == true
+          ? ActionButton.fullWidth(
+              label: l.signInWithGoogle,
+              icon: const Icon(Icons.account_circle_outlined),
+              color: ActionButtonColor.white,
+              isOutlined: true,
+              onPressed: _busy
+                  ? null
+                  : () => _signIn('google', signInWithGoogle),
+            )
+          : const SizedBox.shrink(),
+    ),
     HyphenatedText(
       l.signInNamedNote,
       style: AppTypography.caption.copyWith(color: context.palette.textMuted),

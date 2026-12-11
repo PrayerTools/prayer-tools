@@ -126,13 +126,19 @@ when it is configured for the build:
   (`ios/Runner/Runner.entitlements`) must be enabled on the App ID. The
   server accepts tokens for the bundle id (`PT_APP_APPLE_BUNDLE_ID`, default
   `tools.prayer.app`).
-- **Google**: `--dart-define=GOOGLE_SERVER_CLIENT_ID=<the web client id>`,
-  the same one as the server's `NUXT_SOCIAL_AUTH_GOOGLE_CLIENT_ID`. On iOS
-  also `--dart-define=GOOGLE_IOS_CLIENT_ID=<iOS client id>` and its reversed
-  form as `GOOGLE_REVERSED_CLIENT_ID` in `ios/Flutter/Debug.xcconfig` and
-  `Release.xcconfig` (the URL scheme Google returns through). Android needs
-  an Android OAuth client for the package name and signing key's SHA-1 in
-  the same Google Cloud project.
+- **Google**: two git-ignored files, picked up by every `flutter run` and
+  release build with no extra flags:
+  - `assets/config/google.json` (copy `google.example.json`): `serverClientId`
+    is the web client id, the same one as the server's
+    `NUXT_SOCIAL_AUTH_GOOGLE_CLIENT_ID`; `iosClientId` is an iOS OAuth client
+    for the bundle id in the same Google Cloud project.
+  - `ios/Flutter/Google.xcconfig` (copy `Google.example.xcconfig`): the iOS
+    client id reversed, the URL scheme Google returns through. Rebuild after
+    changing it (a hot restart doesn't pick it up).
+
+  Without them the build has no Google button; the Android release lane warns.
+  Android also needs an Android OAuth client for the package name and signing
+  key's SHA-1 in the same Google Cloud project.
 
 ## Deep links
 

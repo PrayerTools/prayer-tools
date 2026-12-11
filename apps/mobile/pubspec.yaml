@@ -100,6 +100,8 @@ flutter:
     - assets/sample/api/
     - assets/sample/api/sites/
     - assets/thank_you_verses.json
+    # Google sign-in client ids: google.json, git-ignored (see the README).
+    - assets/config/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
