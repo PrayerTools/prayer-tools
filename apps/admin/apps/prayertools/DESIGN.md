@@ -36,6 +36,10 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - On a site, the image picker lists the site's image library, shared by its team, and uploads go into it. On pages outside a site (prayer libraries, blocks, the staff's email) it only uploads.
 - The Images page (under Site) archives and restores images; there is no delete. The image panel's Save and Archive sit under the fields, because the feedback button covers the bottom right of a panel's footer.
 
+## Your sites
+
+- An owner can delete a draft site from its card's ⋯ menu, after a confirm dialog; published and archived sites are deleted only from Settings → Status, where the site address must be typed. A tester looked for delete on the list and didn't find the Settings row.
+
 ## Colours
 
 - A random brand colour never picks slate: in dark mode it turns grey and buttons look disabled. Champions can still choose it.
@@ -44,6 +48,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-11: Draft sites can be deleted from their card on Your sites (owners, ⋯ menu, confirm dialog).
 - 2026-12-10: Images page under Site with Library and Archived views and no delete; image panel actions under the fields; the header picker's built-in group is "Built-in images".
 - 2026-12-10: The About page's "Why we pray together" and "Why Prayer.Tools" can be hidden and reworded; the checklist's prayer content items open the content editor.
 - 2026-12-10: Selected sections and parts are the same yellow in the editor and its preview.
