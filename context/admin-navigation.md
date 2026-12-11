@@ -27,6 +27,7 @@ The "Search…" box (⌘K / Ctrl+K) finds sites, campaigns across sites, and the
 
 - Sections with several pages use in-page tabs.
 - Content, Landing page, Share, Stats and Test emails edit the campaign chosen in a shared switcher (the campaign on the site's root address by default; the browser remembers a choice until that campaign ends). A site with one campaign shows its name instead of a switcher.
+- Content has two tabs: Prayer content (the campaign's libraries and its days) and My Libraries (the champion's own and shared prayer libraries, usable on any site and not tied to the open one). The platform catalog is browsed only from Prayer content's "Add a library"; a library's own page adds it to a campaign on any site where the champion writes content. See [My Libraries holds only yours](decisions/2026-12-11-my-libraries-holds-only-yours.md).
 - Multi-site sends are never in the rail: "Send to several sites…" is in the overflow menu of a site's Email list and on each Library template, only when the user can send on at least two sites.
 - The CRM and the inbox keep their own in-page navigation. Champions never see the CRM's schema builder or permissions matrix.
 

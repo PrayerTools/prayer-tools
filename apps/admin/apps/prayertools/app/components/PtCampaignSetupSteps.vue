@@ -19,7 +19,7 @@ import { offeredTemplates } from '@prayertools/shared/setup'
 import { todayIn } from '@prayertools/shared/dates'
 import type { ImageCrop, SiteBranding } from '@prayertools/shared/db/schema'
 import type { SitePlaceWording } from '@prayertools/shared/place'
-import { PT_PEOPLE_GROUP_HELP, type PtCampaign, type PtSetupStep } from '../utils/pt-campaign-ui'
+import { PT_PEOPLE_GROUP_HELP, ptTitleLengthHelp, type PtCampaign, type PtSetupStep } from '../utils/pt-campaign-ui'
 import type { PtLandingStop } from '../utils/pt-landing-ui'
 import type { PtChecklist } from './PtLaunchChecklist.vue'
 
@@ -427,7 +427,10 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
         </template>
 
         <template #stop-name>
-          <UFormField label="Campaign name">
+          <UFormField
+            label="Campaign name"
+            :help="ptTitleLengthHelp(draft.name)"
+          >
             <UInput
               v-model="draft.name"
               class="w-full"

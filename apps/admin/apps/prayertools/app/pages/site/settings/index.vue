@@ -5,6 +5,7 @@
 // the Email page.
 // Only values that differ from the code defaults are stored.
 import { languageFlag } from '@prayertools/shared/languages'
+import { ptTitleLengthHelp } from '../../../utils/pt-campaign-ui'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -291,7 +292,10 @@ watch(tab, (t) => {
             :disabled="!can('pt.site.write')"
             class="space-y-5"
           >
-            <UFormField label="Site name">
+            <UFormField
+              label="Site name"
+              :help="ptTitleLengthHelp(details.name)"
+            >
               <UInput
                 v-model="details.name"
                 maxlength="80"

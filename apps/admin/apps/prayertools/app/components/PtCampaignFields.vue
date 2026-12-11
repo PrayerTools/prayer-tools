@@ -11,7 +11,7 @@
 import { offeredTemplates, overlapsRamadan, suggestedStartDate } from '@prayertools/shared/setup'
 import { todayIn } from '@prayertools/shared/dates'
 import type { PtCampaignDraft, PtPersonalTemplateOption } from '../composables/usePtCampaignDraft'
-import { PT_PEOPLE_GROUP_HELP } from '../utils/pt-campaign-ui'
+import { PT_PEOPLE_GROUP_HELP, ptTitleLengthHelp } from '../utils/pt-campaign-ui'
 
 const props = withDefaults(defineProps<{
   withTemplate?: boolean
@@ -60,6 +60,7 @@ const looksLikeRamadan = computed(() => {
         :ui="{ label: 'text-base font-semibold' }"
         class="py-6 first:pt-0"
         required
+        :help="ptTitleLengthHelp(draft.name)"
       >
         <template #label>
           Campaign name <InfoTip text="Shown on the site and in emails, e.g. “Ramadan 2027”." />

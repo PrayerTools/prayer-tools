@@ -23,7 +23,7 @@ const creditParts = computed(() => (site.value.image?.credit ?? '')
       <!-- Tints the image with the brand color so text keeps its contrast. -->
       <div v-if="site.image.tint" class="absolute inset-0 bg-(--brand) opacity-80" aria-hidden="true" />
     </template>
-    <div class="relative max-w-3xl mx-auto px-4 py-16 sm:py-28 text-center">
+    <div class="@container relative max-w-3xl mx-auto px-4 py-16 sm:py-28 text-center">
       <slot />
     </div>
     <UPopover v-if="site.image?.credit" :content="{ side: 'top', align: 'end' }">

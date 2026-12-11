@@ -15,6 +15,10 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - **The wizard never links out**, except to write prayer content: the checklist's prayer content items open the content editor. Steps say where something can be done after setup. A tester looped between a link out and the checklist.
 - **Autosave:** the inline steps and the landing editor autosave, and changing step saves what's waiting first. Autosave doesn't refetch (that would drop text typed during the save), and nothing saves until the loaded state is marked, so loading template text never triggers a save. Creating a campaign stays a button, and the Look and sharing rows keep Save / Cancel. This departs on purpose from core's SaveBar rule for forms.
 
+## Names
+
+- Campaign and site names have no hard length limit. Past 50 characters the name field shows a help line with the count and that shorter names read best; the public hero shrinks long names to fit.
+
 ## Landing editor
 
 - The selected section is yellow (amber-400) on both sides, in light and dark: a ring around its block in the editor and an outline in the preview, around the whole section or, for a part such as the title or the subtitle, just outside it with a glow. Hovering a section in the preview outlines it in the same yellow, dashed. Empty parts and sections show as dashed placeholders that only the editor's preview shows.
@@ -23,6 +27,10 @@ Add a rule here when a design decision is made, and a line to the decision log a
 ## Content and libraries
 
 - **Catalog:** libraries have a series and edition, and only the newest edition shows ("Show N earlier editions"). Ranking is template fit, then coverage of the site's languages, then closest length. The top result sits in a "Best match" box with its reason. Seasonal (Ramadan) libraries are never the best match elsewhere. The preview opens on Details.
+- **Libraries card:** Prayer content's "Libraries shown every day" card sits at the top of the right column whenever the person can write content, even with one library, with "Add a library" in its footer. Reorder arrows show only with two or more; the explanation is behind an (i).
+- **My Libraries** lists only the champion's own and shared libraries, with one line under the heading saying what they are for. This departs on purpose from core's no-intro rule: the tab had no explanation and was confused with the catalog.
+- **Add to a campaign** on a library's page picks a site (starting on the header's site) and a campaign; campaigns that have ended or already show the library are left out. Hints say when the campaign's rhythm or length differs from the library, and a warning shows when nothing in it is published.
+- **One word:** the admin says "library", never "prayer guide" or "section".
 - **Scripture lookup** defaults to BSB. Empty or identical-verse replies (translations Biblica withdrew) show a polite message suggesting BSB or pasting the text. The translation field stays free text, so custom labels and pasted NIV keep working.
 
 ## Email
@@ -39,6 +47,10 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - On a site, the image picker lists the site's image library, shared by its team, and uploads go into it. On pages outside a site (prayer libraries, blocks, the staff's email) it only uploads.
 - The Images page (under Site) archives and restores images; there is no delete. The image panel's Save and Archive sit under the fields, because the feedback button covers the bottom right of a panel's footer.
 
+## Your sites
+
+- An owner can delete a draft site from its card's ⋯ menu, after a confirm dialog; published and archived sites are deleted only from Settings → Status, where the site address must be typed. A tester looked for delete on the list and didn't find the Settings row.
+
 ## Colours
 
 - A random brand colour never picks slate: in dark mode it turns grey and buttons look disabled. Champions can still choose it.
@@ -48,6 +60,9 @@ Add a rule here when a design decision is made, and a line to the decision log a
 Newest first. One line each: the date, the decision, and where it shows.
 
 - 2026-12-11: Email settings move to a Settings tab on the Email page with a live preview; site email headers default to the logo beside the name, with a layout, header name, logo and footer to choose; the colour stays the site's.
+- 2026-12-11: Draft sites can be deleted from their card on Your sites (owners, ⋯ menu, confirm dialog).
+- 2026-12-11: A soft hint past 50 characters on campaign and site names (new campaign, setup wizard, Site settings), no hard limit.
+- 2026-12-11: Libraries card at the top of Prayer content; My Libraries without the catalog, with a one-line explanation; "Add to a campaign" on a library's page; "library" replaces "prayer guide" and "section".
 - 2026-12-10: Images page under Site with Library and Archived views and no delete; image panel actions under the fields; the header picker's built-in group is "Built-in images".
 - 2026-12-10: The About page's "Why we pray together" and "Why Prayer.Tools" can be hidden and reworded; the checklist's prayer content items open the content editor.
 - 2026-12-10: Selected sections and parts are the same yellow in the editor and its preview.

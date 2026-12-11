@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../components/misc/hyphenated_text.dart';
 import '../components/misc/remove_campaign_modal.dart';
 import '../components/reminders/exact_alarm_permission_prompt.dart';
 import '../components/reminders/prayer_time_sheet.dart';
@@ -11,6 +10,7 @@ import '../models/prayer_time.dart';
 import '../strings/app_strings.dart';
 import '../state/app_state.dart';
 import 'reminders_notifications.dart';
+import '../components/misc/notice.dart';
 
 /// Signs the user up to a campaign: the prayer-time sheet, whose Save follows
 /// the campaign with the times chosen. Every route into a new campaign (the
@@ -58,8 +58,10 @@ Future<bool> savePrayerTimes(
     }
   }
   if (!granted) {
-    messenger.showSnackBar(
-      SnackBar(content: HyphenatedText(l.notificationsDisabledStatus)),
+    showNotice(
+      messenger,
+      l.notificationsDisabledStatus,
+      kind: NoticeKind.warning,
     );
   }
   return reminds &&

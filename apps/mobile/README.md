@@ -137,6 +137,12 @@ when it is configured for the build:
     changing it (a hot restart doesn't pick it up).
 
   Without them the build has no Google button; the Android release lane warns.
+  The server must accept tokens for `serverClientId`. Production does, as its
+  own web client. A local server whose `NUXT_SOCIAL_AUTH_GOOGLE_CLIENT_ID` is
+  another Google project's (or unset) needs it in `PT_APP_GOOGLE_CLIENT_IDS`
+  in `apps/public/.env`, then a restart. Only the id is needed, no secret.
+  Without it every Google sign-in is refused (401) and the app says
+  "Sign-in didn't work".
   Android also needs an Android OAuth client for the package name and signing
   key's SHA-1 in the same Google Cloud project.
 

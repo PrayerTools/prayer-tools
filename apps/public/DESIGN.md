@@ -53,6 +53,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 ## Landing page and prayer page
 
 - The hero heading is the campaign name (the site name only when there is no campaign), with no eyebrow line; the subtitle is its own field. The photo credit sits behind an info button (a popover on tap or keyboard). The hero has one action, "Sign up to pray" or "Manage my prayer times". About lives in the footer and menu.
+- The hero heading (`HeroTitle`) sizes itself from the name's length and the hero's width: one line down to a minimum (24px on phones, 30px on desktop), then balanced wrapping. The size comes from a character count rendered on the server, so nothing jumps on load.
 - The header has an icon menu, share and the account menu ("Manage this campaign" for team members).
 - Sections after the hero are full-width bands alternating between two tones, the signup band included. Section headings are centred with `LandingHeading`; prayer text stays start-aligned.
 - Dates, goal and count sit in an "Our progress" section, not in the hero. It says "people committed to pray" (not "praying", which is the live count), and is hidden for start-anytime campaigns, which have no shared dates or target. Ongoing campaigns also show how many have signed up since the start, when that is bigger.
@@ -74,6 +75,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-11: The hero's campaign name shrinks to stay on one line, down to a minimum, then wraps (landing and ended pages).
 - 2026-12-09: The home page links to My prayer as "My prayer times" (header, hero, footer), so visitors see it is the campaigns they signed up to pray for, not ones they lead; the My prayer intro says the same.
 - 2026-12-09: Recorded from earlier work: hero with the campaign name and one action; header with menu, share and account; the prayer page as one centred column; system colour scheme with the toggle in the site menu; `dir` follows the interface language and champion text uses `dir="auto"`; the not-started page shows a dashed skeleton with "Starting <date>"; the custom-domain sign-in confirmation is a modal.
 - 2026-12-08: Single-card site pages (unsubscribe, stop reminders, start again, link expired, not found, archived) use `PageCard`; their main buttons carry icons and their extra links are buttons.
