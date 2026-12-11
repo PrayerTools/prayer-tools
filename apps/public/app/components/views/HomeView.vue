@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import type { FeedbackView } from '~~/shared/view'
 import heroPhotos from '../../utils/hero-photos.json'
-defineProps<{ adminUrl: string }>()
+defineProps<{ adminUrl: string, feedback: FeedbackView | null, account: string | null }>()
 const { t } = useI18n()
 const themeStyle = usePlatformTheme()
 useHead({ title: () => `Prayer.Tools · ${t('home.title')}` })
@@ -68,6 +69,9 @@ onMounted(() => {
       <p>© 2026 Prayer.Tools. Operated by <a href="https://gospelambition.org/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">Gospel Ambition</a>.</p>
       <p class="text-xs">Photos: <a href="https://www.imb.org/photos/browse/?collection=faces-of-the-world&amp;media=image" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-stone-800">IMB</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-stone-800">CC BY-NC 4.0</a> · Cropped</p>
     </footer>
+    <ClientOnly>
+      <FeedbackWidget v-if="feedback" :feedback="feedback" :account="account" />
+    </ClientOnly>
   </div>
 </template>
 

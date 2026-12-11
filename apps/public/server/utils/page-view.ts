@@ -4,7 +4,7 @@ import { platformConfig } from '@prayertools/shared/config'
 import type { MyConfirmSiteView, PlatformResponse, ViewResponse } from '../../shared/view'
 import { buildSiteResponse } from './views'
 import { buildMyView } from './my'
-import { sessionUserId } from './account-session'
+import { sessionAccount, sessionUserId } from './account-session'
 import { siteForHandoff } from './account-links'
 import { isSocialProvider, socialProviderName, socialProviders, type SocialProvider } from './social-sign-in'
 import { peekAuthCode, safeReturnPath } from '@prayertools/shared/auth-codes'
@@ -23,7 +23,7 @@ export async function buildPlatformResponse(event: H3Event, fullPath: string): P
   const url = new URL(fullPath, 'http://x')
   const wanted = url.searchParams.get('lang')
   const lang = wanted && UI_LANGUAGES.includes(wanted) ? wanted : negotiateLanguage(getRequestHeader(event, 'accept-language'), UI_LANGUAGES, 'en')
-  if (url.pathname === '/') return { host: 'platform', lang, donateUrl: platformConfig().donateUrl, page: { kind: 'home', adminUrl: platformConfig().adminUrl }, status: 200, cache: 'private', title: 'Prayer.Tools' }
+  if (url.pathname === '/') return { host: 'platform', lang, donateUrl: platformConfig().donateUrl, page: { kind: 'home', adminUrl: platformConfig().adminUrl, feedback: feedbackConfig(), account: (await sessionAccount(event))?.email ?? null }, status: 200, cache: 'private', title: 'Prayer.Tools' }
   // Legal pages are written in English only.
   if (url.pathname === '/privacy' || url.pathname === '/terms') return { host: 'platform', lang: 'en', donateUrl: platformConfig().donateUrl, page: { kind: 'legal', doc: url.pathname === '/privacy' ? 'privacy' : 'terms' }, status: 200, cache: 'private', title: 'Prayer.Tools' }
   const confirmPath = url.pathname.match(/^\/my\/confirm\/([^/]+)$/)
