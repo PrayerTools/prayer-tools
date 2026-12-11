@@ -1,0 +1,123 @@
+// Communication › Email › Email series: what a site's intercessors get after
+// joining the campaign chosen in the switcher, or, in the staff org, what
+// champions get after creating a campaign. Read-only, with previews and test
+// sends that carry sample details and no live personal links.
+import type { Transaction } from 'kysely'
+import type { Database } from '#core/server/database/schema'
+import type { TenantContext } from '#tenant/server'
+import { platformConfig } from '@prayertools/shared/config'
+import { addDays, todayIn, toIsoDate } from '@prayertools/shared/dates'
+import { campaignById, loadCampaigns } from '@prayertools/shared/campaigns'
+import { pickCurrentCampaign, RAMADAN_START_DATES } from '@prayertools/shared/setup'
+import { UI_LANGUAGES } from '@prayertools/shared/languages'
+import { loadOrgMailContext, loadSiteMailContext, type Rendered } from '@prayertools/shared/email/templates'
+import { championAdminLinks, firstName, renderSeriesEmail, SERIES, seriesDateLabel, seriesEmail, type SeriesDef, type SeriesVars } from '@prayertools/shared/email/series'
+import { seriesOfCampaign } from '@prayertools/shared/email/series-enroll'
+import { seriesCommon, seriesText } from '@prayertools/shared/i18n/email-series'
+import type { CampaignRow } from '@prayertools/shared/subscriptions'
+
+export const PT_STAFF_ORG_SLUG = 'staff'
+
+interface Scope {
+  kind: 'site' | 'staff'
+  campaign: CampaignRow | null
+  languages: string[]
+  defaultLanguage: string
+}
+
+async function scopeOf(tx: Transaction<Database>, ctx: TenantContext, campaignId: unknown): Promise<Scope | null> {
+  const site = await tx.selectFrom('pt_site').select(['languages', 'default_language']).executeTakeFirst()
+  if (site) {
+    const campaign = typeof campaignId === 'string' && campaignId
+      ? await campaignById(ptTx(tx), campaignId, { drafts: true })
+      : pickCurrentCampaign(await loadCampaigns(ptTx(tx), { drafts: true }))?.campaign ?? null
+    return { kind: 'site', campaign, languages: site.languages, defaultLanguage: site.default_language }
+  }
+  if (ctx.orgSlug === PT_STAFF_ORG_SLUG) return { kind: 'staff', campaign: null, languages: [...UI_LANGUAGES], defaultLanguage: 'en' }
+  return null
+}
+
+function seriesShown(scope: Scope): SeriesDef[] {
+  if (scope.kind === 'staff') return [SERIES['ramadan-champion'], SERIES['general-champion']]
+  return scope.campaign ? [seriesOfCampaign('intercessor', scope.campaign).def] : []
+}
+
+export async function ptSeriesOverview(tx: Transaction<Database>, ctx: TenantContext, campaignId: unknown) {
+  const scope = await scopeOf(tx, ctx, campaignId)
+  if (!scope) return { kind: 'none' as const, series: [] }
+  const shown = seriesShown(scope)
+  const keys = shown.map(d => d.key)
+  let enrolled = tx.selectFrom('pt_series_enrollment')
+    .select(['id', 'series', 'next_at', 'stopped_at'])
+    .where('series', 'in', keys.length ? keys : [''])
+  if (scope.campaign) enrolled = enrolled.where('campaign_id', '=', scope.campaign.id)
+  const rows = await enrolled.execute()
+  const ids = rows.map(r => r.id)
+  const sent = ids.length
+    ? await tx.selectFrom('pt_series_sent').select(['email_id', eb => eb.fn.countAll<string>().as('n')]).where('enrollment_id', 'in', ids).groupBy('email_id').execute()
+    : []
+  const sentBy = new Map(sent.map(s => [s.email_id, Number(s.n)]))
+  return {
+    kind: scope.kind,
+    campaign: scope.campaign ? { id: scope.campaign.id, name: scope.campaign.name } : null,
+    languages: scope.languages,
+    defaultLanguage: scope.defaultLanguage,
+    series: shown.map((def) => {
+      const mine = rows.filter(r => r.series === def.key)
+      return {
+        key: def.key,
+        audience: def.audience,
+        ramadan: def.ramadan,
+        running: mine.filter(r => r.next_at).length,
+        stopped: mine.filter(r => r.stopped_at).length,
+        done: mine.filter(r => !r.next_at && !r.stopped_at).length,
+        emails: def.emails.map(e => ({
+          id: e.id,
+          subject: seriesText('en', e.id)?.subject ?? e.id,
+          anchor: e.anchor,
+          days: e.days,
+          leadUpOnly: !!e.leadUpOnly,
+          sent: sentBy.get(e.id) ?? 0
+        }))
+      }
+    })
+  }
+}
+
+// Sample start and end dates for a preview: the campaign's own, else the
+// next Ramadan or a month from today.
+function sampleDates(campaign: CampaignRow | null, ramadan: boolean, today: string): { start: string, end: string } {
+  const start = toIsoDate(campaign?.start_date) ?? (ramadan ? RAMADAN_START_DATES.find(d => d >= today) : null) ?? addDays(today, 30)
+  return { start, end: toIsoDate(campaign?.end_date) ?? addDays(start, 29) }
+}
+
+export async function ptSeriesPreview(tx: Transaction<Database>, ctx: TenantContext, emailId: unknown, language: unknown, campaignId: unknown, opts: { test?: boolean } = {}): Promise<Rendered & { stream: 'site' | 'platform' }> {
+  const found = typeof emailId === 'string' ? seriesEmail(emailId) : null
+  if (!found) ptBadRequest('Unknown email.')
+  const scope = await scopeOf(tx, ctx, campaignId)
+  if (!scope || !seriesShown(scope).some(d => d.key === found.def.key)) ptBadRequest('This email isn\'t sent here.')
+  const lang = typeof language === 'string' && scope.languages.includes(language) ? language : scope.defaultLanguage
+  const user = await tx.selectFrom('users').select(['display_name']).where('id', '=', ctx.userId).executeTakeFirst()
+  const name = firstName(user?.display_name)
+  if (scope.kind === 'site') {
+    const mail = await loadSiteMailContext(ptTx(tx), ctx.orgId)
+    const dead = `${mail.siteUrl}/#test-email`
+    const dates = sampleDates(scope.campaign, found.def.ramadan, todayIn(scope.campaign?.timezone ?? 'UTC'))
+    const vars: SeriesVars = { name, site: mail.siteName, campaign: scope.campaign?.name ?? mail.siteName, starts_on: seriesDateLabel(dates.start, lang), pray_url: dead, share_url: dead, story_url: dead }
+    return { ...renderSeriesEmail(mail, lang, found.email.id, vars, { manageUrl: dead, stopSeriesUrl: dead, unsubscribeUrl: dead }, opts), stream: 'site' }
+  }
+  const mail = await loadOrgMailContext(ptTx(tx), ctx.orgId)
+  const dead = `${platformConfig().adminUrl}/#test-email`
+  const dates = sampleDates(null, found.def.ramadan, todayIn('UTC'))
+  const vars: SeriesVars = {
+    name,
+    site: 'Your site',
+    campaign: found.def.ramadan ? `Ramadan ${dates.start.slice(0, 4)}` : 'Your campaign',
+    starts_on: seriesDateLabel(dates.start, lang),
+    story_url: dead,
+    content_languages: [],
+    ui_languages: UI_LANGUAGES.length,
+    ...championAdminLinks(platformConfig().adminUrl, 'your-site')
+  }
+  return { ...renderSeriesEmail(mail, lang, found.email.id, vars, { stopSeriesUrl: dead, reason: seriesCommon(lang).champion_reason }, opts), stream: 'platform' }
+}

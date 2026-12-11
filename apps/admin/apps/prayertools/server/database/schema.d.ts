@@ -31,6 +31,8 @@ declare global {
     pt_subscription: PtTables['pt_subscription']
     pt_commitment: PtTables['pt_commitment']
     pt_reminder_sent: PtTables['pt_reminder_sent']
+    pt_series_enrollment: PtTables['pt_series_enrollment']
+    pt_series_sent: PtTables['pt_series_sent']
     pt_checkin: PtTables['pt_checkin']
     pt_prayer_session: PtTables['pt_prayer_session']
     pt_person_total: PtTables['pt_person_total']

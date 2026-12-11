@@ -1,5 +1,6 @@
 // The welcome email, sent once a web signup's email is verified: the person's
-// prayer times, their calendar feed and a share link. Runs inside the site's org.
+// prayer times, their calendar feed and a share link. The person's email
+// series starts with it. Runs inside the site's org.
 import type { Tx } from '@prayertools/shared/db/scope'
 import { primaryEmailOf } from '@prayertools/shared/crm'
 import { todayIn } from '@prayertools/shared/dates'
@@ -8,6 +9,7 @@ import { manageUrl, personalToken, prayUrl, unsubscribeUrl } from '@prayertools/
 import { pickCurrentCampaign } from '@prayertools/shared/setup'
 import { campaignSegment, campaignUrl, loadCampaigns } from '@prayertools/shared/campaigns'
 import type { SubscriptionRow } from '@prayertools/shared/subscriptions'
+import { startIntercessorSeries } from '@prayertools/shared/email/series-enroll'
 import { prepareSiteMail, type PendingMail } from './mail'
 
 export async function prepareWelcomeMail(tx: Tx, orgId: string, sub: SubscriptionRow): Promise<PendingMail | null> {
@@ -36,5 +38,6 @@ export async function prepareWelcomeMail(tx: Tx, orgId: string, sub: Subscriptio
     unsubscribeUrl: unsubscribeUrl(m.siteUrl, orgId, sub.id),
     emailText: campaign.email_text
   }), sub.id)
+  if (mail) await startIntercessorSeries(tx, orgId, sub, campaign)
   return mail && { ...mail, unsubscribeUrl: unsubscribeUrl(mail.ctx.siteUrl, orgId, sub.id) }
 }

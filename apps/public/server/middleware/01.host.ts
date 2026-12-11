@@ -20,8 +20,9 @@ import { editorAccess } from '../utils/editor'
 import { setFrameHeaders } from '../utils/framing'
 import { claimHandoff, confirmEmailChange, confirmSocialSignIn, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
 import { finishSocialSignIn, startedIdentityLink, startSocialSignIn } from '../utils/social-sign-in'
+import { championSeriesStopPost, seriesStopPost } from '../utils/series-stop'
 
-const ASSET_PREFIXES = ['/_nuxt/', '/__nuxt', '/@', '/node_modules/', '/_fonts/', '/__vite', '/api/_nuxt_icon/', '/_i18n/']
+const ASSET_PREFIXES = ['/_nuxt/', '/__nuxt', '/@', '/node_modules/', '/_fonts/', '/__vite', '/api/_nuxt_icon/', '/_i18n/', '/email-images/']
 
 function isAsset(path: string): boolean {
   return ASSET_PREFIXES.some(p => path.startsWith(p)) || path === '/favicon.ico' || path === '/apple-touch-icon.png'
@@ -117,6 +118,11 @@ export default defineEventHandler(async (event) => {
       if (m[1] === 'login') return await exchangeSignInLink(event, code)
       return m[1] === 'email' ? await confirmEmailChange(event, code) : await undoEmailChange(event, code)
     }
+    const seriesStop = pathname.match(/^\/my\/series\/([^/]+)$/)
+    if (seriesStop && event.method === 'POST') {
+      limit(event, 'unsubscribe', 30, 60_000)
+      return await championSeriesStopPost(event, decodeURIComponent(seriesStop[1]!))
+    }
     if (pathname === '/my/continue' && isGet) return await continueToSite(event)
     if (pathname === '/my/admin' && isGet) return await continueToAdmin(event)
     const social = pathname.match(/^\/my\/(google|apple)(\/callback)?$/)
@@ -192,6 +198,10 @@ export default defineEventHandler(async (event) => {
   if (event.method === 'POST' && first === 'l' && second && segs.length === 2) {
     limit(event, 'unsubscribe', 30, 60_000)
     return await leaveCampaignPost(event, ctx, second)
+  }
+  if (event.method === 'POST' && first === 'x' && second && segs.length === 2) {
+    limit(event, 'unsubscribe', 30, 60_000)
+    return await seriesStopPost(event, ctx, second)
   }
   if (event.method === 'POST' && first === 'restart' && second && segs.length === 2) {
     limit(event, 'restart', 30, 60_000)

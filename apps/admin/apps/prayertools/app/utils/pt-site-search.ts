@@ -34,6 +34,7 @@ export const PT_SEARCH_PAGES: PtSearchEntry[] = [
   { label: 'Intercessors', where: 'Site', to: '/crm/contacts', icon: 'i-lucide-users', keywords: 'people contacts subscribers signups export', perm: 'crm.contacts.read' },
   { label: 'Inbox', where: 'Site', to: '/inbox', icon: 'i-lucide-inbox', keywords: 'messages replies conversations contact form', perm: 'inbox.access' },
   { label: 'Site email', where: 'Site', to: '/marketing', icon: 'i-lucide-mail', keywords: 'newsletter send email announcement update', perm: 'marketing.access' },
+  { label: 'Email series', where: 'Site email', to: '/marketing/email-series', icon: 'i-lucide-list-ordered', keywords: 'drip automation welcome series follow-up emails after joining', perm: 'marketing.access' },
   { label: 'Test emails & push', where: 'Site email', to: '/marketing/test-emails', icon: 'i-lucide-mail-check', keywords: 'preview reminder email push notification app', perm: 'marketing.access' },
   { label: 'Stats', where: 'Site', to: '/site/stats', icon: 'i-lucide-chart-line', keywords: 'numbers prayers minutes visitors signups progress', perm: 'pt.stats.read' },
   { label: 'Team', where: 'Site', to: '/site/team', icon: 'i-lucide-user-cog', keywords: 'members invite roles owner editor mobilizer translator viewer', perm: 'org.members.read' },

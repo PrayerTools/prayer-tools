@@ -7,6 +7,7 @@ const en: EmailStrings = {
   'footer.manage': 'Manage your prayer times',
   'footer.unsubscribe': 'Unsubscribe',
   'footer.leave_campaign': 'Stop reminders for this campaign',
+  'footer.stop_series': 'Stop these emails',
   'footer.my': 'All your campaigns',
   'footer.give': 'Support Prayer.Tools',
   'verify.subject': 'Confirm your email for {site}',

@@ -59,6 +59,7 @@ useHead(() => {
       <LazyViewsHomeView v-else-if="view.page.kind === 'home'" :admin-url="view.page.adminUrl" :feedback="view.page.feedback" :account="view.page.account" />
       <LazyViewsLegalView v-else-if="view.page.kind === 'legal'" :doc="view.page.doc" :donate-url="view.donateUrl" />
       <LazyViewsConfirmIdentityView v-else-if="view.page.kind === 'confirm_identity'" :code="view.page.code" :provider="view.page.provider" :donate-url="view.donateUrl" />
+      <LazyViewsChampionSeriesStopView v-else-if="view.page.kind === 'series_stop'" :token="view.page.token" :valid="view.page.valid" :donate-url="view.donateUrl" />
       <PlainNotFound v-else />
     </template>
     <template v-else>
@@ -79,6 +80,7 @@ useHead(() => {
         <LazyViewsLinkExpiredView v-else-if="view.page.kind === 'link_expired'" :token="view.page.token" />
         <LazyViewsUnsubscribeView v-else-if="view.page.kind === 'unsubscribe'" :token="view.page.token" :valid="view.page.valid" :account="view.page.account" />
         <LazyViewsLeaveView v-else-if="view.page.kind === 'leave'" :token="view.page.token" :campaign="view.page.campaign" />
+        <LazyViewsSeriesStopView v-else-if="view.page.kind === 'series_stop'" :token="view.page.token" :valid="view.page.valid" />
         <LazyViewsRestartView v-else-if="view.page.kind === 'restart'" :token="view.page.token" :valid="view.page.valid" />
         <LazyViewsNoticeView v-else-if="view.page.kind === 'notice'" :notice-key="view.page.key" />
         <LazyViewsNotFoundView v-else />

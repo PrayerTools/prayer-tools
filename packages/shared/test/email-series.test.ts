@@ -1,0 +1,158 @@
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { contentStatus, nextSeriesEmail, pickSeriesEmail, renderSeriesEmail, SERIES, SERIES_IMAGES, seriesBody, seriesSendAt, type SeriesDates } from '../src/email/series'
+import { seriesOfCampaign } from '../src/email/series-enroll'
+import { SERIES_STRINGS } from '../src/i18n/email-series'
+import type { SiteMailContext } from '../src/email/templates'
+
+const ctx: SiteMailContext = {
+  orgId: 'org', slug: 'pray-morocco', siteName: 'Pray for Morocco', siteUrl: 'https://pray-morocco.prayer.tools', color: '#2f6f5e', textOnColor: '#ffffff',
+  logoUrl: null, fromName: 'Pray for Morocco', fromLocal: 'pray-morocco', replyTo: null, signature: {}, defaultLanguage: 'en'
+}
+
+const ramadan = SERIES['ramadan-intercessor']
+const general = SERIES['general-intercessor']
+const START = '2027-02-08'
+const END = '2027-03-09'
+const dates = (joinedOn: string): SeriesDates => ({ joinedOn, startDate: START, endDate: END })
+const NONE = new Set<string>()
+
+// Every send day for someone who joins on `joinedOn`, opening each day's due email.
+function schedule(def: typeof ramadan, d: SeriesDates): { id: string, on: string }[] {
+  const out: { id: string, on: string }[] = []
+  let from = 0
+  let last: string | null = null
+  for (;;) {
+    const next = nextSeriesEmail(def, d, from, last)
+    if (!next) return out
+    out.push({ id: def.emails[next.index]!.id, on: next.on })
+    from = next.index + 1
+    last = next.on
+  }
+}
+
+describe('series timing', () => {
+  it('sends each email on its planned day to someone who joins early', () => {
+    expect(schedule(ramadan, dates('2026-12-20'))).toEqual([
+      { id: 'ramadan-i.why', on: '2027-01-18' },
+      { id: 'ramadan-i.expect', on: '2027-01-29' },
+      { id: 'ramadan-i.invite', on: '2027-02-03' },
+      { id: 'ramadan-i.ready', on: '2027-02-06' },
+      { id: 'ramadan-i.together', on: '2027-02-13' },
+      { id: 'ramadan-i.beyond', on: '2027-03-16' }
+    ])
+  })
+
+  it('catches up one a day, never on the joining day, then follows the plan', () => {
+    expect(schedule(ramadan, dates('2027-01-28')).slice(0, 3)).toEqual([
+      { id: 'ramadan-i.why', on: '2027-01-29' },
+      { id: 'ramadan-i.expect', on: '2027-01-30' },
+      { id: 'ramadan-i.invite', on: '2027-02-03' }
+    ])
+  })
+
+  it('skips lead-up only emails for someone who joins after the start, one a day after that', () => {
+    expect(schedule(ramadan, dates('2027-02-12'))).toEqual([
+      { id: 'ramadan-i.why', on: '2027-02-13' },
+      { id: 'ramadan-i.expect', on: '2027-02-14' },
+      { id: 'ramadan-i.invite', on: '2027-02-15' },
+      { id: 'ramadan-i.together', on: '2027-02-16' },
+      { id: 'ramadan-i.beyond', on: '2027-03-16' }
+    ])
+  })
+
+  it('counts a general series from the joining day', () => {
+    expect(schedule(general, { joinedOn: '2027-05-01', startDate: null, endDate: null }).map(s => s.on)).toEqual(['2027-05-02', '2027-05-04', '2027-05-08', '2027-05-13', '2027-05-22'])
+  })
+
+  it('skips emails tied to a date the campaign does not have', () => {
+    expect(schedule(ramadan, { joinedOn: '2027-01-01', startDate: null, endDate: null })).toEqual([])
+  })
+
+  it('sends a champion welcome on the day the campaign is created', () => {
+    expect(schedule(SERIES['ramadan-champion'], dates('2026-12-11'))[0]).toEqual({ id: 'ramadan-c.welcome', on: '2026-12-11' })
+  })
+
+  it('passes over emails already received without using a day', () => {
+    const pick = pickSeriesEmail(ramadan, dates('2027-02-12'), 0, null, '2027-02-13', new Set(['ramadan-i.why', 'ramadan-i.expect']))
+    expect(pick).toEqual({ kind: 'send', index: 2 })
+  })
+
+  it('waits for an email planned for a later day', () => {
+    expect(pickSeriesEmail(ramadan, dates('2026-12-20'), 0, null, '2027-01-01', NONE)).toEqual({ kind: 'wait', index: 0, on: '2027-01-18' })
+  })
+
+  it('is done when nothing is left', () => {
+    expect(pickSeriesEmail(ramadan, dates('2026-12-20'), ramadan.emails.length, null, '2027-04-01', NONE)).toEqual({ kind: 'done' })
+  })
+
+  it('sends at 9am in the person\'s time zone', () => {
+    expect(seriesSendAt('2027-01-18', 'Africa/Casablanca').toISOString()).toBe('2027-01-18T09:00:00.000Z')
+    expect(seriesSendAt('2027-01-18', 'America/Chicago').toISOString()).toBe('2027-01-18T15:00:00.000Z')
+  })
+})
+
+describe('seriesOfCampaign', () => {
+  it('gives a Ramadan campaign the Ramadan series, repeating per Ramadan year', () => {
+    expect(seriesOfCampaign('intercessor', { id: 'c', template_key: 'ramadan', start_date: START, end_date: END, timezone: 'UTC' })).toMatchObject({ def: { key: 'ramadan-intercessor' }, period: '2027' })
+    expect(seriesOfCampaign('champion', { id: 'c', template_key: 'generic', start_date: null, end_date: null, timezone: 'UTC' })).toMatchObject({ def: { key: 'general-champion' }, period: '' })
+  })
+})
+
+describe('series text', () => {
+  it('has English text for every email in every series', () => {
+    for (const def of Object.values(SERIES)) {
+      for (const e of def.emails) expect(SERIES_STRINGS.en!.emails[e.id], e.id).toBeTruthy()
+    }
+  })
+
+  it('renders headings, lists, quotes and buttons, and drops a button without its link', () => {
+    const body = seriesBody(ctx, '## Title\n\n- one\n- **two**\n\n> a quote\n\n[button: Go]({pray_url})\n\n[button: Gone]({share_url})', { name: null, site: 'S', campaign: 'C', pray_url: 'https://x.test/pray' })
+    expect(body.html).toContain('<h2')
+    expect(body.html).toContain('<li><strong>two</strong></li>')
+    expect(body.html).toContain('<blockquote')
+    expect(body.html).toContain('href="https://x.test/pray"')
+    expect(body.html).not.toContain('Gone')
+    expect(body.text).toContain('Go: https://x.test/pray')
+  })
+
+  it('uses only listed photos, each one in the public server\'s email-images folder', () => {
+    const used = new Set<string>()
+    for (const e of Object.values(SERIES_STRINGS.en!.emails)) for (const m of e.body.matchAll(/\(image:([\w.-]+)\)/g)) used.add(m[1]!)
+    for (const file of used) expect(SERIES_IMAGES[file], file).toBeTruthy()
+    for (const file of Object.keys(SERIES_IMAGES)) expect(existsSync(resolve(import.meta.dirname, '../../../apps/public/public/email-images', file)), file).toBe(true)
+  })
+
+  it('puts an opening photo above the greeting and leaves photos out of the text version', () => {
+    const mail = renderSeriesEmail(ctx, 'en', 'ramadan-i.why', { name: 'Amina', site: 'Pray for Morocco', campaign: 'Ramadan 2027' }, {})
+    expect(mail.html.indexOf('email-images/worship-hands.jpg')).toBeLessThan(mail.html.indexOf('Hi Amina,'))
+    expect(mail.text).not.toContain('image:')
+  })
+
+  it('says which languages the prayer content is in, or that it is still being prepared', () => {
+    expect(contentStatus('en', ['en', 'fr', 'ar'])).toContain('ready in English, French, and Arabic')
+    expect(contentStatus('en', [])).toContain('still being prepared')
+    const mail = renderSeriesEmail(ctx, 'en', 'ramadan-c.languages', { name: null, site: 'S', campaign: 'Ramadan 2027', content_languages: [], ui_languages: 26 }, {})
+    expect(mail.text).toContain('still being prepared')
+    expect(mail.text).toContain('translated into 26 languages')
+    expect(mail.text).not.toMatch(/\{\w+\}/)
+  })
+
+  it('signs with the site\'s name, unless the site has its own signature', () => {
+    const vars = { name: null, site: 'Pray for Morocco', campaign: 'Ramadan 2027' }
+    expect(renderSeriesEmail(ctx, 'en', 'ramadan-i.why', vars, {}).text).toContain('— Pray for Morocco')
+    const signed = renderSeriesEmail({ ...ctx, signature: { en: 'With love, the Morocco team' } }, 'en', 'ramadan-i.why', vars, {})
+    expect(signed.text).toContain('With love, the Morocco team')
+    expect(signed.text).not.toContain('— Pray for Morocco')
+  })
+
+  it('greets by name, falls back to English and carries the stop link', () => {
+    const mail = renderSeriesEmail(ctx, 'fr', 'ramadan-i.invite', { name: 'Amina', site: 'Pray for Morocco', campaign: 'Ramadan 2027', share_url: 'https://x.test/share' }, { stopSeriesUrl: 'https://x.test/x/abc' })
+    expect(mail.subject).toBe('Imagine doubling the prayer')
+    expect(mail.text.startsWith('Hi Amina,')).toBe(true)
+    expect(mail.text).toContain('Signing up to pray with Ramadan 2027')
+    expect(mail.text).toContain('Stop these emails: https://x.test/x/abc')
+    expect(mail.html).toContain('lang="en"')
+  })
+})

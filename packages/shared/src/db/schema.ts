@@ -680,6 +680,43 @@ export interface PtEmailLogTable {
   sent_at: Timestamp
 }
 
+// One person on one email series, in the org that sends it (packages/shared/src/email/series.ts).
+export interface PtSeriesEnrollmentTable {
+  id: Generated<string>
+  org_id: Generated<string>
+  series: string
+  user_id: string
+  // The intercessor's subscription; null for a champion.
+  subscription_id: string | null
+  // The champion's contact in the staff org; null for an intercessor.
+  contact_id: string | null
+  campaign_org_id: string
+  campaign_id: string
+  // '' or a Ramadan year: the repeat rule's key.
+  period: Generated<string>
+  joined_on: DateOnly
+  timezone: string
+  // The next email to consider, by position in the series.
+  position: Generated<number>
+  next_at: NullableTimestamp
+  last_sent_on: NullableDateOnly
+  claimed_at: NullableTimestamp
+  stopped_at: NullableTimestamp
+  stop_reason: string | null
+  finished_at: NullableTimestamp
+  created_at: Generated<Date>
+}
+
+export interface PtSeriesSentTable {
+  id: Generated<string>
+  org_id: Generated<string>
+  enrollment_id: string
+  user_id: string
+  email_id: string
+  period: Generated<string>
+  sent_at: Generated<Date>
+}
+
 export interface PtPrayerSessionTable {
   id: string
   org_id: Generated<string>
@@ -843,6 +880,8 @@ export interface PtTables {
   pt_notify_request: PtNotifyRequestTable
   pt_help_request: PtHelpRequestTable
   pt_email_log: PtEmailLogTable
+  pt_series_enrollment: PtSeriesEnrollmentTable
+  pt_series_sent: PtSeriesSentTable
   pt_prayer_session: PtPrayerSessionTable
   pt_person_total: PtPersonTotalTable
   pt_stat_daily: PtStatDailyTable

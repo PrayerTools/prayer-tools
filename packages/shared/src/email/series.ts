@@ -1,0 +1,350 @@
+// Email series: short runs of teaching emails sent after someone joins a
+// campaign (intercessors, from the site) or creates one (champions, from
+// Prayer.Tools). The series, their emails and when each goes out live here;
+// the text is in i18n/email-series.ts.
+import { addDays, zonedInstant } from '../dates'
+import { platformOrigin } from '../config'
+import { escapeHtml } from '../tiptap'
+import { button, footerText, layout, paragraph, type FooterLinks, type Rendered, type SiteMailContext } from './templates'
+import { seriesText, seriesCommon } from '../i18n/email-series'
+import { PURPOSE_CHAMPION_SERIES, PURPOSE_INTERCESSOR_SERIES } from '../crm'
+
+export const SERIES_KEYS = ['ramadan-intercessor', 'general-intercessor', 'ramadan-champion', 'general-champion'] as const
+export type SeriesKey = typeof SERIES_KEYS[number]
+export type SeriesAudience = 'intercessor' | 'champion'
+
+// When an email is planned: days after the person joined (or created the
+// campaign), or days before or after the campaign's start or end date.
+export type SeriesAnchor = 'joined' | 'start' | 'end'
+
+export interface SeriesEmail {
+  // Permanent: a person never gets the same id twice within its repeat rule.
+  id: string
+  anchor: SeriesAnchor
+  days: number
+  // Skipped by anyone who joins on or after the campaign's start date.
+  leadUpOnly?: boolean
+}
+
+export interface SeriesDef {
+  key: SeriesKey
+  audience: SeriesAudience
+  // Ramadan emails repeat once per Ramadan year; the others go to a person once.
+  ramadan: boolean
+  emails: SeriesEmail[]
+}
+
+export const SERIES: Record<SeriesKey, SeriesDef> = {
+  'ramadan-intercessor': {
+    key: 'ramadan-intercessor',
+    audience: 'intercessor',
+    ramadan: true,
+    emails: [
+      { id: 'ramadan-i.why', anchor: 'start', days: -21 },
+      { id: 'ramadan-i.expect', anchor: 'start', days: -10 },
+      { id: 'ramadan-i.invite', anchor: 'start', days: -5 },
+      { id: 'ramadan-i.ready', anchor: 'start', days: -2, leadUpOnly: true },
+      { id: 'ramadan-i.together', anchor: 'start', days: 5 },
+      { id: 'ramadan-i.beyond', anchor: 'end', days: 7 }
+    ]
+  },
+  'general-intercessor': {
+    key: 'general-intercessor',
+    audience: 'intercessor',
+    ramadan: false,
+    emails: [
+      { id: 'general-i.why', anchor: 'joined', days: 1 },
+      { id: 'general-i.expect', anchor: 'joined', days: 3 },
+      { id: 'general-i.together', anchor: 'joined', days: 7 },
+      { id: 'general-i.invite', anchor: 'joined', days: 12 },
+      { id: 'general-i.deeper', anchor: 'joined', days: 21 }
+    ]
+  },
+  'ramadan-champion': {
+    key: 'ramadan-champion',
+    audience: 'champion',
+    ramadan: true,
+    emails: [
+      { id: 'ramadan-c.welcome', anchor: 'joined', days: 0 },
+      { id: 'ramadan-c.mobilize', anchor: 'start', days: -42, leadUpOnly: true },
+      { id: 'ramadan-c.multiply', anchor: 'start', days: -35, leadUpOnly: true },
+      { id: 'ramadan-c.languages', anchor: 'start', days: -28 },
+      { id: 'ramadan-c.gaps', anchor: 'start', days: -7, leadUpOnly: true },
+      { id: 'ramadan-c.anticipate', anchor: 'start', days: -3 },
+      { id: 'ramadan-c.beyond', anchor: 'end', days: 5 }
+    ]
+  },
+  'general-champion': {
+    key: 'general-champion',
+    audience: 'champion',
+    ramadan: false,
+    emails: [
+      { id: 'general-c.welcome', anchor: 'joined', days: 0 },
+      { id: 'general-c.mobilize', anchor: 'joined', days: 3 },
+      { id: 'general-c.team', anchor: 'joined', days: 7 },
+      { id: 'general-c.languages', anchor: 'joined', days: 12 },
+      { id: 'general-c.anticipate', anchor: 'joined', days: 18 },
+      { id: 'general-c.multiply', anchor: 'joined', days: 28 }
+    ]
+  }
+}
+
+export function isSeriesKey(key: unknown): key is SeriesKey {
+  return typeof key === 'string' && (SERIES_KEYS as readonly string[]).includes(key)
+}
+
+export function seriesFor(audience: SeriesAudience, ramadan: boolean): SeriesDef {
+  return SERIES[`${ramadan ? 'ramadan' : 'general'}-${audience}`]
+}
+
+export function seriesEmail(id: string): { def: SeriesDef, email: SeriesEmail } | null {
+  for (const def of Object.values(SERIES)) {
+    const email = def.emails.find(e => e.id === id)
+    if (email) return { def, email }
+  }
+  return null
+}
+
+// The repeat rule's key: a Ramadan series' year, '' for the others.
+export function seriesPeriod(def: SeriesDef, ramadanYear: number | null): string {
+  return def.ramadan ? String(ramadanYear ?? 0) : ''
+}
+
+// Series emails go out at this local time.
+export const SERIES_SEND_TIME = '09:00'
+
+// The opt-out purpose that stops a series, in the CRM of the org that sends it.
+export function seriesPurpose(audience: SeriesAudience): string {
+  return audience === 'intercessor' ? PURPOSE_INTERCESSOR_SERIES : PURPOSE_CHAMPION_SERIES
+}
+
+// ── When each email goes out ────────────────────────────────────────────────
+
+export interface SeriesDates {
+  // Local date the person joined the campaign (or created it).
+  joinedOn: string
+  startDate: string | null
+  endDate: string | null
+}
+
+export function plannedOn(email: SeriesEmail, d: SeriesDates): string | null {
+  const base = email.anchor === 'joined' ? d.joinedOn : email.anchor === 'start' ? d.startDate : d.endDate
+  return base ? addDays(base, email.days) : null
+}
+
+// An email left out for this person: lead-up only after the campaign
+// started, or tied to a date the campaign doesn't have.
+export function skippedFor(email: SeriesEmail, d: SeriesDates): boolean {
+  if (!plannedOn(email, d)) return true
+  return !!email.leadUpOnly && !!d.startDate && d.joinedOn >= d.startDate
+}
+
+// The earliest day an email can go out: intercessors get the site's welcome
+// on the day they join, so their series starts the day after.
+function firstDay(def: SeriesDef, d: SeriesDates): string {
+  return def.audience === 'intercessor' ? addDays(d.joinedOn, 1) : d.joinedOn
+}
+
+const later = (a: string, b: string) => (a > b ? a : b)
+
+// The next email from position `from` on and the local day it is due: its
+// planned day, or the day after the last one sent when the person is behind,
+// never more than one a day. Null when nothing is left.
+export function nextSeriesEmail(def: SeriesDef, d: SeriesDates, from: number, lastSentOn: string | null): { index: number, on: string } | null {
+  for (let i = from; i < def.emails.length; i++) {
+    const email = def.emails[i]!
+    if (skippedFor(email, d)) continue
+    let on = later(plannedOn(email, d)!, firstDay(def, d))
+    if (lastSentOn) on = later(on, addDays(lastSentOn, 1))
+    return { index: i, on }
+  }
+  return null
+}
+
+// What to do with an enrollment today: send the email at `index`, wait for
+// a later day, or stop because none is left. Emails the person already
+// received (`received`, by id) are passed over without using up a day.
+export type SeriesPick = { kind: 'send', index: number } | { kind: 'wait', index: number, on: string } | { kind: 'done' }
+
+export function pickSeriesEmail(def: SeriesDef, d: SeriesDates, from: number, lastSentOn: string | null, today: string, received: ReadonlySet<string>): SeriesPick {
+  let i = from
+  for (;;) {
+    const next = nextSeriesEmail(def, d, i, lastSentOn)
+    if (!next) return { kind: 'done' }
+    if (received.has(def.emails[next.index]!.id)) {
+      i = next.index + 1
+      continue
+    }
+    return next.on > today ? { kind: 'wait', index: next.index, on: next.on } : { kind: 'send', index: next.index }
+  }
+}
+
+export function seriesSendAt(on: string, timezone: string): Date {
+  return zonedInstant(on, SERIES_SEND_TIME, timezone)
+}
+
+// ── Rendering ───────────────────────────────────────────────────────────────
+
+export function seriesDateLabel(date: string | null, lang: string): string | null {
+  return date ? new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`)) : null
+}
+
+// The admin pages champion emails link to, for a site.
+export function championAdminLinks(adminUrl: string, slug: string): Pick<SeriesVars, 'site_admin_url' | 'landing_url' | 'content_url' | 'stats_url' | 'team_url' | 'campaigns_url' | 'settings_url' | 'email_url'> {
+  const base = `${new URL(adminUrl).origin}/@${slug}`
+  return {
+    site_admin_url: `${base}/site`,
+    landing_url: `${base}/site/landing`,
+    content_url: `${base}/site/content`,
+    stats_url: `${base}/site/stats`,
+    team_url: `${base}/site/team`,
+    campaigns_url: `${base}/site/campaigns`,
+    settings_url: `${base}/site/settings`,
+    email_url: `${base}/marketing`
+  }
+}
+
+export function firstName(name: string | null | undefined): string | null {
+  return name?.trim().split(/\s+/)[0] || null
+}
+
+// Fill-ins an email can use. Links left out drop the button that uses them.
+export interface SeriesVars {
+  name: string | null
+  site: string
+  campaign: string
+  starts_on?: string | null
+  pray_url?: string | null
+  share_url?: string | null
+  story_url?: string | null
+  landing_url?: string | null
+  content_url?: string | null
+  stats_url?: string | null
+  team_url?: string | null
+  campaigns_url?: string | null
+  settings_url?: string | null
+  email_url?: string | null
+  site_admin_url?: string | null
+  ui_languages?: number | null
+  // The languages a Ramadan campaign's prayer content is in now; `{content_status}` says them.
+  content_languages?: string[] | null
+  content_status?: string | null
+}
+
+// Photos in the series emails, served by the public server from
+// apps/public/public/email-images; `width` is the most they're shown at.
+export const SERIES_IMAGES: Record<string, { width: number }> = {
+  'worship-hands.jpg': { width: 544 },
+  'crowd-worship.jpg': { width: 544 },
+  'looking-ahead.jpg': { width: 544 },
+  'friends-together.jpg': { width: 544 },
+  'hands-together.jpg': { width: 544 },
+  'globe-in-hand.jpg': { width: 544 },
+  'journal.jpg': { width: 264 },
+  'mecca.jpg': { width: 400 },
+  'prayer-global.png': { width: 300 },
+  'gospel-ambition.jpg': { width: 180 }
+}
+
+export function seriesImageUrl(file: string): string {
+  return `${platformOrigin()}/email-images/${file}`
+}
+
+// One sentence on a campaign's prayer content: the languages it is in now,
+// or that it's still being prepared.
+export function contentStatus(lang: string, languages: string[]): string {
+  const common = seriesCommon(lang)
+  if (!languages.length) return common.content_coming
+  const names = new Intl.DisplayNames([lang], { type: 'language' })
+  const list = new Intl.ListFormat(lang, { type: 'conjunction' }).format(languages.map(l => names.of(l) ?? l))
+  return common.content_ready.replace('{languages}', list)
+}
+
+function fill(s: string, vars: SeriesVars): string {
+  return s.replace(/\{(\w+)\}/g, (m, k: string) => {
+    const v = (vars as unknown as Record<string, unknown>)[k]
+    return v === null || v === undefined ? m : String(v)
+  })
+}
+
+const UNFILLED = /\{\w+\}/
+
+// A link whose address wasn't filled in shows as plain text.
+function inline(s: string): string {
+  return escapeHtml(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text: string, href: string) => UNFILLED.test(href) ? text : `<a href="${href}" style="color:inherit;">${text}</a>`)
+}
+
+function plain(s: string): string {
+  return s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text: string, href: string) => UNFILLED.test(href) ? text : `${text} (${href})`)
+}
+
+const BUTTON = /^\[button: ([^\]]+)\]\(([^)\s]*)\)$/
+const IMAGE = /^!\[([^\]]*)\]\(image:([\w.-]+)\)$/
+
+// The body's small markup: blocks separated by blank lines; `## ` heading,
+// `- ` or `1. ` list lines, `> ` quote, `[button: Label](url)`,
+// `![Description](image:file.jpg)` for a photo in SERIES_IMAGES, and
+// **bold** and [links](url) inside text.
+export function seriesBody(ctx: SiteMailContext, source: string, vars: SeriesVars): { html: string, text: string } {
+  const html: string[] = []
+  const text: string[] = []
+  for (const raw of fill(source, vars).split(/\n\s*\n/)) {
+    const block = raw.trim()
+    if (!block) continue
+    const lines = block.split('\n').map(l => l.trim())
+    const btn = block.match(BUTTON)
+    const img = block.match(IMAGE)
+    if (img) {
+      const [, alt, file] = img
+      const known = SERIES_IMAGES[file!]
+      if (!known) continue
+      html.push(`<p style="margin:0 0 20px;text-align:center;"><img src="${escapeHtml(seriesImageUrl(file!))}" alt="${escapeHtml(alt!)}" width="${known.width}" style="display:inline-block;width:100%;max-width:${known.width}px;height:auto;border:0;border-radius:10px;" /></p>`)
+    } else if (btn) {
+      const [, label, href] = btn
+      if (!href || UNFILLED.test(href)) continue
+      html.push(button(ctx, href, label!, { center: true }))
+      text.push(`${label}: ${href}`)
+    } else if (block.startsWith('## ')) {
+      html.push(`<h2 style="margin:24px 0 8px;font-size:18px;line-height:1.3;">${inline(block.slice(3))}</h2>`)
+      text.push(plain(block.slice(3)).toUpperCase())
+    } else if (lines.every(l => l.startsWith('- '))) {
+      html.push(`<ul style="margin:0 0 16px;padding-inline-start:22px;font-size:16px;line-height:1.6;">${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`)
+      text.push(lines.map(l => `- ${plain(l.slice(2))}`).join('\n'))
+    } else if (lines.every(l => /^\d+\. /.test(l))) {
+      html.push(`<ol style="margin:0 0 16px;padding-inline-start:22px;font-size:16px;line-height:1.6;">${lines.map(l => `<li>${inline(l.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`)
+      text.push(lines.map(l => plain(l)).join('\n'))
+    } else if (lines.every(l => l.startsWith('> '))) {
+      const q = lines.map(l => l.slice(2)).join(' ')
+      html.push(`<blockquote style="margin:0 0 16px;padding:4px 16px;border-inline-start:4px solid ${ctx.color};font-size:16px;line-height:1.6;font-style:italic;">${inline(q)}</blockquote>`)
+      text.push(`"${plain(q)}"`)
+    } else {
+      const p = lines.join(' ')
+      html.push(`<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${inline(p)}</p>`)
+      text.push(plain(p))
+    }
+  }
+  return { html: html.join(''), text: text.join('\n\n') }
+}
+
+export function renderSeriesEmail(ctx: SiteMailContext, lang: string, emailId: string, vars: SeriesVars, footer: FooterLinks, opts: { test?: boolean } = {}): Rendered {
+  const t = seriesText(lang, emailId)
+  if (!t) throw new Error(`no text for series email ${emailId}`)
+  const common = seriesCommon(t.lang)
+  const greeting = vars.name ? fill(common.greeting, vars) : common.greeting_none
+  const filled = { ...vars, content_status: vars.content_languages ? contentStatus(t.lang, vars.content_languages) : null }
+  // A photo that opens the body sits above the greeting.
+  const [first = '', ...rest] = t.body.trim().split(/\n\s*\n/)
+  const hero = IMAGE.test(first.trim()) ? seriesBody(ctx, first, filled).html : ''
+  const body = seriesBody(ctx, hero ? rest.join('\n\n') : t.body, filled)
+  const preheader = `<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(fill(t.preheader, vars))}</div>`
+  // Signed with the sender's name, unless the site has its own email signature, which the layout adds.
+  const signature = ctx.signature[t.lang] || ctx.signature[ctx.defaultLanguage]
+  const signOff = signature ? '' : common.sign_off.replace('{sender}', ctx.siteName)
+  return {
+    subject: fill(t.subject, vars),
+    html: layout(ctx, t.lang, preheader + hero + paragraph(greeting) + body.html + (signOff ? paragraph(signOff) : ''), footer, opts),
+    text: `${greeting}\n\n${body.text}${signOff ? `\n\n${signOff}` : signature ? `\n\n${signature}` : ''}\n${footerText(ctx, t.lang, footer)}`
+  }
+}

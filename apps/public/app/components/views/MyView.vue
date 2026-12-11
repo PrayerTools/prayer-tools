@@ -340,6 +340,7 @@ function languageItems(s: MySiteView) {
               <USwitch :model-value="my.news.platform_news" :label="t('consent.prayer_tools_news')" @update:model-value="v => setNews(!!v, '/api/my/news', 'platform_news')" />
               <USwitch :model-value="my.news.go_news" :label="t('consent.go_news')" @update:model-value="v => setNews(!!v, '/api/my/news', 'go_news')" />
               <USwitch v-if="my.championUpdates !== null" :model-value="my.championUpdates" :label="t('consent.champion_updates')" @update:model-value="v => setNews(!!v, '/api/my/champion-updates')" />
+              <USwitch v-if="my.championSeries !== null" :model-value="my.championSeries" :label="t('consent.champion_series')" @update:model-value="v => setNews(!!v, '/api/my/champion-series')" />
               <template v-for="s in my.sites" :key="s.subscriptionId">
                 <USwitch :model-value="s.siteUpdates" :label="t('consent.site_updates', { site: s.name })" @update:model-value="v => call(s, 'consent', 'POST', { purpose: 'site_updates', grant: !!v })" />
                 <USwitch v-for="c in s.customConsents" :key="c.key" :model-value="c.granted" :label="`${s.name}: ${c.label}`" @update:model-value="v => call(s, 'consent', 'POST', { purpose: c.key, grant: !!v })" />

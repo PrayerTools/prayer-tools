@@ -12,6 +12,7 @@ import { useDb } from './db'
 import { UI_LANGUAGES, feedbackConfig } from './site-data'
 import type { SiteContext } from './site-context'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, SHARED_CACHE, setCache } from './request'
+import { championStopAccount } from './series-stop'
 
 const NOTICES = new Set(['link_invalid', 'link_sent', 'signed_out', 'deleted', 'deleted_kept_operator', 'deleted_kept_team', 'deleted_kept_app', 'deleted_kept_admin_sign_in', 'deleted_kept_records', 'stopped_reminders', 'stopped_all', 'email_changed', 'email_taken', 'email_kept', 'reauth', 'social_failed', 'identity_link_sent'])
 
@@ -33,6 +34,11 @@ export async function buildPlatformResponse(event: H3Event, fullPath: string): P
     const row = await peekAuthCode(useDb(), code, 'identity_link')
     const provider = row?.provider && isSocialProvider(row.provider) ? socialProviderName(row.provider) : null
     return { host: 'platform', lang, donateUrl: platformConfig().donateUrl, page: { kind: 'confirm_identity', code, provider }, status: 200, cache: 'private', title: 'Prayer.Tools' }
+  }
+  const seriesStop = url.pathname.match(/^\/my\/series\/([^/]+)$/)
+  if (seriesStop) {
+    const token = decodeURIComponent(seriesStop[1]!)
+    return { host: 'platform', lang, donateUrl: platformConfig().donateUrl, page: { kind: 'series_stop', token, valid: !!await championStopAccount(token) }, status: 200, cache: 'private', title: 'Prayer.Tools' }
   }
   if (url.pathname !== '/my') return { host: 'platform', lang, donateUrl: platformConfig().donateUrl, page: { kind: 'not_found' }, status: 404, cache: 'private', title: 'Prayer.Tools' }
   const notice = url.searchParams.get('notice')

@@ -18,6 +18,7 @@ import { campaignEntries, campaignLibraries, contentLength } from '@prayertools/
 import { isTemplateDoc } from '@prayertools/shared/i18n/landing'
 import { waitingCounts } from '@prayertools/shared/notify-requests'
 import { queueGoCrm, ramadanOf } from '@prayertools/shared/go-crm'
+import { enqueue } from '@prayertools/shared/jobs'
 
 export function ptSetupFromBody(b: Record<string, unknown>, templateKey: string | CampaignTemplate, base?: Partial<SetupAnswers>, kind: CampaignKind | null = null): SetupAnswers {
   const chosen: Partial<SetupAnswers> = { ...base }
@@ -202,6 +203,8 @@ export async function ptCreateCampaign(tx: Transaction<Database>, ctx: TenantCon
   // A Ramadan campaign puts the site's owner and its creator on the Gospel
   // Ambition CRM's Ramadan champion lists, after the site's own CRM request.
   if (ramadanOf(campaign)) await queueGoCrm(ptTx(tx), { kind: 'champion', orgId: ctx.orgId, campaignId: campaign.id, creatorId: ctx.userId }, { orgId: ctx.orgId, scheduledAt: new Date(Date.now() + 120_000) })
+  // The site's owner, and its creator when that's another member, start the champion email series.
+  await enqueue(ptTx(tx), 'email_series_champion', { orgId: ctx.orgId, campaignId: campaign.id, creatorId: ctx.userId }, { orgId: ctx.orgId })
   return { campaign }
 }
 

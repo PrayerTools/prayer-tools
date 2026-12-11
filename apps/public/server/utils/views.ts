@@ -36,7 +36,7 @@ import { withDraftStrings, type LandingDraft } from './editor'
 const PRIVATE_PAGES = new Set(['manage', 'm', 'u', 'l', 'verify', 'add', 'notice', 'checkin', 'restart'])
 const ARCHIVED_ALLOWED = new Set(['manage', 'm', 'u', 'l', 'verify', 'notice', 'embed'])
 export const NOTICE_KEYS = new Set([
-  'checkin_yes', 'checkin_sometimes', 'checkin_no', 'link_invalid', 'unsubscribed', 'unsubscribed_all', 'unsubscribed_all_emails', 'left_campaign', 'verify_invalid', 'deleted', 'not_found', 'notify_confirmed', 'restarted'
+  'checkin_yes', 'checkin_sometimes', 'checkin_no', 'link_invalid', 'unsubscribed', 'unsubscribed_all', 'unsubscribed_all_emails', 'left_campaign', 'series_stopped', 'verify_invalid', 'deleted', 'not_found', 'notify_confirmed', 'restarted'
 ])
 
 export function appAvailable(): boolean {
@@ -152,6 +152,15 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
             leaving = sub ? data.campaigns.find(c => c.id === link.campaignId)?.name ?? null : null
           }
           page = { kind: 'leave', token, campaign: leaving }
+          break
+        }
+        case 'x': {
+          const token = parsed.rest[0] ?? ''
+          const link = parseLink(token, 'x')
+          const sub = link && link.orgId === ctx.orgId
+            ? await tx.selectFrom('pt_subscription').select('id').where('id', '=', link.subscriptionId).executeTakeFirst()
+            : undefined
+          page = { kind: 'series_stop', token, valid: !!sub }
           break
         }
         case 'restart': {

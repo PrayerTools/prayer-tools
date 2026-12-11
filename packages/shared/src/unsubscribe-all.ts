@@ -5,6 +5,7 @@ import { sql } from 'kysely'
 import { CHAMPION_TAG, PURPOSE_CHAMPION_UPDATES, setConsent, type ConsentCapture } from './crm'
 import { pgArray } from './db/json'
 import { setSubscriptionStatus } from './subscriptions'
+import { setChampionSeries } from './email/series-enroll'
 
 // Visits each site the account subscribes on, plus `newsOrgId` (the org that
 // holds News from Prayer.Tools), one org per transaction. `remindersOnly`
@@ -56,4 +57,8 @@ export async function unsubscribeInSite(tx: Tx, userId: string, capture: Consent
       AND t.normalized_value = ${CHAMPION_TAG} AND ch.channel_type = 'email'
   `.execute(tx)
   for (const c of champion.rows) await setConsent(tx, c.channel_id, PURPOSE_CHAMPION_UPDATES, false, capture)
+  // A champion's email series, held in the staff org, stops too.
+  if (champion.rows.length || await tx.selectFrom('pt_series_enrollment').select('id').where('user_id', '=', userId).where('contact_id', 'is not', null).executeTakeFirst()) {
+    await setChampionSeries(tx, userId, null, false, capture)
+  }
 }
