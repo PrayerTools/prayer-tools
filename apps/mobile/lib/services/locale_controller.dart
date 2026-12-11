@@ -79,8 +79,11 @@ class _FallbackDelegate<T> extends LocalizationsDelegate<T> {
   @override
   bool shouldReload(_FallbackDelegate<T> old) => false;
 
+  // The inner delegate's type, not T: in a list of
+  // LocalizationsDelegate<dynamic> T is inferred as dynamic, and Flutter
+  // finds MaterialLocalizations by this type.
   @override
-  Type get type => T;
+  Type get type => _inner.type;
 }
 
 /// The locale to format dates in for the app's text locale [name] (`fr`,
