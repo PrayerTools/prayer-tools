@@ -165,9 +165,14 @@ export function renderNode(n: TiptapNode, o: RenderOptions): string {
       const alt = escapeHtml(String(attr(n, 'alt') ?? ''))
       const w = Number(attr(n, 'width'))
       const width = Number.isFinite(w) && w > 0 ? ` width="${Math.round(w)}"` : ''
-      const img = `<img src="${src}" alt="${alt}"${width}${email ? ` style="${EMAIL.img}"` : ' loading="lazy"'} />`
+      // An aligned image is inline-block so its wrapper's text-align places it.
+      const a = attr(n, 'textAlign')
+      const aligned = a === 'center' || a === 'right'
+      const imgStyle = (email ? EMAIL.img : '') + (aligned ? 'display:inline-block;' : '')
+      const img = `<img src="${src}" alt="${alt}"${width}${imgStyle ? ` style="${imgStyle}"` : ''}${email ? '' : ' loading="lazy"'} />`
       const href = typeof attr(n, 'href') === 'string' && String(attr(n, 'href')).trim() ? safeUrl(attr(n, 'href')) : '#'
-      return href === '#' ? img : `<a href="${href}" target="_blank" rel="noopener">${img}</a>`
+      const linked = href === '#' ? img : `<a href="${href}" target="_blank" rel="noopener">${img}</a>`
+      return aligned ? `<div style="text-align:${a};">${linked}</div>` : linked
     }
     case 'table': {
       const rows = inner()
