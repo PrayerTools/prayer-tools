@@ -87,6 +87,58 @@ async function requestShare() {
     toast.fail(err)
   }
 }
+
+interface TargetCampaign { id: string, name: string, draft: boolean, uses: boolean, cadence: string, start_mode: string, start_date: string | null, end_mode: string, end_date: string | null, length_days: number | null }
+const { data: targets, refresh: refreshTargets } = useFetch<{ sites: { slug: string, name: string, campaigns: TargetCampaign[] }[] }>(() => `/api/pt/libraries/${id.value}/campaigns`, { key: computed(() => `pt-library-targets-${id.value}`), lazy: true })
+const addOpen = ref(false)
+const adding = ref(false)
+const addSite = ref<string | undefined>()
+const addCampaign = ref<string | undefined>()
+const addSites = computed(() => targets.value?.sites ?? [])
+const addChoices = computed(() => (addSites.value.find(s => s.slug === addSite.value)?.campaigns ?? []).filter(c => !c.uses))
+const chromeSlug = useChromeOrgSlug()
+watch(addOpen, (open) => {
+  if (!open) return
+  const withRoom = addSites.value.filter(s => s.campaigns.some(c => !c.uses))
+  addSite.value = (withRoom.find(s => s.slug === chromeSlug.value) ?? withRoom[0] ?? addSites.value[0])?.slug
+  addCampaign.value = undefined
+})
+watch(addSite, () => {
+  addCampaign.value = addChoices.value.length === 1 ? addChoices.value[0]!.id : undefined
+})
+function campaignHints(c: TargetCampaign): string {
+  const unit = ptUnit(c.cadence)
+  const length = ptCampaignEntries(c as never)
+  return [
+    c.draft ? 'Draft' : '',
+    lib.value && lib.value.cadence !== c.cadence ? `Goes out one entry a ${unit} on this campaign` : '',
+    length && maxDay.value < length ? `This campaign has ${length} ${unit}s` : ''
+  ].filter(Boolean).join(' · ')
+}
+const nuxtToast = useToast()
+async function addToCampaign() {
+  const site = addSite.value
+  const campaign = addCampaign.value
+  if (!site || !campaign) return
+  adding.value = true
+  try {
+    await $fetch(`/api/pt/libraries/${id.value}/campaigns`, { method: 'POST', body: { site, campaignId: campaign } })
+    const name = addChoices.value.find(c => c.id === campaign)?.name
+    addOpen.value = false
+    await refreshTargets()
+    nuxtToast.add({
+      title: `Added to ${name}`,
+      color: 'success',
+      icon: 'i-lucide-check',
+      actions: [{ label: 'Go to Prayer content', variant: 'outline', onClick: () => { navigateTo({ path: `/@${site}/site/content`, query: { campaign } }) } }]
+    })
+  } catch (err) {
+    toast.fail(err, 'Could not add')
+  } finally {
+    adding.value = false
+  }
+}
+
 const deleteOpen = ref(false)
 const deleting = ref(false)
 const deleteBlocked = computed(() => {
@@ -121,7 +173,7 @@ async function deleteLibrary() {
           icon="i-lucide-arrow-left"
           variant="link"
           color="neutral"
-          :label="fromAdmin ? 'Platform libraries' : 'Libraries'"
+          :label="fromAdmin ? 'Platform libraries' : 'My Libraries'"
           class="px-0"
         />
         <h1 class="text-2xl font-semibold">
@@ -131,7 +183,14 @@ async function deleteLibrary() {
           By {{ lib.owner_name }} · version {{ lib.published_version }}<span v-if="lib.published_at">, published {{ ptFormatDate(lib.published_at) }}</span>
         </p>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
+        <UButton
+          v-if="addSites.length"
+          :variant="data.canEdit ? 'soft' : 'solid'"
+          icon="i-lucide-plus"
+          label="Add to a campaign"
+          @click="addOpen = true"
+        />
         <UButton
           :to="`/api/pt/libraries/${id}/export`"
           external
@@ -461,6 +520,66 @@ async function deleteLibrary() {
             label="Request sharing"
             :disabled="!rights"
             @click="requestShare"
+          />
+        </div>
+      </template>
+    </UModal>
+    <UModal
+      v-model:open="addOpen"
+      title="Add to a campaign"
+    >
+      <template #body>
+        <div class="space-y-5">
+          <UAlert
+            v-if="!lib.published_version"
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-triangle-alert"
+            title="Nothing is published yet"
+            description="Campaigns show this library once you publish it."
+          />
+          <UFormField
+            v-if="addSites.length > 1"
+            label="Site"
+          >
+            <USelectMenu
+              v-model="addSite"
+              :items="addSites.map(s => ({ value: s.slug, label: s.name }))"
+              value-key="value"
+              class="w-full"
+            />
+          </UFormField>
+          <UFormField
+            v-if="addChoices.length"
+            label="Campaign"
+          >
+            <URadioGroup
+              v-model="addCampaign"
+              :items="addChoices.map(c => ({ value: c.id, label: c.name, description: campaignHints(c) || undefined }))"
+            />
+          </UFormField>
+          <p
+            v-else
+            class="text-sm text-(--ui-text-muted)"
+          >
+            {{ addSites.find(s => s.slug === addSite)?.campaigns.length ? 'Every campaign on this site already shows this library.' : 'This site has no campaign to add it to.' }}
+          </p>
+        </div>
+      </template>
+      <template #footer>
+        <div class="flex justify-end gap-2 w-full">
+          <UButton
+            label="Cancel"
+            color="neutral"
+            variant="ghost"
+            @click="addOpen = false"
+          />
+          <UButton
+            label="Add library"
+            icon="i-lucide-plus"
+            :loading="adding"
+            :disabled="!addCampaign"
+            @click="addToCampaign"
           />
         </div>
       </template>

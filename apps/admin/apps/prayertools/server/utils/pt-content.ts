@@ -250,7 +250,7 @@ export async function ptNewerEditions(tx: Tx, userId: string, campaignId: string
 
 // Stacks content on a campaign: a catalog library the site follows, or a new
 // site library to write from scratch. It goes last, or at `position`.
-export async function ptAddCampaignContent(tx: Tx, ctx: TenantContext, b: { campaignId?: string, libraryId?: string, title?: string, cadence?: string }, position?: number) {
+export async function ptAddCampaignContent(tx: Tx, ctx: Pick<TenantContext, 'userId'>, b: { campaignId?: string, libraryId?: string, title?: string, cadence?: string }, position?: number) {
   const campaign = await tx.selectFrom('pt_campaign').select(['id', 'cadence', 'name']).where('id', '=', String(b.campaignId)).executeTakeFirst()
   if (!campaign) ptNotFound('Campaign not found.')
   let siteLibraryId: string
