@@ -1,7 +1,7 @@
 # A site's address is chosen before it is created
 
 **Date:** 2026-10-20
-**Status:** accepted
+**Status:** accepted; where email identity lives superseded by [2026-12-11-site-email-settings-on-the-email-page.md](2026-12-11-site-email-settings-on-the-email-page.md)
 
 ## Decision
 

@@ -37,6 +37,8 @@ export type SignupFieldKind = 'text' | 'select' | 'checkbox'
 export type LibraryVisibility = 'private' | 'published'
 export type ShareStatus = 'requested' | 'approved' | 'rejected'
 export type ShareRole = 'viewer' | 'editor'
+// How the logo and name sit in an email's header.
+export type EmailBanner = 'logo_and_name' | 'logo_beside_name' | 'logo_only' | 'name_only'
 
 // Text a champion writes in one language and translates into the site's
 // other languages. `stale` lists languages whose value predates the latest
@@ -346,6 +348,10 @@ export interface SiteEmailIdentity {
   reply_to?: string
   logo_url?: string
   signature?: TranslatableText
+  banner?: EmailBanner
+  // The name in the email header, when it differs from the site name.
+  header_name?: string
+  footer?: TranslatableText
 }
 
 export interface LandingCustomSection {

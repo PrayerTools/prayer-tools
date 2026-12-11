@@ -1,7 +1,7 @@
 # Email composer language tabs and the email banner
 
 **Date:** 2026-12-08
-**Status:** accepted
+**Status:** accepted; the campaign site email header superseded by [2026-12-11-site-email-settings-on-the-email-page.md](2026-12-11-site-email-settings-on-the-email-page.md)
 
 ## Decision
 

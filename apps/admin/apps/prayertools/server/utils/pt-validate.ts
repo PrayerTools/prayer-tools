@@ -1,4 +1,5 @@
-import type { TranslatableText, LandingCustomSection, CampaignBranding, CampaignEmailText, CampaignLanding, CampaignShare, ImageCrop, SiteBranding, SiteEmailIdentity, TiptapDoc } from '@prayertools/shared/db/schema'
+import type { TranslatableText, LandingCustomSection, CampaignBranding, CampaignEmailText, CampaignLanding, CampaignShare, EmailBanner, ImageCrop, SiteBranding, SiteEmailIdentity, TiptapDoc } from '@prayertools/shared/db/schema'
+import { EMAIL_BANNERS } from '@prayertools/shared/email/banner'
 import { parseText } from '@prayertools/shared/translatable'
 import { parseHex } from '@prayertools/shared/colors'
 import { isHideableSection, parseAboutHidden, parseStoryIds, storedLandingOrder } from '@prayertools/shared/landing'
@@ -36,6 +37,11 @@ export function ptImageCrop(input: unknown): ImageCrop | undefined {
   if (x === undefined || y === undefined || w === undefined || h === undefined) return undefined
   if (w < 0.02 || h < 0.02 || x + w > 1.0001 || y + h > 1.0001) return undefined
   return { x, y, w, h }
+}
+
+// A translatable text with at least one non-blank value, else undefined.
+function filledText(t: TranslatableText | null): TranslatableText | undefined {
+  return t && Object.values(t.values).some(v => v.trim()) ? t : undefined
 }
 
 function clean<T extends object>(o: T): T {
@@ -88,7 +94,10 @@ export function ptIdentity(input: unknown): SiteEmailIdentity {
     from_local: local,
     reply_to: replyTo,
     logo_url: url(i.logo_url),
-    signature: parseText(i.signature) ?? undefined
+    signature: parseText(i.signature) ?? undefined,
+    banner: EMAIL_BANNERS.includes(i.banner as EmailBanner) ? i.banner as EmailBanner : undefined,
+    header_name: str(i.header_name, 80),
+    footer: filledText(parseText(i.footer))
   })
 }
 

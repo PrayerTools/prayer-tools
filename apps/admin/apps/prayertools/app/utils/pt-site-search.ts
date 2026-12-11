@@ -38,7 +38,7 @@ export const PT_SEARCH_PAGES: PtSearchEntry[] = [
   { label: 'Stats', where: 'Site', to: '/site/stats', icon: 'i-lucide-chart-line', keywords: 'numbers prayers minutes visitors signups progress', perm: 'pt.stats.read' },
   { label: 'Team', where: 'Site', to: '/site/team', icon: 'i-lucide-user-cog', keywords: 'members invite roles owner editor mobilizer translator viewer', perm: 'org.members.read' },
   { label: 'Settings', where: 'Site', to: '/site/settings', icon: 'i-lucide-settings', keywords: 'general preferences', perm: 'pt.setup.read' },
-  { label: 'Email settings', where: 'Settings', to: '/site/settings', query: { tab: 'email' }, icon: 'i-lucide-mail', keywords: 'sender identity', perm: 'pt.site.manage' },
+  { label: 'Email settings', where: 'Site email', to: '/marketing/settings', icon: 'i-lucide-mail', keywords: 'sender identity header footer', perm: 'pt.site.manage' },
   { label: 'Contact form', where: 'Settings', to: '/site/settings', query: { tab: 'contact' }, icon: 'i-lucide-message-square', keywords: 'contact page questions notify', perm: 'pt.setup.read' },
   { label: 'Wording', where: 'Settings', to: '/site/settings', query: { tab: 'wording' }, icon: 'i-lucide-type', keywords: 'text translation strings', perm: 'pt.setup.read' },
   { label: 'Status', where: 'Settings', to: '/site/settings', query: { tab: 'status' }, icon: 'i-lucide-power', keywords: 'publish archive delete directory', perm: 'pt.site.manage' },
@@ -61,11 +61,13 @@ const SITE_SETTING_ICONS: Record<string, string> = {
 }
 
 const OTHER_SETTINGS: PtSearchEntry[] = [
-  { label: 'From name', where: 'Settings › Email', to: '/site/settings', query: { tab: 'email' }, icon: 'i-lucide-user', keywords: 'sender name', perm: 'pt.site.manage' },
-  { label: 'Sending address', where: 'Settings › Email', to: '/site/settings', query: { tab: 'email' }, icon: 'i-lucide-at-sign', keywords: 'from address sender', perm: 'pt.site.manage' },
-  { label: 'Reply-to address', where: 'Settings › Email', to: '/site/settings', query: { tab: 'email' }, icon: 'i-lucide-reply', keywords: 'replies', perm: 'pt.site.manage' },
-  { label: 'Logo in emails', where: 'Settings › Email', to: '/site/settings', query: { tab: 'email' }, icon: 'i-lucide-image', perm: 'pt.site.manage' },
-  { label: 'Email signature', where: 'Settings › Email', to: '/site/settings', query: { tab: 'email' }, icon: 'i-lucide-signature', keywords: 'sign off footer', perm: 'pt.site.manage' },
+  { label: 'From name', where: 'Site email › Settings', to: '/marketing/settings', icon: 'i-lucide-user', keywords: 'sender name', perm: 'pt.site.manage' },
+  { label: 'Sending address', where: 'Site email › Settings', to: '/marketing/settings', icon: 'i-lucide-at-sign', keywords: 'from address sender', perm: 'pt.site.manage' },
+  { label: 'Reply-to address', where: 'Site email › Settings', to: '/marketing/settings', icon: 'i-lucide-reply', keywords: 'replies', perm: 'pt.site.manage' },
+  { label: 'Logo in emails', where: 'Site email › Settings', to: '/marketing/settings', icon: 'i-lucide-image', perm: 'pt.site.manage' },
+  { label: 'Email signature', where: 'Site email › Settings', to: '/marketing/settings', icon: 'i-lucide-signature', keywords: 'sign off footer', perm: 'pt.site.manage' },
+  { label: 'Email header', where: 'Site email › Settings', to: '/marketing/settings', icon: 'i-lucide-panel-top', keywords: 'banner logo name layout', perm: 'pt.site.manage' },
+  { label: 'Email footer', where: 'Site email › Settings', to: '/marketing/settings', icon: 'i-lucide-panel-bottom', keywords: 'small print address', perm: 'pt.site.manage' },
   { label: 'Who to notify on new submissions', where: 'Settings › Contact form', to: '/site/settings', query: { tab: 'contact' }, icon: 'i-lucide-bell', keywords: 'notifications alerts contact messages', perm: 'pt.setup.read' },
   { label: 'Contact form questions', where: 'Settings › Contact form', to: '/site/settings', query: { tab: 'contact' }, icon: 'i-lucide-list-plus', keywords: 'custom questions fields', perm: 'pt.setup.read' },
   { label: 'Default share message', where: 'Settings › Wording', to: '/site/settings', query: { tab: 'wording' }, icon: 'i-lucide-type', perm: 'pt.setup.read' },

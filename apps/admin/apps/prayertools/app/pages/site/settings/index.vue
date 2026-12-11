@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// Site settings: general (details, languages, behaviour), email, contact
-// form, wording, and status (publishing, directory, exports, deleting). The
-// color, logo and hero image are edited on the Landing page.
+// Site settings: general (details, languages, behaviour), contact form,
+// wording, and status (publishing, directory, exports, deleting). The color,
+// logo and hero image are edited on the Landing page, and email settings on
+// the Email page.
 // Only values that differ from the code defaults are stored.
 import { languageFlag } from '@prayertools/shared/languages'
-import type { TranslatableText } from '@prayertools/shared/db/schema'
 import { ptTitleLengthHelp } from '../../../utils/pt-campaign-ui'
 
 definePageMeta({ middleware: 'auth' })
@@ -17,16 +17,16 @@ const router = useRouter()
 
 const tabs = computed(() => [
   { label: 'General', value: 'details', icon: 'i-lucide-info' },
-  ...(can('pt.site.manage') ? [{ label: 'Email', value: 'email', icon: 'i-lucide-mail' }] : []),
   { label: 'Contact form', value: 'contact', icon: 'i-lucide-message-square' },
   { label: 'Wording', value: 'wording', icon: 'i-lucide-type' },
   ...(can('pt.site.manage') ? [{ label: 'Status', value: 'status', icon: 'i-lucide-power' }] : [])
 ])
 // Section names accepted in ?tab=, opening the tab that holds that section.
-const TAB_ALIASES: Record<string, string> = { languages: 'details', behaviour: 'details', sending: 'email' }
+const TAB_ALIASES: Record<string, string> = { languages: 'details', behaviour: 'details' }
 // The signup form has its own page under Landing, and the look is edited on the landing page.
 if (route.query.tab === 'signup') await navigateTo('/site/landing/signup-form', { replace: true })
 if (route.query.tab === 'look') await navigateTo('/site/landing', { replace: true })
+if (route.query.tab === 'email' || route.query.tab === 'sending') await navigateTo('/marketing/settings', { replace: true })
 const tab = computed({
   get: () => {
     const t = String(route.query.tab ?? 'details')
@@ -36,7 +36,6 @@ const tab = computed({
 })
 const TAB_INTRO: Record<string, string> = {
   details: 'What your site is about, its languages and how it behaves.',
-  email: 'How reminders and site emails appear in people’s inboxes, and where replies go.',
   contact: 'What your contact form asks, and who is notified of new messages.',
   wording: 'Change the standard wording on your site. Leave a field empty to use the standard wording.',
   status: 'Publish or archive the site, list it in the Prayer.Tools directory, or delete it.'
@@ -60,18 +59,8 @@ const details = reactive({ name: '' })
 const languages = ref<string[]>([])
 const defaultLanguage = ref('en')
 const timezone = ref('UTC')
-// Sending
-const identity = ref<Record<string, any>>({})
-const signature = ref<TranslatableText | null>(null)
 // Behaviour
 const settings = ref<Record<string, any>>({})
-
-function resetEmail() {
-  const s = site.value
-  if (!s) return
-  identity.value = { ...s.site.email_identity }
-  signature.value = s.site.email_identity?.signature ?? null
-}
 
 type Site = NonNullable<typeof site.value>
 function detailsOf(s: Site) {
@@ -145,23 +134,10 @@ watch(site, (s, prev) => {
   if (!s) return
   if (!prev || canonical(details) === canonical(detailsOf(prev))) Object.assign(details, detailsOf(s))
   if (!prev || canonical(languagesNow()) === canonical(languagesOf(prev))) resetLanguages()
-  if (!prev || comparable({ ...identity.value, signature: signature.value }) === comparable(prev.site.email_identity)) resetEmail()
   const numbersClean = !prev || !numbersDirty.value
   settings.value = { ...s.site.settings }
   if (numbersClean) resetNumbers()
 }, { immediate: true })
-
-function comparable(o: Record<string, unknown> | null | undefined) {
-  return JSON.stringify(Object.keys(o ?? {}).sort().filter(k => o![k] !== undefined && o![k] !== null && o![k] !== '').map(k => [k, o![k]]))
-}
-// Email
-const emailDirty = computed(() => comparable({ ...identity.value, signature: signature.value }) !== comparable(site.value?.site.email_identity))
-const savingEmail = ref(false)
-async function saveEmail() {
-  savingEmail.value = true
-  if (await patchSite({ email_identity: { ...identity.value, signature: signature.value } })) resetEmail()
-  savingEmail.value = false
-}
 
 // Wording
 // Landing page headings and text are edited on the Landing page.
@@ -265,7 +241,6 @@ async function deleteSite() {
 const contactForm = useTemplateRef<{ dirty: boolean, reset: () => void }>('contactForm')
 const TAB_EDITS: Record<string, { dirty: () => boolean, discard: () => void }> = {
   details: { dirty: () => generalDirty.value, discard: resetGeneral },
-  email: { dirty: () => emailDirty.value, discard: resetEmail },
   contact: { dirty: () => !!contactForm.value?.dirty, discard: () => contactForm.value?.reset() },
   wording: { dirty: () => wordingDirty.value, discard: resetWording }
 }
@@ -416,82 +391,6 @@ watch(tab, (t) => {
         :disabled="!languagesValid"
         @save="saveGeneral"
         @discard="resetGeneral"
-      />
-    </template>
-
-    <template v-else-if="tab === 'email' && can('pt.site.manage')">
-      <UCard>
-        <template #header>
-          <h2 class="font-semibold">
-            Email identity
-            <InfoTip>
-              <p>How reminders and site emails appear in people's inboxes. They are sent from a Prayer.Tools address with your site's name, and replies go to you.</p>
-              <p>Sending from your own domain (with DKIM/SPF records) is planned; for now all mail uses the Prayer.Tools domain so bounces and complaints are tracked.</p>
-            </InfoTip>
-          </h2>
-        </template>
-        <div class="space-y-5">
-          <div class="grid sm:grid-cols-2 gap-4">
-            <UFormField>
-              <template #label>
-                From name <InfoTip :text="`Leave empty to use “${site.org.name}”.`" />
-              </template>
-              <UInput
-                v-model="identity.from_name"
-                :placeholder="site.org.name"
-                maxlength="80"
-                class="w-full"
-              />
-            </UFormField>
-            <UFormField>
-              <template #label>
-                Sending address <InfoTip text="Before the @ of the Prayer.Tools sending domain." />
-              </template>
-              <UInput
-                v-model="identity.from_local"
-                :placeholder="site.org.slug"
-                class="w-full font-mono"
-              />
-            </UFormField>
-            <UFormField>
-              <template #label>
-                Reply-to address <InfoTip :text="site.inboxAddress ? `Leave empty to get replies in this site's inbox (${site.inboxAddress}).` : 'Replies to your emails go here.'" />
-              </template>
-              <UInput
-                v-model="identity.reply_to"
-                type="email"
-                :placeholder="site.inboxAddress ?? 'you@example.com'"
-                class="w-full"
-              />
-            </UFormField>
-            <UFormField>
-              <template #label>
-                Logo in emails (URL) <InfoTip text="Leave empty to use your site logo." />
-              </template>
-              <UInput
-                v-model="identity.logo_url"
-                :placeholder="site.site.branding.logo_url"
-                class="w-full"
-              />
-            </UFormField>
-          </div>
-          <PtTranslatableInput
-            v-model="signature"
-            :languages="site.site.languages"
-            :default-language="site.site.default_language"
-            label="Email signature"
-            help="Added to the end of your emails, in each language."
-            multiline
-          />
-        </div>
-      </UCard>
-
-      <SaveBar
-        :dirty="emailDirty"
-        :saving="savingEmail"
-        label="Save email"
-        @save="saveEmail"
-        @discard="resetEmail"
       />
     </template>
 

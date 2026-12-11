@@ -5,13 +5,14 @@ import { sql } from 'kysely'
 import { brandColor } from '../colors'
 import { platformConfig, platformOrigin } from '../config'
 import type { Tx } from '../db/scope'
-import type { Cadence, CampaignEmailText, SiteBranding, SiteEmailIdentity, TiptapDoc, TranslatableText } from '../db/schema'
+import type { Cadence, CampaignEmailText, EmailBanner, SiteBranding, SiteEmailIdentity, TiptapDoc, TranslatableText } from '../db/schema'
 import { emailT } from '../i18n/email'
 import { languageDir } from '../languages'
 import { siteUrlFor } from '../site'
 import { siteInboxAddress } from '../inbox'
 import { escapeHtml, isEmptyDoc, tiptapToHtml, tiptapToText } from '../tiptap'
 import type { NextStep } from '../next-step'
+import { DEFAULT_SITE_EMAIL_BANNER, EMAIL_BANNERS } from './banner'
 
 export interface SiteMailContext {
   orgId: string
@@ -26,23 +27,32 @@ export interface SiteMailContext {
   replyTo: string | null
   signature: Record<string, string>
   defaultLanguage: string
-  // How the logo and name sit in the banner, as core's email look sets it; site
-  // emails leave it unset and show the logo, else the name, on the left.
+  // How the logo and name sit in the banner; platform emails leave it unset and
+  // show the name on the left.
   banner?: EmailBanner
+  // The name in the banner, when it isn't `siteName`.
+  bannerName?: string
+  // Small print above the footer links, by language.
+  footer?: Record<string, string>
 }
 
-export const EMAIL_BANNERS = ['logo_and_name', 'logo_beside_name', 'logo_only', 'name_only'] as const
-export type EmailBanner = typeof EMAIL_BANNERS[number]
+export type { EmailBanner }
+export { DEFAULT_SITE_EMAIL_BANNER, EMAIL_BANNERS }
 
-// Loads what site emails need. Runs inside the site's org.
-export async function loadSiteMailContext(tx: Tx, orgId: string): Promise<SiteMailContext> {
+function byLanguage(t: TranslatableText | undefined): Record<string, string> {
+  const out: Record<string, string> = {}
+  if (t) for (const [l, v] of Object.entries(t.values)) if (v.trim()) out[l] = v
+  return out
+}
+
+// Loads what site emails need. Runs inside the site's org. `identity` replaces
+// the saved email settings, for a preview of unsaved ones.
+export async function loadSiteMailContext(tx: Tx, orgId: string, opts: { identity?: SiteEmailIdentity } = {}): Promise<SiteMailContext> {
   const org = await tx.selectFrom('orgs').select(['slug', 'name']).where('id', '=', orgId).executeTakeFirstOrThrow()
   const site = await tx.selectFrom('pt_site').select(['branding', 'email_identity', 'default_language']).where('org_id', '=', orgId).executeTakeFirstOrThrow()
   const branding = (site.branding ?? {}) as SiteBranding
-  const identity = (site.email_identity ?? {}) as SiteEmailIdentity
+  const identity = opts.identity ?? (site.email_identity ?? {}) as SiteEmailIdentity
   const bc = brandColor(branding.color)
-  const signature: Record<string, string> = {}
-  if (identity.signature) for (const [l, v] of Object.entries(identity.signature.values)) signature[l] = v
   return {
     orgId,
     slug: org.slug,
@@ -55,8 +65,11 @@ export async function loadSiteMailContext(tx: Tx, orgId: string): Promise<SiteMa
     fromLocal: identity.from_local || org.slug,
     // A reply-to the site chose, else the site's inbox.
     replyTo: identity.reply_to || await siteInboxAddress(tx, orgId, org.slug),
-    signature,
-    defaultLanguage: site.default_language
+    signature: byLanguage(identity.signature),
+    defaultLanguage: site.default_language,
+    banner: identity.banner && EMAIL_BANNERS.includes(identity.banner) ? identity.banner : DEFAULT_SITE_EMAIL_BANNER,
+    bannerName: identity.header_name || undefined,
+    footer: byLanguage(identity.footer)
   }
 }
 
@@ -96,7 +109,7 @@ export async function loadOrgMailContext(tx: Tx, orgId: string): Promise<SiteMai
     replyTo: await siteInboxAddress(tx, orgId, org.slug),
     signature: {},
     defaultLanguage: 'en',
-    banner: (EMAIL_BANNERS as readonly string[]).includes(look.banner ?? '') ? look.banner as EmailBanner : 'logo_and_name'
+    banner: EMAIL_BANNERS.includes(look.banner as EmailBanner) ? look.banner as EmailBanner : 'logo_and_name'
   }
 }
 
@@ -123,8 +136,8 @@ export function paragraph(text: string): string {
   return `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${escapeHtml(text)}</p>`
 }
 
-// The banner row: the site's logo, else its name, on the left; or, with a
-// `banner` from an email look, the logo and name arranged as it says.
+// The banner row: the logo and name arranged as `banner` says; without one
+// (platform emails), the logo, else the name, on the left.
 function bannerCell(ctx: SiteMailContext, dir: string): string {
   const td = (style: string, html: string) => `<tr><td style="background:${ctx.color};${style}" dir="${dir}">${html}</td></tr>`
   if (!ctx.banner) {
@@ -133,14 +146,15 @@ function bannerCell(ctx: SiteMailContext, dir: string): string {
       : `<span style="font-size:20px;font-weight:700;color:${ctx.textOnColor};">${escapeHtml(ctx.siteName)}</span>`)
   }
   const logoUrl = ctx.banner === 'name_only' ? null : ctx.logoUrl
-  const name = `<div style="font-size:24px;font-weight:700;color:${ctx.textOnColor};">${escapeHtml(ctx.siteName)}</div>`
+  const bannerName = ctx.bannerName || ctx.siteName
+  const name = `<div style="font-size:24px;font-weight:700;color:${ctx.textOnColor};">${escapeHtml(bannerName)}</div>`
   const centred = 'padding:30px 28px;text-align:center;'
   if (!logoUrl) return td(centred, name)
   const img = (height: number, style: string, alt = '') => `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(alt)}" height="${height}" style="display:block;height:${height}px;max-width:240px;border:0;${style}" />`
   if (ctx.banner === 'logo_beside_name') {
     return td('padding:20px 28px;', `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="vertical-align:middle;padding-inline-end:14px;">${img(48, '')}</td><td style="vertical-align:middle;">${name}</td></tr></table>`)
   }
-  if (ctx.banner === 'logo_only') return td(centred, img(64, 'margin:0 auto;', ctx.siteName))
+  if (ctx.banner === 'logo_only') return td(centred, img(64, 'margin:0 auto;', bannerName))
   return td(centred, img(48, 'margin:0 auto 14px;') + name)
 }
 
@@ -148,6 +162,7 @@ export function layout(ctx: SiteMailContext, lang: string, bodyHtml: string, foo
   const dir = languageDir(lang)
   const header = bannerCell(ctx, dir)
   const signature = ctx.signature[lang] || ctx.signature[ctx.defaultLanguage] || ''
+  const smallPrint = footerIn(ctx, lang)
   const links: string[] = []
   if (footer.manageUrl) links.push(`<a href="${escapeHtml(footer.manageUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.manage'))}</a>`)
   if (!footer.hideMy) links.push(`<a href="${escapeHtml(`${platformOrigin()}/my`)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.my'))}</a>`)
@@ -166,6 +181,7 @@ ${testBanner ? `<tr><td>${testBanner}</td></tr>` : ''}
 ${header}
 <tr><td style="padding:28px;" dir="${dir}">${bodyHtml}${signature ? `<div style="margin-top:24px;color:#3f3f46;font-size:15px;white-space:pre-line;">${escapeHtml(signature)}</div>` : ''}</td></tr>
 <tr><td style="padding:20px 28px;border-top:1px solid #e4e4e7;font-size:12px;line-height:1.6;color:#71717a;" dir="${dir}">
+${smallPrint ? `<p style="margin:0 0 8px;white-space:pre-line;">${escapeHtml(smallPrint)}</p>` : ''}
 <p style="margin:0 0 8px;">${escapeHtml(footer.reason ?? emailT(lang, 'footer.why', { site: ctx.siteName }))}</p>
 <p style="margin:0;">${links.join(' · ')}</p>
 <p style="margin:8px 0 0;"><a href="${escapeHtml(platformConfig().donateUrl)}" style="color:#71717a;">${escapeHtml(emailT(lang, 'footer.give'))}</a></p>
@@ -174,8 +190,13 @@ ${header}
 </body></html>`
 }
 
+function footerIn(ctx: SiteMailContext, lang: string): string {
+  return ctx.footer?.[lang] || ctx.footer?.[ctx.defaultLanguage] || ''
+}
+
 function footerText(ctx: SiteMailContext, lang: string, footer: FooterLinks): string {
-  const lines = ['', '—', footer.reason ?? emailT(lang, 'footer.why', { site: ctx.siteName })]
+  const smallPrint = footerIn(ctx, lang)
+  const lines = ['', '—', ...(smallPrint ? [smallPrint] : []), footer.reason ?? emailT(lang, 'footer.why', { site: ctx.siteName })]
   if (footer.manageUrl) lines.push(`${emailT(lang, 'footer.manage')}: ${footer.manageUrl}`)
   if (!footer.hideMy) lines.push(`${emailT(lang, 'footer.my')}: ${platformOrigin()}/my`)
   if (footer.leaveUrl) lines.push(`${emailT(lang, 'footer.leave_campaign')}: ${footer.leaveUrl}`)
