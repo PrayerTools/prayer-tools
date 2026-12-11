@@ -1,0 +1,921 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Wolof (`wo`).
+class AppStringsWo extends AppStrings {
+  AppStringsWo([String locale = 'wo']) : super(locale);
+
+  @override
+  String get appName => 'Prayer.Tools';
+
+  @override
+  String get home => 'Kër';
+
+  @override
+  String get pray => 'Ñaan';
+
+  @override
+  String get campaigns => 'Kampaañ yi';
+
+  @override
+  String nCampaigns(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kampaañ',
+      one: '1 kampaañ',
+      zero: 'Amul kampaañ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCampaigns => 'Seet kampaañ';
+
+  @override
+  String get prayerTimes => 'Waxtu ñaan';
+
+  @override
+  String get yourPrayerTimes => 'Say waxtu ñaan';
+
+  @override
+  String get settings => 'Paramet yi';
+
+  @override
+  String get accountSection => 'Kont';
+
+  @override
+  String get signInIntro =>
+      'Duggal ngir sa kampaañ yi ak sa ñaan yi nekk ci telefon yépp ak ci prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Dugg ak Google';
+
+  @override
+  String get signInWithApple => 'Dugg ak Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Kampaañ yi ngay topp dinañu gis sa tur ak sa email.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Dugg nga ni $email';
+  }
+
+  @override
+  String get signInFailed => 'Mënunu la dugal. Jéemaatal.';
+
+  @override
+  String get signInOffline => 'Mënunu la dugal. Seetal sa internet te jéemaat.';
+
+  @override
+  String get signInConfirmOnWeb =>
+      'Fàww nga dëggal kont bii ci site web bi njëkk. Duggal fa ak benn login Google walla Apple bi, ba noppi jéemaat fii.';
+
+  @override
+  String get openWebsite => 'Ubbi site web bi';
+
+  @override
+  String get language => 'Làkk';
+
+  @override
+  String get retry => 'Jéemaat';
+
+  @override
+  String get couldNotLoadCampaignsMessage => 'Mënunu yeb kampaañ yi.';
+
+  @override
+  String get selectCampaign => 'Tànnal ab kampaañ';
+
+  @override
+  String get deselect => 'Dindi tànn bi';
+
+  @override
+  String get campaign => 'Kampaañ';
+
+  @override
+  String get couldNotLoadCampaignDetailsMessage =>
+      'Mënunu yeb xibaari kampaañ bi.';
+
+  @override
+  String get share => 'Séddoo';
+
+  @override
+  String get search => 'Seet';
+
+  @override
+  String get appearance => 'Melo';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Leer';
+
+  @override
+  String get themeDark => 'Lëndëm';
+
+  @override
+  String get campaignsTab => 'Kampaañ yi';
+
+  @override
+  String get pauseAndPray => 'Taxaw te ñaan';
+
+  @override
+  String get select => 'Tànn';
+
+  @override
+  String get selected => 'Tànn nañu ko';
+
+  @override
+  String get yes => 'Waaw';
+
+  @override
+  String get no => 'Déedéet';
+
+  @override
+  String get partial => 'Lenn ci';
+
+  @override
+  String get status => 'Nekkin';
+
+  @override
+  String nPeopleCommitted(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nit di ñaan',
+      one: '1 nit di ñaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get amen => 'Amiin';
+
+  @override
+  String get noCampaignSelected => 'Tànnal ab kampaañ ngir tàmbali ñaan.';
+
+  @override
+  String get couldNotLoadPrayerContent => 'Mënunu yeb ñaan bi.';
+
+  @override
+  String get noPrayerContentAvailable => 'Amul ñaan ci bés bii.';
+
+  @override
+  String get prayerThankYouTitle => 'Jërëjëf ci sa ñaan';
+
+  @override
+  String get prayedToday => 'Ñaan nga tey';
+
+  @override
+  String get pictureCreditLabel => 'Ki def nataal bi';
+
+  @override
+  String get clearSearchLabel => 'Far seet bi';
+
+  @override
+  String get forwardLabel => 'Kanam';
+
+  @override
+  String get prayerRecordedAnnouncement => 'Bind nañu sa ñaan';
+
+  @override
+  String prayingWithYou(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nit di ñaan leegi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPrayerTime => 'Waxtu ñaan bu bees';
+
+  @override
+  String get editPrayerTime => 'Soppi waxtu ñaan bi';
+
+  @override
+  String signUpToPray(String name) {
+    return 'Kañ ngay ñaan ngir $name?';
+  }
+
+  @override
+  String prayerTimeNumber(int n) {
+    return 'Waxtu ñaan $n';
+  }
+
+  @override
+  String get addAnotherTime => 'Yokk beneen waxtu';
+
+  @override
+  String get removeThisTime => 'Dindi waxtu bii';
+
+  @override
+  String get timezone => 'Waxtu bérab';
+
+  @override
+  String get remindMeOnThisPhone => 'Fàttali ma ci telefon bii';
+
+  @override
+  String get notificationsAreOff => 'Yëgle yi fey nañu, kon fàttali du feeñ.';
+
+  @override
+  String get save => 'Denc';
+
+  @override
+  String get delete => 'Far';
+
+  @override
+  String get time => 'Waxtu';
+
+  @override
+  String get daysOfWeek => 'Bési ayu-bés bi';
+
+  @override
+  String get everyDay => 'Bés bu nekk';
+
+  @override
+  String get noDaysSelected => 'Tànnuloo benn bés';
+
+  @override
+  String get changeNotSaved =>
+      'Mënunu denc ab coppite ci Prayer.Tools, kon dindi nañu ko.';
+
+  @override
+  String get prayerTimeNotSavedEnded =>
+      'Kampaañ bii jeex na, kon dencunu waxtu ñaan bi.';
+
+  @override
+  String monthlyOnDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: 'Bés $day ci weer wu nekk',
+      one: 'Bés 1 ci weer wu nekk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyOnWeekday(String weekday) {
+    return '$weekday bu jëkk ci weer wu nekk';
+  }
+
+  @override
+  String get onChosenDates => 'Ci bés yi nga tànn';
+
+  @override
+  String get dayOfMonth => 'Bésu weer wi';
+
+  @override
+  String get prayerLength => 'Ñaata diir';
+
+  @override
+  String minutesLabel(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minit',
+      one: '1 minit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationTitle => 'Waxtu ñaan jot na';
+
+  @override
+  String get reminderNotificationBody =>
+      'Ubbil Prayer.Tools ngir tàmbali ñaanu tey.';
+
+  @override
+  String get notifications => 'Yëgle yi';
+
+  @override
+  String get notificationsEnabledStatus =>
+      'Yëgle yi taal nañu. Sa fàttaliy ñaan dinañu la agsi.';
+
+  @override
+  String get notificationsDisabledStatus =>
+      'Yëgle yi fey nañu, kon sa fàttaliy ñaan duñu feeñ.';
+
+  @override
+  String get notificationsHowToEnable =>
+      'Bësal ci suuf ngir ubbi paramet yi, te nga may Prayer.Tools mu yónne la yëgle.';
+
+  @override
+  String get exactAlarmsDisabledStatus =>
+      'Prayer.Tools amul ndigal ngir jëfandikoo alaarm yu jub, kon sa fàttaliy ñaan mën nañu yéex ay minit.';
+
+  @override
+  String get allowExactAlarms => 'May alaarm yu jub';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'Ngir sa fàttaliy ñaan agsi ci waxtu wi, mayal Prayer.Tools mu jëfandikoo alaarm yu jub.';
+
+  @override
+  String get allow => 'May';
+
+  @override
+  String get notNow => 'Leegi déet';
+
+  @override
+  String get enableNotifications => 'Taal yëgle yi';
+
+  @override
+  String get openSettings => 'Ubbi paramet yi';
+
+  @override
+  String get wizardWelcomeTitle => 'Dalal ak jàmm ci Prayer.Tools';
+
+  @override
+  String get wizardWelcomeBody =>
+      'Prayer.Tools dafay la dimbali nga bokk ci kampaañi ñaan ngir ay bérab ak ay xeet. Dinanu la dimbali nga tànn ab kampaañ ak ab waxtu ngir ñaan.';
+
+  @override
+  String get wizardGetStarted => 'Tàmbali';
+
+  @override
+  String get wizardChooseCampaignTitle => 'Tànnal ab kampaañ';
+
+  @override
+  String wizardConfirmCampaignTitle(String name) {
+    return 'Ñaan ngir $name?';
+  }
+
+  @override
+  String get wizardConfirmCampaignBody =>
+      'Dinanu la won ñaani kampaañ bii. Ginnaaw loolu, tànnal kañ ngay ñaan. Mën nga ko soppi ci kanam.';
+
+  @override
+  String get wizardPrayerTimeTitle => 'Tànnal ab waxtu ngir ñaan';
+
+  @override
+  String wizardPrayerTimeBody(String name) {
+    return 'Kañ ngay ñaan ngir $name? Mën nanu la fàttali ci telefon bii.';
+  }
+
+  @override
+  String get back => 'Dellu';
+
+  @override
+  String get continueLabel => 'Wéyal';
+
+  @override
+  String get skip => 'Romb';
+
+  @override
+  String get enableNotificationsPromptBody =>
+      'Taalal yëgle yi ngir jot xibaar yii itam ci sa telefon.';
+
+  @override
+  String get enableNotificationsButton => 'Taal yëgle yi';
+
+  @override
+  String get signUp => 'Bindu';
+
+  @override
+  String shareMessage(String name) {
+    return 'Ñaanandool ak man ngir $name — jëlal aplikasioŋu Prayer.Tools:';
+  }
+
+  @override
+  String get shareLink => 'Séddoo lien bi';
+
+  @override
+  String scanToPray(String name) {
+    return 'Skaneel ngir jël aplikasioŋ bi te ñaan ngir $name';
+  }
+
+  @override
+  String appVersion(String version) {
+    return 'Wersioŋ $version';
+  }
+
+  @override
+  String get previousDay => 'Bés bi weesu';
+
+  @override
+  String get nextDay => 'Bés bi ci topp';
+
+  @override
+  String get pressBackAgainToExit => 'Bësaatal dellu ngir génn';
+
+  @override
+  String get notificationsEnabled => 'Yëgle yi taal nañu';
+
+  @override
+  String get notificationsDisabled => 'Yëgle yi fey nañu';
+
+  @override
+  String get cancel => 'Neenal';
+
+  @override
+  String get chooseCampaign => 'Tànnal ab kampaañ';
+
+  @override
+  String get addAnotherCampaign => 'Yokk beneen kampaañ';
+
+  @override
+  String get moreActions => 'Yeneen tànneef';
+
+  @override
+  String campaignEndedTitle(String name) {
+    return '$name jeex na';
+  }
+
+  @override
+  String get campaignEndedThanks =>
+      'Jërëjëf ci sa ñaan. Ñaan bu nekk boo ñaan ngir kampaañ bii, Yàlla dégg na ko.';
+
+  @override
+  String prayersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ñaan',
+      one: '1 ñaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeHowItWent => 'Xool naka la demee';
+
+  @override
+  String get clearFromHome => 'Dindi ko ci Kër';
+
+  @override
+  String get pastCampaigns => 'Kampaañ yi weesu';
+
+  @override
+  String get noPastCampaigns =>
+      'Kampaañ yi nga ñaanal dinañu feeñ fii bu ñu jeexee walla bu nga leen bàyyee.';
+
+  @override
+  String get showAsGrid => 'Wone ko ni kaaro';
+
+  @override
+  String get showAsCarousel => 'Wone ko benn-benn';
+
+  @override
+  String removeCampaignTitle(String name) {
+    return 'Dakkal ñaan ngir $name?';
+  }
+
+  @override
+  String get removeCampaignBody =>
+      'Dinañu ko dindi ci sa Kër. Mën nga ko yokkaat saa su la neexee.';
+
+  @override
+  String lastPrayerTimeIntro(String name) {
+    return 'Lii mooy sa waxtu ñaan bu mujj ngir $name.';
+  }
+
+  @override
+  String removeCampaignPrayerTimes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dinañu far $count waxtu ñaan yi.',
+      one: 'Dinañu far waxtu ñaan bi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopPraying => 'Dakkal ñaan';
+
+  @override
+  String get noPrayerTimesYet => 'Amagul waxtu ñaan';
+
+  @override
+  String get reminderCampaign => 'Kampaañ';
+
+  @override
+  String get sortEarliestFirst => 'Bu jëkk ci jëkk';
+
+  @override
+  String get sortByCampaign => 'Ci kampaañ';
+
+  @override
+  String get noCampaignsForPrayerTime =>
+      'Tànnal ab kampaañ ngir bindu ci ab waxtu ñaan.';
+
+  @override
+  String reminderNotificationBodyForGroup(String name) {
+    return 'Ubbil Prayer.Tools ngir ñaan ngir $name.';
+  }
+
+  @override
+  String prayForNextGroup(String name) {
+    return 'Ñaan ngir $name';
+  }
+
+  @override
+  String get map => 'Kàrt';
+
+  @override
+  String get filters => 'Filtar yi';
+
+  @override
+  String get allLanguages => 'Làkk yépp';
+
+  @override
+  String get allStatuses => 'Nekkin yépp';
+
+  @override
+  String nSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lu tànnu',
+      one: '1 lu tànnu',
+      zero: 'Tànnuñu dara',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'Far';
+
+  @override
+  String get done => 'Jeex na';
+
+  @override
+  String get clearFilters => 'Far filtar yi';
+
+  @override
+  String get chooseDay => 'Tànnal ab bés';
+
+  @override
+  String dayNumber(int day) {
+    return 'Bés $day';
+  }
+
+  @override
+  String dayOfTotal(int day, int total) {
+    return 'Bés $day ci $total';
+  }
+
+  @override
+  String dayLocked(int day) {
+    return 'Bés $day, ubbikuagul';
+  }
+
+  @override
+  String dayPrayed(int day) {
+    return 'Bés $day, ñaan nga';
+  }
+
+  @override
+  String get startsTomorrow => 'Dina tàmbali ëllëg';
+
+  @override
+  String startsInDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Dina tàmbali ci $days bés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignNotStartedTitle => 'Kampaañ bii tàmbalagul';
+
+  @override
+  String campaignNotStartedTomorrow(String date) {
+    return 'Dina tàmbali $date, ëllëg. Ñaanam bu jëkk dina nekk fii bés boobu.';
+  }
+
+  @override
+  String campaignNotStartedBody(String date, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ci $days bés',
+    );
+    return 'Dina tàmbali $date, $_temp0. Ñaanam bu jëkk dina nekk fii bés boobu.';
+  }
+
+  @override
+  String get campaignNotStartedBodyUndated =>
+      'Ñaanam bu jëkk dina nekk fii bés bu muy tàmbali.';
+
+  @override
+  String get seeCampaignDetails => 'Xool kampaañ bi';
+
+  @override
+  String campaignEndedNote(String date) {
+    return 'Kampaañ bii jeex na $date. Mën nga jàng ay ñaanam ba tey.';
+  }
+
+  @override
+  String get campaignEndedNoteUndated =>
+      'Kampaañ bii jeex na. Mën nga jàng ay ñaanam ba tey.';
+
+  @override
+  String get campaignFinishedNote =>
+      'Ñaan nga bés bu nekk ci kampaañ bii. Mën nga leen jàngaat fii.';
+
+  @override
+  String get details => 'Leeral';
+
+  @override
+  String get landingTab => 'Kampaañ';
+
+  @override
+  String get aboutTab => 'Xibaar';
+
+  @override
+  String get campaignType => 'Xeet';
+
+  @override
+  String get allTypes => 'Xeet yépp';
+
+  @override
+  String get templateRamadan => 'Koor';
+
+  @override
+  String get templateCrisis => 'Musiba';
+
+  @override
+  String get templateOngoing => 'Di wéy';
+
+  @override
+  String get templateOther => 'Yeneen';
+
+  @override
+  String get stateUpcoming => 'Di ñëw';
+
+  @override
+  String get stateActive => 'Mi ngi xew leegi';
+
+  @override
+  String get stateEnded => 'Jeex na';
+
+  @override
+  String get campaignFinished => 'Mat na';
+
+  @override
+  String get campaignUnavailable => 'Amatul';
+
+  @override
+  String get removeCampaign => 'Dindi';
+
+  @override
+  String get prayerLanguage => 'Làkk';
+
+  @override
+  String get prayerLanguageHint =>
+      'Làkk wi aplikasioŋ bi ak ay ñaanam di feeñe. Kampaañ boo tànnal làkkam, dina ko denc.';
+
+  @override
+  String get sameAsApp => 'Ni aplikasioŋ bi';
+
+  @override
+  String get sortBy => 'Toftale ci';
+
+  @override
+  String get sortStartingSoonest => 'Yi gën a gaaw tàmbali';
+
+  @override
+  String get sortFurthestFromGoal => 'Yi gën a sore jubluwaay bi';
+
+  @override
+  String get sortAlphabetical => 'A–Z';
+
+  @override
+  String startsOn(String date) {
+    return 'Dina tàmbali $date';
+  }
+
+  @override
+  String endedOn(String date) {
+    return 'Jeex na $date';
+  }
+
+  @override
+  String liveUntil(String date) {
+    return 'Mi ngi xew leegi · ba $date';
+  }
+
+  @override
+  String get liveNow => 'Mi ngi xew leegi';
+
+  @override
+  String get startAnyDay => 'Tàmbali ci bés boo bëgg';
+
+  @override
+  String goalPercent(num percent) {
+    return '$percent% ci jubluwaay bi';
+  }
+
+  @override
+  String get landingGoalTitle => 'Sunu yokkute';
+
+  @override
+  String get landingWhyTitle => 'Lu tax nuy ñaan';
+
+  @override
+  String get landingAboutTitle => 'Lu jëm ci kampaañ bii';
+
+  @override
+  String get landingAboutTitleRamadan => 'Lu jëm ci Koor';
+
+  @override
+  String get landingStoriesTitle => 'Seede yi';
+
+  @override
+  String get landingHowTitle => 'Naka la liggéeye';
+
+  @override
+  String get landingSignupTitle => 'Bindu ngir ñaan';
+
+  @override
+  String get landingSignupIntro => 'Tànnal ab waxtu ngir ñaan te jot fàttali.';
+
+  @override
+  String get landingTodayTitle => 'Ñaanu tey';
+
+  @override
+  String get continuePraying => 'Wéyal jàng te ñaan';
+
+  @override
+  String get landingShareTitle => 'Woo ñeneen ñu ñaan';
+
+  @override
+  String get landingShareBody =>
+      'Ñaan dafay gëna yaatu bu xarit yi ñaanandoo. Séddoo kampaañ bii ak ku mën a ñaan ak yow.';
+
+  @override
+  String get landingContactTitle => 'Jokkoo ak nun';
+
+  @override
+  String get landingContactBody =>
+      'Am nga laaj ci kampaañ bii, walla gis nga njuumte ci gindikaayu ñaan bi? Yónne nu ab bataaxal.';
+
+  @override
+  String get landingSideNow => 'Lu xew leegi itam';
+
+  @override
+  String get landingSideSoon => 'Lu ñëw';
+
+  @override
+  String get storyAnonymous => 'Ku amul tur';
+
+  @override
+  String signedUpSince(num count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nit bindu nañu dale ko $date',
+      one: '1 nit bindu na dale ko $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutTogetherTitle => 'Lu tax nuy ñaanandoo';
+
+  @override
+  String get aboutPrayerToolsTitle => 'Lu tax Prayer.Tools';
+
+  @override
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools am na ngir def ay taalibe ci ñaan. Ñaan dafay soppi nit ñi ak bérab yi nuy ñaanal, te dafay soppi nun itam bu nuy ñaan. Defar nanu kampaañu ñaan ngir ku yor ci xolam ab xeet, ab bérab walla ab xew-xew mën a dajale ñeneen ñu ñaan, te dimbali leen ñu ñaan ci anam gu topp Kàddug Yàlla te am pexe.\n\nPrayer.Tools ci neen la ngir kampaañ bu nekk. Mi ngi dox ci koomu asamaan: nit ñi dañuy joxe seen jot, seen xam-xam ak seen xaalis ngir ñeneen mën a jëfandikoo jumtukaay yii ci neen, ni nun itam nu ko jote ci neen (Macë 10:8). Su jumtukaay yii di la dimbali ci ñaan, mën nga ci bokk ci joxe.';
+
+  @override
+  String get betweenThanks => 'Jërëjëf ci sa ñaan';
+
+  @override
+  String get betweenEnded => 'Kampaañ bii jeex na.';
+
+  @override
+  String get betweenResults => 'Njeexital yu mujj yi';
+
+  @override
+  String betweenAgainTitle(String campaign) {
+    return '$campaign tàmbaliwaat na';
+  }
+
+  @override
+  String get betweenNotifyTitle => 'Yëgal ma bu kampaañ bii tàmbaliwaatee';
+
+  @override
+  String get betweenNotifyButton => 'Yëgal ma';
+
+  @override
+  String nCommitments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nit ñaan nañu',
+      one: '1 nit ñaan na',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openCampaign => 'Xam lu ëpp';
+
+  @override
+  String get feedback => 'Sa xalaat';
+
+  @override
+  String get sendFeedback => 'Yónne sa xalaat';
+
+  @override
+  String get feedbackIntro =>
+      'Gis nga ab jafe-jafe walla am nga ab xalaat? Wax ko ekipu Prayer.Tools.';
+
+  @override
+  String get feedbackProblem => 'Jafe-jafe';
+
+  @override
+  String get feedbackIdea => 'Xalaat';
+
+  @override
+  String get feedbackProblemLabel => 'Lan moo baaxul?';
+
+  @override
+  String get feedbackIdeaLabel => 'Lan mooy sa xalaat?';
+
+  @override
+  String get feedbackYourName => 'Sa tur';
+
+  @override
+  String get feedbackYourEmail => 'Sa email (bu la neexee)';
+
+  @override
+  String get feedbackEmailHint => 'Ngir nu mën la tontu';
+
+  @override
+  String get feedbackSend => 'Yónne';
+
+  @override
+  String get feedbackScreenshot => 'Nataalu xët wii';
+
+  @override
+  String get feedbackIncludeScreenshot => 'Boole ci ab nataalu xët';
+
+  @override
+  String get feedbackScreenshotHint => 'Bu xët wi nga nekkoon';
+
+  @override
+  String get feedbackDetailsIncluded =>
+      'Wersioŋu sa aplikasioŋ, xeetu sa telefon ak xët wi nga nekkoon dinañu leen boole ci, ngir dimbali nu nu xool ko.';
+
+  @override
+  String get feedbackSent => 'Jërëjëf! Yónne nañu sa xalaat.';
+
+  @override
+  String get feedbackOffline =>
+      'Mënunu yónne sa xalaat. Seetal sa internet te jéemaat.';
+
+  @override
+  String get feedbackTooMany =>
+      'Yónne nga lu bare ci diir bu gàtt. Xaaral ab minit te jéemaat.';
+
+  @override
+  String get feedbackInvalidEmail => 'Seetal sa adrees email.';
+
+  @override
+  String get feedbackFailed => 'Mënunu yónne sa xalaat. Jéemaatal ci kanam.';
+
+  @override
+  String prayedMinutes(int minutes) {
+    return '$minutes minit';
+  }
+
+  @override
+  String prayedHours(int hours) {
+    return '$hours waxtu';
+  }
+
+  @override
+  String prayedHoursMinutes(int hours, int minutes) {
+    return '$hours waxtu $minutes minit';
+  }
+
+  @override
+  String get landingHowStep1 => 'Bindu ngir ñaan';
+
+  @override
+  String get landingHowStep2 => 'Jot ay fàttali';
+
+  @override
+  String get landingHowStep3 => 'Jagleel ab diir ci ñaan';
+
+  @override
+  String get landingHowStep4 => 'Gis Yàlla bu ngay ñaan';
+}

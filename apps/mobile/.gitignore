@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Google sign-in client ids for this machine's builds (see README, Sign-in)
+/assets/config/google.json
+/ios/Flutter/Google.xcconfig

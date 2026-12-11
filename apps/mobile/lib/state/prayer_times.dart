@@ -157,6 +157,26 @@ class PrayerTimesArea implements OutboxHandler {
     return times.length;
   }
 
+  /// Forgets [campaignKey]'s prayer times on the phone only, with anything
+  /// about them still waiting to be sent: the person left the campaign on
+  /// the server, which keeps its prayer times on record (see
+  /// [SubscribedCampaignsArea.unfollow]). Their reminders stop with them.
+  Future<void> forgetForCampaign(String campaignKey) async {
+    await _db.transaction(() async {
+      for (final t in forCampaign(campaignKey)) {
+        await _outbox.dropPending(t.id);
+        await (_db.delete(
+          _db.commitments,
+        )..where((c) => c.id.equals(t.id))).go();
+      }
+      // Ones already removed, still waiting to tell the server, go too.
+      await (_db.delete(
+        _db.commitments,
+      )..where((c) => c.campaignKey.equals(campaignKey))).go();
+    });
+    await _reload();
+  }
+
   /// Queues every prayer time again as new, after the server lost them: a
   /// new account (A7) or a subscription it let go of (A6). [site] limits it
   /// to one site.

@@ -23,6 +23,7 @@ import '../services/theme_mode_controller.dart';
 import '../services/wizard_completion_controller.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../components/misc/notice.dart';
 
 /// Developer tools, in debug and internal builds only (see router.dart).
 class DebugScreen extends StatelessWidget {
@@ -171,13 +172,10 @@ class DebugScreen extends StatelessWidget {
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);
             await scheduleTestReminderNotification();
-            messenger.showSnackBar(
-              const SnackBar(
-                content: HyphenatedText(
-                  'Test reminder scheduled. Background the app now; it '
-                  'arrives in about 10 seconds.',
-                ),
-              ),
+            showNotice(
+              messenger,
+              'Test reminder scheduled. Background the app now; it '
+              'arrives in about 10 seconds.',
             );
           },
         ),
@@ -220,9 +218,7 @@ class DebugScreen extends StatelessWidget {
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     await action();
-    messenger.showSnackBar(
-      SnackBar(content: HyphenatedText('Cleared: $label')),
-    );
+    showNotice(messenger, 'Cleared: $label', kind: NoticeKind.success);
   }
 }
 
@@ -272,8 +268,10 @@ class _SimulateReferralCardState extends State<_SimulateReferralCard> {
     if (slug.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     await setReferredCampaign(slug);
-    messenger.showSnackBar(
-      SnackBar(content: HyphenatedText('Referred campaign set to "$slug"')),
+    showNotice(
+      messenger,
+      'Referred campaign set to "$slug"',
+      kind: NoticeKind.success,
     );
   }
 
@@ -354,12 +352,10 @@ class _ServerSectionState extends State<_ServerSection> {
   Future<void> _switch(String? baseHost) async {
     final messenger = ScaffoldMessenger.of(context);
     await switchServer(baseHost);
-    messenger.showSnackBar(
-      const SnackBar(
-        content: HyphenatedText(
-          'Server changed and local data cleared. Close and reopen the app.',
-        ),
-      ),
+    showNotice(
+      messenger,
+      'Server changed and local data cleared. Close and reopen the app.',
+      kind: NoticeKind.warning,
     );
   }
 

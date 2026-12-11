@@ -12,7 +12,7 @@ import '../misc/campaign_image.dart';
 import 'elevated_card.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/check_icon.dart';
-import '../misc/status_pill.dart';
+import '../misc/campaign_state_pill.dart';
 
 class CampaignCard extends StatelessWidget {
   const CampaignCard({
@@ -23,6 +23,7 @@ class CampaignCard extends StatelessWidget {
     this.startsLabel,
     this.onPray,
     this.onRemove,
+    this.onCelebrate,
     this.onShare,
     this.onDetails,
   });
@@ -47,6 +48,10 @@ class CampaignCard extends StatelessWidget {
   final VoidCallback? onPray;
   final VoidCallback? onRemove;
 
+  /// Offered, in place of [onRemove], on a campaign that has ended: opens its
+  /// celebration, which can clear it from Home.
+  final VoidCallback? onCelebrate;
+
   /// Opens the share modal, which carries both the QR code and the
   /// device's share sheet.
   final VoidCallback? onShare;
@@ -70,12 +75,14 @@ class CampaignCard extends StatelessWidget {
           HyphenatedText(look.name, style: AppTypography.h2),
           CampaignImage(look: look, size: 169.0),
           if (closedLabel case final label?) ...[
-            StatusPill(
-              label: label,
-              color: context.palette.textMuted,
-              icon: Icons.event_busy,
-            ),
-            if (onRemove != null)
+            CampaignStatePill.closed(label),
+            if (onCelebrate != null)
+              ActionButton(
+                label: l.seeHowItWent,
+                onPressed: onCelebrate,
+                color: ActionButtonColor.secondary,
+              )
+            else if (onRemove != null)
               ActionButton(
                 label: l.removeCampaign,
                 onPressed: onRemove,
@@ -83,11 +90,7 @@ class CampaignCard extends StatelessWidget {
                 isOutlined: true,
               ),
           ] else if (startsLabel case final label?)
-            StatusPill(
-              label: label,
-              color: context.palette.secondary,
-              icon: Icons.event,
-            )
+            CampaignStatePill.starts(label)
           else if (onPray != null)
             prayedToday
                 // Muted, with a check: today's prayer is done.

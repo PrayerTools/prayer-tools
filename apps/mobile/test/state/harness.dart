@@ -6,6 +6,7 @@ import 'package:mobile_prayer_tools/data/repositories.dart';
 import 'package:mobile_prayer_tools/models/campaign.dart';
 import 'package:mobile_prayer_tools/state/identity.dart';
 import 'package:mobile_prayer_tools/state/outbox.dart';
+import 'package:mobile_prayer_tools/state/past_campaigns.dart';
 import 'package:mobile_prayer_tools/state/prayer_language.dart';
 import 'package:mobile_prayer_tools/state/prayer_times.dart';
 import 'package:mobile_prayer_tools/state/subscribed_campaigns.dart';
@@ -69,6 +70,18 @@ class FakeAccount implements AccountRepository {
       _run('patchDevice', '', body, () => null);
 
   @override
+  Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async => _run(
+    'signIn',
+    '',
+    body,
+    () => {
+      'intercessor_id': 'account-1',
+      'name': 'Ada',
+      'email': 'ada@example.com',
+    },
+  ) as Map<String, dynamic>;
+
+  @override
   Future<Map<String, dynamic>> putSubscription(
     String site,
     Map<String, dynamic> body,
@@ -114,6 +127,10 @@ class FakeAccount implements AccountRepository {
       _run('deleteCommitment', site, {'id': id}, () => null);
 
   @override
+  Future<void> leaveCampaign(String site, Map<String, dynamic> body) async =>
+      _run('leaveCampaign', site, body, () => null);
+
+  @override
   Future<void> amen(String site, Map<String, dynamic> body) async =>
       _run('amen', site, body, () => null);
 
@@ -141,6 +158,7 @@ class Harness {
     this.campaigns,
     this.prayerTimes,
     this.sync,
+    this.past,
   );
 
   final AppDatabase db;
@@ -151,6 +169,7 @@ class Harness {
   final SubscribedCampaignsArea campaigns;
   final PrayerTimesArea prayerTimes;
   final SyncArea sync;
+  final PastCampaignsArea past;
 
   /// Whether onboarding has ended: nothing is sent before (decision D4).
   bool onboarded = true;
@@ -185,6 +204,7 @@ class Harness {
       outbox: outbox,
       campaigns: campaigns,
     );
+    final past = PastCampaignsArea();
     final sync = SyncArea(
       db: db,
       account: account,
@@ -192,10 +212,12 @@ class Harness {
       outbox: outbox,
       campaigns: campaigns,
       prayerTimes: prayerTimes,
+      past: past,
     );
     await identity.load();
     await campaigns.load();
     await prayerTimes.load();
+    await past.load();
     harness = Harness._(
       db,
       account,
@@ -205,6 +227,7 @@ class Harness {
       campaigns,
       prayerTimes,
       sync,
+      past,
     );
     return harness;
   }

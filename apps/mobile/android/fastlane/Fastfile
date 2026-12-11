@@ -53,6 +53,8 @@ platform :android do
   lane :build do |options|
     UI.user_error!("android/key.properties is missing — release builds would be signed with the debug key. See android/key.properties.example.") unless File.exist?(KEY_PROPERTIES)
     production = options[:track].to_s == "production"
+    google = File.join(ROOT, "assets/config/google.json")
+    UI.important("assets/config/google.json is missing: this build will have no Google sign-in (see the README's Sign-in section).") unless File.exist?(google)
     define = production ? " --dart-define=APP_ENV=production" : ""
     sh("cd #{ROOT.shellescape} && flutter build appbundle --release#{define}")
     UI.user_error!("Expected AAB at #{AAB}") unless File.exist?(AAB)

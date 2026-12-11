@@ -144,6 +144,16 @@ class SampleAccountRepository implements AccountRepository {
       _log('device update');
 
   @override
+  Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async {
+    _log('sign-in with ${body['provider']}');
+    return {
+      'intercessor_id': 'sample-account',
+      'name': 'Sample',
+      'email': 'sample@example.com',
+    };
+  }
+
+  @override
   Future<Map<String, dynamic>> putSubscription(
     String site,
     Map<String, dynamic> body,
@@ -178,6 +188,10 @@ class SampleAccountRepository implements AccountRepository {
   @override
   Future<void> deleteCommitment(String site, String id) async =>
       _log('prayer time removal on $site');
+
+  @override
+  Future<void> leaveCampaign(String site, Map<String, dynamic> body) async =>
+      _log('campaign left on $site: ${jsonEncode(body)}');
 
   @override
   Future<void> amen(String site, Map<String, dynamic> body) async =>

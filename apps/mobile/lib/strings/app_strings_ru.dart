@@ -1,0 +1,946 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class AppStringsRu extends AppStrings {
+  AppStringsRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get appName => 'Prayer.Tools';
+
+  @override
+  String get home => 'Главная';
+
+  @override
+  String get pray => 'Молиться';
+
+  @override
+  String get campaigns => 'Кампании';
+
+  @override
+  String nCampaigns(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count кампании',
+      many: '$count кампаний',
+      few: '$count кампании',
+      one: '$count кампания',
+      zero: 'Нет кампаний',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCampaigns => 'Поиск кампаний';
+
+  @override
+  String get prayerTimes => 'Время молитвы';
+
+  @override
+  String get yourPrayerTimes => 'Ваше время молитвы';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get accountSection => 'Аккаунт';
+
+  @override
+  String get signInIntro =>
+      'Войдите, чтобы ваши кампании и молитвы были на любом телефоне и на prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Войти через Google';
+
+  @override
+  String get signInWithApple => 'Вход с Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Кампании, на которые вы подписаны, будут видеть ваше имя и адрес эл. почты.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Вы вошли как $email';
+  }
+
+  @override
+  String get signInFailed => 'Не удалось войти. Попробуйте ещё раз.';
+
+  @override
+  String get signInOffline =>
+      'Не удалось войти. Проверьте подключение и попробуйте ещё раз.';
+
+  @override
+  String get signInConfirmOnWeb =>
+      'Сначала этот аккаунт нужно подтвердить на сайте. Войдите там с тем же аккаунтом Google или Apple, а затем попробуйте снова здесь.';
+
+  @override
+  String get openWebsite => 'Открыть сайт';
+
+  @override
+  String get language => 'Язык';
+
+  @override
+  String get retry => 'Повторить';
+
+  @override
+  String get couldNotLoadCampaignsMessage => 'Не удалось загрузить кампании.';
+
+  @override
+  String get selectCampaign => 'Выберите кампанию';
+
+  @override
+  String get deselect => 'Снять выбор';
+
+  @override
+  String get campaign => 'Кампания';
+
+  @override
+  String get couldNotLoadCampaignDetailsMessage =>
+      'Не удалось загрузить сведения о кампании.';
+
+  @override
+  String get share => 'Поделиться';
+
+  @override
+  String get search => 'Поиск';
+
+  @override
+  String get appearance => 'Оформление';
+
+  @override
+  String get themeSystem => 'Как в системе';
+
+  @override
+  String get themeLight => 'Светлая';
+
+  @override
+  String get themeDark => 'Тёмная';
+
+  @override
+  String get campaignsTab => 'Кампании';
+
+  @override
+  String get pauseAndPray => 'Пауза для молитвы';
+
+  @override
+  String get select => 'Выбрать';
+
+  @override
+  String get selected => 'Выбрано';
+
+  @override
+  String get yes => 'Да';
+
+  @override
+  String get no => 'Нет';
+
+  @override
+  String get partial => 'Частично';
+
+  @override
+  String get status => 'Статус';
+
+  @override
+  String nPeopleCommitted(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека молятся',
+      many: '$count человек молятся',
+      few: '$count человека молятся',
+      one: '$count человек молится',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get amen => 'Аминь';
+
+  @override
+  String get noCampaignSelected => 'Выберите кампанию, чтобы начать молиться.';
+
+  @override
+  String get couldNotLoadPrayerContent => 'Не удалось загрузить молитву.';
+
+  @override
+  String get noPrayerContentAvailable => 'На этот день молитвы нет.';
+
+  @override
+  String get prayerThankYouTitle => 'Спасибо за вашу молитву';
+
+  @override
+  String get prayedToday => 'Сегодня вы помолились';
+
+  @override
+  String get pictureCreditLabel => 'Автор фото';
+
+  @override
+  String get clearSearchLabel => 'Очистить поиск';
+
+  @override
+  String get forwardLabel => 'Вперёд';
+
+  @override
+  String get prayerRecordedAnnouncement => 'Молитва отмечена';
+
+  @override
+  String prayingWithYou(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count человека молятся сейчас',
+      many: '$count человек молятся сейчас',
+      few: '$count человека молятся сейчас',
+      one: '$count человек молится сейчас',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPrayerTime => 'Новое время молитвы';
+
+  @override
+  String get editPrayerTime => 'Изменить время молитвы';
+
+  @override
+  String signUpToPray(String name) {
+    return 'Когда вы будете молиться в кампании «$name»?';
+  }
+
+  @override
+  String prayerTimeNumber(int n) {
+    return 'Время молитвы $n';
+  }
+
+  @override
+  String get addAnotherTime => 'Добавить ещё время';
+
+  @override
+  String get removeThisTime => 'Удалить это время';
+
+  @override
+  String get timezone => 'Часовой пояс';
+
+  @override
+  String get remindMeOnThisPhone => 'Напоминать на этом телефоне';
+
+  @override
+  String get notificationsAreOff =>
+      'Уведомления выключены, поэтому напоминание не появится.';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
+  String get time => 'Время';
+
+  @override
+  String get daysOfWeek => 'Дни недели';
+
+  @override
+  String get everyDay => 'Каждый день';
+
+  @override
+  String get noDaysSelected => 'Дни не выбраны';
+
+  @override
+  String get changeNotSaved =>
+      'Не удалось сохранить изменение в Prayer.Tools, поэтому оно отменено.';
+
+  @override
+  String get prayerTimeNotSavedEnded =>
+      'Эта кампания завершена, поэтому время молитвы не сохранено.';
+
+  @override
+  String monthlyOnDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: '$day-го числа каждого месяца',
+      one: '1-го числа каждого месяца',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyOnWeekday(String weekday) {
+    return 'Ежемесячно: $weekday первой недели';
+  }
+
+  @override
+  String get onChosenDates => 'В выбранные даты';
+
+  @override
+  String get dayOfMonth => 'День месяца';
+
+  @override
+  String get prayerLength => 'Длительность';
+
+  @override
+  String minutesLabel(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes минуты',
+      many: '$minutes минут',
+      few: '$minutes минуты',
+      one: '$minutes минута',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationTitle => 'Время молиться';
+
+  @override
+  String get reminderNotificationBody =>
+      'Откройте Prayer.Tools, чтобы начать сегодняшнюю молитву.';
+
+  @override
+  String get notifications => 'Уведомления';
+
+  @override
+  String get notificationsEnabledStatus =>
+      'Уведомления включены. Напоминания о молитве будут приходить.';
+
+  @override
+  String get notificationsDisabledStatus =>
+      'Уведомления выключены, поэтому напоминания о молитве не будут появляться.';
+
+  @override
+  String get notificationsHowToEnable =>
+      'Нажмите ниже, чтобы открыть настройки, и разрешите уведомления для Prayer.Tools.';
+
+  @override
+  String get exactAlarmsDisabledStatus =>
+      'Для Prayer.Tools не разрешены точные будильники, поэтому напоминания о молитве могут приходить на несколько минут позже.';
+
+  @override
+  String get allowExactAlarms => 'Разрешить точные будильники';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'Чтобы напоминания о молитве приходили точно вовремя, разрешите Prayer.Tools использовать точные будильники.';
+
+  @override
+  String get allow => 'Разрешить';
+
+  @override
+  String get notNow => 'Не сейчас';
+
+  @override
+  String get enableNotifications => 'Включить уведомления';
+
+  @override
+  String get openSettings => 'Открыть настройки';
+
+  @override
+  String get wizardWelcomeTitle => 'Добро пожаловать в Prayer.Tools';
+
+  @override
+  String get wizardWelcomeBody =>
+      'Prayer.Tools помогает присоединиться к молитвенным кампаниям за места и народы. Мы поможем вам выбрать кампанию и время для молитвы.';
+
+  @override
+  String get wizardGetStarted => 'Начать';
+
+  @override
+  String get wizardChooseCampaignTitle => 'Выберите кампанию';
+
+  @override
+  String wizardConfirmCampaignTitle(String name) {
+    return 'Молиться в кампании «$name»?';
+  }
+
+  @override
+  String get wizardConfirmCampaignBody =>
+      'Мы покажем вам молитвы этой кампании. Затем выберите, когда вы будете молиться. Это можно изменить позже.';
+
+  @override
+  String get wizardPrayerTimeTitle => 'Выберите время для молитвы';
+
+  @override
+  String wizardPrayerTimeBody(String name) {
+    return 'Когда вы будете молиться в кампании «$name»? Мы можем напоминать вам на этом телефоне.';
+  }
+
+  @override
+  String get back => 'Назад';
+
+  @override
+  String get continueLabel => 'Продолжить';
+
+  @override
+  String get skip => 'Пропустить';
+
+  @override
+  String get enableNotificationsPromptBody =>
+      'Включите уведомления, чтобы получать эти новости и на телефон.';
+
+  @override
+  String get enableNotificationsButton => 'Включить уведомления';
+
+  @override
+  String get signUp => 'Записаться';
+
+  @override
+  String shareMessage(String name) {
+    return 'Молитесь вместе со мной в кампании «$name» — установите приложение Prayer.Tools:';
+  }
+
+  @override
+  String get shareLink => 'Поделиться ссылкой';
+
+  @override
+  String scanToPray(String name) {
+    return 'Отсканируйте, чтобы установить приложение и молиться в кампании «$name»';
+  }
+
+  @override
+  String appVersion(String version) {
+    return 'Версия $version';
+  }
+
+  @override
+  String get previousDay => 'Предыдущий день';
+
+  @override
+  String get nextDay => 'Следующий день';
+
+  @override
+  String get pressBackAgainToExit => 'Нажмите «Назад» ещё раз, чтобы выйти';
+
+  @override
+  String get notificationsEnabled => 'Уведомления включены';
+
+  @override
+  String get notificationsDisabled => 'Уведомления выключены';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get chooseCampaign => 'Выберите кампанию';
+
+  @override
+  String get addAnotherCampaign => 'Добавить ещё кампанию';
+
+  @override
+  String get moreActions => 'Другие действия';
+
+  @override
+  String campaignEndedTitle(String name) {
+    return 'Кампания «$name» завершена';
+  }
+
+  @override
+  String get campaignEndedThanks =>
+      'Спасибо за вашу молитву. Каждая молитва, которую вы вознесли в этой кампании, услышана.';
+
+  @override
+  String prayersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count молитвы',
+      many: '$count молитв',
+      few: '$count молитвы',
+      one: '$count молитва',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeHowItWent => 'Посмотреть итоги';
+
+  @override
+  String get clearFromHome => 'Убрать с главной';
+
+  @override
+  String get pastCampaigns => 'Прошедшие кампании';
+
+  @override
+  String get noPastCampaigns =>
+      'Здесь появятся кампании, в которых вы молились, когда они завершатся или когда вы из них выйдете.';
+
+  @override
+  String get showAsGrid => 'Показать сеткой';
+
+  @override
+  String get showAsCarousel => 'Показать каруселью';
+
+  @override
+  String removeCampaignTitle(String name) {
+    return 'Выйти из кампании «$name»?';
+  }
+
+  @override
+  String get removeCampaignBody =>
+      'Кампания исчезнет с главного экрана. Вы можете снова добавить её в любое время.';
+
+  @override
+  String lastPrayerTimeIntro(String name) {
+    return 'Это ваше последнее время молитвы в кампании «$name».';
+  }
+
+  @override
+  String removeCampaignPrayerTimes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Все ваши времена молитвы в ней ($count) будут удалены.',
+      one: 'Ваше время молитвы в ней будет удалено.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopPraying => 'Выйти из кампании';
+
+  @override
+  String get noPrayerTimesYet => 'Пока нет времени молитвы';
+
+  @override
+  String get reminderCampaign => 'Кампания';
+
+  @override
+  String get sortEarliestFirst => 'Сначала ранние';
+
+  @override
+  String get sortByCampaign => 'По кампаниям';
+
+  @override
+  String get noCampaignsForPrayerTime =>
+      'Выберите кампанию, чтобы записаться на время молитвы.';
+
+  @override
+  String reminderNotificationBodyForGroup(String name) {
+    return 'Откройте Prayer.Tools, чтобы помолиться: $name.';
+  }
+
+  @override
+  String prayForNextGroup(String name) {
+    return 'Молиться: $name';
+  }
+
+  @override
+  String get map => 'Карта';
+
+  @override
+  String get filters => 'Фильтры';
+
+  @override
+  String get allLanguages => 'Все языки';
+
+  @override
+  String get allStatuses => 'Все статусы';
+
+  @override
+  String nSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Выбрано: $count',
+      one: 'Выбрано: 1',
+      zero: 'Ничего не выбрано',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'Очистить';
+
+  @override
+  String get done => 'Готово';
+
+  @override
+  String get clearFilters => 'Сбросить фильтры';
+
+  @override
+  String get chooseDay => 'Выберите день';
+
+  @override
+  String dayNumber(int day) {
+    return 'День $day';
+  }
+
+  @override
+  String dayOfTotal(int day, int total) {
+    return 'День $day из $total';
+  }
+
+  @override
+  String dayLocked(int day) {
+    return 'День $day, ещё не открыт';
+  }
+
+  @override
+  String dayPrayed(int day) {
+    return 'День $day, вы помолились';
+  }
+
+  @override
+  String get startsTomorrow => 'Начнётся завтра';
+
+  @override
+  String startsInDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Начнётся через $days дня',
+      many: 'Начнётся через $days дней',
+      few: 'Начнётся через $days дня',
+      one: 'Начнётся через $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignNotStartedTitle => 'Эта кампания ещё не началась';
+
+  @override
+  String campaignNotStartedTomorrow(String date) {
+    return 'Она начнётся $date, завтра. В этот день здесь появится первая молитва.';
+  }
+
+  @override
+  String campaignNotStartedBody(String date, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'через $days дня',
+      many: 'через $days дней',
+      few: 'через $days дня',
+      one: 'через $days день',
+    );
+    return 'Она начнётся $date, $_temp0. В этот день здесь появится первая молитва.';
+  }
+
+  @override
+  String get campaignNotStartedBodyUndated =>
+      'Первая молитва появится здесь в день начала кампании.';
+
+  @override
+  String get seeCampaignDetails => 'Открыть кампанию';
+
+  @override
+  String campaignEndedNote(String date) {
+    return 'Эта кампания завершилась $date. Её молитвы по-прежнему можно читать.';
+  }
+
+  @override
+  String get campaignEndedNoteUndated =>
+      'Эта кампания завершена. Её молитвы по-прежнему можно читать.';
+
+  @override
+  String get campaignFinishedNote =>
+      'Вы молились каждый день этой кампании. Здесь можно перечитать молитвы.';
+
+  @override
+  String get details => 'Подробности';
+
+  @override
+  String get landingTab => 'Кампания';
+
+  @override
+  String get aboutTab => 'О кампании';
+
+  @override
+  String get campaignType => 'Тип';
+
+  @override
+  String get allTypes => 'Все типы';
+
+  @override
+  String get templateRamadan => 'Рамадан';
+
+  @override
+  String get templateCrisis => 'Кризис';
+
+  @override
+  String get templateOngoing => 'Постоянная';
+
+  @override
+  String get templateOther => 'Другое';
+
+  @override
+  String get stateUpcoming => 'Скоро';
+
+  @override
+  String get stateActive => 'Идёт сейчас';
+
+  @override
+  String get stateEnded => 'Завершена';
+
+  @override
+  String get campaignFinished => 'Пройдена';
+
+  @override
+  String get campaignUnavailable => 'Больше недоступна';
+
+  @override
+  String get removeCampaign => 'Удалить';
+
+  @override
+  String get prayerLanguage => 'Язык';
+
+  @override
+  String get prayerLanguageHint =>
+      'Язык приложения и молитв. Кампания, для которой вы выбрали отдельный язык, сохраняет его.';
+
+  @override
+  String get sameAsApp => 'Как в приложении';
+
+  @override
+  String get sortBy => 'Сортировка';
+
+  @override
+  String get sortStartingSoonest => 'Ближайшие к началу';
+
+  @override
+  String get sortFurthestFromGoal => 'Дальше всего от цели';
+
+  @override
+  String get sortAlphabetical => 'А–Я';
+
+  @override
+  String startsOn(String date) {
+    return 'Начало: $date';
+  }
+
+  @override
+  String endedOn(String date) {
+    return 'Завершена: $date';
+  }
+
+  @override
+  String liveUntil(String date) {
+    return 'Идёт сейчас · до $date';
+  }
+
+  @override
+  String get liveNow => 'Идёт сейчас';
+
+  @override
+  String get startAnyDay => 'Начните в любой день';
+
+  @override
+  String goalPercent(num percent) {
+    return '$percent% от цели';
+  }
+
+  @override
+  String get landingGoalTitle => 'Наш прогресс';
+
+  @override
+  String get landingWhyTitle => 'Почему мы молимся';
+
+  @override
+  String get landingAboutTitle => 'Об этой кампании';
+
+  @override
+  String get landingAboutTitleRamadan => 'О Рамадане';
+
+  @override
+  String get landingStoriesTitle => 'Истории';
+
+  @override
+  String get landingHowTitle => 'Как это работает';
+
+  @override
+  String get landingSignupTitle => 'Записаться на молитву';
+
+  @override
+  String get landingSignupIntro =>
+      'Выберите время для молитвы и получайте напоминания.';
+
+  @override
+  String get landingTodayTitle => 'Молитва на сегодня';
+
+  @override
+  String get continuePraying => 'Читать дальше и молиться';
+
+  @override
+  String get landingShareTitle => 'Пригласите других молиться';
+
+  @override
+  String get landingShareBody =>
+      'Молитва крепнет, когда друзья молятся вместе. Поделитесь этой кампанией с тем, кто присоединится к вам.';
+
+  @override
+  String get landingContactTitle => 'Свяжитесь с нами';
+
+  @override
+  String get landingContactBody =>
+      'Есть вопросы об этой кампании или нашли опечатку в молитвенном руководстве? Напишите нам.';
+
+  @override
+  String get landingSideNow => 'Также сейчас проходят';
+
+  @override
+  String get landingSideSoon => 'Скоро';
+
+  @override
+  String get storyAnonymous => 'Аноним';
+
+  @override
+  String signedUpSince(num count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'С $date записались $count человека',
+      many: 'С $date записались $count человек',
+      few: 'С $date записались $count человека',
+      one: 'С $date записался $count человек',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutTogetherTitle => 'Почему мы молимся вместе';
+
+  @override
+  String get aboutPrayerToolsTitle => 'Почему Prayer.Tools';
+
+  @override
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools существует ради ученичества через молитву. Молитва меняет людей и места, за которые мы молимся, и меняет нас самих, когда мы молимся. Мы создали молитвенные кампании, чтобы каждый, у кого на сердце народ, место или событие, мог собрать других для молитвы и помочь им молиться библейски и стратегически.\n\nPrayer.Tools бесплатен для любой кампании. Он держится на небесной экономике: люди отдают своё время, навыки и средства, чтобы другие могли даром пользоваться этими инструментами, ведь и мы даром получили (Матфея 10:8). Если эти инструменты помогают вам молиться, вы можете стать частью этого, жертвуя.';
+
+  @override
+  String get betweenThanks => 'Спасибо за вашу молитву';
+
+  @override
+  String get betweenEnded => 'Эта кампания завершена.';
+
+  @override
+  String get betweenResults => 'Итоги';
+
+  @override
+  String betweenAgainTitle(String campaign) {
+    return '$campaign снова проходит';
+  }
+
+  @override
+  String get betweenNotifyTitle =>
+      'Сообщить мне, когда эта кампания пройдёт снова';
+
+  @override
+  String get betweenNotifyButton => 'Сообщить мне';
+
+  @override
+  String nCommitments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Молились $count человека',
+      many: 'Молились $count человек',
+      few: 'Молились $count человека',
+      one: 'Молился $count человек',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openCampaign => 'Подробнее';
+
+  @override
+  String get feedback => 'Отзыв';
+
+  @override
+  String get sendFeedback => 'Отправить отзыв';
+
+  @override
+  String get feedbackIntro =>
+      'Заметили проблему или есть идея? Расскажите команде Prayer.Tools.';
+
+  @override
+  String get feedbackProblem => 'Проблема';
+
+  @override
+  String get feedbackIdea => 'Идея';
+
+  @override
+  String get feedbackProblemLabel => 'Что пошло не так?';
+
+  @override
+  String get feedbackIdeaLabel => 'Какая у вас идея?';
+
+  @override
+  String get feedbackYourName => 'Ваше имя';
+
+  @override
+  String get feedbackYourEmail => 'Ваш адрес эл. почты (необязательно)';
+
+  @override
+  String get feedbackEmailHint => 'Чтобы мы могли вам ответить';
+
+  @override
+  String get feedbackSend => 'Отправить';
+
+  @override
+  String get feedbackScreenshot => 'Снимок этого экрана';
+
+  @override
+  String get feedbackIncludeScreenshot => 'Приложить снимок экрана';
+
+  @override
+  String get feedbackScreenshotHint => 'Экрана, на котором вы были';
+
+  @override
+  String get feedbackDetailsIncluded =>
+      'Вместе с отзывом отправляются версия приложения, модель устройства и экран, на котором вы были, чтобы нам было проще разобраться.';
+
+  @override
+  String get feedbackSent => 'Спасибо! Ваш отзыв отправлен.';
+
+  @override
+  String get feedbackOffline =>
+      'Не удалось отправить отзыв. Проверьте подключение и попробуйте ещё раз.';
+
+  @override
+  String get feedbackTooMany =>
+      'Вы отправили несколько отзывов за короткое время. Попробуйте ещё раз через минуту.';
+
+  @override
+  String get feedbackInvalidEmail => 'Проверьте адрес электронной почты.';
+
+  @override
+  String get feedbackFailed => 'Не удалось отправить отзыв. Попробуйте позже.';
+
+  @override
+  String prayedMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String prayedHours(int hours) {
+    return '$hours ч';
+  }
+
+  @override
+  String prayedHoursMinutes(int hours, int minutes) {
+    return '$hours ч $minutes мин';
+  }
+
+  @override
+  String get landingHowStep1 => 'Запишитесь на молитву';
+
+  @override
+  String get landingHowStep2 => 'Получайте напоминания';
+
+  @override
+  String get landingHowStep3 => 'Проводите время в молитве';
+
+  @override
+  String get landingHowStep4 => 'Встречайте Бога в молитве';
+}

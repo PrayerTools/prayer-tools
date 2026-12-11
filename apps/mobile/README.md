@@ -97,8 +97,54 @@ Decisions and the server behaviour they rest on are in
 
 ## Strings
 
-English only, written in Dart in `lib/strings/app_strings.dart` (started from
-DOXA's English strings). Call sites use `AppStrings.of(context).name`.
+The app's own text is in `lib/l10n/`: `app_en.arb` is the source, with one
+ARB file per language the website's interface is translated into
+(`UI_LANGUAGES` in `packages/shared/src/languages.ts`). `flutter gen-l10n`
+(run by `flutter run` and `flutter build` too; settings in `l10n.yaml`)
+generates `lib/strings/app_strings*.dart`, which are checked in. Call sites
+use `AppStrings.of(context).name`; code without a `BuildContext` uses
+`currentStrings()`. Wording built from several messages, such as "3 h 20 min",
+is in `lib/strings/composed_strings.dart`.
+
+To add or change text, edit `app_en.arb` (with an `@key` description when the
+context isn't obvious), add the key to every other ARB file, and run
+`flutter gen-l10n`. Missing translations fall back to English and are listed
+in `build/untranslated_messages.json`.
+
+The app's text follows the one language setting in Settings, which also
+picks the prayers' language (decision D25 in `docs/data-layer.md`).
+
+## Sign-in
+
+Signing in is optional (Settings → Account): Google and Apple, through their
+native sheets, then `POST /v1/devices/me/identity`, which merges this
+phone's anonymous account into the person's account (see
+`context/decisions/2026-12-10-app-sign-in.md`). Each provider shows only
+when it is configured for the build:
+
+- **Apple** (iOS only): the Sign in with Apple capability
+  (`ios/Runner/Runner.entitlements`) must be enabled on the App ID. The
+  server accepts tokens for the bundle id (`PT_APP_APPLE_BUNDLE_ID`, default
+  `tools.prayer.app`).
+- **Google**: two git-ignored files, picked up by every `flutter run` and
+  release build with no extra flags:
+  - `assets/config/google.json` (copy `google.example.json`): `serverClientId`
+    is the web client id, the same one as the server's
+    `NUXT_SOCIAL_AUTH_GOOGLE_CLIENT_ID`; `iosClientId` is an iOS OAuth client
+    for the bundle id in the same Google Cloud project.
+  - `ios/Flutter/Google.xcconfig` (copy `Google.example.xcconfig`): the iOS
+    client id reversed, the URL scheme Google returns through. Rebuild after
+    changing it (a hot restart doesn't pick it up).
+
+  Without them the build has no Google button; the Android release lane warns.
+  The server must accept tokens for `serverClientId`. Production does, as its
+  own web client. A local server whose `NUXT_SOCIAL_AUTH_GOOGLE_CLIENT_ID` is
+  another Google project's (or unset) needs it in `PT_APP_GOOGLE_CLIENT_IDS`
+  in `apps/public/.env`, then a restart. Only the id is needed, no secret.
+  Without it every Google sign-in is refused (401) and the app says
+  "Sign-in didn't work".
+  Android also needs an Android OAuth client for the package name and signing
+  key's SHA-1 in the same Google Cloud project.
 
 ## Deep links
 

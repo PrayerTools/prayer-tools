@@ -1,0 +1,925 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppStringsEn extends AppStrings {
+  AppStringsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Prayer.Tools';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get pray => 'Pray';
+
+  @override
+  String get campaigns => 'Campaigns';
+
+  @override
+  String nCampaigns(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Campaigns',
+      one: '1 Campaign',
+      zero: 'No Campaigns',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCampaigns => 'Search Campaigns';
+
+  @override
+  String get prayerTimes => 'Prayer times';
+
+  @override
+  String get yourPrayerTimes => 'Your prayer times';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String get signInIntro =>
+      'Sign in to keep your campaigns and prayers on every phone, and on prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Sign in with Google';
+
+  @override
+  String get signInWithApple => 'Sign in with Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Campaigns you follow will see your name and email.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String get signInFailed => 'Sign-in didn\'t work. Please try again.';
+
+  @override
+  String get signInOffline =>
+      'Could not sign in. Check your connection and try again.';
+
+  @override
+  String get signInConfirmOnWeb =>
+      'This account needs confirming on the website first. Sign in there with the same Google or Apple login, then try again here.';
+
+  @override
+  String get openWebsite => 'Open the website';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get couldNotLoadCampaignsMessage => 'Could not load campaigns.';
+
+  @override
+  String get selectCampaign => 'Select a campaign';
+
+  @override
+  String get deselect => 'Deselect';
+
+  @override
+  String get campaign => 'Campaign';
+
+  @override
+  String get couldNotLoadCampaignDetailsMessage =>
+      'Could not load campaign details.';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get campaignsTab => 'Campaigns';
+
+  @override
+  String get pauseAndPray => 'Pause & Pray';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get selected => 'Selected';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get partial => 'Partial';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String nPeopleCommitted(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people praying',
+      one: '1 person praying',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get amen => 'Amen';
+
+  @override
+  String get noCampaignSelected => 'Choose a campaign to start praying.';
+
+  @override
+  String get couldNotLoadPrayerContent => 'Could not load prayer content.';
+
+  @override
+  String get noPrayerContentAvailable => 'There is no prayer for this day.';
+
+  @override
+  String get prayerThankYouTitle => 'Thank you for praying';
+
+  @override
+  String get prayedToday => 'Prayed today';
+
+  @override
+  String get pictureCreditLabel => 'Picture credit';
+
+  @override
+  String get clearSearchLabel => 'Clear search';
+
+  @override
+  String get forwardLabel => 'Forward';
+
+  @override
+  String get prayerRecordedAnnouncement => 'Prayer recorded';
+
+  @override
+  String prayingWithYou(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count praying now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPrayerTime => 'New prayer time';
+
+  @override
+  String get editPrayerTime => 'Edit prayer time';
+
+  @override
+  String signUpToPray(String name) {
+    return 'When will you pray for $name?';
+  }
+
+  @override
+  String prayerTimeNumber(int n) {
+    return 'Prayer time $n';
+  }
+
+  @override
+  String get addAnotherTime => 'Add another time';
+
+  @override
+  String get removeThisTime => 'Remove this time';
+
+  @override
+  String get timezone => 'Time zone';
+
+  @override
+  String get remindMeOnThisPhone => 'Remind me on this phone';
+
+  @override
+  String get notificationsAreOff =>
+      'Notifications are off, so no reminder will appear.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get time => 'Time';
+
+  @override
+  String get daysOfWeek => 'Days of week';
+
+  @override
+  String get everyDay => 'Every day';
+
+  @override
+  String get noDaysSelected => 'No days selected';
+
+  @override
+  String get changeNotSaved =>
+      'A change couldn\'t be saved on Prayer.Tools, so it was undone.';
+
+  @override
+  String get prayerTimeNotSavedEnded =>
+      'This campaign has ended, so the prayer time wasn\'t saved.';
+
+  @override
+  String monthlyOnDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: '${day}th of each month',
+      one: '1st of each month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyOnWeekday(String weekday) {
+    return 'First $weekday of each month';
+  }
+
+  @override
+  String get onChosenDates => 'On chosen dates';
+
+  @override
+  String get dayOfMonth => 'Day of the month';
+
+  @override
+  String get prayerLength => 'How long';
+
+  @override
+  String minutesLabel(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationTitle => 'Time to pray';
+
+  @override
+  String get reminderNotificationBody =>
+      'Open Prayer.Tools to start today\'s prayer.';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsEnabledStatus =>
+      'Notifications are on. Your prayer reminders will be delivered.';
+
+  @override
+  String get notificationsDisabledStatus =>
+      'Notifications are turned off, so your prayer reminders won\'t appear.';
+
+  @override
+  String get notificationsHowToEnable =>
+      'Tap below to open settings, then allow notifications for Prayer.Tools.';
+
+  @override
+  String get exactAlarmsDisabledStatus =>
+      'Exact alarms aren\'t allowed for Prayer.Tools, so your prayer reminders may arrive several minutes late.';
+
+  @override
+  String get allowExactAlarms => 'Allow exact alarms';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'For your prayer reminders to arrive right on time, allow Prayer.Tools to use exact alarms.';
+
+  @override
+  String get allow => 'Allow';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get enableNotifications => 'Enable notifications';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get wizardWelcomeTitle => 'Welcome to Prayer.Tools';
+
+  @override
+  String get wizardWelcomeBody =>
+      'Prayer.Tools helps you join prayer campaigns for places and peoples. We\'ll help you choose a campaign and a time to pray.';
+
+  @override
+  String get wizardGetStarted => 'Get started';
+
+  @override
+  String get wizardChooseCampaignTitle => 'Choose a campaign';
+
+  @override
+  String wizardConfirmCampaignTitle(String name) {
+    return 'Pray for $name?';
+  }
+
+  @override
+  String get wizardConfirmCampaignBody =>
+      'We\'ll show you this campaign\'s prayers. Next, choose when you\'ll pray. You can change this later.';
+
+  @override
+  String get wizardPrayerTimeTitle => 'Choose a time to pray';
+
+  @override
+  String wizardPrayerTimeBody(String name) {
+    return 'When will you pray for $name? We can remind you on this phone.';
+  }
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get enableNotificationsPromptBody =>
+      'Enable notifications to also get these updates on your phone.';
+
+  @override
+  String get enableNotificationsButton => 'Enable notifications';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String shareMessage(String name) {
+    return 'Pray with me for the $name — get the Prayer.Tools app:';
+  }
+
+  @override
+  String get shareLink => 'Share link';
+
+  @override
+  String scanToPray(String name) {
+    return 'Scan to get the app and pray for the $name';
+  }
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get previousDay => 'Previous day';
+
+  @override
+  String get nextDay => 'Next day';
+
+  @override
+  String get pressBackAgainToExit => 'Press back again to exit';
+
+  @override
+  String get notificationsEnabled => 'Notifications enabled';
+
+  @override
+  String get notificationsDisabled => 'Notifications disabled';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get chooseCampaign => 'Choose a campaign';
+
+  @override
+  String get addAnotherCampaign => 'Add another campaign';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String campaignEndedTitle(String name) {
+    return '$name has ended';
+  }
+
+  @override
+  String get campaignEndedThanks =>
+      'Thank you for praying. Every prayer you prayed for this campaign was heard.';
+
+  @override
+  String prayersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prayers',
+      one: '1 prayer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeHowItWent => 'See how it went';
+
+  @override
+  String get clearFromHome => 'Clear from Home';
+
+  @override
+  String get pastCampaigns => 'Past campaigns';
+
+  @override
+  String get noPastCampaigns =>
+      'Campaigns you have prayed for are listed here once they end or you leave them.';
+
+  @override
+  String get showAsGrid => 'Show as grid';
+
+  @override
+  String get showAsCarousel => 'Show as carousel';
+
+  @override
+  String removeCampaignTitle(String name) {
+    return 'Stop praying for $name?';
+  }
+
+  @override
+  String get removeCampaignBody =>
+      'They will be removed from your home screen. You can add them again at any time.';
+
+  @override
+  String lastPrayerTimeIntro(String name) {
+    return 'This is your last prayer time for $name.';
+  }
+
+  @override
+  String removeCampaignPrayerTimes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count prayer times will be deleted.',
+      one: 'Its prayer time will be deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopPraying => 'Stop praying';
+
+  @override
+  String get noPrayerTimesYet => 'No prayer times yet';
+
+  @override
+  String get reminderCampaign => 'Campaign';
+
+  @override
+  String get sortEarliestFirst => 'Earliest first';
+
+  @override
+  String get sortByCampaign => 'By campaign';
+
+  @override
+  String get noCampaignsForPrayerTime =>
+      'Choose a campaign to sign up for a prayer time.';
+
+  @override
+  String reminderNotificationBodyForGroup(String name) {
+    return 'Open Prayer.Tools to pray for $name.';
+  }
+
+  @override
+  String prayForNextGroup(String name) {
+    return 'Pray for $name';
+  }
+
+  @override
+  String get map => 'Map';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get allLanguages => 'All languages';
+
+  @override
+  String get allStatuses => 'All statuses';
+
+  @override
+  String nSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+      zero: 'None selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get chooseDay => 'Choose a day';
+
+  @override
+  String dayNumber(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String dayOfTotal(int day, int total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String dayLocked(int day) {
+    return 'Day $day, not open yet';
+  }
+
+  @override
+  String dayPrayed(int day) {
+    return 'Day $day, prayed';
+  }
+
+  @override
+  String get startsTomorrow => 'Starts tomorrow';
+
+  @override
+  String startsInDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Starts in $days days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignNotStartedTitle => 'This campaign hasn’t started yet';
+
+  @override
+  String campaignNotStartedTomorrow(String date) {
+    return 'It starts on $date, tomorrow. Its first prayer will be here that day.';
+  }
+
+  @override
+  String campaignNotStartedBody(String date, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+    );
+    return 'It starts on $date, $_temp0. Its first prayer will be here that day.';
+  }
+
+  @override
+  String get campaignNotStartedBodyUndated =>
+      'Its first prayer will be here on the day it starts.';
+
+  @override
+  String get seeCampaignDetails => 'See the campaign';
+
+  @override
+  String campaignEndedNote(String date) {
+    return 'This campaign ended on $date. You can still read its prayers.';
+  }
+
+  @override
+  String get campaignEndedNoteUndated =>
+      'This campaign has ended. You can still read its prayers.';
+
+  @override
+  String get campaignFinishedNote =>
+      'You’ve prayed every day of this campaign. You can read them again here.';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get landingTab => 'Campaign';
+
+  @override
+  String get aboutTab => 'About';
+
+  @override
+  String get campaignType => 'Type';
+
+  @override
+  String get allTypes => 'All types';
+
+  @override
+  String get templateRamadan => 'Ramadan';
+
+  @override
+  String get templateCrisis => 'Crisis';
+
+  @override
+  String get templateOngoing => 'Ongoing';
+
+  @override
+  String get templateOther => 'Other';
+
+  @override
+  String get stateUpcoming => 'Upcoming';
+
+  @override
+  String get stateActive => 'Live now';
+
+  @override
+  String get stateEnded => 'Ended';
+
+  @override
+  String get campaignFinished => 'Finished';
+
+  @override
+  String get campaignUnavailable => 'No longer available';
+
+  @override
+  String get removeCampaign => 'Remove';
+
+  @override
+  String get prayerLanguage => 'Language';
+
+  @override
+  String get prayerLanguageHint =>
+      'The language the app and its prayers are shown in. A campaign you set to its own language keeps it.';
+
+  @override
+  String get sameAsApp => 'Same as app';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortStartingSoonest => 'Starting soonest';
+
+  @override
+  String get sortFurthestFromGoal => 'Furthest from goal';
+
+  @override
+  String get sortAlphabetical => 'A–Z';
+
+  @override
+  String startsOn(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String endedOn(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String liveUntil(String date) {
+    return 'Live now · until $date';
+  }
+
+  @override
+  String get liveNow => 'Live now';
+
+  @override
+  String get startAnyDay => 'Start any day';
+
+  @override
+  String goalPercent(num percent) {
+    return '$percent% of goal';
+  }
+
+  @override
+  String get landingGoalTitle => 'Our progress';
+
+  @override
+  String get landingWhyTitle => 'Why we pray';
+
+  @override
+  String get landingAboutTitle => 'About this campaign';
+
+  @override
+  String get landingAboutTitleRamadan => 'About Ramadan';
+
+  @override
+  String get landingStoriesTitle => 'Stories';
+
+  @override
+  String get landingHowTitle => 'How it works';
+
+  @override
+  String get landingSignupTitle => 'Sign up to pray';
+
+  @override
+  String get landingSignupIntro =>
+      'Choose a time to pray and receive reminders.';
+
+  @override
+  String get landingTodayTitle => 'Today\'s prayer';
+
+  @override
+  String get continuePraying => 'Keep reading and pray';
+
+  @override
+  String get landingShareTitle => 'Invite others to pray';
+
+  @override
+  String get landingShareBody =>
+      'Prayer grows when friends pray together. Share this campaign with someone who would join you.';
+
+  @override
+  String get landingContactTitle => 'Contact us';
+
+  @override
+  String get landingContactBody =>
+      'Questions about this campaign, or found a typo in the prayer guide? Send us a message.';
+
+  @override
+  String get landingSideNow => 'Also happening now';
+
+  @override
+  String get landingSideSoon => 'Coming up';
+
+  @override
+  String get storyAnonymous => 'Anonymous';
+
+  @override
+  String signedUpSince(num count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people have signed up since $date',
+      one: '1 person has signed up since $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutTogetherTitle => 'Why we pray together';
+
+  @override
+  String get aboutPrayerToolsTitle => 'Why Prayer.Tools';
+
+  @override
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools exists for discipleship through prayer. Prayer changes the people and places we pray for, and it changes us as we pray. We built prayer campaigns so that anyone who carries a people, a place or an event on their heart can gather others to pray, and help them pray in ways that are both biblical and strategic.\n\nPrayer.Tools is free for every campaign. It runs on a heavenly economy: people give their time, skills and money so that others can use these tools freely, just as we have freely received (Matthew 10:8). If these tools help you pray, you can be part of that by giving.';
+
+  @override
+  String get betweenThanks => 'Thank you for praying';
+
+  @override
+  String get betweenEnded => 'This campaign has ended.';
+
+  @override
+  String get betweenResults => 'Final results';
+
+  @override
+  String betweenAgainTitle(String campaign) {
+    return '$campaign is running again';
+  }
+
+  @override
+  String get betweenNotifyTitle => 'Notify me when this campaign runs again';
+
+  @override
+  String get betweenNotifyButton => 'Notify me';
+
+  @override
+  String nCommitments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people prayed',
+      one: '1 person prayed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openCampaign => 'Find out more';
+
+  @override
+  String get feedback => 'Feedback';
+
+  @override
+  String get sendFeedback => 'Send feedback';
+
+  @override
+  String get feedbackIntro =>
+      'Spotted a problem or have an idea? Tell the Prayer.Tools team.';
+
+  @override
+  String get feedbackProblem => 'Problem';
+
+  @override
+  String get feedbackIdea => 'Idea';
+
+  @override
+  String get feedbackProblemLabel => 'What went wrong?';
+
+  @override
+  String get feedbackIdeaLabel => 'What is your idea?';
+
+  @override
+  String get feedbackYourName => 'Your name';
+
+  @override
+  String get feedbackYourEmail => 'Your email (optional)';
+
+  @override
+  String get feedbackEmailHint => 'So we can reply to you';
+
+  @override
+  String get feedbackSend => 'Send';
+
+  @override
+  String get feedbackScreenshot => 'Screenshot of this screen';
+
+  @override
+  String get feedbackIncludeScreenshot => 'Include a screenshot';
+
+  @override
+  String get feedbackScreenshotHint => 'Of the screen you were on';
+
+  @override
+  String get feedbackDetailsIncluded =>
+      'Your app version, device model and the screen you were on are sent with it, to help us look into it.';
+
+  @override
+  String get feedbackSent => 'Thank you! Your feedback was sent.';
+
+  @override
+  String get feedbackOffline =>
+      'Could not send your feedback. Check your connection and try again.';
+
+  @override
+  String get feedbackTooMany =>
+      'You have sent several in a short time. Please try again in a minute.';
+
+  @override
+  String get feedbackInvalidEmail => 'Please check your email address.';
+
+  @override
+  String get feedbackFailed =>
+      'Could not send your feedback. Please try again later.';
+
+  @override
+  String prayedMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String prayedHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String prayedHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get landingHowStep1 => 'Sign up to pray';
+
+  @override
+  String get landingHowStep2 => 'Receive reminders';
+
+  @override
+  String get landingHowStep3 => 'Spend time in prayer';
+
+  @override
+  String get landingHowStep4 => 'Encounter God as you pray';
+}

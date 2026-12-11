@@ -8,7 +8,6 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../strings/app_strings.dart';
 import 'app_log.dart';
 import 'locale_controller.dart';
 import '../models/prayer_time.dart';
@@ -368,7 +367,7 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   exactAlarmsBlocked.value = !canExact;
   final scheduleMode = _scheduleMode(canExact: canExact);
 
-  final l = const AppStrings();
+  final l = currentStrings();
   final title = l.reminderNotificationTitle;
 
   for (final entry in slots.entries) {
@@ -514,7 +513,7 @@ const int _testNotificationId = 0x7fffffff;
 Future<void> scheduleTestReminderNotification({int inSeconds = 10}) async {
   if (!_initialized) await initRemindersNotifications();
 
-  final l = const AppStrings();
+  final l = currentStrings();
 
   final fireAt = tz.TZDateTime.now(tz.local).add(Duration(seconds: inSeconds));
   final canExact = await exactAlarmsAuthorized();

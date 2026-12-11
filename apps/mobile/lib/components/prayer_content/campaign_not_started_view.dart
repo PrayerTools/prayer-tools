@@ -1,10 +1,13 @@
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 
+import '../../services/locale_controller.dart';
+
 import '../../layouts/page_scaffold.dart';
 import '../../models/campaign.dart';
 import '../../services/campaign_days.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -25,13 +28,12 @@ class CampaignNotStartedView extends StatelessWidget {
     final l = AppStrings.of(context);
     final start = campaign.startDate;
     final days = daysUntilStart(campaign, DateTime.now());
+    String date(DateTime d) => intl.DateFormat.yMMMMd(
+      dateLocaleOf(Localizations.localeOf(context).toString()),
+    ).format(d);
     final body = start == null || days == null
         ? l.campaignNotStartedBodyUndated
-        : l.campaignNotStartedBody(
-            intl.DateFormat.yMMMMd(Localizations.localeOf(context).toString())
-                .format(start),
-            days,
-          );
+        : l.campaignNotStarted(date(start), days);
     return ColoredBox(
       color: context.palette.surface,
       child: PageContainer(

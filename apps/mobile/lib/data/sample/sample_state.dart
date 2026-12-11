@@ -1,6 +1,5 @@
 import '../../models/campaign.dart';
 import '../../services/campaigns_service.dart';
-import '../../services/locale_controller.dart';
 import '../../services/wizard_completion_controller.dart';
 import '../../state/app_state.dart';
 
@@ -8,9 +7,7 @@ import '../../state/app_state.dart';
 /// the first two live campaigns, so the main screens can be checked straight
 /// away. Used by the Debug screen and the `/debug/skip-onboarding` link.
 Future<void> skipOnboardingWithSampleCampaigns() async {
-  final campaigns = await fetchCampaigns(
-    lang: localeController.value.languageCode,
-  );
+  final campaigns = await fetchCampaigns(lang: app.language.code.value);
   // Live campaigns, so there is a prayer to open today.
   final live = campaigns.where((c) => c.state == CampaignState.active);
   for (final c in live.take(2)) {

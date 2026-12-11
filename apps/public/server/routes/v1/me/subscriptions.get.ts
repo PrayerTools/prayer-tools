@@ -1,10 +1,13 @@
 // The device person's subscriptions across sites, with each campaign's
 // status so the app can stop reminders for ended campaigns or inactive
-// subscriptions. Listed in person scope; site details read per org.
+// subscriptions, and the campaigns behind them with what they prayed in
+// each. Listed in person scope; site details read per org.
 import { withOrg, withPerson } from '@prayertools/shared/db/scope'
 import { siteSettings } from '@prayertools/shared/site'
 import { useDb } from '../../../utils/db'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
+import { campaignStatus, pickCurrentCampaign } from '@prayertools/shared/setup'
+import { pastCampaigns } from '../../../utils/past-campaigns'
 import { campaignJson, joinEntries, commitmentJson, requireDevice } from '../../../utils/app-api'
 
 export default defineEventHandler(async (event) => {
@@ -26,6 +29,15 @@ export default defineEventHandler(async (event) => {
       const commitments = await tx.selectFrom('pt_commitment').selectAll().where('subscription_id', '=', sub.id).where('left_at', 'is', null).execute()
       const defaults = siteSettings(site.settings).default_duration_min
       const used = new Set(commitments.map(c => c.campaign_id))
+      // As My prayer counts them: the site's current campaign and any not
+      // ended that the person has prayer times in are current; the rest
+      // they have been part of are past. An ended campaign they still have
+      // prayer times in is in both lists on purpose: `campaigns` tells the
+      // app it ended (and to celebrate it), `past` carries its totals.
+      const current = pickCurrentCampaign(campaigns)
+      const currentIds = new Set(campaigns.filter(c => used.has(c.id) && campaignStatus(c) !== 'ended').map(c => c.id))
+      if (current && current.state !== 'between') currentIds.add(current.campaign.id)
+      const past = await pastCampaigns(tx, sub.id, campaigns, used, currentIds)
       return {
         site: { slug: org.slug, name: org.name, status: site.status },
         subscription: { id: sub.id, status: sub.status, language: sub.language, timezone: sub.timezone, referral_code: sub.referral_code },
@@ -33,7 +45,8 @@ export default defineEventHandler(async (event) => {
         campaigns: await Promise.all(campaigns.filter(c => used.has(c.id)).map(async c => ({
           ...campaignJson(c, defaults, await joinEntries(tx, c)),
           commitments: commitments.filter(x => x.campaign_id === c.id).map(commitmentJson)
-        })))
+        }))),
+        past: past.map(p => ({ id: p.campaign.id, slug: p.campaign.slug, name: p.campaign.name, status: campaignStatus(p.campaign), prayers: p.prayers, minutes: p.minutes }))
       }
     }))
   }

@@ -14,6 +14,7 @@ import { loadCampaigns } from '@prayertools/shared/campaigns'
 import type { MyManagedSiteView, MySiteView, MyView } from '../../shared/view'
 import { useDb } from './db'
 import { commitmentsOf, consentList } from './manage'
+import { pastCampaigns } from './past-campaigns'
 import { requireSessionUser } from './account-session'
 import { championUpdatesGranted, newsGranted, staffOrgId } from './staff'
 
@@ -80,7 +81,6 @@ export async function buildMyView(userId: string | null): Promise<MyView> {
       if (!sub || !site) return null
       const campaigns = await loadCampaigns(tx)
       const commitments = await commitmentsOf(tx, sub.id, campaigns)
-      const totals = await tx.selectFrom('pt_person_total').selectAll().where('subscription_id', '=', sub.id).execute()
       const email = sub.contact_id ? await primaryEmailOf(tx, sub.contact_id) : null
       const consents = await consentList(tx, email?.channelId ?? null, sub.language, site.default_language)
       const settings = siteSettings(site.settings)
@@ -91,7 +91,7 @@ export async function buildMyView(userId: string | null): Promise<MyView> {
         const camp = campaigns.find(x => x.id === c.campaignId)
         if (camp && campaignStatus(camp) !== 'ended') currentIds.add(camp.id)
       }
-      const pastIds = new Set<string>([...commitments.map(c => c.campaignId), ...totals.map(t => t.campaign_id)].filter(id => !currentIds.has(id)))
+      const past = await pastCampaigns(tx, sub.id, campaigns, commitments.map(c => c.campaignId), currentIds)
       return {
         orgId: s.org_id,
         subscriptionId: sub.id,
@@ -116,10 +116,7 @@ export async function buildMyView(userId: string | null): Promise<MyView> {
           },
           commitments: commitments.filter(x => x.campaignId === c.id)
         })),
-        past: campaigns.filter(c => pastIds.has(c.id)).map((c) => {
-          const t = totals.find(x => x.campaign_id === c.id)
-          return { id: c.id, name: c.name, prayers: t?.prayers ?? 0, minutes: Math.round(Number(t?.seconds ?? 0) / 60) }
-        })
+        past: past.map(p => ({ id: p.campaign.id, name: p.campaign.name, prayers: p.prayers, minutes: p.minutes }))
       } satisfies MySiteView
     })
     if (view) sites.push(view)

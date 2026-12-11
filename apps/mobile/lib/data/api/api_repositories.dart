@@ -182,6 +182,13 @@ class ApiAccountRepository implements AccountRepository {
       _client.send('PATCH', _api('/v1/devices/me'), body: body);
 
   @override
+  Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async =>
+      asJsonObject(
+        await _client.send('POST', _api('/v1/devices/me/identity'), body: body),
+        'sign-in',
+      );
+
+  @override
   Future<Map<String, dynamic>> putSubscription(
     String site,
     Map<String, dynamic> body,
@@ -220,6 +227,10 @@ class ApiAccountRepository implements AccountRepository {
   @override
   Future<void> deleteCommitment(String site, String id) =>
       _client.send('DELETE', _api('/v1/sites/$site/commitments/$id'));
+
+  @override
+  Future<void> leaveCampaign(String site, Map<String, dynamic> body) =>
+      _client.send('POST', _api('/v1/sites/$site/leave'), body: body);
 
   @override
   Future<void> amen(String site, Map<String, dynamic> body) =>

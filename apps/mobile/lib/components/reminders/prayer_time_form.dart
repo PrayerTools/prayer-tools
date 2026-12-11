@@ -115,7 +115,9 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
           : _Draft(
               id: t.id,
               time: TimeOfDay(hour: t.hour, minute: t.minute),
-              weekdays: {...t.weekdays ?? const [1, 2, 3, 4, 5, 6, 7]},
+              weekdays: {
+                ...t.weekdays ?? const [1, 2, 3, 4, 5, 6, 7],
+              },
               monthDay: t.dayOfMonth != null
                   ? 'd${t.dayOfMonth}'
                   : t.frequency == 'monthly' && t.daysOfWeek.isNotEmpty

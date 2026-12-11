@@ -10,10 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../components/account/account_section.dart';
 import '../components/inputs/prayer_language_field.dart';
 import '../components/misc/hyphenated_text.dart';
 import '../models/campaign.dart';
 import '../services/campaign_names.dart';
+import '../services/locale_controller.dart' show appLanguages;
 import '../state/app_state.dart';
 import '../theme/app_typography.dart';
 
@@ -40,6 +42,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const AccountSection(),
+                const SizedBox(height: AppSpacing.xl),
                 HyphenatedText(l.appearance, style: AppTypography.titleMedium),
                 const SizedBox(height: AppSpacing.md),
                 const ThemeModeSelector(),
@@ -68,6 +72,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     warn: blocked,
                     onTap: () => context.push('/settings/notifications'),
                   ),
+                ),
+                _SettingsLink(
+                  title: l.pastCampaigns,
+                  warn: false,
+                  onTap: () => context.push('/settings/past-campaigns'),
                 ),
                 const _VersionLabel(),
               ],
@@ -150,15 +159,16 @@ class _VersionLabelState extends State<_VersionLabel> {
   }
 }
 
-/// The app-wide prayer language, chosen from every language the campaigns
-/// offer.
+/// The app-wide language, chosen from every language the app is translated
+/// into and every language the campaigns offer.
 class _PrayerLanguageSetting extends StatelessWidget {
   const _PrayerLanguageSetting();
 
-  /// Every language any listed campaign offers, by name, and the current
-  /// choice even if no listed campaign offers it.
+  /// Every language the app is translated into or any listed campaign
+  /// offers, by name, and the current choice even if none of them has it.
   List<CampaignLanguage> _languages(String current) {
     final byCode = <String, CampaignLanguage>{
+      for (final language in appLanguages) language.code: language,
       for (final c in knownCampaigns())
         for (final language in c.languages) language.code: language,
     };

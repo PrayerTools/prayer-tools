@@ -366,6 +366,9 @@ class Outbox {
       case OutboxKind.amen:
         await _account.amen(site, body());
         return null;
+      case OutboxKind.leaveCampaign:
+        await _account.leaveCampaign(site, body());
+        return null;
     }
   }
 

@@ -1,0 +1,12 @@
+# The app's own text (buttons, labels, messages), translated into the
+# languages the website's interface is (UI_LANGUAGES in
+# packages/shared/src/languages.ts). Edit lib/l10n/app_en.arb, then run
+# `flutter gen-l10n` (flutter run and build do it too). The generated class
+# keeps the name AppStrings, so screens read `AppStrings.of(context).x`.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/strings
+output-localization-file: app_strings.dart
+output-class: AppStrings
+nullable-getter: false
+untranslated-messages-file: build/untranslated_messages.json

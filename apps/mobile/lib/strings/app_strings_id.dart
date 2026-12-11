@@ -1,0 +1,926 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Indonesian (`id`).
+class AppStringsId extends AppStrings {
+  AppStringsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get appName => 'Prayer.Tools';
+
+  @override
+  String get home => 'Beranda';
+
+  @override
+  String get pray => 'Berdoa';
+
+  @override
+  String get campaigns => 'Kampanye';
+
+  @override
+  String nCampaigns(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kampanye',
+      one: '1 Kampanye',
+      zero: 'Tidak Ada Kampanye',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCampaigns => 'Cari Kampanye';
+
+  @override
+  String get prayerTimes => 'Waktu doa';
+
+  @override
+  String get yourPrayerTimes => 'Waktu doa Anda';
+
+  @override
+  String get settings => 'Pengaturan';
+
+  @override
+  String get accountSection => 'Akun';
+
+  @override
+  String get signInIntro =>
+      'Masuk agar kampanye dan doa Anda ada di setiap ponsel dan di prayer.tools.';
+
+  @override
+  String get signInWithGoogle => 'Masuk dengan Google';
+
+  @override
+  String get signInWithApple => 'Masuk dengan Apple';
+
+  @override
+  String get signInNamedNote =>
+      'Kampanye yang Anda ikuti akan melihat nama dan email Anda.';
+
+  @override
+  String signedInAs(String email) {
+    return 'Masuk sebagai $email';
+  }
+
+  @override
+  String get signInFailed => 'Gagal masuk. Silakan coba lagi.';
+
+  @override
+  String get signInOffline =>
+      'Tidak dapat masuk. Periksa koneksi Anda dan coba lagi.';
+
+  @override
+  String get signInConfirmOnWeb =>
+      'Akun ini perlu dikonfirmasi di situs web terlebih dahulu. Masuklah di sana dengan login Google atau Apple yang sama, lalu coba lagi di sini.';
+
+  @override
+  String get openWebsite => 'Buka situs web';
+
+  @override
+  String get language => 'Bahasa';
+
+  @override
+  String get retry => 'Coba lagi';
+
+  @override
+  String get couldNotLoadCampaignsMessage => 'Tidak dapat memuat kampanye.';
+
+  @override
+  String get selectCampaign => 'Pilih kampanye';
+
+  @override
+  String get deselect => 'Batalkan pilihan';
+
+  @override
+  String get campaign => 'Kampanye';
+
+  @override
+  String get couldNotLoadCampaignDetailsMessage =>
+      'Tidak dapat memuat detail kampanye.';
+
+  @override
+  String get share => 'Bagikan';
+
+  @override
+  String get search => 'Cari';
+
+  @override
+  String get appearance => 'Tampilan';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Terang';
+
+  @override
+  String get themeDark => 'Gelap';
+
+  @override
+  String get campaignsTab => 'Kampanye';
+
+  @override
+  String get pauseAndPray => 'Berhenti & Berdoa';
+
+  @override
+  String get select => 'Pilih';
+
+  @override
+  String get selected => 'Dipilih';
+
+  @override
+  String get yes => 'Ya';
+
+  @override
+  String get no => 'Tidak';
+
+  @override
+  String get partial => 'Sebagian';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String nPeopleCommitted(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang berdoa',
+      one: '1 orang berdoa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get amen => 'Amin';
+
+  @override
+  String get noCampaignSelected => 'Pilih kampanye untuk mulai berdoa.';
+
+  @override
+  String get couldNotLoadPrayerContent => 'Tidak dapat memuat isi doa.';
+
+  @override
+  String get noPrayerContentAvailable => 'Tidak ada doa untuk hari ini.';
+
+  @override
+  String get prayerThankYouTitle => 'Terima kasih telah berdoa';
+
+  @override
+  String get prayedToday => 'Sudah berdoa hari ini';
+
+  @override
+  String get pictureCreditLabel => 'Sumber gambar';
+
+  @override
+  String get clearSearchLabel => 'Hapus pencarian';
+
+  @override
+  String get forwardLabel => 'Berikutnya';
+
+  @override
+  String get prayerRecordedAnnouncement => 'Doa tercatat';
+
+  @override
+  String prayingWithYou(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang sedang berdoa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPrayerTime => 'Waktu doa baru';
+
+  @override
+  String get editPrayerTime => 'Ubah waktu doa';
+
+  @override
+  String signUpToPray(String name) {
+    return 'Kapan Anda akan berdoa untuk $name?';
+  }
+
+  @override
+  String prayerTimeNumber(int n) {
+    return 'Waktu doa $n';
+  }
+
+  @override
+  String get addAnotherTime => 'Tambah waktu lain';
+
+  @override
+  String get removeThisTime => 'Hapus waktu ini';
+
+  @override
+  String get timezone => 'Zona waktu';
+
+  @override
+  String get remindMeOnThisPhone => 'Ingatkan saya di ponsel ini';
+
+  @override
+  String get notificationsAreOff =>
+      'Notifikasi mati, jadi pengingat tidak akan muncul.';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get delete => 'Hapus';
+
+  @override
+  String get time => 'Waktu';
+
+  @override
+  String get daysOfWeek => 'Hari dalam seminggu';
+
+  @override
+  String get everyDay => 'Setiap hari';
+
+  @override
+  String get noDaysSelected => 'Belum ada hari yang dipilih';
+
+  @override
+  String get changeNotSaved =>
+      'Sebuah perubahan tidak dapat disimpan di Prayer.Tools, jadi perubahan itu dibatalkan.';
+
+  @override
+  String get prayerTimeNotSavedEnded =>
+      'Kampanye ini telah berakhir, jadi waktu doa tidak disimpan.';
+
+  @override
+  String monthlyOnDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: 'Tanggal $day setiap bulan',
+      one: 'Tanggal 1 setiap bulan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyOnWeekday(String weekday) {
+    return '$weekday pertama setiap bulan';
+  }
+
+  @override
+  String get onChosenDates => 'Pada tanggal pilihan';
+
+  @override
+  String get dayOfMonth => 'Tanggal';
+
+  @override
+  String get prayerLength => 'Berapa lama';
+
+  @override
+  String minutesLabel(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes menit',
+      one: '1 menit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationTitle => 'Waktunya berdoa';
+
+  @override
+  String get reminderNotificationBody =>
+      'Buka Prayer.Tools untuk memulai doa hari ini.';
+
+  @override
+  String get notifications => 'Notifikasi';
+
+  @override
+  String get notificationsEnabledStatus =>
+      'Notifikasi aktif. Pengingat doa Anda akan dikirimkan.';
+
+  @override
+  String get notificationsDisabledStatus =>
+      'Notifikasi dimatikan, jadi pengingat doa Anda tidak akan muncul.';
+
+  @override
+  String get notificationsHowToEnable =>
+      'Ketuk di bawah untuk membuka pengaturan, lalu izinkan notifikasi untuk Prayer.Tools.';
+
+  @override
+  String get exactAlarmsDisabledStatus =>
+      'Prayer.Tools tidak diizinkan memakai alarm tepat waktu, jadi pengingat doa Anda bisa terlambat beberapa menit.';
+
+  @override
+  String get allowExactAlarms => 'Izinkan alarm tepat waktu';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'Agar pengingat doa Anda tiba tepat waktu, izinkan Prayer.Tools memakai alarm tepat waktu.';
+
+  @override
+  String get allow => 'Izinkan';
+
+  @override
+  String get notNow => 'Nanti saja';
+
+  @override
+  String get enableNotifications => 'Aktifkan notifikasi';
+
+  @override
+  String get openSettings => 'Buka pengaturan';
+
+  @override
+  String get wizardWelcomeTitle => 'Selamat datang di Prayer.Tools';
+
+  @override
+  String get wizardWelcomeBody =>
+      'Prayer.Tools membantu Anda bergabung dalam kampanye doa bagi berbagai tempat dan suku bangsa. Kami akan membantu Anda memilih kampanye dan waktu untuk berdoa.';
+
+  @override
+  String get wizardGetStarted => 'Mulai';
+
+  @override
+  String get wizardChooseCampaignTitle => 'Pilih kampanye';
+
+  @override
+  String wizardConfirmCampaignTitle(String name) {
+    return 'Berdoa untuk $name?';
+  }
+
+  @override
+  String get wizardConfirmCampaignBody =>
+      'Kami akan menampilkan doa-doa kampanye ini. Selanjutnya, pilih kapan Anda akan berdoa. Anda dapat mengubahnya nanti.';
+
+  @override
+  String get wizardPrayerTimeTitle => 'Pilih waktu untuk berdoa';
+
+  @override
+  String wizardPrayerTimeBody(String name) {
+    return 'Kapan Anda akan berdoa untuk $name? Kami dapat mengingatkan Anda di ponsel ini.';
+  }
+
+  @override
+  String get back => 'Kembali';
+
+  @override
+  String get continueLabel => 'Lanjut';
+
+  @override
+  String get skip => 'Lewati';
+
+  @override
+  String get enableNotificationsPromptBody =>
+      'Aktifkan notifikasi agar kabar ini juga sampai di ponsel Anda.';
+
+  @override
+  String get enableNotificationsButton => 'Aktifkan notifikasi';
+
+  @override
+  String get signUp => 'Daftar';
+
+  @override
+  String shareMessage(String name) {
+    return 'Berdoalah bersama saya untuk $name — dapatkan aplikasi Prayer.Tools:';
+  }
+
+  @override
+  String get shareLink => 'Bagikan tautan';
+
+  @override
+  String scanToPray(String name) {
+    return 'Pindai untuk mendapatkan aplikasi dan berdoa untuk $name';
+  }
+
+  @override
+  String appVersion(String version) {
+    return 'Versi $version';
+  }
+
+  @override
+  String get previousDay => 'Hari sebelumnya';
+
+  @override
+  String get nextDay => 'Hari berikutnya';
+
+  @override
+  String get pressBackAgainToExit => 'Tekan kembali sekali lagi untuk keluar';
+
+  @override
+  String get notificationsEnabled => 'Notifikasi diaktifkan';
+
+  @override
+  String get notificationsDisabled => 'Notifikasi dimatikan';
+
+  @override
+  String get cancel => 'Batal';
+
+  @override
+  String get chooseCampaign => 'Pilih kampanye';
+
+  @override
+  String get addAnotherCampaign => 'Tambah kampanye lain';
+
+  @override
+  String get moreActions => 'Tindakan lainnya';
+
+  @override
+  String campaignEndedTitle(String name) {
+    return '$name telah berakhir';
+  }
+
+  @override
+  String get campaignEndedThanks =>
+      'Terima kasih telah berdoa. Setiap doa yang Anda naikkan untuk kampanye ini telah didengar.';
+
+  @override
+  String prayersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doa',
+      one: '1 doa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeHowItWent => 'Lihat hasilnya';
+
+  @override
+  String get clearFromHome => 'Hapus dari Beranda';
+
+  @override
+  String get pastCampaigns => 'Kampanye sebelumnya';
+
+  @override
+  String get noPastCampaigns =>
+      'Kampanye yang Anda doakan akan muncul di sini setelah berakhir atau setelah Anda meninggalkannya.';
+
+  @override
+  String get showAsGrid => 'Tampilkan sebagai kisi';
+
+  @override
+  String get showAsCarousel => 'Tampilkan sebagai korsel';
+
+  @override
+  String removeCampaignTitle(String name) {
+    return 'Berhenti berdoa untuk $name?';
+  }
+
+  @override
+  String get removeCampaignBody =>
+      'Kampanye ini akan dihapus dari layar beranda Anda. Anda dapat menambahkannya lagi kapan saja.';
+
+  @override
+  String lastPrayerTimeIntro(String name) {
+    return 'Ini adalah waktu doa terakhir Anda untuk $name.';
+  }
+
+  @override
+  String removeCampaignPrayerTimes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waktu doanya akan dihapus.',
+      one: 'Waktu doanya akan dihapus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopPraying => 'Berhenti berdoa';
+
+  @override
+  String get noPrayerTimesYet => 'Belum ada waktu doa';
+
+  @override
+  String get reminderCampaign => 'Kampanye';
+
+  @override
+  String get sortEarliestFirst => 'Paling awal dulu';
+
+  @override
+  String get sortByCampaign => 'Per kampanye';
+
+  @override
+  String get noCampaignsForPrayerTime =>
+      'Pilih kampanye untuk mendaftar waktu doa.';
+
+  @override
+  String reminderNotificationBodyForGroup(String name) {
+    return 'Buka Prayer.Tools untuk berdoa bagi $name.';
+  }
+
+  @override
+  String prayForNextGroup(String name) {
+    return 'Berdoa untuk $name';
+  }
+
+  @override
+  String get map => 'Peta';
+
+  @override
+  String get filters => 'Filter';
+
+  @override
+  String get allLanguages => 'Semua bahasa';
+
+  @override
+  String get allStatuses => 'Semua status';
+
+  @override
+  String nSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dipilih',
+      one: '1 dipilih',
+      zero: 'Tidak ada yang dipilih',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'Hapus';
+
+  @override
+  String get done => 'Selesai';
+
+  @override
+  String get clearFilters => 'Hapus filter';
+
+  @override
+  String get chooseDay => 'Pilih hari';
+
+  @override
+  String dayNumber(int day) {
+    return 'Hari $day';
+  }
+
+  @override
+  String dayOfTotal(int day, int total) {
+    return 'Hari $day dari $total';
+  }
+
+  @override
+  String dayLocked(int day) {
+    return 'Hari $day, belum dibuka';
+  }
+
+  @override
+  String dayPrayed(int day) {
+    return 'Hari $day, sudah didoakan';
+  }
+
+  @override
+  String get startsTomorrow => 'Dimulai besok';
+
+  @override
+  String startsInDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Dimulai dalam $days hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignNotStartedTitle => 'Kampanye ini belum dimulai';
+
+  @override
+  String campaignNotStartedTomorrow(String date) {
+    return 'Kampanye ini dimulai pada $date, besok. Doa pertamanya akan ada di sini pada hari itu.';
+  }
+
+  @override
+  String campaignNotStartedBody(String date, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'dalam $days hari',
+    );
+    return 'Kampanye ini dimulai pada $date, $_temp0. Doa pertamanya akan ada di sini pada hari itu.';
+  }
+
+  @override
+  String get campaignNotStartedBodyUndated =>
+      'Doa pertamanya akan ada di sini pada hari kampanye dimulai.';
+
+  @override
+  String get seeCampaignDetails => 'Lihat kampanye';
+
+  @override
+  String campaignEndedNote(String date) {
+    return 'Kampanye ini berakhir pada $date. Anda tetap dapat membaca doa-doanya.';
+  }
+
+  @override
+  String get campaignEndedNoteUndated =>
+      'Kampanye ini telah berakhir. Anda tetap dapat membaca doa-doanya.';
+
+  @override
+  String get campaignFinishedNote =>
+      'Anda telah berdoa setiap hari dalam kampanye ini. Anda dapat membacanya lagi di sini.';
+
+  @override
+  String get details => 'Detail';
+
+  @override
+  String get landingTab => 'Kampanye';
+
+  @override
+  String get aboutTab => 'Tentang';
+
+  @override
+  String get campaignType => 'Jenis';
+
+  @override
+  String get allTypes => 'Semua jenis';
+
+  @override
+  String get templateRamadan => 'Ramadan';
+
+  @override
+  String get templateCrisis => 'Krisis';
+
+  @override
+  String get templateOngoing => 'Berkelanjutan';
+
+  @override
+  String get templateOther => 'Lainnya';
+
+  @override
+  String get stateUpcoming => 'Akan datang';
+
+  @override
+  String get stateActive => 'Sedang berlangsung';
+
+  @override
+  String get stateEnded => 'Berakhir';
+
+  @override
+  String get campaignFinished => 'Selesai';
+
+  @override
+  String get campaignUnavailable => 'Tidak tersedia lagi';
+
+  @override
+  String get removeCampaign => 'Hapus';
+
+  @override
+  String get prayerLanguage => 'Bahasa';
+
+  @override
+  String get prayerLanguageHint =>
+      'Bahasa yang dipakai untuk menampilkan aplikasi dan doa-doanya. Kampanye yang Anda atur dengan bahasanya sendiri tetap memakai bahasa itu.';
+
+  @override
+  String get sameAsApp => 'Sama dengan aplikasi';
+
+  @override
+  String get sortBy => 'Urutkan';
+
+  @override
+  String get sortStartingSoonest => 'Paling segera dimulai';
+
+  @override
+  String get sortFurthestFromGoal => 'Paling jauh dari target';
+
+  @override
+  String get sortAlphabetical => 'A–Z';
+
+  @override
+  String startsOn(String date) {
+    return 'Dimulai $date';
+  }
+
+  @override
+  String endedOn(String date) {
+    return 'Berakhir $date';
+  }
+
+  @override
+  String liveUntil(String date) {
+    return 'Sedang berlangsung · sampai $date';
+  }
+
+  @override
+  String get liveNow => 'Sedang berlangsung';
+
+  @override
+  String get startAnyDay => 'Mulai kapan saja';
+
+  @override
+  String goalPercent(num percent) {
+    return '$percent% dari target';
+  }
+
+  @override
+  String get landingGoalTitle => 'Perkembangan kami';
+
+  @override
+  String get landingWhyTitle => 'Mengapa kita berdoa';
+
+  @override
+  String get landingAboutTitle => 'Tentang kampanye ini';
+
+  @override
+  String get landingAboutTitleRamadan => 'Tentang Ramadan';
+
+  @override
+  String get landingStoriesTitle => 'Cerita';
+
+  @override
+  String get landingHowTitle => 'Cara kerjanya';
+
+  @override
+  String get landingSignupTitle => 'Daftar untuk berdoa';
+
+  @override
+  String get landingSignupIntro =>
+      'Pilih waktu untuk berdoa dan terima pengingat.';
+
+  @override
+  String get landingTodayTitle => 'Doa hari ini';
+
+  @override
+  String get continuePraying => 'Lanjutkan membaca dan berdoa';
+
+  @override
+  String get landingShareTitle => 'Ajak orang lain berdoa';
+
+  @override
+  String get landingShareBody =>
+      'Doa bertumbuh ketika teman-teman berdoa bersama. Bagikan kampanye ini kepada seseorang yang mau bergabung dengan Anda.';
+
+  @override
+  String get landingContactTitle => 'Hubungi kami';
+
+  @override
+  String get landingContactBody =>
+      'Ada pertanyaan tentang kampanye ini, atau menemukan salah ketik dalam panduan doa? Kirimkan pesan kepada kami.';
+
+  @override
+  String get landingSideNow => 'Juga sedang berlangsung';
+
+  @override
+  String get landingSideSoon => 'Segera hadir';
+
+  @override
+  String get storyAnonymous => 'Anonim';
+
+  @override
+  String signedUpSince(num count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang telah mendaftar sejak $date',
+      one: '1 orang telah mendaftar sejak $date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutTogetherTitle => 'Mengapa kita berdoa bersama';
+
+  @override
+  String get aboutPrayerToolsTitle => 'Mengapa Prayer.Tools';
+
+  @override
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools ada untuk pemuridan melalui doa. Doa mengubah orang dan tempat yang kita doakan, dan doa juga mengubah kita saat kita berdoa. Kami membangun kampanye doa agar siapa pun yang memiliki beban di hatinya bagi suatu suku bangsa, tempat, atau peristiwa dapat mengajak orang lain berdoa, dan menolong mereka berdoa dengan cara yang alkitabiah sekaligus strategis.\n\nPrayer.Tools gratis untuk setiap kampanye. Semuanya berjalan dengan ekonomi surgawi: orang-orang memberikan waktu, keterampilan, dan uang mereka agar orang lain dapat memakai alat-alat ini dengan cuma-cuma, sama seperti kita telah menerimanya dengan cuma-cuma (Matius 10:8). Jika alat-alat ini menolong Anda berdoa, Anda dapat ikut ambil bagian dengan memberi.';
+
+  @override
+  String get betweenThanks => 'Terima kasih telah berdoa';
+
+  @override
+  String get betweenEnded => 'Kampanye ini telah berakhir.';
+
+  @override
+  String get betweenResults => 'Hasil akhir';
+
+  @override
+  String betweenAgainTitle(String campaign) {
+    return '$campaign diadakan lagi';
+  }
+
+  @override
+  String get betweenNotifyTitle =>
+      'Beri tahu saya saat kampanye ini diadakan lagi';
+
+  @override
+  String get betweenNotifyButton => 'Beri tahu saya';
+
+  @override
+  String nCommitments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count orang telah berdoa',
+      one: '1 orang telah berdoa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openCampaign => 'Selengkapnya';
+
+  @override
+  String get feedback => 'Masukan';
+
+  @override
+  String get sendFeedback => 'Kirim masukan';
+
+  @override
+  String get feedbackIntro =>
+      'Menemukan masalah atau punya ide? Beri tahu tim Prayer.Tools.';
+
+  @override
+  String get feedbackProblem => 'Masalah';
+
+  @override
+  String get feedbackIdea => 'Ide';
+
+  @override
+  String get feedbackProblemLabel => 'Apa yang salah?';
+
+  @override
+  String get feedbackIdeaLabel => 'Apa ide Anda?';
+
+  @override
+  String get feedbackYourName => 'Nama Anda';
+
+  @override
+  String get feedbackYourEmail => 'Email Anda (opsional)';
+
+  @override
+  String get feedbackEmailHint => 'Agar kami dapat membalas Anda';
+
+  @override
+  String get feedbackSend => 'Kirim';
+
+  @override
+  String get feedbackScreenshot => 'Tangkapan layar halaman ini';
+
+  @override
+  String get feedbackIncludeScreenshot => 'Sertakan tangkapan layar';
+
+  @override
+  String get feedbackScreenshotHint => 'Dari layar yang sedang Anda buka';
+
+  @override
+  String get feedbackDetailsIncluded =>
+      'Versi aplikasi, model perangkat, dan layar yang sedang Anda buka ikut dikirim untuk membantu kami memeriksanya.';
+
+  @override
+  String get feedbackSent => 'Terima kasih! Masukan Anda telah terkirim.';
+
+  @override
+  String get feedbackOffline =>
+      'Tidak dapat mengirim masukan Anda. Periksa koneksi Anda dan coba lagi.';
+
+  @override
+  String get feedbackTooMany =>
+      'Anda telah mengirim beberapa kali dalam waktu singkat. Silakan coba lagi dalam satu menit.';
+
+  @override
+  String get feedbackInvalidEmail => 'Silakan periksa alamat email Anda.';
+
+  @override
+  String get feedbackFailed =>
+      'Tidak dapat mengirim masukan Anda. Silakan coba lagi nanti.';
+
+  @override
+  String prayedMinutes(int minutes) {
+    return '$minutes mnt';
+  }
+
+  @override
+  String prayedHours(int hours) {
+    return '$hours jam';
+  }
+
+  @override
+  String prayedHoursMinutes(int hours, int minutes) {
+    return '$hours jam $minutes mnt';
+  }
+
+  @override
+  String get landingHowStep1 => 'Daftar untuk berdoa';
+
+  @override
+  String get landingHowStep2 => 'Terima pengingat';
+
+  @override
+  String get landingHowStep3 => 'Luangkan waktu untuk berdoa';
+
+  @override
+  String get landingHowStep4 => 'Berjumpa dengan Tuhan saat Anda berdoa';
+}

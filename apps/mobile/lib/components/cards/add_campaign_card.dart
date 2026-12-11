@@ -8,9 +8,8 @@ import '../misc/hyphenated_text.dart';
 import '../misc/plus_icon.dart';
 import 'elevated_card.dart';
 
-/// The last card in the home carousel: an invitation to pray for another
-/// campaign. Hidden once the user is at the limit, so the carousel never
-/// offers something that can only be answered with a swap.
+/// The last card in Home's carousel and grid: an invitation to pray for
+/// another campaign.
 class AddCampaignCard extends StatelessWidget {
   const AddCampaignCard({super.key, required this.onTap});
 

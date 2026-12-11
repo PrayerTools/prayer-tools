@@ -1,0 +1,929 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Azerbaijani (`az`).
+class AppStringsAz extends AppStrings {
+  AppStringsAz([String locale = 'az']) : super(locale);
+
+  @override
+  String get appName => 'Prayer.Tools';
+
+  @override
+  String get home => 'Ana səhifə';
+
+  @override
+  String get pray => 'Dua';
+
+  @override
+  String get campaigns => 'Kampaniyalar';
+
+  @override
+  String nCampaigns(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kampaniya',
+      one: '1 kampaniya',
+      zero: 'Kampaniya yoxdur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCampaigns => 'Kampaniya axtarın';
+
+  @override
+  String get prayerTimes => 'Dua vaxtları';
+
+  @override
+  String get yourPrayerTimes => 'Dua vaxtlarınız';
+
+  @override
+  String get settings => 'Ayarlar';
+
+  @override
+  String get accountSection => 'Hesab';
+
+  @override
+  String get signInIntro =>
+      'Kampaniyalarınız və dualarınız hər telefonda və prayer.tools-da olsun deyə daxil olun.';
+
+  @override
+  String get signInWithGoogle => 'Google ilə daxil olun';
+
+  @override
+  String get signInWithApple => 'Apple ilə daxil olun';
+
+  @override
+  String get signInNamedNote =>
+      'İzlədiyiniz kampaniyalar adınızı və e-poçtunuzu görəcək.';
+
+  @override
+  String signedInAs(String email) {
+    return '$email kimi daxil olmusunuz';
+  }
+
+  @override
+  String get signInFailed =>
+      'Daxil olmaq alınmadı. Zəhmət olmasa, yenidən cəhd edin.';
+
+  @override
+  String get signInOffline =>
+      'Daxil olmaq mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.';
+
+  @override
+  String get signInConfirmOnWeb =>
+      'Bu hesab əvvəlcə veb-saytda təsdiqlənməlidir. Orada eyni Google və ya Apple girişi ilə daxil olun, sonra burada yenidən cəhd edin.';
+
+  @override
+  String get openWebsite => 'Veb-saytı açın';
+
+  @override
+  String get language => 'Dil';
+
+  @override
+  String get retry => 'Yenidən cəhd edin';
+
+  @override
+  String get couldNotLoadCampaignsMessage =>
+      'Kampaniyaları yükləmək mümkün olmadı.';
+
+  @override
+  String get selectCampaign => 'Kampaniya seçin';
+
+  @override
+  String get deselect => 'Seçimi ləğv edin';
+
+  @override
+  String get campaign => 'Kampaniya';
+
+  @override
+  String get couldNotLoadCampaignDetailsMessage =>
+      'Kampaniya məlumatlarını yükləmək mümkün olmadı.';
+
+  @override
+  String get share => 'Paylaşın';
+
+  @override
+  String get search => 'Axtarış';
+
+  @override
+  String get appearance => 'Görünüş';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Açıq';
+
+  @override
+  String get themeDark => 'Tünd';
+
+  @override
+  String get campaignsTab => 'Kampaniyalar';
+
+  @override
+  String get pauseAndPray => 'Dayanın və dua edin';
+
+  @override
+  String get select => 'Seçin';
+
+  @override
+  String get selected => 'Seçilib';
+
+  @override
+  String get yes => 'Bəli';
+
+  @override
+  String get no => 'Xeyr';
+
+  @override
+  String get partial => 'Qismən';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String nPeopleCommitted(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nəfər dua edir',
+      one: '1 nəfər dua edir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get amen => 'Amin';
+
+  @override
+  String get noCampaignSelected => 'Dua etməyə başlamaq üçün kampaniya seçin.';
+
+  @override
+  String get couldNotLoadPrayerContent =>
+      'Dua mövzusunu yükləmək mümkün olmadı.';
+
+  @override
+  String get noPrayerContentAvailable => 'Bu gün üçün dua mövzusu yoxdur.';
+
+  @override
+  String get prayerThankYouTitle => 'Dua etdiyiniz üçün təşəkkür edirik';
+
+  @override
+  String get prayedToday => 'Bu gün dua edildi';
+
+  @override
+  String get pictureCreditLabel => 'Foto müəllifi';
+
+  @override
+  String get clearSearchLabel => 'Axtarışı təmizləyin';
+
+  @override
+  String get forwardLabel => 'İrəli';
+
+  @override
+  String get prayerRecordedAnnouncement => 'Dua qeydə alındı';
+
+  @override
+  String prayingWithYou(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hazırda $count nəfər dua edir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPrayerTime => 'Yeni dua vaxtı';
+
+  @override
+  String get editPrayerTime => 'Dua vaxtını dəyişin';
+
+  @override
+  String signUpToPray(String name) {
+    return '$name üçün nə vaxt dua edəcəksiniz?';
+  }
+
+  @override
+  String prayerTimeNumber(int n) {
+    return 'Dua vaxtı $n';
+  }
+
+  @override
+  String get addAnotherTime => 'Başqa vaxt əlavə edin';
+
+  @override
+  String get removeThisTime => 'Bu vaxtı silin';
+
+  @override
+  String get timezone => 'Saat qurşağı';
+
+  @override
+  String get remindMeOnThisPhone => 'Bu telefonda mənə xatırladın';
+
+  @override
+  String get notificationsAreOff =>
+      'Bildirişlər söndürülüb, ona görə xatırlatma görünməyəcək.';
+
+  @override
+  String get save => 'Yadda saxlayın';
+
+  @override
+  String get delete => 'Silin';
+
+  @override
+  String get time => 'Saat';
+
+  @override
+  String get daysOfWeek => 'Həftənin günləri';
+
+  @override
+  String get everyDay => 'Hər gün';
+
+  @override
+  String get noDaysSelected => 'Gün seçilməyib';
+
+  @override
+  String get changeNotSaved =>
+      'Dəyişikliyi Prayer.Tools-da yadda saxlamaq mümkün olmadı, ona görə geri qaytarıldı.';
+
+  @override
+  String get prayerTimeNotSavedEnded =>
+      'Bu kampaniya başa çatıb, ona görə dua vaxtı yadda saxlanılmadı.';
+
+  @override
+  String monthlyOnDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: 'Hər ayın $day-i',
+      one: 'Hər ayın 1-i',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyOnWeekday(String weekday) {
+    return 'Hər ayın ilk $weekday';
+  }
+
+  @override
+  String get onChosenDates => 'Seçilmiş tarixlərdə';
+
+  @override
+  String get dayOfMonth => 'Ayın günü';
+
+  @override
+  String get prayerLength => 'Müddət';
+
+  @override
+  String minutesLabel(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes dəqiqə',
+      one: '1 dəqiqə',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationTitle => 'Dua vaxtıdır';
+
+  @override
+  String get reminderNotificationBody =>
+      'Bugünkü duaya başlamaq üçün Prayer.Tools-u açın.';
+
+  @override
+  String get notifications => 'Bildirişlər';
+
+  @override
+  String get notificationsEnabledStatus =>
+      'Bildirişlər aktivdir. Dua xatırlatmalarınız çatdırılacaq.';
+
+  @override
+  String get notificationsDisabledStatus =>
+      'Bildirişlər söndürülüb, ona görə dua xatırlatmalarınız görünməyəcək.';
+
+  @override
+  String get notificationsHowToEnable =>
+      'Ayarları açmaq üçün aşağıya toxunun, sonra Prayer.Tools üçün bildirişlərə icazə verin.';
+
+  @override
+  String get exactAlarmsDisabledStatus =>
+      'Prayer.Tools üçün dəqiq siqnallara icazə verilməyib, ona görə dua xatırlatmalarınız bir neçə dəqiqə gecikə bilər.';
+
+  @override
+  String get allowExactAlarms => 'Dəqiq siqnallara icazə verin';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'Dua xatırlatmalarınızın vaxtında gəlməsi üçün Prayer.Tools-a dəqiq siqnallardan istifadə etməyə icazə verin.';
+
+  @override
+  String get allow => 'İcazə verin';
+
+  @override
+  String get notNow => 'İndi yox';
+
+  @override
+  String get enableNotifications => 'Bildirişləri aktiv edin';
+
+  @override
+  String get openSettings => 'Ayarları açın';
+
+  @override
+  String get wizardWelcomeTitle => 'Prayer.Tools-a xoş gəlmisiniz';
+
+  @override
+  String get wizardWelcomeBody =>
+      'Prayer.Tools sizə yerlər və xalqlar üçün dua kampaniyalarına qoşulmağa kömək edir. Kampaniya və dua vaxtı seçməyinizə kömək edəcəyik.';
+
+  @override
+  String get wizardGetStarted => 'Başlayın';
+
+  @override
+  String get wizardChooseCampaignTitle => 'Kampaniya seçin';
+
+  @override
+  String wizardConfirmCampaignTitle(String name) {
+    return '$name üçün dua edək?';
+  }
+
+  @override
+  String get wizardConfirmCampaignBody =>
+      'Sizə bu kampaniyanın dualarını göstərəcəyik. Sonra nə vaxt dua edəcəyinizi seçin. Bunu sonra dəyişə bilərsiniz.';
+
+  @override
+  String get wizardPrayerTimeTitle => 'Dua vaxtı seçin';
+
+  @override
+  String wizardPrayerTimeBody(String name) {
+    return '$name üçün nə vaxt dua edəcəksiniz? Bu telefonda sizə xatırlada bilərik.';
+  }
+
+  @override
+  String get back => 'Geri';
+
+  @override
+  String get continueLabel => 'Davam edin';
+
+  @override
+  String get skip => 'Keçin';
+
+  @override
+  String get enableNotificationsPromptBody =>
+      'Bu yenilikləri telefonunuzda da almaq üçün bildirişləri aktiv edin.';
+
+  @override
+  String get enableNotificationsButton => 'Bildirişləri aktiv edin';
+
+  @override
+  String get signUp => 'Qeydiyyatdan keçin';
+
+  @override
+  String shareMessage(String name) {
+    return 'Mənimlə birlikdə $name üçün dua edin. Prayer.Tools tətbiqini yükləyin:';
+  }
+
+  @override
+  String get shareLink => 'Linki paylaşın';
+
+  @override
+  String scanToPray(String name) {
+    return 'Tətbiqi yükləmək və $name üçün dua etmək üçün skan edin';
+  }
+
+  @override
+  String appVersion(String version) {
+    return 'Versiya $version';
+  }
+
+  @override
+  String get previousDay => 'Əvvəlki gün';
+
+  @override
+  String get nextDay => 'Növbəti gün';
+
+  @override
+  String get pressBackAgainToExit => 'Çıxmaq üçün geri düyməsini yenidən basın';
+
+  @override
+  String get notificationsEnabled => 'Bildirişlər aktiv edildi';
+
+  @override
+  String get notificationsDisabled => 'Bildirişlər söndürüldü';
+
+  @override
+  String get cancel => 'Ləğv edin';
+
+  @override
+  String get chooseCampaign => 'Kampaniya seçin';
+
+  @override
+  String get addAnotherCampaign => 'Başqa kampaniya əlavə edin';
+
+  @override
+  String get moreActions => 'Digər seçimlər';
+
+  @override
+  String campaignEndedTitle(String name) {
+    return '$name başa çatdı';
+  }
+
+  @override
+  String get campaignEndedThanks =>
+      'Dua etdiyiniz üçün təşəkkür edirik. Bu kampaniya üçün etdiyiniz hər dua eşidildi.';
+
+  @override
+  String prayersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dua',
+      one: '1 dua',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeHowItWent => 'Nəticələrə baxın';
+
+  @override
+  String get clearFromHome => 'Ana səhifədən götürün';
+
+  @override
+  String get pastCampaigns => 'Keçmiş kampaniyalar';
+
+  @override
+  String get noPastCampaigns =>
+      'Dua etdiyiniz kampaniyalar başa çatanda və ya onlardan çıxanda burada göstərilir.';
+
+  @override
+  String get showAsGrid => 'Şəbəkə kimi göstərin';
+
+  @override
+  String get showAsCarousel => 'Karusel kimi göstərin';
+
+  @override
+  String removeCampaignTitle(String name) {
+    return '$name üçün dua etməyi dayandırırsınız?';
+  }
+
+  @override
+  String get removeCampaignBody =>
+      'Kampaniya ana ekranınızdan götürüləcək. Onu istənilən vaxt yenidən əlavə edə bilərsiniz.';
+
+  @override
+  String lastPrayerTimeIntro(String name) {
+    return 'Bu, $name üçün son dua vaxtınızdır.';
+  }
+
+  @override
+  String removeCampaignPrayerTimes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Onun $count dua vaxtı silinəcək.',
+      one: 'Onun dua vaxtı silinəcək.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopPraying => 'Dua etməyi dayandırın';
+
+  @override
+  String get noPrayerTimesYet => 'Hələ dua vaxtı yoxdur';
+
+  @override
+  String get reminderCampaign => 'Kampaniya';
+
+  @override
+  String get sortEarliestFirst => 'Ən erkən əvvəldə';
+
+  @override
+  String get sortByCampaign => 'Kampaniyaya görə';
+
+  @override
+  String get noCampaignsForPrayerTime =>
+      'Dua vaxtı üçün qeydiyyatdan keçmək üçün kampaniya seçin.';
+
+  @override
+  String reminderNotificationBodyForGroup(String name) {
+    return '$name üçün dua etmək üçün Prayer.Tools-u açın.';
+  }
+
+  @override
+  String prayForNextGroup(String name) {
+    return '$name üçün dua edin';
+  }
+
+  @override
+  String get map => 'Xəritə';
+
+  @override
+  String get filters => 'Filtrlər';
+
+  @override
+  String get allLanguages => 'Bütün dillər';
+
+  @override
+  String get allStatuses => 'Bütün statuslar';
+
+  @override
+  String nSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seçilib',
+      one: '1 seçilib',
+      zero: 'Heç biri seçilməyib',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'Təmizləyin';
+
+  @override
+  String get done => 'Hazırdır';
+
+  @override
+  String get clearFilters => 'Filtrləri təmizləyin';
+
+  @override
+  String get chooseDay => 'Gün seçin';
+
+  @override
+  String dayNumber(int day) {
+    return 'Gün $day';
+  }
+
+  @override
+  String dayOfTotal(int day, int total) {
+    return 'Gün $day / $total';
+  }
+
+  @override
+  String dayLocked(int day) {
+    return 'Gün $day, hələ açılmayıb';
+  }
+
+  @override
+  String dayPrayed(int day) {
+    return 'Gün $day, dua edilib';
+  }
+
+  @override
+  String get startsTomorrow => 'Sabah başlayır';
+
+  @override
+  String startsInDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün sonra başlayır',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignNotStartedTitle => 'Bu kampaniya hələ başlamayıb';
+
+  @override
+  String campaignNotStartedTomorrow(String date) {
+    return 'O, $date tarixində, sabah başlayır. İlk dua o gün burada olacaq.';
+  }
+
+  @override
+  String campaignNotStartedBody(String date, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün sonra',
+    );
+    return 'O, $date tarixində, $_temp0 başlayır. İlk dua o gün burada olacaq.';
+  }
+
+  @override
+  String get campaignNotStartedBodyUndated =>
+      'İlk dua kampaniyanın başladığı gün burada olacaq.';
+
+  @override
+  String get seeCampaignDetails => 'Kampaniyaya baxın';
+
+  @override
+  String campaignEndedNote(String date) {
+    return 'Bu kampaniya $date tarixində başa çatıb. Onun dualarını hələ də oxuya bilərsiniz.';
+  }
+
+  @override
+  String get campaignEndedNoteUndated =>
+      'Bu kampaniya başa çatıb. Onun dualarını hələ də oxuya bilərsiniz.';
+
+  @override
+  String get campaignFinishedNote =>
+      'Bu kampaniyanın hər günü üçün dua etmisiniz. Onları burada yenidən oxuya bilərsiniz.';
+
+  @override
+  String get details => 'Ətraflı';
+
+  @override
+  String get landingTab => 'Kampaniya';
+
+  @override
+  String get aboutTab => 'Haqqında';
+
+  @override
+  String get campaignType => 'Növ';
+
+  @override
+  String get allTypes => 'Bütün növlər';
+
+  @override
+  String get templateRamadan => 'Ramazan';
+
+  @override
+  String get templateCrisis => 'Böhran';
+
+  @override
+  String get templateOngoing => 'Davamlı';
+
+  @override
+  String get templateOther => 'Digər';
+
+  @override
+  String get stateUpcoming => 'Tezliklə';
+
+  @override
+  String get stateActive => 'Davam edir';
+
+  @override
+  String get stateEnded => 'Başa çatıb';
+
+  @override
+  String get campaignFinished => 'Tamamlanıb';
+
+  @override
+  String get campaignUnavailable => 'Artıq mövcud deyil';
+
+  @override
+  String get removeCampaign => 'Götürün';
+
+  @override
+  String get prayerLanguage => 'Dil';
+
+  @override
+  String get prayerLanguageHint =>
+      'Tətbiqin və duaların göstərildiyi dil. Öz dilini təyin etdiyiniz kampaniya həmin dili saxlayır.';
+
+  @override
+  String get sameAsApp => 'Tətbiqdəki kimi';
+
+  @override
+  String get sortBy => 'Sıralama';
+
+  @override
+  String get sortStartingSoonest => 'Ən tez başlayan';
+
+  @override
+  String get sortFurthestFromGoal => 'Hədəfdən ən uzaq';
+
+  @override
+  String get sortAlphabetical => 'A–Z';
+
+  @override
+  String startsOn(String date) {
+    return 'Başlama tarixi: $date';
+  }
+
+  @override
+  String endedOn(String date) {
+    return 'Bitmə tarixi: $date';
+  }
+
+  @override
+  String liveUntil(String date) {
+    return 'Hazırda davam edir · $date tarixinədək';
+  }
+
+  @override
+  String get liveNow => 'Hazırda davam edir';
+
+  @override
+  String get startAnyDay => 'İstənilən gün başlayın';
+
+  @override
+  String goalPercent(num percent) {
+    return 'Hədəfin $percent%';
+  }
+
+  @override
+  String get landingGoalTitle => 'İrəliləyişimiz';
+
+  @override
+  String get landingWhyTitle => 'Niyə dua edirik';
+
+  @override
+  String get landingAboutTitle => 'Bu kampaniya haqqında';
+
+  @override
+  String get landingAboutTitleRamadan => 'Ramazan haqqında';
+
+  @override
+  String get landingStoriesTitle => 'Şahidliklər';
+
+  @override
+  String get landingHowTitle => 'Necə işləyir';
+
+  @override
+  String get landingSignupTitle => 'Dua etmək üçün qeydiyyatdan keçin';
+
+  @override
+  String get landingSignupIntro => 'Dua vaxtı seçin və xatırlatmalar alın.';
+
+  @override
+  String get landingTodayTitle => 'Bugünkü dua';
+
+  @override
+  String get continuePraying => 'Oxumağa və dua etməyə davam edin';
+
+  @override
+  String get landingShareTitle => 'Başqalarını duaya dəvət edin';
+
+  @override
+  String get landingShareBody =>
+      'Dostlar birlikdə dua etdikdə dua güclənir. Bu kampaniyanı sizə qoşula biləcək biri ilə paylaşın.';
+
+  @override
+  String get landingContactTitle => 'Bizimlə əlaqə saxlayın';
+
+  @override
+  String get landingContactBody =>
+      'Bu kampaniya ilə bağlı sualınız var, yoxsa dua mövzularında yazı səhvi tapmısınız? Bizə mesaj göndərin.';
+
+  @override
+  String get landingSideNow => 'Hazırda bunlar da davam edir';
+
+  @override
+  String get landingSideSoon => 'Tezliklə';
+
+  @override
+  String get storyAnonymous => 'Anonim';
+
+  @override
+  String signedUpSince(num count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$date tarixindən bəri $count nəfər qeydiyyatdan keçib',
+      one: '$date tarixindən bəri 1 nəfər qeydiyyatdan keçib',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutTogetherTitle => 'Niyə birlikdə dua edirik';
+
+  @override
+  String get aboutPrayerToolsTitle => 'Niyə Prayer.Tools';
+
+  @override
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools dua vasitəsilə şagirdlik üçün yaradılıb. Dua etdiyimiz insanlar və yerlər dua ilə dəyişir, dua edərkən biz də dəyişirik. Biz dua kampaniyalarını ona görə qurduq ki, qəlbində bir xalq, bir yer və ya bir hadisə daşıyan hər kəs başqalarını duaya toplaya bilsin və onlara həm Müqəddəs Kitaba əsaslanan, həm də strateji şəkildə dua etməyə kömək etsin.\n\nPrayer.Tools bütün kampaniyalar üçün pulsuzdur. O, səmavi iqtisadiyyatla işləyir: insanlar vaxtlarını, bacarıqlarını və vəsaitlərini verirlər ki, başqaları bu alətlərdən müftə istifadə edə bilsin, necə ki biz də müftə almışıq (Matta 10:8). Bu alətlər sizə dua etməyə kömək edirsə, ianə verməklə siz də bunun bir hissəsi ola bilərsiniz.';
+
+  @override
+  String get betweenThanks => 'Dua etdiyiniz üçün təşəkkür edirik';
+
+  @override
+  String get betweenEnded => 'Bu kampaniya başa çatıb.';
+
+  @override
+  String get betweenResults => 'Yekun nəticələr';
+
+  @override
+  String betweenAgainTitle(String campaign) {
+    return '$campaign yenidən keçirilir';
+  }
+
+  @override
+  String get betweenNotifyTitle =>
+      'Bu kampaniya yenidən keçiriləndə mənə xəbər verin';
+
+  @override
+  String get betweenNotifyButton => 'Mənə xəbər verin';
+
+  @override
+  String nCommitments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nəfər dua edib',
+      one: '1 nəfər dua edib',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openCampaign => 'Ətraflı';
+
+  @override
+  String get feedback => 'Rəy';
+
+  @override
+  String get sendFeedback => 'Rəy göndərin';
+
+  @override
+  String get feedbackIntro =>
+      'Problem gördünüz və ya ideyanız var? Prayer.Tools komandasına bildirin.';
+
+  @override
+  String get feedbackProblem => 'Problem';
+
+  @override
+  String get feedbackIdea => 'İdeya';
+
+  @override
+  String get feedbackProblemLabel => 'Nə səhv getdi?';
+
+  @override
+  String get feedbackIdeaLabel => 'İdeyanız nədir?';
+
+  @override
+  String get feedbackYourName => 'Adınız';
+
+  @override
+  String get feedbackYourEmail => 'E-poçtunuz (istəyə bağlı)';
+
+  @override
+  String get feedbackEmailHint => 'Sizə cavab verə bilməyimiz üçün';
+
+  @override
+  String get feedbackSend => 'Göndərin';
+
+  @override
+  String get feedbackScreenshot => 'Bu ekranın şəkli';
+
+  @override
+  String get feedbackIncludeScreenshot => 'Ekran şəkli əlavə edin';
+
+  @override
+  String get feedbackScreenshotHint => 'Olduğunuz ekranın';
+
+  @override
+  String get feedbackDetailsIncluded =>
+      'Araşdırmağımıza kömək etmək üçün tətbiq versiyanız, cihaz modeliniz və olduğunuz ekran da göndərilir.';
+
+  @override
+  String get feedbackSent => 'Təşəkkür edirik! Rəyiniz göndərildi.';
+
+  @override
+  String get feedbackOffline =>
+      'Rəyinizi göndərmək mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.';
+
+  @override
+  String get feedbackTooMany =>
+      'Qısa müddətdə bir neçə dəfə göndərmisiniz. Zəhmət olmasa, bir dəqiqə sonra yenidən cəhd edin.';
+
+  @override
+  String get feedbackInvalidEmail =>
+      'Zəhmət olmasa, e-poçt ünvanınızı yoxlayın.';
+
+  @override
+  String get feedbackFailed =>
+      'Rəyinizi göndərmək mümkün olmadı. Zəhmət olmasa, sonra yenidən cəhd edin.';
+
+  @override
+  String prayedMinutes(int minutes) {
+    return '$minutes dəq';
+  }
+
+  @override
+  String prayedHours(int hours) {
+    return '$hours saat';
+  }
+
+  @override
+  String prayedHoursMinutes(int hours, int minutes) {
+    return '$hours saat $minutes dəq';
+  }
+
+  @override
+  String get landingHowStep1 => 'Dua etmək üçün qeydiyyatdan keçin';
+
+  @override
+  String get landingHowStep2 => 'Xatırlatmalar alın';
+
+  @override
+  String get landingHowStep3 => 'Duada vaxt keçirin';
+
+  @override
+  String get landingHowStep4 => 'Dua edərkən Allahla qarşılaşın';
+}

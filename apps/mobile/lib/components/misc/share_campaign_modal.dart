@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../config/app_links.dart';
 
 import '../../strings/app_strings.dart';
 import '../../theme/app_palette.dart';
@@ -11,6 +14,27 @@ import '../buttons/action_button.dart';
 import 'app_icon.dart';
 import 'closable_dialog.dart';
 import 'hyphenated_text.dart';
+
+/// Shares campaign [slug], called [name]: the modal below, with the link
+/// that installs the app or opens the campaign in it (the same one the
+/// campaign websites use) and the share sheet's message.
+Future<void> shareCampaign(
+  BuildContext context, {
+  required String slug,
+  required String name,
+}) {
+  final url = AppLinks.campaign(slug).toString();
+  final text = '${AppStrings.of(context).shareMessage(name)} $url';
+  return showShareCampaignModal(
+    context,
+    url: url,
+    campaignName: name,
+    // iPads require a popover anchor; the modal reports where it was.
+    onShareLink: (origin) => SharePlus.instance.share(
+      ShareParams(text: text, sharePositionOrigin: origin),
+    ),
+  );
+}
 
 /// Shows the single share surface for a campaign: a QR code of [url] for
 /// someone physically nearby to scan, and a button handing the same link to

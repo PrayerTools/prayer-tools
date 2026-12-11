@@ -18,7 +18,6 @@ import '../../components/nav/swipeable_branch_container.dart'
 import '../../components/widgets/campaigns_list_skeleton.dart';
 import '../../models/campaign.dart';
 import '../../services/campaign_format.dart';
-import '../../services/locale_controller.dart';
 import '../../services/campaigns_service.dart';
 import '../../services/campaign_subscription_flow.dart';
 import '../../state/app_state.dart';
@@ -327,12 +326,11 @@ class _CampaignsListState extends State<CampaignsList> {
         else
           searchBar,
         Expanded(
-          // The list is fetched in the app's language, so switching language
-          // re-reads it under that language's cache key.
-          child: ValueListenableBuilder<Locale>(
-            valueListenable: localeController,
-            builder: (context, locale, _) {
-              final lang = locale.languageCode;
+          // The list is fetched in the person's language, so switching
+          // language re-reads it under that language's cache key.
+          child: ValueListenableBuilder<String>(
+            valueListenable: app.language.code,
+            builder: (context, lang, _) {
               return CachedDataBuilder<List<Campaign>>(
                 cacheKey: campaignListCacheKey(lang),
                 fetch: ({bool forceRefresh = false}) =>

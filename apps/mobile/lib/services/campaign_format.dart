@@ -1,9 +1,12 @@
 import 'package:intl/intl.dart' as intl;
 
-import '../data/db/app_database.dart' show CampaignServerState;
 import '../models/campaign.dart';
+import '../state/subscribed_campaigns.dart';
 import '../strings/app_strings.dart';
+import '../strings/composed_strings.dart';
 import 'campaign_days.dart';
+import 'campaign_names.dart';
+import 'locale_controller.dart';
 
 /// When [c] runs, in a few words: "Starts 6 Dec", "Live now · until 28 Dec",
 /// "Start any day", "Ended 12 Dec".
@@ -24,7 +27,8 @@ String campaignRunLabel(
   AppStrings l, {
   String? startMode,
 }) {
-  String day(DateTime d) => intl.DateFormat.MMMd(l.localeName).format(d);
+  String day(DateTime d) =>
+      intl.DateFormat.MMMd(dateLocaleOf(l.localeName)).format(d);
   return switch (state) {
     CampaignState.upcoming when startDate != null => l.startsOn(day(startDate)),
     CampaignState.upcoming => l.stateUpcoming,
@@ -64,5 +68,17 @@ String? campaignClosedLabel(AppStrings l, CampaignServerState state) =>
 String? campaignStartsLabel(AppStrings l, Campaign? c, DateTime now) {
   if (c == null || !notStarted(c, now)) return null;
   final days = daysUntilStart(c, now);
-  return days == null ? l.stateUpcoming : l.startsInDays(days);
+  return days == null ? l.stateUpcoming : l.startsIn(days);
 }
+
+/// What a followed campaign's card or tile says in place of Pray: why it no
+/// longer runs for this person, or when it starts. Both null while it can be
+/// prayed.
+({String? closed, String? starts}) followedCampaignLabels(
+  AppStrings l,
+  SubscribedCampaign group,
+  DateTime now,
+) => (
+  closed: campaignClosedLabel(l, group.serverState),
+  starts: campaignStartsLabel(l, knownCampaign(group.slug), now),
+);
