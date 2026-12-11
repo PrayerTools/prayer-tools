@@ -74,7 +74,7 @@ async function fill(db: Kysely<unknown>): Promise<void> {
       await sql`
         INSERT INTO pt_site_image (org_id, url, url_small, storage_key, width, height, alt, credit, added_by, created_at)
         SELECT ${site.org_id}, ${image.url}, a.url_small, a.storage_key, a.width, a.height,
-          coalesce(a.alt, ${image.alt ? JSON.stringify(image.alt) : null}::jsonb), coalesce(a.credit, ${image.credit}), a.owner_user_id, ${image.at}
+          coalesce(a.alt, ${image.alt ? JSON.stringify(image.alt) : null}::text::jsonb), coalesce(a.credit, ${image.credit}), a.owner_user_id, ${image.at}
         FROM (SELECT 1) one
         LEFT JOIN LATERAL (SELECT * FROM pt_personal_asset p WHERE p.url = ${image.url} ORDER BY p.created_at LIMIT 1) a ON true
         ON CONFLICT (org_id, url) DO NOTHING`.execute(db)
