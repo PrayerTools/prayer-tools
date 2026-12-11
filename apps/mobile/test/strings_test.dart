@@ -54,4 +54,11 @@ void main() {
     expect(uiLocaleFor('sw'), const Locale('en'));
     expect(AppStrings.supportedLocales, hasLength(26));
   });
+
+  test('the language setting offers every language the app is in', () {
+    expect(
+      {for (final language in appLanguages) uiLocaleFor(language.code)},
+      AppStrings.supportedLocales.toSet(),
+    );
+  });
 }

@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:intl/intl.dart' as intl;
 import 'package:material_ui/material_ui.dart';
 
+import '../models/campaign.dart' show CampaignLanguage;
 import '../strings/app_strings.dart';
 import 'hyphenation_service.dart';
 
@@ -15,6 +16,38 @@ const Locale defaultLocale = Locale('en');
 /// interface languages (`UI_LANGUAGES` in packages/shared/src/languages.ts),
 /// as `lib/l10n/` holds them.
 const List<Locale> appLocales = AppStrings.supportedLocales;
+
+/// The languages of [appLocales] as the server writes them, each by its own
+/// name (`LANGUAGES` in packages/shared/src/languages.ts), so the language
+/// setting offers all of them even when no listed campaign does.
+const List<CampaignLanguage> appLanguages = [
+  CampaignLanguage(code: 'en', name: 'English'),
+  CampaignLanguage(code: 'es', name: 'Español'),
+  CampaignLanguage(code: 'fr', name: 'Français'),
+  CampaignLanguage(code: 'pt', name: 'Português'),
+  CampaignLanguage(code: 'de', name: 'Deutsch'),
+  CampaignLanguage(code: 'it', name: 'Italiano'),
+  CampaignLanguage(code: 'nl', name: 'Nederlands'),
+  CampaignLanguage(code: 'ro', name: 'Română'),
+  CampaignLanguage(code: 'ru', name: 'Русский'),
+  CampaignLanguage(code: 'uk', name: 'Українська'),
+  CampaignLanguage(code: 'tr', name: 'Türkçe'),
+  CampaignLanguage(code: 'ar', name: 'العربية'),
+  CampaignLanguage(code: 'ur', name: 'اردو'),
+  CampaignLanguage(code: 'hi', name: 'हिन्दी'),
+  CampaignLanguage(code: 'ne', name: 'नेपाली'),
+  CampaignLanguage(code: 'ta', name: 'தமிழ்'),
+  CampaignLanguage(code: 'te', name: 'తెలుగు'),
+  CampaignLanguage(code: 'kn', name: 'ಕನ್ನಡ'),
+  CampaignLanguage(code: 'id', name: 'Bahasa Indonesia'),
+  CampaignLanguage(code: 'wo', name: 'Wolof'),
+  CampaignLanguage(code: 'zh-hans', name: '简体中文'),
+  CampaignLanguage(code: 'zh-hant', name: '繁體中文'),
+  CampaignLanguage(code: 'ko', name: '한국어'),
+  CampaignLanguage(code: 'vi', name: 'Tiếng Việt'),
+  CampaignLanguage(code: 'az', name: 'Azərbaycan'),
+  CampaignLanguage(code: 'th', name: 'ไทย'),
+];
 
 /// The locale the app's text is shown in. It follows the person's one
 /// language setting (`app.language`, which also picks the prayers' language
