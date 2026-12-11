@@ -23,6 +23,10 @@ Add a rule here when a design decision is made, and a line to the decision log a
 ## Content and libraries
 
 - **Catalog:** libraries have a series and edition, and only the newest edition shows ("Show N earlier editions"). Ranking is template fit, then coverage of the site's languages, then closest length. The top result sits in a "Best match" box with its reason. Seasonal (Ramadan) libraries are never the best match elsewhere. The preview opens on Details.
+- **Libraries card:** Prayer content's "Libraries shown every day" card sits at the top of the right column whenever the person can write content, even with one library, with "Add a library" in its footer. Reorder arrows show only with two or more; the explanation is behind an (i).
+- **My Libraries** lists only the champion's own and shared libraries, with one line under the heading saying what they are for. This departs on purpose from core's no-intro rule: the tab had no explanation and was confused with the catalog.
+- **Add to a campaign** on a library's page picks a site (starting on the header's site) and a campaign; campaigns that have ended or already show the library are left out. Hints say when the campaign's rhythm or length differs from the library, and a warning shows when nothing in it is published.
+- **One word:** the admin says "library", never "prayer guide" or "section".
 - **Scripture lookup** defaults to BSB. Empty or identical-verse replies (translations Biblica withdrew) show a polite message suggesting BSB or pasting the text. The translation field stays free text, so custom labels and pasted NIV keep working.
 
 ## Email
@@ -44,6 +48,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-11: Libraries card at the top of Prayer content; My Libraries without the catalog, with a one-line explanation; "Add to a campaign" on a library's page; "library" replaces "prayer guide" and "section".
 - 2026-12-10: Images page under Site with Library and Archived views and no delete; image panel actions under the fields; the header picker's built-in group is "Built-in images".
 - 2026-12-10: The About page's "Why we pray together" and "Why Prayer.Tools" can be hidden and reworded; the checklist's prayer content items open the content editor.
 - 2026-12-10: Selected sections and parts are the same yellow in the editor and its preview.
