@@ -116,7 +116,7 @@ function onJoined(verify: boolean) {
     <CampaignHero title-id="top-title">
       <div class="space-y-5">
         <!-- The header already shows the site name, so the hero is titled with the campaign's. -->
-        <h1 id="top-title" dir="auto" :lang="site.lang" class="text-3xl sm:text-5xl font-bold leading-tight" data-pt-part="title">{{ campaign?.name ?? site.name }}</h1>
+        <HeroTitle id="top-title" :text="campaign?.name ?? site.name" data-pt-part="title" />
         <p v-if="page.subtitle" dir="auto" :lang="site.lang" class="text-xl sm:text-2xl font-semibold text-balance" data-pt-part="subtitle">{{ page.subtitle }}</p>
         <!-- In the admin editor's preview, an empty subtitle shows where it goes; the hint is in English like the admin. -->
         <div v-else-if="site.editor" data-pt-part="subtitle" dir="ltr" class="mx-auto max-w-xl rounded-xl border-2 border-dashed border-white/80 bg-black/45 px-4 py-3 text-sm text-white shadow-lg backdrop-blur-sm">

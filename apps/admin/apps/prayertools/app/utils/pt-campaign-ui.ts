@@ -10,6 +10,12 @@ export type PtCampaignSummary = Pick<SetupState, 'start_mode' | 'start_date' | '
 
 export const PT_PEOPLE_GROUP_HELP = 'Some of your prayer content names the people you pray for, such as “the Kurds of eastern Turkey”. Leave it empty to use your location’s name.'
 
+// A name past 50 characters shrinks at the top of the landing page; the limit is advice, not enforced.
+export function ptTitleLengthHelp(name: string | null | undefined): string | undefined {
+  const n = Array.from((name ?? '').trim()).length
+  return n > 50 ? `${n} characters. Names under 50 read best at the top of the page, where long ones shrink to fit.` : undefined
+}
+
 export const PT_CADENCE_ITEMS = [
   { value: 'daily', label: 'Daily' },
   { value: 'weekly', label: 'Weekly' },

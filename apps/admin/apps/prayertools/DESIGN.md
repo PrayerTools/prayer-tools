@@ -15,6 +15,10 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - **The wizard never links out**, except to write prayer content: the checklist's prayer content items open the content editor. Steps say where something can be done after setup. A tester looped between a link out and the checklist.
 - **Autosave:** the inline steps and the landing editor autosave, and changing step saves what's waiting first. Autosave doesn't refetch (that would drop text typed during the save), and nothing saves until the loaded state is marked, so loading template text never triggers a save. Creating a campaign stays a button, and the Look and sharing rows keep Save / Cancel. This departs on purpose from core's SaveBar rule for forms.
 
+## Names
+
+- Campaign and site names have no hard length limit. Past 50 characters the name field shows a help line with the count and that shorter names read best; the public hero shrinks long names to fit.
+
 ## Landing editor
 
 - The selected section is yellow (amber-400) on both sides, in light and dark: a ring around its block in the editor and an outline in the preview, around the whole section or, for a part such as the title or the subtitle, just outside it with a glow. Hovering a section in the preview outlines it in the same yellow, dashed. Empty parts and sections show as dashed placeholders that only the editor's preview shows.
@@ -48,6 +52,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-11: A soft hint past 50 characters on campaign and site names (new campaign, setup wizard, Site settings), no hard limit.
 - 2026-12-11: Libraries card at the top of Prayer content; My Libraries without the catalog, with a one-line explanation; "Add to a campaign" on a library's page; "library" replaces "prayer guide" and "section".
 - 2026-12-10: Images page under Site with Library and Archived views and no delete; image panel actions under the fields; the header picker's built-in group is "Built-in images".
 - 2026-12-10: The About page's "Why we pray together" and "Why Prayer.Tools" can be hidden and reworded; the checklist's prayer content items open the content editor.
