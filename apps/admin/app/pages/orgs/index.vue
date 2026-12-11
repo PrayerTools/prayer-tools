@@ -56,6 +56,32 @@ async function accept(invite: InviteRow) {
   }
 }
 
+const confirmAction = useConfirm()
+const deleting = ref<string | null>(null)
+
+// Owners can delete a draft site from here; published sites are deleted from Settings → Status.
+function canDeleteDraft(s: SiteRow): boolean {
+  return s.status === 'draft' && s.roles.includes('admin')
+}
+
+async function deleteDraft(s: SiteRow) {
+  if (!await confirmAction({
+    title: `Delete ${s.name}?`,
+    description: `This draft site and everything in it (${s.url.replace(/^https?:\/\//, '')}) is removed for good.`,
+    confirmLabel: 'Delete draft'
+  })) return
+  deleting.value = s.id
+  try {
+    await $fetch('/api/pt/site', { method: 'DELETE', headers: { 'X-Active-Org': s.slug }, body: { confirm: s.slug } })
+    await Promise.all([refresh(), refreshNuxtData('user-orgs').catch(() => {})])
+    toast.ok(`${s.name} deleted`)
+  } catch (err) {
+    toast.fail(err, 'Could not delete the site')
+  } finally {
+    deleting.value = null
+  }
+}
+
 function roleLabel(roles: string[]): string {
   return roles.map(r => PT_LABELS.role[r] ?? r).join(', ')
 }
@@ -228,6 +254,21 @@ function roleLabel(roles: string[]): string {
               variant="outline"
               label="Open"
             />
+            <UDropdownMenu
+              v-if="canDeleteDraft(s)"
+              :items="[[{ label: 'Delete draft', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => deleteDraft(s) }]]"
+              :content="{ align: 'end' }"
+            >
+              <UButton
+                size="sm"
+                color="neutral"
+                variant="ghost"
+                icon="i-lucide-ellipsis"
+                :loading="deleting === s.id"
+                :aria-label="`More actions for ${s.name}`"
+                class="ms-auto"
+              />
+            </UDropdownMenu>
           </div>
         </UCard>
       </div>
