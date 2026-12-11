@@ -12,6 +12,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../misc/hyphenated_text.dart';
+import '../misc/notice.dart';
 
 /// Settings' Account section: who the person is signed in as, or Google and
 /// Apple sign-in. Signing in is optional; it keeps the person's campaigns
@@ -39,35 +40,40 @@ class _AccountSectionState extends State<AccountSection> {
     try {
       final result = await sheet();
       if (result == null) return;
-      await app.signIn(provider, result.idToken, name: result.name);
+      final account = await app.signIn(
+        provider,
+        result.idToken,
+        name: result.name,
+      );
+      showNotice(
+        messenger,
+        l.signedInAs(account.email),
+        kind: NoticeKind.success,
+      );
     } on ApiException catch (e, s) {
       if (e.message == 'confirm_on_web') {
         // An account with admin access: the website confirms this login by
         // email and links it, after which signing in here works.
         final website = app.config.platform('/my').toString();
-        messenger.showSnackBar(
-          SnackBar(
-            duration: const Duration(seconds: 12),
-            content: HyphenatedText(l.signInConfirmOnWeb),
-            action: SnackBarAction(
-              label: l.openWebsite,
-              onPressed: () => openExternal(website),
-            ),
-          ),
+        showNotice(
+          messenger,
+          l.signInConfirmOnWeb,
+          kind: NoticeKind.warning,
+          duration: const Duration(seconds: 12),
+          actionLabel: l.openWebsite,
+          onAction: () => openExternal(website),
         );
         return;
       }
       if (!e.isNetwork) reportError(e, s, reason: 'sign-in refused');
-      messenger.showSnackBar(
-        SnackBar(
-          content: HyphenatedText(
-            e.isNetwork ? l.signInOffline : l.signInFailed,
-          ),
-        ),
+      showNotice(
+        messenger,
+        e.isNetwork ? l.signInOffline : l.signInFailed,
+        kind: e.isNetwork ? NoticeKind.warning : NoticeKind.error,
       );
     } catch (e, s) {
       reportError(e, s, reason: 'sign-in failed');
-      messenger.showSnackBar(SnackBar(content: HyphenatedText(l.signInFailed)));
+      showNotice(messenger, l.signInFailed, kind: NoticeKind.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

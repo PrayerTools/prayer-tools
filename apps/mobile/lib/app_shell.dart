@@ -10,12 +10,12 @@ import 'package:go_router/go_router.dart';
 
 import 'components/feedback/feedback_sheet.dart';
 import 'components/misc/app_icon.dart';
-import 'components/misc/hyphenated_text.dart';
 import 'components/nav/bottom_nav_bar.dart';
 import 'router.dart';
 import 'services/reminders_notifications.dart';
 import 'state/app_state.dart';
 import 'data/db/app_database.dart' show OutboxKind;
+import 'components/misc/notice.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -83,12 +83,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final l = AppStrings.of(context);
     final ended =
         notice.kind == OutboxKind.postCommitment && notice.statusCode == 409;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: HyphenatedText(
-          ended ? l.prayerTimeNotSavedEnded : l.changeNotSaved,
-        ),
-      ),
+    showNotice(
+      ScaffoldMessenger.of(context),
+      ended ? l.prayerTimeNotSavedEnded : l.changeNotSaved,
+      kind: NoticeKind.error,
     );
   }
 
@@ -148,11 +146,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       return;
     }
     _lastBackPress = now;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: HyphenatedText(AppStrings.of(context).pressBackAgainToExit),
-        duration: const Duration(seconds: 2),
-      ),
+    showNotice(
+      ScaffoldMessenger.of(context),
+      AppStrings.of(context).pressBackAgainToExit,
+      duration: const Duration(seconds: 2),
     );
   }
 

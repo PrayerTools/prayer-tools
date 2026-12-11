@@ -20,6 +20,7 @@ import '../inputs/toggle_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/screen_capture.dart';
 import '../misc/titles.dart';
+import '../misc/notice.dart';
 
 /// Opens the feedback sheet, which sends a problem or an idea to the app's
 /// project on the go-apps Feedback board. [screen] is the route the person
@@ -50,7 +51,7 @@ Future<void> showFeedbackSheet(
     ),
   );
   if (sent == true) {
-    messenger.showSnackBar(SnackBar(content: HyphenatedText(thanks)));
+    showNotice(messenger, thanks, kind: NoticeKind.success);
   }
 }
 
