@@ -1,7 +1,5 @@
-import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../models/prayer_time.dart';
+import 'enum_preference.dart';
 
 /// How the Prayer times screen orders its list.
 enum PrayerTimeSort {
@@ -13,25 +11,16 @@ enum PrayerTimeSort {
   byCampaign,
 }
 
-const String _prefsKey = 'prayer_time_sort';
-
 /// The sort last chosen, kept between visits.
-final ValueNotifier<PrayerTimeSort> prayerTimeSort = ValueNotifier(
+final EnumPreference<PrayerTimeSort> prayerTimeSort = EnumPreference(
+  'prayer_time_sort',
+  PrayerTimeSort.values,
   PrayerTimeSort.earliestFirst,
 );
 
-Future<void> loadPrayerTimeSort() async {
-  final stored = (await SharedPreferences.getInstance()).getString(_prefsKey);
-  prayerTimeSort.value = PrayerTimeSort.values.firstWhere(
-    (s) => s.name == stored,
-    orElse: () => PrayerTimeSort.earliestFirst,
-  );
-}
+Future<void> loadPrayerTimeSort() => prayerTimeSort.load();
 
-Future<void> setPrayerTimeSort(PrayerTimeSort sort) async {
-  prayerTimeSort.value = sort;
-  await (await SharedPreferences.getInstance()).setString(_prefsKey, sort.name);
-}
+Future<void> setPrayerTimeSort(PrayerTimeSort sort) => prayerTimeSort.set(sort);
 
 /// [times] in [sort]'s order. [campaignOrder] lists the campaign keys in the
 /// order they were followed.
@@ -46,13 +35,11 @@ List<PrayerTime> sortPrayerTimes(
     return i < 0 ? campaignOrder.length : i;
   }
 
-  return [...times]..sort(
-    switch (sort) {
-      PrayerTimeSort.earliestFirst => byTime,
-      PrayerTimeSort.byCampaign => (a, b) {
-        final c = rank(a).compareTo(rank(b));
-        return c != 0 ? c : byTime(a, b);
-      },
+  return [...times]..sort(switch (sort) {
+    PrayerTimeSort.earliestFirst => byTime,
+    PrayerTimeSort.byCampaign => (a, b) {
+      final c = rank(a).compareTo(rank(b));
+      return c != 0 ? c : byTime(a, b);
     },
-  );
+  });
 }

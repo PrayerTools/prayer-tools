@@ -23,6 +23,16 @@ final class Registered extends IdentityState {
   final String credential;
 }
 
+/// The account the person signed in to with Google or Apple, as the server
+/// named it. The phone's credential acts for it.
+@immutable
+class SignedInAccount {
+  const SignedInAccount({required this.email, this.name});
+
+  final String email;
+  final String? name;
+}
+
 /// The device's registration and credential. The credential lives with the
 /// app's other local data, so a reinstall starts a new account (decision
 /// D14).
@@ -39,10 +49,15 @@ class IdentityArea implements CredentialSource {
 
   static const _deviceIdKey = 'device_id';
   static const _credentialKey = 'device_credential';
+  static const _accountEmailKey = 'account_email';
+  static const _accountNameKey = 'account_name';
 
   final ValueNotifier<IdentityState> state = ValueNotifier(
     const Unregistered(),
   );
+
+  /// The account signed in to, or null while the phone is anonymous.
+  final ValueNotifier<SignedInAccount?> account = ValueNotifier(null);
 
   Future<Registered>? _registering;
 
@@ -58,6 +73,44 @@ class IdentityArea implements CredentialSource {
     state.value = deviceId != null && credential != null
         ? Registered(deviceId: deviceId, credential: credential)
         : const Unregistered();
+    final email = await _prefs.getString(_accountEmailKey);
+    account.value = email == null
+        ? null
+        : SignedInAccount(
+            email: email,
+            name: await _prefs.getString(_accountNameKey),
+          );
+  }
+
+  /// Signs in with [provider]'s (`google` or `apple`) [idToken], registering
+  /// first when the phone hasn't yet. The server moves this phone's account
+  /// into the person's, so everything waiting for the server must have been
+  /// sent first (see `AppState.signIn`). Apple gives the person's [name] to
+  /// the app only the first time. Throws an [ApiException] when the server
+  /// refuses the token or can't be reached.
+  Future<SignedInAccount> signIn(
+    String provider,
+    String idToken, {
+    String? name,
+  }) async {
+    await ensureRegistered();
+    final json = await _account.signIn({
+      'provider': provider,
+      'id_token': idToken,
+      if (name != null && name.isNotEmpty) 'name': name,
+    });
+    final signedIn = SignedInAccount(
+      email: json['email'] as String,
+      name: json['name'] as String?,
+    );
+    await _prefs.setString(_accountEmailKey, signedIn.email);
+    if (signedIn.name case final n?) {
+      await _prefs.setString(_accountNameKey, n);
+    } else {
+      await _prefs.remove(_accountNameKey);
+    }
+    account.value = signedIn;
+    return signedIn;
   }
 
   /// The registration, registering first when there isn't one. Concurrent
@@ -86,6 +139,9 @@ class IdentityArea implements CredentialSource {
   Future<void> forget() async {
     await _prefs.remove(_deviceIdKey);
     await _prefs.remove(_credentialKey);
+    await _prefs.remove(_accountEmailKey);
+    await _prefs.remove(_accountNameKey);
     state.value = const Unregistered();
+    account.value = null;
   }
 }

@@ -9,7 +9,6 @@ import 'add_campaign_card.dart';
 import 'campaign_card.dart';
 import '../misc/campaign_image.dart';
 import '../../services/campaign_format.dart';
-import '../../services/campaign_names.dart';
 import '../../strings/app_strings.dart';
 
 /// The campaigns the user prays for, as a menu with one card always in
@@ -31,6 +30,7 @@ class CampaignCarousel extends StatefulWidget {
     required this.activeSlug,
     this.onPray,
     this.onRemove,
+    this.onCelebrate,
     this.onDetails,
     this.onShare,
     this.onAdd,
@@ -47,6 +47,9 @@ class CampaignCarousel extends StatefulWidget {
 
   /// Offered on a campaign that no longer runs for this person.
   final ValueChanged<SubscribedCampaign>? onRemove;
+
+  /// Opens an ended campaign's celebration, offered on its card.
+  final ValueChanged<SubscribedCampaign>? onCelebrate;
   final ValueChanged<SubscribedCampaign>? onDetails;
   final ValueChanged<SubscribedCampaign>? onShare;
 
@@ -271,6 +274,10 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
         final sidePadding = (viewportWidth - cardWidth) / 2;
         _alignToActive();
 
+        final l = AppStrings.of(context);
+        final now = DateTime.now();
+        labels(SubscribedCampaign g) => followedCampaignLabels(l, g, now);
+
         return ValueListenableBuilder<Set<String>>(
           valueListenable: app.prayer.prayedToday,
           builder: (context, prayedSlugs, _) {
@@ -312,17 +319,13 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
                                 imageUrl: group.imageUrl,
                               ),
                               prayedToday: prayedSlugs.contains(group.slug),
-                              closedLabel: campaignClosedLabel(
-                                AppStrings.of(context),
-                                group.serverState,
-                              ),
-                              startsLabel: campaignStartsLabel(
-                                AppStrings.of(context),
-                                knownCampaign(group.slug),
-                                DateTime.now(),
-                              ),
+                              closedLabel: labels(group).closed,
+                              startsLabel: labels(group).starts,
                               onPray: _bind(widget.onPray, group),
                               onRemove: _bind(widget.onRemove, group),
+                              onCelebrate: group.hasEnded
+                                  ? _bind(widget.onCelebrate, group)
+                                  : null,
                               onDetails: _bind(widget.onDetails, group),
                               onShare: _bind(widget.onShare, group),
                             ),

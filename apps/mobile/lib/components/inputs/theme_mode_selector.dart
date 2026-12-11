@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../services/theme_mode_controller.dart';
+import '../../strings/app_strings.dart';
 import 'segmented_field.dart';
 
 /// System / Light / Dark, as a segmented control. Writes the choice through
@@ -17,7 +18,7 @@ class ThemeModeSelector extends StatelessWidget {
           for (final m in ThemeMode.values)
             SegmentedOption(
               value: m,
-              label: themeModeLabel(m),
+              label: themeModeLabel(AppStrings.of(context), m),
               icon: switch (m) {
                 ThemeMode.system => Icons.brightness_auto_outlined,
                 ThemeMode.light => Icons.light_mode_outlined,

@@ -1,0 +1,928 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_strings.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Nepali (`ne`).
+class AppStringsNe extends AppStrings {
+  AppStringsNe([String locale = 'ne']) : super(locale);
+
+  @override
+  String get appName => 'Prayer.Tools';
+
+  @override
+  String get home => 'गृहपृष्ठ';
+
+  @override
+  String get pray => 'प्रार्थना';
+
+  @override
+  String get campaigns => 'अभियानहरू';
+
+  @override
+  String nCampaigns(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count अभियानहरू',
+      one: '1 अभियान',
+      zero: 'कुनै अभियान छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchCampaigns => 'अभियानहरू खोज्नुहोस्';
+
+  @override
+  String get prayerTimes => 'प्रार्थना समयहरू';
+
+  @override
+  String get yourPrayerTimes => 'तपाईंका प्रार्थना समयहरू';
+
+  @override
+  String get settings => 'सेटिङहरू';
+
+  @override
+  String get accountSection => 'खाता';
+
+  @override
+  String get signInIntro =>
+      'आफ्ना अभियान र प्रार्थनाहरू हरेक फोनमा र prayer.tools मा राख्न साइन इन गर्नुहोस्।';
+
+  @override
+  String get signInWithGoogle => 'Google मार्फत साइन इन गर्नुहोस्';
+
+  @override
+  String get signInWithApple => 'Apple मार्फत साइन इन गर्नुहोस्';
+
+  @override
+  String get signInNamedNote =>
+      'तपाईंले पछ्याउने अभियानहरूले तपाईंको नाम र इमेल देख्नेछन्।';
+
+  @override
+  String signedInAs(String email) {
+    return '$email को रूपमा साइन इन गरिएको';
+  }
+
+  @override
+  String get signInFailed => 'साइन इन हुन सकेन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get signInOffline =>
+      'साइन इन गर्न सकिएन। आफ्नो इन्टरनेट जडान जाँच गरेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get signInConfirmOnWeb =>
+      'यो खाता पहिले वेबसाइटमा पुष्टि गर्नुपर्छ। त्यहाँ उही Google वा Apple लगइनबाट साइन इन गर्नुहोस्, अनि यहाँ फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get openWebsite => 'वेबसाइट खोल्नुहोस्';
+
+  @override
+  String get language => 'भाषा';
+
+  @override
+  String get retry => 'फेरि प्रयास गर्नुहोस्';
+
+  @override
+  String get couldNotLoadCampaignsMessage => 'अभियानहरू लोड गर्न सकिएन।';
+
+  @override
+  String get selectCampaign => 'अभियान छान्नुहोस्';
+
+  @override
+  String get deselect => 'छनोट हटाउनुहोस्';
+
+  @override
+  String get campaign => 'अभियान';
+
+  @override
+  String get couldNotLoadCampaignDetailsMessage =>
+      'अभियानको विवरण लोड गर्न सकिएन।';
+
+  @override
+  String get share => 'साझा गर्नुहोस्';
+
+  @override
+  String get search => 'खोज्नुहोस्';
+
+  @override
+  String get appearance => 'रूप';
+
+  @override
+  String get themeSystem => 'सिस्टम';
+
+  @override
+  String get themeLight => 'उज्यालो';
+
+  @override
+  String get themeDark => 'अँध्यारो';
+
+  @override
+  String get campaignsTab => 'अभियानहरू';
+
+  @override
+  String get pauseAndPray => 'रोकिनुहोस् र प्रार्थना गर्नुहोस्';
+
+  @override
+  String get select => 'छान्नुहोस्';
+
+  @override
+  String get selected => 'छानिएको';
+
+  @override
+  String get yes => 'हो';
+
+  @override
+  String get no => 'होइन';
+
+  @override
+  String get partial => 'आंशिक';
+
+  @override
+  String get status => 'स्थिति';
+
+  @override
+  String nPeopleCommitted(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count जना प्रार्थना गर्दै हुनुहुन्छ',
+      one: '1 जना प्रार्थना गर्दै हुनुहुन्छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get amen => 'आमेन';
+
+  @override
+  String get noCampaignSelected =>
+      'प्रार्थना सुरु गर्न एउटा अभियान छान्नुहोस्।';
+
+  @override
+  String get couldNotLoadPrayerContent => 'प्रार्थना सामग्री लोड गर्न सकिएन।';
+
+  @override
+  String get noPrayerContentAvailable => 'यस दिनका लागि कुनै प्रार्थना छैन।';
+
+  @override
+  String get prayerThankYouTitle => 'प्रार्थना गर्नुभएकोमा धन्यवाद';
+
+  @override
+  String get prayedToday => 'आज प्रार्थना गरियो';
+
+  @override
+  String get pictureCreditLabel => 'तस्बिरको श्रेय';
+
+  @override
+  String get clearSearchLabel => 'खोज हटाउनुहोस्';
+
+  @override
+  String get forwardLabel => 'अगाडि';
+
+  @override
+  String get prayerRecordedAnnouncement => 'प्रार्थना दर्ता भयो';
+
+  @override
+  String prayingWithYou(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count जना अहिले प्रार्थना गर्दै हुनुहुन्छ',
+      one: '1 जना अहिले प्रार्थना गर्दै हुनुहुन्छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPrayerTime => 'नयाँ प्रार्थना समय';
+
+  @override
+  String get editPrayerTime => 'प्रार्थना समय सम्पादन गर्नुहोस्';
+
+  @override
+  String signUpToPray(String name) {
+    return 'तपाईं $name का लागि कहिले प्रार्थना गर्नुहुन्छ?';
+  }
+
+  @override
+  String prayerTimeNumber(int n) {
+    return 'प्रार्थना समय $n';
+  }
+
+  @override
+  String get addAnotherTime => 'अर्को समय थप्नुहोस्';
+
+  @override
+  String get removeThisTime => 'यो समय हटाउनुहोस्';
+
+  @override
+  String get timezone => 'समय क्षेत्र';
+
+  @override
+  String get remindMeOnThisPhone => 'यो फोनमा मलाई सम्झाउनुहोस्';
+
+  @override
+  String get notificationsAreOff =>
+      'सूचनाहरू बन्द छन्, त्यसैले कुनै रिमाइन्डर देखिने छैन।';
+
+  @override
+  String get save => 'सेभ गर्नुहोस्';
+
+  @override
+  String get delete => 'मेटाउनुहोस्';
+
+  @override
+  String get time => 'समय';
+
+  @override
+  String get daysOfWeek => 'हप्ताका दिनहरू';
+
+  @override
+  String get everyDay => 'हरेक दिन';
+
+  @override
+  String get noDaysSelected => 'कुनै दिन छानिएको छैन';
+
+  @override
+  String get changeNotSaved =>
+      'Prayer.Tools मा एउटा परिवर्तन सेभ हुन सकेन, त्यसैले त्यसलाई फिर्ता गरियो।';
+
+  @override
+  String get prayerTimeNotSavedEnded =>
+      'यो अभियान समाप्त भइसकेकाले प्रार्थना समय सेभ भएन।';
+
+  @override
+  String monthlyOnDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: 'हरेक महिनाको $day गते',
+      one: 'हरेक महिनाको 1 गते',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyOnWeekday(String weekday) {
+    return 'हरेक महिनाको पहिलो $weekday';
+  }
+
+  @override
+  String get onChosenDates => 'छानिएका मितिहरूमा';
+
+  @override
+  String get dayOfMonth => 'महिनाको गते';
+
+  @override
+  String get prayerLength => 'कति समय';
+
+  @override
+  String minutesLabel(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes मिनेट',
+      one: '1 मिनेट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderNotificationTitle => 'प्रार्थना गर्ने समय भयो';
+
+  @override
+  String get reminderNotificationBody =>
+      'आजको प्रार्थना सुरु गर्न Prayer.Tools खोल्नुहोस्।';
+
+  @override
+  String get notifications => 'सूचनाहरू';
+
+  @override
+  String get notificationsEnabledStatus =>
+      'सूचनाहरू खुला छन्। तपाईंका प्रार्थना रिमाइन्डरहरू आइपुग्नेछन्।';
+
+  @override
+  String get notificationsDisabledStatus =>
+      'सूचनाहरू बन्द छन्, त्यसैले तपाईंका प्रार्थना रिमाइन्डरहरू देखिने छैनन्।';
+
+  @override
+  String get notificationsHowToEnable =>
+      'सेटिङहरू खोल्न तल ट्याप गर्नुहोस्, अनि Prayer.Tools का लागि सूचनाहरूलाई अनुमति दिनुहोस्।';
+
+  @override
+  String get exactAlarmsDisabledStatus =>
+      'Prayer.Tools लाई सटीक अलार्मको अनुमति छैन, त्यसैले तपाईंका प्रार्थना रिमाइन्डरहरू केही मिनेट ढिलो आउन सक्छन्।';
+
+  @override
+  String get allowExactAlarms => 'सटीक अलार्मलाई अनुमति दिनुहोस्';
+
+  @override
+  String get exactAlarmsPromptBody =>
+      'तपाईंका प्रार्थना रिमाइन्डरहरू ठीक समयमा आइपुगून् भनेर Prayer.Tools लाई सटीक अलार्म प्रयोग गर्ने अनुमति दिनुहोस्।';
+
+  @override
+  String get allow => 'अनुमति दिनुहोस्';
+
+  @override
+  String get notNow => 'अहिले होइन';
+
+  @override
+  String get enableNotifications => 'सूचनाहरू खोल्नुहोस्';
+
+  @override
+  String get openSettings => 'सेटिङहरू खोल्नुहोस्';
+
+  @override
+  String get wizardWelcomeTitle => 'Prayer.Tools मा स्वागत छ';
+
+  @override
+  String get wizardWelcomeBody =>
+      'Prayer.Tools ले तपाईंलाई ठाउँहरू र जातिहरूका लागि प्रार्थना अभियानहरूमा सामेल हुन मद्दत गर्छ। हामी तपाईंलाई एउटा अभियान र प्रार्थना गर्ने समय छान्न मद्दत गर्नेछौं।';
+
+  @override
+  String get wizardGetStarted => 'सुरु गर्नुहोस्';
+
+  @override
+  String get wizardChooseCampaignTitle => 'अभियान छान्नुहोस्';
+
+  @override
+  String wizardConfirmCampaignTitle(String name) {
+    return '$name का लागि प्रार्थना गर्ने?';
+  }
+
+  @override
+  String get wizardConfirmCampaignBody =>
+      'हामी तपाईंलाई यस अभियानका प्रार्थनाहरू देखाउनेछौं। त्यसपछि तपाईं कहिले प्रार्थना गर्नुहुन्छ, छान्नुहोस्। तपाईं यो पछि परिवर्तन गर्न सक्नुहुन्छ।';
+
+  @override
+  String get wizardPrayerTimeTitle => 'प्रार्थना गर्ने समय छान्नुहोस्';
+
+  @override
+  String wizardPrayerTimeBody(String name) {
+    return 'तपाईं $name का लागि कहिले प्रार्थना गर्नुहुन्छ? हामी तपाईंलाई यो फोनमा सम्झाउन सक्छौं।';
+  }
+
+  @override
+  String get back => 'पछाडि';
+
+  @override
+  String get continueLabel => 'जारी राख्नुहोस्';
+
+  @override
+  String get skip => 'छोड्नुहोस्';
+
+  @override
+  String get enableNotificationsPromptBody =>
+      'यी अपडेटहरू आफ्नो फोनमा पनि पाउन सूचनाहरू खोल्नुहोस्।';
+
+  @override
+  String get enableNotificationsButton => 'सूचनाहरू खोल्नुहोस्';
+
+  @override
+  String get signUp => 'साइन अप गर्नुहोस्';
+
+  @override
+  String shareMessage(String name) {
+    return 'मसँग $name का लागि प्रार्थना गर्नुहोस् — Prayer.Tools एप लिनुहोस्:';
+  }
+
+  @override
+  String get shareLink => 'लिङ्क साझा गर्नुहोस्';
+
+  @override
+  String scanToPray(String name) {
+    return 'एप लिन र $name का लागि प्रार्थना गर्न स्क्यान गर्नुहोस्';
+  }
+
+  @override
+  String appVersion(String version) {
+    return 'संस्करण $version';
+  }
+
+  @override
+  String get previousDay => 'अघिल्लो दिन';
+
+  @override
+  String get nextDay => 'अर्को दिन';
+
+  @override
+  String get pressBackAgainToExit => 'बाहिर निस्कन फेरि ब्याक थिच्नुहोस्';
+
+  @override
+  String get notificationsEnabled => 'सूचनाहरू खोलियो';
+
+  @override
+  String get notificationsDisabled => 'सूचनाहरू बन्द गरियो';
+
+  @override
+  String get cancel => 'रद्द गर्नुहोस्';
+
+  @override
+  String get chooseCampaign => 'अभियान छान्नुहोस्';
+
+  @override
+  String get addAnotherCampaign => 'अर्को अभियान थप्नुहोस्';
+
+  @override
+  String get moreActions => 'थप विकल्पहरू';
+
+  @override
+  String campaignEndedTitle(String name) {
+    return '$name समाप्त भयो';
+  }
+
+  @override
+  String get campaignEndedThanks =>
+      'प्रार्थना गर्नुभएकोमा धन्यवाद। यस अभियानका लागि तपाईंले गर्नुभएको हरेक प्रार्थना सुनियो।';
+
+  @override
+  String prayersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रार्थनाहरू',
+      one: '1 प्रार्थना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seeHowItWent => 'कस्तो भयो हेर्नुहोस्';
+
+  @override
+  String get clearFromHome => 'गृहपृष्ठबाट हटाउनुहोस्';
+
+  @override
+  String get pastCampaigns => 'विगतका अभियानहरू';
+
+  @override
+  String get noPastCampaigns =>
+      'तपाईंले प्रार्थना गर्नुभएका अभियानहरू समाप्त भएपछि वा तपाईंले छोडेपछि यहाँ देखिन्छन्।';
+
+  @override
+  String get showAsGrid => 'ग्रिडमा देखाउनुहोस्';
+
+  @override
+  String get showAsCarousel => 'क्यारोसेलमा देखाउनुहोस्';
+
+  @override
+  String removeCampaignTitle(String name) {
+    return '$name का लागि प्रार्थना गर्न छोड्ने हो?';
+  }
+
+  @override
+  String get removeCampaignBody =>
+      'यो तपाईंको गृहपृष्ठबाट हटाइनेछ। तपाईं यसलाई जुनसुकै बेला फेरि थप्न सक्नुहुन्छ।';
+
+  @override
+  String lastPrayerTimeIntro(String name) {
+    return '$name का लागि यो तपाईंको अन्तिम प्रार्थना समय हो।';
+  }
+
+  @override
+  String removeCampaignPrayerTimes(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'यसका $count वटा प्रार्थना समयहरू मेटाइनेछन्।',
+      one: 'यसको प्रार्थना समय मेटाइनेछ।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stopPraying => 'प्रार्थना गर्न छोड्नुहोस्';
+
+  @override
+  String get noPrayerTimesYet => 'अहिलेसम्म कुनै प्रार्थना समय छैन';
+
+  @override
+  String get reminderCampaign => 'अभियान';
+
+  @override
+  String get sortEarliestFirst => 'पहिलेको पहिले';
+
+  @override
+  String get sortByCampaign => 'अभियान अनुसार';
+
+  @override
+  String get noCampaignsForPrayerTime =>
+      'प्रार्थना समयका लागि साइन अप गर्न एउटा अभियान छान्नुहोस्।';
+
+  @override
+  String reminderNotificationBodyForGroup(String name) {
+    return '$name का लागि प्रार्थना गर्न Prayer.Tools खोल्नुहोस्।';
+  }
+
+  @override
+  String prayForNextGroup(String name) {
+    return '$name का लागि प्रार्थना गर्नुहोस्';
+  }
+
+  @override
+  String get map => 'नक्सा';
+
+  @override
+  String get filters => 'फिल्टरहरू';
+
+  @override
+  String get allLanguages => 'सबै भाषाहरू';
+
+  @override
+  String get allStatuses => 'सबै स्थितिहरू';
+
+  @override
+  String nSelected(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count छानिए',
+      one: '1 छानियो',
+      zero: 'केही छानिएको छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clear => 'हटाउनुहोस्';
+
+  @override
+  String get done => 'भयो';
+
+  @override
+  String get clearFilters => 'फिल्टरहरू हटाउनुहोस्';
+
+  @override
+  String get chooseDay => 'दिन छान्नुहोस्';
+
+  @override
+  String dayNumber(int day) {
+    return 'दिन $day';
+  }
+
+  @override
+  String dayOfTotal(int day, int total) {
+    return 'दिन $day ($total मध्ये)';
+  }
+
+  @override
+  String dayLocked(int day) {
+    return 'दिन $day, अझै खुलेको छैन';
+  }
+
+  @override
+  String dayPrayed(int day) {
+    return 'दिन $day, प्रार्थना गरियो';
+  }
+
+  @override
+  String get startsTomorrow => 'भोलि सुरु हुन्छ';
+
+  @override
+  String startsInDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनमा सुरु हुन्छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get campaignNotStartedTitle => 'यो अभियान अझै सुरु भएको छैन';
+
+  @override
+  String campaignNotStartedTomorrow(String date) {
+    return 'यो $date मा सुरु हुन्छ, अर्थात् भोलि। यसको पहिलो प्रार्थना त्यस दिन यहाँ हुनेछ।';
+  }
+
+  @override
+  String campaignNotStartedBody(String date, num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'अर्थात् $days दिनमा',
+    );
+    return 'यो $date मा सुरु हुन्छ, $_temp0। यसको पहिलो प्रार्थना त्यस दिन यहाँ हुनेछ।';
+  }
+
+  @override
+  String get campaignNotStartedBodyUndated =>
+      'यसको पहिलो प्रार्थना यो सुरु हुने दिन यहाँ हुनेछ।';
+
+  @override
+  String get seeCampaignDetails => 'अभियान हेर्नुहोस्';
+
+  @override
+  String campaignEndedNote(String date) {
+    return 'यो अभियान $date मा समाप्त भयो। तपाईं अझै यसका प्रार्थनाहरू पढ्न सक्नुहुन्छ।';
+  }
+
+  @override
+  String get campaignEndedNoteUndated =>
+      'यो अभियान समाप्त भयो। तपाईं अझै यसका प्रार्थनाहरू पढ्न सक्नुहुन्छ।';
+
+  @override
+  String get campaignFinishedNote =>
+      'तपाईंले यस अभियानको हरेक दिन प्रार्थना गर्नुभयो। तपाईं यहाँ ती फेरि पढ्न सक्नुहुन्छ।';
+
+  @override
+  String get details => 'विवरण';
+
+  @override
+  String get landingTab => 'अभियान';
+
+  @override
+  String get aboutTab => 'बारेमा';
+
+  @override
+  String get campaignType => 'प्रकार';
+
+  @override
+  String get allTypes => 'सबै प्रकार';
+
+  @override
+  String get templateRamadan => 'रमजान';
+
+  @override
+  String get templateCrisis => 'संकट';
+
+  @override
+  String get templateOngoing => 'निरन्तर';
+
+  @override
+  String get templateOther => 'अन्य';
+
+  @override
+  String get stateUpcoming => 'आगामी';
+
+  @override
+  String get stateActive => 'अहिले चलिरहेको';
+
+  @override
+  String get stateEnded => 'समाप्त';
+
+  @override
+  String get campaignFinished => 'पूरा भयो';
+
+  @override
+  String get campaignUnavailable => 'अब उपलब्ध छैन';
+
+  @override
+  String get removeCampaign => 'हटाउनुहोस्';
+
+  @override
+  String get prayerLanguage => 'भाषा';
+
+  @override
+  String get prayerLanguageHint =>
+      'एप र यसका प्रार्थनाहरू देखाइने भाषा। तपाईंले छुट्टै भाषा तोक्नुभएको अभियानले त्यही भाषा राख्छ।';
+
+  @override
+  String get sameAsApp => 'एपजस्तै';
+
+  @override
+  String get sortBy => 'क्रम';
+
+  @override
+  String get sortStartingSoonest => 'चाँडै सुरु हुने';
+
+  @override
+  String get sortFurthestFromGoal => 'लक्ष्यबाट सबैभन्दा टाढा';
+
+  @override
+  String get sortAlphabetical => 'वर्णानुक्रम';
+
+  @override
+  String startsOn(String date) {
+    return '$date मा सुरु हुन्छ';
+  }
+
+  @override
+  String endedOn(String date) {
+    return '$date मा समाप्त भयो';
+  }
+
+  @override
+  String liveUntil(String date) {
+    return 'अहिले चलिरहेको · $date सम्म';
+  }
+
+  @override
+  String get liveNow => 'अहिले चलिरहेको';
+
+  @override
+  String get startAnyDay => 'जुनसुकै दिन सुरु गर्नुहोस्';
+
+  @override
+  String goalPercent(num percent) {
+    return 'लक्ष्यको $percent%';
+  }
+
+  @override
+  String get landingGoalTitle => 'हाम्रो प्रगति';
+
+  @override
+  String get landingWhyTitle => 'हामी किन प्रार्थना गर्छौं';
+
+  @override
+  String get landingAboutTitle => 'यस अभियानको बारेमा';
+
+  @override
+  String get landingAboutTitleRamadan => 'रमजानको बारेमा';
+
+  @override
+  String get landingStoriesTitle => 'कथाहरू';
+
+  @override
+  String get landingHowTitle => 'यो कसरी काम गर्छ';
+
+  @override
+  String get landingSignupTitle => 'प्रार्थनाको लागि साइन अप गर्नुहोस्';
+
+  @override
+  String get landingSignupIntro =>
+      'प्रार्थना गर्ने समय छान्नुहोस् र रिमाइन्डरहरू प्राप्त गर्नुहोस्।';
+
+  @override
+  String get landingTodayTitle => 'आजको प्रार्थना';
+
+  @override
+  String get continuePraying => 'पढ्दै प्रार्थना गर्नुहोस्';
+
+  @override
+  String get landingShareTitle => 'अरूलाई प्रार्थना गर्न निम्तो दिनुहोस्';
+
+  @override
+  String get landingShareBody =>
+      'साथीहरू सँगै प्रार्थना गर्दा प्रार्थना बढ्छ। तपाईंसँग सामेल हुन सक्ने कसैलाई यो अभियान साझा गर्नुहोस्।';
+
+  @override
+  String get landingContactTitle => 'हामीलाई सम्पर्क गर्नुहोस्';
+
+  @override
+  String get landingContactBody =>
+      'यस अभियानबारे प्रश्न छ, वा प्रार्थना मार्गदर्शिकामा टाइपिङ त्रुटि भेट्नुभयो? हामीलाई सन्देश पठाउनुहोस्।';
+
+  @override
+  String get landingSideNow => 'अहिले यी पनि चलिरहेका छन्';
+
+  @override
+  String get landingSideSoon => 'आउँदै गरेका';
+
+  @override
+  String get storyAnonymous => 'नाम नखुलाइएको';
+
+  @override
+  String signedUpSince(num count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$date देखि $count जनाले साइन अप गर्नुभएको छ',
+      one: '$date देखि 1 जनाले साइन अप गर्नुभएको छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aboutTogetherTitle => 'हामी किन सँगै प्रार्थना गर्छौं';
+
+  @override
+  String get aboutPrayerToolsTitle => 'किन Prayer.Tools';
+
+  @override
+  String get aboutPrayerToolsBody =>
+      'Prayer.Tools प्रार्थनाद्वारा चेला बनाउने उद्देश्यले बनेको हो। हामीले जसका लागि प्रार्थना गर्छौं ती मानिसहरू र ठाउँहरूलाई प्रार्थनाले परिवर्तन गर्छ, र प्रार्थना गर्दा हामीलाई पनि परिवर्तन गर्छ। कुनै जाति, ठाउँ वा घटनाको भार हृदयमा बोक्ने जो कोहीले अरूलाई प्रार्थना गर्न भेला गर्न सकून्, र उनीहरूलाई बाइबलीय र रणनीतिक दुवै तरिकाले प्रार्थना गर्न मद्दत गर्न सकून् भनेर हामीले प्रार्थना अभियानहरू बनायौं।\n\nPrayer.Tools हरेक अभियानका लागि निःशुल्क छ। यो स्वर्गीय अर्थव्यवस्थामा चल्छ: मानिसहरूले आफ्नो समय, सीप र पैसा दिन्छन्, ताकि अरूले यी साधनहरू सित्तैमा प्रयोग गर्न सकून्, जसरी हामीले सित्तैमा पाएका छौं (मत्ती १०:८)। यदि यी साधनहरूले तपाईंलाई प्रार्थना गर्न मद्दत गर्छन् भने, दान दिएर तपाईं पनि यसको भागी बन्न सक्नुहुन्छ।';
+
+  @override
+  String get betweenThanks => 'प्रार्थना गर्नुभएकोमा धन्यवाद';
+
+  @override
+  String get betweenEnded => 'यो अभियान समाप्त भयो।';
+
+  @override
+  String get betweenResults => 'अन्तिम नतिजा';
+
+  @override
+  String betweenAgainTitle(String campaign) {
+    return '$campaign फेरि सुरु भएको छ';
+  }
+
+  @override
+  String get betweenNotifyTitle =>
+      'यो अभियान फेरि सुरु हुँदा मलाई जानकारी दिनुहोस्';
+
+  @override
+  String get betweenNotifyButton => 'मलाई जानकारी दिनुहोस्';
+
+  @override
+  String nCommitments(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count जनाले प्रार्थना गर्नुभयो',
+      one: '1 जनाले प्रार्थना गर्नुभयो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openCampaign => 'थप जान्नुहोस्';
+
+  @override
+  String get feedback => 'प्रतिक्रिया';
+
+  @override
+  String get sendFeedback => 'प्रतिक्रिया पठाउनुहोस्';
+
+  @override
+  String get feedbackIntro =>
+      'कुनै समस्या देख्नुभयो वा कुनै सुझाव छ? Prayer.Tools टोलीलाई बताउनुहोस्।';
+
+  @override
+  String get feedbackProblem => 'समस्या';
+
+  @override
+  String get feedbackIdea => 'सुझाव';
+
+  @override
+  String get feedbackProblemLabel => 'के गडबड भयो?';
+
+  @override
+  String get feedbackIdeaLabel => 'तपाईंको सुझाव के हो?';
+
+  @override
+  String get feedbackYourName => 'तपाईंको नाम';
+
+  @override
+  String get feedbackYourEmail => 'तपाईंको इमेल (ऐच्छिक)';
+
+  @override
+  String get feedbackEmailHint => 'ताकि हामी तपाईंलाई जवाफ दिन सकौं';
+
+  @override
+  String get feedbackSend => 'पठाउनुहोस्';
+
+  @override
+  String get feedbackScreenshot => 'यो स्क्रिनको स्क्रिनसट';
+
+  @override
+  String get feedbackIncludeScreenshot => 'स्क्रिनसट समावेश गर्नुहोस्';
+
+  @override
+  String get feedbackScreenshotHint => 'तपाईं भएको स्क्रिनको';
+
+  @override
+  String get feedbackDetailsIncluded =>
+      'हामीलाई जाँच गर्न मद्दत होस् भनेर तपाईंको एपको संस्करण, डिभाइसको मोडेल र तपाईं भएको स्क्रिन पनि सँगै पठाइन्छ।';
+
+  @override
+  String get feedbackSent => 'धन्यवाद! तपाईंको प्रतिक्रिया पठाइयो।';
+
+  @override
+  String get feedbackOffline =>
+      'तपाईंको प्रतिक्रिया पठाउन सकिएन। आफ्नो इन्टरनेट जडान जाँच गरेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get feedbackTooMany =>
+      'तपाईंले छोटो समयमा धेरै पटक पठाउनुभयो। कृपया एक मिनेटपछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get feedbackInvalidEmail => 'कृपया आफ्नो इमेल ठेगाना जाँच गर्नुहोस्।';
+
+  @override
+  String get feedbackFailed =>
+      'तपाईंको प्रतिक्रिया पठाउन सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String prayedMinutes(int minutes) {
+    return '$minutes मिनेट';
+  }
+
+  @override
+  String prayedHours(int hours) {
+    return '$hours घण्टा';
+  }
+
+  @override
+  String prayedHoursMinutes(int hours, int minutes) {
+    return '$hours घण्टा $minutes मिनेट';
+  }
+
+  @override
+  String get landingHowStep1 => 'प्रार्थनाको लागि साइन अप गर्नुहोस्';
+
+  @override
+  String get landingHowStep2 => 'रिमाइन्डरहरू प्राप्त गर्नुहोस्';
+
+  @override
+  String get landingHowStep3 => 'प्रार्थनामा समय बिताउनुहोस्';
+
+  @override
+  String get landingHowStep4 => 'प्रार्थना गर्दा परमेश्वरलाई भेट्नुहोस्';
+}

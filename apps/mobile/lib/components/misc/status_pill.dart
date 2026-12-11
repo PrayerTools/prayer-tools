@@ -48,12 +48,16 @@ class StatusPill extends StatelessWidget {
             spacing: AppSpacing.xs,
             children: [
               Icon(icon, size: 16, color: context.palette.onSecondary),
+              // Flexible, so in a narrow place (a grid tile, a large font)
+              // the label wraps rather than overflowing the pill.
               if (!compact)
-                HyphenatedText(
-                  label,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: context.palette.onSecondary,
-                    fontWeight: FontWeight.w600,
+                Flexible(
+                  child: HyphenatedText(
+                    label,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: context.palette.onSecondary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
             ],

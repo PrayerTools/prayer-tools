@@ -47,29 +47,45 @@ class ReminderCard extends StatelessWidget {
       mergeSemantics: false,
       child: Row(
         children: [
-          AppIcon(AppIconName.bell, color: context.palette.primary),
-          const SizedBox(width: 16),
+          // A reminder that's off dims everything but its switch, so the card
+          // reads as disabled while the switch stays easy to turn back on.
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (campaignName != null)
-                  HyphenatedText(
-                    campaignName!,
-                    style: AppTypography.caption.copyWith(
-                      color: context.palette.secondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                HyphenatedText(time, style: AppTypography.titleMedium),
-                const SizedBox(height: 2),
-                HyphenatedText(daysSummary, style: AppTypography.caption),
-              ],
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 150),
+              opacity: enabled ? 1 : 0.45,
+              child: _details(context),
             ),
           ),
           Switch(value: enabled, onChanged: onToggle),
         ],
       ),
+    );
+  }
+
+  Widget _details(BuildContext context) {
+    return Row(
+      children: [
+        AppIcon(AppIconName.bell, color: context.palette.primary),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (campaignName != null)
+                HyphenatedText(
+                  campaignName!,
+                  style: AppTypography.caption.copyWith(
+                    color: context.palette.secondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              HyphenatedText(time, style: AppTypography.titleMedium),
+              const SizedBox(height: 2),
+              HyphenatedText(daysSummary, style: AppTypography.caption),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

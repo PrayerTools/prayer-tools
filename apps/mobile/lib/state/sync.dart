@@ -4,6 +4,7 @@ import '../data/repositories.dart';
 import '../services/app_log.dart';
 import 'identity.dart';
 import 'outbox.dart';
+import 'past_campaigns.dart';
 import 'prayer_times.dart';
 import 'subscribed_campaigns.dart';
 
@@ -20,6 +21,7 @@ class SyncArea {
     required this._outbox,
     required this._campaigns,
     required this._prayerTimes,
+    required this._past,
   }) {
     _outbox.onSiteGone = _siteGone;
     _outbox.onCredentialRejected = _replayAll;
@@ -31,6 +33,7 @@ class SyncArea {
   final Outbox _outbox;
   final SubscribedCampaignsArea _campaigns;
   final PrayerTimesArea _prayerTimes;
+  final PastCampaignsArea _past;
 
   bool _pulling = false;
 
@@ -62,14 +65,19 @@ class SyncArea {
 
   Future<void> _merge(Map<String, dynamic> body) async {
     final listed = <String>{};
+    final past = <PastCampaign>[];
     for (final raw in body['subscriptions'] as List<dynamic>? ?? const []) {
       final entry = raw as Map<String, dynamic>;
       final site = entry['site'] as Map<String, dynamic>;
       final slug = site['slug'] as String;
       listed.add(slug);
       await _mergeSite(slug, site, entry);
+      for (final p in entry['past'] as List<dynamic>? ?? const []) {
+        past.add(PastCampaign.fromApi(site, p as Map<String, dynamic>));
+      }
     }
     await _lostSites(listed);
+    await _past.replace(past);
   }
 
   Future<void> _mergeSite(
@@ -79,6 +87,7 @@ class SyncArea {
   ) async {
     final subscription = entry['subscription'] as Map<String, dynamic>;
     await _campaigns.applySubscription(slug, subscription);
+    await _adoptNew(slug, entry);
     final followed = _campaigns.value.onSite(slug).toList();
     if (site['status'] != 'published') {
       await _campaigns.setSiteState(slug, CampaignServerState.unavailable);
@@ -115,6 +124,28 @@ class SyncArea {
       if (!withTimes.contains(g.slug)) {
         await _prayerTimes.merge(g.slug, const []);
       }
+    }
+  }
+
+  /// Campaigns on [site] with prayer times on the server that this phone
+  /// doesn't follow: followed on another phone of the account the person
+  /// signed in to. They come onto this phone too, with their prayer times
+  /// (merged next). Not while anything for the site is still on its way, so
+  /// a campaign just left here isn't brought back before the server hears
+  /// of it; nor an ended one, which there is nothing left to pray in.
+  Future<void> _adoptNew(String site, Map<String, dynamic> entry) async {
+    if (await _outbox.hasPendingIn(site)) return;
+    for (final raw in entry['campaigns'] as List<dynamic>? ?? const []) {
+      final c = raw as Map<String, dynamic>;
+      final commitments = c['commitments'] as List<dynamic>? ?? const [];
+      if (commitments.isEmpty || c['status'] == 'ended') continue;
+      await _campaigns.adopt(
+        siteSlug: site,
+        campaignSlug: c['slug'] as String,
+        name: c['name'] as String? ?? '',
+        campaignId: c['id'] as String?,
+        personalStart: c['start_mode'] == 'join',
+      );
     }
   }
 

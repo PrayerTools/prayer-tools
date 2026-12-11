@@ -262,3 +262,29 @@ async function appleProfile(code: string, user: unknown, flow: Flow): Promise<Id
   }
   return { subject: p.subject, email: p.email, name, picture: null }
 }
+
+// Who signed in with Google or Apple in the app: the ID token the phone got
+// from the provider's own sign-in sheet, checked against the provider's keys.
+// Its audience is the app: Google tokens are issued to the server client id
+// the app asks for (the web's), or to the app's own client ids; Apple tokens
+// to the app's bundle id. No nonce: the token comes straight from the
+// provider's SDK on the device, over the device's own credential. Apple
+// gives the name only on the first sign-in, so the app sends it alongside.
+export async function appIdentityProfile(provider: SocialProvider, idToken: string, name: unknown): Promise<IdentityProfile | null> {
+  const audience = provider === 'google'
+    ? [process.env.NUXT_SOCIAL_AUTH_GOOGLE_CLIENT_ID, ...(process.env.PT_APP_GOOGLE_CLIENT_IDS ?? '').split(',')]
+    : [process.env.PT_APP_APPLE_BUNDLE_ID || 'tools.prayer.app']
+  const issuer = provider === 'google' ? ['https://accounts.google.com', 'accounts.google.com'] : ['https://appleid.apple.com']
+  const audiences = audience.map(a => a?.trim()).filter((a): a is string => !!a)
+  if (!audiences.length) return null
+  try {
+    const { payload } = await jwtVerify(idToken, jwks[provider], { issuer, audience: audiences })
+    const verified = payload.email_verified === true || payload.email_verified === 'true'
+    if (!verified || typeof payload.sub !== 'string' || typeof payload.email !== 'string') return null
+    return provider === 'google'
+      ? { subject: payload.sub, email: payload.email, name: firstName(payload.given_name, payload.name), picture: googlePhoto(payload.picture) }
+      : { subject: payload.sub, email: payload.email, name: firstName(typeof name === 'string' ? name.slice(0, 200) : null), picture: null }
+  } catch {
+    return null
+  }
+}

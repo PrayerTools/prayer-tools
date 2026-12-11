@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The language the person prays in, chosen once for the whole app
-/// (decision D13). Each campaign follows it unless the person picked a
-/// language for that campaign. It doesn't translate the app's own text
-/// (decision D25).
+/// The person's one language setting, chosen once for the whole app
+/// (decisions D13, D25): the prayers' language, and the app's own text when
+/// the app is translated into it (`loadLocale`). Each campaign follows it
+/// unless the person picked a language for that campaign; changing it never
+/// changes that choice.
 class PrayerLanguage {
   PrayerLanguage({SharedPreferencesAsync? prefs})
     : _prefs = prefs ?? SharedPreferencesAsync();

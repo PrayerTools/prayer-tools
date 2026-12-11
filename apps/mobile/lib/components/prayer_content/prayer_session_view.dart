@@ -4,6 +4,9 @@ import 'dart:developer' as developer;
 import 'package:mobile_prayer_tools/components/misc/triangle_icon.dart';
 import 'package:mobile_prayer_tools/theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../services/locale_controller.dart';
+
 import 'package:flutter/semantics.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -506,8 +509,9 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   /// What the bar above the prayer says: the date, or "Day 3 of 40".
   String _dayLabel(AppStrings l10n) {
     if (!_personal) {
-      return intl.DateFormat.yMMMMd(Localizations.localeOf(context).toString())
-          .format(_date);
+      return intl.DateFormat.yMMMMd(
+        dateLocaleOf(Localizations.localeOf(context).toString()),
+      ).format(_date);
     }
     final total = _campaign?.entries;
     return total == null
@@ -534,8 +538,9 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     return end == null
         ? l10n.campaignEndedNoteUndated
         : l10n.campaignEndedNote(
-            intl.DateFormat.yMMMMd(Localizations.localeOf(context).toString())
-                .format(end),
+            intl.DateFormat.yMMMMd(
+              dateLocaleOf(Localizations.localeOf(context).toString()),
+            ).format(end),
           );
   }
 

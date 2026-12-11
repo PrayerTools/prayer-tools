@@ -1,0 +1,575 @@
+{
+  "@@locale": "en",
+  "appName": "Prayer.Tools",
+  "home": "Home",
+  "pray": "Pray",
+  "campaigns": "Campaigns",
+  "nCampaigns": "{count, plural, =0{No Campaigns} =1{1 Campaign} other{{count} Campaigns}}",
+  "@nCampaigns": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "searchCampaigns": "Search Campaigns",
+  "prayerTimes": "Prayer times",
+  "yourPrayerTimes": "Your prayer times",
+  "settings": "Settings",
+  "accountSection": "Account",
+  "@accountSection": {
+    "description": "Settings section heading: who the person is signed in as, or sign-in."
+  },
+  "signInIntro": "Sign in to keep your campaigns and prayers on every phone, and on prayer.tools.",
+  "signInWithGoogle": "Sign in with Google",
+  "signInWithApple": "Sign in with Apple",
+  "signInNamedNote": "Campaigns you follow will see your name and email.",
+  "signedInAs": "Signed in as {email}",
+  "@signedInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signInFailed": "Sign-in didn't work. Please try again.",
+  "signInOffline": "Could not sign in. Check your connection and try again.",
+  "signInConfirmOnWeb": "This account needs confirming on the website first. Sign in there with the same Google or Apple login, then try again here.",
+  "@signInConfirmOnWeb": {
+    "description": "The account has admin access, so its Google or Apple login must be confirmed by email on the website before the app can use it."
+  },
+  "openWebsite": "Open the website",
+  "language": "Language",
+  "retry": "Retry",
+  "couldNotLoadCampaignsMessage": "Could not load campaigns.",
+  "selectCampaign": "Select a campaign",
+  "deselect": "Deselect",
+  "campaign": "Campaign",
+  "couldNotLoadCampaignDetailsMessage": "Could not load campaign details.",
+  "share": "Share",
+  "search": "Search",
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Theme: follow the device's light or dark mode."
+  },
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "campaignsTab": "Campaigns",
+  "pauseAndPray": "Pause & Pray",
+  "select": "Select",
+  "selected": "Selected",
+  "yes": "Yes",
+  "no": "No",
+  "partial": "Partial",
+  "status": "Status",
+  "nPeopleCommitted": "{count, plural, =1{1 person praying} other{{count} people praying}}",
+  "@nPeopleCommitted": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "amen": "Amen",
+  "noCampaignSelected": "Choose a campaign to start praying.",
+  "couldNotLoadPrayerContent": "Could not load prayer content.",
+  "noPrayerContentAvailable": "There is no prayer for this day.",
+  "prayerThankYouTitle": "Thank you for praying",
+  "prayedToday": "Prayed today",
+  "pictureCreditLabel": "Picture credit",
+  "clearSearchLabel": "Clear search",
+  "forwardLabel": "Forward",
+  "prayerRecordedAnnouncement": "Prayer recorded",
+  "prayingWithYou": "{count, plural, other{{count} praying now}}",
+  "@prayingWithYou": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "newPrayerTime": "New prayer time",
+  "editPrayerTime": "Edit prayer time",
+  "signUpToPray": "When will you pray for {name}?",
+  "@signUpToPray": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerTimeNumber": "Prayer time {n}",
+  "@prayerTimeNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "addAnotherTime": "Add another time",
+  "removeThisTime": "Remove this time",
+  "timezone": "Time zone",
+  "remindMeOnThisPhone": "Remind me on this phone",
+  "notificationsAreOff": "Notifications are off, so no reminder will appear.",
+  "save": "Save",
+  "delete": "Delete",
+  "time": "Time",
+  "daysOfWeek": "Days of week",
+  "everyDay": "Every day",
+  "noDaysSelected": "No days selected",
+  "changeNotSaved": "A change couldn't be saved on Prayer.Tools, so it was undone.",
+  "prayerTimeNotSavedEnded": "This campaign has ended, so the prayer time wasn't saved.",
+  "monthlyOnDay": "{day, plural, =1{1st of each month} other{{day}th of each month}}",
+  "@monthlyOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyOnWeekday": "First {weekday} of each month",
+  "@monthlyOnWeekday": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "onChosenDates": "On chosen dates",
+  "dayOfMonth": "Day of the month",
+  "prayerLength": "How long",
+  "minutesLabel": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@minutesLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderNotificationTitle": "Time to pray",
+  "reminderNotificationBody": "Open Prayer.Tools to start today's prayer.",
+  "notifications": "Notifications",
+  "notificationsEnabledStatus": "Notifications are on. Your prayer reminders will be delivered.",
+  "notificationsDisabledStatus": "Notifications are turned off, so your prayer reminders won't appear.",
+  "notificationsHowToEnable": "Tap below to open settings, then allow notifications for Prayer.Tools.",
+  "exactAlarmsDisabledStatus": "Exact alarms aren't allowed for Prayer.Tools, so your prayer reminders may arrive several minutes late.",
+  "allowExactAlarms": "Allow exact alarms",
+  "exactAlarmsPromptBody": "For your prayer reminders to arrive right on time, allow Prayer.Tools to use exact alarms.",
+  "allow": "Allow",
+  "notNow": "Not now",
+  "enableNotifications": "Enable notifications",
+  "openSettings": "Open settings",
+  "wizardWelcomeTitle": "Welcome to Prayer.Tools",
+  "wizardWelcomeBody": "Prayer.Tools helps you join prayer campaigns for places and peoples. We'll help you choose a campaign and a time to pray.",
+  "wizardGetStarted": "Get started",
+  "wizardChooseCampaignTitle": "Choose a campaign",
+  "wizardConfirmCampaignTitle": "Pray for {name}?",
+  "@wizardConfirmCampaignTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wizardConfirmCampaignBody": "We'll show you this campaign's prayers. Next, choose when you'll pray. You can change this later.",
+  "wizardPrayerTimeTitle": "Choose a time to pray",
+  "wizardPrayerTimeBody": "When will you pray for {name}? We can remind you on this phone.",
+  "@wizardPrayerTimeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "back": "Back",
+  "continueLabel": "Continue",
+  "skip": "Skip",
+  "enableNotificationsPromptBody": "Enable notifications to also get these updates on your phone.",
+  "enableNotificationsButton": "Enable notifications",
+  "signUp": "Sign up",
+  "shareMessage": "Pray with me for the {name} — get the Prayer.Tools app:",
+  "@shareMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareLink": "Share link",
+  "scanToPray": "Scan to get the app and pray for the {name}",
+  "@scanToPray": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "previousDay": "Previous day",
+  "nextDay": "Next day",
+  "pressBackAgainToExit": "Press back again to exit",
+  "notificationsEnabled": "Notifications enabled",
+  "notificationsDisabled": "Notifications disabled",
+  "cancel": "Cancel",
+  "chooseCampaign": "Choose a campaign",
+  "addAnotherCampaign": "Add another campaign",
+  "moreActions": "More actions",
+  "campaignEndedTitle": "{name} has ended",
+  "@campaignEndedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignEndedThanks": "Thank you for praying. Every prayer you prayed for this campaign was heard.",
+  "prayersCount": "{count, plural, =1{1 prayer} other{{count} prayers}}",
+  "@prayersCount": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "seeHowItWent": "See how it went",
+  "clearFromHome": "Clear from Home",
+  "pastCampaigns": "Past campaigns",
+  "noPastCampaigns": "Campaigns you have prayed for are listed here once they end or you leave them.",
+  "showAsGrid": "Show as grid",
+  "showAsCarousel": "Show as carousel",
+  "removeCampaignTitle": "Stop praying for {name}?",
+  "@removeCampaignTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeCampaignBody": "They will be removed from your home screen. You can add them again at any time.",
+  "lastPrayerTimeIntro": "This is your last prayer time for {name}.",
+  "@lastPrayerTimeIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeCampaignPrayerTimes": "{count, plural, =1{Its prayer time will be deleted.} other{Its {count} prayer times will be deleted.}}",
+  "@removeCampaignPrayerTimes": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "stopPraying": "Stop praying",
+  "noPrayerTimesYet": "No prayer times yet",
+  "reminderCampaign": "Campaign",
+  "sortEarliestFirst": "Earliest first",
+  "sortByCampaign": "By campaign",
+  "noCampaignsForPrayerTime": "Choose a campaign to sign up for a prayer time.",
+  "reminderNotificationBodyForGroup": "Open Prayer.Tools to pray for {name}.",
+  "@reminderNotificationBodyForGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayForNextGroup": "Pray for {name}",
+  "@prayForNextGroup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "map": "Map",
+  "filters": "Filters",
+  "allLanguages": "All languages",
+  "allStatuses": "All statuses",
+  "nSelected": "{count, plural, =0{None selected} =1{1 selected} other{{count} selected}}",
+  "@nSelected": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "clear": "Clear",
+  "done": "Done",
+  "clearFilters": "Clear filters",
+  "chooseDay": "Choose a day",
+  "dayNumber": "Day {day}",
+  "@dayNumber": {
+    "description": "A personal-start campaign's day, on the bar above its prayer.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dayOfTotal": "Day {day} of {total}",
+  "@dayOfTotal": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dayLocked": "Day {day}, not open yet",
+  "@dayLocked": {
+    "description": "A day of a personal-start campaign the person hasn't reached yet.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dayPrayed": "Day {day}, prayed",
+  "@dayPrayed": {
+    "description": "A day the person has already prayed.",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "startsTomorrow": "Starts tomorrow",
+  "@startsTomorrow": {
+    "description": "The upcoming campaign's countdown when it starts tomorrow."
+  },
+  "startsInDays": "{days, plural, other{Starts in {days} days}}",
+  "@startsInDays": {
+    "description": "The upcoming campaign's countdown, on its card and the Pray tab.",
+    "placeholders": {
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "campaignNotStartedTitle": "This campaign hasn’t started yet",
+  "campaignNotStartedTomorrow": "It starts on {date}, tomorrow. Its first prayer will be here that day.",
+  "@campaignNotStartedTomorrow": {
+    "description": "[date] is when the campaign starts: tomorrow.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignNotStartedBody": "It starts on {date}, {days, plural, other{in {days} days}}. Its first prayer will be here that day.",
+  "@campaignNotStartedBody": {
+    "description": "[date] is when it starts, [days] how long until then.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "num"
+      }
+    }
+  },
+  "campaignNotStartedBodyUndated": "Its first prayer will be here on the day it starts.",
+  "seeCampaignDetails": "See the campaign",
+  "campaignEndedNote": "This campaign ended on {date}. You can still read its prayers.",
+  "@campaignEndedNote": {
+    "description": "Above the date bar of a campaign that has ended.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignEndedNoteUndated": "This campaign has ended. You can still read its prayers.",
+  "campaignFinishedNote": "You’ve prayed every day of this campaign. You can read them again here.",
+  "@campaignFinishedNote": {
+    "description": "Above the day bar of a personal-start campaign the person has finished."
+  },
+  "details": "Details",
+  "landingTab": "Campaign",
+  "aboutTab": "About",
+  "campaignType": "Type",
+  "allTypes": "All types",
+  "templateRamadan": "Ramadan",
+  "templateCrisis": "Crisis",
+  "templateOngoing": "Ongoing",
+  "templateOther": "Other",
+  "stateUpcoming": "Upcoming",
+  "stateActive": "Live now",
+  "stateEnded": "Ended",
+  "campaignFinished": "Finished",
+  "campaignUnavailable": "No longer available",
+  "removeCampaign": "Remove",
+  "prayerLanguage": "Language",
+  "prayerLanguageHint": "The language the app and its prayers are shown in. A campaign you set to its own language keeps it.",
+  "sameAsApp": "Same as app",
+  "sortBy": "Sort by",
+  "sortStartingSoonest": "Starting soonest",
+  "sortFurthestFromGoal": "Furthest from goal",
+  "sortAlphabetical": "A–Z",
+  "startsOn": "Starts {date}",
+  "@startsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endedOn": "Ended {date}",
+  "@endedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "liveUntil": "Live now · until {date}",
+  "@liveUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "liveNow": "Live now",
+  "startAnyDay": "Start any day",
+  "goalPercent": "{percent}% of goal",
+  "@goalPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "num"
+      }
+    }
+  },
+  "landingGoalTitle": "Our progress",
+  "landingWhyTitle": "Why we pray",
+  "landingAboutTitle": "About this campaign",
+  "landingAboutTitleRamadan": "About Ramadan",
+  "landingStoriesTitle": "Stories",
+  "landingHowTitle": "How it works",
+  "landingSignupTitle": "Sign up to pray",
+  "landingSignupIntro": "Choose a time to pray and receive reminders.",
+  "landingTodayTitle": "Today's prayer",
+  "continuePraying": "Keep reading and pray",
+  "landingShareTitle": "Invite others to pray",
+  "landingShareBody": "Prayer grows when friends pray together. Share this campaign with someone who would join you.",
+  "landingContactTitle": "Contact us",
+  "landingContactBody": "Questions about this campaign, or found a typo in the prayer guide? Send us a message.",
+  "landingSideNow": "Also happening now",
+  "landingSideSoon": "Coming up",
+  "storyAnonymous": "Anonymous",
+  "signedUpSince": "{count, plural, =1{1 person has signed up since {date}} other{{count} people have signed up since {date}}}",
+  "@signedUpSince": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutTogetherTitle": "Why we pray together",
+  "aboutPrayerToolsTitle": "Why Prayer.Tools",
+  "aboutPrayerToolsBody": "Prayer.Tools exists for discipleship through prayer. Prayer changes the people and places we pray for, and it changes us as we pray. We built prayer campaigns so that anyone who carries a people, a place or an event on their heart can gather others to pray, and help them pray in ways that are both biblical and strategic.\n\nPrayer.Tools is free for every campaign. It runs on a heavenly economy: people give their time, skills and money so that others can use these tools freely, just as we have freely received (Matthew 10:8). If these tools help you pray, you can be part of that by giving.",
+  "betweenThanks": "Thank you for praying",
+  "betweenEnded": "This campaign has ended.",
+  "betweenResults": "Final results",
+  "betweenAgainTitle": "{campaign} is running again",
+  "@betweenAgainTitle": {
+    "placeholders": {
+      "campaign": {
+        "type": "String"
+      }
+    }
+  },
+  "betweenNotifyTitle": "Notify me when this campaign runs again",
+  "betweenNotifyButton": "Notify me",
+  "nCommitments": "{count, plural, =1{1 person prayed} other{{count} people prayed}}",
+  "@nCommitments": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "openCampaign": "Find out more",
+  "feedback": "Feedback",
+  "sendFeedback": "Send feedback",
+  "feedbackIntro": "Spotted a problem or have an idea? Tell the Prayer.Tools team.",
+  "feedbackProblem": "Problem",
+  "feedbackIdea": "Idea",
+  "feedbackProblemLabel": "What went wrong?",
+  "feedbackIdeaLabel": "What is your idea?",
+  "feedbackYourName": "Your name",
+  "feedbackYourEmail": "Your email (optional)",
+  "feedbackEmailHint": "So we can reply to you",
+  "feedbackSend": "Send",
+  "feedbackScreenshot": "Screenshot of this screen",
+  "feedbackIncludeScreenshot": "Include a screenshot",
+  "feedbackScreenshotHint": "Of the screen you were on",
+  "feedbackDetailsIncluded": "Your app version, device model and the screen you were on are sent with it, to help us look into it.",
+  "feedbackSent": "Thank you! Your feedback was sent.",
+  "feedbackOffline": "Could not send your feedback. Check your connection and try again.",
+  "feedbackTooMany": "You have sent several in a short time. Please try again in a minute.",
+  "feedbackInvalidEmail": "Please check your email address.",
+  "feedbackFailed": "Could not send your feedback. Please try again later.",
+  "prayedMinutes": "{minutes} min",
+  "@prayedMinutes": {
+    "description": "Time spent praying, under an hour: \"45 min\".",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "prayedHours": "{hours} h",
+  "@prayedHours": {
+    "description": "Time spent praying, whole hours: \"2 h\".",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "prayedHoursMinutes": "{hours} h {minutes} min",
+  "@prayedHoursMinutes": {
+    "description": "Time spent praying: \"3 h 20 min\".",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "landingHowStep1": "Sign up to pray",
+  "@landingHowStep1": {
+    "description": "How it works, step 1."
+  },
+  "landingHowStep2": "Receive reminders",
+  "@landingHowStep2": {
+    "description": "How it works, step 2."
+  },
+  "landingHowStep3": "Spend time in prayer",
+  "@landingHowStep3": {
+    "description": "How it works, step 3."
+  },
+  "landingHowStep4": "Encounter God as you pray",
+  "@landingHowStep4": {
+    "description": "How it works, step 4."
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "serverClientId": "<the web client id: the server's NUXT_SOCIAL_AUTH_GOOGLE_CLIENT_ID>",
+  "iosClientId": "<the iOS client id from the same Google Cloud project>"
+}

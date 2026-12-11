@@ -40,7 +40,7 @@ import '../theme/campaign_theme.dart';
 import '../components/inputs/theme_mode_selector.dart';
 import '../models/campaign.dart';
 import '../services/campaigns_service.dart';
-import '../services/locale_controller.dart';
+import '../state/app_state.dart';
 
 /// Every component and layout primitive, for checking styles.
 ///
@@ -57,7 +57,7 @@ class GalleryScreen extends StatefulWidget {
 class _GalleryScreenState extends State<GalleryScreen> {
   Campaign? _brandCampaign;
   late final Future<List<Campaign>> _campaigns = fetchCampaigns(
-    lang: localeController.value.languageCode,
+    lang: app.language.code.value,
   );
 
   @override

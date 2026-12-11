@@ -1,1 +1,7 @@
 #include "Generated.xcconfig"
+// Google sign-in on iOS returns to the app through this URL scheme: the iOS
+// client id reversed, e.g. com.googleusercontent.apps.1234-abcd. Set it in
+// Google.xcconfig (git-ignored; copy Google.example.xcconfig), which
+// overrides this default when it exists.
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.unset
+#include? "Google.xcconfig"

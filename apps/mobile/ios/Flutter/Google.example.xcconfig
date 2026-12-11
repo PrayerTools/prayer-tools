@@ -1,0 +1,4 @@
+// Copy to Google.xcconfig (git-ignored). The iOS client id reversed: for
+// 1234-abcd.apps.googleusercontent.com it is com.googleusercontent.apps.1234-abcd.
+// The iOS client id itself goes in assets/config/google.json.
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.<the part before .apps.googleusercontent.com>

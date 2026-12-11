@@ -104,6 +104,25 @@ Future<bool> removeCampaignFlow(
   return true;
 }
 
+/// Clears an ended campaign from Home. Unlike [removeCampaignAndPrayerTimes]
+/// it leaves the campaign on the server rather than deleting its prayer
+/// times there, so the campaign and what was prayed in it stay among the
+/// past campaigns. A campaign whose server id the phone hasn't learned yet
+/// can only be removed.
+Future<void> clearEndedCampaign(String slug) async {
+  final group = app.campaigns.value.bySlug(slug);
+  if (group == null) return;
+  if (group.campaignId == null) {
+    await removeCampaignAndPrayerTimes(slug);
+    return;
+  }
+  // Prayer times first, as when removing: no reminder outlives its campaign.
+  await app.prayerTimes.forgetForCampaign(slug);
+  await app.campaigns.unfollow(slug, keepHistory: true);
+  // Sends the leave and pulls the past campaigns it adds to.
+  unawaited(app.resumed());
+}
+
 /// The cascade behind leaving a campaign: drop its prayer times (which
 /// reschedules notifications), then stop following it. Prayer times go first
 /// so a failure leaves the user with a campaign they can still see rather

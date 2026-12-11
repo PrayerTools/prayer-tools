@@ -56,6 +56,9 @@ class ServerConfig {
   Uri site(String siteSlug, String path, [Map<String, String>? query]) =>
       _uri('$siteSlug.$_host', path, query);
 
+  /// [path] on the platform host itself, such as `/my`.
+  Uri platform(String path) => _uri(_host, path, null);
+
   Uri _uri(String host, String path, Map<String, String>? query) => Uri(
     scheme: _scheme,
     host: host,

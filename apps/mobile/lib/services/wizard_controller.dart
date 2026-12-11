@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../models/campaign.dart';
 import 'app_log.dart';
-import 'locale_controller.dart';
 import 'campaigns_service.dart';
 import 'referral_controller.dart';
 import '../state/app_state.dart';
@@ -104,7 +103,7 @@ class WizardController extends ChangeNotifier {
     try {
       final detail = await fetchCampaignDetail(
         slug,
-        lang: localeController.value.languageCode,
+        lang: app.language.code.value,
       );
       if (_disposed) return;
       _candidateCampaign = detail.campaign;
