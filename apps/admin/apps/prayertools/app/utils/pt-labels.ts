@@ -24,8 +24,8 @@ export const PT_LABELS = {
   } as Record<string, string>,
   // The prayer content a template suggests first in the content step.
   templateContent: {
-    ramadan: 'Ramadan prayer guides',
-    disaster_4: 'Crisis prayer guides'
+    ramadan: 'Ramadan libraries',
+    disaster_4: 'Crisis libraries'
   } as Record<string, string>,
   goalDescription: {
     people: 'Count how many people commit to pray. The easiest goal to picture and share, such as "100 people praying 15 minutes".',

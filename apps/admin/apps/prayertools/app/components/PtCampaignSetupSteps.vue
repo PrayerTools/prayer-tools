@@ -535,7 +535,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
           class="pb-6"
         >
           <template #label>
-            Location (optional) <InfoTip text="Where the people you pray for are. Prayer guides use its name." />
+            Location (optional) <InfoTip text="Where the people you pray for are. Libraries use its name." />
           </template>
           <PtLocationSearch v-model="draft.location" />
         </UFormField>
@@ -553,7 +553,7 @@ defineExpose({ refreshChecklist: () => checklist.value?.refresh() })
               class="py-6 first:pt-0 last:pb-0"
             >
               <template #label>
-                How your place is written <InfoTip text="Its name in each language, and how to say “in” and “of” it. Prayer guides use these to name your place." />
+                How your place is written <InfoTip text="Its name in each language, and how to say “in” and “of” it. Libraries use these to name your place." />
               </template>
               <PtPlaceWording
                 v-model="placeWording"

@@ -213,7 +213,7 @@ defineExpose({ save })
         v-model="source"
         :items="[
           { label: 'Write my own content', value: 'own' },
-          { label: 'Choose from existing content', description: 'Use a prayer guide from the library.', value: 'existing' }
+          { label: 'Choose from existing content', description: 'Use a ready-made library.', value: 'existing' }
         ]"
         orientation="horizontal"
         variant="card"

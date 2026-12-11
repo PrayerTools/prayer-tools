@@ -74,7 +74,7 @@ const looksLikeRamadan = computed(() => {
           variant="subtle"
           icon="i-lucide-lightbulb"
           title="This sounds like a Ramadan campaign"
-          :description="`The Ramadan template sets the dates for Ramadan ${ramadanStart!.slice(0, 4)} and suggests Ramadan prayer guides.`"
+          :description="`The Ramadan template sets the dates for Ramadan ${ramadanStart!.slice(0, 4)} and suggests Ramadan libraries.`"
           :actions="[{ label: 'Use the Ramadan template', onClick: () => emit('choose', 'ramadan') }, { label: 'Keep it blank', color: 'neutral', variant: 'outline', onClick: () => (keepBlank = true) }]"
           class="mt-3"
         />
@@ -104,7 +104,7 @@ const looksLikeRamadan = computed(() => {
         class="py-6"
       >
         <template #label>
-          How your place is written <InfoTip text="Its name in each language, and how to say “in” and “of” it. Prayer guides use these to name your place." />
+          How your place is written <InfoTip text="Its name in each language, and how to say “in” and “of” it. Libraries use these to name your place." />
         </template>
         <PtPlaceWording
           v-model="draft.placeWording"

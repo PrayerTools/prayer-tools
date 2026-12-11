@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Prayer content for a campaign, edited day by day: pick a day (with the date
 // it falls on) and a language, then write what each section shows that day.
-// A section is a site library: a ready-made prayer guide the site follows
-// (the first edit gives the site its own copy), or content written for the site.
+// Each library on the campaign is a site library: a ready-made library the site
+// follows (the first edit gives the site its own copy), or content written for the site.
 import { campaignLength, contentTemplateKey } from '@prayertools/shared/setup'
 import { entryDate, entryNumber } from '@prayertools/shared/schedule'
 import { addDays, todayIn } from '@prayertools/shared/dates'
@@ -356,14 +356,14 @@ async function takeUpdate() {
   if (!compare.lib) return
   await $fetch('/api/pt/content/take-update', { method: 'POST', body: { siteLibraryId: compare.lib.siteLibraryId } })
   compare.open = false
-  toast.ok('Updated to the latest version', 'Your edits to this prayer guide were replaced.')
+  toast.ok('Updated to the latest version', 'Your edits to this library were replaced.')
   await refresh()
   await loadEntries()
 }
 
 function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neutral', icon: string } {
-  if (l.follows) return { label: 'Ready-made guide', color: 'info', icon: 'i-lucide-book-open' }
-  if (l.libraryId) return { label: `Your edited copy of a guide (v${l.frozenVersion})`, color: 'warning', icon: 'i-lucide-git-branch' }
+  if (l.follows) return { label: 'Ready-made library', color: 'info', icon: 'i-lucide-book-open' }
+  if (l.libraryId) return { label: `Your edited copy of a library (v${l.frozenVersion})`, color: 'warning', icon: 'i-lucide-git-branch' }
   return { label: 'Written by your team', color: 'neutral', icon: 'i-lucide-pencil-line' }
 }
 </script>
@@ -426,15 +426,15 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
             class="size-8 text-(--ui-primary)"
           />
           <h2 class="text-lg font-semibold">
-            Use a ready-made prayer guide
+            Use a ready-made library
           </h2>
           <p class="text-sm text-(--ui-text-muted)">
-            Choose a guide someone has already written, with one prayer for every {{ unit }} (for example a 30-day Ramadan guide). You can still change any {{ unit }}.
+            Choose a library someone has already written, with one prayer for every {{ unit }} (for example a 30-day Ramadan library). You can still change any {{ unit }}.
           </p>
           <UButton
             variant="soft"
             icon="i-lucide-library"
-            label="Browse prayer guides"
+            label="Browse libraries"
             @click="catalogOpen = true"
           />
         </UCard>
@@ -534,6 +534,72 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
       </UCard>
 
       <div class="space-y-4 min-w-0">
+        <UCard v-if="can('pt.content.write')">
+          <template #header>
+            <h2 class="font-semibold flex items-center gap-1.5">
+              Libraries shown every {{ unit }}
+              <InfoTip text="Most campaigns need one. Add more to combine, say, a daily focus with a scripture reading; they appear in this order." />
+            </h2>
+          </template>
+          <ul class="divide-y divide-(--ui-border)">
+            <li
+              v-for="(l, i) in libraries"
+              :key="l.siteLibraryId"
+              class="flex flex-wrap items-center gap-2 py-2 first:pt-0 last:pb-0"
+            >
+              <div class="min-w-0">
+                <p class="text-sm font-medium">
+                  {{ l.title }}
+                </p>
+                <p class="text-xs text-(--ui-text-muted)">
+                  {{ sourceBadge(l).label }} · {{ ptPlural(l.entryCount, unit, `${unit}s`) }}<template v-if="l.credit">
+                    · {{ l.credit }}
+                  </template><template v-if="l.missingLanguages.length">
+                    · not complete in {{ l.missingLanguages.map(langName).join(', ') }}
+                  </template>
+                </p>
+              </div>
+              <div class="ms-auto flex shrink-0">
+                <UButton
+                  v-if="libraries.length > 1"
+                  icon="i-lucide-arrow-up"
+                  size="xs"
+                  variant="ghost"
+                  color="neutral"
+                  aria-label="Show earlier"
+                  :disabled="i === 0"
+                  @click="move(l, -1)"
+                />
+                <UButton
+                  v-if="libraries.length > 1"
+                  icon="i-lucide-arrow-down"
+                  size="xs"
+                  variant="ghost"
+                  color="neutral"
+                  aria-label="Show later"
+                  :disabled="i === libraries.length - 1"
+                  @click="move(l, 1)"
+                />
+                <UButton
+                  icon="i-lucide-trash-2"
+                  size="xs"
+                  variant="ghost"
+                  color="error"
+                  aria-label="Remove from campaign"
+                  @click="removing = l"
+                />
+              </div>
+            </li>
+          </ul>
+          <template #footer>
+            <UButton
+              variant="soft"
+              icon="i-lucide-plus"
+              label="Add a library"
+              @click="catalogOpen = true"
+            />
+          </template>
+        </UCard>
         <UCard :ui="{ body: 'space-y-4' }">
           <div class="flex items-center gap-2 sm:gap-4">
             <UButton
@@ -622,7 +688,7 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
                   v-if="libraries.length > 1"
                   class="text-xs text-(--ui-text-muted)"
                 >
-                  Section {{ i + 1 }} of {{ libraries.length }}
+                  Library {{ i + 1 }} of {{ libraries.length }}
                 </p>
                 <h3 class="font-semibold">
                   {{ l.title }}
@@ -678,7 +744,7 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
               color="info"
               variant="subtle"
               icon="i-lucide-sparkle"
-              :title="`A newer version of this prayer guide is available (version ${l.latestVersion}).`"
+              :title="`A newer version of this library is available (version ${l.latestVersion}).`"
               :actions="[{ label: 'Compare', variant: 'soft', onClick: () => openCompare(l) }]"
             />
             <UAlert
@@ -705,8 +771,8 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
                 color="info"
                 variant="subtle"
                 icon="i-lucide-git-branch"
-                title="Saving gives your site its own copy of this prayer guide."
-                description="After that, updates to the guide don't reach your site unless you choose to take them."
+                title="Saving gives your site its own copy of this library."
+                description="After that, updates to the library don't reach your site unless you choose to take them."
               />
               <PtRichEditor
                 v-model="draft"
@@ -764,88 +830,13 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
             </div>
           </template>
         </UCard>
-
-        <UCard v-if="can('pt.content.write') && libraries.length > 1">
-          <template #header>
-            <h2 class="font-semibold">
-              Sections shown every {{ unit }}
-            </h2>
-            <p class="text-sm text-(--ui-text-muted)">
-              Most campaigns need one. Add more to combine, say, a daily focus with a scripture reading; they appear in this order.
-            </p>
-          </template>
-          <ul class="divide-y divide-(--ui-border)">
-            <li
-              v-for="(l, i) in libraries"
-              :key="l.siteLibraryId"
-              class="flex flex-wrap items-center gap-2 py-2 first:pt-0 last:pb-0"
-            >
-              <div class="min-w-0">
-                <p class="text-sm font-medium">
-                  {{ l.title }}
-                </p>
-                <p class="text-xs text-(--ui-text-muted)">
-                  {{ sourceBadge(l).label }} · {{ ptPlural(l.entryCount, unit, `${unit}s`) }}<template v-if="l.credit">
-                    · {{ l.credit }}
-                  </template><template v-if="l.missingLanguages.length">
-                    · not complete in {{ l.missingLanguages.map(langName).join(', ') }}
-                  </template>
-                </p>
-              </div>
-              <div class="ms-auto flex shrink-0">
-                <UButton
-                  icon="i-lucide-arrow-up"
-                  size="xs"
-                  variant="ghost"
-                  color="neutral"
-                  aria-label="Show earlier"
-                  :disabled="i === 0"
-                  @click="move(l, -1)"
-                />
-                <UButton
-                  icon="i-lucide-arrow-down"
-                  size="xs"
-                  variant="ghost"
-                  color="neutral"
-                  aria-label="Show later"
-                  :disabled="i === libraries.length - 1"
-                  @click="move(l, 1)"
-                />
-                <UButton
-                  icon="i-lucide-trash-2"
-                  size="xs"
-                  variant="ghost"
-                  color="error"
-                  aria-label="Remove from campaign"
-                  @click="removing = l"
-                />
-              </div>
-            </li>
-          </ul>
-          <template #footer>
-            <UButton
-              variant="soft"
-              icon="i-lucide-plus"
-              label="Add a section"
-              @click="catalogOpen = true"
-            />
-          </template>
-        </UCard>
-        <div v-else-if="can('pt.content.write')">
-          <UButton
-            variant="soft"
-            icon="i-lucide-plus"
-            label="Add a section"
-            @click="catalogOpen = true"
-          />
-        </div>
       </div>
     </div>
 
     <USlideover
       v-model:open="catalogOpen"
-      title="Add prayer content"
-      description="A prayer guide (also called a library) is a ready-made set of prayers, one for each day or week. Your site follows it, so fixes and new translations arrive automatically until you change a day."
+      title="Add a library"
+      description="A library is a ready-made set of prayers, one for each day or week. Your site follows it, so fixes and new translations arrive automatically until you change a day."
       :ui="{ content: 'sm:max-w-3xl' }"
     >
       <template #body>
@@ -872,7 +863,7 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
                 <UInput
                   v-model="ownTitle"
                   :placeholder="defaultTitle"
-                  aria-label="Section name"
+                  aria-label="Library name"
                   class="w-full max-w-sm"
                 />
               </div>
@@ -913,7 +904,7 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
     <UModal
       v-model:open="removeOpen"
       :title="`Remove ${removing?.title}?`"
-      :description="removing?.follows ? 'The prayer guide stays in the catalog; you can add it again later.' : 'It is removed from this campaign.'"
+      :description="removing?.follows ? 'The library stays in the catalog; you can add it again later.' : 'It is removed from this campaign.'"
     >
       <template #footer>
         <div class="flex gap-2">
@@ -948,7 +939,7 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
           </div>
           <div class="rounded-lg border border-(--ui-primary)/40 p-4">
             <h3 class="text-sm font-semibold text-(--ui-primary) mb-2">
-              Latest version of the guide
+              Latest version of the library
             </h3>
             <PtContentView :doc="compare.library" />
           </div>
@@ -961,7 +952,7 @@ function sourceBadge(l: Lib): { label: string, color: 'info' | 'warning' | 'neut
               name="i-lucide-triangle-alert"
               class="size-4 shrink-0 text-(--ui-warning)"
             />
-            Taking the update replaces every edit you made to this prayer guide.
+            Taking the update replaces every edit you made to this library.
           </p>
           <UButton
             v-if="can('pt.content.write')"

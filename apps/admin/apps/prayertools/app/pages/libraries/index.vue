@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Libraries: your own (usable on all your sites, private until shared), those
-// shared with you, and the catalog of published ones.
+// My Libraries: your own (usable on all your sites, private until shared) and
+// those shared with you. The catalog is browsed from a campaign's prayer content.
 definePageMeta({ middleware: 'auth', tenantExempt: true })
 
 interface Library { id: string, title: string, description: string | null, cadence: string, entry_count: number, languages: string[], visibility: string, share_status: string | null, published_version: number, updated_at: string, platform: boolean, role: 'owner' | 'editor' | 'viewer' | null, owner_name: string | null }
@@ -30,10 +30,10 @@ async function create() {
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-2xl font-semibold">
-            Libraries
+            My Libraries
           </h1>
           <p class="text-sm text-(--ui-text-muted)">
-            Reusable prayer content. Your libraries can be used on any of your sites.
+            Prayer content you write once and reuse on any of your sites.
           </p>
         </div>
         <UButton
@@ -108,13 +108,6 @@ async function create() {
             </p>
           </NuxtLink>
         </div>
-      </section>
-
-      <section class="space-y-3">
-        <h2 class="font-semibold">
-          Catalog
-        </h2>
-        <PtLibraryCatalog @use="(id) => navigateTo(`/libraries/${id}`)" />
       </section>
 
       <UModal
