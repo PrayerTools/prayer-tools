@@ -3,16 +3,15 @@
 // that identity, as the web's sign-in does (by the identity, else by its
 // verified address, else a new account), and moves the phone's anonymous
 // account into it (`joinAppAccount`). The phone's credential then acts for
-// that account.
+// that account, and the identity is linked to it as on the web, so the same
+// login also works on My prayer.
 //
-// The app reaches only prayer: subscriptions, prayer times and prayers. So
-// an account with admin access the identity isn't linked to yet is signed
-// into here without linking the identity, which would let the same Google
-// or Apple login open the admin app; the web asks such an account to confirm
-// by email first. Every other account gets the identity linked, as on the
-// web, so the same login also works on My prayer.
-import { accountForIdentity } from '@prayertools/shared/accounts'
-import { joinAppAccount } from '@prayertools/shared/app-sign-in'
+// Refused, with nothing on the phone moved (`appSignIn`):
+// - 403 `confirm_on_web`: an account with admin access this login isn't
+//   linked to yet. The web confirms by email before linking, so the app
+//   sends the person there to sign in once.
+// - 409 `signed_in_elsewhere`: the phone already acts for another account.
+import { appSignIn } from '@prayertools/shared/app-sign-in'
 import { useDb } from '../../../../utils/db'
 import { limit, readJson, str } from '../../../../utils/request'
 import { requireDevice } from '../../../../utils/app-api'
@@ -30,8 +29,9 @@ export default defineEventHandler(async (event) => {
   if (!profile) throw createError({ statusCode: 401, statusMessage: 'Sign-in not accepted' })
   const db = useDb()
   const language = await db.selectFrom('pt_user_device').select('language').where('id', '=', device.deviceId).executeTakeFirst()
-  const { account } = await accountForIdentity(db, body.provider, profile, language?.language ?? null)
-  await joinAppAccount(db, device.userId, account)
+  const { account, refused } = await appSignIn(db, device.userId, body.provider, profile, language?.language ?? null)
+  if (refused === 'confirm_on_web') throw createError({ statusCode: 403, statusMessage: refused })
+  if (refused) throw createError({ statusCode: 409, statusMessage: refused })
   await syncAccountEverywhere(account.id)
   return {
     intercessor_id: account.id,

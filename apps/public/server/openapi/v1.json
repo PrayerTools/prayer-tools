@@ -109,7 +109,7 @@
         "tags": ["Devices"],
         "operationId": "signInDevice",
         "summary": "Sign in with Google or Apple",
-        "description": "Signs the device's person in with the ID token from Google's or Apple's own sign-in sheet on the device. The account is found as the web's sign-in finds it: by the identity, else by its verified email address, else a new account. Everything on the device's anonymous account (subscriptions, commitments, prayers and totals) moves into it; where the account already has an app subscription on a site, the device's commitments join it. The credential then acts for that account, and the anonymous account is deleted. The identity is linked to the account, as on the web, unless the account has admin access, which this API never grants. The account's name and email go on its contact on each of its sites. Google tokens must be issued to the server's Google client id or one of the app's; Apple tokens to the app's bundle id.",
+        "description": "Signs the device's person in with the ID token from Google's or Apple's own sign-in sheet on the device. The account is found as the web's sign-in finds it: by the identity, else by its verified email address, else a new account. Everything on the device's anonymous account (subscriptions, commitments, prayers and totals) moves into it; where the account already has an app subscription on a site, the device's commitments join it. The credential then acts for that account, and the anonymous account is deleted once nothing is left on it; a sign-in that fails partway can be repeated, and moves the rest. The identity is linked to the account, as on the web. An account with admin access that the identity isn't linked to yet is refused (403 `confirm_on_web`): the person signs in once on the website, which confirms by email and links the identity, and then here. A device that already acts for another account is refused (409 `signed_in_elsewhere`). Nothing on the device moves when it is refused. The account's name and email go on its contact on each of its sites. Google tokens must be issued to the server's Google client id or one of the app's; Apple tokens to the app's bundle id.",
         "security": [{ "device": [] }],
         "requestBody": {
           "required": true,
@@ -146,6 +146,8 @@
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
           "401": { "description": "No credential, or the ID token wasn't accepted (expired, wrong audience, or an unverified email address).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "403": { "description": "`statusMessage` `confirm_on_web`: the account has admin access and this identity isn't linked to it yet. Sign in once on the website (`/my` on the platform host) with the same login, then again here.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "409": { "description": "`statusMessage` `signed_in_elsewhere`: the device already acts for another account.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
           "429": { "$ref": "#/components/responses/TooManyRequests" }
         }
       }
@@ -978,7 +980,7 @@
           },
           "past": {
             "type": "array",
-            "description": "Campaigns on this site that are behind the person: ones they have prayer times in or have prayed in, other than the site's current campaign and those not ended that they still have prayer times in. Includes campaigns they left. The same list as the web's My prayer \"Past\".",
+            "description": "Campaigns on this site that are behind the person: ones they have prayer times in or have prayed in, other than the site's current campaign and those not ended that they still have prayer times in. Includes campaigns they left and prayed in; one they left without praying in isn't listed. An ended campaign they still have prayer times in is in both `campaigns` (its status says it ended) and here (with its totals). The same list as the web's My prayer \"Past\".",
             "items": {
               "type": "object",
               "required": ["id", "slug", "name", "status", "prayers", "minutes"],

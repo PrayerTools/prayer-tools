@@ -31,7 +31,9 @@ export default defineEventHandler(async (event) => {
       const used = new Set(commitments.map(c => c.campaign_id))
       // As My prayer counts them: the site's current campaign and any not
       // ended that the person has prayer times in are current; the rest
-      // they have been part of are past.
+      // they have been part of are past. An ended campaign they still have
+      // prayer times in is in both lists on purpose: `campaigns` tells the
+      // app it ended (and to celebrate it), `past` carries its totals.
       const current = pickCurrentCampaign(campaigns)
       const currentIds = new Set(campaigns.filter(c => used.has(c.id) && campaignStatus(c) !== 'ended').map(c => c.id))
       if (current && current.state !== 'between') currentIds.add(current.campaign.id)

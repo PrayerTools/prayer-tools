@@ -7,9 +7,32 @@
 import { sql } from 'kysely'
 import type { Db, Tx } from './db/scope'
 import { withOrg, withPerson } from './db/scope'
-import type { Account } from './accounts'
-import { linkContactToAccount } from './accounts'
+import type { Account, IdentityProfile } from './accounts'
+import { accountForIdentity, linkContactToAccount } from './accounts'
 import { upsertContact } from './crm'
+
+// Why a sign-in was turned down, as `POST /v1/devices/me/identity` says it:
+// - `signed_in_elsewhere`: the phone already acts for another account. What
+//   switching accounts does is the sign-out card's to decide.
+// - `confirm_on_web`: the account has admin access and this login isn't
+//   linked to it yet. The web confirms that by email before linking; the
+//   person signs in there once, then the app finds the account by the link.
+export type AppSignInRefusal = 'signed_in_elsewhere' | 'confirm_on_web'
+
+export type AppSignIn = { account: Account, refused: null } | { account: null, refused: AppSignInRefusal }
+
+// Signs the phone acting for `deviceUserId` in with a provider identity: the
+// account is found as on the web (`accountForIdentity`), and the phone's
+// anonymous account joins it. Nothing on the phone moves when it is refused.
+export async function appSignIn(db: Db, deviceUserId: string, provider: 'google' | 'apple', profile: IdentityProfile, language: string | null): Promise<AppSignIn> {
+  const { account, confirm } = await accountForIdentity(db, provider, profile, language)
+  if (account.id === deviceUserId) return { account, refused: null }
+  if (confirm) return { account: null, refused: 'confirm_on_web' }
+  const device = await db.selectFrom('users').select('email').where('id', '=', deviceUserId).executeTakeFirst()
+  if (device?.email) return { account: null, refused: 'signed_in_elsewhere' }
+  await joinAppAccount(db, deviceUserId, account)
+  return { account, refused: null }
+}
 
 // Moves the phone's anonymous account `fromUserId` into `account`: its app
 // subscriptions with their prayer times, prayers and totals, and its
@@ -18,10 +41,31 @@ import { upsertContact } from './crm'
 // account's own web subscriptions stay as they are. The anonymous account is
 // then deleted. Does nothing when the phone already acts for `account`, or
 // when `fromUserId` has an email (it isn't a phone's anonymous account).
+//
+// One site per transaction means this can't be atomic, so it can be resumed:
+// a site that fails stops it with the phone still on its anonymous account
+// and the moved sites already in `account`, and signing in again moves the
+// rest. The anonymous account is deleted only once nothing is left on it, so
+// its cascade never takes a subscription with it.
 export async function joinAppAccount(db: Db, fromUserId: string, account: Account): Promise<void> {
   if (fromUserId === account.id) return
   const from = await db.selectFrom('users').select(['id', 'email']).where('id', '=', fromUserId).executeTakeFirst()
   if (!from || from.email) return
+  await moveAppSubscriptions(db, fromUserId, account)
+  await db.updateTable('pt_user_device').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
+  // A site the phone joined while the first pass ran, before the device
+  // acted for the account.
+  await moveAppSubscriptions(db, fromUserId, account)
+  await withPerson(db, fromUserId, tx => tx
+    .deleteFrom('users')
+    .where('id', '=', fromUserId)
+    .where('email', 'is', null)
+    .where(eb => eb.not(eb.exists(eb.selectFrom('pt_subscription').select('id').where('user_id', '=', fromUserId))))
+    .execute())
+}
+
+// Each of `fromUserId`'s subscriptions into `account`, one site at a time.
+async function moveAppSubscriptions(db: Db, fromUserId: string, account: Account): Promise<void> {
   const subs = await withPerson(db, fromUserId, tx => tx
     .selectFrom('pt_subscription')
     .select(['id', 'org_id'])
@@ -30,8 +74,6 @@ export async function joinAppAccount(db: Db, fromUserId: string, account: Accoun
   for (const s of subs) {
     await withOrg(db, s.org_id, tx => moveAppSubscription(tx, s.id, fromUserId, account))
   }
-  await db.updateTable('pt_user_device').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
-  await db.deleteFrom('users').where('id', '=', fromUserId).where('email', 'is', null).execute()
 }
 
 // Inside the site's org: subscription `subId` of `fromUserId` becomes the
