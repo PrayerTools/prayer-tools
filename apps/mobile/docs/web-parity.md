@@ -5,172 +5,178 @@ This compares what an intercessor sees and does on the Prayer.Tools website
 champion settings that change what intercessors get. It was checked against
 the code on 2026-12-10. Each table covers one area. **Web** and **App** say
 where each side does the feature; paths are relative to the repo root, and app
-paths are under `apps/mobile/lib/`. **Status** is one of: Same; Different (the
-cell says how); Missing in app; App only; Planned (card), meaning a backlog card
-exists; or Decided, meaning a choice already made in discovery (see
-`apps/mobile/docs/data-layer.md`). Gaps that are neither planned nor decided are
-listed under "Questions to work through" at the end.
+paths are under `apps/mobile/lib/`. **Status** is one of:
+
+- 🟢 Same
+- 🟡 Different (the cell says how)
+- 🔴 Missing in app
+- 🔵 App only
+- 🟣 Planned (card), meaning a backlog card exists
+- ⚪ Decided, meaning a choice already made in discovery (see
+  `apps/mobile/docs/data-layer.md`)
+
+Gaps that are neither planned nor decided are listed under "Questions to work through" at the end.
 
 ## Landing page
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Hero: campaign name, subtitle, image, credit | `CampaignHero.vue`, `LandingView.vue` | `_Hero` in `screens/campaign_details_screen.dart` | Same |
-| Brand colour and site logo | `SiteShell.vue` | `theme/campaign_theme.dart`, `components/misc/campaign_image.dart` | Same |
-| Sections in the champion's order, hidden ones left out | `page.sections` (`shared/view.ts`) | `_landingCards` follows `sections` | Same |
-| Why and About text | `LandingView.vue` | `_HtmlCard` | Same |
-| Goal: progress, "Day 8 of 10", praying now, signed up since | `GoalProgress.vue`, `GoalCalendar.vue` | `_GoalCard` | Different: no per-day goal calendar, and the people count shows even when the site turns it off (Q1) |
-| Stories (read) | stories section | `_StoriesCard` | Same |
-| Share a story | `StoryForm.vue`, `server/api/story.post.ts` | none | Missing in app (Q9) |
-| How it works | `how` section | `_HowCard` | Same |
-| Today's prayer preview | `today` section | `_TodayCard` | Same |
-| Custom sections | image, video, button | `_CustomCard`: image and button | Different: video not shown (`CustomSection` has no video field) |
-| Contact the champion | `ContactView.vue`, `server/api/contact.post.ts` | `_LinkCard` opens `<site>/contact` in the browser | Different: opens the website |
-| Side campaign cards | `page.side` | `_SideCampaignsCard` | Same |
-| About page (about, praying together) | `AboutView.vue` | About tab, plus an "About Prayer.Tools" card | Same |
-| Champion's own wording (renamed section titles, sign-up button text) | `st()` reads `site.strings` (`app/composables/useSite.ts`) | the app's own strings | Different: the champion's wording is ignored (Q2) |
-| Page language | `/<lang>/…` path, `LanguageSwitcher.vue` | `/api/view` fetched without a language (`data/api/api_repositories.dart` `_landing`) | Different: always the site's default language (Q3) |
-| Stats page | `StatsView.vue`, `StatsGrid.vue` | none | Missing in app |
-| 24/7 coverage page | `CoverageView.vue` | none | Planned (card): 24/7 sign-up (D29) |
-| The site's past campaigns (footer) | `SiteShell.vue` `footer.past` | Settings → Past campaigns lists only the person's own | Different |
-| Browse campaigns across sites | no public directory page | Campaigns tab from `/v1/directory` | App only |
-| Ended campaign: thanks, results | `BetweenView.vue` | `_betweenCards` | Same |
-| Ended campaign: champion's call to action, "keep praying in X", read the prayer guide | `page.next`, `page.hasGuide` | not read (`models/campaign_detail.dart` `BetweenPage`) | Different: not shown (Q4) |
-| Ended campaign: next run of the series | `page.again` | `_againCampaign` card | Same |
-| Notify me when it runs again | `NotifyForm.vue`, `server/api/notify.post.ts` (email) | `_LinkCard` opens `<site>/<campaign>/notify` | Different: opens the website and asks for an email (Q8) |
-| Report a campaign | no web page; `/v1/sites/<slug>/report` exists for the app | none | Planned (card) |
+| Hero: campaign name, subtitle, image, credit | `CampaignHero.vue`, `LandingView.vue` | `_Hero` in `screens/campaign_details_screen.dart` | 🟢 Same |
+| Brand colour and site logo | `SiteShell.vue` | `theme/campaign_theme.dart`, `components/misc/campaign_image.dart` | 🟢 Same |
+| Sections in the champion's order, hidden ones left out | `page.sections` (`shared/view.ts`) | `_landingCards` follows `sections` | 🟢 Same |
+| Why and About text | `LandingView.vue` | `_HtmlCard` | 🟢 Same |
+| Goal: progress, "Day 8 of 10", praying now, signed up since | `GoalProgress.vue`, `GoalCalendar.vue` | `_GoalCard` | 🟡 Different: no per-day goal calendar, and the people count shows even when the site turns it off (Q1) |
+| Stories (read) | stories section | `_StoriesCard` | 🟢 Same |
+| Share a story | `StoryForm.vue`, `server/api/story.post.ts` | none | 🔴 Missing in app (Q9) |
+| How it works | `how` section | `_HowCard` | 🟢 Same |
+| Today's prayer preview | `today` section | `_TodayCard` | 🟢 Same |
+| Custom sections | image, video, button | `_CustomCard`: image and button | 🟡 Different: video not shown (`CustomSection` has no video field) |
+| Contact the champion | `ContactView.vue`, `server/api/contact.post.ts` | `_LinkCard` opens `<site>/contact` in the browser | 🟡 Different: opens the website |
+| Side campaign cards | `page.side` | `_SideCampaignsCard` | 🟢 Same |
+| About page (about, praying together) | `AboutView.vue` | About tab, plus an "About Prayer.Tools" card | 🟢 Same |
+| Champion's own wording (renamed section titles, sign-up button text) | `st()` reads `site.strings` (`app/composables/useSite.ts`) | the app's own strings | 🟡 Different: the champion's wording is ignored (Q2) |
+| Page language | `/<lang>/…` path, `LanguageSwitcher.vue` | `/api/view` fetched without a language (`data/api/api_repositories.dart` `_landing`) | 🟡 Different: always the site's default language (Q3) |
+| Stats page | `StatsView.vue`, `StatsGrid.vue` | none | 🔴 Missing in app |
+| 24/7 coverage page | `CoverageView.vue` | none | 🟣 Planned (card): 24/7 sign-up (D29) |
+| The site's past campaigns (footer) | `SiteShell.vue` `footer.past` | Settings → Past campaigns lists only the person's own | 🟡 Different |
+| Browse campaigns across sites | no public directory page | Campaigns tab from `/v1/directory` | 🔵 App only |
+| Ended campaign: thanks, results | `BetweenView.vue` | `_betweenCards` | 🟢 Same |
+| Ended campaign: champion's call to action, "keep praying in X", read the prayer guide | `page.next`, `page.hasGuide` | not read (`models/campaign_detail.dart` `BetweenPage`) | 🟡 Different: not shown (Q4) |
+| Ended campaign: next run of the series | `page.again` | `_againCampaign` card | 🟢 Same |
+| Notify me when it runs again | `NotifyForm.vue`, `server/api/notify.post.ts` (email) | `_LinkCard` opens `<site>/<campaign>/notify` | 🟡 Different: opens the website and asks for an email (Q8) |
+| Report a campaign | no web page; `/v1/sites/<slug>/report` exists for the app | none | 🟣 Planned (card) |
 
 ## Sign-up
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Where it starts | form on the landing page and `/signup` (`SignupForm.vue`) | Follow → prayer-time sheet; onboarding's last step (D29) | Different: no name or email |
-| Name and email | required | none: anonymous device account (D4, D14) | Decided |
-| Daily or weekly times, up to 10 in one sign-up | `CommitmentFields.vue` | `components/reminders/prayer_time_form.dart` (`kMaxTimesPerSignup`) | Same |
-| Monthly: the 1st, the 15th, or the first of a weekday | `CommitmentFields.vue` | `prayer_time_form.dart` | Same |
-| How long (required, optional or hidden; options; default) | `CommitmentFields.vue` | `prayer_time_form.dart` | Same |
-| Time zone | `signup.timezone` | `TimezoneField`, device zone by default | Same |
-| Personal-start campaign: one time | server keeps one commitment | D24 | Same |
-| 24/7 slot picker and specific dates | `SignupForm.vue` with `/api/coverage.json` | plain daily/weekly form | Planned (card): 24/7 sign-up (D29) |
-| Sign-up questions | `form.fields` | none | Planned (card) |
-| Consents: site updates, Prayer.Tools news, the site's own options | `SignupForm.vue` consent fieldset | none | Planned (card) |
-| Email verification | `verificationEmail`, check-email prompts | none needed | Different: nothing to verify |
-| Google or Apple at sign-up | `SignInButtons.vue` in the form | Settings → Account, merges the phone into the account | Decided |
-| Bot check | Turnstile | none | Planned (card): App Attest |
-| Referral (`?r=`) credited to the sharer | `server/api/signup.post.ts` `referral` | `PUT /v1/…/subscription` sent without `referral` (`state/subscribed_campaigns.dart`) | Missing in app (Q6) |
-| Joining a side campaign when already signed up | confirm by email (`addTimesEmail`) | follows at once | Different: no confirmation step |
-| Share prompt after signing up | `SharePrompt.vue` | none | Planned (card) |
-| Sign-ups closed on an ended campaign | `signup.closed` | no Follow on an ended campaign (D29) | Same |
-| Prayer language | the site language at sign-up, one per site | per campaign, "Same as app" by default (D13) | Different: the server still holds one language per site (data-layer "Known gaps") |
+| Where it starts | form on the landing page and `/signup` (`SignupForm.vue`) | Follow → prayer-time sheet; onboarding's last step (D29) | 🟡 Different: no name or email |
+| Name and email | required | none: anonymous device account (D4, D14) | ⚪ Decided |
+| Daily or weekly times, up to 10 in one sign-up | `CommitmentFields.vue` | `components/reminders/prayer_time_form.dart` (`kMaxTimesPerSignup`) | 🟢 Same |
+| Monthly: the 1st, the 15th, or the first of a weekday | `CommitmentFields.vue` | `prayer_time_form.dart` | 🟢 Same |
+| How long (required, optional or hidden; options; default) | `CommitmentFields.vue` | `prayer_time_form.dart` | 🟢 Same |
+| Time zone | `signup.timezone` | `TimezoneField`, device zone by default | 🟢 Same |
+| Personal-start campaign: one time | server keeps one commitment | D24 | 🟢 Same |
+| 24/7 slot picker and specific dates | `SignupForm.vue` with `/api/coverage.json` | plain daily/weekly form | 🟣 Planned (card): 24/7 sign-up (D29) |
+| Sign-up questions | `form.fields` | none | 🟣 Planned (card) |
+| Consents: site updates, Prayer.Tools news, the site's own options | `SignupForm.vue` consent fieldset | none | 🟣 Planned (card) |
+| Email verification | `verificationEmail`, check-email prompts | none needed | 🟡 Different: nothing to verify |
+| Google or Apple at sign-up | `SignInButtons.vue` in the form | Settings → Account, merges the phone into the account | ⚪ Decided |
+| Bot check | Turnstile | none | 🟣 Planned (card): App Attest |
+| Referral (`?r=`) credited to the sharer | `server/api/signup.post.ts` `referral` | `PUT /v1/…/subscription` sent without `referral` (`state/subscribed_campaigns.dart`) | 🔴 Missing in app (Q6) |
+| Joining a side campaign when already signed up | confirm by email (`addTimesEmail`) | follows at once | 🟡 Different: no confirmation step |
+| Share prompt after signing up | `SharePrompt.vue` | none | 🟣 Planned (card) |
+| Sign-ups closed on an ended campaign | `signup.closed` | no Follow on an ended campaign (D29) | 🟢 Same |
+| Prayer language | the site language at sign-up, one per site | per campaign, "Same as app" by default (D13) | 🟡 Different: the server still holds one language per site (data-layer "Known gaps") |
 
 ## Prayer
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| The day's prayer | `PrayView.vue` | `components/prayer_content/prayer_session_view.dart` | Same |
-| Moving between days | previous / next buttons | day bar, calendar sheet, list of days | Different: the app adds the calendar and list |
-| Personal-start: a day at a time, next opens tomorrow | `/api/pray/position` | `EntryProgress`, D28 | Same |
-| Campaign not started yet | `NotStartedView.vue` | `campaign_not_started_view.dart` | Same |
-| Amen | `server/api/pray/amen.post.ts` | `/v1/sites/<slug>/amen` through the outbox | Same (the app also queues it offline) |
-| After Amen | "Thank you" and a next-day button | thank-you verse modal (`prayer_thank_you_modal.dart`) | Different |
-| Praying now | shown only when `settings.showPrayingNow` | `PrayingNowBanner` from the `/v1` ping response, which ignores the setting | Different (Q1) |
-| Prayer timer | `PrayTimer.vue`: countdown from the person's duration, chime at the end | none | Missing in app (Q7) |
-| Praying as a group | `server/api/pray/group.post.ts` | none | Missing in app (Q7) |
-| Session pings | 30 s, 60 s, then every minute | online only (D20) | Same |
-| Offline prayer (today plus 7 days stored) | none | D8, D26 | App only |
-| Share prompt after the 3rd and 7th Amen | `PrayView.vue` `amen()` | none | Planned (card) |
-| Prayer history | on the server | on the device (D9) | Planned (card): `/v1` prayer history |
+| The day's prayer | `PrayView.vue` | `components/prayer_content/prayer_session_view.dart` | 🟢 Same |
+| Moving between days | previous / next buttons | day bar, calendar sheet, list of days | 🟡 Different: the app adds the calendar and list |
+| Personal-start: a day at a time, next opens tomorrow | `/api/pray/position` | `EntryProgress`, D28 | 🟢 Same |
+| Campaign not started yet | `NotStartedView.vue` | `campaign_not_started_view.dart` | 🟢 Same |
+| Amen | `server/api/pray/amen.post.ts` | `/v1/sites/<slug>/amen` through the outbox | 🟢 Same (the app also queues it offline) |
+| After Amen | "Thank you" and a next-day button | thank-you verse modal (`prayer_thank_you_modal.dart`) | 🟡 Different |
+| Praying now | shown only when `settings.showPrayingNow` | `PrayingNowBanner` from the `/v1` ping response, which ignores the setting | 🟡 Different (Q1) |
+| Prayer timer | `PrayTimer.vue`: countdown from the person's duration, chime at the end | none | 🔴 Missing in app (Q7) |
+| Praying as a group | `server/api/pray/group.post.ts` | none | 🔴 Missing in app (Q7) |
+| Session pings | 30 s, 60 s, then every minute | online only (D20) | 🟢 Same |
+| Offline prayer (today plus 7 days stored) | none | D8, D26 | 🔵 App only |
+| Share prompt after the 3rd and 7th Amen | `PrayView.vue` `amen()` | none | 🟣 Planned (card) |
+| Prayer history | on the server | on the device (D9) | 🟣 Planned (card): `/v1` prayer history |
 
 ## Managing prayer times
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| List of prayer times | `ManageView.vue`, `MyView.vue` with `CommitmentList.vue` | Prayer times screen (`screens/prayer_times_screen.dart`, D31) | Same |
-| Add, change, remove a time | `server/api/manage/commitments/*`, `server/api/my/[org]/[sub]/commitments/*` | `/v1/sites/<slug>/commitments` | Same |
-| Pause and resume | `manage.pause` | none; the reminder switch is phone-only (D30) | Decided |
-| Leave a campaign, keeping its history | `manage.leave` | Clear from Home (D19), Remove | Same |
-| Unsubscribe from a site, resubscribe | `server/api/manage/status.post.ts` | leaving a site's last campaign deletes the subscription | Different |
-| Time zone | per site on Manage and My prayer, and per time | per prayer time, the device's by default | Planned (card): time-zone changes |
-| Language | per site | per campaign (D13) | Different |
-| Add to calendar (.ics per time, calendar feed) | `CommitmentList.vue`, `server/routes/ics/[file].get.ts` | none; local notifications instead | Missing in app |
-| Stop all reminders or all emails, on every site | `server/api/my/stop-all.post.ts` | the phone's notification settings | Different |
-| Changes made on the web to an app subscription (after sign-in) | My prayer can pause, unsubscribe, stop all | the pull ignores `unsubscribed`; a paused time silently gets no reminder; the next change sends `resubscribe: true` | Different (Q5) |
-| Ongoing campaign: sign up for more or leave | — | — | Planned (card) |
+| List of prayer times | `ManageView.vue`, `MyView.vue` with `CommitmentList.vue` | Prayer times screen (`screens/prayer_times_screen.dart`, D31) | 🟢 Same |
+| Add, change, remove a time | `server/api/manage/commitments/*`, `server/api/my/[org]/[sub]/commitments/*` | `/v1/sites/<slug>/commitments` | 🟢 Same |
+| Pause and resume | `manage.pause` | none; the reminder switch is phone-only (D30) | ⚪ Decided |
+| Leave a campaign, keeping its history | `manage.leave` | Clear from Home (D19), Remove | 🟢 Same |
+| Unsubscribe from a site, resubscribe | `server/api/manage/status.post.ts` | leaving a site's last campaign deletes the subscription | 🟡 Different |
+| Time zone | per site on Manage and My prayer, and per time | per prayer time, the device's by default | 🟣 Planned (card): time-zone changes |
+| Language | per site | per campaign (D13) | 🟡 Different |
+| Add to calendar (.ics per time, calendar feed) | `CommitmentList.vue`, `server/routes/ics/[file].get.ts` | none; local notifications instead | 🔴 Missing in app |
+| Stop all reminders or all emails, on every site | `server/api/my/stop-all.post.ts` | the phone's notification settings | 🟡 Different |
+| Changes made on the web to an app subscription (after sign-in) | My prayer can pause, unsubscribe, stop all | the pull ignores `unsubscribed`; a paused time silently gets no reminder; the next change sends `resubscribe: true` | 🟡 Different (Q5) |
+| Ongoing campaign: sign up for more or leave | — | — | 🟣 Planned (card) |
 
 ## Account and My prayer
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Sign in by email link | `server/api/my/link.post.ts` | none | Planned (card): email linking by magic link |
-| Sign in with Google or Apple | `server/utils/social-sign-in.ts` | Settings → Account (`components/account/account_section.dart`) | Decided |
-| Sign out | `server/api/my/logout.post.ts` | none | Planned (card), undecided |
-| Account name | editable (`server/api/my/account.post.ts`) | taken from Google or Apple, not editable | Missing in app |
-| Change email | `server/api/my/email.post.ts` | none | Missing in app |
-| Language | site language switcher; the account's email language | one Language setting for app text and prayers (D25) | Decided |
-| App text in the website's 26 interface languages | `i18n/locales/` | `lib/l10n/` → `AppStrings` | Decided |
-| Current campaigns on every site | My prayer, per site | Home: carousel or grid (D32) | Decided |
-| Past campaigns with prayer totals | `my.past` | Settings → Past campaigns (D33) | Decided |
-| News toggles (Prayer.Tools, GO, site updates, the site's own, champion updates) | `MyView.vue` "Emails" | none | Planned (card) |
-| Download my data | `server/api/my/export.get.ts`, `server/api/manage/export.get.ts` | none | Missing in app (Q10) |
-| Delete my account and data | `server/api/my/delete.post.ts`, `server/api/manage/delete.post.ts` | none; `DELETE /v1/devices/me` drops only the credential | Missing in app (Q10) |
-| Sites I manage, start a campaign | `MyView.vue` "managing" | none | Missing in app |
-| Theme | toggle on platform pages (`ThemeToggle.vue`) | System / Light / Dark in Settings | Different |
-| Feedback | `FeedbackWidget.vue` | `components/feedback/feedback_sheet.dart` | Same |
-| "Are you still praying?" | check-in emails (`apps/worker/src/jobs/checkin.ts`) | none; quiet 30 days (100 on monthly) → inactive, the next prayer reactivates (A4) | Different |
+| Sign in by email link | `server/api/my/link.post.ts` | none | 🟣 Planned (card): email linking by magic link |
+| Sign in with Google or Apple | `server/utils/social-sign-in.ts` | Settings → Account (`components/account/account_section.dart`) | ⚪ Decided |
+| Sign out | `server/api/my/logout.post.ts` | none | 🟣 Planned (card), undecided |
+| Account name | editable (`server/api/my/account.post.ts`) | taken from Google or Apple, not editable | 🔴 Missing in app |
+| Change email | `server/api/my/email.post.ts` | none | 🔴 Missing in app |
+| Language | site language switcher; the account's email language | one Language setting for app text and prayers (D25) | ⚪ Decided |
+| App text in the website's 26 interface languages | `i18n/locales/` | `lib/l10n/` → `AppStrings` | ⚪ Decided |
+| Current campaigns on every site | My prayer, per site | Home: carousel or grid (D32) | ⚪ Decided |
+| Past campaigns with prayer totals | `my.past` | Settings → Past campaigns (D33) | ⚪ Decided |
+| News toggles (Prayer.Tools, GO, site updates, the site's own, champion updates) | `MyView.vue` "Emails" | none | 🟣 Planned (card) |
+| Download my data | `server/api/my/export.get.ts`, `server/api/manage/export.get.ts` | none | 🔴 Missing in app (Q10) |
+| Delete my account and data | `server/api/my/delete.post.ts`, `server/api/manage/delete.post.ts` | none; `DELETE /v1/devices/me` drops only the credential | 🔴 Missing in app (Q10) |
+| Sites I manage, start a campaign | `MyView.vue` "managing" | none | 🔴 Missing in app |
+| Theme | toggle on platform pages (`ThemeToggle.vue`) | System / Light / Dark in Settings | 🟡 Different |
+| Feedback | `FeedbackWidget.vue` | `components/feedback/feedback_sheet.dart` | 🟢 Same |
+| "Are you still praying?" | check-in emails (`apps/worker/src/jobs/checkin.ts`) | none; quiet 30 days (100 on monthly) → inactive, the next prayer reactivates (A4) | 🟡 Different |
 
 ## Emails and reminders
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Prayer reminder at the chosen time | `reminderEmail`, worker sweep | local notification (`services/reminders_notifications.dart`) | Different: local, generic text |
-| Reminders for monthly and date-based times | email | none yet (D27) | Planned (card) |
-| The champion's reminder text | `email_text.reminder` in every reminder email | not used | Different (Q2) |
-| Welcome with prayer times and manage link | `welcomeEmail` | none | Different: no email |
-| Thank-you when a campaign ends | `thankYouEmail` with the end message and call to action | celebration screen (D19); push later | Decided; push is Planned (card) |
-| "It runs again" | `runsAgainEmail` | none | Different (Q8) |
-| Restart reminders after going inactive | `restartEmail`, `RestartView.vue` | the next prayer reactivates | Different |
-| Site updates and champion's emails | marketing layer | none | Planned (card): email linking and news |
-| Champion's push announcements | `apps/worker/src/jobs/push-announcement.ts` | the app isn't registered for push | Planned (card): OneSignal |
-| Stop reminders when told to by the server | — | — | Planned (card): silent push |
-| Deep links into the app from links | reminder link `/pray#p=…` credits the prayer | `/:slug/prayer`, `/app/:slug` routes (`router.dart`) | Planned (card): deep links on *.prayer.tools |
+| Prayer reminder at the chosen time | `reminderEmail`, worker sweep | local notification (`services/reminders_notifications.dart`) | 🟡 Different: local, generic text |
+| Reminders for monthly and date-based times | email | none yet (D27) | 🟣 Planned (card) |
+| The champion's reminder text | `email_text.reminder` in every reminder email | not used | 🟡 Different (Q2) |
+| Welcome with prayer times and manage link | `welcomeEmail` | none | 🟡 Different: no email |
+| Thank-you when a campaign ends | `thankYouEmail` with the end message and call to action | celebration screen (D19); push later | ⚪ Decided; push is Planned (card) |
+| "It runs again" | `runsAgainEmail` | none | 🟡 Different (Q8) |
+| Restart reminders after going inactive | `restartEmail`, `RestartView.vue` | the next prayer reactivates | 🟡 Different |
+| Site updates and champion's emails | marketing layer | none | 🟣 Planned (card): email linking and news |
+| Champion's push announcements | `apps/worker/src/jobs/push-announcement.ts` | the app isn't registered for push | 🟣 Planned (card): OneSignal |
+| Stop reminders when told to by the server | — | — | 🟣 Planned (card): silent push |
+| Deep links into the app from links | reminder link `/pray#p=…` credits the prayer | `/:slug/prayer`, `/app/:slug` routes (`router.dart`) | 🟣 Planned (card): deep links on *.prayer.tools |
 
 ## Sharing and giving
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Share button | `ShareButton.vue`: native share or WhatsApp, copy link | `components/misc/share_campaign_modal.dart`: QR code and share sheet, on details and Home cards | Different: QR in the app, no copy-link |
-| Link shared | the site's own URL with `?r=<referral>` (`useSite.ts` `shareUrl`) | `https://prayer.tools/app/<site>~<campaign>` (`config/app_links.dart`), no referral | Different (Q6) |
-| Share message | the champion's per-language message (`site.shareMessage`) | the app's own text | Different (Q2) |
-| Share prompts | after sign-up, 3rd and 7th Amen | none | Planned (card) |
-| Give | `footer.give` → `site.donateUrl` | none | Planned (card) |
+| Share button | `ShareButton.vue`: native share or WhatsApp, copy link | `components/misc/share_campaign_modal.dart`: QR code and share sheet, on details and Home cards | 🟡 Different: QR in the app, no copy-link |
+| Link shared | the site's own URL with `?r=<referral>` (`useSite.ts` `shareUrl`) | `https://prayer.tools/app/<site>~<campaign>` (`config/app_links.dart`), no referral | 🟡 Different (Q6) |
+| Share message | the champion's per-language message (`site.shareMessage`) | the app's own text | 🟡 Different (Q2) |
+| Share prompts | after sign-up, 3rd and 7th Amen | none | 🟣 Planned (card) |
+| Give | `footer.give` → `site.donateUrl` | none | 🟣 Planned (card) |
 
 ## Campaign settings that reach intercessors
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Template (`generic`, `ramadan`, `disaster_4`, `anytime`) | `packages/shared/src/setup.ts` `TEMPLATES` | `Campaign.templateOf` (about title, labels) | Same |
-| Goal and target | `GoalProgress.vue` | `GoalProgressBar` | Same |
-| Cadence: daily, weekly, monthly | entry labels, monthly form | `campaignRunLabel`, monthly form | Same |
-| Start mode: on a date or when the person joins | `start_mode` | D28 | Same |
-| End: a date, a number of days, none | `end_mode` | `campaignWhenLabel` | Same |
-| Durations and default length | `durationRule`, `durations`, `default_duration_min` | prayer-time form | Same |
-| 24/7 slot length | `slot_min` | plain form | Planned (card): 24/7 sign-up |
-| Languages and default language | `pt_site.languages` | per-campaign language for content and lists | Different: pages stay in the default (Q3) |
-| Sign-up questions | `SignupForm.vue` `form.fields` | none | Planned (card) |
-| Consent options | `form.consentOptions` | none | Planned (card) |
-| Branding: colour, logo, hero image, credit | `SiteShell.vue`, `CampaignHero.vue` | `CampaignTheme`, `CampaignImage`, `CreditPopoverButton` | Same |
-| Landing text, order, hidden and custom sections | `LandingView.vue` | `campaign_details_screen.dart` | Different: custom-section video not shown |
-| Champion's wording overrides, share messages, reminder text | `site.strings`, `campaign.share.messages`, `email_text` | not used | Different (Q2) |
-| `show_people_count` | hides the people count | ignored (`_GoalCard`, `campaign_list_card.dart`) | Different (Q1) |
-| `show_praying_now` | hides praying now | ignored on the Pray screen | Different (Q1) |
-| `share_prompts` | `SharePrompt.vue` | none | Planned (card) |
-| `checkins_enabled` | check-in emails | not applicable: app inactivity instead | Different |
-| End message | `BetweenView.vue`, thank-you email | between card | Same |
-| Call to action / hand-on campaign (`cta`, `next-step.ts`) | `BetweenView.vue`, thank-you email | not shown | Different (Q4) |
-| Ending a campaign by hand | `ended_at`, `endCampaign` | pull marks it ended; celebrated, cleared from Home (D19) | Decided |
-| Side campaigns | landing cards, own address | `_SideCampaignsCard` | Same |
-| Relaunch (next run of a series) | `page.again` | between card | Same |
-| Contact form fields | `ContactView.vue` | opens the website | Different |
+| Template (`generic`, `ramadan`, `disaster_4`, `anytime`) | `packages/shared/src/setup.ts` `TEMPLATES` | `Campaign.templateOf` (about title, labels) | 🟢 Same |
+| Goal and target | `GoalProgress.vue` | `GoalProgressBar` | 🟢 Same |
+| Cadence: daily, weekly, monthly | entry labels, monthly form | `campaignRunLabel`, monthly form | 🟢 Same |
+| Start mode: on a date or when the person joins | `start_mode` | D28 | 🟢 Same |
+| End: a date, a number of days, none | `end_mode` | `campaignWhenLabel` | 🟢 Same |
+| Durations and default length | `durationRule`, `durations`, `default_duration_min` | prayer-time form | 🟢 Same |
+| 24/7 slot length | `slot_min` | plain form | 🟣 Planned (card): 24/7 sign-up |
+| Languages and default language | `pt_site.languages` | per-campaign language for content and lists | 🟡 Different: pages stay in the default (Q3) |
+| Sign-up questions | `SignupForm.vue` `form.fields` | none | 🟣 Planned (card) |
+| Consent options | `form.consentOptions` | none | 🟣 Planned (card) |
+| Branding: colour, logo, hero image, credit | `SiteShell.vue`, `CampaignHero.vue` | `CampaignTheme`, `CampaignImage`, `CreditPopoverButton` | 🟢 Same |
+| Landing text, order, hidden and custom sections | `LandingView.vue` | `campaign_details_screen.dart` | 🟡 Different: custom-section video not shown |
+| Champion's wording overrides, share messages, reminder text | `site.strings`, `campaign.share.messages`, `email_text` | not used | 🟡 Different (Q2) |
+| `show_people_count` | hides the people count | ignored (`_GoalCard`, `campaign_list_card.dart`) | 🟡 Different (Q1) |
+| `show_praying_now` | hides praying now | ignored on the Pray screen | 🟡 Different (Q1) |
+| `share_prompts` | `SharePrompt.vue` | none | 🟣 Planned (card) |
+| `checkins_enabled` | check-in emails | not applicable: app inactivity instead | 🟡 Different |
+| End message | `BetweenView.vue`, thank-you email | between card | 🟢 Same |
+| Call to action / hand-on campaign (`cta`, `next-step.ts`) | `BetweenView.vue`, thank-you email | not shown | 🟡 Different (Q4) |
+| Ending a campaign by hand | `ended_at`, `endCampaign` | pull marks it ended; celebrated, cleared from Home (D19) | ⚪ Decided |
+| Side campaigns | landing cards, own address | `_SideCampaignsCard` | 🟢 Same |
+| Relaunch (next run of a series) | `page.again` | between card | 🟢 Same |
+| Contact form fields | `ContactView.vue` | opens the website | 🟡 Different |
 
 ## Questions to work through
 
