@@ -28,6 +28,9 @@ Add a rule here when a design decision is made, and a line to the decision log a
 ## Email
 
 - The audience picker shows one card per campaign, then the update opt-ins, waiting lists and custom consents, and each person is emailed once. "Everyone / current / past campaigns" was confusing.
+- All email settings are one form in the Email page's Settings tab, for site owners: the header and footer card, then who emails come from (from name, address, reply-to, signature), beside a live preview of the welcome email in a chosen site language. Site settings has no Email tab.
+- The header defaults to the logo with the name beside it; the layout cards are logo beside the name, logo above it, logo only, name only. The name in the header defaults to the site name, the logo to the site logo, and the colour is always the site colour.
+- The footer is small print in each site language, shown above the "why you're receiving this" line.
 
 ## Images
 
@@ -44,6 +47,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-11: Email settings move to a Settings tab on the Email page with a live preview; site email headers default to the logo beside the name, with a layout, header name, logo and footer to choose; the colour stays the site's.
 - 2026-12-10: Images page under Site with Library and Archived views and no delete; image panel actions under the fields; the header picker's built-in group is "Built-in images".
 - 2026-12-10: The About page's "Why we pray together" and "Why Prayer.Tools" can be hidden and reworded; the checklist's prayer content items open the content editor.
 - 2026-12-10: Selected sections and parts are the same yellow in the editor and its preview.
