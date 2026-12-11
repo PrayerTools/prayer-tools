@@ -4,6 +4,7 @@ import TextAlign from '@tiptap/extension-text-align'
 import type { EditorCustomHandlers, EditorSuggestionMenuItem, EditorToolbarItem } from '@nuxt/ui'
 import type { MarketingDoc, MarketingVariable } from '../utils/marketing-ui'
 import type { EditorView } from '@tiptap/pm/view'
+import { MarketingImageAlign, marketingTextAlignHandler } from '../utils/marketing-image-align'
 import { getMarketingExtensions, getMarketingImageUpload, getMarketingInserters, marketingFitContent, type MarketingInsert, type MarketingInsertItem, type MarketingInserter } from '../utils/marketing-inserters'
 
 const props = withDefaults(defineProps<{
@@ -62,6 +63,7 @@ const items: EditorToolbarItem[][] = [
 ]
 
 // Images get corner handles to drag them smaller or larger; the chosen width is sent with the email.
+// With an image selected, the Align buttons place it left, centred or right.
 const image = { resize: { enabled: true, alwaysPreserveAspectRatio: true, minWidth: 48 } }
 
 function insert(editor: Editor, key: string) {
@@ -72,6 +74,7 @@ const toast = useToast()
 const inserters = getMarketingInserters()
 const extensions = [
   TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
+  MarketingImageAlign,
   ...getMarketingExtensions().filter(e => e.name !== 'textAlign')
 ]
 const pickerOpen = ref<string | null>(null)
@@ -126,6 +129,7 @@ async function pasteImage(view: EditorView, file: File, upload: NonNullable<type
 type SlashItem = EditorSuggestionMenuItem & { inserterId?: string, itemId?: string, variableKey?: string }
 
 const handlers: EditorCustomHandlers = {
+  textAlign: marketingTextAlignHandler,
   marketingPicker: {
     canExecute: () => !props.disabled,
     execute: (editor: Editor, item?: SlashItem) => {
@@ -302,6 +306,12 @@ function insertContent(editor: Editor, insert: MarketingInsert) {
 /* The stored width may be wider than the editor; the height follows it so the image keeps its shape. */
 .marketing-editor [data-resize-wrapper] img {
   height: auto !important;
+}
+.marketing-editor [data-resize-container]:has(img[data-align="center"]) {
+  justify-content: center;
+}
+.marketing-editor [data-resize-container]:has(img[data-align="right"]) {
+  justify-content: flex-end;
 }
 .marketing-editor [data-resize-container].ProseMirror-selectednode {
   background: transparent;
