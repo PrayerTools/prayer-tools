@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../nav/form_sheet.dart';
 import '../../build_env.dart';
 import '../../services/device_details.dart';
 import '../../services/feedback_client.dart';
@@ -36,14 +37,8 @@ Future<void> showFeedbackSheet(
   final thanks = AppStrings.of(context).feedbackSent;
   final screenshot = await captureScreen();
   if (!context.mounted) return;
-  final sent = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: context.palette.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+  final sent = await showFormSheet<bool>(
+    context,
     builder: (_) => _FeedbackSheet(
       screen: screen,
       screenshot: screenshot,

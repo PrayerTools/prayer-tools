@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../nav/form_sheet.dart';
 import '../../models/campaign.dart';
 import '../../models/prayer_time.dart';
 import '../../services/campaign_names.dart';
@@ -7,7 +8,6 @@ import '../../services/campaign_subscription_flow.dart';
 import '../../state/app_state.dart';
 import '../../state/subscribed_campaigns.dart';
 import '../../strings/app_strings.dart';
-import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/campaign_theme.dart';
 import '../inputs/select_field.dart';
@@ -34,14 +34,8 @@ Future<bool> showPrayerTimeSheet(
   // Pops with whether to nudge for exact alarms, or null when nothing was
   // saved. The nudge comes after the sheet has closed, so the dialog lands on
   // the page underneath rather than stacking over the closing sheet.
-  final promptExactAlarms = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: context.palette.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+  final promptExactAlarms = await showFormSheet<bool>(
+    context,
     builder: (_) => _PrayerTimeSheet(
       campaignKey: campaignKey ?? existing?.campaignKey ?? follow?.slug,
       follow: follow,

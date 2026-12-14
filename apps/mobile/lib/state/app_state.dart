@@ -34,6 +34,7 @@ class AppState {
     required this.db,
     required this.campaignRepository,
     required this.contentRepository,
+    required this.account,
     required this.identity,
     required this.outbox,
     required this.language,
@@ -50,6 +51,10 @@ class AppState {
   final AppDatabase db;
   final CampaignRepository campaignRepository;
   final PrayerContentRepository contentRepository;
+
+  /// The server's `/v1` account calls. Only the areas and [reportCampaign]
+  /// use it; screens go through them.
+  final AccountRepository account;
   final IdentityArea identity;
   final Outbox outbox;
   final PrayerLanguage language;
@@ -155,6 +160,7 @@ class AppState {
       db: database,
       campaignRepository: campaignRepository,
       contentRepository: contentRepository,
+      account: account,
       identity: identity,
       outbox: outbox,
       language: language,
@@ -189,6 +195,14 @@ class AppState {
     await sync.pull();
     return account;
   }
+
+  /// Reports campaign site [site] to Prayer.Tools operators, at once.
+  /// Throws an [ApiException] when it can't be sent.
+  Future<void> reportCampaign(
+    String site, {
+    required String reason,
+    String? details,
+  }) => account.report(site, reason: reason, details: details);
 
   /// Onboarding just ended: register and send what was queued during it.
   Future<void> onboardingEnded() => outbox.flush();

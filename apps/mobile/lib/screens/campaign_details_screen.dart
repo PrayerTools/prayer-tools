@@ -6,6 +6,7 @@ import '../components/buttons/action_button.dart';
 import '../components/buttons/subscribe_campaign_button.dart';
 import '../components/cards/details_cards.dart';
 import '../components/cards/elevated_card.dart';
+import '../components/feedback/report_campaign_sheet.dart';
 import '../components/misc/background_image_container.dart';
 import '../components/misc/cached_data_builder.dart';
 import '../components/misc/app_image.dart';
@@ -165,6 +166,17 @@ class _DetailBodyState extends State<_DetailBody> {
           _Tab.landing => _landingCards(context, l),
           _Tab.about => _aboutCards(l),
         },
+        Center(
+          child: TextButton.icon(
+            icon: const Icon(Icons.flag_outlined, size: 18),
+            label: Text(l.reportCampaign),
+            style: TextButton.styleFrom(
+              foregroundColor: context.palette.textMuted,
+            ),
+            onPressed: () =>
+                showReportCampaignSheet(context, campaign: campaign),
+          ),
+        ),
       ],
     );
   }

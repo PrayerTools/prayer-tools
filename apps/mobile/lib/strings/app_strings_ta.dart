@@ -928,4 +928,44 @@ class AppStringsTa extends AppStrings {
 
   @override
   String get landingHowStep4 => 'ஜெபிக்கும்போது தேவனைச் சந்தியுங்கள்';
+
+  @override
+  String get reportCampaign => 'Report this campaign';
+
+  @override
+  String reportIntro(String name) {
+    return 'Tell the Prayer.Tools team what\'s wrong with $name. They will look into it.';
+  }
+
+  @override
+  String get reportNotPrayer => 'Not a real prayer campaign';
+
+  @override
+  String get reportHarmful => 'Offensive or harmful content';
+
+  @override
+  String get reportSpam => 'Spam or scam';
+
+  @override
+  String get reportOther => 'Something else';
+
+  @override
+  String get reportNote => 'Anything else we should know? (optional)';
+
+  @override
+  String get reportNoteRequired => 'What is wrong?';
+
+  @override
+  String get reportSend => 'Send report';
+
+  @override
+  String get reportSent => 'Thank you. Your report was sent.';
+
+  @override
+  String get reportOffline =>
+      'Could not send your report. Check your connection and try again.';
+
+  @override
+  String get reportFailed =>
+      'Could not send your report. Please try again later.';
 }

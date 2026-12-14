@@ -257,4 +257,13 @@ class ApiAccountRepository implements AccountRepository {
     await _client.get(_api('/v1/me/subscriptions'), authed: true),
     'subscriptions',
   );
+
+  @override
+  Future<void> report(String site, {required String reason, String? details}) =>
+      _client.send(
+        'POST',
+        _api('/v1/sites/$site/report'),
+        body: {'reason': reason, 'details': ?details},
+        authed: false,
+      );
 }

@@ -1602,6 +1602,78 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Encounter God as you pray'**
   String get landingHowStep4;
+
+  /// Link at the foot of a campaign's page, and the title of the sheet it opens: tells Prayer.Tools a campaign is inappropriate.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this campaign'**
+  String get reportCampaign;
+
+  /// No description provided for @reportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the Prayer.Tools team what\'s wrong with {name}. They will look into it.'**
+  String reportIntro(String name);
+
+  /// No description provided for @reportNotPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a real prayer campaign'**
+  String get reportNotPrayer;
+
+  /// No description provided for @reportHarmful.
+  ///
+  /// In en, this message translates to:
+  /// **'Offensive or harmful content'**
+  String get reportHarmful;
+
+  /// No description provided for @reportSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or scam'**
+  String get reportSpam;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get reportOther;
+
+  /// No description provided for @reportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else we should know? (optional)'**
+  String get reportNote;
+
+  /// No description provided for @reportNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get reportNoteRequired;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get reportSend;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Your report was sent.'**
+  String get reportSent;
+
+  /// No description provided for @reportOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your report. Check your connection and try again.'**
+  String get reportOffline;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your report. Please try again later.'**
+  String get reportFailed;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

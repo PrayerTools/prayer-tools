@@ -571,5 +571,27 @@
   "landingHowStep4": "Encounter God as you pray",
   "@landingHowStep4": {
     "description": "How it works, step 4."
-  }
+  },
+  "reportCampaign": "Report this campaign",
+  "@reportCampaign": {
+    "description": "Link at the foot of a campaign's page, and the title of the sheet it opens: tells Prayer.Tools a campaign is inappropriate."
+  },
+  "reportIntro": "Tell the Prayer.Tools team what's wrong with {name}. They will look into it.",
+  "@reportIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNotPrayer": "Not a real prayer campaign",
+  "reportHarmful": "Offensive or harmful content",
+  "reportSpam": "Spam or scam",
+  "reportOther": "Something else",
+  "reportNote": "Anything else we should know? (optional)",
+  "reportNoteRequired": "What is wrong?",
+  "reportSend": "Send report",
+  "reportSent": "Thank you. Your report was sent.",
+  "reportOffline": "Could not send your report. Check your connection and try again.",
+  "reportFailed": "Could not send your report. Please try again later."
 }
