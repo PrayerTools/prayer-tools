@@ -187,6 +187,34 @@
         }
       }
     },
+    "/v1/platform": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getPlatform",
+        "summary": "Prayer.Tools' own links",
+        "description": "Where to give to Prayer.Tools, and its privacy and terms pages. Public and cacheable (`Cache-Control: public, max-age=3600, s-maxage=3600`).",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The links.",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/CacheControl" } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["donate_url", "privacy_url", "terms_url"],
+                  "properties": {
+                    "donate_url": { "type": "string", "format": "uri", "description": "The donation page." },
+                    "privacy_url": { "type": "string", "format": "uri" },
+                    "terms_url": { "type": "string", "format": "uri" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/subscriptions": {
       "get": {
         "tags": ["Subscriptions"],

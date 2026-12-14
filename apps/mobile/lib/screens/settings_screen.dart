@@ -13,6 +13,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../components/account/account_section.dart';
 import '../components/inputs/prayer_language_field.dart';
 import '../components/misc/hyphenated_text.dart';
+import '../components/misc/platform_link.dart';
 import '../models/campaign.dart';
 import '../services/campaign_names.dart';
 import '../services/locale_controller.dart' show appLanguages;
@@ -75,8 +76,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 _SettingsLink(
                   title: l.pastCampaigns,
-                  warn: false,
                   onTap: () => context.push('/settings/past-campaigns'),
+                ),
+                const Divider(height: 1),
+                _SettingsLink(
+                  title: l.giveToPrayerTools,
+                  external: true,
+                  onTap: () => openPlatformLink(context, (p) => p.donateUrl),
+                ),
+                _SettingsLink(
+                  title: l.privacyPolicy,
+                  external: true,
+                  onTap: () => openPlatformLink(context, (p) => p.privacyUrl),
                 ),
                 const _VersionLabel(),
               ],
@@ -89,16 +100,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
 }
 
 /// A row that opens another settings page, flagged with a warning icon when
-/// something there needs the user's attention.
+/// something there needs the user's attention, or, when [external], a page
+/// in the browser.
 class _SettingsLink extends StatelessWidget {
   const _SettingsLink({
     required this.title,
-    required this.warn,
     required this.onTap,
+    this.warn = false,
+    this.external = false,
   });
 
   final String title;
   final bool warn;
+  final bool external;
   final VoidCallback onTap;
 
   @override
@@ -113,7 +127,7 @@ class _SettingsLink extends StatelessWidget {
             Icon(Icons.error, color: context.palette.warning, size: 20),
             const SizedBox(width: AppSpacing.xs),
           ],
-          const Icon(Icons.chevron_right),
+          Icon(external ? Icons.open_in_new : Icons.chevron_right),
         ],
       ),
       onTap: onTap,

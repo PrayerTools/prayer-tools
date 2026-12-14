@@ -1,5 +1,6 @@
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
+import '../models/platform_links.dart';
 
 /// Where campaigns come from: the server's `/v1/directory` and
 /// `/v1/sites/<slug>`, and each campaign's pages from the site's `/api/view`.
@@ -10,6 +11,10 @@ abstract interface class CampaignRepository {
   /// One campaign's details: its landing and about pages. [slug] is the
   /// campaign's key (`<site>~<campaign>`).
   Future<CampaignDetail> detail(String slug, {required String language});
+
+  /// Prayer.Tools' own links (`/v1/platform`), from the stored copy when
+  /// the server can't be reached.
+  Future<PlatformLinks> platform();
 }
 
 /// Where each day's prayer content comes from.

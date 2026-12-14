@@ -15,6 +15,7 @@ import '../components/misc/credit_popover_button.dart';
 import '../components/misc/error_retry_view.dart';
 import '../components/misc/goal_progress_bar.dart';
 import '../components/misc/hyphenated_text.dart';
+import '../components/misc/platform_link.dart';
 import '../components/misc/share_campaign_modal.dart';
 import '../components/nav/root_pop_scope.dart';
 import '../components/nav/sheet_header.dart';
@@ -317,6 +318,13 @@ class _DetailBodyState extends State<_DetailBody> {
       children: [
         for (final p in l.aboutPrayerToolsBody.split('\n\n'))
           HyphenatedText(p, style: AppTypography.bodyMedium),
+        Center(
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.favorite_outline),
+            label: Text(l.giveToPrayerTools),
+            onPressed: () => openPlatformLink(context, (p) => p.donateUrl),
+          ),
+        ),
       ],
     ),
   ];

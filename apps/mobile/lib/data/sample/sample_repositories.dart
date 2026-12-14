@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
+import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
 import '../repositories.dart';
 
@@ -93,6 +94,14 @@ class SampleCampaignRepository implements CampaignRepository {
     }
     return CampaignDetail.fromViews(landing, rec.about(key.$1, key.$2));
   }
+
+  /// The production links: the sample has no server to ask.
+  @override
+  Future<PlatformLinks> platform() async => const PlatformLinks(
+    donateUrl: 'https://prayer.tools/give',
+    privacyUrl: 'https://prayer.tools/privacy',
+    termsUrl: 'https://prayer.tools/terms',
+  );
 }
 
 /// Prayer content from the recorded content days.

@@ -593,5 +593,11 @@
   "reportSend": "Send report",
   "reportSent": "Thank you. Your report was sent.",
   "reportOffline": "Could not send your report. Check your connection and try again.",
-  "reportFailed": "Could not send your report. Please try again later."
+  "reportFailed": "Could not send your report. Please try again later.",
+  "giveToPrayerTools": "Give to Prayer.Tools",
+  "@giveToPrayerTools": {
+    "description": "Settings row and button that open Prayer.Tools' donation page in the browser."
+  },
+  "privacyPolicy": "Privacy policy",
+  "couldNotOpenLink": "Could not open the page. Check your connection and try again."
 }

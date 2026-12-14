@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
+import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
 import '../../services/app_log.dart';
 import '../repositories.dart';
@@ -105,6 +106,14 @@ class ApiCampaignRepository implements CampaignRepository {
     }
     return CampaignDetail.fromViews(landing, about);
   }
+
+  @override
+  Future<PlatformLinks> platform() async => PlatformLinks.fromJson(
+    asJsonObject(
+      await _client.get(_client.config.api('/v1/platform')),
+      'platform',
+    ),
+  );
 }
 
 /// Prayer content from `/v1/sites/<slug>/content/<day>`.

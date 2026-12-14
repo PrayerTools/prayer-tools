@@ -984,4 +984,14 @@ class AppStringsUk extends AppStrings {
   @override
   String get reportFailed =>
       'Could not send your report. Please try again later.';
+
+  @override
+  String get giveToPrayerTools => 'Give to Prayer.Tools';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get couldNotOpenLink =>
+      'Could not open the page. Check your connection and try again.';
 }

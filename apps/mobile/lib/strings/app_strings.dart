@@ -1674,6 +1674,24 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Could not send your report. Please try again later.'**
   String get reportFailed;
+
+  /// Settings row and button that open Prayer.Tools' donation page in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Give to Prayer.Tools'**
+  String get giveToPrayerTools;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @couldNotOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the page. Check your connection and try again.'**
+  String get couldNotOpenLink;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

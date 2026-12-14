@@ -1,6 +1,7 @@
 import '../data/memory_cache.dart';
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
+import '../models/platform_links.dart';
 import '../state/app_state.dart';
 import 'campaign_names.dart';
 
@@ -37,6 +38,10 @@ Future<CampaignDetail> fetchCampaignDetail(
     forceRefresh: forceRefresh,
   );
 }
+
+/// Prayer.Tools' own links: where to give, privacy and terms.
+Future<PlatformLinks> fetchPlatformLinks() =>
+    cachedValue('platform-links', app.campaignRepository.platform);
 
 /// Loads the campaign list at startup so names and brand colours are known
 /// from the first frame.
