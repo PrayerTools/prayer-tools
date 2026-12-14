@@ -610,5 +610,21 @@
     }
   },
   "signOutOffline": "Could not sign out. Check your connection and try again, so nothing waiting to be sent is lost.",
-  "signOutFailed": "Could not sign out. Please try again later."
+  "signOutFailed": "Could not sign out. Please try again later.",
+  "timeThereAndHere": "{time} in {place} · {localTime} here",
+  "@timeThereAndHere": {
+    "description": "A prayer time set in another time zone than the phone is in now (the person is travelling): its time where it was set, and the same moment where the phone is.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String",
+        "example": "London"
+      },
+      "localTime": {
+        "type": "String"
+      }
+    }
+  }
 }

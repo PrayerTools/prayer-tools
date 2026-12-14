@@ -177,9 +177,28 @@ class AppState {
   /// The app came to the foreground (or just launched): send what's
   /// waiting, pull the server's view, and store the week ahead.
   Future<void> resumed() async {
+    await _sendTimezoneIfChanged();
     await outbox.retryNow();
     await sync.pull();
     await content.storeAhead();
+  }
+
+  static const _sentTimezoneKey = 'sent_timezone';
+
+  /// Tells the server the phone's new time zone after travel or a move, so
+  /// its emails, pushes and stats by local day follow the person. Prayer
+  /// times keep the zone they were set in. The zone at the first launch is
+  /// the one registration sends.
+  Future<void> _sendTimezoneIfChanged() async {
+    final prefs = SharedPreferencesAsync();
+    final zone = await deviceTimezone();
+    final sent = await prefs.getString(_sentTimezoneKey);
+    if (sent == zone) return;
+    await prefs.setString(_sentTimezoneKey, zone);
+    if (sent == null) return;
+    await outbox.add(deviceQueue, OutboxKind.patchDevice, {
+      'body': {'timezone': zone},
+    });
   }
 
   /// Signs in with Google or Apple (see [IdentityArea.signIn]): sends what's

@@ -1716,6 +1716,12 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Could not sign out. Please try again later.'**
   String get signOutFailed;
+
+  /// A prayer time set in another time zone than the phone is in now (the person is travelling): its time where it was set, and the same moment where the phone is.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} in {place} · {localTime} here'**
+  String timeThereAndHere(String time, String place, String localTime);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

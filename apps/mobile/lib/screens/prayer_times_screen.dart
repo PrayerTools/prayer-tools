@@ -177,7 +177,7 @@ class PrayerTimesScreen extends StatelessWidget {
             child: ReminderCard(
               campaignName: groups.bySlug(t.campaignKey)?.name,
               brand: campaignBrandFor(t.campaignKey),
-              time: formatReminderTime(context, t),
+              time: formatReminderTimeWithLocal(context, t),
               daysSummary: formatReminderDays(context, t),
               enabled: t.remind,
               onToggle: (v) => app.prayerTimes.setRemind(t.id, v),

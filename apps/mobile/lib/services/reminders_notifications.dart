@@ -148,12 +148,7 @@ Future<void> initRemindersNotifications() async {
   tz.initializeTimeZones();
   // tz.initializeTimeZones() leaves tz.local set to UTC; set it to the
   // device's actual zone so scheduled times match what the user picked.
-  try {
-    final zone = await FlutterTimezone.getLocalTimezone();
-    tz.setLocalLocation(tz.getLocation(zone.identifier));
-  } catch (e) {
-    debugPrint('reminders_notifications: failed to resolve local zone: $e');
-  }
+  await _setLocalZone();
 
   const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
   // Don't request iOS permission here — we ask lazily on first reminder save.
@@ -218,6 +213,27 @@ Future<void> initRemindersNotifications() async {
   app.campaigns.state.addListener(_rescheduleFromState);
 
   _initialized = true;
+}
+
+/// Points tz.local at the device's zone. Returns whether it changed.
+Future<bool> _setLocalZone() async {
+  try {
+    final zone = await FlutterTimezone.getLocalTimezone();
+    if (zone.identifier == tz.local.name) return false;
+    tz.setLocalLocation(tz.getLocation(zone.identifier));
+    return true;
+  } catch (e) {
+    debugPrint('reminders_notifications: failed to resolve local zone: $e');
+    return false;
+  }
+}
+
+/// The app came back to the foreground: when the phone has changed time
+/// zone (travel), reminders move to the matching local times, since each
+/// prayer time keeps the zone it was set in.
+Future<void> refreshLocalTimezone() async {
+  if (!_initialized) return;
+  if (await _setLocalZone()) _rescheduleFromState();
 }
 
 /// Reschedules from the app's prayer times. Fire-and-forget: listeners are
@@ -435,6 +451,19 @@ Map<int, ReminderSlot> reminderNotificationSlots(
     }
   }
   return slots;
+}
+
+/// [t]'s time in the device's zone this week, or null when [t] is set in
+/// the device's zone (or one that is the same time now).
+({int weekday, int hour, int minute})? timeInDeviceZone(
+  PrayerTime t, {
+  tz.Location? local,
+  DateTime? now,
+}) {
+  final weekday = t.weekdays?.firstOrNull ?? (now ?? DateTime.now()).weekday;
+  final here = _inLocalZone(t, weekday, local: local, now: now);
+  if (here.hour == t.hour && here.minute == t.minute) return null;
+  return here;
 }
 
 /// [t]'s [weekday] and time, moved from [t]'s time zone into the device's.

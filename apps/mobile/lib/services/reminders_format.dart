@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'locale_controller.dart';
+import 'reminders_notifications.dart' show timeInDeviceZone;
 
 import 'package:intl/intl.dart' as intl;
 
@@ -9,6 +10,24 @@ import '../models/prayer_time.dart';
 
 String formatReminderTime(BuildContext context, PrayerTime t) =>
     TimeOfDay(hour: t.hour, minute: t.minute).format(context);
+
+/// [formatReminderTime], and while the phone is in another time zone than
+/// the one [t] was set in, the same moment here: "7:00 AM in London ·
+/// 2:00 AM here". Prayer times keep their zone when the person travels.
+String formatReminderTimeWithLocal(BuildContext context, PrayerTime t) {
+  final set = formatReminderTime(context, t);
+  final here = timeInDeviceZone(t);
+  if (here == null) return set;
+  return AppStrings.of(context).timeThereAndHere(
+    set,
+    zonePlaceName(t.timezone),
+    TimeOfDay(hour: here.hour, minute: here.minute).format(context),
+  );
+}
+
+/// The place an IANA time zone is named after: `America/New_York` →
+/// "New York".
+String zonePlaceName(String zone) => zone.split('/').last.replaceAll('_', ' ');
 
 /// Localized weekday short names ordered by the locale's first day of week.
 /// Index by DateTime weekday (1=Mon ... 7=Sun).

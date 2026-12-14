@@ -69,6 +69,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       refreshExactAlarmsBlocked();
       // Clear the iOS app-icon badge now the reminder has been seen.
       clearNotificationBadge();
+      // After travel, reminders follow the phone's new time zone.
+      refreshLocalTimezone();
       // Send what's waiting, pull the server's view, store the week ahead.
       unawaited(app.resumed());
     }

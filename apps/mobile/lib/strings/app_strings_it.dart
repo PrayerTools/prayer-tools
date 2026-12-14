@@ -995,4 +995,9 @@ class AppStringsIt extends AppStrings {
 
   @override
   String get signOutFailed => 'Could not sign out. Please try again later.';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$time in $place · $localTime here';
+  }
 }

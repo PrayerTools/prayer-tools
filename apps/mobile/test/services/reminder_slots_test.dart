@@ -51,4 +51,16 @@ void main() {
     final honolulu = slots([_time(zone: 'Pacific/Honolulu')]).values.single;
     expect((honolulu.weekday, honolulu.hour), (DateTime.monday, 19));
   });
+
+  test('a prayer time set in the phone\'s own zone has no second time', () {
+    final paris = tz.getLocation('Europe/Paris');
+    final now = DateTime.utc(2027, 1, 6);
+    expect(timeInDeviceZone(_time(), local: paris, now: now), isNull);
+    final here = timeInDeviceZone(
+      _time(zone: 'America/New_York'),
+      local: paris,
+      now: now,
+    );
+    expect((here?.hour, here?.minute), (14, 0));
+  });
 }
