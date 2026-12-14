@@ -153,6 +153,9 @@ class SampleAccountRepository implements AccountRepository {
       _log('device update');
 
   @override
+  Future<void> forgetDevice() async => _log('sign-out');
+
+  @override
   Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async {
     _log('sign-in with ${body['provider']}');
     return {

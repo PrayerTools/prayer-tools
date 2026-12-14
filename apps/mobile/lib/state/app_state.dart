@@ -196,6 +196,25 @@ class AppState {
     return account;
   }
 
+  /// Signs out: sends what's waiting, has the server forget this phone's
+  /// credential, then clears the phone (see [reset]). Everything stays on
+  /// the account for the next sign-in, so nothing is copied to a new
+  /// anonymous account. Throws an [ApiException] and changes nothing when
+  /// something can't be sent, so nothing waiting is lost.
+  Future<void> signOut() async {
+    await outbox.retryNow();
+    if (await outbox.pendingCount() > 0) {
+      throw const ApiException(null, 'Changes still waiting to be sent');
+    }
+    try {
+      await account.forgetDevice();
+    } on ApiException catch (e) {
+      // The server had already forgotten it.
+      if (e.statusCode != 401) rethrow;
+    }
+    await reset();
+  }
+
   /// Reports campaign site [site] to Prayer.Tools operators, at once.
   /// Throws an [ApiException] when it can't be sent.
   Future<void> reportCampaign(

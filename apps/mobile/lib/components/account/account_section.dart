@@ -1,7 +1,9 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/api/api_client.dart';
 import '../../services/app_log.dart';
+import '../../services/device_reset.dart';
 import '../../services/open_external.dart';
 import '../../services/social_sign_in.dart';
 import '../../state/app_state.dart';
@@ -11,6 +13,7 @@ import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
+import '../misc/action_modal.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/notice.dart';
 
@@ -79,6 +82,49 @@ class _AccountSectionState extends State<AccountSection> {
     }
   }
 
+  /// Confirms, then signs out and starts onboarding again (see
+  /// [resetDevice]).
+  Future<void> _signOut(SignedInAccount account) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final l = AppStrings.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => ActionModal(
+        message: l.signOutConfirm(account.email),
+        // The safe choice trails, as in the remove-campaign confirm.
+        actionButtons: [
+          ActionButton(
+            label: l.signOut,
+            onPressed: () => Navigator.of(ctx).pop(true),
+            color: ActionButtonColor.secondaryLight,
+            isOutlined: true,
+          ),
+          ActionButton(
+            label: l.cancel,
+            onPressed: () => Navigator.of(ctx).pop(false),
+            color: ActionButtonColor.white,
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    setState(() => _busy = true);
+    try {
+      await resetDevice(signOut: true);
+      router.go('/wizard');
+    } on ApiException catch (e, s) {
+      if (!e.isNetwork) reportError(e, s, reason: 'sign-out failed');
+      showNotice(
+        messenger,
+        e.isNetwork ? l.signOutOffline : l.signOutFailed,
+        kind: e.isNetwork ? NoticeKind.warning : NoticeKind.error,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
@@ -110,6 +156,14 @@ class _AccountSectionState extends State<AccountSection> {
             style: AppTypography.bodySmall.copyWith(
               color: context.palette.textMuted,
             ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ActionButton.iconLabel(
+            label: l.signOut,
+            icon: const Icon(Icons.logout),
+            color: ActionButtonColor.white,
+            isOutlined: true,
+            onPressed: _busy ? null : () => _signOut(a),
           ),
         ],
       );

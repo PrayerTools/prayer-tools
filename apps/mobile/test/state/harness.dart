@@ -70,6 +70,10 @@ class FakeAccount implements AccountRepository {
       _run('patchDevice', '', body, () => null);
 
   @override
+  Future<void> forgetDevice() async =>
+      _run('forgetDevice', '', null, () => null);
+
+  @override
   Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async => _run(
     'signIn',
     '',

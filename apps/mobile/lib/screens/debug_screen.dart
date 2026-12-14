@@ -15,11 +15,11 @@ import '../data/sample/sample_state.dart';
 import '../layouts/page_scaffold.dart';
 import '../layouts/section.dart';
 import '../services/image_cache_manager.dart';
+import '../services/device_reset.dart';
 import '../services/referral_controller.dart';
 import '../services/reminders_notifications.dart';
 import '../state/app_state.dart';
 import '../state/identity.dart';
-import '../services/theme_mode_controller.dart';
 import '../services/wizard_completion_controller.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -136,16 +136,7 @@ class DebugScreen extends StatelessWidget {
             await _runClear(
               context,
               label: 'Everything on this device',
-              action: () async {
-                await app.reset();
-                await Future.wait([
-                  clearReferredCampaign(),
-                  setThemeMode(ThemeMode.system),
-                  AppImageCacheManager.clear(),
-                ]);
-                clearMemoryCache();
-                await clearWizardCompleted();
-              },
+              action: resetDevice,
             );
             if (context.mounted) context.go('/wizard');
           },

@@ -73,6 +73,17 @@ Future<ProviderSignIn?> signInWithGoogle() async {
   }
 }
 
+/// Forgets the Google account chosen last, so the next sign-in asks which
+/// one. Apple keeps no such choice on the phone.
+Future<void> signOutOfProviders() async {
+  if (!_googleReady) return;
+  try {
+    await GoogleSignIn.instance.signOut();
+  } catch (_) {
+    // Nothing to forget.
+  }
+}
+
 /// Shows Apple's sign-in sheet. Returns null when the person closes it.
 Future<ProviderSignIn?> signInWithApple() async {
   try {

@@ -943,6 +943,21 @@ class AppStringsZh extends AppStrings {
   @override
   String get couldNotOpenLink =>
       'Could not open the page. Check your connection and try again.';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String signOutConfirm(String email) {
+    return 'Sign out of $email?\n\nYour campaigns, prayer times and prayers stay on your account. This phone starts again from the beginning, and its reminders stop until you sign in again.';
+  }
+
+  @override
+  String get signOutOffline =>
+      'Could not sign out. Check your connection and try again, so nothing waiting to be sent is lost.';
+
+  @override
+  String get signOutFailed => 'Could not sign out. Please try again later.';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

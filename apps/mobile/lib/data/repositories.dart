@@ -58,6 +58,10 @@ abstract interface class AccountRepository {
   /// `PATCH /v1/devices/me`.
   Future<void> patchDevice(Map<String, dynamic> body);
 
+  /// `DELETE /v1/devices/me`: the server forgets this phone's credential
+  /// (signing out). The account and everything on it stay.
+  Future<void> forgetDevice();
+
   /// `POST /v1/devices/me/identity`: signs in with a Google or Apple ID
   /// token, moving this phone's account into the person's account. Returns
   /// the account (`intercessor_id`, `name`, `email`).
