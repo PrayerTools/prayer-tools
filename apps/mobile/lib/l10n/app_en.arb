@@ -650,5 +650,9 @@
         "type": "String"
       }
     }
+  },
+  "switchCampaign": "Choose a campaign to pray for",
+  "@switchCampaign": {
+    "description": "Tooltip and screen-reader label of the Pray tab's campaign picture in the top bar, which drops down the campaigns the person follows."
   }
 }

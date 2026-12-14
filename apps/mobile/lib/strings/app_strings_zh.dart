@@ -990,6 +990,9 @@ class AppStringsZh extends AppStrings {
   String leftCampaign(String name) {
     return 'You left $name.';
   }
+
+  @override
+  String get switchCampaign => 'Choose a campaign to pray for';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).

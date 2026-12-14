@@ -1764,6 +1764,12 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'You left {name}.'**
   String leftCampaign(String name);
+
+  /// Tooltip and screen-reader label of the Pray tab's campaign picture in the top bar, which drops down the campaigns the person follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a campaign to pray for'**
+  String get switchCampaign;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

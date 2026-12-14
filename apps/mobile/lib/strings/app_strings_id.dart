@@ -1020,4 +1020,7 @@ class AppStringsId extends AppStrings {
   String leftCampaign(String name) {
     return 'You left $name.';
   }
+
+  @override
+  String get switchCampaign => 'Choose a campaign to pray for';
 }

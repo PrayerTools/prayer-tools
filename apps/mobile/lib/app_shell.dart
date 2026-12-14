@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'components/feedback/feedback_sheet.dart';
 import 'components/misc/app_icon.dart';
 import 'components/nav/bottom_nav_bar.dart';
+import 'components/nav/campaign_switcher_button.dart';
 import 'router.dart';
 import 'services/reminders_notifications.dart';
 import 'state/app_state.dart';
@@ -187,6 +188,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onFeedback: () => _openFeedback(context),
               onDebug: () => _openDebug(context),
               onGallery: () => _openGallery(context),
+              // The Pray tab switches campaign from here, and only here.
+              trailing:
+                  widget.navigationShell.currentIndex == AppRoute.pray.index
+                  ? const CampaignSwitcherButton()
+                  : null,
               settingsBadge:
                   notificationsBlocked.value || exactAlarmsBlocked.value,
             ),
