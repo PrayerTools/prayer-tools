@@ -11,6 +11,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'app_log.dart';
 import 'locale_controller.dart';
 import '../models/prayer_time.dart';
+import 'reminder_schedule.dart';
 import '../state/app_state.dart';
 
 const String _androidChannelId = 'prayer_reminders';
@@ -340,23 +341,27 @@ Future<bool> promptEnableExactAlarms() async {
   return granted;
 }
 
-/// Cancels every scheduled reminder notification and reschedules one per
-/// distinct (campaign, weekday, hour, minute) slot across every prayer time
-/// that repeats weekly (decision D27: monthly and date-based prayer times get
-/// no reminder until the scheduler is rebuilt), has its reminder on, and
-/// belongs to a campaign still open. A prayer time set in another time zone
-/// fires at the matching time in the device's own.
+/// Cancels every scheduled notification and schedules the next reminders
+/// across every prayer time that reminds and belongs to a campaign still
+/// open: one notification per moment, soonest first, within the
+/// [maxPendingNotifications] iOS keeps (see [upcomingReminders]). Daily,
+/// weekly, monthly and date-list prayer times all get them, and each stops
+/// at its prayer time's end. A prayer time set in another time zone fires
+/// at the matching moment in the device's own.
 ///
-/// The slug is part of the key on purpose. Two reminders for the *same* group
-/// at the same time still collapse into a single alert — they mean the same
-/// thing. Two *different* groups at the same time do not: each names its own
-/// group and deep-links into its own prayer, so both are delivered.
+/// Two campaigns at the same moment each get their own notification: each
+/// names its campaign and opens its prayer.
+///
+/// Reminders are worked out again on every launch, resume and change, so
+/// someone who doesn't open the app for longer than the soonest
+/// [maxPendingNotifications] reminders cover stops getting them until they
+/// do.
 ///
 /// Runs one at a time: each call waits for the one before it, and a call that
 /// a newer one has overtaken by the time its turn comes does nothing, since
 /// the newer list supersedes it. Without this two runs interleave across their
-/// awaits and an older run can schedule its stale slots after a newer run's
-/// cancelAll, so a reminder just turned off keeps firing.
+/// awaits and an older run can schedule its stale reminders after a newer
+/// run's cancelAll, so a reminder just turned off keeps firing.
 Future<void> rescheduleAllReminders(List<PrayerTime> all) {
   final generation = ++_rescheduleGeneration;
   final run = _rescheduleQueue.then((_) async {
@@ -371,12 +376,20 @@ Future<void> rescheduleAllReminders(List<PrayerTime> all) {
 Future<void> _rescheduleQueue = Future<void>.value();
 int _rescheduleGeneration = 0;
 
+/// Reminder notifications take ids from here up, one per reminder; the
+/// debug test notification has its own id far above.
+const int _firstReminderId = 1;
+
 Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   if (!_initialized) await initRemindersNotifications();
   await _plugin.cancelAll();
 
-  final slots = reminderNotificationSlots(all);
-  if (slots.isEmpty) return;
+  final upcoming = upcomingReminders(
+    all,
+    isOpen: (key) => app.campaigns.value.bySlug(key)?.isOpen ?? false,
+    now: DateTime.now(),
+  );
+  if (upcoming.isEmpty) return;
 
   // Also refreshes the notifier, so the warning banner reflects reality.
   final canExact = await exactAlarmsAuthorized();
@@ -386,14 +399,12 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   final l = currentStrings();
   final title = l.reminderNotificationTitle;
 
-  for (final entry in slots.entries) {
-    final id = entry.key;
-    final slot = entry.value;
-    final fireAt = _nextInstanceOf(slot.weekday, slot.hour, slot.minute);
-    // Naming the group is what makes a stack of same-minute reminders
-    // readable; a reminder whose group has since been removed falls back to
-    // the generic copy rather than showing a blank name.
-    final name = app.campaigns.value.bySlug(slot.slug)?.name;
+  for (final (i, reminder) in upcoming.indexed) {
+    final id = _firstReminderId + i;
+    // Naming the campaign is what makes a stack of same-minute reminders
+    // readable; a reminder whose campaign has since been removed falls back
+    // to the generic copy rather than showing a blank name.
+    final name = app.campaigns.value.bySlug(reminder.slug)?.name;
     final body = name == null
         ? l.reminderNotificationBody
         : l.reminderNotificationBodyForGroup(name);
@@ -402,55 +413,18 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
         id: id,
         title: title,
         body: body,
-        scheduledDate: fireAt,
+        scheduledDate: tz.TZDateTime.from(reminder.at, tz.local),
         notificationDetails: _reminderDetails,
         androidScheduleMode: scheduleMode,
-        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
-        // The tapped notification routes to this group's prayer, so the slug
-        // travels with it.
-        payload: slot.slug,
+        // The tapped notification routes to this campaign's prayer, so the
+        // slug travels with it.
+        payload: reminder.slug,
       );
     } catch (e, s) {
       debugPrint('reminders_notifications: schedule failed for $id: $e');
       reportError(e, s, reason: 'reminder schedule failed');
     }
   }
-}
-
-/// One scheduled notification. Several reminders can share a slot; only the
-/// group, weekday and time survive into what is actually delivered.
-typedef ReminderSlot = ({String slug, int weekday, int hour, int minute});
-
-/// The distinct notification slots across every prayer time that reminds,
-/// keyed by the id each will be scheduled under. Same-campaign duplicates
-/// collapse because they land on the same key; different campaigns at the
-/// same minute do not.
-@visibleForTesting
-Map<int, ReminderSlot> reminderNotificationSlots(
-  List<PrayerTime> all, {
-  bool Function(String campaignKey)? isOpen,
-  tz.Location? local,
-  DateTime? now,
-}) {
-  final open =
-      isOpen ?? (key) => app.campaigns.value.bySlug(key)?.isOpen ?? false;
-  final slots = <int, ReminderSlot>{};
-  for (final t in all) {
-    final weekdays = t.weekdays;
-    if (!t.remind || t.paused || weekdays == null || !open(t.campaignKey)) {
-      continue;
-    }
-    for (final weekday in weekdays) {
-      final at = _inLocalZone(t, weekday, local: local, now: now);
-      slots[_notificationId(t.campaignKey, at.weekday, at.hour, at.minute)] = (
-        slug: t.campaignKey,
-        weekday: at.weekday,
-        hour: at.hour,
-        minute: at.minute,
-      );
-    }
-  }
-  return slots;
 }
 
 /// [t]'s time in the device's zone this week, or null when [t] is set in
@@ -500,36 +474,8 @@ Map<int, ReminderSlot> reminderNotificationSlots(
   return (weekday: here.weekday, hour: here.hour, minute: here.minute);
 }
 
-/// Maps a (campaign, weekday, hour, minute) slot to a stable notification
-/// id. Reminders for the same group at the same fire time share an id, so only
-/// one notification is scheduled for them; different groups get different ids
-/// and are delivered alongside each other.
-///
-/// Bit layout, all positive and well inside the 32-bit ids the platforms
-/// accept: slugHash<<14 | hour<<9 | minute<<3 | weekday, where slugHash is 13
-/// bits — so the whole id stays under 2^27.
-int _notificationId(String slug, int weekday, int hour, int minute) {
-  final time = (hour << 9) | (minute << 3) | (weekday & 0x7);
-  return (_slugHash(slug) << 14) | time;
-}
-
-/// A 13-bit FNV-1a hash of the slug. Deliberately not `String.hashCode`, which
-/// Dart does not promise to keep stable between runs — these ids are what a
-/// later cancel has to match.
-///
-/// A collision between two slugs would merge their notifications at the same
-/// minute; with a handful of campaigns out of 8192 buckets that is remote, and the
-/// cost if it happened is one alert instead of two.
-int _slugHash(String slug) {
-  var hash = 0x811c9dc5;
-  for (final unit in slug.codeUnits) {
-    hash = ((hash ^ unit) * 0x01000193) & 0x7fffffff;
-  }
-  return hash & 0x1fff;
-}
-
-/// Fixed id for the debug test notification. Slot ids stay under 2^27 (see
-/// [_notificationId]), so the largest positive 32-bit id can never be one and
+/// Fixed id for the debug test notification. Reminder ids count up from
+/// [_firstReminderId], so the largest positive 32-bit id can never be one and
 /// the test never replaces a real reminder. See
 /// [scheduleTestReminderNotification].
 const int _testNotificationId = 0x7fffffff;
@@ -560,25 +506,4 @@ Future<void> scheduleTestReminderNotification({int inSeconds = 10}) async {
     '$fireAt (in ${inSeconds}s), payload=pray',
     name: 'REMINDER_TAP',
   );
-}
-
-tz.TZDateTime _nextInstanceOf(int weekday, int hour, int minute) {
-  final now = tz.TZDateTime.now(tz.local);
-  // Each candidate is built from the calendar date, not by adding a Duration:
-  // a day is 23 or 25 hours across a DST change, so adding 24 hours would
-  // shift the wall-clock time, and dayOfWeekAndTime would repeat that wrong
-  // hour every week. Today plus the next seven days always holds a match.
-  for (var i = 0; ; i++) {
-    final candidate = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day + i,
-      hour,
-      minute,
-    );
-    if (candidate.weekday == weekday && candidate.isAfter(now)) {
-      return candidate;
-    }
-  }
 }
