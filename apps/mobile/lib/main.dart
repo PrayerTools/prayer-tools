@@ -8,6 +8,7 @@ import 'components/misc/splash_transition.dart';
 import 'config/server_config.dart';
 import 'router.dart';
 import 'services/prayer_time_sort.dart';
+import 'services/push_registration.dart';
 import 'services/campaigns_service.dart';
 import 'services/crash_reporting.dart';
 import 'services/locale_controller.dart';
@@ -55,6 +56,7 @@ Future<void> _start() async {
   tagSite();
   app.campaigns.state.addListener(tagSite);
   runApp(const PrayerToolsApp());
+  unawaited(startPushNotifications());
   // Send what's waiting, pull the server's view and store the week ahead,
   // after the first frame rather than before it.
   unawaited(app.track('app_open'));

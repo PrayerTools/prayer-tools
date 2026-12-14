@@ -184,6 +184,20 @@ class AppState {
     await content.storeAhead();
   }
 
+  static const _sentPushIdKey = 'sent_push_id';
+
+  /// Tells the server this phone's push subscription id ([id], null when
+  /// there is none), so it can send the campaign thank-yous and champions'
+  /// announcements. Sent once per change.
+  Future<void> setPushId(String? id) async {
+    final prefs = SharedPreferencesAsync();
+    if (await prefs.getString(_sentPushIdKey) == (id ?? '')) return;
+    await prefs.setString(_sentPushIdKey, id ?? '');
+    await outbox.add(deviceQueue, OutboxKind.patchDevice, {
+      'body': {'push_id': id},
+    });
+  }
+
   static const _sentTimezoneKey = 'sent_timezone';
 
   /// Tells the server the phone's new time zone after travel or a move, so

@@ -13,6 +13,7 @@ import 'locale_controller.dart';
 import '../models/prayer_time.dart';
 import 'campaign_names.dart';
 import 'campaign_renewal.dart';
+import 'push_registration.dart' show pushPermissionGranted;
 import 'reminder_schedule.dart';
 import '../state/app_state.dart';
 
@@ -256,6 +257,7 @@ Future<bool> ensureNotificationPermission() async {
       >();
   if (android != null) {
     final granted = await android.requestNotificationsPermission();
+    if (granted ?? false) await pushPermissionGranted();
     return granted ?? false;
   }
 
@@ -269,6 +271,7 @@ Future<bool> ensureNotificationPermission() async {
       badge: true,
       sound: true,
     );
+    if (granted ?? false) await pushPermissionGranted();
     return granted ?? false;
   }
 
@@ -453,6 +456,10 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
 /// A notification payload that opens Home, where the campaign after it
 /// asks to sign up for more prayer times or leave.
 const String renewPayloadPrefix = 'renew:';
+
+/// A tap that opens Home: a push from the server (a thank-you, an
+/// announcement).
+const String openHomePayload = 'home';
 
 /// One notification for each ongoing campaign whose prayer times run out,
 /// a day after the last one (see [campaignRunsOutAt]), while that is still

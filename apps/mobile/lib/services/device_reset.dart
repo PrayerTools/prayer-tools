@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart' show ThemeMode;
 import '../data/memory_cache.dart';
 import '../state/app_state.dart';
 import 'image_cache_manager.dart';
+import 'push_registration.dart';
 import 'referral_controller.dart';
 import 'social_sign_in.dart';
 import 'theme_mode_controller.dart';
@@ -27,4 +28,5 @@ Future<void> resetDevice({bool signOut = false}) async {
   ]);
   clearMemoryCache();
   await clearWizardCompleted();
+  await resendPushId();
 }

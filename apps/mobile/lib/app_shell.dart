@@ -104,7 +104,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (!mounted) return;
     // A campaign whose prayer times have run out: Home has it in front, and
     // asks what to do.
-    if (payload.startsWith(renewPayloadPrefix)) {
+    if (payload == openHomePayload || payload.startsWith(renewPayloadPrefix)) {
       widget.navigationShell.goBranch(AppRoute.home.index);
       return;
     }

@@ -163,6 +163,26 @@ the app. The Android lane uploads them when `glitchtip-cli` is installed and
 `GLITCHTIP_ORG` and `GLITCHTIP_PROJECT` are set in `android/fastlane/.env`,
 so stack traces stay readable.
 
+## Push notifications
+
+Prayer reminders are local notifications. The server's own pushes (a
+campaign's thank-you when it ends, champions' announcements) come through
+OneSignal (`lib/services/push_registration.dart`): the app sends its push
+subscription id to the server (`PATCH /v1/devices/me`, `push_id`) and again
+whenever it changes, and a tap opens Home. It asks for no permission of its
+own: the reminders' permission prompt covers it.
+
+The OneSignal app ids are in a git-ignored file, picked up by every build:
+`assets/config/push.json` (copy `push.example.json`), with a `testing` id
+(debug, internal and TestFlight builds) and a `production` one. Without it
+the build registers for no pushes. The server's `ONESIGNAL_APP_ID` and
+`ONESIGNAL_API_KEY` (worker) must be the same OneSignal app's.
+
+Setup outside the repo: the Push Notifications capability on the App ID
+(`ios/Runner/Runner.entitlements` has `aps-environment`), an APNs key
+uploaded to each OneSignal app, and Firebase Cloud Messaging credentials
+for Android in each OneSignal app.
+
 ## Deep links
 
 | Link | Opens |

@@ -51,4 +51,6 @@ app.*.map.json
 /assets/config/google.json
 # Crash-reporting DSN (see README, Crash reports)
 /assets/config/crash_reporting.json
+# OneSignal app ids (see README, Push notifications)
+/assets/config/push.json
 /ios/Flutter/Google.xcconfig
