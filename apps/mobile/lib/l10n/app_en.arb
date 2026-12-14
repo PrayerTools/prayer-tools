@@ -654,5 +654,14 @@
   "switchCampaign": "Choose a campaign to pray for",
   "@switchCampaign": {
     "description": "Tooltip and screen-reader label of the Pray tab's campaign picture in the top bar, which drops down the campaigns the person follows."
+  },
+  "sharePromptBody": "Thank you for praying for {name}. Who else could pray with you? Invite them to join.",
+  "@sharePromptBody": {
+    "description": "Asked after someone's 3rd and 7th prayer for a campaign, and when it ends.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

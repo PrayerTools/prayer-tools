@@ -1770,6 +1770,12 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Choose a campaign to pray for'**
   String get switchCampaign;
+
+  /// Asked after someone's 3rd and 7th prayer for a campaign, and when it ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for praying for {name}. Who else could pray with you? Invite them to join.'**
+  String sharePromptBody(String name);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

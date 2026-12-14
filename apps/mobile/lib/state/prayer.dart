@@ -116,6 +116,15 @@ class PrayerArea {
     await _refreshPrayedToday();
   }
 
+  /// How many times the person has said Amen for [campaignKey] on this
+  /// phone.
+  Future<int> amenCount(String campaignKey) =>
+      (_db.selectOnly(_db.prayerRecords)
+            ..addColumns([_db.prayerRecords.id.count()])
+            ..where(_db.prayerRecords.campaignKey.equals(campaignKey)))
+          .map((r) => r.read(_db.prayerRecords.id.count()) ?? 0)
+          .getSingle();
+
   Future<void> _refreshPrayedToday() async {
     final start = dateOnly(_clock());
     final today = DateTime(start.year, start.month, start.day);

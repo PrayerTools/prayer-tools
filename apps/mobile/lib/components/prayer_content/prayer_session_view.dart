@@ -25,6 +25,7 @@ import '../../state/subscribed_campaigns.dart' show CampaignServerState;
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
+import '../misc/share_prompt.dart';
 import '../misc/app_icon.dart';
 import '../misc/cached_data_builder.dart';
 import '../misc/error_retry_view.dart';
@@ -581,6 +582,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     );
     if (!mounted) return;
     await showPrayerThankYouModal(context, verse: verse);
+    if (!mounted) return;
+    await maybePromptShare(context, widget.slug);
   }
 
   @override

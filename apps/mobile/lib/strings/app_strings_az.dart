@@ -1026,4 +1026,9 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get switchCampaign => 'Choose a campaign to pray for';
+
+  @override
+  String sharePromptBody(String name) {
+    return 'Thank you for praying for $name. Who else could pray with you? Invite them to join.';
+  }
 }

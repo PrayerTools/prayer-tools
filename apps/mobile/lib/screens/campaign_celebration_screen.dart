@@ -7,6 +7,7 @@ import '../components/misc/campaign_image.dart';
 import '../components/misc/close_icon.dart';
 import '../components/misc/confetti_cannons.dart';
 import '../components/misc/hyphenated_text.dart';
+import '../components/misc/share_campaign_modal.dart';
 import '../components/nav/sheet_page.dart';
 import '../layouts/page_scaffold.dart';
 import '../services/campaign_renewal.dart';
@@ -103,6 +104,18 @@ class CampaignCelebrationScreen extends StatelessWidget {
                         onPressed: () => pushSheet<void>(
                           context,
                           '/campaigns/${group.slug}',
+                        ),
+                      ),
+                      // The end is a moment people are likely to invite
+                      // others, to its next campaign or to pray the same way.
+                      ActionButton.fullWidth(
+                        label: l.share,
+                        color: ActionButtonColor.white,
+                        isOutlined: true,
+                        onPressed: () => shareCampaign(
+                          context,
+                          slug: group.slug,
+                          name: group.name,
                         ),
                       ),
                       ActionButton.fullWidth(

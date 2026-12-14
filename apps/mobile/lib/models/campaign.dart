@@ -81,6 +81,7 @@ class Campaign {
     this.defaultLanguage = 'en',
     this.languages = const [],
     this.entries,
+    this.sharePrompts = true,
   });
 
   final String siteSlug;
@@ -143,6 +144,10 @@ class Campaign {
   /// person has finished it. Null for date campaigns and for personal-start
   /// ones that never end.
   final int? entries;
+
+  /// Whether the site asks people to share at the moments they are most
+  /// likely to (its "Share prompts" setting).
+  final bool sharePrompts;
 
   /// The site's languages by their own names, as the filters list them.
   Iterable<String> get languageNames => languages.map((l) => l.name);
@@ -245,6 +250,8 @@ class Campaign {
             ),
       ],
       entries: (api?['entries'] as num?)?.toInt(),
+      sharePrompts:
+          (site['settings'] as Map<String, dynamic>?)?['sharePrompts'] != false,
     );
   }
 }
