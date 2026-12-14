@@ -146,6 +146,23 @@ when it is configured for the build:
   Android also needs an Android OAuth client for the package name and signing
   key's SHA-1 in the same Google Cloud project.
 
+## Crash reports
+
+Release builds send crashes and errors passed to `reportError` to GlitchTip
+(through the Sentry SDK, `lib/services/crash_reporting.dart`), tagged with
+the app version, `production` or `testing`, and the site being prayed for.
+Debug builds send nothing. Requests never become breadcrumbs, so the device
+credential and prayer text stay out of reports.
+
+The DSN is in a git-ignored file, picked up by every release build:
+`assets/config/crash_reporting.json` (copy `crash_reporting.example.json`).
+Without it the build sends no reports; the Android release lane warns.
+
+Release builds keep Dart's debug symbols in `build/symbols` rather than in
+the app. The Android lane uploads them when `glitchtip-cli` is installed and
+`GLITCHTIP_ORG` and `GLITCHTIP_PROJECT` are set in `android/fastlane/.env`,
+so stack traces stay readable.
+
 ## Deep links
 
 | Link | Opens |

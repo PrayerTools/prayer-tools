@@ -64,6 +64,7 @@ dependencies:
   device_info_plus: ^13.3.0
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.2.0
+  sentry_flutter: ^10.8.0
 
 dev_dependencies:
   flutter_test:
@@ -100,7 +101,8 @@ flutter:
     - assets/sample/api/
     - assets/sample/api/sites/
     - assets/thank_you_verses.json
-    # Google sign-in client ids: google.json, git-ignored (see the README).
+    # Google sign-in client ids (google.json) and the crash-reporting DSN
+    # (crash_reporting.json), git-ignored (see the README).
     - assets/config/
 
   # To add assets to your application, add an assets section, like this:

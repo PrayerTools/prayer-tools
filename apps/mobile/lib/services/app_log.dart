@@ -1,7 +1,9 @@
 import 'dart:developer' as developer;
 
-/// Records a caught error. DOXA sent these to Crashlytics; until crash
-/// reporting is set up for Prayer.Tools they go to the debug log.
+import 'crash_reporting.dart';
+
+/// Records a caught error: to the debug log, and to the crash reporter in
+/// release builds that have one ([runWithCrashReporting]).
 void reportError(Object error, StackTrace? stackTrace, {String? reason}) {
   developer.log(
     reason ?? 'error',
@@ -9,4 +11,5 @@ void reportError(Object error, StackTrace? stackTrace, {String? reason}) {
     error: error,
     stackTrace: stackTrace,
   );
+  captureError(error, stackTrace, reason: reason);
 }
