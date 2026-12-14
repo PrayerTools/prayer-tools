@@ -926,107 +926,108 @@ class AppStringsHi extends AppStrings {
   String get landingHowStep4 => 'प्रार्थना करते हुए परमेश्वर से मिलें';
 
   @override
-  String get reportCampaign => 'Report this campaign';
+  String get reportCampaign => 'इस अभियान की रिपोर्ट करें';
 
   @override
   String reportIntro(String name) {
-    return 'Tell the Prayer.Tools team what\'s wrong with $name. They will look into it.';
+    return 'Prayer.Tools टीम को बताएँ कि $name में क्या गलत है। टीम इसकी जाँच करेगी।';
   }
 
   @override
-  String get reportNotPrayer => 'Not a real prayer campaign';
+  String get reportNotPrayer => 'यह असली प्रार्थना अभियान नहीं है';
 
   @override
-  String get reportHarmful => 'Offensive or harmful content';
+  String get reportHarmful => 'आपत्तिजनक या हानिकारक सामग्री';
 
   @override
-  String get reportSpam => 'Spam or scam';
+  String get reportSpam => 'स्पैम या धोखाधड़ी';
 
   @override
-  String get reportOther => 'Something else';
+  String get reportOther => 'कुछ और';
 
   @override
-  String get reportNote => 'Anything else we should know? (optional)';
+  String get reportNote => 'क्या कुछ और है जो हमें जानना चाहिए? (वैकल्पिक)';
 
   @override
-  String get reportNoteRequired => 'What is wrong?';
+  String get reportNoteRequired => 'क्या गलत है?';
 
   @override
-  String get reportSend => 'Send report';
+  String get reportSend => 'रिपोर्ट भेजें';
 
   @override
-  String get reportSent => 'Thank you. Your report was sent.';
+  String get reportSent => 'धन्यवाद। आपकी रिपोर्ट भेज दी गई।';
 
   @override
   String get reportOffline =>
-      'Could not send your report. Check your connection and try again.';
+      'आपकी रिपोर्ट भेजी नहीं जा सकी। अपना कनेक्शन जाँचें और फिर से प्रयास करें।';
 
   @override
   String get reportFailed =>
-      'Could not send your report. Please try again later.';
+      'आपकी रिपोर्ट भेजी नहीं जा सकी। कृपया बाद में फिर से प्रयास करें।';
 
   @override
-  String get giveToPrayerTools => 'Give to Prayer.Tools';
+  String get giveToPrayerTools => 'Prayer.Tools को दान दें';
 
   @override
-  String get privacyPolicy => 'Privacy policy';
+  String get privacyPolicy => 'गोपनीयता नीति';
 
   @override
   String get couldNotOpenLink =>
-      'Could not open the page. Check your connection and try again.';
+      'पेज नहीं खुल सका। अपना कनेक्शन जाँचें और फिर से प्रयास करें।';
 
   @override
-  String get signOut => 'Sign out';
+  String get signOut => 'साइन आउट करें';
 
   @override
   String signOutConfirm(String email) {
-    return 'Sign out of $email?\n\nYour campaigns, prayer times and prayers stay on your account. This phone starts again from the beginning, and its reminders stop until you sign in again.';
+    return '$email से साइन आउट करें?\n\nआपके अभियान, प्रार्थना समय और प्रार्थनाएँ आपके अकाउंट में बनी रहती हैं। यह फ़ोन फिर से शुरुआत से शुरू होगा, और जब तक आप फिर से साइन इन नहीं करते, इसके रिमाइंडर बंद रहेंगे।';
   }
 
   @override
   String get signOutOffline =>
-      'Could not sign out. Check your connection and try again, so nothing waiting to be sent is lost.';
+      'साइन आउट नहीं हो सका। अपना कनेक्शन जाँचें और फिर से प्रयास करें, ताकि भेजे जाने की प्रतीक्षा में रखी कोई चीज़ खो न जाए।';
 
   @override
-  String get signOutFailed => 'Could not sign out. Please try again later.';
+  String get signOutFailed =>
+      'साइन आउट नहीं हो सका। कृपया बाद में फिर से प्रयास करें।';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {
-    return '$time in $place · $localTime here';
+    return '$place में $time · यहाँ $localTime';
   }
 
   @override
-  String get prayerTimesEnded => 'Your prayer times have ended';
+  String get prayerTimesEnded => 'आपके प्रार्थना समय समाप्त हो गए हैं';
 
   @override
-  String get signUpForMore => 'Sign up for more prayer times';
+  String get signUpForMore => 'और प्रार्थना समयों के लिए साइन अप करें';
 
   @override
-  String get leaveThisCampaign => 'Leave this campaign';
+  String get leaveThisCampaign => 'इस अभियान को छोड़ें';
 
   @override
   String renewTitle(String name) {
-    return 'Keep praying for $name?';
+    return '$name के लिए प्रार्थना जारी रखें?';
   }
 
   @override
   String get renewBody =>
-      'Your prayer times have ended. Sign up for more to keep praying, or leave the campaign. What you prayed stays in your past campaigns.';
+      'आपके प्रार्थना समय समाप्त हो गए हैं। प्रार्थना जारी रखने के लिए और समयों के लिए साइन अप करें, या अभियान छोड़ दें। आपकी प्रार्थनाएँ आपके पिछले अभियानों में बनी रहती हैं।';
 
   @override
   String get renewNotificationBody =>
-      'Your prayer times have ended. Sign up for more, or leave the campaign.';
+      'आपके प्रार्थना समय समाप्त हो गए हैं। और समयों के लिए साइन अप करें, या अभियान छोड़ दें।';
 
   @override
   String leftCampaign(String name) {
-    return 'You left $name.';
+    return 'आपने $name छोड़ दिया।';
   }
 
   @override
-  String get switchCampaign => 'Choose a campaign to pray for';
+  String get switchCampaign => 'प्रार्थना के लिए एक अभियान चुनें';
 
   @override
   String sharePromptBody(String name) {
-    return 'Thank you for praying for $name. Who else could pray with you? Invite them to join.';
+    return '$name के लिए प्रार्थना करने के लिए धन्यवाद। और कौन आपके साथ प्रार्थना कर सकता है? उन्हें जुड़ने के लिए आमंत्रित करें।';
   }
 }

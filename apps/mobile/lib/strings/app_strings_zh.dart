@@ -895,108 +895,102 @@ class AppStringsZh extends AppStrings {
   String get landingHowStep4 => '在祷告中遇见神';
 
   @override
-  String get reportCampaign => 'Report this campaign';
+  String get reportCampaign => '举报此活动';
 
   @override
   String reportIntro(String name) {
-    return 'Tell the Prayer.Tools team what\'s wrong with $name. They will look into it.';
+    return '告诉 Prayer.Tools 团队 $name 有什么问题。他们会进行调查。';
   }
 
   @override
-  String get reportNotPrayer => 'Not a real prayer campaign';
+  String get reportNotPrayer => '不是真正的祷告活动';
 
   @override
-  String get reportHarmful => 'Offensive or harmful content';
+  String get reportHarmful => '冒犯性或有害内容';
 
   @override
-  String get reportSpam => 'Spam or scam';
+  String get reportSpam => '垃圾信息或诈骗';
 
   @override
-  String get reportOther => 'Something else';
+  String get reportOther => '其他';
 
   @override
-  String get reportNote => 'Anything else we should know? (optional)';
+  String get reportNote => '还有什么需要我们知道的吗？（选填）';
 
   @override
-  String get reportNoteRequired => 'What is wrong?';
+  String get reportNoteRequired => '有什么问题？';
 
   @override
-  String get reportSend => 'Send report';
+  String get reportSend => '提交举报';
 
   @override
-  String get reportSent => 'Thank you. Your report was sent.';
+  String get reportSent => '谢谢。您的举报已发送。';
 
   @override
-  String get reportOffline =>
-      'Could not send your report. Check your connection and try again.';
+  String get reportOffline => '无法发送举报。请检查网络连接后重试。';
 
   @override
-  String get reportFailed =>
-      'Could not send your report. Please try again later.';
+  String get reportFailed => '无法发送举报。请稍后再试。';
 
   @override
-  String get giveToPrayerTools => 'Give to Prayer.Tools';
+  String get giveToPrayerTools => '奉献支持 Prayer.Tools';
 
   @override
-  String get privacyPolicy => 'Privacy policy';
+  String get privacyPolicy => '隐私政策';
 
   @override
-  String get couldNotOpenLink =>
-      'Could not open the page. Check your connection and try again.';
+  String get couldNotOpenLink => '无法打开页面。请检查网络连接后重试。';
 
   @override
-  String get signOut => 'Sign out';
+  String get signOut => '退出登录';
 
   @override
   String signOutConfirm(String email) {
-    return 'Sign out of $email?\n\nYour campaigns, prayer times and prayers stay on your account. This phone starts again from the beginning, and its reminders stop until you sign in again.';
+    return '要退出 $email 吗？\n\n您的活动、祷告时间和祷告记录都会保留在您的账号中。这部手机会从头开始，提醒也会停止，直到您再次登录。';
   }
 
   @override
-  String get signOutOffline =>
-      'Could not sign out. Check your connection and try again, so nothing waiting to be sent is lost.';
+  String get signOutOffline => '无法退出登录。请检查网络连接后重试，以免丢失尚未发送的内容。';
 
   @override
-  String get signOutFailed => 'Could not sign out. Please try again later.';
+  String get signOutFailed => '无法退出登录。请稍后再试。';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {
-    return '$time in $place · $localTime here';
+    return '$place $time · 本地 $localTime';
   }
 
   @override
-  String get prayerTimesEnded => 'Your prayer times have ended';
+  String get prayerTimesEnded => '您的祷告时间已结束';
 
   @override
-  String get signUpForMore => 'Sign up for more prayer times';
+  String get signUpForMore => '报名更多祷告时间';
 
   @override
-  String get leaveThisCampaign => 'Leave this campaign';
+  String get leaveThisCampaign => '离开此活动';
 
   @override
   String renewTitle(String name) {
-    return 'Keep praying for $name?';
+    return '继续为 $name 祷告吗？';
   }
 
   @override
-  String get renewBody =>
-      'Your prayer times have ended. Sign up for more to keep praying, or leave the campaign. What you prayed stays in your past campaigns.';
+  String get renewBody => '您的祷告时间已结束。报名更多祷告时间以继续祷告，或离开此活动。您的祷告记录会保留在往期活动中。';
 
   @override
-  String get renewNotificationBody =>
-      'Your prayer times have ended. Sign up for more, or leave the campaign.';
+  String get renewNotificationBody => '您的祷告时间已结束。报名更多，或离开此活动。';
 
   @override
   String leftCampaign(String name) {
-    return 'You left $name.';
+    return '您已离开 $name。';
   }
 
   @override
-  String get switchCampaign => 'Choose a campaign to pray for';
+  String get switchCampaign => '选择要为哪个活动祷告';
 
   @override
   String sharePromptBody(String name) {
-    return 'Thank you for praying for $name. Who else could pray with you? Invite them to join.';
+    return '感谢您为 $name 祷告。还有谁可以和您一起祷告？邀请他们加入吧。';
   }
 }
 
@@ -1888,4 +1882,104 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get landingHowStep4 => '在禱告中遇見神';
+
+  @override
+  String get reportCampaign => '檢舉此禱告活動';
+
+  @override
+  String reportIntro(String name) {
+    return '告訴 Prayer.Tools 團隊 $name 有什麼問題。他們會進行了解。';
+  }
+
+  @override
+  String get reportNotPrayer => '不是真正的禱告活動';
+
+  @override
+  String get reportHarmful => '冒犯性或有害的內容';
+
+  @override
+  String get reportSpam => '垃圾訊息或詐騙';
+
+  @override
+  String get reportOther => '其他';
+
+  @override
+  String get reportNote => '還有什麼需要讓我們知道的嗎？（選填）';
+
+  @override
+  String get reportNoteRequired => '有什麼問題？';
+
+  @override
+  String get reportSend => '送出檢舉';
+
+  @override
+  String get reportSent => '謝謝。您的檢舉已送出。';
+
+  @override
+  String get reportOffline => '無法送出您的檢舉。請檢查網路連線後再試一次。';
+
+  @override
+  String get reportFailed => '無法送出您的檢舉。請稍後再試。';
+
+  @override
+  String get giveToPrayerTools => '奉獻支持 Prayer.Tools';
+
+  @override
+  String get privacyPolicy => '隱私權政策';
+
+  @override
+  String get couldNotOpenLink => '無法開啟頁面。請檢查網路連線後再試一次。';
+
+  @override
+  String get signOut => '登出';
+
+  @override
+  String signOutConfirm(String email) {
+    return '要登出 $email 嗎？\n\n您的禱告活動、禱告時間和禱告紀錄都會保留在您的帳號中。這支手機會從頭開始，提醒也會停止，直到您再次登入。';
+  }
+
+  @override
+  String get signOutOffline => '無法登出。請檢查網路連線後再試一次，以免遺失尚未送出的內容。';
+
+  @override
+  String get signOutFailed => '無法登出。請稍後再試。';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$place $time · 本地 $localTime';
+  }
+
+  @override
+  String get prayerTimesEnded => '您的禱告時間已結束';
+
+  @override
+  String get signUpForMore => '報名更多禱告時間';
+
+  @override
+  String get leaveThisCampaign => '離開此禱告活動';
+
+  @override
+  String renewTitle(String name) {
+    return '要繼續為 $name 禱告嗎？';
+  }
+
+  @override
+  String get renewBody =>
+      '您的禱告時間已結束。報名更多禱告時間以繼續禱告，或離開此禱告活動。您的禱告紀錄會保留在過去的禱告活動中。';
+
+  @override
+  String get renewNotificationBody => '您的禱告時間已結束。報名更多，或離開此禱告活動。';
+
+  @override
+  String leftCampaign(String name) {
+    return '您已離開 $name。';
+  }
+
+  @override
+  String get switchCampaign => '選擇要為哪個禱告活動禱告';
+
+  @override
+  String sharePromptBody(String name) {
+    return '感謝您為 $name 禱告。還有誰可以和您一起禱告？邀請他們加入吧。';
+  }
 }

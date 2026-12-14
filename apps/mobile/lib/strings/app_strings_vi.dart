@@ -925,107 +925,107 @@ class AppStringsVi extends AppStrings {
   String get landingHowStep4 => 'Gặp gỡ Chúa khi bạn cầu nguyện';
 
   @override
-  String get reportCampaign => 'Report this campaign';
+  String get reportCampaign => 'Báo cáo chiến dịch này';
 
   @override
   String reportIntro(String name) {
-    return 'Tell the Prayer.Tools team what\'s wrong with $name. They will look into it.';
+    return 'Hãy cho đội ngũ Prayer.Tools biết $name có vấn đề gì. Họ sẽ xem xét.';
   }
 
   @override
-  String get reportNotPrayer => 'Not a real prayer campaign';
+  String get reportNotPrayer => 'Không phải chiến dịch cầu nguyện thật';
 
   @override
-  String get reportHarmful => 'Offensive or harmful content';
+  String get reportHarmful => 'Nội dung xúc phạm hoặc có hại';
 
   @override
-  String get reportSpam => 'Spam or scam';
+  String get reportSpam => 'Thư rác hoặc lừa đảo';
 
   @override
-  String get reportOther => 'Something else';
+  String get reportOther => 'Lý do khác';
 
   @override
-  String get reportNote => 'Anything else we should know? (optional)';
+  String get reportNote =>
+      'Bạn còn muốn cho chúng tôi biết điều gì không? (không bắt buộc)';
 
   @override
-  String get reportNoteRequired => 'What is wrong?';
+  String get reportNoteRequired => 'Có vấn đề gì?';
 
   @override
-  String get reportSend => 'Send report';
+  String get reportSend => 'Gửi báo cáo';
 
   @override
-  String get reportSent => 'Thank you. Your report was sent.';
+  String get reportSent => 'Cảm ơn bạn. Báo cáo của bạn đã được gửi.';
 
   @override
   String get reportOffline =>
-      'Could not send your report. Check your connection and try again.';
+      'Không thể gửi báo cáo. Hãy kiểm tra kết nối mạng rồi thử lại.';
 
   @override
-  String get reportFailed =>
-      'Could not send your report. Please try again later.';
+  String get reportFailed => 'Không thể gửi báo cáo. Vui lòng thử lại sau.';
 
   @override
-  String get giveToPrayerTools => 'Give to Prayer.Tools';
+  String get giveToPrayerTools => 'Dâng hiến cho Prayer.Tools';
 
   @override
-  String get privacyPolicy => 'Privacy policy';
+  String get privacyPolicy => 'Chính sách quyền riêng tư';
 
   @override
   String get couldNotOpenLink =>
-      'Could not open the page. Check your connection and try again.';
+      'Không thể mở trang. Hãy kiểm tra kết nối mạng rồi thử lại.';
 
   @override
-  String get signOut => 'Sign out';
+  String get signOut => 'Đăng xuất';
 
   @override
   String signOutConfirm(String email) {
-    return 'Sign out of $email?\n\nYour campaigns, prayer times and prayers stay on your account. This phone starts again from the beginning, and its reminders stop until you sign in again.';
+    return 'Đăng xuất khỏi $email?\n\nCác chiến dịch, thời gian cầu nguyện và lời cầu nguyện của bạn vẫn được giữ trong tài khoản. Điện thoại này sẽ bắt đầu lại từ đầu, và các lời nhắc sẽ dừng cho đến khi bạn đăng nhập lại.';
   }
 
   @override
   String get signOutOffline =>
-      'Could not sign out. Check your connection and try again, so nothing waiting to be sent is lost.';
+      'Không thể đăng xuất. Hãy kiểm tra kết nối mạng rồi thử lại, để không mất những gì đang chờ gửi.';
 
   @override
-  String get signOutFailed => 'Could not sign out. Please try again later.';
+  String get signOutFailed => 'Không thể đăng xuất. Vui lòng thử lại sau.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {
-    return '$time in $place · $localTime here';
+    return '$time tại $place · $localTime ở đây';
   }
 
   @override
-  String get prayerTimesEnded => 'Your prayer times have ended';
+  String get prayerTimesEnded => 'Thời gian cầu nguyện của bạn đã kết thúc';
 
   @override
-  String get signUpForMore => 'Sign up for more prayer times';
+  String get signUpForMore => 'Đăng ký thêm thời gian cầu nguyện';
 
   @override
-  String get leaveThisCampaign => 'Leave this campaign';
+  String get leaveThisCampaign => 'Rời khỏi chiến dịch này';
 
   @override
   String renewTitle(String name) {
-    return 'Keep praying for $name?';
+    return 'Tiếp tục cầu nguyện cho $name?';
   }
 
   @override
   String get renewBody =>
-      'Your prayer times have ended. Sign up for more to keep praying, or leave the campaign. What you prayed stays in your past campaigns.';
+      'Thời gian cầu nguyện của bạn đã kết thúc. Hãy đăng ký thêm để tiếp tục cầu nguyện, hoặc rời khỏi chiến dịch. Những gì bạn đã cầu nguyện vẫn còn trong các chiến dịch đã qua.';
 
   @override
   String get renewNotificationBody =>
-      'Your prayer times have ended. Sign up for more, or leave the campaign.';
+      'Thời gian cầu nguyện của bạn đã kết thúc. Hãy đăng ký thêm, hoặc rời khỏi chiến dịch.';
 
   @override
   String leftCampaign(String name) {
-    return 'You left $name.';
+    return 'Bạn đã rời khỏi $name.';
   }
 
   @override
-  String get switchCampaign => 'Choose a campaign to pray for';
+  String get switchCampaign => 'Chọn một chiến dịch để cầu nguyện';
 
   @override
   String sharePromptBody(String name) {
-    return 'Thank you for praying for $name. Who else could pray with you? Invite them to join.';
+    return 'Cảm ơn bạn đã cầu nguyện cho $name. Còn ai có thể cầu nguyện cùng bạn? Hãy mời họ tham gia.';
   }
 }

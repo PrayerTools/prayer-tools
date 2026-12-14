@@ -920,107 +920,106 @@ class AppStringsWo extends AppStrings {
   String get landingHowStep4 => 'Gis Yàlla bu ngay ñaan';
 
   @override
-  String get reportCampaign => 'Report this campaign';
+  String get reportCampaign => 'Yégle kampaañ bii';
 
   @override
   String reportIntro(String name) {
-    return 'Tell the Prayer.Tools team what\'s wrong with $name. They will look into it.';
+    return 'Waxal ekipu Prayer.Tools li baaxul ci $name. Dinañu ko seet.';
   }
 
   @override
-  String get reportNotPrayer => 'Not a real prayer campaign';
+  String get reportNotPrayer => 'Du ab kampaañu ñaan bu dëgg';
 
   @override
-  String get reportHarmful => 'Offensive or harmful content';
+  String get reportHarmful => 'Lu ñaaw walla lu yàq';
 
   @override
-  String get reportSpam => 'Spam or scam';
+  String get reportSpam => 'Spam walla njuuj';
 
   @override
-  String get reportOther => 'Something else';
+  String get reportOther => 'Leneen';
 
   @override
-  String get reportNote => 'Anything else we should know? (optional)';
+  String get reportNote => 'Am na leneen lu nu wara xam? (bu la neexee)';
 
   @override
-  String get reportNoteRequired => 'What is wrong?';
+  String get reportNoteRequired => 'Lan moo baaxul?';
 
   @override
-  String get reportSend => 'Send report';
+  String get reportSend => 'Yónne yégle bi';
 
   @override
-  String get reportSent => 'Thank you. Your report was sent.';
+  String get reportSent => 'Jërëjëf. Yónne nañu sa yégle.';
 
   @override
   String get reportOffline =>
-      'Could not send your report. Check your connection and try again.';
+      'Mënunu yónne sa yégle. Seetal sa internet te jéemaat.';
 
   @override
-  String get reportFailed =>
-      'Could not send your report. Please try again later.';
+  String get reportFailed => 'Mënunu yónne sa yégle. Jéemaatal ci kanam.';
 
   @override
-  String get giveToPrayerTools => 'Give to Prayer.Tools';
+  String get giveToPrayerTools => 'Joxe ngir Prayer.Tools';
 
   @override
-  String get privacyPolicy => 'Privacy policy';
+  String get privacyPolicy => 'Politigu sutura';
 
   @override
   String get couldNotOpenLink =>
-      'Could not open the page. Check your connection and try again.';
+      'Mënunu ubbi xët wi. Seetal sa internet te jéemaat.';
 
   @override
-  String get signOut => 'Sign out';
+  String get signOut => 'Génn';
 
   @override
   String signOutConfirm(String email) {
-    return 'Sign out of $email?\n\nYour campaigns, prayer times and prayers stay on your account. This phone starts again from the beginning, and its reminders stop until you sign in again.';
+    return 'Génn ci $email?\n\nSa kampaañ yi, sa waxtu ñaan yi ak sa ñaan yi dinañu des ci sa kont. Telefon bii dina tàmbaliwaat ca njëlbéen ga, te fàttaliku yi dinañu taxaw ba nga duggaat.';
   }
 
   @override
   String get signOutOffline =>
-      'Could not sign out. Check your connection and try again, so nothing waiting to be sent is lost.';
+      'Mënunu la génne. Seetal sa internet te jéemaat, ngir dara lu xaar a yónnee bañ a réer.';
 
   @override
-  String get signOutFailed => 'Could not sign out. Please try again later.';
+  String get signOutFailed => 'Mënunu la génne. Jéemaatal ci kanam.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {
-    return '$time in $place · $localTime here';
+    return '$time ci $place · $localTime fii';
   }
 
   @override
-  String get prayerTimesEnded => 'Your prayer times have ended';
+  String get prayerTimesEnded => 'Sa waxtu ñaan yi jeex nañu';
 
   @override
-  String get signUpForMore => 'Sign up for more prayer times';
+  String get signUpForMore => 'Bindu ci yeneen waxtu ñaan';
 
   @override
-  String get leaveThisCampaign => 'Leave this campaign';
+  String get leaveThisCampaign => 'Bàyyi kampaañ bii';
 
   @override
   String renewTitle(String name) {
-    return 'Keep praying for $name?';
+    return 'Ndax dangay wéy di ñaan ngir $name?';
   }
 
   @override
   String get renewBody =>
-      'Your prayer times have ended. Sign up for more to keep praying, or leave the campaign. What you prayed stays in your past campaigns.';
+      'Sa waxtu ñaan yi jeex nañu. Bindu ci yeneen ngir wéy di ñaan, walla bàyyi kampaañ bi. Li nga ñaan dina des ci sa kampaañ yi weesu.';
 
   @override
   String get renewNotificationBody =>
-      'Your prayer times have ended. Sign up for more, or leave the campaign.';
+      'Sa waxtu ñaan yi jeex nañu. Bindu ci yeneen, walla bàyyi kampaañ bi.';
 
   @override
   String leftCampaign(String name) {
-    return 'You left $name.';
+    return 'Bàyyi nga $name.';
   }
 
   @override
-  String get switchCampaign => 'Choose a campaign to pray for';
+  String get switchCampaign => 'Tànnal ab kampaañ boo ñaanal';
 
   @override
   String sharePromptBody(String name) {
-    return 'Thank you for praying for $name. Who else could pray with you? Invite them to join.';
+    return 'Jërëjëf ci sa ñaan ngir $name. Kan moo mën a ñaan ak yow? Woo leen ñu ànd ak yow.';
   }
 }

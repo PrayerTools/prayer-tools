@@ -904,107 +904,103 @@ class AppStringsKo extends AppStrings {
   String get landingHowStep4 => '기도하며 하나님을 만나기';
 
   @override
-  String get reportCampaign => 'Report this campaign';
+  String get reportCampaign => '이 캠페인 신고하기';
 
   @override
   String reportIntro(String name) {
-    return 'Tell the Prayer.Tools team what\'s wrong with $name. They will look into it.';
+    return '$name에 어떤 문제가 있는지 Prayer.Tools 팀에 알려 주세요. 팀에서 확인하겠습니다.';
   }
 
   @override
-  String get reportNotPrayer => 'Not a real prayer campaign';
+  String get reportNotPrayer => '실제 기도 캠페인이 아님';
 
   @override
-  String get reportHarmful => 'Offensive or harmful content';
+  String get reportHarmful => '불쾌하거나 해로운 콘텐츠';
 
   @override
-  String get reportSpam => 'Spam or scam';
+  String get reportSpam => '스팸 또는 사기';
 
   @override
-  String get reportOther => 'Something else';
+  String get reportOther => '기타';
 
   @override
-  String get reportNote => 'Anything else we should know? (optional)';
+  String get reportNote => '더 알려 주실 내용이 있나요? (선택 사항)';
 
   @override
-  String get reportNoteRequired => 'What is wrong?';
+  String get reportNoteRequired => '무엇이 문제인가요?';
 
   @override
-  String get reportSend => 'Send report';
+  String get reportSend => '신고 보내기';
 
   @override
-  String get reportSent => 'Thank you. Your report was sent.';
+  String get reportSent => '감사합니다. 신고가 전송되었습니다.';
 
   @override
-  String get reportOffline =>
-      'Could not send your report. Check your connection and try again.';
+  String get reportOffline => '신고를 보내지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
 
   @override
-  String get reportFailed =>
-      'Could not send your report. Please try again later.';
+  String get reportFailed => '신고를 보내지 못했습니다. 나중에 다시 시도해 주세요.';
 
   @override
-  String get giveToPrayerTools => 'Give to Prayer.Tools';
+  String get giveToPrayerTools => 'Prayer.Tools 후원하기';
 
   @override
-  String get privacyPolicy => 'Privacy policy';
+  String get privacyPolicy => '개인정보 처리방침';
 
   @override
-  String get couldNotOpenLink =>
-      'Could not open the page. Check your connection and try again.';
+  String get couldNotOpenLink => '페이지를 열 수 없습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
 
   @override
-  String get signOut => 'Sign out';
+  String get signOut => '로그아웃';
 
   @override
   String signOutConfirm(String email) {
-    return 'Sign out of $email?\n\nYour campaigns, prayer times and prayers stay on your account. This phone starts again from the beginning, and its reminders stop until you sign in again.';
+    return '$email에서 로그아웃할까요?\n\n캠페인, 기도 시간, 기도 기록은 계정에 그대로 남습니다. 이 휴대폰은 처음부터 다시 시작하며, 다시 로그인할 때까지 알림이 멈춥니다.';
   }
 
   @override
   String get signOutOffline =>
-      'Could not sign out. Check your connection and try again, so nothing waiting to be sent is lost.';
+      '로그아웃할 수 없습니다. 전송을 기다리는 내용이 사라지지 않도록 인터넷 연결을 확인하고 다시 시도해 주세요.';
 
   @override
-  String get signOutFailed => 'Could not sign out. Please try again later.';
+  String get signOutFailed => '로그아웃할 수 없습니다. 나중에 다시 시도해 주세요.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {
-    return '$time in $place · $localTime here';
+    return '$place 기준 $time · 이곳 기준 $localTime';
   }
 
   @override
-  String get prayerTimesEnded => 'Your prayer times have ended';
+  String get prayerTimesEnded => '기도 시간이 모두 끝났습니다';
 
   @override
-  String get signUpForMore => 'Sign up for more prayer times';
+  String get signUpForMore => '기도 시간 더 신청하기';
 
   @override
-  String get leaveThisCampaign => 'Leave this campaign';
+  String get leaveThisCampaign => '이 캠페인 나가기';
 
   @override
   String renewTitle(String name) {
-    return 'Keep praying for $name?';
+    return '$name을(를) 위해 계속 기도할까요?';
   }
 
   @override
   String get renewBody =>
-      'Your prayer times have ended. Sign up for more to keep praying, or leave the campaign. What you prayed stays in your past campaigns.';
+      '기도 시간이 모두 끝났습니다. 계속 기도하려면 더 신청하거나, 캠페인에서 나가세요. 기도한 기록은 지난 캠페인에 남아 있습니다.';
 
   @override
-  String get renewNotificationBody =>
-      'Your prayer times have ended. Sign up for more, or leave the campaign.';
+  String get renewNotificationBody => '기도 시간이 모두 끝났습니다. 더 신청하거나 캠페인에서 나가세요.';
 
   @override
   String leftCampaign(String name) {
-    return 'You left $name.';
+    return '$name에서 나갔습니다.';
   }
 
   @override
-  String get switchCampaign => 'Choose a campaign to pray for';
+  String get switchCampaign => '기도할 캠페인 선택';
 
   @override
   String sharePromptBody(String name) {
-    return 'Thank you for praying for $name. Who else could pray with you? Invite them to join.';
+    return '$name을(를) 위해 기도해 주셔서 감사합니다. 함께 기도할 사람이 또 있을까요? 함께하도록 초대해 보세요.';
   }
 }
