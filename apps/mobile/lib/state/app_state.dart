@@ -180,6 +180,7 @@ class AppState {
     await _sendTimezoneIfChanged();
     await outbox.retryNow();
     await sync.pull();
+    await prayer.restoreHistory();
     await content.storeAhead();
   }
 
@@ -212,6 +213,7 @@ class AppState {
     await outbox.retryNow();
     final account = await identity.signIn(provider, idToken, name: name);
     await sync.pull();
+    await prayer.restoreHistory();
     return account;
   }
 

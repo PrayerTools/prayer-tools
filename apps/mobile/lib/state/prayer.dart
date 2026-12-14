@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../data/api/api_client.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories.dart';
 import '../models/campaign.dart';
@@ -114,6 +115,49 @@ class PrayerArea {
       }
     });
     await _refreshPrayedToday();
+  }
+
+  /// Brings the person's prayer history from the server onto the phone, so
+  /// it survives a reinstall and follows them to another phone once signed
+  /// in. Sessions are matched by id, the one the app sent with their pings
+  /// and Amen: the server's copy wins, and sessions only on this phone stay.
+  /// Does nothing before the device is registered, or offline.
+  Future<void> restoreHistory() async {
+    if (_identity.state.value is! Registered) return;
+    final Map<String, dynamic> body;
+    try {
+      body = await _account.myHistory();
+    } on ApiException catch (e, s) {
+      if (!e.isNetwork && e.statusCode != 401) {
+        reportError(e, s, reason: 'history failed to load');
+      }
+      return;
+    } on UnsupportedError {
+      return;
+    }
+    final rows = [
+      for (final raw in body['sessions'] as List<dynamic>? ?? const [])
+        ?_recordOf(raw as Map<String, dynamic>),
+    ];
+    if (rows.isEmpty) return;
+    await _db.batch(
+      (b) => b.insertAllOnConflictUpdate(_db.prayerRecords, rows),
+    );
+    await _refreshPrayedToday();
+  }
+
+  static PrayerRecordsCompanion? _recordOf(Map<String, dynamic> s) {
+    final started = DateTime.tryParse(s['started_at'] as String? ?? '');
+    final ended = DateTime.tryParse(s['ended_at'] as String? ?? '');
+    final id = s['id'] as String?;
+    if (id == null || started == null || ended == null) return null;
+    return PrayerRecordsCompanion.insert(
+      id: id,
+      campaignKey: campaignKey(s['site'] as String, s['campaign'] as String),
+      seconds: (s['seconds'] as num?)?.toInt() ?? 0,
+      openedAt: started.toLocal(),
+      prayedAt: ended.toLocal(),
+    );
   }
 
   /// How many times the person has said Amen for [campaignKey] on this

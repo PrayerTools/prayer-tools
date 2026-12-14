@@ -21,7 +21,7 @@ Started 2026-12-07. Paths are relative to the repo root.
 | D6 | The app stores prayer times as commitments in the server's shape (`kind`, `frequency`, `days_of_week`, `day_of_month`, `dates`, `time`, `timezone`, `duration_min`). Local notifications are computed from them. `Reminder` goes away. | One model, read once. The fuller Prayer.Tools sign-up (board card "Use the Prayer.Tools sign-up in the app") needs this shape anyway. Cost: the reminders screen and `lib/services/reminders_notifications.dart` are reworked around monthly rules and specific dates. |
 | D7 | Campaign landing and about pages keep coming from `/api/view` on the site's own host, as in the sample data. | A `/v1` endpoint for them is a separate board card, for later. |
 | D8 | For each followed campaign, the app fetches today and the next 7 days of prayer content to disk in the background. Past days are kept, not deleted. When online, stored days are fetched again on launch so a champion's edits come through. | People pray offline, and today's prayer has to open without a connection. |
-| D9 | Prayer history stays on the device for now. Amens and pings go to the server through the outbox. | `/v1` can't return history. The server should become the source of truth: board card "Add a /v1 prayer history endpoint". |
+| D9 | Prayer history is kept on the device and restored from the server: amens and pings go through the outbox, and `GET /v1/me/history` (on launch, resume and sign-in) brings back the person's finished sessions. They merge by session id; the server's copy wins, and sessions only on the phone stay. | Built 2026-12-14. A one-time upload of old phone-only sessions was ruled out: the server refuses an Amen more than 90 days old. |
 | D10 | News signup is hidden until `/v1` has an endpoint for it. | A device account has no email. Collecting one means verification, a site contact with consent, and linking the address to the account. Board card "Add a /v1 news signup for app users (email linking)", to be designed with Google/Apple sign-in. |
 | D11 | Starred and downloaded prayers are removed: `lib/services/saved_prayers_service.dart`, `lib/screens/saved_prayers_screen.dart`, the `/saved-prayers` route, and their strings and icons. `fetchPrayerContent` stops reading saved copies first, and the disk store from D8 takes their place. | The new app has no star or download feature. |
 | D12 | Push notifications are left out of this layer. Reminders stay local notifications. | Board card "Register the app for push notifications (OneSignal)". Until then, app users get no end-of-campaign thank-you and no announcements. |
@@ -101,7 +101,6 @@ None.
 | Item | Where | Raised |
 | --- | --- | --- |
 | A `/v1` endpoint for campaign landing and about pages | Existing board card | D7 |
-| Add a /v1 prayer history endpoint so the server holds the app's history | Backlog card under "Create prototype" | D9 |
 | Add a /v1 news signup for app users (email linking) | Backlog card under "Create prototype" | D10 |
 | Register the app for push notifications (OneSignal) | Backlog card under "Create prototype" | D12 |
 | Check that the Prayer times screen and leaving a campaign behave the way we want | Backlog card under "Create prototype" | D31 |

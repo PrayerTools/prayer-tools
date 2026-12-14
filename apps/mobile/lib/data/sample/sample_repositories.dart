@@ -219,6 +219,11 @@ class SampleAccountRepository implements AccountRepository {
   Future<void> collect(Map<String, dynamic> body) async =>
       _log('analytics event ${body['event_type']}');
 
+  /// The sample account knows nothing the device doesn't.
+  @override
+  Future<Map<String, dynamic>> myHistory() async =>
+      throw UnsupportedError('No server');
+
   /// The sample account knows nothing the device doesn't, so the pull has
   /// nothing to merge.
   @override

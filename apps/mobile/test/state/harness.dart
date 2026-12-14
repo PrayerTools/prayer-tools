@@ -146,6 +146,13 @@ class FakeAccount implements AccountRepository {
   Future<void> collect(Map<String, dynamic> body) async =>
       _run('collect', '', body, () => null);
 
+  /// What `GET /v1/me/history` answers.
+  Map<String, dynamic> history = {'sessions': <dynamic>[]};
+
+  @override
+  Future<Map<String, dynamic>> myHistory() async =>
+      _run('myHistory', '', null, () => history) as Map<String, dynamic>;
+
   @override
   Future<Map<String, dynamic>> mySubscriptions() async =>
       _run('mySubscriptions', '', null, () => me) as Map<String, dynamic>;

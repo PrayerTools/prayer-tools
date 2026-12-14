@@ -265,6 +265,12 @@ class ApiAccountRepository implements AccountRepository {
       _client.send('POST', _api('/v1/collect'), body: body);
 
   @override
+  Future<Map<String, dynamic>> myHistory() async => asJsonObject(
+    await _client.get(_api('/v1/me/history'), authed: true),
+    'history',
+  );
+
+  @override
   Future<Map<String, dynamic>> mySubscriptions() async => asJsonObject(
     await _client.get(_api('/v1/me/subscriptions'), authed: true),
     'subscriptions',

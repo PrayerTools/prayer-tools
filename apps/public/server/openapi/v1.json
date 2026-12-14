@@ -215,6 +215,47 @@
         }
       }
     },
+    "/v1/me/history": {
+      "get": {
+        "tags": ["Prayer"],
+        "operationId": "listMyHistory",
+        "summary": "List the device person's prayer history",
+        "description": "Finished prayer sessions of the device's person across every site they have a subscription on, newest first, at most 2000. A session's `id` is the id the app sent with its pings and Amen, so the app can merge this with what it holds. Rate limited to 30 requests per minute per IP.",
+        "responses": {
+          "200": {
+            "description": "The sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["sessions"],
+                  "properties": {
+                    "sessions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "site", "campaign", "day", "started_at", "ended_at", "seconds"],
+                        "properties": {
+                          "id": { "type": "string", "format": "uuid" },
+                          "site": { "type": "string", "description": "The site's slug." },
+                          "campaign": { "type": "string", "description": "The campaign's slug." },
+                          "day": { "type": ["integer", "null"] },
+                          "started_at": { "type": "string", "format": "date-time" },
+                          "ended_at": { "type": "string", "format": "date-time", "description": "When the session ended: its last ping, or its start plus its length for one recorded by an Amen alone." },
+                          "seconds": { "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/me/subscriptions": {
       "get": {
         "tags": ["Subscriptions"],

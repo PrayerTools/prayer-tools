@@ -109,6 +109,10 @@ abstract interface class AccountRepository {
   /// `GET /v1/me/subscriptions`.
   Future<Map<String, dynamic>> mySubscriptions();
 
+  /// `GET /v1/me/history`: the person's finished prayer sessions across
+  /// sites, newest first.
+  Future<Map<String, dynamic>> myHistory();
+
   /// `POST /v1/sites/<site>/report`: tells Prayer.Tools operators that a
   /// site is inappropriate. [reason] is at most 60 characters.
   Future<void> report(String site, {required String reason, String? details});
