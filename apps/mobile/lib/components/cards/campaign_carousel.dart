@@ -31,6 +31,9 @@ class CampaignCarousel extends StatefulWidget {
     this.onPray,
     this.onRemove,
     this.onCelebrate,
+    this.ranOut = const {},
+    this.onSignUpMore,
+    this.onLeave,
     this.onDetails,
     this.onShare,
     this.onAdd,
@@ -50,6 +53,12 @@ class CampaignCarousel extends StatefulWidget {
 
   /// Opens an ended campaign's celebration, offered on its card.
   final ValueChanged<SubscribedCampaign>? onCelebrate;
+
+  /// The ongoing campaigns whose prayer times have all passed: their cards
+  /// offer [onSignUpMore] and [onLeave] in place of Pray.
+  final Set<String> ranOut;
+  final ValueChanged<SubscribedCampaign>? onSignUpMore;
+  final ValueChanged<SubscribedCampaign>? onLeave;
   final ValueChanged<SubscribedCampaign>? onDetails;
   final ValueChanged<SubscribedCampaign>? onShare;
 
@@ -321,6 +330,11 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
                               prayedToday: prayedSlugs.contains(group.slug),
                               closedLabel: labels(group).closed,
                               startsLabel: labels(group).starts,
+                              ranOutLabel: widget.ranOut.contains(group.slug)
+                                  ? l.prayerTimesEnded
+                                  : null,
+                              onSignUpMore: _bind(widget.onSignUpMore, group),
+                              onLeave: _bind(widget.onLeave, group),
                               onPray: _bind(widget.onPray, group),
                               onRemove: _bind(widget.onRemove, group),
                               onCelebrate: group.hasEnded

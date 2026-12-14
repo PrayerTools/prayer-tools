@@ -23,6 +23,9 @@ class CampaignTile extends StatelessWidget {
     this.prayedToday = false,
     this.closedLabel,
     this.startsLabel,
+    this.ranOutLabel,
+    this.onSignUpMore,
+    this.onLeave,
     this.onPray,
     this.onRemove,
     this.onCelebrate,
@@ -49,6 +52,12 @@ class CampaignTile extends StatelessWidget {
 
   /// See [CampaignCard.startsLabel].
   final String? startsLabel;
+
+  /// See [CampaignCard.ranOutLabel]: tapping the tile signs up for more, and
+  /// its menu offers [onLeave] too.
+  final String? ranOutLabel;
+  final VoidCallback? onSignUpMore;
+  final VoidCallback? onLeave;
   final VoidCallback? onPray;
   final VoidCallback? onRemove;
 
@@ -57,7 +66,8 @@ class CampaignTile extends StatelessWidget {
   final VoidCallback? onShare;
   final VoidCallback? onDetails;
 
-  bool get _canPray => closedLabel == null && startsLabel == null;
+  bool get _canPray =>
+      closedLabel == null && startsLabel == null && ranOutLabel == null;
 
   @override
   Widget build(BuildContext context) => CampaignTheme(
@@ -71,7 +81,10 @@ class CampaignTile extends StatelessWidget {
       padding: padding,
       // The corner menu is its own control.
       mergeSemantics: false,
-      onTap: _canPray ? onPray ?? onDetails : onCelebrate ?? onDetails,
+      onTap: _canPray
+          ? onPray ?? onDetails
+          : onCelebrate ?? (ranOutLabel != null ? onSignUpMore : null) ??
+                onDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
@@ -94,6 +107,8 @@ class CampaignTile extends StatelessWidget {
           ),
           if (closedLabel case final label?)
             CampaignStatePill.closed(label)
+          else if (ranOutLabel case final label?)
+            CampaignStatePill.ranOut(label)
           else if (startsLabel case final label?)
             CampaignStatePill.starts(label)
           else if (prayedToday)
@@ -119,6 +134,10 @@ class CampaignTile extends StatelessWidget {
       if (_canPray && onPray != null) (l.pray, AppIconName.pray, onPray!),
       if (onCelebrate != null)
         (l.seeHowItWent, AppIconName.heart, onCelebrate!),
+      if (ranOutLabel != null && onSignUpMore != null)
+        (l.signUpForMore, AppIconName.bell, onSignUpMore!),
+      if (ranOutLabel != null && onLeave != null)
+        (l.leaveThisCampaign, AppIconName.trash, onLeave!),
       if (onDetails != null) (l.details, AppIconName.person, onDetails!),
       if (onShare != null) (l.share, AppIconName.share, onShare!),
       if (closedLabel != null && onCelebrate == null && onRemove != null)

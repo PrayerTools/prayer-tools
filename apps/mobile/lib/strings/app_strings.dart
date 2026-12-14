@@ -1722,6 +1722,48 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'{time} in {place} · {localTime} here'**
   String timeThereAndHere(String time, String place, String localTime);
+
+  /// On a Home card: every prayer time the person set in this ongoing campaign has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer times have ended'**
+  String get prayerTimesEnded;
+
+  /// No description provided for @signUpForMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up for more prayer times'**
+  String get signUpForMore;
+
+  /// No description provided for @leaveThisCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this campaign'**
+  String get leaveThisCampaign;
+
+  /// No description provided for @renewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep praying for {name}?'**
+  String renewTitle(String name);
+
+  /// No description provided for @renewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer times have ended. Sign up for more to keep praying, or leave the campaign. What you prayed stays in your past campaigns.'**
+  String get renewBody;
+
+  /// No description provided for @renewNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer times have ended. Sign up for more, or leave the campaign.'**
+  String get renewNotificationBody;
+
+  /// No description provided for @leftCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'You left {name}.'**
+  String leftCampaign(String name);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

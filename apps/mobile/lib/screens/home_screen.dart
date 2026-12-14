@@ -7,11 +7,11 @@ import 'package:mobile_prayer_tools/strings/app_strings.dart';
 import 'package:mobile_prayer_tools/layouts/page_scaffold.dart';
 import 'package:mobile_prayer_tools/router.dart';
 
+import '../services/campaign_renewal.dart';
 import '../services/campaign_subscription_flow.dart';
 import 'campaign_celebration_screen.dart';
 import '../services/home_layout.dart';
 import '../state/app_state.dart';
-import '../state/subscribed_campaigns.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -56,15 +56,24 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _campaignsOrCTA(HomeLayout layout) {
-    return ValueListenableBuilder<SubscribedCampaigns>(
-      valueListenable: app.campaigns.state,
-      builder: (context, groups, _) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        app.campaigns.state,
+        app.prayerTimes.state,
+      ]),
+      builder: (context, _) {
+        final groups = app.campaigns.value;
         if (groups.isEmpty) {
           return CtaButton(
             label: AppStrings.of(context).selectCampaign,
             onPressed: () => context.go('/campaigns'),
           );
         }
+        // Campaigns waiting for the person's choice come first, and the
+        // carousel opens on the first of them.
+        final renewals = currentRenewals();
+        final ranOut = {for (final r in renewals) r.group.slug};
+        final list = renewalsFirst(groups.list, renewals);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -74,7 +83,10 @@ class HomeScreen extends StatelessWidget {
             ),
             if (layout == HomeLayout.grid)
               CampaignGrid(
-                groups: groups.list,
+                groups: list,
+                ranOut: ranOut,
+                onSignUpMore: (g) => signUpForMoreFlow(context, g.slug),
+                onLeave: (g) => leaveRanOutCampaignFlow(context, g.slug),
                 onPray: (g) => _openPray(context, g.slug),
                 onRemove: (g) => removeCampaignFlow(context, slug: g.slug),
                 onCelebrate: (g) => showCampaignCelebration(context, g),
@@ -87,9 +99,13 @@ class HomeScreen extends StatelessWidget {
               CampaignCarousel(
                 // Rebuilt from scratch when the set of groups changes, so the
                 // scroll-to-active runs again for the new list.
-                key: ValueKey(groups.list.map((g) => g.slug).join(',')),
-                groups: groups.list,
-                activeSlug: groups.active?.slug,
+                key: ValueKey(list.map((g) => g.slug).join(',')),
+                groups: list,
+                activeSlug: renewals.firstOrNull?.group.slug ??
+                    groups.active?.slug,
+                ranOut: ranOut,
+                onSignUpMore: (g) => signUpForMoreFlow(context, g.slug),
+                onLeave: (g) => leaveRanOutCampaignFlow(context, g.slug),
                 onPray: (g) => _openPray(context, g.slug),
                 onRemove: (g) => removeCampaignFlow(context, slug: g.slug),
                 onCelebrate: (g) => showCampaignCelebration(context, g),

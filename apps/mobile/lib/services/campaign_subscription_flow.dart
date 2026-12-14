@@ -106,12 +106,13 @@ Future<bool> removeCampaignFlow(
   return true;
 }
 
-/// Clears an ended campaign from Home. Unlike [removeCampaignAndPrayerTimes]
-/// it leaves the campaign on the server rather than deleting its prayer
-/// times there, so the campaign and what was prayed in it stay among the
-/// past campaigns. A campaign whose server id the phone hasn't learned yet
-/// can only be removed.
-Future<void> clearEndedCampaign(String slug) async {
+/// Leaves a campaign and keeps its history: clears an ended campaign from
+/// Home, and leaves an ongoing one whose prayer times have run out. Unlike
+/// [removeCampaignAndPrayerTimes] it leaves the campaign on the server
+/// rather than deleting its prayer times there, so the campaign and what was
+/// prayed in it stay among the past campaigns. A campaign whose server id
+/// the phone hasn't learned yet can only be removed.
+Future<void> leaveCampaignKeepingHistory(String slug) async {
   final group = app.campaigns.value.bySlug(slug);
   if (group == null) return;
   if (group.campaignId == null) {
@@ -133,4 +134,19 @@ Future<void> removeCampaignAndPrayerTimes(String slug) async {
   if (!app.campaigns.value.contains(slug)) return;
   await app.prayerTimes.removeForCampaign(slug);
   await app.campaigns.unfollow(slug);
+}
+
+/// An ongoing campaign's prayer times have run out: opens the prayer-time
+/// sheet to sign up for more. Returns true when one was saved.
+Future<bool> signUpForMoreFlow(BuildContext context, String slug) =>
+    showPrayerTimeSheet(context, campaignKey: slug);
+
+/// An ongoing campaign's prayer times have run out and the person chose to
+/// leave it: leaves it, keeping its history, and says so.
+Future<void> leaveRanOutCampaignFlow(BuildContext context, String slug) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final name = app.campaigns.value.bySlug(slug)?.name;
+  final l = AppStrings.of(context);
+  await leaveCampaignKeepingHistory(slug);
+  if (name != null) showNotice(messenger, l.leftCampaign(name));
 }

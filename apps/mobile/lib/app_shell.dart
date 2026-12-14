@@ -101,6 +101,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (payload == null) return;
     reminderTapPayload.value = null;
     if (!mounted) return;
+    // A campaign whose prayer times have run out: Home has it in front, and
+    // asks what to do.
+    if (payload.startsWith(renewPayloadPrefix)) {
+      widget.navigationShell.goBranch(AppRoute.home.index);
+      return;
+    }
     // The payload is the slug the reminder was set for, so the Pray tab opens
     // on the group the user was just reminded about. Reminders scheduled by an
     // older build carry the flat 'pray' payload and simply open the tab.

@@ -57,12 +57,8 @@ Iterable<DateTime> _occurrences(
     }
     return;
   }
-  final tz.Location zone;
-  try {
-    zone = tz.getLocation(t.timezone);
-  } catch (_) {
-    return;
-  }
+  final zone = timeZoneNamed(t.timezone);
+  if (zone == null) return;
   final start = tz.TZDateTime.from(from, zone);
   final days = until.difference(from).inDays + 1;
   for (var i = 0; i <= days; i++) {
@@ -82,6 +78,52 @@ Iterable<DateTime> _occurrences(
       t.minute,
     ).toUtc();
     if (at.isAfter(from) && at.isBefore(until)) yield at;
+  }
+}
+
+/// [t]'s last moment, or null when it never ends (a recurring prayer time
+/// without an end date) or has no moments at all.
+DateTime? lastOccurrence(PrayerTime t) {
+  if (t.kind == 'dates') {
+    DateTime? last;
+    for (final d in t.dates) {
+      final at = DateTime.tryParse(d)?.toUtc();
+      if (at != null && (last == null || at.isAfter(last))) last = at;
+    }
+    return last;
+  }
+  final end = t.endsOn == null ? null : DateTime.tryParse(t.endsOn!);
+  if (end == null) return null;
+  final zone = timeZoneNamed(t.timezone);
+  if (zone == null) return null;
+  // Back from the end date: five weeks hold every monthly pattern.
+  for (var i = 0; i < 37; i++) {
+    final day = tz.TZDateTime(zone, end.year, end.month, end.day - i, 12);
+    if (t.startsOn case final s? when _isoDate(day).compareTo(s) < 0) {
+      return null;
+    }
+    if (!_fallsOn(t, day)) continue;
+    return tz.TZDateTime(
+      zone,
+      day.year,
+      day.month,
+      day.day,
+      t.hour,
+      t.minute,
+    ).toUtc();
+  }
+  return null;
+}
+
+/// The time zone named [name], or null when the database doesn't know it.
+/// `UTC`, the app's fallback when the phone can't say, isn't in it by that
+/// name.
+tz.Location? timeZoneNamed(String name) {
+  if (name == 'UTC') return tz.UTC;
+  try {
+    return tz.getLocation(name);
+  } catch (_) {
+    return null;
   }
 }
 

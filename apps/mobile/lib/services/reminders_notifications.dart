@@ -11,6 +11,8 @@ import 'package:timezone/timezone.dart' as tz;
 import 'app_log.dart';
 import 'locale_controller.dart';
 import '../models/prayer_time.dart';
+import 'campaign_names.dart';
+import 'campaign_renewal.dart';
 import 'reminder_schedule.dart';
 import '../state/app_state.dart';
 
@@ -384,12 +386,15 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   if (!_initialized) await initRemindersNotifications();
   await _plugin.cancelAll();
 
+  final now = DateTime.now();
+  final renewals = _renewalNotices(all, now);
   final upcoming = upcomingReminders(
     all,
     isOpen: (key) => app.campaigns.value.bySlug(key)?.isOpen ?? false,
-    now: DateTime.now(),
+    now: now,
+    limit: maxPendingNotifications - renewals.length,
   );
-  if (upcoming.isEmpty) return;
+  if (upcoming.isEmpty && renewals.isEmpty) return;
 
   // Also refreshes the notifier, so the warning banner reflects reality.
   final canExact = await exactAlarmsAuthorized();
@@ -425,7 +430,40 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
       reportError(e, s, reason: 'reminder schedule failed');
     }
   }
+
+  for (final (i, notice) in renewals.indexed) {
+    final id = _firstReminderId + upcoming.length + i;
+    final name = app.campaigns.value.bySlug(notice.slug)?.name ?? '';
+    try {
+      await _plugin.zonedSchedule(
+        id: id,
+        title: l.renewTitle(name),
+        body: l.renewNotificationBody,
+        scheduledDate: tz.TZDateTime.from(notice.at, tz.local),
+        notificationDetails: _reminderDetails,
+        androidScheduleMode: scheduleMode,
+        payload: '$renewPayloadPrefix${notice.slug}',
+      );
+    } catch (e, s) {
+      reportError(e, s, reason: 'renewal notice schedule failed');
+    }
+  }
 }
+
+/// A notification payload that opens Home, where the campaign after it
+/// asks to sign up for more prayer times or leave.
+const String renewPayloadPrefix = 'renew:';
+
+/// One notification for each ongoing campaign whose prayer times run out,
+/// a day after the last one (see [campaignRunsOutAt]), while that is still
+/// to come.
+List<UpcomingReminder> _renewalNotices(List<PrayerTime> all, DateTime now) => [
+  for (final g in app.campaigns.value.list)
+    if (campaignRunsOutAt(g, all, campaign: knownCampaign(g.slug))
+        case final last?)
+      if (last.add(const Duration(days: 1)) case final at when at.isAfter(now))
+        (slug: g.slug, at: at),
+];
 
 /// [t]'s time in the device's zone this week, or null when [t] is set in
 /// the device's zone (or one that is the same time now).
@@ -451,15 +489,9 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   DateTime? now,
 }) {
   final same = (weekday: weekday, hour: t.hour, minute: t.minute);
-  final tz.Location from;
-  final tz.Location to;
-  try {
-    to = local ?? tz.local;
-    if (t.timezone == to.name) return same;
-    from = tz.getLocation(t.timezone);
-  } catch (_) {
-    return same;
-  }
+  final to = local ?? tz.local;
+  final from = timeZoneNamed(t.timezone);
+  if (from == null || from.name == to.name) return same;
   final today = tz.TZDateTime.from(now ?? DateTime.now(), from);
   final offset = (weekday - today.weekday) % 7;
   final there = tz.TZDateTime(

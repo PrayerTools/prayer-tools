@@ -626,5 +626,29 @@
         "type": "String"
       }
     }
+  },
+  "prayerTimesEnded": "Your prayer times have ended",
+  "@prayerTimesEnded": {
+    "description": "On a Home card: every prayer time the person set in this ongoing campaign has passed."
+  },
+  "signUpForMore": "Sign up for more prayer times",
+  "leaveThisCampaign": "Leave this campaign",
+  "renewTitle": "Keep praying for {name}?",
+  "@renewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "renewBody": "Your prayer times have ended. Sign up for more to keep praying, or leave the campaign. What you prayed stays in your past campaigns.",
+  "renewNotificationBody": "Your prayer times have ended. Sign up for more, or leave the campaign.",
+  "leftCampaign": "You left {name}.",
+  "@leftCampaign": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

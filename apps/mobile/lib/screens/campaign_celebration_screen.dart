@@ -9,6 +9,7 @@ import '../components/misc/confetti_cannons.dart';
 import '../components/misc/hyphenated_text.dart';
 import '../components/nav/sheet_page.dart';
 import '../layouts/page_scaffold.dart';
+import '../services/campaign_renewal.dart';
 import '../services/campaign_subscription_flow.dart';
 import '../state/app_state.dart';
 import '../state/past_campaigns.dart';
@@ -19,6 +20,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../theme/campaign_theme.dart';
+import 'renew_campaign_screen.dart';
 
 /// Celebrates a followed campaign that has ended: thanks the person, shows
 /// what they prayed, and offers its page or to clear it from Home. Clearing
@@ -109,7 +111,7 @@ class CampaignCelebrationScreen extends StatelessWidget {
                         isOutlined: true,
                         onPressed: () async {
                           Navigator.of(context).pop();
-                          await clearEndedCampaign(group.slug);
+                          await leaveCampaignKeepingHistory(group.slug);
                         },
                       ),
                     ],
@@ -181,9 +183,11 @@ class _Totals extends StatelessWidget {
 }
 
 /// Celebrates each followed campaign once, by itself, when Home sees it has
-/// ended. Wraps Home's content and acts only while Home is the screen in
-/// view, so it never opens over another tab, Settings or a sheet; anything
-/// missed then waits for the person's next visit to Home.
+/// ended, and asks once, for each ongoing campaign whose prayer times have
+/// run out, whether to sign up for more or leave ([showRenewCampaign]).
+/// Wraps Home's content and acts only while Home is the screen in view, so
+/// it never opens over another tab, Settings or a sheet; anything missed
+/// then waits for the person's next visit to Home.
 class CelebrateEndedCampaigns extends StatefulWidget {
   const CelebrateEndedCampaigns({super.key, required this.child});
 
@@ -201,6 +205,7 @@ class _CelebrateEndedCampaignsState extends State<CelebrateEndedCampaigns> {
   void initState() {
     super.initState();
     app.campaigns.state.addListener(_check);
+    app.prayerTimes.state.addListener(_check);
   }
 
   @override
@@ -216,6 +221,7 @@ class _CelebrateEndedCampaignsState extends State<CelebrateEndedCampaigns> {
   @override
   void dispose() {
     app.campaigns.state.removeListener(_check);
+    app.prayerTimes.state.removeListener(_check);
     super.dispose();
   }
 
@@ -225,9 +231,16 @@ class _CelebrateEndedCampaignsState extends State<CelebrateEndedCampaigns> {
     final next = app.campaigns.value.list
         .where((g) => g.hasEnded && !app.past.celebrated(g.slug))
         .firstOrNull;
-    if (next == null) return;
+    final renew = next == null
+        ? currentRenewals().where((r) => !renewPrompted(r)).firstOrNull
+        : null;
+    if (next == null && renew == null) return;
     _showing = true;
-    await showCampaignCelebration(context, next);
+    if (next != null) {
+      await showCampaignCelebration(context, next);
+    } else if (renew != null) {
+      await showRenewCampaign(context, renew);
+    }
     _showing = false;
     // Another may have ended at the same time.
     if (mounted) await _check();

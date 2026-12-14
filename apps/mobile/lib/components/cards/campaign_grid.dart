@@ -22,6 +22,9 @@ class CampaignGrid extends StatelessWidget {
     this.onPray,
     this.onRemove,
     this.onCelebrate,
+    this.ranOut = const {},
+    this.onSignUpMore,
+    this.onLeave,
     this.onDetails,
     this.onShare,
     this.onAdd,
@@ -33,6 +36,12 @@ class CampaignGrid extends StatelessWidget {
 
   /// Opens an ended campaign's celebration, offered on its card.
   final ValueChanged<SubscribedCampaign>? onCelebrate;
+
+  /// The ongoing campaigns whose prayer times have all passed: their cards
+  /// offer [onSignUpMore] and [onLeave] in place of Pray.
+  final Set<String> ranOut;
+  final ValueChanged<SubscribedCampaign>? onSignUpMore;
+  final ValueChanged<SubscribedCampaign>? onLeave;
   final ValueChanged<SubscribedCampaign>? onDetails;
   final ValueChanged<SubscribedCampaign>? onShare;
   final VoidCallback? onAdd;
@@ -62,6 +71,7 @@ class CampaignGrid extends StatelessWidget {
                 _tile(
                   group,
                   followedCampaignLabels(l, group, now),
+                  ranOut.contains(group.slug) ? l.prayerTimesEnded : null,
                   prayedSlugs,
                   imageSize,
                 ),
@@ -96,6 +106,7 @@ class CampaignGrid extends StatelessWidget {
   Widget _tile(
     SubscribedCampaign group,
     ({String? closed, String? starts}) labels,
+    String? ranOutLabel,
     Set<String> prayedSlugs,
     double imageSize,
   ) => CampaignTile(
@@ -108,6 +119,9 @@ class CampaignGrid extends StatelessWidget {
     prayedToday: prayedSlugs.contains(group.slug),
     closedLabel: labels.closed,
     startsLabel: labels.starts,
+    ranOutLabel: ranOutLabel,
+    onSignUpMore: _bind(onSignUpMore, group),
+    onLeave: _bind(onLeave, group),
     onPray: _bind(onPray, group),
     onRemove: _bind(onRemove, group),
     onCelebrate: group.hasEnded ? _bind(onCelebrate, group) : null,

@@ -21,6 +21,9 @@ class CampaignCard extends StatelessWidget {
     this.prayedToday = false,
     this.closedLabel,
     this.startsLabel,
+    this.ranOutLabel,
+    this.onSignUpMore,
+    this.onLeave,
     this.onPray,
     this.onRemove,
     this.onCelebrate,
@@ -45,6 +48,13 @@ class CampaignCard extends StatelessWidget {
   /// When the campaign starts ("Starts in 5 days"), or null once it has.
   /// The card then says so in place of Pray: there is nothing to pray yet.
   final String? startsLabel;
+
+  /// Set when the person's prayer times in this ongoing campaign have all
+  /// passed: the card says so and offers [onSignUpMore] and [onLeave] in
+  /// place of Pray.
+  final String? ranOutLabel;
+  final VoidCallback? onSignUpMore;
+  final VoidCallback? onLeave;
   final VoidCallback? onPray;
   final VoidCallback? onRemove;
 
@@ -86,6 +96,21 @@ class CampaignCard extends StatelessWidget {
               ActionButton(
                 label: l.removeCampaign,
                 onPressed: onRemove,
+                color: ActionButtonColor.white,
+                isOutlined: true,
+              ),
+          ] else if (ranOutLabel case final label?) ...[
+            CampaignStatePill.ranOut(label),
+            if (onSignUpMore != null)
+              ActionButton(
+                label: l.signUpForMore,
+                onPressed: onSignUpMore,
+                color: ActionButtonColor.secondary,
+              ),
+            if (onLeave != null)
+              ActionButton(
+                label: l.leaveThisCampaign,
+                onPressed: onLeave,
                 color: ActionButtonColor.white,
                 isOutlined: true,
               ),

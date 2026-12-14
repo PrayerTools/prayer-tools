@@ -995,4 +995,31 @@ class AppStringsKn extends AppStrings {
   String timeThereAndHere(String time, String place, String localTime) {
     return '$time in $place · $localTime here';
   }
+
+  @override
+  String get prayerTimesEnded => 'Your prayer times have ended';
+
+  @override
+  String get signUpForMore => 'Sign up for more prayer times';
+
+  @override
+  String get leaveThisCampaign => 'Leave this campaign';
+
+  @override
+  String renewTitle(String name) {
+    return 'Keep praying for $name?';
+  }
+
+  @override
+  String get renewBody =>
+      'Your prayer times have ended. Sign up for more to keep praying, or leave the campaign. What you prayed stays in your past campaigns.';
+
+  @override
+  String get renewNotificationBody =>
+      'Your prayer times have ended. Sign up for more, or leave the campaign.';
+
+  @override
+  String leftCampaign(String name) {
+    return 'You left $name.';
+  }
 }
