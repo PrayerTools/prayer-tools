@@ -134,8 +134,7 @@ bool _fallsOn(PrayerTime t, DateTime day) => switch (t.frequency) {
   'monthly' => switch (t.dayOfMonth) {
     final dom? => day.day == dom,
     null =>
-      day.day <= 7 &&
-          t.daysOfWeek.map(dartWeekdayOf).contains(day.weekday),
+      day.day <= 7 && t.daysOfWeek.map(dartWeekdayOf).contains(day.weekday),
   },
   _ => false,
 };

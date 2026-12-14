@@ -19,6 +19,7 @@ class CampaignCard extends StatelessWidget {
     super.key,
     required this.look,
     this.prayedToday = false,
+    this.today,
     this.closedLabel,
     this.startsLabel,
     this.ranOutLabel,
@@ -39,6 +40,10 @@ class CampaignCard extends StatelessWidget {
   /// button then says so instead, and still opens the prayer, for anyone who
   /// wants to pray again.
   final bool prayedToday;
+
+  /// What today's prayer is about ([TodaysEntry]), under the name while the
+  /// campaign can be prayed.
+  final Widget? today;
 
   /// Why the campaign no longer runs for this person ("Ended", "Finished",
   /// "No longer available"), or null while it does (decision D19). The card
@@ -84,6 +89,8 @@ class CampaignCard extends StatelessWidget {
         children: [
           HyphenatedText(look.name, style: AppTypography.h2),
           CampaignImage(look: look, size: 169.0),
+          if (closedLabel == null && startsLabel == null && ranOutLabel == null)
+            ?today,
           if (closedLabel case final label?) ...[
             CampaignStatePill.closed(label),
             if (onCelebrate != null)

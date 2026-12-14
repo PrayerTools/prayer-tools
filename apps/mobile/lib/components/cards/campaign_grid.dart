@@ -8,6 +8,7 @@ import '../../theme/app_spacing.dart';
 import '../misc/campaign_image.dart';
 import 'add_campaign_card.dart';
 import 'campaign_tile.dart';
+import 'todays_entry.dart';
 
 /// The campaigns a person follows as two columns of [CampaignTile]s, in the
 /// order they were followed, with the "add another" tile last. Home's other
@@ -117,6 +118,7 @@ class CampaignGrid extends StatelessWidget {
       imageUrl: group.imageUrl,
     ),
     prayedToday: prayedSlugs.contains(group.slug),
+    today: TodaysEntry(slug: group.slug, textAlign: TextAlign.start),
     closedLabel: labels.closed,
     startsLabel: labels.starts,
     ranOutLabel: ranOutLabel,

@@ -21,6 +21,7 @@ class CampaignTile extends StatelessWidget {
     required this.look,
     required this.imageSize,
     this.prayedToday = false,
+    this.today,
     this.closedLabel,
     this.startsLabel,
     this.ranOutLabel,
@@ -45,6 +46,9 @@ class CampaignTile extends StatelessWidget {
 
   /// See [CampaignCard.prayedToday]: the tile shows a check under the name.
   final bool prayedToday;
+
+  /// See [CampaignCard.today].
+  final Widget? today;
 
   /// See [CampaignCard.closedLabel]: the tile says so, and its menu offers
   /// [onRemove].
@@ -83,7 +87,8 @@ class CampaignTile extends StatelessWidget {
       mergeSemantics: false,
       onTap: _canPray
           ? onPray ?? onDetails
-          : onCelebrate ?? (ranOutLabel != null ? onSignUpMore : null) ??
+          : onCelebrate ??
+                (ranOutLabel != null ? onSignUpMore : null) ??
                 onDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,6 +110,7 @@ class CampaignTile extends StatelessWidget {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
+          if (_canPray) ?today,
           if (closedLabel case final label?)
             CampaignStatePill.closed(label)
           else if (ranOutLabel case final label?)

@@ -101,9 +101,10 @@ class HomeScreen extends StatelessWidget {
                 // scroll-to-active runs again for the new list.
                 key: ValueKey(list.map((g) => g.slug).join(',')),
                 groups: list,
-                activeSlug: renewals.firstOrNull?.group.slug ??
-                    groups.active?.slug,
+                activeSlug:
+                    renewals.firstOrNull?.group.slug ?? groups.active?.slug,
                 ranOut: ranOut,
+                showToday: true,
                 onSignUpMore: (g) => signUpForMoreFlow(context, g.slug),
                 onLeave: (g) => leaveRanOutCampaignFlow(context, g.slug),
                 onPray: (g) => _openPray(context, g.slug),

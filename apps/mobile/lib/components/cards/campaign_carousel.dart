@@ -7,6 +7,7 @@ import '../../layouts/design_scale.dart';
 import '../../theme/app_spacing.dart';
 import 'add_campaign_card.dart';
 import 'campaign_card.dart';
+import 'todays_entry.dart';
 import '../misc/campaign_image.dart';
 import '../../services/campaign_format.dart';
 import '../../strings/app_strings.dart';
@@ -32,6 +33,7 @@ class CampaignCarousel extends StatefulWidget {
     this.onRemove,
     this.onCelebrate,
     this.ranOut = const {},
+    this.showToday = false,
     this.onSignUpMore,
     this.onLeave,
     this.onDetails,
@@ -57,6 +59,10 @@ class CampaignCarousel extends StatefulWidget {
   /// The ongoing campaigns whose prayer times have all passed: their cards
   /// offer [onSignUpMore] and [onLeave] in place of Pray.
   final Set<String> ranOut;
+
+  /// Shows what each campaign's prayer today is about, as on Home; the Pray
+  /// tab leaves it out, with the prayer itself right below.
+  final bool showToday;
   final ValueChanged<SubscribedCampaign>? onSignUpMore;
   final ValueChanged<SubscribedCampaign>? onLeave;
   final ValueChanged<SubscribedCampaign>? onDetails;
@@ -328,6 +334,9 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
                                 imageUrl: group.imageUrl,
                               ),
                               prayedToday: prayedSlugs.contains(group.slug),
+                              today: widget.showToday
+                                  ? TodaysEntry(slug: group.slug)
+                                  : null,
                               closedLabel: labels(group).closed,
                               startsLabel: labels(group).starts,
                               ranOutLabel: widget.ranOut.contains(group.slug)

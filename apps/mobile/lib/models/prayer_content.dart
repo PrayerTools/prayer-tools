@@ -24,6 +24,16 @@ class PrayerContentResponse {
 
   bool get hasContent => blocks.isNotEmpty;
 
+  /// What the day is about, in a line: the first heading of its prayer
+  /// ("Day 1: pray for Beirut"), or null when it has none.
+  String? get headline {
+    for (final b in blocks) {
+      final text = _firstHeading(b.doc);
+      if (text != null && text.trim().isNotEmpty) return text.trim();
+    }
+    return null;
+  }
+
   /// The credits to show under the prayer: one per library quoted.
   List<CopyrightNotice> get copyrightNotices {
     final seen = <String>{};
@@ -120,4 +130,24 @@ class PrayerContentNotFound implements Exception {
 
   @override
   String toString() => 'No prayer content for $slug on day $day';
+}
+
+/// The plain text of the first heading in a prayer [node], or null.
+String? _firstHeading(Map<String, dynamic> node) {
+  if (node['type'] == 'heading') return _plainText(node);
+  for (final child in node['content'] as List<dynamic>? ?? const []) {
+    if (child is Map<String, dynamic>) {
+      final found = _firstHeading(child);
+      if (found != null) return found;
+    }
+  }
+  return null;
+}
+
+String _plainText(Map<String, dynamic> node) {
+  if (node['text'] case final String text) return text;
+  return [
+    for (final child in node['content'] as List<dynamic>? ?? const [])
+      if (child is Map<String, dynamic>) _plainText(child),
+  ].join();
 }
