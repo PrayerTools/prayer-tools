@@ -117,8 +117,12 @@ function ruleKey(c: RuleFields): string {
 // their progress: adding another updates its prayer time instead, and
 // restarts the campaign when they had finished it. Elsewhere, adding a prayer
 // time the person already has returns that one, and one past
-// MAX_COMMITMENTS_PER_CAMPAIGN throws CommitmentLimitError.
+// MAX_COMMITMENTS_PER_CAMPAIGN throws CommitmentLimitError. Calls for one
+// subscription take turns (a row lock until the transaction ends), so an app
+// retrying a save whose first attempt is still running gets the same prayer
+// time back instead of a second one, and the limit holds.
 export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: CampaignRow, input: RuleInput): Promise<CommitmentRow> {
+  await tx.selectFrom('pt_subscription').select('id').where('id', '=', sub.id).forUpdate().execute()
   if (campaign.start_mode === 'join') {
     const existing = await tx.selectFrom('pt_commitment').select(['id', 'entries_done', 'timezone']).where('subscription_id', '=', sub.id).where('campaign_id', '=', campaign.id).where('left_at', 'is', null).executeTakeFirst()
     if (existing) {

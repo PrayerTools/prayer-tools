@@ -35,6 +35,13 @@ describe('commitment limits', () => {
     expect(await p.count()).toBe(2)
   })
 
+  it('gives two saves of the same prayer time at once one prayer time', async () => {
+    const p = await person()
+    const [a, b] = await Promise.all([p.add({ time: '08:00', timezone: TZ }), p.add({ time: '08:00', timezone: TZ })])
+    expect(a.id).toBe(b.id)
+    expect(await p.count()).toBe(1)
+  })
+
   it('refuses a prayer time past the limit per campaign', async () => {
     const p = await person()
     for (let i = 0; i < MAX_COMMITMENTS_PER_CAMPAIGN; i++) await p.add(at(i))
