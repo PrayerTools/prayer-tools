@@ -360,7 +360,7 @@ const linkSections = computed(() => [
         </section>
       </div>
 
-      <UCard>
+      <UCard v-if="meta?.donateUrl">
         <div class="flex items-start gap-4 flex-wrap">
           <UIcon
             name="i-lucide-hand-heart"

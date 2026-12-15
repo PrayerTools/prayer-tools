@@ -41,6 +41,7 @@ export interface PlatformConfig {
   cloudflare: { apiToken: string, zoneId: string, fallbackOrigin: string }
   // Champions may add their own domains to a site.
   customDomains: boolean
+  // Empty when unset: every "Give" link is left out.
   donateUrl: string
   appStoreUrl: string
   playStoreUrl: string
@@ -87,7 +88,7 @@ function readPlatformConfig(): PlatformConfig {
       fallbackOrigin: env('CLOUDFLARE_FALLBACK_ORIGIN', 'sites.prayer.tools')
     },
     customDomains: env('PT_CUSTOM_DOMAINS') === 'true',
-    donateUrl: env('PT_DONATE_URL', 'https://prayer.tools/give'),
+    donateUrl: env('PT_DONATE_URL'),
     appStoreUrl: env('PT_APP_STORE_URL'),
     playStoreUrl: env('PT_PLAY_STORE_URL'),
     feedback: { apiBase: env('PT_FEEDBACK_API_BASE', adminUrl), projectId: env('PT_FEEDBACK_PROJECT_ID'), mode: env('PT_FEEDBACK_MODE') },

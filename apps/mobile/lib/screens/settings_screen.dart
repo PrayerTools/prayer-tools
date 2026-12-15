@@ -79,10 +79,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => context.push('/settings/past-campaigns'),
                 ),
                 const Divider(height: 1),
-                _SettingsLink(
-                  title: l.giveToPrayerTools,
-                  external: true,
-                  onTap: () => openPlatformLink(context, (p) => p.donateUrl),
+                IfCanGive(
+                  child: _SettingsLink(
+                    title: l.giveToPrayerTools,
+                    external: true,
+                    onTap: () => openPlatformLink(context, (p) => p.donateUrl),
+                  ),
                 ),
                 _SettingsLink(
                   title: l.privacyPolicy,

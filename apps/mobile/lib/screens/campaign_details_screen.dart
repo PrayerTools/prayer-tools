@@ -308,11 +308,13 @@ class _DetailBodyState extends State<_DetailBody> {
       children: [
         for (final p in l.aboutPrayerToolsBody.split('\n\n'))
           HyphenatedText(p, style: AppTypography.bodyMedium),
-        Center(
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.favorite_outline),
-            label: Text(l.giveToPrayerTools),
-            onPressed: () => openPlatformLink(context, (p) => p.donateUrl),
+        IfCanGive(
+          child: Center(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.favorite_outline),
+              label: Text(l.giveToPrayerTools),
+              onPressed: () => openPlatformLink(context, (p) => p.donateUrl),
+            ),
           ),
         ),
       ],

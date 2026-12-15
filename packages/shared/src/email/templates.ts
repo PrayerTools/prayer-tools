@@ -184,7 +184,7 @@ ${header}
 ${smallPrint ? `<p style="margin:0 0 8px;white-space:pre-line;">${escapeHtml(smallPrint)}</p>` : ''}
 <p style="margin:0 0 8px;">${escapeHtml(footer.reason ?? emailT(lang, 'footer.why', { site: ctx.siteName }))}</p>
 <p style="margin:0;">${links.join(' · ')}</p>
-<p style="margin:8px 0 0;"><a href="${escapeHtml(platformConfig().donateUrl)}" style="color:#71717a;">${escapeHtml(emailT(lang, 'footer.give'))}</a></p>
+${platformConfig().donateUrl ? `<p style="margin:8px 0 0;"><a href="${escapeHtml(platformConfig().donateUrl)}" style="color:#71717a;">${escapeHtml(emailT(lang, 'footer.give'))}</a></p>` : ''}
 </td></tr>
 </table></td></tr></table>
 </body></html>`

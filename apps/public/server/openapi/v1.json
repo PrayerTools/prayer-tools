@@ -204,7 +204,7 @@
                   "type": "object",
                   "required": ["donate_url", "privacy_url", "terms_url"],
                   "properties": {
-                    "donate_url": { "type": "string", "format": "uri", "description": "The donation page." },
+                    "donate_url": { "type": ["string", "null"], "format": "uri", "description": "The donation page. Null when none is set up: show no Give link." },
                     "privacy_url": { "type": "string", "format": "uri" },
                     "terms_url": { "type": "string", "format": "uri" }
                   }

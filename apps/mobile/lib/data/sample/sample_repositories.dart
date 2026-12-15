@@ -95,10 +95,11 @@ class SampleCampaignRepository implements CampaignRepository {
     return CampaignDetail.fromViews(landing, rec.about(key.$1, key.$2));
   }
 
-  /// The production links: the sample has no server to ask.
+  /// The production links: the sample has no server to ask. No donation
+  /// page is set up yet, so no Give link shows.
   @override
   Future<PlatformLinks> platform() async => const PlatformLinks(
-    donateUrl: 'https://prayer.tools/give',
+    donateUrl: null,
     privacyUrl: 'https://prayer.tools/privacy',
     termsUrl: 'https://prayer.tools/terms',
   );
