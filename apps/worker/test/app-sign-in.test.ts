@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { accountByEmail, createAnonymousAccount, type Account } from '@prayertools/shared/accounts'
-import { appSignIn, joinAppAccount } from '@prayertools/shared/app-sign-in'
+import { appSignIn, joinAppAccount, nameAppSubscription } from '@prayertools/shared/app-sign-in'
 import { hashToken, randomToken } from '@prayertools/shared/tokens'
 import { addCommitment, cleanup, closeEnv, createCampaign, createSite, testEmail, testEnv, uid, type TestEnv } from './helpers'
 
@@ -138,5 +138,29 @@ describe('signing in with Google or Apple in the app', () => {
     expect(await ownerOf(b.orgId, b.subscriptionId)).toBe(account.id)
     expect(await deviceUser(p.deviceId)).toBe(account.id)
     expect(await userExists(p.userId)).toBe(false)
+  })
+})
+
+describe('a site joined in the app after signing in', () => {
+  const contactOf = async (orgId: string, subscriptionId: string) =>
+    (await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_subscription').select('contact_id').where('id', '=', subscriptionId).executeTakeFirstOrThrow())).contact_id
+
+  it('gives the subscription a contact linked to the account', async () => {
+    const account = await createAccount()
+    const site = await joinSite(account.id)
+    const named = await withOrg(env.app, site.orgId, tx => nameAppSubscription(tx, site.subscriptionId, account.id))
+    expect(named).toBe(true)
+    const contactId = await contactOf(site.orgId, site.subscriptionId)
+    expect(contactId).not.toBeNull()
+    const contact = await withOrg(env.admin, site.orgId, tx => tx.selectFrom('records_entries').select('user_id').where('id', '=', contactId!).executeTakeFirstOrThrow())
+    expect(contact.user_id).toBe(account.id)
+  })
+
+  it('leaves an anonymous phone\'s subscription without a contact', async () => {
+    const p = await phone()
+    const site = await joinSite(p.userId)
+    const named = await withOrg(env.app, site.orgId, tx => nameAppSubscription(tx, site.subscriptionId, p.userId))
+    expect(named).toBe(false)
+    expect(await contactOf(site.orgId, site.subscriptionId)).toBeNull()
   })
 })

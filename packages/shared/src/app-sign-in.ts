@@ -8,7 +8,7 @@ import { sql } from 'kysely'
 import type { Db, Tx } from './db/scope'
 import { withOrg, withPerson } from './db/scope'
 import type { Account, IdentityProfile } from './accounts'
-import { accountByEmail, accountForIdentity, linkContactToAccount } from './accounts'
+import { accountByEmail, accountById, accountForIdentity, linkContactToAccount } from './accounts'
 import { upsertContact } from './crm'
 
 // Why a sign-in was turned down, as `POST /v1/devices/me/identity` says it:
@@ -132,6 +132,18 @@ async function moveAppSubscription(tx: Tx, subId: string, fromUserId: string, ac
   await tx.deleteFrom('pt_subscription').where('id', '=', sub.id).execute()
   await tx.updateTable('pt_prayer_session').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
   await nameOnSite(tx, target.id, account)
+}
+
+// Names a signed-in account's app subscription `subId` on its site, as
+// signing in does for the subscriptions the phone already had: a site the
+// account joins in the app after signing in gets its contact here. Returns
+// whether the account could be named (it has an email); an anonymous
+// account can't be.
+export async function nameAppSubscription(tx: Tx, subId: string, userId: string): Promise<boolean> {
+  const account = await accountById(tx, userId)
+  if (!account?.email) return false
+  await nameOnSite(tx, subId, account)
+  return true
 }
 
 // Gives the site's champion the account's name and email for app

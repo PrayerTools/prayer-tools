@@ -7,6 +7,7 @@ import { hashToken, shortCode } from '@prayertools/shared/tokens'
 import type { CampaignRow, CommitmentRow, SubscriptionRow } from '@prayertools/shared/subscriptions'
 import { campaignStatus, defaultDuration, durationOptions, durationRule, goalTarget, isSideCampaign, slotMinutes } from '@prayertools/shared/setup'
 import { toIsoDate } from '@prayertools/shared/dates'
+import { nameAppSubscription } from '@prayertools/shared/app-sign-in'
 import { campaignEntries } from '@prayertools/shared/content'
 import { useDb } from './db'
 
@@ -61,21 +62,27 @@ export async function appSubscription(tx: Tx, userId: string): Promise<Subscript
 
 // Creates the device's app subscription on the site on first use.
 export async function ensureAppSubscription(tx: Tx, userId: string, opts: { language?: string | null, timezone?: string | null, referral?: string | null }): Promise<SubscriptionRow> {
-  const existing = await appSubscription(tx, userId)
-  if (existing) return existing
-  const site = await tx.selectFrom('pt_site').select(['languages', 'default_language', 'timezone']).executeTakeFirstOrThrow()
-  let referredBy: string | null = null
-  if (opts.referral) {
-    const ref = await tx.selectFrom('pt_subscription').select('referral_code').where('referral_code', '=', opts.referral).executeTakeFirst()
-    referredBy = ref?.referral_code ?? null
+  let sub = await appSubscription(tx, userId)
+  if (!sub) {
+    const site = await tx.selectFrom('pt_site').select(['languages', 'default_language', 'timezone']).executeTakeFirstOrThrow()
+    let referredBy: string | null = null
+    if (opts.referral) {
+      const ref = await tx.selectFrom('pt_subscription').select('referral_code').where('referral_code', '=', opts.referral).executeTakeFirst()
+      referredBy = ref?.referral_code ?? null
+    }
+    await sql`
+      INSERT INTO pt_subscription (user_id, delivery, language, timezone, referral_code, referred_by, last_activity_at, checkin_cycle_started_at)
+      VALUES (${userId}, 'app', ${opts.language && site.languages.includes(opts.language) ? opts.language : site.default_language},
+              ${opts.timezone || site.timezone}, ${shortCode(6)}, ${referredBy}, now(), now())
+      ON CONFLICT (org_id, user_id) WHERE delivery = 'app' DO NOTHING
+    `.execute(tx)
+    sub = (await appSubscription(tx, userId))!
   }
-  await sql`
-    INSERT INTO pt_subscription (user_id, delivery, language, timezone, referral_code, referred_by, last_activity_at, checkin_cycle_started_at)
-    VALUES (${userId}, 'app', ${opts.language && site.languages.includes(opts.language) ? opts.language : site.default_language},
-            ${opts.timezone || site.timezone}, ${shortCode(6)}, ${referredBy}, now(), now())
-    ON CONFLICT (org_id, user_id) WHERE delivery = 'app' DO NOTHING
-  `.execute(tx)
-  return (await appSubscription(tx, userId))!
+  // A signed-in account joining a site gets its contact there, as signing in
+  // gives one to the sites the phone joined before (also mends subscriptions
+  // made before this did).
+  if (!sub.contact_id && await nameAppSubscription(tx, sub.id, userId)) sub = (await appSubscription(tx, userId))!
+  return sub
 }
 
 export function commitmentJson(c: CommitmentRow) {
