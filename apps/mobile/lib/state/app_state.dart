@@ -201,8 +201,8 @@ class AppState {
   static const _sentTimezoneKey = 'sent_timezone';
 
   /// Tells the server the phone's new time zone after travel or a move, so
-  /// its emails, pushes and stats by local day follow the person. Prayer
-  /// times keep the zone they were set in. The zone at the first launch is
+  /// the account's app subscriptions take it and each site shows where the
+  /// person is now. Prayer times keep the zone they were set in. The zone at the first launch is
   /// the one registration sends.
   Future<void> _sendTimezoneIfChanged() async {
     final prefs = SharedPreferencesAsync();
