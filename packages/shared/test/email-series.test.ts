@@ -66,6 +66,25 @@ describe('series timing', () => {
     expect(schedule(general, { joinedOn: '2027-05-01', startDate: null, endDate: null }).map(s => s.on)).toEqual(['2027-05-02', '2027-05-04', '2027-05-08', '2027-05-13', '2027-05-22'])
   })
 
+  it('times a general series from a dated campaign\'s start and end, and from joining when it has neither', () => {
+    expect(schedule(general, { joinedOn: '2027-04-01', startDate: '2027-05-01', endDate: '2027-05-10' })).toEqual([
+      { id: 'general-i.why', on: '2027-04-17' },
+      { id: 'general-i.expect', on: '2027-04-24' },
+      { id: 'general-i.invite', on: '2027-04-27' },
+      { id: 'general-i.together', on: '2027-05-03' },
+      { id: 'general-i.deeper', on: '2027-05-11' }
+    ])
+    const champion = SERIES['general-champion']
+    expect(schedule(champion, { joinedOn: '2027-04-01', startDate: '2027-05-01', endDate: '2027-05-10' }).slice(-2)).toEqual([
+      { id: 'general-c.anticipate', on: '2027-05-03' },
+      { id: 'general-c.multiply', on: '2027-05-11' }
+    ])
+    expect(schedule(champion, { joinedOn: '2027-04-01', startDate: '2027-04-01', endDate: null }).slice(-2)).toEqual([
+      { id: 'general-c.anticipate', on: '2027-04-19' },
+      { id: 'general-c.multiply', on: '2027-04-29' }
+    ])
+  })
+
   it('skips emails tied to a date the campaign does not have', () => {
     expect(schedule(ramadan, { joinedOn: '2027-01-01', startDate: null, endDate: null })).toEqual([])
   })

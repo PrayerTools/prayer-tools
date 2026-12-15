@@ -22,6 +22,9 @@ export interface SeriesEmail {
   id: string
   anchor: SeriesAnchor
   days: number
+  // Days after joining, used when the campaign has no date for `anchor`
+  // (start-anytime or ongoing campaigns); without it the email is skipped there.
+  otherwise?: number
   // Skipped by anyone who joins on or after the campaign's start date.
   leadUpOnly?: boolean
 }
@@ -53,11 +56,11 @@ export const SERIES: Record<SeriesKey, SeriesDef> = {
     audience: 'intercessor',
     ramadan: false,
     emails: [
-      { id: 'general-i.why', anchor: 'joined', days: 1 },
-      { id: 'general-i.expect', anchor: 'joined', days: 3 },
-      { id: 'general-i.together', anchor: 'joined', days: 7 },
-      { id: 'general-i.invite', anchor: 'joined', days: 12 },
-      { id: 'general-i.deeper', anchor: 'joined', days: 21 }
+      { id: 'general-i.why', anchor: 'start', days: -14, otherwise: 1 },
+      { id: 'general-i.expect', anchor: 'start', days: -7, otherwise: 3 },
+      { id: 'general-i.invite', anchor: 'start', days: -4, otherwise: 7 },
+      { id: 'general-i.together', anchor: 'start', days: 2, otherwise: 12 },
+      { id: 'general-i.deeper', anchor: 'end', days: 1, otherwise: 21 }
     ]
   },
   'ramadan-champion': {
@@ -82,9 +85,8 @@ export const SERIES: Record<SeriesKey, SeriesDef> = {
       { id: 'general-c.welcome', anchor: 'joined', days: 0 },
       { id: 'general-c.mobilize', anchor: 'joined', days: 3 },
       { id: 'general-c.team', anchor: 'joined', days: 7 },
-      { id: 'general-c.languages', anchor: 'joined', days: 12 },
-      { id: 'general-c.anticipate', anchor: 'joined', days: 18 },
-      { id: 'general-c.multiply', anchor: 'joined', days: 28 }
+      { id: 'general-c.anticipate', anchor: 'end', days: -7, otherwise: 18 },
+      { id: 'general-c.multiply', anchor: 'end', days: 1, otherwise: 28 }
     ]
   }
 }
@@ -129,7 +131,8 @@ export interface SeriesDates {
 
 export function plannedOn(email: SeriesEmail, d: SeriesDates): string | null {
   const base = email.anchor === 'joined' ? d.joinedOn : email.anchor === 'start' ? d.startDate : d.endDate
-  return base ? addDays(base, email.days) : null
+  if (base) return addDays(base, email.days)
+  return email.otherwise === undefined ? null : addDays(d.joinedOn, email.otherwise)
 }
 
 // An email left out for this person: lead-up only after the campaign
@@ -190,7 +193,7 @@ export function seriesDateLabel(date: string | null, lang: string): string | nul
 }
 
 // The admin pages champion emails link to, for a site.
-export function championAdminLinks(adminUrl: string, slug: string): Pick<SeriesVars, 'site_admin_url' | 'landing_url' | 'content_url' | 'stats_url' | 'team_url' | 'campaigns_url' | 'settings_url' | 'email_url'> {
+export function championAdminLinks(adminUrl: string, slug: string): Pick<SeriesVars, 'site_admin_url' | 'landing_url' | 'content_url' | 'stats_url' | 'team_url' | 'campaigns_url' | 'settings_url' | 'email_url' | 'email_series_url'> {
   const base = `${new URL(adminUrl).origin}/@${slug}`
   return {
     site_admin_url: `${base}/site`,
@@ -200,7 +203,8 @@ export function championAdminLinks(adminUrl: string, slug: string): Pick<SeriesV
     team_url: `${base}/site/team`,
     campaigns_url: `${base}/site/campaigns`,
     settings_url: `${base}/site/settings`,
-    email_url: `${base}/marketing`
+    email_url: `${base}/marketing`,
+    email_series_url: `${base}/marketing/email-series`
   }
 }
 
@@ -215,6 +219,7 @@ export interface SeriesVars {
   campaign: string
   starts_on?: string | null
   pray_url?: string | null
+  manage_url?: string | null
   share_url?: string | null
   story_url?: string | null
   landing_url?: string | null
@@ -224,7 +229,10 @@ export interface SeriesVars {
   campaigns_url?: string | null
   settings_url?: string | null
   email_url?: string | null
+  email_series_url?: string | null
   site_admin_url?: string | null
+  // The champion's campaign on its site, where they can sign up to pray.
+  campaign_url?: string | null
   ui_languages?: number | null
   // The languages a Ramadan campaign's prayer content is in now; `{content_status}` says them.
   content_languages?: string[] | null

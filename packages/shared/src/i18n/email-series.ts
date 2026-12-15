@@ -26,6 +26,7 @@ interface SeriesLanguage {
 }
 
 const PRAYER_CYCLE_URL = 'https://zume.training/how-to-spend-an-hour-in-prayer/'
+const LIST_OF_100_URL = 'https://zume.training/relational-stewardship-list-of-100'
 
 const together = (during: string) => `![Hands of different people resting together on a table](image:hands-together.jpg)
 
@@ -137,8 +138,8 @@ ${content}
 
 ## What you translate
 
-- **Your own words.** The text you wrote for your landing page isn't translated for you. In [Landing page]({landing_url}), switch to the language and use AI translate, then check the result.
-- **Your own prayer content.** Content you wrote or edited stays as you wrote it. Translate it day by day the same way on the [Content]({content_url}) page.
+- **Your own words.** The text you wrote for your landing page isn't translated for you. In [Landing page]({landing_url}), switch to the language and write it there.
+- **Your own prayer content.** Content you wrote or edited stays as you wrote it. Translate it day by day on the [Content]({content_url}) page.
 
 ## To add a language
 
@@ -259,49 +260,98 @@ Prayer for the nations doesn't have to stop here. A few ways to keep going:
 
     // ── General intercessor ──
     'general-i.why': {
-      subject: 'Why your prayers matter',
-      preheader: 'You\'ve joined something bigger than one prayer time.',
+      subject: 'Your prayers matter',
+      preheader: 'What happens when you pray, and how your prayer times work.',
       body: `![People worshipping with raised hands](image:crowd-worship.jpg)
 
-Thank you for signing up to pray with {campaign}. Over the next few weeks we'll send you a few short emails to help you make the most of your prayer times.
+Thank you for signing up to pray with {campaign}. We'll send you a few short emails to help you get ready to pray.
 
-We believe extraordinary prayer is one of the keys to fulfilling the Great Commission in our generation: prayer that is strategic, united and abundant, and that turns our eyes to people who have not yet heard the Good News.
+When you pray, God works in the people and places you pray for. He works in you too: praying for others grows your love for them and draws you closer to Him.
 
-When you pray, God changes the places and people you pray for. He also changes you. Many people who start by praying for one campaign find their heart growing for the nations.
+> "First of all, then, I urge that petitions, prayers, intercessions, and thanksgiving be offered for everyone." (1 Timothy 2:1)
 
-God can take something very small and multiply it in ways we can't imagine. We can't wait to see what He will do through your faithfulness.`
+## How your prayer times work
+
+- Before each prayer time you'll get a reminder with a link to that time's prayer points.
+- Spend your prayer time in God's presence, and use the prayer points to guide your prayers.
+- Consider inviting others to pray with you.
+
+Need to change your prayer times or reminders?
+
+[button: Manage my prayer times]({manage_url})`
     },
     'general-i.expect': {
       subject: 'Making the most of your prayer time',
-      preheader: 'Reminders, prayer points and a few tips.',
+      preheader: 'A few things that help, and why to write down what God does.',
       body: `![Binoculars looking out over the water at dusk](image:looking-ahead.jpg)
 
-Here's how your prayer times work, and a few tips.
+Whether you've prayed for years or this is new to you, a few things help.
 
-**You'll get a reminder** before each of your prayer times, with a link to the prayer points for that time. You can also add your times to your calendar.
+## Keys to a good prayer time
 
-${keys('planned')}
+- Find a quiet place you can come back to each time.
+- Silence your phone's notifications.
+- Bring your Bible, and read the verses in the prayer points slowly.
+- Don't rush. If you pray longer than planned, great!
+
+**Write down what God does.** As you pray, you may see an answered prayer, feel His peace, receive a word or picture from Him, or find a new love for the people you're praying for. Write it down and consider sharing with someone else what God has done.
+
+> "But when you pray, go into your inner room, shut your door, and pray to your Father, who is unseen. And your Father, who sees what is done in secret, will reward you." (Matthew 6:6)
 
 [button: Open my prayer page]({pray_url})`
     },
+    'general-i.invite': {
+      subject: 'Who could pray with you?',
+      preheader: 'Every person who joins adds to the prayers rising before God.',
+      body: `![Friends standing together on a hillside at sunset](image:friends-together.jpg)
+
+Thank you for praying with {campaign}. Would you invite someone to pray with you?
+
+In Revelation, the prayers of God's people rise before His throne like incense. Every person you invite adds to that offering.
+
+> "Each one had a harp, and they were holding golden bowls full of incense, which are the prayers of the saints." (Revelation 5:8)
+
+**Ask the Lord who you could invite.** See if He brings anyone to mind:
+
+- friends and family
+- your church or small group
+- people you work or study with
+
+If no names come to mind, Zúme's [List of 100](${LIST_OF_100_URL}) helps you write down the people God has placed around you.
+
+Tell them why you signed up, and send them the link to sign up too. Inviting someone to pray is part of being a disciple who makes disciples.
+
+[button: Invite someone to pray]({share_url})`
+    },
     'general-i.together': {
       subject: 'Praying together',
-      preheader: 'Ideas for praying with coworkers, friends, family and children.',
-      body: together('')
-    },
-    'general-i.invite': {
-      subject: 'Imagine doubling the prayer',
-      preheader: 'One more person praying with you doubles what you bring.',
-      body: invite
+      preheader: 'You signed up to pray on your own. Here\'s why to pray with others too.',
+      body: `![Hands of different people resting together on a table](image:hands-together.jpg)
+
+You probably signed up to pray on your own. Have you thought about praying with someone else too?
+
+Praying together helps you keep going, and it shows others how to pray. That's how disciples make disciples: not only by praying, but by helping others pray.
+
+## Three ways to start
+
+- **Over a meal or coffee:** pray through the prayer points with a friend, a coworker or your family.
+- **With your small group or church:** share the prayer points and pray for the people your campaign is praying for.
+- **Online:** invite others to a short video call to pray together, once or every week.
+
+> "For where two or three gather together in My name, there am I with them." (Matthew 18:20)
+
+[button: Open my prayer page]({pray_url})`
     },
     'general-i.deeper': {
       subject: 'Growing in prayer',
-      preheader: 'A way to take your prayer life further.',
+      preheader: 'A way to keep growing in prayer.',
       body: `![A hand writing in a journal](image:journal.jpg)
 
-Thank you for praying with {campaign}. Here's a way to keep growing in prayer:
+Thank you for praying with {campaign}. God has heard every one of your prayers.
 
-**The Prayer Cycle** guides you through 12 ways the Bible teaches us to pray, 5 minutes each. At the end, you'll have prayed for an hour. You can use it on your own and share it with any follower of Jesus.
+Here's a way to keep growing in prayer: **the Prayer Cycle** guides you through 12 ways the Bible teaches us to pray, five minutes each. At the end, you'll have prayed for an hour. Use it on your own, and share it with someone you're helping to follow Jesus.
+
+> "Lord, teach us to pray." (Luke 11:1)
 
 [button: Try the Prayer Cycle](${PRAYER_CYCLE_URL})`
     },
@@ -420,59 +470,100 @@ You can start a new campaign on your site in [Campaigns]({campaigns_url}).
       preheader: 'Thank you for starting {campaign}. Here\'s how to get it ready.',
       body: `![A man worshipping with raised hands](image:worship-hands.jpg)
 
-Thank you for starting {campaign}! You've joined prayer champions around the world who are mobilizing prayer for people groups, places and events.
+Thank you for starting {campaign}! You've joined champions around the world who gather people to pray for people groups, places and events.
 
-Through this campaign you join God in breaking down spiritual barriers, changing hearts and spreading the Good News of Jesus. And as a champion, you get to teach other Christians how to pray for the lost.
+As a champion, you don't invite people to pray: you help others learn to pray. That's discipleship, and it's at the heart of Prayer.Tools.
 
 ## Getting started
 
-1. **Your landing page.** This is the page you'll share. Add your vision and a photo in [Landing page]({landing_url}).
-2. **Your prayer content.** Add prayer points for your intercessors in [Content]({content_url}), or use a library.
-3. **Your languages.** Turn on the languages your intercessors speak in [Settings]({settings_url}), under Languages and time zone.
-4. **Your team.** Invite people to help you in [Team]({team_url}).
+1. **Your landing page.** This is the page you share. Add your vision and a photo in [Landing page]({landing_url}).
+2. **Your prayer content.** These are the prayer points your intercessors will see each time they pray. Write your own or use a library in [Content]({content_url}).
+3. **Your team.** Invite people to help you in [Team]({team_url}).
+4. **Sign up to pray yourself** on your [campaign's page]({campaign_url}). You'll get the same emails your intercessors get, and you can see all of them under [Email series]({email_series_url}).
 
-Over the next few weeks we'll email you ideas for inviting people to pray, building a team and multiplying the vision.
+Your campaign can also be shown in other languages: turn them on in [Settings]({settings_url}), under Languages and time zone.
+
+> "Ask the Lord of the harvest, therefore, to send out workers into His harvest." (Matthew 9:38)
 
 [button: Open your site]({site_admin_url})`
     },
     'general-c.mobilize': {
       subject: 'Inviting people to pray',
-      preheader: 'Who\'s on your list? Three steps to rally prayer.',
+      preheader: 'Your own contacts are a start. Here\'s how to reach further.',
       body: `![People worshipping with raised hands](image:crowd-worship.jpg)
 
-Once your landing page is ready, you can start inviting people to pray.
+Once your landing page is ready, it's time to invite people to pray.
 
-Pray4Tunisia has used this tool for years, and found that emailing prayer partners isn't enough. They reached out to pastors, missionaries and friends to grow their network. Each person picks their own prayer time, and we send them reminders. Your job is to invite people and encourage them to pray.
+Your own contacts are a great start, but they usually aren't enough to fill a campaign. Ask pastors, missionaries and friends to invite their networks too.
 
-${mobilizeList}
+## Who's on your list?
 
-## Three simple steps to rally prayer
+- People who prayed with you before
+- Your church or small group
+- Mission organizations, ministries and prayer networks
+- Friends and partners in other countries, who can pray while it's night where you are
 
-1. **Point** people to your landing page.
-2. Challenge them to **sign up** for a prayer time.
-3. Ask them to **invite** others too.`
+Still looking for ideas? Zúme's [List of 100](${LIST_OF_100_URL}) helps you write down everyone God has placed around you.
+
+**Tell a story when you invite.** A time God answered prayer before helps people see why this matters. Point them to your landing page, ask them to sign up for a prayer time, and ask them to invite others too.
+
+> "And let us consider how to spur one another on to love and good deeds." (Hebrews 10:24)
+
+[button: Open your landing page]({landing_url})`
     },
     'general-c.team': {
       subject: 'Don\'t do it alone',
-      preheader: 'Four people who could help you run your campaign.',
-      body: `${team}
+      preheader: 'Four people who could help you lead your campaign.',
+      body: `![Hands of different people resting together on a table](image:hands-together.jpg)
 
-Invite them in [Team]({team_url}). They'll be able to help with the landing page, content and email.`
-    },
-    'general-c.languages': {
-      subject: 'Reach more people in their own language',
-      preheader: 'What\'s translated for you, and what you translate.',
-      body: languages('- **Prayer content from a library.** A prayer library shows each day in every language it has. A day missing a language shows in your site\'s main language.')
+You don't have to lead {campaign} on your own. Look for people who could help:
+
+- **Church mobilizer:** who in your church can rally people to pray?
+- **Content creator:** who can make photos or videos about the people you're praying for?
+- **Tech helper:** who can help intercessors who get stuck?
+- **Translation helper:** who can help with prayer content in another language?
+
+Invite them in [Team]({team_url}). They'll be able to help with the landing page, content and email.
+
+**Pray for your intercessors every day**, that God would work in their hearts through this campaign.
+
+> "Aaron and Hur held his hands up, one on each side, so that his hands remained steady until the sun went down." (Exodus 17:12)
+
+[button: Invite your team]({team_url})`
     },
     'general-c.anticipate': {
-      subject: 'When you see God move…',
-      preheader: 'Preparing your team, and capturing what God does.',
-      body: anticipate('after this campaign')
+      subject: 'Keeping prayer going',
+      preheader: 'What your intercessors get when the campaign ends, and what comes next.',
+      body: `![Binoculars looking out over the water at dusk](image:looking-ahead.jpg)
+
+Think ahead about how the people praying with {campaign} could keep praying once it ends.
+
+When a campaign ends, everyone praying gets a thank-you email: how many times they prayed, your message, and one button. The campaign's page then asks them to share their stories of what God did.
+
+## Before it ends
+
+- **Write your thank-you message.** In [Campaigns]({campaigns_url}), open the campaign and fill in its Thank-you message.
+- **Choose what comes next.** The button can invite them to your next campaign, or point them to your church, a group or another prayer effort.
+- **Plan to share the stories** people send in.
+
+Prayer.Tools exists for discipleship through prayer. Prayer changes the people and places we pray for, and it changes us as we pray.
+
+> "Let us not grow weary in well-doing, for in due time we will reap a harvest if we do not give up." (Galatians 6:9)
+
+[button: Write your thank-you message]({campaigns_url})`
     },
     'general-c.multiply': {
-      subject: 'Who else could champion a campaign?',
-      preheader: 'One or two more champions could double the prayer.',
-      body: multiply('for a people group, place or event close to their heart')
+      subject: 'Who else could lead a campaign?',
+      preheader: 'Share Prayer.Tools with someone who carries a people or place on their heart.',
+      body: `![Friends standing together on a hillside at sunset](image:friends-together.jpg)
+
+Thank you for championing prayer with {campaign}. Only God knows everything those prayers have done.
+
+Do you know someone with a people, place or event on their heart? They could lead a prayer campaign too. Tell them what leading {campaign} has been like, and share Prayer.Tools with them today: [prayer.tools](https://prayer.tools)
+
+**We'd love to hear your story.** Reply to this email and tell us how it went.
+
+> "And the things you have heard me say in the presence of many witnesses, entrust to reliable men who will be qualified to teach others as well." (2 Timothy 2:2)`
     }
   }
 }

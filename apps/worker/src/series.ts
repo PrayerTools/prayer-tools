@@ -204,6 +204,7 @@ async function prepareIntercessor(ctx: WorkerContext, c: Claimed, def: SeriesDef
       const current = pickCurrentCampaign(campaigns)?.campaign.id ?? null
       const contact = await tx.selectFrom('records_entries').select('name').where('id', '=', sub.contact_id!).executeTakeFirst()
       const stopUrl = seriesStopUrl(mctx.siteUrl, c.org_id, sub.id)
+      const manage = manageUrl(mctx.siteUrl, c.org_id, sub.id, sub.manage_version)
       const vars: SeriesVars = {
         name: firstName(contact?.name),
         site: mctx.siteName,
@@ -211,10 +212,11 @@ async function prepareIntercessor(ctx: WorkerContext, c: Claimed, def: SeriesDef
         starts_on: seriesDateLabel(campaign.start_date, lang),
         pray_url: prayUrl(mctx.siteUrl, campaignSegment(campaign, current), null, lang === site.default_language ? null : lang, c.org_id, sub.id),
         share_url: sub.referral_code ? `${campaignUrl(mctx.siteUrl, campaign, current)}?r=${encodeURIComponent(sub.referral_code)}` : campaignUrl(mctx.siteUrl, campaign, current),
-        story_url: `${mctx.siteUrl}/story`
+        story_url: `${mctx.siteUrl}/story`,
+        manage_url: manage
       }
       const rendered = renderSeriesEmail(mctx, lang, emailId, vars, {
-        manageUrl: manageUrl(mctx.siteUrl, c.org_id, sub.id, sub.manage_version),
+        manageUrl: manage,
         stopSeriesUrl: stopUrl,
         unsubscribeUrl: unsubscribeUrl(mctx.siteUrl, c.org_id, sub.id)
       })
@@ -277,6 +279,7 @@ async function prepareChampion(ctx: WorkerContext, c: Claimed, def: SeriesDef, n
         campaign: site.campaign.name,
         starts_on: seriesDateLabel(toIsoDate(site.campaign.start_date), lang),
         story_url: `${site.siteUrl}/story`,
+        campaign_url: site.siteUrl,
         content_languages: site.contentLanguages,
         ui_languages: UI_LANGUAGES.length,
         ...championAdminLinks(platformConfig().adminUrl, site.slug)

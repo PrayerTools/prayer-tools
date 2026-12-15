@@ -419,6 +419,8 @@ export interface ThanksDetails {
   minutes: number
   message: string | null
   next: NextStep | null
+  // The campaign's page, with everyone's totals and the form to share a story.
+  pageUrl: string | null
   manageUrl: string | null
   unsubscribeUrl: string | null
 }
@@ -434,13 +436,14 @@ export function thankYouEmail(ctx: SiteMailContext, lang: string, d: ThanksDetai
   const body = heading(emailT(lang, 'thanks.heading'))
     + paragraph(emailT(lang, bodyKey, vars))
     + (stats ? paragraph(stats) : '')
+    + (d.pageUrl ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${escapeHtml(emailT(lang, 'thanks.page'))} <a href="${escapeHtml(d.pageUrl)}" style="color:inherit;">${escapeHtml(emailT(lang, 'thanks.page_link'))}</a></p>` : '')
     + (d.message ? `<div style="margin:0 0 16px;font-size:16px;line-height:1.6;white-space:pre-line;">${escapeHtml(d.message)}</div>` : '')
     + (cta ? button(ctx, cta.url, cta.label) : '')
     + (note ? paragraph(note) : '')
   return {
     subject: emailT(lang, 'thanks.subject', vars),
     html: layout(ctx, lang, body, { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl }, opts),
-    text: [emailT(lang, 'thanks.heading'), '', emailT(lang, bodyKey, vars), stats ?? '', d.message ?? '', cta ? `${cta.label}: ${cta.url}` : '', note ?? ''].filter(Boolean).join('\n\n')
+    text: [emailT(lang, 'thanks.heading'), '', emailT(lang, bodyKey, vars), stats ?? '', d.pageUrl ? `${emailT(lang, 'thanks.page')} ${emailT(lang, 'thanks.page_link')}: ${d.pageUrl}` : '', d.message ?? '', cta ? `${cta.label}: ${cta.url}` : '', note ?? ''].filter(Boolean).join('\n\n')
       + footerText(ctx, lang, { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl })
   }
 }

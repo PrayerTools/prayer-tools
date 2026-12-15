@@ -74,7 +74,7 @@ describe('email series sweep', () => {
     const b = await intercessor({ templateKey: 'generic', startDate: '2027-01-01', endDate: '2027-12-31', email, joined: new Date('2027-05-01T15:00:00Z') })
     const ctx = testCtx(env)
     const sent = await days(ctx, email, ['2027-05-02', '2027-05-03', '2027-05-04', '2027-05-05'])
-    expect(Object.values(sent).flat()).toEqual(['Why your prayers matter', 'Making the most of your prayer time'])
+    expect(sent).toEqual({ '2027-05-02': ['Your prayers matter'], '2027-05-03': ['Making the most of your prayer time'], '2027-05-04': ['Who could pray with you?'], '2027-05-05': ['Praying together'] })
     const sites = mailsTo(ctx.mails, email).map(m => m.orgId)
     expect(new Set(sites).size).toBe(1)
     expect([a.orgId, b.orgId]).toContain(sites[0])

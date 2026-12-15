@@ -75,10 +75,12 @@ describe('end of a shared-calendar campaign', () => {
       expect(mail.text).toContain('You prayed 3 times, for 30 minutes in all.')
       expect(mail.text).toContain('See you next year!')
       expect(mail.text).toContain('Join the next one: https://example.org/next')
+      expect(mail.text).toMatch(/See how everyone prayed together, and share a story from your prayer times\. Visit the campaign page: https?:\/\/[^\s/]+\/\n/)
       expect(mail).toMatchObject({ stream: 'site', orgId })
       const frMail = mailsTo(ctx.mails, fr.email)[0]!
       expect(frMail.subject).toContain('Merci')
       expect(frMail.text).toContain('À l\'année prochaine !')
+      expect(frMail.text).toMatch(/Voir la page de la campagne: https?:\/\/[^\s/]+\/fr\n/)
       const done = await jobsOf(orgId)
       expect(done[0]!.status).toBe('completed')
       expect(done[0]!.result).toMatchObject({ sent: 3, skipped: 1 })

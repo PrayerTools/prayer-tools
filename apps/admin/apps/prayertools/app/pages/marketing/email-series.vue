@@ -9,7 +9,7 @@ import { languageFlag } from '@prayertools/shared/languages'
 definePageMeta({ middleware: 'auth' })
 useHead({ title: 'Email series' })
 
-interface SeriesEmailRow { id: string, subject: string, anchor: 'joined' | 'start' | 'end', days: number, leadUpOnly: boolean, sent: number }
+interface SeriesEmailRow { id: string, subject: string, anchor: 'joined' | 'start' | 'end', days: number, otherwise: number | null, leadUpOnly: boolean, sent: number }
 interface SeriesView { key: string, audience: 'intercessor' | 'champion', ramadan: boolean, running: number, stopped: number, done: number, emails: SeriesEmailRow[] }
 interface Overview { kind: 'site' | 'staff' | 'none', campaign?: { id: string, name: string } | null, languages?: string[], defaultLanguage?: string, series: SeriesView[] }
 
@@ -37,14 +37,19 @@ function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? '' : 's'}`
 }
 
+function afterJoining(days: number, audience: SeriesView['audience']): string {
+  if (days === 0) return audience === 'champion' ? 'The day the campaign is created' : 'The day they join'
+  return audience === 'champion' ? `${plural(days, 'day')} after the campaign is created` : `${plural(days, 'day')} after joining`
+}
+
+// An email tied to the campaign's start or end falls back to a day after
+// joining when the campaign has no such date.
 function when(e: SeriesEmailRow, audience: SeriesView['audience']): string {
-  if (e.anchor === 'joined') {
-    if (e.days === 0) return audience === 'champion' ? 'The day the campaign is created' : 'The day they join'
-    return audience === 'champion' ? `${plural(e.days, 'day')} after the campaign is created` : `${plural(e.days, 'day')} after joining`
-  }
+  if (e.anchor === 'joined') return afterJoining(e.days, audience)
   const edge = e.anchor === 'start' ? 'starts' : 'ends'
-  if (e.days === 0) return `The day the campaign ${edge}`
-  return `${plural(Math.abs(e.days), 'day')} ${e.days < 0 ? 'before' : 'after'} the campaign ${edge}`
+  const main = e.days === 0 ? `The day the campaign ${edge}` : `${plural(Math.abs(e.days), 'day')} ${e.days < 0 ? 'before' : 'after'} the campaign ${edge}`
+  if (e.otherwise === null) return main
+  return `${main}; without ${e.anchor === 'start' ? 'a start' : 'an end'} date, ${afterJoining(e.otherwise, audience).toLowerCase()}`
 }
 
 const open = ref<{ series: SeriesView, email: SeriesEmailRow } | null>(null)

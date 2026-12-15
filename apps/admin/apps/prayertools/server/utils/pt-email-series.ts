@@ -76,6 +76,7 @@ export async function ptSeriesOverview(tx: Transaction<Database>, ctx: TenantCon
           subject: seriesText('en', e.id)?.subject ?? e.id,
           anchor: e.anchor,
           days: e.days,
+          otherwise: e.otherwise ?? null,
           leadUpOnly: !!e.leadUpOnly,
           sent: sentBy.get(e.id) ?? 0
         }))
@@ -103,7 +104,7 @@ export async function ptSeriesPreview(tx: Transaction<Database>, ctx: TenantCont
     const mail = await loadSiteMailContext(ptTx(tx), ctx.orgId)
     const dead = `${mail.siteUrl}/#test-email`
     const dates = sampleDates(scope.campaign, found.def.ramadan, todayIn(scope.campaign?.timezone ?? 'UTC'))
-    const vars: SeriesVars = { name, site: mail.siteName, campaign: scope.campaign?.name ?? mail.siteName, starts_on: seriesDateLabel(dates.start, lang), pray_url: dead, share_url: dead, story_url: dead }
+    const vars: SeriesVars = { name, site: mail.siteName, campaign: scope.campaign?.name ?? mail.siteName, starts_on: seriesDateLabel(dates.start, lang), pray_url: dead, manage_url: dead, share_url: dead, story_url: dead }
     return { ...renderSeriesEmail(mail, lang, found.email.id, vars, { manageUrl: dead, stopSeriesUrl: dead, unsubscribeUrl: dead }, opts), stream: 'site' }
   }
   const mail = await loadOrgMailContext(ptTx(tx), ctx.orgId)
@@ -115,6 +116,7 @@ export async function ptSeriesPreview(tx: Transaction<Database>, ctx: TenantCont
     campaign: found.def.ramadan ? `Ramadan ${dates.start.slice(0, 4)}` : 'Your campaign',
     starts_on: seriesDateLabel(dates.start, lang),
     story_url: dead,
+    campaign_url: dead,
     content_languages: [],
     ui_languages: UI_LANGUAGES.length,
     ...championAdminLinks(platformConfig().adminUrl, 'your-site')
