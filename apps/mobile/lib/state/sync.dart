@@ -8,6 +8,29 @@ import 'past_campaigns.dart';
 import 'prayer_times.dart';
 import 'subscribed_campaigns.dart';
 
+/// How a [SyncArea.pull] went, for a screen that reports it.
+enum PullOutcome {
+  /// The server's view was fetched and merged.
+  done,
+
+  /// Another pull was already running; it brings the same data.
+  alreadyRunning,
+
+  /// The device isn't registered with the server yet, so there is nothing
+  /// to pull.
+  notRegistered,
+
+  /// The server couldn't be reached.
+  offline,
+
+  /// The server refused the device's credential; it is being registered
+  /// again, with everything queued for the new account.
+  credentialRejected,
+
+  /// The server answered with an error (reported to crash reporting).
+  failed,
+}
+
 /// The pull: what the server says about the person's subscriptions,
 /// brought onto the device (A2–A6). Runs on launch and on resume.
 ///
@@ -39,8 +62,9 @@ class SyncArea {
 
   /// Pulls `/v1/me/subscriptions` and merges it. Does nothing before the
   /// device is registered, or offline.
-  Future<void> pull() async {
-    if (_pulling || _identity.state.value is! Registered) return;
+  Future<PullOutcome> pull() async {
+    if (_pulling) return PullOutcome.alreadyRunning;
+    if (_identity.state.value is! Registered) return PullOutcome.notRegistered;
     _pulling = true;
     try {
       final Map<String, dynamic> body;
@@ -52,12 +76,14 @@ class SyncArea {
           // everything queued again for the new account.
           await _identity.forget();
           await _replayAll();
-        } else if (!e.isNetwork) {
-          reportError(e, s, reason: 'pull failed');
+          return PullOutcome.credentialRejected;
         }
-        return;
+        if (e.isNetwork) return PullOutcome.offline;
+        reportError(e, s, reason: 'pull failed');
+        return PullOutcome.failed;
       }
       await _merge(body);
+      return PullOutcome.done;
     } finally {
       _pulling = false;
     }

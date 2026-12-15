@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_prayer_tools/data/db/app_database.dart';
 import 'package:mobile_prayer_tools/models/prayer_time.dart';
 import 'package:mobile_prayer_tools/services/entry_progress.dart';
+import 'package:mobile_prayer_tools/state/sync.dart';
 
 import 'harness.dart';
 
@@ -63,6 +64,13 @@ void main() {
   tearDown(() => h.close());
 
   String serverId() => h.prayerTimes.value.single.serverId!;
+
+  test('a pull says whether it reached the server', () async {
+    expect(await h.sync.pull(), PullOutcome.done);
+    h.account.fail('mySubscriptions', null, 'No connection');
+    expect(await h.sync.pull(), PullOutcome.offline);
+    expect(h.prayerTimes.value, hasLength(1));
+  });
 
   test('an edit made on the server wins (A2)', () async {
     h.account.me = {

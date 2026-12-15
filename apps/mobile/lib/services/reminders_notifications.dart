@@ -385,9 +385,49 @@ int _rescheduleGeneration = 0;
 /// debug test notification has its own id far above.
 const int _firstReminderId = 1;
 
+/// The notifications the last run scheduled, by id, so [pendingReminders]
+/// can say when each fires (the OS's pending list doesn't).
+Map<int, DateTime> _scheduled = const {};
+
+/// A notification waiting on the phone, for the Debug screen.
+typedef PendingReminder = ({
+  int id,
+  String? title,
+  String? body,
+  String? payload,
+
+  /// When it fires, if this run of the app scheduled it.
+  DateTime? at,
+});
+
+/// The notifications the phone holds right now, soonest first. iOS keeps at
+/// most [maxPendingNotifications].
+Future<List<PendingReminder>> pendingReminders() async {
+  if (!_initialized) await initRemindersNotifications();
+  final pending = await _plugin.pendingNotificationRequests();
+  final list = [
+    for (final r in pending)
+      (
+        id: r.id,
+        title: r.title,
+        body: r.body,
+        payload: r.payload,
+        at: _scheduled[r.id],
+      ),
+  ];
+  list.sort((a, b) {
+    final x = a.at, y = b.at;
+    if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
+    return x.compareTo(y);
+  });
+  return list;
+}
+
 Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   if (!_initialized) await initRemindersNotifications();
   await _plugin.cancelAll();
+  final scheduled = <int, DateTime>{};
+  _scheduled = scheduled;
 
   final now = DateTime.now();
   final renewals = _renewalNotices(all, now);
@@ -428,6 +468,7 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
         // slug travels with it.
         payload: reminder.slug,
       );
+      scheduled[id] = reminder.at;
     } catch (e, s) {
       debugPrint('reminders_notifications: schedule failed for $id: $e');
       reportError(e, s, reason: 'reminder schedule failed');
@@ -447,6 +488,7 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
         androidScheduleMode: scheduleMode,
         payload: '$renewPayloadPrefix${notice.slug}',
       );
+      scheduled[id] = notice.at;
     } catch (e, s) {
       reportError(e, s, reason: 'renewal notice schedule failed');
     }
