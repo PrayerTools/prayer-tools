@@ -157,6 +157,10 @@ Checked against a local server (`PT_BASE_HOST=localhost:3031`):
   client. Prayer content is read from it first (D8); campaign lists and pages
   are read from it only when offline. This also lets the app open campaigns
   and themes on an offline cold start, which a content-only table couldn't.
+  The campaign list is loaded at launch and kept in memory; it is loaded
+  again on resume once it is more than 5 minutes old, and on pull to
+  refresh, so a campaign published, relaunched or ended while the app stayed
+  open shows up.
 - **Registration** isn't an outbox entry: the outbox registers first whenever
   it has something to send and onboarding has ended.
 - **The prayer-time form** (D29) covers daily and weekly prayer times, a

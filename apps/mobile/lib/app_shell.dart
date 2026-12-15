@@ -13,6 +13,7 @@ import 'components/misc/app_icon.dart';
 import 'components/nav/bottom_nav_bar.dart';
 import 'components/nav/campaign_switcher_button.dart';
 import 'router.dart';
+import 'services/campaigns_service.dart';
 import 'services/reminders_notifications.dart';
 import 'state/app_state.dart';
 import 'data/db/app_database.dart' show OutboxKind;
@@ -74,6 +75,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       refreshLocalTimezone();
       // Send what's waiting, pull the server's view, store the week ahead.
       unawaited(app.resumed());
+      // Campaigns published, relaunched or ended while the app stayed open.
+      unawaited(refreshCampaignsIfStale(lang: app.language.code.value));
     }
   }
 
