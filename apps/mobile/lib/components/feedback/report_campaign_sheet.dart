@@ -37,6 +37,28 @@ enum ReportReason {
   };
 }
 
+/// The quiet "Report this campaign" link at the foot of a campaign's details
+/// and of its prayer, which opens [showReportCampaignSheet].
+class ReportCampaignButton extends StatelessWidget {
+  const ReportCampaignButton({super.key, required this.campaign});
+
+  final Campaign campaign;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: TextButton.icon(
+        icon: const Icon(Icons.flag_outlined, size: 18),
+        label: Text(AppStrings.of(context).reportCampaign),
+        style: TextButton.styleFrom(
+          foregroundColor: context.palette.textMuted,
+        ),
+        onPressed: () => showReportCampaignSheet(context, campaign: campaign),
+      ),
+    );
+  }
+}
+
 /// Opens the sheet that reports [campaign]'s site to Prayer.Tools, and
 /// thanks the person once the report has gone.
 Future<void> showReportCampaignSheet(

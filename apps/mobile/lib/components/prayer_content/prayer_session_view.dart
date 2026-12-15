@@ -25,6 +25,7 @@ import '../../state/subscribed_campaigns.dart' show CampaignServerState;
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
+import '../feedback/report_campaign_sheet.dart';
 import '../misc/share_prompt.dart';
 import '../misc/app_icon.dart';
 import '../misc/cached_data_builder.dart';
@@ -690,6 +691,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
             notices: notices,
           ),
         ),
+      if (_campaign case final campaign?)
+        ReportCampaignButton(campaign: campaign),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -167,17 +167,7 @@ class _DetailBodyState extends State<_DetailBody> {
           _Tab.landing => _landingCards(context, l),
           _Tab.about => _aboutCards(l),
         },
-        Center(
-          child: TextButton.icon(
-            icon: const Icon(Icons.flag_outlined, size: 18),
-            label: Text(l.reportCampaign),
-            style: TextButton.styleFrom(
-              foregroundColor: context.palette.textMuted,
-            ),
-            onPressed: () =>
-                showReportCampaignSheet(context, campaign: campaign),
-          ),
-        ),
+        ReportCampaignButton(campaign: campaign),
       ],
     );
   }
