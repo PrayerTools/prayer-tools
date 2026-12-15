@@ -222,6 +222,20 @@ export async function prayingNow(tx: Tx, windowSeconds = 300): Promise<number> {
   return Number(row?.n ?? 0)
 }
 
+// prayingNow for one campaign: the people praying in campaign `campaignId`,
+// for the admin stats page with that campaign chosen.
+export async function prayingNowInCampaign(tx: Tx, campaignId: string, windowSeconds = 300): Promise<number> {
+  const row = await tx
+    .selectFrom('pt_prayer_session')
+    .select(sql<string>`count(DISTINCT coalesce(visitor, user_id::text, id::text))`.as('n'))
+    .where('campaign_id', '=', campaignId)
+    .where('last_ping_at', '>', new Date(Date.now() - windowSeconds * 1000))
+    .where('started_at', '>', new Date(Date.now() - 6 * 3600 * 1000))
+    .where('completed', '=', false)
+    .executeTakeFirst()
+  return Number(row?.n ?? 0)
+}
+
 const PRAYING_NOW_TTL_MS = 60_000
 const prayingNowCache = new Map<string, { value: Promise<number>, expires: number }>()
 

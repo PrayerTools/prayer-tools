@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { randomUUID } from 'node:crypto'
 import { sql } from 'kysely'
 import { createDb } from '@prayertools/shared/db/connect'
-import { bumpDim, bumpStat, prayingNow, prayingNowCached } from '@prayertools/shared/stats'
+import { bumpDim, bumpStat, prayingNow, prayingNowCached, prayingNowInCampaign } from '@prayertools/shared/stats'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { todayIn } from '@prayertools/shared/dates'
 import { recordPing, type PingInput } from '@prayertools/shared/pings'
@@ -124,6 +124,17 @@ describe('praying now', () => {
     const gone = input(campaignId)
     await ping(gone)
     await age(gone.id, 6 * 60)
+    expect(await withOrg(env.app, orgId, tx => prayingNow(tx))).toBe(3)
+  })
+
+  it('counts one campaign\'s sessions for that campaign, and every campaign\'s for the site', async () => {
+    const { orgId, campaignId, ping } = await setup()
+    const other = await createCampaign(env, orgId, { timezone: TZ })
+    await ping(input(campaignId))
+    await ping(input(other))
+    await ping(input(other))
+    expect(await withOrg(env.app, orgId, tx => prayingNowInCampaign(tx, campaignId))).toBe(1)
+    expect(await withOrg(env.app, orgId, tx => prayingNowInCampaign(tx, other))).toBe(2)
     expect(await withOrg(env.app, orgId, tx => prayingNow(tx))).toBe(3)
   })
 

@@ -3,7 +3,7 @@
 // countries and shares.
 // Counts only; no personal data.
 import { sql } from 'kysely'
-import { goalProgress, prayingNow, activeRules } from '@prayertools/shared/stats'
+import { goalProgress, prayingNow, prayingNowInCampaign, activeRules } from '@prayertools/shared/stats'
 import { buildGrid, coverageCalendar, coverageWindow } from '@prayertools/shared/coverage'
 import { campaignStatus, displayLength, slotMinutes } from '@prayertools/shared/setup'
 import { toIsoDate } from '@prayertools/shared/dates'
@@ -58,7 +58,7 @@ export default definePtHandler('pt.stats.read', async (event, tx) => {
     coverage,
     coverageSlots,
     commitments,
-    prayingNow: await prayingNow(t),
+    prayingNow: campaign ? await prayingNowInCampaign(t, campaign.id) : await prayingNow(t),
     anonymousApp: Number(anon?.n ?? 0)
   }
 })
