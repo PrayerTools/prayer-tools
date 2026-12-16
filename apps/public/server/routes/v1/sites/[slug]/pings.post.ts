@@ -7,6 +7,7 @@ import { limit, readJson } from '../../../../utils/request'
 import { apiSite, appSubscription, requireDevice } from '../../../../utils/app-api'
 import { recordPing } from '@prayertools/shared/pings'
 import { prayingNowCached } from '@prayertools/shared/stats'
+import { siteSettings } from '@prayertools/shared/site'
 import { isUuid } from '../../../../lib/input'
 import { forwardInBackground } from '../../../../utils/analytics'
 
@@ -27,7 +28,10 @@ export default defineEventHandler(async (event) => {
     if (!ping) throw createError({ statusCode: 404 })
     const campaign = ping.first && sub ? await campaignById(tx, body.campaign) : null
     if (campaign && sub) await openEntry(tx, sub.id, campaign, day)
-    return { ping, now: Math.max(1, await prayingNowCached(tx, site.orgId)) }
+    // Null when the site hides "praying now", as GET /v1/sites/<slug> does.
+    const row = await tx.selectFrom('pt_site').select('settings').executeTakeFirstOrThrow()
+    const now = siteSettings(row.settings).show_praying_now ? Math.max(1, await prayingNowCached(tx, site.orgId)) : null
+    return { ping, now }
   })
   if (result.ping.first) {
     forwardInBackground(event, { orgId: site.orgId, slug: site.slug }, { event_type: 'prayer_fuel_viewed', anonymous_hash: device.deviceId, language, campaignId: body.campaign as string, metadata: { source: 'app', content_day: day } })

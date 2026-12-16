@@ -12,8 +12,9 @@ import { textIn } from './translatable'
 
 export type NextStep =
   | { kind: 'cta', label: string, url: string }
-  // Invitation to the next campaign; `path` is its signup page on the site.
-  | { kind: 'join', campaign: string, path: string }
+  // Invitation to the next campaign; `path` is its signup page on the site,
+  // `slug` the campaign's own (the app opens it by slug).
+  | { kind: 'join', campaign: string, slug: string, path: string }
   // The person already has prayer times in the next campaign.
   | { kind: 'praying', campaign: string }
 
@@ -22,6 +23,7 @@ export type NextStep =
 export interface NextCampaign {
   id: string
   name: string
+  slug: string
   segment: string | null
 }
 
@@ -45,7 +47,7 @@ export function nextStepCampaign<T extends CampaignLike & { name: string, slug: 
   if (cta.url || cta.mode === 'none') return null
   const next = handOnCampaign(campaign, campaigns, now)
   if (!next) return null
-  return { id: next.id, name: next.name, segment: campaignSegment(next, pickCurrentCampaign(campaigns, now)?.campaign.id) }
+  return { id: next.id, name: next.name, slug: next.slug, segment: campaignSegment(next, pickCurrentCampaign(campaigns, now)?.campaign.id) }
 }
 
 // `next` comes from `nextStepCampaign`; `praying` says whether the person has
@@ -58,7 +60,7 @@ export function nextStep(campaign: EndedCampaign, next: NextCampaign | null, o: 
   if (!next) return null
   if (o.praying) return { kind: 'praying', campaign: next.name }
   const from = campaign.slug ? `?from=${encodeURIComponent(campaign.slug)}` : ''
-  return { kind: 'join', campaign: next.name, path: sitePath({ lang: o.lang, defaultLang: o.defaultLang, campaignSlug: next.segment, page: 'signup' }) + from }
+  return { kind: 'join', campaign: next.name, slug: next.slug, path: sitePath({ lang: o.lang, defaultLang: o.defaultLang, campaignSlug: next.segment, page: 'signup' }) + from }
 }
 
 // Those of `subscriptionIds` whose person has prayer times still running in

@@ -316,6 +316,19 @@ type Use = keyof typeof USES
 // True when the account `users u` is still in use beyond its prayer data.
 export const accountInUse = sql<boolean>`(${sql.join(Object.values(USES), sql` OR `)})`
 
+// What keeps the account in use beyond its prayer data, before anything is
+// deleted: the first use found, leaving out [except]; null when nothing
+// does. A record the account created on a site's team ('records') only shows
+// when deleting.
+export async function accountUse(db: Db, userId: string, opts: { except?: AccountKeptReason[] } = {}): Promise<AccountKeptReason | null> {
+  const row = (await sql<Record<Use, boolean>>`
+    SELECT ${USES.operator} AS operator, ${USES.team} AS team, ${USES.app} AS app, ${USES.admin_sign_in} AS admin_sign_in
+    FROM users u WHERE u.id = ${userId}
+  `.execute(db)).rows[0]
+  if (!row) return null
+  return (Object.keys(USES) as Use[]).find(k => row[k] && !opts.except?.includes(k)) ?? null
+}
+
 // Deletes the account its owner asked to delete, with its sign-ins, codes and
 // Google / Apple links, unless it is still in use.
 export async function deleteAccountOnRequest(db: Db, userId: string): Promise<{ deleted: true } | { deleted: false, reason: AccountKeptReason }> {

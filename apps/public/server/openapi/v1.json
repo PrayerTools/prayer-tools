@@ -14,6 +14,7 @@
     { "name": "Sites", "description": "Public site information and prayer content" },
     { "name": "Prayer", "description": "Recording prayer sessions" },
     { "name": "Subscriptions", "description": "The device's membership of a site and its prayer commitments" },
+    { "name": "Account", "description": "The device's account: download its data or delete it." },
     { "name": "Analytics", "description": "App analytics events" },
     { "name": "Meta", "description": "API description" }
   ],
@@ -282,6 +283,56 @@
         }
       }
     },
+    "/v1/me/export": {
+      "get": {
+        "tags": ["Account"],
+        "operationId": "exportMyData",
+        "summary": "Download my data",
+        "description": "Everything the device's account holds across every site, as My prayer's \"Download my data\" gives it: the account's email, name and creation time, and for each site its subscription, contact, commitments and prayers. Rate limited to 5 requests per minute per IP.",
+        "security": [{ "device": [] }],
+        "responses": {
+          "200": {
+            "description": "The account's data.",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["sites"], "properties": { "email": { "type": ["string", "null"] }, "name": { "type": ["string", "null"] }, "since": { "type": ["string", "null"], "format": "date-time" }, "sites": { "type": "array", "items": { "type": "object" } } } } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/me/deletion": {
+      "get": {
+        "tags": ["Account"],
+        "operationId": "previewAccountDeletion",
+        "summary": "What deleting the account would keep",
+        "description": "Before \"Delete my account\": `keeps` is why the account would stay after its prayer data is deleted (`operator`, `team` for a champion, `admin_sign_in`), or null when it would go. `champion_of` names the sites when `keeps` is `team`. The account's own phones never keep it. A record the account created on a site's team can still keep it; only the delete says so (`records`).",
+        "security": [{ "device": [] }],
+        "responses": {
+          "200": {
+            "description": "The preview.",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["keeps", "champion_of"], "properties": { "keeps": { "type": ["string", "null"], "enum": ["operator", "team", "admin_sign_in", null] }, "champion_of": { "type": "array", "items": { "type": "string" } } } } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/v1/me/delete": {
+      "post": {
+        "tags": ["Account"],
+        "operationId": "deleteMyAccount",
+        "summary": "Delete my account and data",
+        "description": "Deletes the account's prayer data and contacts on every site, then every phone of the account (each credential stops working), then the account itself unless it is still in use, as My prayer's \"Delete my data everywhere\" does. `kept_reason` says why the account stays. Rate limited to 3 requests per minute per IP.",
+        "security": [{ "device": [] }],
+        "responses": {
+          "200": {
+            "description": "Deleted.",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["ok", "account_deleted"], "properties": { "ok": { "type": "boolean", "const": true }, "account_deleted": { "type": "boolean" }, "kept_reason": { "type": "string", "enum": ["operator", "team", "admin_sign_in", "records"] } } } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/collect": {
       "post": {
         "tags": ["Analytics"],
@@ -364,6 +415,50 @@
         }
       }
     },
+    "/v1/sites/{slug}/pages/{campaign}": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getCampaignPage",
+        "summary": "A campaign's landing page",
+        "description": "The campaign's landing page, or its between-campaigns page (`page.kind` `between`) once it has ended: the same view model the site's own `/api/view?path=/<campaign>` returns, with its `site` part, in the requested language. Unlike `/api/view` it answers for any site, custom domains included, without a redirect. Public and edge-cacheable.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Slug" },
+          { "$ref": "#/components/parameters/CampaignSlug" },
+          { "$ref": "#/components/parameters/PageLanguage" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page view.",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/CacheControl" } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageView" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/sites/{slug}/pages/{campaign}/about": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getCampaignAboutPage",
+        "summary": "A campaign's about page",
+        "description": "The campaign's about page (`page.kind` `about`), as `/api/view?path=/<campaign>/about` returns it, in the requested language. 404 when the campaign has none. Public and edge-cacheable.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Slug" },
+          { "$ref": "#/components/parameters/CampaignSlug" },
+          { "$ref": "#/components/parameters/PageLanguage" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page view.",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/CacheControl" } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageView" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/v1/sites/{slug}/pings": {
       "post": {
         "tags": ["Prayer"],
@@ -399,7 +494,7 @@
                   "required": ["ok", "praying_now"],
                   "properties": {
                     "ok": { "type": "boolean", "const": true },
-                    "praying_now": { "type": "integer", "description": "People praying on this site right now." }
+                    "praying_now": { "type": ["integer", "null"], "description": "People praying on this site right now; null when the site hides it." }
                   }
                 }
               }
@@ -418,7 +513,7 @@
         "tags": ["Prayer"],
         "operationId": "amen",
         "summary": "Finish a prayer (amen)",
-        "description": "Marks a prayer as finished. `id` is a client-generated UUID used as the prayer session id. If a session with that id exists (for example started by pings) it is completed and nothing is counted again. Otherwise a finished prayer is recorded at `prayed_at` with `seconds` of prayer time and counted once. Repeats of the same id are ignored, so prayers made offline can be sent (and retried) later without double counting. Rate limited to 60 requests per minute per IP.",
+        "description": "Marks a prayer as finished. `id` is a client-generated UUID used as the prayer session id. If a session with that id exists (for example started by pings) it is completed and nothing is counted again. Otherwise a finished prayer is recorded at `prayed_at` with `seconds` of prayer time and counted once. Repeats of the same id are ignored, so prayers made offline can be sent (and retried) later without double counting. `group_size` (\"Praying as a group?\") counts that many prayers for the group, once per session: with the first Amen, or with a later Amen for the same id. Rate limited to 60 requests per minute per IP.",
         "security": [{ "device": [] }],
         "parameters": [{ "$ref": "#/components/parameters/Slug" }],
         "requestBody": {
@@ -434,7 +529,8 @@
                   "day": { "type": "integer", "minimum": 1, "description": "Content day prayed." },
                   "language": { "type": "string", "maxLength": 10 },
                   "prayed_at": { "type": "string", "format": "date-time", "description": "When the prayer started (ISO instant). Defaults to now. Must be no more than 5 minutes in the future and no more than 90 days in the past." },
-                  "seconds": { "type": "integer", "minimum": 0, "maximum": 7200, "default": 0, "description": "Prayer duration in seconds; clamped to 0..7200." }
+                  "seconds": { "type": "integer", "minimum": 0, "maximum": 7200, "default": 0, "description": "Prayer duration in seconds; clamped to 0..7200." },
+                  "group_size": { "type": "integer", "minimum": 2, "maximum": 10000, "description": "How many people prayed together, the person included. Counted once per session id." }
                 }
               }
             }
@@ -716,6 +812,8 @@
         "description": "Site slug (case-insensitive). Draft sites and sites of suspended organizations return 404.",
         "schema": { "type": "string", "pattern": "^[a-zA-Z0-9-]{1,40}$" }
       },
+      "CampaignSlug": { "name": "campaign", "in": "path", "required": true, "description": "The campaign's slug, as `/v1/sites/{slug}` lists it.", "schema": { "type": "string" } },
+      "PageLanguage": { "name": "language", "in": "query", "required": false, "description": "Wanted language. Falls back to the site's default language when not one of the site's languages.", "schema": { "type": "string" } },
       "CommitmentId": {
         "name": "id",
         "in": "path",
@@ -973,6 +1071,17 @@
           "content": { "type": "array", "items": { "type": "object" } }
         },
         "additionalProperties": true
+      },
+      "PageView": {
+        "type": "object",
+        "description": "A site page's view model, the same as the public site's `/api/view` returns (`SiteResponse` in `apps/public/shared/view.ts`): `site` (name, languages, branding, settings, the campaign) and `page` (by `kind`). Its fields follow the website and may grow; clients read what they need and ignore the rest.",
+        "required": ["host", "site", "page", "status"],
+        "properties": {
+          "host": { "type": "string", "enum": ["site"] },
+          "site": { "type": "object" },
+          "page": { "type": "object", "required": ["kind"], "properties": { "kind": { "type": "string" } } },
+          "status": { "type": "integer" }
+        }
       },
       "DayContent": {
         "type": "object",
