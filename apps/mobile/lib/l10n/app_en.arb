@@ -63,14 +63,6 @@
   "no": "No",
   "partial": "Partial",
   "status": "Status",
-  "nPeopleCommitted": "{count, plural, =1{1 person praying} other{{count} people praying}}",
-  "@nPeopleCommitted": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "amen": "Amen",
   "timerStart": "Start the prayer timer",
   "@timerStart": {
@@ -498,11 +490,207 @@
   },
   "liveNow": "Live now",
   "startAnyDay": "Start any day",
-  "goalPercent": "{percent}% of goal",
-  "@goalPercent": {
+  "progressPeople": "{count, plural, one{{n} person committed to pray} other{{n} people committed to pray}}",
+  "@progressPeople": {
+    "description": "A running campaign's progress when its people goal has no target.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "progressPeopleUpcoming": "{count, plural, one{{n} person signed up} other{{n} people signed up}}",
+  "@progressPeopleUpcoming": {
+    "description": "[progressPeople] before the campaign starts.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "progressPeopleEnded": "{count, plural, one{{n} person prayed} other{{n} people prayed}}",
+  "@progressPeopleEnded": {
+    "description": "[progressPeople] once the campaign has ended.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "progressPeopleTarget": "{n} of {target} people committed to pray",
+  "@progressPeopleTarget": {
+    "description": "A running campaign's progress towards its people goal, above the bar.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "progressPeopleTargetUpcoming": "{n} of {target} people signed up",
+  "@progressPeopleTargetUpcoming": {
+    "description": "[progressPeopleTarget] before the campaign starts.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "progressPeopleTargetEnded": "{n} of {target} people prayed",
+  "@progressPeopleTargetEnded": {
+    "description": "[progressPeopleTarget] once the campaign has ended.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "progressPrayerTime": "{minutes} of {target} of prayer each day",
+  "@progressPrayerTime": {
+    "description": "Progress towards a daily amount of prayer: [minutes] and [target] are times, such as \"45 min\" and \"2 h\".",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "progressCoverage": "{percent}% of the time covered in prayer",
+  "@progressCoverage": {
+    "description": "Progress towards covering the whole day in prayer.",
     "placeholders": {
       "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "weekNumber": "Week {n}",
+  "@weekNumber": {
+    "description": "Which week an open-ended weekly campaign is in.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "weekOfTotal": "Week {n} of {total}",
+  "@weekOfTotal": {
+    "description": "Which week a weekly campaign is in.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "monthNumber": "Month {n}",
+  "@monthNumber": {
+    "description": "Which month an open-ended monthly campaign is in.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "monthOfTotal": "Month {n} of {total}",
+  "@monthOfTotal": {
+    "description": "Which month a monthly campaign is in.",
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLeft": "{count, plural, one{{n} day left} other{{n} days left}}",
+  "@daysLeft": {
+    "description": "Days a campaign has left, today included.",
+    "placeholders": {
+      "count": {
         "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "weeksLeft": "{count, plural, one{{n} week left} other{{n} weeks left}}",
+  "@weeksLeft": {
+    "description": "Weeks a campaign has left, this one included.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "monthsLeft": "{count, plural, one{{n} month left} other{{n} months left}}",
+  "@monthsLeft": {
+    "description": "Months a campaign has left, this one included.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "lastDay": "Final day",
+  "@lastDay": {
+    "description": "In place of [daysLeft] on a campaign's last day."
+  },
+  "lastWeek": "Final week",
+  "@lastWeek": {
+    "description": "In place of [weeksLeft] in a campaign's last week."
+  },
+  "lastMonth": "Final month",
+  "@lastMonth": {
+    "description": "In place of [monthsLeft] in a campaign's last month."
+  },
+  "sinceDate": "Since {date}",
+  "@sinceDate": {
+    "description": "When a campaign with no end started.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "peoplePrayingNow": "{count, plural, one{{n} person praying now} other{{n} people praying now}}",
+  "@peoplePrayingNow": {
+    "description": "How many people are praying at this moment, on the campaign page.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "n": {
+        "type": "String"
       }
     }
   },

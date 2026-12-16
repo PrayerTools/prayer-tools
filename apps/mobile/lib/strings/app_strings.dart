@@ -385,12 +385,6 @@ abstract class AppStrings {
   /// **'Status'**
   String get status;
 
-  /// No description provided for @nPeopleCommitted.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person praying} other{{count} people praying}}'**
-  String nPeopleCommitted(num count);
-
   /// No description provided for @amen.
   ///
   /// In en, this message translates to:
@@ -1333,11 +1327,125 @@ abstract class AppStrings {
   /// **'Start any day'**
   String get startAnyDay;
 
-  /// No description provided for @goalPercent.
+  /// A running campaign's progress when its people goal has no target.
   ///
   /// In en, this message translates to:
-  /// **'{percent}% of goal'**
-  String goalPercent(num percent);
+  /// **'{count, plural, one{{n} person committed to pray} other{{n} people committed to pray}}'**
+  String progressPeople(num count, String n);
+
+  /// [progressPeople] before the campaign starts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{n} person signed up} other{{n} people signed up}}'**
+  String progressPeopleUpcoming(num count, String n);
+
+  /// [progressPeople] once the campaign has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{n} person prayed} other{{n} people prayed}}'**
+  String progressPeopleEnded(num count, String n);
+
+  /// A running campaign's progress towards its people goal, above the bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {target} people committed to pray'**
+  String progressPeopleTarget(String n, String target);
+
+  /// [progressPeopleTarget] before the campaign starts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {target} people signed up'**
+  String progressPeopleTargetUpcoming(String n, String target);
+
+  /// [progressPeopleTarget] once the campaign has ended.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {target} people prayed'**
+  String progressPeopleTargetEnded(String n, String target);
+
+  /// Progress towards a daily amount of prayer: [minutes] and [target] are times, such as "45 min" and "2 h".
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} of {target} of prayer each day'**
+  String progressPrayerTime(String minutes, String target);
+
+  /// Progress towards covering the whole day in prayer.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the time covered in prayer'**
+  String progressCoverage(String percent);
+
+  /// Which week an open-ended weekly campaign is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {n}'**
+  String weekNumber(String n);
+
+  /// Which week a weekly campaign is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {n} of {total}'**
+  String weekOfTotal(String n, String total);
+
+  /// Which month an open-ended monthly campaign is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {n}'**
+  String monthNumber(String n);
+
+  /// Which month a monthly campaign is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Month {n} of {total}'**
+  String monthOfTotal(String n, String total);
+
+  /// Days a campaign has left, today included.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{n} day left} other{{n} days left}}'**
+  String daysLeft(num count, String n);
+
+  /// Weeks a campaign has left, this one included.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{n} week left} other{{n} weeks left}}'**
+  String weeksLeft(num count, String n);
+
+  /// Months a campaign has left, this one included.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{n} month left} other{{n} months left}}'**
+  String monthsLeft(num count, String n);
+
+  /// In place of [daysLeft] on a campaign's last day.
+  ///
+  /// In en, this message translates to:
+  /// **'Final day'**
+  String get lastDay;
+
+  /// In place of [weeksLeft] in a campaign's last week.
+  ///
+  /// In en, this message translates to:
+  /// **'Final week'**
+  String get lastWeek;
+
+  /// In place of [monthsLeft] in a campaign's last month.
+  ///
+  /// In en, this message translates to:
+  /// **'Final month'**
+  String get lastMonth;
+
+  /// When a campaign with no end started.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String sinceDate(String date);
+
+  /// How many people are praying at this moment, on the campaign page.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{n} person praying now} other{{n} people praying now}}'**
+  String peoplePrayingNow(num count, String n);
 
   /// No description provided for @landingGoalTitle.
   ///

@@ -146,17 +146,6 @@ class AppStringsKn extends AppStrings {
   String get status => 'ಸ್ಥಿತಿ';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ಜನರು ಪ್ರಾರ್ಥಿಸುತ್ತಿದ್ದಾರೆ',
-      one: '1 ವ್ಯಕ್ತಿ ಪ್ರಾರ್ಥಿಸುತ್ತಿದ್ದಾರೆ',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get amen => 'ಆಮೆನ್';
 
   @override
@@ -761,8 +750,139 @@ class AppStringsKn extends AppStrings {
   String get startAnyDay => 'ಯಾವ ದಿನವಾದರೂ ಪ್ರಾರಂಭಿಸಿ';
 
   @override
-  String goalPercent(num percent) {
-    return 'ಗುರಿಯ $percent%';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ಜನರು ಪ್ರಾರ್ಥಿಸಲು ಬದ್ಧರಾಗಿದ್ದಾರೆ',
+      one: '$n ವ್ಯಕ್ತಿ ಪ್ರಾರ್ಥಿಸಲು ಬದ್ಧರಾಗಿದ್ದಾರೆ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ಜನರು ಸೈನ್ ಅಪ್ ಮಾಡಿದ್ದಾರೆ',
+      one: '$n ವ್ಯಕ್ತಿ ಸೈನ್ ಅಪ್ ಮಾಡಿದ್ದಾರೆ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ಜನರು ಪ್ರಾರ್ಥಿಸಿದರು',
+      one: '$n ವ್ಯಕ್ತಿ ಪ್ರಾರ್ಥಿಸಿದರು',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$target ಜನರಲ್ಲಿ $n ಜನರು ಪ್ರಾರ್ಥಿಸಲು ಬದ್ಧರಾಗಿದ್ದಾರೆ';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$target ಜನರಲ್ಲಿ $n ಜನರು ಸೈನ್ ಅಪ್ ಮಾಡಿದ್ದಾರೆ';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$target ಜನರಲ್ಲಿ $n ಜನರು ಪ್ರಾರ್ಥಿಸಿದರು';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return 'ಪ್ರತಿದಿನ $target ಪೈಕಿ $minutes ಪ್ರಾರ್ಥನೆ';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return 'ಸಮಯದ $percent% ಪ್ರಾರ್ಥನೆಯಿಂದ ಆವರಿಸಲ್ಪಟ್ಟಿದೆ';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'ವಾರ $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'ವಾರ $n / $total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'ತಿಂಗಳು $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'ತಿಂಗಳು $n / $total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ದಿನಗಳು ಉಳಿದಿವೆ',
+      one: '$n ದಿನ ಉಳಿದಿದೆ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ವಾರಗಳು ಉಳಿದಿವೆ',
+      one: '$n ವಾರ ಉಳಿದಿದೆ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ತಿಂಗಳುಗಳು ಉಳಿದಿವೆ',
+      one: '$n ತಿಂಗಳು ಉಳಿದಿದೆ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'ಕೊನೆಯ ದಿನ';
+
+  @override
+  String get lastWeek => 'ಕೊನೆಯ ವಾರ';
+
+  @override
+  String get lastMonth => 'ಕೊನೆಯ ತಿಂಗಳು';
+
+  @override
+  String sinceDate(String date) {
+    return '$date ರಿಂದ';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ಜನರು ಈಗ ಪ್ರಾರ್ಥಿಸುತ್ತಿದ್ದಾರೆ',
+      one: '$n ವ್ಯಕ್ತಿ ಈಗ ಪ್ರಾರ್ಥಿಸುತ್ತಿದ್ದಾರೆ',
+    );
+    return '$_temp0';
   }
 
   @override

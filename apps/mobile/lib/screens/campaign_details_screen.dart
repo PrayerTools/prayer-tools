@@ -13,7 +13,7 @@ import '../components/misc/app_image.dart';
 import '../components/misc/campaign_image.dart';
 import '../components/misc/credit_popover_button.dart';
 import '../components/misc/error_retry_view.dart';
-import '../components/misc/goal_progress_bar.dart';
+import '../components/misc/goal_progress_summary.dart';
 import '../components/misc/hyphenated_text.dart';
 import '../components/misc/platform_link.dart';
 import '../components/misc/share_campaign_modal.dart';
@@ -107,7 +107,10 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
                     widget.slug ?? '',
                     _language,
                   ),
-                  fetch: _load,
+                  // What was loaded before shows at once, and is always loaded
+                  // again behind it: the champion may have changed a setting
+                  // or the page since it was last opened.
+                  fetch: ({forceRefresh = false}) => _load(forceRefresh: true),
                   keepPreviousWhileLoading: true,
                   loading: (context) => const CampaignDetailsSkeleton(),
                   error: (context, retry) => ErrorRetryView(
@@ -295,8 +298,8 @@ class _DetailBodyState extends State<_DetailBody> {
       SectionCard.titled(
         title: l.betweenResults,
         children: [
-          if (campaign.shownPercent case final percent?)
-            GoalProgressBar(percent: percent, label: l.goalPercent(percent)),
+          if (GoalProgressSummary.hasContent(campaign))
+            GoalProgressSummary(campaign: campaign),
           HyphenatedText(
             l.nCommitments(between.commitments),
             style: AppTypography.bodyMedium,
@@ -475,6 +478,8 @@ class _Html extends StatelessWidget {
   }
 }
 
+/// "Our progress": where the campaign stands, then how far it is towards its
+/// goal, in the website's words and order.
 class _GoalCard extends StatelessWidget {
   const _GoalCard({required this.detail});
 
@@ -484,38 +489,82 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     final c = detail.campaign;
+    final standing = switch (detail.run) {
+      final run? => campaignStanding(c, run, l),
+      null => null,
+    };
+    final signedUp = signedUpSinceLabel(detail, l);
+    final muted = context.palette.textMuted;
     return SectionCard.titled(
       title: l.landingGoalTitle,
       children: [
-        HyphenatedText(
-          campaignWhenLabel(c, l),
-          textAlign: TextAlign.center,
-          style: AppTypography.titleMedium,
+        if (standing != null)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xs,
+            children: [
+              HyphenatedText(
+                standing.headline,
+                textAlign: TextAlign.center,
+                style: AppTypography.h1,
+              ),
+              if (standing.detail case final detail?)
+                HyphenatedText(
+                  detail,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              HyphenatedText(
+                standing.dates,
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySmall.copyWith(color: muted),
+              ),
+            ],
+          ),
+        if (GoalProgressSummary.hasContent(c))
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: GoalProgressSummary(campaign: c),
+          ),
+        if (signedUp != null)
+          HyphenatedText(
+            signedUp,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(color: muted),
+          ),
+        if (detail.prayingNow > 0) _PrayingNow(count: detail.prayingNow),
+      ],
+    );
+  }
+}
+
+/// How many people are praying at this moment, after a green dot.
+class _PrayingNow extends StatelessWidget {
+  const _PrayingNow({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: AppSpacing.sm,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.palette.success,
+            shape: BoxShape.circle,
+          ),
+          child: const SizedBox.square(dimension: 8),
         ),
-        if (c.shownPercent case final percent?)
-          GoalProgressBar(percent: percent, label: l.goalPercent(percent)),
-        if (c.showPeopleCount)
-          HyphenatedText(
-            l.nPeopleCommitted(c.peopleCommitted),
-            textAlign: TextAlign.center,
-            style: AppTypography.bodyMedium,
-          ),
-        if (detail.signedUp case final signedUp?
-            when c.showPeopleCount && signedUp > 0 && c.startDate != null)
-          HyphenatedText(
-            l.signedUpSince(
-              signedUp,
-              MaterialLocalizations.of(context).formatMediumDate(c.startDate!),
-            ),
-            textAlign: TextAlign.center,
+        Flexible(
+          child: HyphenatedText(
+            AppStrings.of(context).peoplePrayingNow(count, '$count'),
             style: AppTypography.bodySmall,
           ),
-        if (detail.prayingNow > 0)
-          HyphenatedText(
-            l.prayingWithYou(detail.prayingNow),
-            textAlign: TextAlign.center,
-            style: AppTypography.bodySmall,
-          ),
+        ),
       ],
     );
   }

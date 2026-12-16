@@ -142,17 +142,6 @@ class AppStringsZh extends AppStrings {
   String get status => '状态';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 人在祷告',
-      one: '1 人在祷告',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get amen => '阿们';
 
   @override
@@ -735,8 +724,139 @@ class AppStringsZh extends AppStrings {
   String get startAnyDay => '随时可以开始';
 
   @override
-  String goalPercent(num percent) {
-    return '已达目标的 $percent%';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人承诺祷告',
+      one: '$n 人承诺祷告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人已报名',
+      one: '$n 人已报名',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人参与了祷告',
+      one: '$n 人参与了祷告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n / $target 人承诺祷告';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n / $target 人已报名';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n / $target 人参与了祷告';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '每天祷告 $minutes，目标 $target';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% 的时间已有祷告覆盖';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return '第 $n 周';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return '第 $n 周，共 $total 周';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return '第 $n 个月';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return '第 $n 个月，共 $total 个月';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还剩 $n 天',
+      one: '还剩 $n 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还剩 $n 周',
+      one: '还剩 $n 周',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还剩 $n 个月',
+      one: '还剩 $n 个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => '最后一天';
+
+  @override
+  String get lastWeek => '最后一周';
+
+  @override
+  String get lastMonth => '最后一个月';
+
+  @override
+  String sinceDate(String date) {
+    return '自 $date 起';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人正在祷告',
+      one: '$n 人正在祷告',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1230,17 +1350,6 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get status => '狀態';
-
-  @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 人在禱告',
-      one: '1 人在禱告',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get amen => '阿們';
@@ -1825,8 +1934,139 @@ class AppStringsZhHant extends AppStringsZh {
   String get startAnyDay => '隨時可以開始';
 
   @override
-  String goalPercent(num percent) {
-    return '已達目標的 $percent%';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人承諾禱告',
+      one: '$n 人承諾禱告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人已報名',
+      one: '$n 人已報名',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人參與禱告',
+      one: '$n 人參與禱告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n／$target 人承諾禱告';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n／$target 人已報名';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n／$target 人參與禱告';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '每天禱告 $minutes（目標 $target）';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% 的時間已有禱告覆蓋';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return '第 $n 週';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return '第 $n 週，共 $total 週';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return '第 $n 個月';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return '第 $n 個月，共 $total 個月';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩餘 $n 天',
+      one: '剩餘 $n 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩餘 $n 週',
+      one: '剩餘 $n 週',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩餘 $n 個月',
+      one: '剩餘 $n 個月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => '最後一天';
+
+  @override
+  String get lastWeek => '最後一週';
+
+  @override
+  String get lastMonth => '最後一個月';
+
+  @override
+  String sinceDate(String date) {
+    return '自 $date 起';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人正在禱告',
+      one: '$n 人正在禱告',
+    );
+    return '$_temp0';
   }
 
   @override

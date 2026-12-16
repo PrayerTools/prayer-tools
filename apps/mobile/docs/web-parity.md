@@ -25,7 +25,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Brand colour and site logo | `SiteShell.vue` | `theme/campaign_theme.dart`, `components/misc/campaign_image.dart` | 🟢 Same |
 | Sections in the champion's order, hidden ones left out | `page.sections` (`shared/view.ts`) | `_landingCards` follows `sections` | 🟢 Same |
 | Why and About text | `LandingView.vue` | `_HtmlCard` | 🟢 Same |
-| Goal: progress, "Day 8 of 10", praying now, signed up since | `GoalProgress.vue`, `GoalCalendar.vue` | `_GoalCard`, following `show_people_count` | 🟡 Different: no per-day goal calendar (card) |
+| Goal: progress, "Day 8 of 10", praying now, signed up since | `GoalProgress.vue`, `GoalCalendar.vue` | `_GoalCard`: the website's wording, order and rules (`campaignStanding`, `GoalProgressSummary`), following `show_people_count` | 🟡 Different: no per-day goal calendar (card) |
 | Stories (read) | stories section | `_StoriesCard` | 🟢 Same |
 | Share a story | `StoryForm.vue`, `server/api/story.post.ts` | none | 🔴 Missing in app (Q9) |
 | How it works | `how` section | `_HowCard` | 🟢 Same |
@@ -155,7 +155,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
 | Template (`generic`, `ramadan`, `disaster_4`, `anytime`) | `packages/shared/src/setup.ts` `TEMPLATES` | `Campaign.templateOf` (about title, labels) | 🟢 Same |
-| Goal and target | `GoalProgress.vue` | `GoalProgressBar` | 🟢 Same |
+| Goal and target | `GoalProgress.vue` | `GoalProgressSummary`, on the details page and list cards | 🟢 Same |
 | Cadence: daily, weekly, monthly | entry labels, monthly form | `campaignRunLabel`, monthly form | 🟢 Same |
 | Start mode: on a date or when the person joins | `start_mode` | D28 | 🟢 Same |
 | End: a date, a number of days, none | `end_mode` | `campaignWhenLabel` | 🟢 Same |

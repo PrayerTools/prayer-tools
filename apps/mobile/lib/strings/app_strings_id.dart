@@ -146,17 +146,6 @@ class AppStringsId extends AppStrings {
   String get status => 'Status';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count orang berdoa',
-      one: '1 orang berdoa',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get amen => 'Amin';
 
   @override
@@ -757,8 +746,139 @@ class AppStringsId extends AppStrings {
   String get startAnyDay => 'Mulai kapan saja';
 
   @override
-  String goalPercent(num percent) {
-    return '$percent% dari target';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n orang berkomitmen untuk berdoa',
+      one: '$n orang berkomitmen untuk berdoa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n orang telah mendaftar',
+      one: '$n orang telah mendaftar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n orang telah berdoa',
+      one: '$n orang telah berdoa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n dari $target orang berkomitmen untuk berdoa';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n dari $target orang telah mendaftar';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n dari $target orang telah berdoa';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '$minutes dari $target waktu doa setiap hari';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% waktu telah tercakup dalam doa';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'Minggu $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'Minggu $n dari $total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'Bulan $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'Bulan $n dari $total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n hari lagi',
+      one: '$n hari lagi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n minggu lagi',
+      one: '$n minggu lagi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n bulan lagi',
+      one: '$n bulan lagi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'Hari terakhir';
+
+  @override
+  String get lastWeek => 'Minggu terakhir';
+
+  @override
+  String get lastMonth => 'Bulan terakhir';
+
+  @override
+  String sinceDate(String date) {
+    return 'Sejak $date';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n orang sedang berdoa',
+      one: '$n orang sedang berdoa',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -148,18 +148,6 @@ class AppStringsRo extends AppStrings {
   String get status => 'Stare';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de persoane se roagă',
-      few: '$count persoane se roagă',
-      one: '$count persoană se roagă',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get amen => 'Amin';
 
   @override
@@ -770,8 +758,139 @@ class AppStringsRo extends AppStrings {
   String get startAnyDay => 'Începeți în orice zi';
 
   @override
-  String goalPercent(num percent) {
-    return '$percent% din obiectiv';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Persoane angajate să se roage: $n',
+      one: '$n persoană s-a angajat să se roage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Persoane înscrise: $n',
+      one: '$n persoană înscrisă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Persoane care s-au rugat: $n',
+      one: '$n persoană s-a rugat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return 'Persoane angajate să se roage: $n din $target';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return 'Persoane înscrise: $n din $target';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return 'Persoane care s-au rugat: $n din $target';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '$minutes din $target de rugăciune în fiecare zi';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% din timp acoperit cu rugăciune';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'Săptămâna $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'Săptămâna $n din $total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'Luna $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'Luna $n din $total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zile rămase: $n',
+      one: '$n zi rămasă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Săptămâni rămase: $n',
+      one: '$n săptămână rămasă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Luni rămase: $n',
+      one: '$n lună rămasă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'Ultima zi';
+
+  @override
+  String get lastWeek => 'Ultima săptămână';
+
+  @override
+  String get lastMonth => 'Ultima lună';
+
+  @override
+  String sinceDate(String date) {
+    return 'Din $date';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Persoane care se roagă acum: $n',
+      one: '$n persoană se roagă acum',
+    );
+    return '$_temp0';
   }
 
   @override

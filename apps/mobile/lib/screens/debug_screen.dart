@@ -16,6 +16,7 @@ import '../data/memory_cache.dart';
 import '../data/sample/sample_state.dart';
 import '../layouts/page_scaffold.dart';
 import '../layouts/section.dart';
+import '../services/app_log.dart';
 import '../services/campaigns_service.dart';
 import '../services/image_cache_manager.dart';
 import '../services/device_reset.dart';
@@ -345,7 +346,16 @@ class _ServerSectionState extends State<_ServerSection> {
   /// says how each went.
   Future<void> _pullNow() async {
     final messenger = ScaffoldMessenger.of(context);
-    final outcome = await app.sync.pull();
+    PullOutcome outcome;
+    try {
+      outcome = await app.sync.pull();
+    } catch (e, s) {
+      // Without this a pull that throws says nothing at all: after a hot
+      // reload that changed the app's state classes, say, which needs a hot
+      // restart.
+      reportError(e, s, reason: 'Pull now failed');
+      outcome = PullOutcome.failed;
+    }
     String campaigns;
     var listLoaded = true;
     try {

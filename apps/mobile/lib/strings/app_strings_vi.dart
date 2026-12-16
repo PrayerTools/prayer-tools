@@ -146,17 +146,6 @@ class AppStringsVi extends AppStrings {
   String get status => 'Trạng thái';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count người đang cầu nguyện',
-      one: '1 người đang cầu nguyện',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get amen => 'A-men';
 
   @override
@@ -761,8 +750,139 @@ class AppStringsVi extends AppStrings {
   String get startAnyDay => 'Bắt đầu bất cứ ngày nào';
 
   @override
-  String goalPercent(num percent) {
-    return '$percent% mục tiêu';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n người đã cam kết cầu nguyện',
+      one: '$n người đã cam kết cầu nguyện',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n người đã đăng ký',
+      one: '$n người đã đăng ký',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n người đã cầu nguyện',
+      one: '$n người đã cầu nguyện',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n trên $target người đã cam kết cầu nguyện';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n trên $target người đã đăng ký';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n trên $target người đã cầu nguyện';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '$minutes trên $target cầu nguyện mỗi ngày';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% thời gian đã được bao phủ bằng sự cầu nguyện';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'Tuần $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'Tuần $n/$total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'Tháng $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'Tháng $n/$total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $n ngày',
+      one: 'Còn $n ngày',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $n tuần',
+      one: 'Còn $n tuần',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $n tháng',
+      one: 'Còn $n tháng',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'Ngày cuối cùng';
+
+  @override
+  String get lastWeek => 'Tuần cuối cùng';
+
+  @override
+  String get lastMonth => 'Tháng cuối cùng';
+
+  @override
+  String sinceDate(String date) {
+    return 'Từ $date';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n người đang cầu nguyện',
+      one: '$n người đang cầu nguyện',
+    );
+    return '$_temp0';
   }
 
   @override

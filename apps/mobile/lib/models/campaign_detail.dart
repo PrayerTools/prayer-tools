@@ -115,6 +115,46 @@ final class NextStepPraying extends NextStep {
   final String campaign;
 }
 
+/// Where a campaign with shared dates stands today, as the server counts it
+/// in the campaign's own time zone (the landing page's `run`).
+class CampaignRun {
+  const CampaignRun({
+    required this.start,
+    required this.today,
+    required this.entry,
+    this.end,
+    this.length,
+  });
+
+  final DateTime start;
+
+  /// Null for an ongoing campaign.
+  final DateTime? end;
+  final DateTime today;
+
+  /// The number of today's day, week or month, as the cadence counts.
+  final int entry;
+
+  /// How many of them there are; null for an ongoing campaign.
+  final int? length;
+
+  /// From the landing page's `run` and the view's `site.campaign`; null for
+  /// a campaign each person starts on their own day.
+  static CampaignRun? fromJson(Object? run, Map<String, dynamic> campaign) {
+    if (run is! Map<String, dynamic>) return null;
+    final start = Campaign.dateOf(run['start']);
+    final today = Campaign.dateOf(run['today']);
+    if (start == null || today == null) return null;
+    return CampaignRun(
+      start: start,
+      end: Campaign.dateOf(run['end']),
+      today: today,
+      entry: (campaign['todayEntry'] as num?)?.toInt() ?? 1,
+      length: (campaign['length'] as num?)?.toInt(),
+    );
+  }
+}
+
 /// An ended campaign's page: its results and where to go next (the server's
 /// `between` view).
 class BetweenPage {
@@ -161,6 +201,7 @@ class CampaignDetail {
     this.stories = const [],
     this.custom = const [],
     this.side = const [],
+    this.run,
     this.signedUp,
     this.prayingNow = 0,
     this.todayDay,
@@ -181,6 +222,9 @@ class CampaignDetail {
   final List<CampaignStory> stories;
   final List<CustomSection> custom;
   final List<SideCampaignLink> side;
+
+  /// Where the campaign stands today; null when it has no shared dates.
+  final CampaignRun? run;
 
   /// Ongoing campaigns: everyone who has signed up since the start.
   final int? signedUp;
@@ -274,6 +318,11 @@ class CampaignDetail {
               endDate: Campaign.dateOf(s['endDate']),
             ),
       ],
+      run: CampaignRun.fromJson(
+        page['run'],
+        (landing['site'] as Map<String, dynamic>)['campaign']
+            as Map<String, dynamic>,
+      ),
       signedUp: (page['signedUp'] as num?)?.toInt(),
       prayingNow: (page['prayingNow'] as num?)?.toInt() ?? 0,
       todayDay: today is Map<String, dynamic>

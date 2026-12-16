@@ -146,17 +146,6 @@ class AppStringsHi extends AppStrings {
   String get status => 'स्थिति';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count लोग प्रार्थना कर रहे हैं',
-      one: '1 व्यक्ति प्रार्थना कर रहा है',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get amen => 'आमीन';
 
   @override
@@ -759,8 +748,139 @@ class AppStringsHi extends AppStrings {
   String get startAnyDay => 'किसी भी दिन शुरू करें';
 
   @override
-  String goalPercent(num percent) {
-    return 'लक्ष्य का $percent%';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n लोग प्रार्थना के लिए प्रतिबद्ध',
+      one: '$n व्यक्ति प्रार्थना के लिए प्रतिबद्ध',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n लोगों ने साइन अप किया',
+      one: '$n व्यक्ति ने साइन अप किया',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n लोगों ने प्रार्थना की',
+      one: '$n व्यक्ति ने प्रार्थना की',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$target में से $n लोग प्रार्थना के लिए प्रतिबद्ध';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$target में से $n लोगों ने साइन अप किया';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$target में से $n लोगों ने प्रार्थना की';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return 'प्रतिदिन $target में से $minutes प्रार्थना';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% समय प्रार्थना से कवर हुआ';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'सप्ताह $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return '$total में से सप्ताह $n';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'महीना $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return '$total में से महीना $n';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n दिन शेष',
+      one: '$n दिन शेष',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n सप्ताह शेष',
+      one: '$n सप्ताह शेष',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n महीने शेष',
+      one: '$n महीना शेष',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'अंतिम दिन';
+
+  @override
+  String get lastWeek => 'अंतिम सप्ताह';
+
+  @override
+  String get lastMonth => 'अंतिम महीना';
+
+  @override
+  String sinceDate(String date) {
+    return '$date से';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n लोग अभी प्रार्थना कर रहे हैं',
+      one: '$n व्यक्ति अभी प्रार्थना कर रहा है',
+    );
+    return '$_temp0';
   }
 
   @override

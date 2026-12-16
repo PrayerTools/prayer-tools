@@ -11,7 +11,7 @@ void main() {
       for (final n in [0, 1, 2, 5, 21, 1500]) {
         for (final text in [
           l.nCampaigns(n),
-          l.nPeopleCommitted(n),
+          l.progressPeople(n, '$n'),
           l.prayingWithYou(n),
           l.prayersCount(n),
           l.removeCampaignPrayerTimes(n),

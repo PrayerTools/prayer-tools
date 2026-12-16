@@ -147,17 +147,6 @@ class AppStringsFr extends AppStrings {
   String get status => 'Statut';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count personnes en prière',
-      one: '1 personne en prière',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get amen => 'Amen';
 
   @override
@@ -765,8 +754,139 @@ class AppStringsFr extends AppStrings {
   String get startAnyDay => 'Commencez quand vous voulez';
 
   @override
-  String goalPercent(num percent) {
-    return '$percent % de l\'objectif';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n personnes engagées à prier',
+      one: '$n personne engagée à prier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n personnes inscrites',
+      one: '$n personne inscrite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n personnes ont prié',
+      one: '$n personne a prié',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n sur $target personnes engagées à prier';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n sur $target personnes inscrites';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n sur $target personnes ont prié';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '$minutes sur $target de prière chaque jour';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent % du temps couvert par la prière';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'Semaine $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'Semaine $n sur $total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'Mois $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'Mois $n sur $total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n jours restants',
+      one: '$n jour restant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n semaines restantes',
+      one: '$n semaine restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n mois restants',
+      one: '$n mois restant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'Dernier jour';
+
+  @override
+  String get lastWeek => 'Dernière semaine';
+
+  @override
+  String get lastMonth => 'Dernier mois';
+
+  @override
+  String sinceDate(String date) {
+    return 'Depuis le $date';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n personnes prient en ce moment',
+      one: '$n personne prie en ce moment',
+    );
+    return '$_temp0';
   }
 
   @override
