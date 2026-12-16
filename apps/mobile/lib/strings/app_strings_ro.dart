@@ -163,6 +163,46 @@ class AppStringsRo extends AppStrings {
   String get amen => 'Amin';
 
   @override
+  String get timerStart => 'Porniți cronometrul de rugăciune';
+
+  @override
+  String get timerPause => 'Puneți pe pauză cronometrul de rugăciune';
+
+  @override
+  String get timerRestart => 'Reporniți cronometrul de rugăciune';
+
+  @override
+  String get timerLength => 'Alegeți cât timp să vă rugați';
+
+  @override
+  String get timerDone => 'Gata';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get timerSound => 'Semnal sonor la final';
+
+  @override
+  String get timerNotificationBody => 'Timpul tău de rugăciune s-a încheiat.';
+
+  @override
+  String get groupQuestion => 'Vă rugați în grup? Spuneți-ne câți sunteți';
+
+  @override
+  String get groupCount =>
+      'Câte persoane s-au rugat împreună (inclusiv dumneavoastră)?';
+
+  @override
+  String get groupSubmit => 'Trimiteți';
+
+  @override
+  String get groupThanks =>
+      'Mulțumim! Rugăciunile grupului dumneavoastră au fost numărate.';
+
+  @override
   String get noCampaignSelected =>
       'Alegeți o campanie pentru a începe să vă rugați.';
 
@@ -817,6 +857,22 @@ class AppStringsRo extends AppStrings {
   String get betweenEnded => 'Această campanie s-a încheiat.';
 
   @override
+  String get betweenCtaDefault => 'Continuați';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Continuați să vă rugați cu $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Încă vă rugați cu $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Citiți ghidul de rugăciune';
+
+  @override
   String get betweenResults => 'Rezultate finale';
 
   @override
@@ -1004,6 +1060,55 @@ class AppStringsRo extends AppStrings {
   @override
   String get signOutFailed =>
       'Deconectarea nu a fost posibilă. Încercați din nou mai târziu.';
+
+  @override
+  String get downloadMyData => 'Descărcați datele mele';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Datele tale nu au putut fi descărcate. Verifică-ți conexiunea și încearcă din nou.';
+
+  @override
+  String get deleteMyAccount => 'Șterge-mi contul';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Ștergi contul?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Aceasta îți elimină orele de rugăciune, istoricul rugăciunilor și datele tale din fiecare campanie, precum și contul. Acțiunea nu poate fi anulată.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Datele tale de rugăciune vor fi șterse, dar contul rămâne, pentru că ești responsabil de campanie pentru $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Datele tale de rugăciune vor fi șterse, dar contul rămâne, pentru că îl folosești și ca să te conectezi în aplicația de administrare Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Contul nu a putut fi șters. Verifică-ți conexiunea și încearcă din nou.';
+
+  @override
+  String get accountDeleted => 'Datele dumneavoastră au fost șterse.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Datele de rugăciune au fost șterse. Contul rămâne, pentru că sunteți operator Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Datele de rugăciune au fost șterse. Contul rămâne, pentru că faceți parte din echipa unei campanii. Îl puteți șterge din pagina contului, în aplicația de administrare.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Datele de rugăciune au fost șterse. Contul rămâne, pentru că vă autentificați cu el în aplicația de administrare, cu o parolă sau cu Apple. Îl puteți șterge din pagina contului, în aplicația de administrare.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Datele de rugăciune au fost șterse. Contul rămâne, pentru că înregistrările create de dumneavoastră în echipa unei campanii fac încă referire la el.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

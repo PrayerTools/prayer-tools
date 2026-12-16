@@ -397,6 +397,78 @@ abstract class AppStrings {
   /// **'Amen'**
   String get amen;
 
+  /// Screen-reader label of the prayer timer button before it runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the prayer timer'**
+  String get timerStart;
+
+  /// Screen-reader label of the prayer timer button while it runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause the prayer timer'**
+  String get timerPause;
+
+  /// Screen-reader label of the prayer timer button once time is up.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the prayer timer again'**
+  String get timerRestart;
+
+  /// The prayer timer's menu button: its length and sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how long to pray'**
+  String get timerLength;
+
+  /// The prayer timer once time is up.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get timerDone;
+
+  /// Minutes left on the prayer timer, and its lengths in the menu.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String timerMin(int n);
+
+  /// A switch in the prayer timer's menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound when time is up'**
+  String get timerSound;
+
+  /// The notification when the prayer timer ends; its title is the campaign's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your time of prayer is up.'**
+  String get timerNotificationBody;
+
+  /// Under the Amen button: opens a field for how many prayed together.
+  ///
+  /// In en, this message translates to:
+  /// **'Praying as a group? Tell us how many'**
+  String get groupQuestion;
+
+  /// Label of the number field for a group prayer.
+  ///
+  /// In en, this message translates to:
+  /// **'How many people prayed together (including you)?'**
+  String get groupCount;
+
+  /// Sends how many prayed together.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get groupSubmit;
+
+  /// After sending how many prayed together.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your group\'s prayers are counted.'**
+  String get groupThanks;
+
   /// No description provided for @noCampaignSelected.
   ///
   /// In en, this message translates to:
@@ -1405,6 +1477,30 @@ abstract class AppStrings {
   /// **'This campaign has ended.'**
   String get betweenEnded;
 
+  /// The champion's call-to-action button on an ended campaign when they gave it no label.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get betweenCtaDefault;
+
+  /// Button on an ended campaign: opens the campaign it hands on to.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep praying with {campaign}'**
+  String betweenKeepPraying(String campaign);
+
+  /// On an ended campaign, when the person already prays in the campaign it hands on to.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re still praying with {campaign}.'**
+  String betweenStillPraying(String campaign);
+
+  /// Button on an ended campaign: opens its prayers from day 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the prayer guide'**
+  String get betweenGuide;
+
   /// No description provided for @betweenResults.
   ///
   /// In en, this message translates to:
@@ -1716,6 +1812,84 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Could not sign out. Please try again later.'**
   String get signOutFailed;
+
+  /// Settings row: shares a file of everything the account holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Download my data'**
+  String get downloadMyData;
+
+  /// When the data download fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download your data. Check your connection and try again.'**
+  String get downloadMyDataFailed;
+
+  /// Settings row, and the button that confirms it.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteMyAccount;
+
+  /// Title of the confirmation before deleting the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// The confirmation before deleting the account.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your prayer times, your prayer history and your details from every campaign, and your account. It cannot be undone.'**
+  String get deleteAccountConfirmBody;
+
+  /// In the confirmation, when the person runs campaign sites.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer data will be deleted, but your account stays because you\'re a champion of {sites}.'**
+  String deleteAccountKeepsChampion(String sites);
+
+  /// In the confirmation, when the account is an operator's or signs in to the admin app.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer data will be deleted, but your account stays because you also use it to sign in to the Prayer.Tools admin app.'**
+  String get deleteAccountKeepsAdmin;
+
+  /// When deleting the account fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete your account. Check your connection and try again.'**
+  String get deleteAccountFailed;
+
+  /// After deleting the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data has been deleted.'**
+  String get accountDeleted;
+
+  /// After deleting, when the account stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer data has been deleted. Your account stays because you are a Prayer.Tools operator.'**
+  String get accountDeletedKeptOperator;
+
+  /// After deleting, when the account stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer data has been deleted. Your account stays because you are on a campaign\'s team. You can delete it from your account page in the admin app.'**
+  String get accountDeletedKeptTeam;
+
+  /// After deleting, when the account stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer data has been deleted. Your account stays because you sign in to the admin app with it using a password or Apple. You can delete it from your account page in the admin app.'**
+  String get accountDeletedKeptAdminSignIn;
+
+  /// After deleting, when the account stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer data has been deleted. Your account stays because records you created on a campaign\'s team still refer to it.'**
+  String get accountDeletedKeptRecords;
 
   /// A prayer time set in another time zone than the phone is in now (the person is travelling): its time where it was set, and the same moment where the phone is.
   ///

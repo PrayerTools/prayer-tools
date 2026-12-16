@@ -20,6 +20,21 @@ Future<void> resetDevice({bool signOut = false}) async {
   } else {
     await app.reset();
   }
+  await _clearTheRest();
+}
+
+/// Deletes the account on the server (see [AppState.deleteAccount]), then
+/// makes the phone a fresh install as [resetDevice] does. Returns why the
+/// account stays, or null when it went. Changes nothing when the server
+/// can't be reached.
+Future<String?> deleteAccountAndReset() async {
+  final kept = await app.deleteAccount();
+  await _clearTheRest();
+  return kept;
+}
+
+/// What the phone keeps outside the app's database and settings.
+Future<void> _clearTheRest() async {
   await Future.wait([
     clearReferredCampaign(),
     setThemeMode(ThemeMode.system),

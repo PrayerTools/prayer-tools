@@ -72,6 +72,59 @@
     }
   },
   "amen": "Amen",
+  "timerStart": "Start the prayer timer",
+  "@timerStart": {
+    "description": "Screen-reader label of the prayer timer button before it runs."
+  },
+  "timerPause": "Pause the prayer timer",
+  "@timerPause": {
+    "description": "Screen-reader label of the prayer timer button while it runs."
+  },
+  "timerRestart": "Start the prayer timer again",
+  "@timerRestart": {
+    "description": "Screen-reader label of the prayer timer button once time is up."
+  },
+  "timerLength": "Choose how long to pray",
+  "@timerLength": {
+    "description": "The prayer timer's menu button: its length and sound."
+  },
+  "timerDone": "Done",
+  "@timerDone": {
+    "description": "The prayer timer once time is up."
+  },
+  "timerMin": "{n} min",
+  "@timerMin": {
+    "description": "Minutes left on the prayer timer, and its lengths in the menu.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timerSound": "Sound when time is up",
+  "@timerSound": {
+    "description": "A switch in the prayer timer's menu."
+  },
+  "timerNotificationBody": "Your time of prayer is up.",
+  "@timerNotificationBody": {
+    "description": "The notification when the prayer timer ends; its title is the campaign's name."
+  },
+  "groupQuestion": "Praying as a group? Tell us how many",
+  "@groupQuestion": {
+    "description": "Under the Amen button: opens a field for how many prayed together."
+  },
+  "groupCount": "How many people prayed together (including you)?",
+  "@groupCount": {
+    "description": "Label of the number field for a group prayer."
+  },
+  "groupSubmit": "Send",
+  "@groupSubmit": {
+    "description": "Sends how many prayed together."
+  },
+  "groupThanks": "Thank you! Your group's prayers are counted.",
+  "@groupThanks": {
+    "description": "After sending how many prayed together."
+  },
   "noCampaignSelected": "Choose a campaign to start praying.",
   "couldNotLoadPrayerContent": "Could not load prayer content.",
   "noPrayerContentAvailable": "There is no prayer for this day.",
@@ -486,6 +539,32 @@
   "aboutPrayerToolsBody": "Prayer.Tools exists for discipleship through prayer. Prayer changes the people and places we pray for, and it changes us as we pray. We built prayer campaigns so that anyone who carries a people, a place or an event on their heart can gather others to pray, and help them pray in ways that are both biblical and strategic.\n\nPrayer.Tools is free for every campaign. It runs on a heavenly economy: people give their time, skills and money so that others can use these tools freely, just as we have freely received (Matthew 10:8). If these tools help you pray, you can be part of that by giving.",
   "betweenThanks": "Thank you for praying",
   "betweenEnded": "This campaign has ended.",
+  "betweenCtaDefault": "Continue",
+  "@betweenCtaDefault": {
+    "description": "The champion's call-to-action button on an ended campaign when they gave it no label."
+  },
+  "betweenKeepPraying": "Keep praying with {campaign}",
+  "@betweenKeepPraying": {
+    "description": "Button on an ended campaign: opens the campaign it hands on to.",
+    "placeholders": {
+      "campaign": {
+        "type": "String"
+      }
+    }
+  },
+  "betweenStillPraying": "You're still praying with {campaign}.",
+  "@betweenStillPraying": {
+    "description": "On an ended campaign, when the person already prays in the campaign it hands on to.",
+    "placeholders": {
+      "campaign": {
+        "type": "String"
+      }
+    }
+  },
+  "betweenGuide": "Read the prayer guide",
+  "@betweenGuide": {
+    "description": "Button on an ended campaign: opens its prayers from day 1."
+  },
   "betweenResults": "Final results",
   "betweenAgainTitle": "{campaign} is running again",
   "@betweenAgainTitle": {
@@ -611,6 +690,63 @@
   },
   "signOutOffline": "Could not sign out. Check your connection and try again, so nothing waiting to be sent is lost.",
   "signOutFailed": "Could not sign out. Please try again later.",
+  "downloadMyData": "Download my data",
+  "@downloadMyData": {
+    "description": "Settings row: shares a file of everything the account holds."
+  },
+  "downloadMyDataFailed": "Could not download your data. Check your connection and try again.",
+  "@downloadMyDataFailed": {
+    "description": "When the data download fails."
+  },
+  "deleteMyAccount": "Delete my account",
+  "@deleteMyAccount": {
+    "description": "Settings row, and the button that confirms it."
+  },
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "@deleteAccountConfirmTitle": {
+    "description": "Title of the confirmation before deleting the account."
+  },
+  "deleteAccountConfirmBody": "This removes your prayer times, your prayer history and your details from every campaign, and your account. It cannot be undone.",
+  "@deleteAccountConfirmBody": {
+    "description": "The confirmation before deleting the account."
+  },
+  "deleteAccountKeepsChampion": "Your prayer data will be deleted, but your account stays because you're a champion of {sites}.",
+  "@deleteAccountKeepsChampion": {
+    "description": "In the confirmation, when the person runs campaign sites.",
+    "placeholders": {
+      "sites": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountKeepsAdmin": "Your prayer data will be deleted, but your account stays because you also use it to sign in to the Prayer.Tools admin app.",
+  "@deleteAccountKeepsAdmin": {
+    "description": "In the confirmation, when the account is an operator's or signs in to the admin app."
+  },
+  "deleteAccountFailed": "Could not delete your account. Check your connection and try again.",
+  "@deleteAccountFailed": {
+    "description": "When deleting the account fails."
+  },
+  "accountDeleted": "Your data has been deleted.",
+  "@accountDeleted": {
+    "description": "After deleting the account."
+  },
+  "accountDeletedKeptOperator": "Your prayer data has been deleted. Your account stays because you are a Prayer.Tools operator.",
+  "@accountDeletedKeptOperator": {
+    "description": "After deleting, when the account stays."
+  },
+  "accountDeletedKeptTeam": "Your prayer data has been deleted. Your account stays because you are on a campaign's team. You can delete it from your account page in the admin app.",
+  "@accountDeletedKeptTeam": {
+    "description": "After deleting, when the account stays."
+  },
+  "accountDeletedKeptAdminSignIn": "Your prayer data has been deleted. Your account stays because you sign in to the admin app with it using a password or Apple. You can delete it from your account page in the admin app.",
+  "@accountDeletedKeptAdminSignIn": {
+    "description": "After deleting, when the account stays."
+  },
+  "accountDeletedKeptRecords": "Your prayer data has been deleted. Your account stays because records you created on a campaign's team still refer to it.",
+  "@accountDeletedKeptRecords": {
+    "description": "After deleting, when the account stays."
+  },
   "timeThereAndHere": "{time} in {place} · {localTime} here",
   "@timeThereAndHere": {
     "description": "A prayer time set in another time zone than the phone is in now (the person is travelling): its time where it was set, and the same moment where the phone is.",

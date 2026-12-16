@@ -40,8 +40,7 @@ class _IfCanGiveState extends State<IfCanGive> {
   @override
   Widget build(BuildContext context) => FutureBuilder<PlatformLinks>(
     future: _links,
-    builder: (context, snap) => snap.data?.donateUrl == null
-        ? const SizedBox.shrink()
-        : widget.child,
+    builder: (context, snap) =>
+        snap.data?.donateUrl == null ? const SizedBox.shrink() : widget.child,
   );
 }

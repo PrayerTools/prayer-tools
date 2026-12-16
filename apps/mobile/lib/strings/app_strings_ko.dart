@@ -157,6 +157,44 @@ class AppStringsKo extends AppStrings {
   String get amen => '아멘';
 
   @override
+  String get timerStart => '기도 타이머 시작';
+
+  @override
+  String get timerPause => '기도 타이머 일시정지';
+
+  @override
+  String get timerRestart => '기도 타이머 다시 시작';
+
+  @override
+  String get timerLength => '기도할 시간 선택';
+
+  @override
+  String get timerDone => '완료';
+
+  @override
+  String timerMin(int n) {
+    return '$n분';
+  }
+
+  @override
+  String get timerSound => '시간이 되면 소리 알림';
+
+  @override
+  String get timerNotificationBody => '기도 시간이 끝났습니다.';
+
+  @override
+  String get groupQuestion => '단체로 기도하시나요? 몇 명인지 알려 주세요';
+
+  @override
+  String get groupCount => '함께 기도한 사람은 몇 명인가요(본인 포함)?';
+
+  @override
+  String get groupSubmit => '보내기';
+
+  @override
+  String get groupThanks => '감사합니다! 여러분 모임의 기도가 집계되었습니다.';
+
+  @override
   String get noCampaignSelected => '캠페인을 선택하고 기도를 시작하세요.';
 
   @override
@@ -788,6 +826,22 @@ class AppStringsKo extends AppStrings {
   String get betweenEnded => '이 캠페인은 종료되었습니다.';
 
   @override
+  String get betweenCtaDefault => '계속';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '$campaign에서 계속 기도하기';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return '$campaign에서 계속 기도하고 계십니다.';
+  }
+
+  @override
+  String get betweenGuide => '기도 가이드 읽기';
+
+  @override
   String get betweenResults => '최종 결과';
 
   @override
@@ -964,6 +1018,53 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get signOutFailed => '로그아웃할 수 없습니다. 나중에 다시 시도해 주세요.';
+
+  @override
+  String get downloadMyData => '내 데이터 다운로드';
+
+  @override
+  String get downloadMyDataFailed => '데이터를 다운로드할 수 없습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get deleteMyAccount => '내 계정 삭제';
+
+  @override
+  String get deleteAccountConfirmTitle => '계정을 삭제할까요?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      '모든 캠페인에서 기도 시간, 기도 기록, 개인 정보와 함께 계정이 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return '기도 데이터는 삭제되지만, $sites의 캠페인 리더이므로 계정은 유지됩니다.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      '기도 데이터는 삭제되지만, Prayer.Tools 관리자 앱 로그인에도 이 계정을 사용하므로 계정은 유지됩니다.';
+
+  @override
+  String get deleteAccountFailed => '계정을 삭제할 수 없습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get accountDeleted => '데이터가 삭제되었습니다.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      '기도 데이터가 삭제되었습니다. Prayer.Tools 운영자이시므로 계정은 유지됩니다.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      '기도 데이터가 삭제되었습니다. 캠페인 팀에 속해 계시므로 계정은 유지됩니다. 관리자 앱의 계정 페이지에서 삭제하실 수 있습니다.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      '기도 데이터가 삭제되었습니다. 이 계정으로 비밀번호나 Apple을 사용해 관리자 앱에 로그인하시므로 계정은 유지됩니다. 관리자 앱의 계정 페이지에서 삭제하실 수 있습니다.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      '기도 데이터가 삭제되었습니다. 캠페인 팀에서 작성하신 기록이 이 계정을 참조하고 있어 계정은 유지됩니다.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

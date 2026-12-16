@@ -158,6 +158,27 @@ class FakeAccount implements AccountRepository {
       _run('mySubscriptions', '', null, () => me) as Map<String, dynamic>;
 
   @override
+  Future<Map<String, dynamic>> exportMyData() async =>
+      _run('exportMyData', '', null, () => {'sites': <dynamic>[]})
+          as Map<String, dynamic>;
+
+  @override
+  Future<Map<String, dynamic>> deletionPreview() async => _run(
+    'deletionPreview',
+    '',
+    null,
+    () => {'keeps': null, 'champion_of': <dynamic>[]},
+  ) as Map<String, dynamic>;
+
+  @override
+  Future<Map<String, dynamic>> deleteAccount() async => _run(
+    'deleteAccount',
+    '',
+    null,
+    () => {'ok': true, 'account_deleted': true},
+  ) as Map<String, dynamic>;
+
+  @override
   Future<void> report(
     String site, {
     required String reason,

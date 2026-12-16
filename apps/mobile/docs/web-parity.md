@@ -3,7 +3,7 @@
 This compares what an intercessor sees and does on the Prayer.Tools website
 (`apps/public`) with the Flutter app (`apps/mobile`). It also covers the
 champion settings that change what intercessors get. It was checked against
-the code on 2026-12-10. Each table covers one area. **Web** and **App** say
+the code on 2026-12-10, and updated as cards were built. Each table covers one area. **Web** and **App** say
 where each side does the feature; paths are relative to the repo root, and app
 paths are under `apps/mobile/lib/`. **Status** is one of:
 
@@ -25,23 +25,23 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Brand colour and site logo | `SiteShell.vue` | `theme/campaign_theme.dart`, `components/misc/campaign_image.dart` | 🟢 Same |
 | Sections in the champion's order, hidden ones left out | `page.sections` (`shared/view.ts`) | `_landingCards` follows `sections` | 🟢 Same |
 | Why and About text | `LandingView.vue` | `_HtmlCard` | 🟢 Same |
-| Goal: progress, "Day 8 of 10", praying now, signed up since | `GoalProgress.vue`, `GoalCalendar.vue` | `_GoalCard` | 🟡 Different: no per-day goal calendar, and the people count shows even when the site turns it off (Q1) |
+| Goal: progress, "Day 8 of 10", praying now, signed up since | `GoalProgress.vue`, `GoalCalendar.vue` | `_GoalCard`, following `show_people_count` | 🟡 Different: no per-day goal calendar (card) |
 | Stories (read) | stories section | `_StoriesCard` | 🟢 Same |
 | Share a story | `StoryForm.vue`, `server/api/story.post.ts` | none | 🔴 Missing in app (Q9) |
 | How it works | `how` section | `_HowCard` | 🟢 Same |
 | Today's prayer preview | `today` section | `_TodayCard` | 🟢 Same |
-| Custom sections | image, video, button | `_CustomCard`: image and button | 🟡 Different: video not shown (`CustomSection` has no video field) |
+| Custom sections | image, video, button | `_CustomCard`: image, video (`components/misc/video_embed.dart`) and button | 🟢 Same |
 | Contact the champion | `ContactView.vue`, `server/api/contact.post.ts` | `_LinkCard` opens `<site>/contact` in the browser | 🟡 Different: opens the website |
 | Side campaign cards | `page.side` | `_SideCampaignsCard` | 🟢 Same |
 | About page (about, praying together) | `AboutView.vue` | About tab, plus an "About Prayer.Tools" card | 🟢 Same |
 | Champion's own wording (renamed section titles, sign-up button text) | `st()` reads `site.strings` (`app/composables/useSite.ts`) | the app's own strings | 🟡 Different: the champion's wording is ignored (Q2) |
-| Page language | `/<lang>/…` path, `LanguageSwitcher.vue` | `/api/view` fetched without a language (`data/api/api_repositories.dart` `_landing`) | 🟡 Different: always the site's default language (Q3) |
+| Page language | `/<lang>/…` path, `LanguageSwitcher.vue` | `GET /v1/sites/<slug>/pages/<campaign>?language=` in the campaign's prayer language; the switcher lists the site's languages | 🟢 Same |
 | Stats page | `StatsView.vue`, `StatsGrid.vue` | none | 🔴 Missing in app |
 | 24/7 coverage page | `CoverageView.vue` | none | 🟣 Planned (card): 24/7 sign-up (D29) |
 | The site's past campaigns (footer) | `SiteShell.vue` `footer.past` | Settings → Past campaigns lists only the person's own | 🟡 Different |
 | Browse campaigns across sites | no public directory page | Campaigns tab from `/v1/directory` | 🔵 App only |
 | Ended campaign: thanks, results | `BetweenView.vue` | `_betweenCards` | 🟢 Same |
-| Ended campaign: champion's call to action, "keep praying in X", read the prayer guide | `page.next`, `page.hasGuide` | not read (`models/campaign_detail.dart` `BetweenPage`) | 🟡 Different: not shown (Q4) |
+| Ended campaign: champion's call to action, "keep praying in X", read the prayer guide | `page.next`, `page.hasGuide` | `BetweenPage.next`/`hasGuide`, `NextStepButton` on the ended page and the celebration screen | 🟢 Same |
 | Ended campaign: next run of the series | `page.again` | `_againCampaign` card | 🟢 Same |
 | Notify me when it runs again | `NotifyForm.vue`, `server/api/notify.post.ts` (email) | `_LinkCard` opens `<site>/<campaign>/notify` | 🟡 Different: opens the website and asks for an email (Q8) |
 | Report a campaign | no web page; `/v1/sites/<slug>/report` exists for the app | none | 🟣 Planned (card) |
@@ -79,9 +79,9 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Campaign not started yet | `NotStartedView.vue` | `campaign_not_started_view.dart` | 🟢 Same |
 | Amen | `server/api/pray/amen.post.ts` | `/v1/sites/<slug>/amen` through the outbox | 🟢 Same (the app also queues it offline) |
 | After Amen | "Thank you" and a next-day button | thank-you verse modal (`prayer_thank_you_modal.dart`) | 🟡 Different |
-| Praying now | shown only when `settings.showPrayingNow` | `PrayingNowBanner` from the `/v1` ping response, which ignores the setting | 🟡 Different (Q1) |
-| Prayer timer | `PrayTimer.vue`: countdown from the person's duration, chime at the end | none | 🔴 Missing in app (Q7) |
-| Praying as a group | `server/api/pray/group.post.ts` | none | 🔴 Missing in app (Q7) |
+| Praying now | shown only when `settings.showPrayingNow` | `PrayingNowBanner`; the `/v1` ping returns null when the site hides it | 🟢 Same |
+| Prayer timer | `PrayTimer.vue`: countdown from the person's duration, chime at the end | `components/prayer_content/prayer_timer.dart`: the prayer time's length, else 15; a notification when time is up | 🟢 Same |
+| Praying as a group | `server/api/pray/group.post.ts` | `praying_as_group.dart`; `group_size` on the `/v1` Amen, once per session | 🟢 Same |
 | Session pings | 30 s, 60 s, then every minute | online only (D20) | 🟢 Same |
 | Offline prayer (today plus 7 days stored) | none | D8, D26 | 🔵 App only |
 | Share prompt after the 3rd and 7th Amen | `PrayView.vue` `amen()` | none | 🟣 Planned (card) |
@@ -117,8 +117,8 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Current campaigns on every site | My prayer, per site | Home: carousel or grid (D32) | ⚪ Decided |
 | Past campaigns with prayer totals | `my.past` | Settings → Past campaigns (D33) | ⚪ Decided |
 | News toggles (Prayer.Tools, GO, site updates, the site's own, champion updates) | `MyView.vue` "Emails" | none | 🟣 Planned (card) |
-| Download my data | `server/api/my/export.get.ts`, `server/api/manage/export.get.ts` | none | 🔴 Missing in app (Q10) |
-| Delete my account and data | `server/api/my/delete.post.ts`, `server/api/manage/delete.post.ts` | none; `DELETE /v1/devices/me` drops only the credential | 🔴 Missing in app (Q10) |
+| Download my data | `server/api/my/export.get.ts`, `server/api/manage/export.get.ts` | Settings, `GET /v1/me/export` to the share sheet | 🟢 Same |
+| Delete my account and data | `server/api/my/delete.post.ts`, `server/api/manage/delete.post.ts` | Settings, `POST /v1/me/delete`; says first when a champion's account stays (`GET /v1/me/deletion`) | 🟢 Same |
 | Sites I manage, start a campaign | `MyView.vue` "managing" | none | 🔴 Missing in app |
 | Theme | toggle on platform pages (`ThemeToggle.vue`) | System / Light / Dark in Settings | 🟡 Different |
 | Feedback | `FeedbackWidget.vue` | `components/feedback/feedback_sheet.dart` | 🟢 Same |
@@ -161,18 +161,18 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | End: a date, a number of days, none | `end_mode` | `campaignWhenLabel` | 🟢 Same |
 | Durations and default length | `durationRule`, `durations`, `default_duration_min` | prayer-time form | 🟢 Same |
 | 24/7 slot length | `slot_min` | plain form | 🟣 Planned (card): 24/7 sign-up |
-| Languages and default language | `pt_site.languages` | per-campaign language for content and lists | 🟡 Different: pages stay in the default (Q3) |
+| Languages and default language | `pt_site.languages` | per-campaign language for content, lists and pages | 🟢 Same |
 | Sign-up questions | `SignupForm.vue` `form.fields` | none | 🟣 Planned (card) |
 | Consent options | `form.consentOptions` | none | 🟣 Planned (card) |
 | Branding: colour, logo, hero image, credit | `SiteShell.vue`, `CampaignHero.vue` | `CampaignTheme`, `CampaignImage`, `CreditPopoverButton` | 🟢 Same |
-| Landing text, order, hidden and custom sections | `LandingView.vue` | `campaign_details_screen.dart` | 🟡 Different: custom-section video not shown |
+| Landing text, order, hidden and custom sections | `LandingView.vue` | `campaign_details_screen.dart` | 🟢 Same |
 | Champion's wording overrides, share messages, reminder text | `site.strings`, `campaign.share.messages`, `email_text` | not used | 🟡 Different (Q2) |
-| `show_people_count` | hides the people count | ignored (`_GoalCard`, `campaign_list_card.dart`) | 🟡 Different (Q1) |
-| `show_praying_now` | hides praying now | ignored on the Pray screen | 🟡 Different (Q1) |
+| `show_people_count` | hides the people count | `Campaign.showPeopleCount` (`_GoalCard`, `campaign_list_card.dart`) | 🟢 Same |
+| `show_praying_now` | hides praying now | the `/v1` ping returns null | 🟢 Same |
 | `share_prompts` | `SharePrompt.vue` | none | 🟣 Planned (card) |
 | `checkins_enabled` | check-in emails | not applicable: app inactivity instead | 🟡 Different |
 | End message | `BetweenView.vue`, thank-you email | between card | 🟢 Same |
-| Call to action / hand-on campaign (`cta`, `next-step.ts`) | `BetweenView.vue`, thank-you email | not shown | 🟡 Different (Q4) |
+| Call to action / hand-on campaign (`cta`, `next-step.ts`) | `BetweenView.vue`, thank-you email | ended page and celebration screen; thank-you push later | 🟢 Same |
 | Ending a campaign by hand | `ended_at`, `endCampaign` | pull marks it ended; celebrated, cleared from Home (D19) | ⚪ Decided |
 | Side campaigns | landing cards, own address | `_SideCampaignsCard` | 🟢 Same |
 | Relaunch (next run of a series) | `page.again` | between card | 🟢 Same |
@@ -181,6 +181,8 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 ## Questions to work through
 
 ### Q1. Should the app follow the site's "show people count" and "show praying now" settings?
+
+**Built 2026-12-15 (option a).**
 
 The app shows the people count on the goal card and campaign cards, and the
 Pray screen's praying-now line, even when the champion has turned them off.
@@ -216,6 +218,8 @@ the champion's voice.
 
 ### Q3. Should campaign pages follow the chosen language now, or wait for the `/v1` landing-page endpoint?
 
+**Built 2026-12-15:** the `/v1` landing endpoint, `GET /v1/sites/<slug>/pages/<campaign>[/about]?language=`, which the app now uses instead of `/api/view`.
+
 D25 says the campaign lists and details come in the chosen language, but
 `_landing` asks `/api/view` for `/<campaign>` with no language prefix, so the
 landing and about pages always come in the site's default language (data-layer
@@ -230,6 +234,8 @@ Recommendation: a. It's a small change and fixes a mismatch someone praying in
 another language will see straight away.
 
 ### Q4. Should the app show the champion's call to action when a campaign ends?
+
+**Built 2026-12-15 (option a).** A campaign has either a call to action or a next campaign, never both; either is the celebration screen's main button.
 
 The website's ended page and thank-you email offer the champion's own button,
 an invitation to the campaign it hands on to ("Keep praying with X"), or "You're still praying with X", and a "Read the prayer guide" button (`page.next`,
@@ -285,6 +291,8 @@ champion's share numbers; it fits the deep-links card.
 
 ### Q7. Should the Pray screen get the prayer timer and "praying as a group"?
 
+**Built 2026-12-15 (option a).** The timer takes the prayer time's length, else 15 minutes, and notifies when time is up; prayer time is still counted only while the screen is on. The group count goes with the session's Amen (`group_size`).
+
 The web's prayer page has a countdown timer set to how long the person said
 they'd pray, and a "Praying as a group? Tell us how many" count that feeds the champion's
 group-prayer stats. The app has neither.
@@ -323,6 +331,8 @@ Recommendation: a. It's cheap, and stories are how champions hear what prayer
 is doing.
 
 ### Q10. Should the app offer "Delete my account" and "Download my data"?
+
+**Built 2026-12-15 (option a).** A champion's account stays, as on the web, and the app says so before deleting.
 
 Both are on the web (My prayer, the manage page) but not in `/v1`. Now that the
 app creates accounts (anonymous ones, and Google or Apple sign-in), App Store

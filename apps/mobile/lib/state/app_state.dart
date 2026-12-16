@@ -250,6 +250,40 @@ class AppState {
     await reset();
   }
 
+  /// Whether deleting the account would keep it, and why: null when it
+  /// would go, else `team` (a champion, of [AccountDeletion.championOf]),
+  /// `operator` or `admin_sign_in`. Null before the phone has an account.
+  Future<AccountDeletion> deletionPreview() async {
+    if (identity.state.value is! Registered) return const AccountDeletion();
+    final body = await account.deletionPreview();
+    return AccountDeletion(
+      keeps: body['keeps'] as String?,
+      championOf: [
+        for (final n in body['champion_of'] as List<dynamic>? ?? const [])
+          n as String,
+      ],
+    );
+  }
+
+  /// Deletes the account's prayer data everywhere and the account itself
+  /// unless it is still in use, then clears the phone (see [reset]). Returns
+  /// why the account stays, or null when it went. Throws an [ApiException]
+  /// and changes nothing on the phone when the server can't be reached.
+  Future<String?> deleteAccount() async {
+    String? kept;
+    if (identity.state.value is Registered) {
+      final body = await account.deleteAccount();
+      kept = body['account_deleted'] == true
+          ? null
+          : body['kept_reason'] as String?;
+    }
+    await reset();
+    return kept;
+  }
+
+  /// Everything the account holds on the server, across sites, as JSON.
+  Future<Map<String, dynamic>> exportMyData() => account.exportMyData();
+
   /// Reports campaign site [site] to Prayer.Tools operators, at once.
   /// Throws an [ApiException] when it can't be sent.
   Future<void> reportCampaign(
@@ -285,6 +319,14 @@ class AppState {
       past.load(),
     ]);
   }
+}
+
+/// What deleting the account would keep (see [AppState.deletionPreview]).
+class AccountDeletion {
+  const AccountDeletion({this.keeps, this.championOf = const []});
+
+  final String? keeps;
+  final List<String> championOf;
 }
 
 /// The app's state, built in `main`.

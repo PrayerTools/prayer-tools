@@ -23,9 +23,9 @@ final Future<_GoogleConfig> _googleConfig = _loadGoogleConfig();
 
 Future<_GoogleConfig> _loadGoogleConfig() async {
   try {
-    final json =
-        jsonDecode(await rootBundle.loadString(_googleConfigAsset))
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      await rootBundle.loadString(_googleConfigAsset),
+    ) as Map<String, dynamic>;
     String read(String key) => (json[key] as String? ?? '').trim();
     return (server: read('serverClientId'), ios: read('iosClientId'));
   } catch (_) {

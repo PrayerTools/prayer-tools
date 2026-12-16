@@ -161,6 +161,47 @@ class AppStringsFr extends AppStrings {
   String get amen => 'Amen';
 
   @override
+  String get timerStart => 'Lancer le minuteur de prière';
+
+  @override
+  String get timerPause => 'Mettre en pause le minuteur de prière';
+
+  @override
+  String get timerRestart => 'Relancer le minuteur de prière';
+
+  @override
+  String get timerLength => 'Choisir la durée de prière';
+
+  @override
+  String get timerDone => 'Terminé';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get timerSound => 'Son à la fin du temps';
+
+  @override
+  String get timerNotificationBody => 'Votre temps de prière est écoulé.';
+
+  @override
+  String get groupQuestion =>
+      'Vous priez en groupe ? Dites-nous combien vous êtes';
+
+  @override
+  String get groupCount =>
+      'Combien de personnes ont prié ensemble (vous compris) ?';
+
+  @override
+  String get groupSubmit => 'Envoyer';
+
+  @override
+  String get groupThanks =>
+      'Merci ! Les prières de votre groupe sont comptées.';
+
+  @override
   String get noCampaignSelected =>
       'Choisissez une campagne pour commencer à prier.';
 
@@ -810,6 +851,22 @@ class AppStringsFr extends AppStrings {
   String get betweenEnded => 'Cette campagne a pris fin.';
 
   @override
+  String get betweenCtaDefault => 'Continuer';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Continuez à prier avec $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Vous priez toujours avec $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Lire le guide de prière';
+
+  @override
   String get betweenResults => 'Résultats finaux';
 
   @override
@@ -995,6 +1052,55 @@ class AppStringsFr extends AppStrings {
   @override
   String get signOutFailed =>
       'Impossible de vous déconnecter. Veuillez réessayer plus tard.';
+
+  @override
+  String get downloadMyData => 'Télécharger mes données';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Impossible de télécharger vos données. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get deleteMyAccount => 'Supprimer mon compte';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Cela supprime vos moments de prière, votre historique de prière et vos informations de toutes les campagnes, ainsi que votre compte. Cette action est irréversible.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Vos données de prière seront supprimées, mais votre compte reste, car vous êtes responsable de $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Vos données de prière seront supprimées, mais votre compte reste, car vous l’utilisez aussi pour vous connecter à l’application d’administration de Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Impossible de supprimer votre compte. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get accountDeleted => 'Vos données ont été supprimées.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Vos données de prière ont été supprimées. Votre compte est conservé, car vous êtes opérateur de Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Vos données de prière ont été supprimées. Votre compte est conservé, car vous faites partie de l’équipe d’une campagne. Vous pouvez le supprimer depuis la page de votre compte dans l\'application d\'administration.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Vos données de prière ont été supprimées. Votre compte est conservé, car vous vous connectez avec lui à l\'application d\'administration par mot de passe ou avec Apple. Vous pouvez le supprimer depuis la page de votre compte dans l\'application d\'administration.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Vos données de prière ont été supprimées. Votre compte est conservé, car des fiches que vous avez créées dans l’équipe d’une campagne y font encore référence.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

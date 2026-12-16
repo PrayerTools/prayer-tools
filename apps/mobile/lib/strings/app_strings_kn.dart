@@ -160,6 +160,47 @@ class AppStringsKn extends AppStrings {
   String get amen => 'ಆಮೆನ್';
 
   @override
+  String get timerStart => 'ಪ್ರಾರ್ಥನೆ ಟೈಮರ್ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get timerPause => 'ಪ್ರಾರ್ಥನೆ ಟೈಮರ್ ವಿರಾಮಗೊಳಿಸಿ';
+
+  @override
+  String get timerRestart => 'ಪ್ರಾರ್ಥನೆ ಟೈಮರ್ ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get timerLength => 'ಎಷ್ಟು ಹೊತ್ತು ಪ್ರಾರ್ಥಿಸಬೇಕೆಂದು ಆರಿಸಿ';
+
+  @override
+  String get timerDone => 'ಮುಗಿಯಿತು';
+
+  @override
+  String timerMin(int n) {
+    return '$n ನಿಮಿಷ';
+  }
+
+  @override
+  String get timerSound => 'ಸಮಯ ಮುಗಿದಾಗ ಶಬ್ದ';
+
+  @override
+  String get timerNotificationBody => 'ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆಯ ಸಮಯ ಮುಗಿದಿದೆ.';
+
+  @override
+  String get groupQuestion =>
+      'ಗುಂಪಾಗಿ ಪ್ರಾರ್ಥಿಸುತ್ತಿದ್ದೀರಾ? ಎಷ್ಟು ಜನ ಎಂದು ತಿಳಿಸಿ';
+
+  @override
+  String get groupCount =>
+      'ಎಷ್ಟು ಜನರು ಒಟ್ಟಾಗಿ ಪ್ರಾರ್ಥಿಸಿದರು (ನಿಮ್ಮನ್ನೂ ಒಳಗೊಂಡಂತೆ)?';
+
+  @override
+  String get groupSubmit => 'ಕಳುಹಿಸಿ';
+
+  @override
+  String get groupThanks =>
+      'ಕೃತಜ್ಞತೆಗಳು! ನಿಮ್ಮ ಗುಂಪಿನ ಪ್ರಾರ್ಥನೆಗಳನ್ನು ಎಣಿಸಲಾಗಿದೆ.';
+
+  @override
   String get noCampaignSelected =>
       'ಪ್ರಾರ್ಥಿಸಲು ಪ್ರಾರಂಭಿಸಲು ಒಂದು ಅಭಿಯಾನವನ್ನು ಆರಿಸಿ.';
 
@@ -806,6 +847,22 @@ class AppStringsKn extends AppStrings {
   String get betweenEnded => 'ಈ ಅಭಿಯಾನ ಕೊನೆಗೊಂಡಿದೆ.';
 
   @override
+  String get betweenCtaDefault => 'ಮುಂದುವರಿಸಿ';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '$campaign ಜೊತೆ ಪ್ರಾರ್ಥನೆ ಮುಂದುವರಿಸಿ';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'ನೀವು ಇನ್ನೂ $campaign ಜೊತೆ ಪ್ರಾರ್ಥಿಸುತ್ತಿದ್ದೀರಿ.';
+  }
+
+  @override
+  String get betweenGuide => 'ಪ್ರಾರ್ಥನಾ ಮಾರ್ಗದರ್ಶಿಯನ್ನು ಓದಿ';
+
+  @override
   String get betweenResults => 'ಅಂತಿಮ ಫಲಿತಾಂಶಗಳು';
 
   @override
@@ -991,6 +1048,55 @@ class AppStringsKn extends AppStrings {
   @override
   String get signOutFailed =>
       'ಸೈನ್ ಔಟ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get downloadMyData => 'ನನ್ನ ಡೇಟಾ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ';
+
+  @override
+  String get downloadMyDataFailed =>
+      'ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get deleteMyAccount => 'ನನ್ನ ಖಾತೆಯನ್ನು ಅಳಿಸಿ';
+
+  @override
+  String get deleteAccountConfirmTitle => 'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸಬೇಕೇ?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'ಇದು ಪ್ರತಿಯೊಂದು ಅಭಿಯಾನದಿಂದ ನಿಮ್ಮ ಪ್ರಾರ್ಥನಾ ಸಮಯಗಳು, ಪ್ರಾರ್ಥನಾ ಇತಿಹಾಸ ಮತ್ತು ವಿವರಗಳನ್ನು, ಹಾಗೂ ನಿಮ್ಮ ಖಾತೆಯನ್ನು ತೆಗೆದುಹಾಕುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'ನಿಮ್ಮ ಪ್ರಾರ್ಥನಾ ಡೇಟಾ ಅಳಿಸಲಾಗುತ್ತದೆ, ಆದರೆ ನೀವು $sites ನ ಅಭಿಯಾನ ನಾಯಕರಾಗಿರುವುದರಿಂದ ನಿಮ್ಮ ಖಾತೆ ಉಳಿಯುತ್ತದೆ.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'ನಿಮ್ಮ ಪ್ರಾರ್ಥನಾ ಡೇಟಾ ಅಳಿಸಲಾಗುತ್ತದೆ, ಆದರೆ Prayer.Tools ನಿರ್ವಾಹಕ ಆ್ಯಪ್‌ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಲು ನೀವು ಇದನ್ನು ಬಳಸುವುದರಿಂದ ನಿಮ್ಮ ಖಾತೆ ಉಳಿಯುತ್ತದೆ.';
+
+  @override
+  String get deleteAccountFailed =>
+      'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get accountDeleted => 'ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗಿದೆ. ನೀವು Prayer.Tools ಆಪರೇಟರ್ ಆಗಿರುವುದರಿಂದ ನಿಮ್ಮ ಖಾತೆ ಉಳಿದಿದೆ.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗಿದೆ. ನೀವು ಒಂದು ಅಭಿಯಾನದ ತಂಡದಲ್ಲಿರುವುದರಿಂದ ನಿಮ್ಮ ಖಾತೆ ಉಳಿದಿದೆ. ನಿರ್ವಾಹಕ ಆ್ಯಪ್‌ನ ನಿಮ್ಮ ಖಾತೆ ಪುಟದಿಂದ ನೀವು ಅದನ್ನು ಅಳಿಸಬಹುದು.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗಿದೆ. ನೀವು ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ Apple ಬಳಸಿ ಈ ಖಾತೆಯೊಂದಿಗೆ ನಿರ್ವಾಹಕ ಆ್ಯಪ್‌ಗೆ ಸೈನ್ ಇನ್ ಮಾಡುವುದರಿಂದ ನಿಮ್ಮ ಖಾತೆ ಉಳಿದಿದೆ. ನಿರ್ವಾಹಕ ಆ್ಯಪ್‌ನ ನಿಮ್ಮ ಖಾತೆ ಪುಟದಿಂದ ನೀವು ಅದನ್ನು ಅಳಿಸಬಹುದು.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆ ಡೇಟಾವನ್ನು ಅಳಿಸಲಾಗಿದೆ. ಅಭಿಯಾನದ ತಂಡದಲ್ಲಿ ನೀವು ರಚಿಸಿದ ದಾಖಲೆಗಳು ಇನ್ನೂ ಅದನ್ನು ಸೂಚಿಸುವುದರಿಂದ ನಿಮ್ಮ ಖಾತೆ ಉಳಿದಿದೆ.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

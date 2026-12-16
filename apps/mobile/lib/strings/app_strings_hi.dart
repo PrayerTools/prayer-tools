@@ -160,6 +160,45 @@ class AppStringsHi extends AppStrings {
   String get amen => 'आमीन';
 
   @override
+  String get timerStart => 'प्रार्थना टाइमर शुरू करें';
+
+  @override
+  String get timerPause => 'प्रार्थना टाइमर रोकें';
+
+  @override
+  String get timerRestart => 'प्रार्थना टाइमर फिर से शुरू करें';
+
+  @override
+  String get timerLength => 'चुनें कि कितनी देर प्रार्थना करनी है';
+
+  @override
+  String get timerDone => 'पूरा हुआ';
+
+  @override
+  String timerMin(int n) {
+    return '$n मिनट';
+  }
+
+  @override
+  String get timerSound => 'समय पूरा होने पर ध्वनि';
+
+  @override
+  String get timerNotificationBody => 'आपका प्रार्थना का समय पूरा हुआ।';
+
+  @override
+  String get groupQuestion =>
+      'क्या आप समूह में प्रार्थना कर रहे हैं? हमें बताएँ कितने लोग हैं';
+
+  @override
+  String get groupCount => 'कितने लोगों ने एक साथ प्रार्थना की (आप सहित)?';
+
+  @override
+  String get groupSubmit => 'भेजें';
+
+  @override
+  String get groupThanks => 'धन्यवाद! आपके समूह की प्रार्थनाएँ गिन ली गई हैं।';
+
+  @override
   String get noCampaignSelected =>
       'प्रार्थना शुरू करने के लिए एक अभियान चुनें।';
 
@@ -806,6 +845,22 @@ class AppStringsHi extends AppStrings {
   String get betweenEnded => 'यह अभियान समाप्त हो गया है।';
 
   @override
+  String get betweenCtaDefault => 'जारी रखें';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '$campaign के साथ प्रार्थना जारी रखें';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'आप अभी भी $campaign के साथ प्रार्थना कर रहे हैं।';
+  }
+
+  @override
+  String get betweenGuide => 'प्रार्थना सामग्री पढ़ें';
+
+  @override
   String get betweenResults => 'अंतिम परिणाम';
 
   @override
@@ -990,6 +1045,55 @@ class AppStringsHi extends AppStrings {
   @override
   String get signOutFailed =>
       'साइन आउट नहीं हो सका। कृपया बाद में फिर से प्रयास करें।';
+
+  @override
+  String get downloadMyData => 'मेरा डेटा डाउनलोड करें';
+
+  @override
+  String get downloadMyDataFailed =>
+      'आपका डेटा डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get deleteMyAccount => 'मेरा खाता हटाएँ';
+
+  @override
+  String get deleteAccountConfirmTitle => 'अपना खाता हटाएँ?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'इससे हर अभियान से आपके प्रार्थना के समय, आपका प्रार्थना इतिहास और आपकी जानकारी हट जाएगी, और आपका खाता भी। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'आपका प्रार्थना डेटा हटा दिया जाएगा, लेकिन आपका खाता बना रहेगा क्योंकि आप $sites के अभियान संचालक हैं।';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'आपका प्रार्थना डेटा हटा दिया जाएगा, लेकिन आपका खाता बना रहेगा क्योंकि आप इससे Prayer.Tools एडमिन ऐप में भी साइन इन करते हैं।';
+
+  @override
+  String get deleteAccountFailed =>
+      'आपका खाता हटाया नहीं जा सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get accountDeleted => 'आपका डेटा हटा दिया गया है।';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'आपका प्रार्थना डेटा हटा दिया गया है। आपका अकाउंट बना रहेगा, क्योंकि आप Prayer.Tools ऑपरेटर हैं।';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'आपका प्रार्थना डेटा हटा दिया गया है। आपका अकाउंट बना रहेगा, क्योंकि आप किसी अभियान की टीम में हैं। आप इसे एडमिन ऐप में अपने अकाउंट पेज से हटा सकते हैं।';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'आपका प्रार्थना डेटा हटा दिया गया है। आपका अकाउंट बना रहेगा, क्योंकि आप इसके द्वारा पासवर्ड या Apple से एडमिन ऐप में साइन इन करते हैं। आप इसे एडमिन ऐप में अपने अकाउंट पेज से हटा सकते हैं।';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'आपका प्रार्थना डेटा हटा दिया गया है। आपका अकाउंट बना रहेगा, क्योंकि किसी अभियान की टीम में रहते हुए आपके बनाए गए रिकॉर्ड अभी भी इससे जुड़े हैं।';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

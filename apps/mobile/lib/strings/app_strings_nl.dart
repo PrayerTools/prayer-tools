@@ -160,6 +160,45 @@ class AppStringsNl extends AppStrings {
   String get amen => 'Amen';
 
   @override
+  String get timerStart => 'Start de gebedstimer';
+
+  @override
+  String get timerPause => 'Pauzeer de gebedstimer';
+
+  @override
+  String get timerRestart => 'Start de gebedstimer opnieuw';
+
+  @override
+  String get timerLength => 'Kies hoe lang u wilt bidden';
+
+  @override
+  String get timerDone => 'Klaar';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get timerSound => 'Geluid als de tijd om is';
+
+  @override
+  String get timerNotificationBody => 'Je gebedstijd is voorbij.';
+
+  @override
+  String get groupQuestion => 'Bidt u als groep? Laat ons weten met hoeveel';
+
+  @override
+  String get groupCount =>
+      'Met hoeveel mensen hebt u samen gebeden (inclusief uzelf)?';
+
+  @override
+  String get groupSubmit => 'Versturen';
+
+  @override
+  String get groupThanks => 'Dank u! De gebeden van uw groep zijn meegeteld.';
+
+  @override
   String get noCampaignSelected =>
       'Kies een campagne om te beginnen met bidden.';
 
@@ -806,6 +845,22 @@ class AppStringsNl extends AppStrings {
   String get betweenEnded => 'Deze campagne is afgelopen.';
 
   @override
+  String get betweenCtaDefault => 'Verder';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Blijf bidden met $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'U bidt nog steeds mee met $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Lees de gebedsgids';
+
+  @override
   String get betweenResults => 'Eindresultaten';
 
   @override
@@ -990,6 +1045,55 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get signOutFailed => 'Kon niet uitloggen. Probeer het later opnieuw.';
+
+  @override
+  String get downloadMyData => 'Mijn gegevens downloaden';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Je gegevens konden niet worden gedownload. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get deleteMyAccount => 'Mijn account verwijderen';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Je account verwijderen?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Hiermee worden je gebedstijden, je gebedsgeschiedenis en je gegevens uit elke campagne verwijderd, en ook je account. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Je gebedsgegevens worden verwijderd, maar je account blijft bestaan omdat je campagneleider bent van $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Je gebedsgegevens worden verwijderd, maar je account blijft bestaan omdat je er ook mee inlogt in de beheerapp van Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Je account kon niet worden verwijderd. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get accountDeleted => 'Uw gegevens zijn verwijderd.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Uw gebedsgegevens zijn verwijderd. Uw account blijft bestaan omdat u platformbeheerder van Prayer.Tools bent.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Uw gebedsgegevens zijn verwijderd. Uw account blijft bestaan omdat u in het team van een campagne zit. U kunt het verwijderen via uw accountpagina in de beheer-app.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Uw gebedsgegevens zijn verwijderd. Uw account blijft bestaan omdat u er met een wachtwoord of Apple mee inlogt in de beheer-app. U kunt het verwijderen via uw accountpagina in de beheer-app.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Uw gebedsgegevens zijn verwijderd. Uw account blijft bestaan omdat gegevens die u in het team van een campagne hebt aangemaakt er nog naar verwijzen.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

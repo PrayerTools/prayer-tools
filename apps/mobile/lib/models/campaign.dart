@@ -52,7 +52,7 @@ class CampaignLanguage {
 /// one. Each has its own landing page, so each is its own card.
 ///
 /// Built from the site's `/v1/sites/<slug>` response and the campaign's
-/// landing page view (`/api/view?path=/<campaign>`).
+/// landing page view (`/v1/sites/<slug>/pages/<campaign>`).
 class Campaign {
   const Campaign({
     required this.siteSlug,
@@ -82,6 +82,7 @@ class Campaign {
     this.languages = const [],
     this.entries,
     this.sharePrompts = true,
+    this.showPeopleCount = true,
   });
 
   final String siteSlug;
@@ -149,6 +150,16 @@ class Campaign {
   /// likely to (its "Share prompts" setting).
   final bool sharePrompts;
 
+  /// Whether the site shows how many people pray (its "Show people count"
+  /// setting). When off, the count is hidden, and so is the progress bar of a
+  /// goal that counts people, as on the web.
+  final bool showPeopleCount;
+
+  /// The goal's percent for its progress bar; null when the goal has no
+  /// target, or when the bar would give away a hidden people count.
+  int? get shownPercent =>
+      goal != 'people' || showPeopleCount ? progress?.percent : null;
+
   /// The site's languages by their own names, as the filters list them.
   Iterable<String> get languageNames => languages.map((l) => l.name);
 
@@ -194,7 +205,8 @@ class Campaign {
   static DateTime? dateOf(Object? value) =>
       value is String ? DateTime.tryParse(value) : null;
 
-  /// From one campaign's landing page view (`/api/view?path=/<campaign>`),
+  /// From one campaign's landing page view
+  /// (`/v1/sites/<slug>/pages/<campaign>`),
   /// whose `site.campaign` describes the campaign and whose `page` is either
   /// its landing page or, once it has ended, the between-campaigns page; and
   /// the campaign as `/v1/sites/<slug>` lists it ([api]), for what the view
@@ -252,6 +264,9 @@ class Campaign {
       entries: (api?['entries'] as num?)?.toInt(),
       sharePrompts:
           (site['settings'] as Map<String, dynamic>?)?['sharePrompts'] != false,
+      showPeopleCount:
+          (site['settings'] as Map<String, dynamic>?)?['showPeopleCount'] !=
+          false,
     );
   }
 }

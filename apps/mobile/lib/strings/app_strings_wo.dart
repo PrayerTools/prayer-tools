@@ -159,6 +159,45 @@ class AppStringsWo extends AppStrings {
   String get amen => 'Amiin';
 
   @override
+  String get timerStart => 'Tàmbali montaru ñaan bi';
+
+  @override
+  String get timerPause => 'Taxawal montaru ñaan bi';
+
+  @override
+  String get timerRestart => 'Tàmbaliwaat montaru ñaan bi';
+
+  @override
+  String get timerLength => 'Tànnal ñaata diir ngay ñaan';
+
+  @override
+  String get timerDone => 'Jeex na';
+
+  @override
+  String timerMin(int n) {
+    return '$n minit';
+  }
+
+  @override
+  String get timerSound => 'Riir bu waxtu wi jeexee';
+
+  @override
+  String get timerNotificationBody => 'Sa waxtu ñaan jeex na.';
+
+  @override
+  String get groupQuestion =>
+      'Ndax ngeen di ñaan ci mbooloo? Wax nu ñaata ngeen';
+
+  @override
+  String get groupCount => 'Ñaata nit ñoo ñaanandoo (yow itam ci biir)?';
+
+  @override
+  String get groupSubmit => 'Yónne';
+
+  @override
+  String get groupThanks => 'Jërëjëf! Ñaanu sa mbooloo lim nañu ko.';
+
+  @override
   String get noCampaignSelected => 'Tànnal ab kampaañ ngir tàmbali ñaan.';
 
   @override
@@ -801,6 +840,22 @@ class AppStringsWo extends AppStrings {
   String get betweenEnded => 'Kampaañ bii jeex na.';
 
   @override
+  String get betweenCtaDefault => 'Wéy';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Wéyal ñaan ak $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Yaa ngi ñaan ba tey ak $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Jàng gindikaayu ñaan bi';
+
+  @override
   String get betweenResults => 'Njeexital yu mujj yi';
 
   @override
@@ -982,6 +1037,55 @@ class AppStringsWo extends AppStrings {
 
   @override
   String get signOutFailed => 'Mënunu la génne. Jéemaatal ci kanam.';
+
+  @override
+  String get downloadMyData => 'Jël sama xibaar yi';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Mënunu ñu yeb sa njoxe yi. Seetal sa connexion te jéemaat.';
+
+  @override
+  String get deleteMyAccount => 'Far sama compte';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Ndax nga bëgg far sa compte?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Lii dina far sa waxtu ñaan yi, sa ñaan yu jàll ak sa xibaar ci kampaañ yépp, ak sa compte. Mënunu ko dellu.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Dinañu far say njoxe ñaan, waaye sa compte dina des ndax yaa yore kampaañ $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Dinañu far say njoxe ñaan, waaye sa compte dina des ndax danga koy jëfandikoo itam ngir dugg ci appli admin bu Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Mënunu ñu far sa compte. Seetal sa connexion te jéemaat.';
+
+  @override
+  String get accountDeleted => 'Say xibaar far nañu leen.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Say xibaaru ñaan far nañu leen. Sa kont des na ndax yaa di doxalkatu Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Say xibaaru ñaan far nañu leen. Sa kont des na ndax bokk nga ci ekipu ab kampaañ. Mën nga ko far ci xëtu sa kont ci aplikasioŋu saytu bi.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Say xibaaru ñaan far nañu leen. Sa kont des na ndax dangay dugg ak moom ci aplikasioŋu saytu bi, ak ab baatu jàll walla Apple. Mën nga ko far ci xëtu sa kont ci aplikasioŋu saytu bi.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Say xibaaru ñaan far nañu leen. Sa kont des na ndax ay mbind yoo def ci ekipu ab kampaañ ñoo ngi koy jëfandikoo ba tey.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

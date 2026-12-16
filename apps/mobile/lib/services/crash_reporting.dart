@@ -12,9 +12,9 @@ const _configAsset = 'assets/config/crash_reporting.json';
 
 Future<String> _loadDsn() async {
   try {
-    final json =
-        jsonDecode(await rootBundle.loadString(_configAsset))
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      await rootBundle.loadString(_configAsset),
+    ) as Map<String, dynamic>;
     return (json['dsn'] as String? ?? '').trim();
   } catch (_) {
     return '';

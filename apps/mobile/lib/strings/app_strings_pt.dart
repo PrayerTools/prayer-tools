@@ -161,6 +161,44 @@ class AppStringsPt extends AppStrings {
   String get amen => 'Amém';
 
   @override
+  String get timerStart => 'Iniciar o cronômetro de oração';
+
+  @override
+  String get timerPause => 'Pausar o cronômetro de oração';
+
+  @override
+  String get timerRestart => 'Reiniciar o cronômetro de oração';
+
+  @override
+  String get timerLength => 'Escolha quanto tempo orar';
+
+  @override
+  String get timerDone => 'Pronto';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get timerSound => 'Som quando o tempo acabar';
+
+  @override
+  String get timerNotificationBody => 'O seu tempo de oração terminou.';
+
+  @override
+  String get groupQuestion => 'Orando em grupo? Conte quantas pessoas são';
+
+  @override
+  String get groupCount => 'Quantas pessoas oraram juntas (incluindo você)?';
+
+  @override
+  String get groupSubmit => 'Enviar';
+
+  @override
+  String get groupThanks => 'Obrigado! As orações do seu grupo foram contadas.';
+
+  @override
   String get noCampaignSelected => 'Escolha uma campanha para começar a orar.';
 
   @override
@@ -806,6 +844,22 @@ class AppStringsPt extends AppStrings {
   String get betweenEnded => 'Esta campanha chegou ao fim.';
 
   @override
+  String get betweenCtaDefault => 'Continuar';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Continue orando com $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Você continua orando com $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Ler o guia de oração';
+
+  @override
   String get betweenResults => 'Resultados finais';
 
   @override
@@ -991,6 +1045,55 @@ class AppStringsPt extends AppStrings {
   @override
   String get signOutFailed =>
       'Não foi possível sair. Tente novamente mais tarde.';
+
+  @override
+  String get downloadMyData => 'Baixar meus dados';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Não foi possível descarregar os seus dados. Verifique a ligação e tente novamente.';
+
+  @override
+  String get deleteMyAccount => 'Eliminar a minha conta';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Eliminar a sua conta?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Isto remove os seus horários de oração, o seu histórico de oração e os seus dados de todas as campanhas, bem como a sua conta. Não pode ser anulado.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Os seus dados de oração serão eliminados, mas a sua conta mantém-se porque é responsável de $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Os seus dados de oração serão eliminados, mas a sua conta mantém-se porque também a usa para iniciar sessão na aplicação de administração do Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Não foi possível eliminar a sua conta. Verifique a ligação e tente novamente.';
+
+  @override
+  String get accountDeleted => 'Seus dados foram excluídos.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Seus dados de oração foram excluídos. Sua conta continua porque você é operador do Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Seus dados de oração foram excluídos. Sua conta continua porque você está na equipe de uma campanha. Você pode excluí-la na página da sua conta no aplicativo de administração.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Seus dados de oração foram excluídos. Sua conta continua porque você entra no aplicativo de administração com ela usando uma senha ou a Apple. Você pode excluí-la na página da sua conta no aplicativo de administração.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Seus dados de oração foram excluídos. Sua conta continua porque registros que você criou na equipe de uma campanha ainda fazem referência a ela.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

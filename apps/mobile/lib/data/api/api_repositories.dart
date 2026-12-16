@@ -9,8 +9,9 @@ import '../repositories.dart';
 import 'api_client.dart';
 
 /// Campaigns from the server: the directory's sites, each site's campaigns
-/// from `/v1/sites/<slug>`, and each campaign's landing page from the site's
-/// own `/api/view` (decision D7).
+/// from `/v1/sites/<slug>`, and each campaign's landing and about pages from
+/// `/v1/sites/<slug>/pages/<campaign>` in the language asked for (decision
+/// D7).
 class ApiCampaignRepository implements CampaignRepository {
   ApiCampaignRepository(this._client);
 
@@ -66,9 +67,10 @@ class ApiCampaignRepository implements CampaignRepository {
       ];
       final loaded = await Future.wait(
         campaigns.map(
-          (c) => _landing(
+          (c) => _page(
             site,
             c['slug'] as String,
+            language,
           ).then((view) => Campaign.fromView(view, api: c)),
         ),
       );
@@ -79,28 +81,33 @@ class ApiCampaignRepository implements CampaignRepository {
     }
   }
 
-  Future<Map<String, dynamic>> _landing(String site, String campaign) async =>
-      asJsonObject(
-        await _client.get(
-          _client.config.site(site, '/api/view', {'path': '/$campaign'}),
-        ),
-        'campaign page',
-      );
+  /// A campaign's landing page, or its [about] page, as the site's own
+  /// `/api/view` would give it, in [language] when the site offers it.
+  Future<Map<String, dynamic>> _page(
+    String site,
+    String campaign,
+    String language, {
+    bool about = false,
+  }) async => asJsonObject(
+    await _client.get(
+      _client.config.api(
+        '/v1/sites/$site/pages/${Uri.encodeComponent(campaign)}'
+        '${about ? '/about' : ''}',
+        {'language': language},
+      ),
+    ),
+    about ? 'about page' : 'campaign page',
+  );
 
   @override
   Future<CampaignDetail> detail(String slug, {required String language}) async {
     final key = parseCampaignKey(slug);
     if (key == null) throw ArgumentError.value(slug, 'slug');
     final (site, campaign) = key;
-    final landing = await _landing(site, campaign);
+    final landing = await _page(site, campaign, language);
     Map<String, dynamic>? about;
     try {
-      about = asJsonObject(
-        await _client.get(
-          _client.config.site(site, '/api/view', {'path': '/$campaign/about'}),
-        ),
-        'about page',
-      );
+      about = await _page(site, campaign, language, about: true);
     } on ApiException catch (e) {
       if (e.statusCode != 404) rethrow;
     }
@@ -275,6 +282,22 @@ class ApiAccountRepository implements AccountRepository {
     await _client.get(_api('/v1/me/subscriptions'), authed: true),
     'subscriptions',
   );
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async => asJsonObject(
+    await _client.get(_api('/v1/me/export'), authed: true),
+    'export',
+  );
+
+  @override
+  Future<Map<String, dynamic>> deletionPreview() async => asJsonObject(
+    await _client.get(_api('/v1/me/deletion'), authed: true),
+    'deletion',
+  );
+
+  @override
+  Future<Map<String, dynamic>> deleteAccount() async =>
+      asJsonObject(await _client.send('POST', _api('/v1/me/delete')), 'delete');
 
   @override
   Future<void> report(String site, {required String reason, String? details}) =>

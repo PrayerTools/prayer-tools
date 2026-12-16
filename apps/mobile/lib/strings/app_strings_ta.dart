@@ -160,6 +160,47 @@ class AppStringsTa extends AppStrings {
   String get amen => 'ஆமென்';
 
   @override
+  String get timerStart => 'ஜெப டைமரைத் தொடங்கு';
+
+  @override
+  String get timerPause => 'ஜெப டைமரை இடைநிறுத்து';
+
+  @override
+  String get timerRestart => 'ஜெப டைமரை மீண்டும் தொடங்கு';
+
+  @override
+  String get timerLength => 'எவ்வளவு நேரம் ஜெபிப்பது என்று தெரிவு செய்க';
+
+  @override
+  String get timerDone => 'முடிந்தது';
+
+  @override
+  String timerMin(int n) {
+    return '$n நிமி';
+  }
+
+  @override
+  String get timerSound => 'நேரம் முடிந்ததும் ஒலி';
+
+  @override
+  String get timerNotificationBody => 'உங்கள் ஜெப நேரம் முடிந்தது.';
+
+  @override
+  String get groupQuestion =>
+      'குழுவாக ஜெபிக்கிறீர்களா? எத்தனை பேர் என்று சொல்லுங்கள்';
+
+  @override
+  String get groupCount =>
+      '(உங்களையும் சேர்த்து) எத்தனை பேர் சேர்ந்து ஜெபித்தீர்கள்?';
+
+  @override
+  String get groupSubmit => 'அனுப்பு';
+
+  @override
+  String get groupThanks =>
+      'நன்றி! உங்கள் குழுவின் ஜெபங்கள் கணக்கில் சேர்க்கப்பட்டன.';
+
+  @override
   String get noCampaignSelected =>
       'ஜெபிக்கத் தொடங்க ஒரு செயல்பாட்டைத் தெரிவு செய்யுங்கள்.';
 
@@ -808,6 +849,22 @@ class AppStringsTa extends AppStrings {
   String get betweenEnded => 'இந்தச் செயல்பாடு முடிந்துவிட்டது.';
 
   @override
+  String get betweenCtaDefault => 'தொடரவும்';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '$campaign உடன் தொடர்ந்து ஜெபியுங்கள்';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'நீங்கள் இன்னும் $campaign உடன் ஜெபித்து வருகிறீர்கள்.';
+  }
+
+  @override
+  String get betweenGuide => 'ஜெப வழிகாட்டியை வாசிக்கவும்';
+
+  @override
   String get betweenResults => 'இறுதி முடிவுகள்';
 
   @override
@@ -996,6 +1053,55 @@ class AppStringsTa extends AppStrings {
   @override
   String get signOutFailed =>
       'வெளியேற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get downloadMyData => 'என் தரவைப் பதிவிறக்கு';
+
+  @override
+  String get downloadMyDataFailed =>
+      'உங்கள் தரவைப் பதிவிறக்க முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get deleteMyAccount => 'என் கணக்கை நீக்கு';
+
+  @override
+  String get deleteAccountConfirmTitle => 'உங்கள் கணக்கை நீக்கவா?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'இது ஒவ்வொரு பிரச்சாரத்திலிருந்தும் உங்கள் ஜெப நேரங்கள், ஜெப வரலாறு, விவரங்கள் மற்றும் உங்கள் கணக்கை நீக்கும். இதைத் திரும்பப் பெற முடியாது.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'உங்கள் ஜெபத் தரவு நீக்கப்படும், ஆனால் நீங்கள் $sites இன் பிரச்சாரத் தலைவர் என்பதால் உங்கள் கணக்கு இருக்கும்.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'உங்கள் ஜெபத் தரவு நீக்கப்படும், ஆனால் Prayer.Tools நிர்வாக செயலியில் உள்நுழையவும் இதைப் பயன்படுத்துவதால் உங்கள் கணக்கு இருக்கும்.';
+
+  @override
+  String get deleteAccountFailed =>
+      'உங்கள் கணக்கை நீக்க முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get accountDeleted => 'உங்கள் தரவு நீக்கப்பட்டுவிட்டது.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'உங்கள் ஜெபத் தரவு நீக்கப்பட்டுவிட்டது. நீங்கள் Prayer.Tools இயக்குநர் என்பதால் உங்கள் கணக்கு தொடர்ந்து இருக்கும்.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'உங்கள் ஜெபத் தரவு நீக்கப்பட்டுவிட்டது. நீங்கள் ஒரு செயல்பாட்டின் குழுவில் இருப்பதால் உங்கள் கணக்கு தொடர்ந்து இருக்கும். நிர்வாக ஆப்பில் உள்ள உங்கள் கணக்குப் பக்கத்திலிருந்து அதை நீக்கலாம்.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'உங்கள் ஜெபத் தரவு நீக்கப்பட்டுவிட்டது. கடவுச்சொல் அல்லது Apple மூலம் நிர்வாக ஆப்பில் உள்நுழைய உங்கள் கணக்கைப் பயன்படுத்துவதால், அது தொடர்ந்து இருக்கும். நிர்வாக ஆப்பில் உள்ள உங்கள் கணக்குப் பக்கத்திலிருந்து அதை நீக்கலாம்.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'உங்கள் ஜெபத் தரவு நீக்கப்பட்டுவிட்டது. ஒரு செயல்பாட்டின் குழுவில் நீங்கள் உருவாக்கிய பதிவுகள் இன்னும் உங்கள் கணக்கைக் குறிப்பிடுவதால், அது தொடர்ந்து இருக்கும்.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

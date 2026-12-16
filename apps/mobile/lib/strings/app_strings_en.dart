@@ -160,6 +160,44 @@ class AppStringsEn extends AppStrings {
   String get amen => 'Amen';
 
   @override
+  String get timerStart => 'Start the prayer timer';
+
+  @override
+  String get timerPause => 'Pause the prayer timer';
+
+  @override
+  String get timerRestart => 'Start the prayer timer again';
+
+  @override
+  String get timerLength => 'Choose how long to pray';
+
+  @override
+  String get timerDone => 'Done';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get timerSound => 'Sound when time is up';
+
+  @override
+  String get timerNotificationBody => 'Your time of prayer is up.';
+
+  @override
+  String get groupQuestion => 'Praying as a group? Tell us how many';
+
+  @override
+  String get groupCount => 'How many people prayed together (including you)?';
+
+  @override
+  String get groupSubmit => 'Send';
+
+  @override
+  String get groupThanks => 'Thank you! Your group\'s prayers are counted.';
+
+  @override
   String get noCampaignSelected => 'Choose a campaign to start praying.';
 
   @override
@@ -804,6 +842,22 @@ class AppStringsEn extends AppStrings {
   String get betweenEnded => 'This campaign has ended.';
 
   @override
+  String get betweenCtaDefault => 'Continue';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Keep praying with $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'You\'re still praying with $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Read the prayer guide';
+
+  @override
   String get betweenResults => 'Final results';
 
   @override
@@ -987,6 +1041,55 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get signOutFailed => 'Could not sign out. Please try again later.';
+
+  @override
+  String get downloadMyData => 'Download my data';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Could not download your data. Check your connection and try again.';
+
+  @override
+  String get deleteMyAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'This removes your prayer times, your prayer history and your details from every campaign, and your account. It cannot be undone.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Your prayer data will be deleted, but your account stays because you\'re a champion of $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Your prayer data will be deleted, but your account stays because you also use it to sign in to the Prayer.Tools admin app.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Could not delete your account. Check your connection and try again.';
+
+  @override
+  String get accountDeleted => 'Your data has been deleted.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Your prayer data has been deleted. Your account stays because you are a Prayer.Tools operator.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Your prayer data has been deleted. Your account stays because you are on a campaign\'s team. You can delete it from your account page in the admin app.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Your prayer data has been deleted. Your account stays because you sign in to the admin app with it using a password or Apple. You can delete it from your account page in the admin app.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Your prayer data has been deleted. Your account stays because records you created on a campaign\'s team still refer to it.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

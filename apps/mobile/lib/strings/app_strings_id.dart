@@ -160,6 +160,45 @@ class AppStringsId extends AppStrings {
   String get amen => 'Amin';
 
   @override
+  String get timerStart => 'Mulai timer doa';
+
+  @override
+  String get timerPause => 'Jeda timer doa';
+
+  @override
+  String get timerRestart => 'Mulai lagi timer doa';
+
+  @override
+  String get timerLength => 'Pilih berapa lama berdoa';
+
+  @override
+  String get timerDone => 'Selesai';
+
+  @override
+  String timerMin(int n) {
+    return '$n mnt';
+  }
+
+  @override
+  String get timerSound => 'Bunyi saat waktu habis';
+
+  @override
+  String get timerNotificationBody => 'Waktu doamu sudah selesai.';
+
+  @override
+  String get groupQuestion =>
+      'Berdoa secara kelompok? Beri tahu kami berapa orang';
+
+  @override
+  String get groupCount => 'Berapa orang yang berdoa bersama (termasuk Anda)?';
+
+  @override
+  String get groupSubmit => 'Kirim';
+
+  @override
+  String get groupThanks => 'Terima kasih! Doa kelompok Anda sudah dihitung.';
+
+  @override
   String get noCampaignSelected => 'Pilih kampanye untuk mulai berdoa.';
 
   @override
@@ -804,6 +843,22 @@ class AppStringsId extends AppStrings {
   String get betweenEnded => 'Kampanye ini telah berakhir.';
 
   @override
+  String get betweenCtaDefault => 'Lanjutkan';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Terus berdoa bersama $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Anda masih berdoa bersama $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Baca panduan doa';
+
+  @override
   String get betweenResults => 'Hasil akhir';
 
   @override
@@ -988,6 +1043,55 @@ class AppStringsId extends AppStrings {
 
   @override
   String get signOutFailed => 'Tidak dapat keluar. Silakan coba lagi nanti.';
+
+  @override
+  String get downloadMyData => 'Unduh data saya';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Datamu tidak dapat diunduh. Periksa koneksimu dan coba lagi.';
+
+  @override
+  String get deleteMyAccount => 'Hapus akun saya';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Hapus akunmu?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Ini menghapus waktu doamu, riwayat doamu, dan datamu dari setiap kampanye, juga akunmu. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Data doamu akan dihapus, tetapi akunmu tetap ada karena kamu adalah penggerak $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Data doamu akan dihapus, tetapi akunmu tetap ada karena kamu juga memakainya untuk masuk ke aplikasi admin Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Akunmu tidak dapat dihapus. Periksa koneksimu dan coba lagi.';
+
+  @override
+  String get accountDeleted => 'Data Anda telah dihapus.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Data doa Anda telah dihapus. Akun Anda tetap ada karena Anda adalah operator Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Data doa Anda telah dihapus. Akun Anda tetap ada karena Anda termasuk dalam tim sebuah kampanye. Anda dapat menghapusnya dari halaman akun Anda di aplikasi admin.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Data doa Anda telah dihapus. Akun Anda tetap ada karena Anda menggunakannya untuk masuk ke aplikasi admin dengan kata sandi atau Apple. Anda dapat menghapusnya dari halaman akun Anda di aplikasi admin.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Data doa Anda telah dihapus. Akun Anda tetap ada karena catatan yang Anda buat di tim sebuah kampanye masih merujuk ke akun tersebut.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

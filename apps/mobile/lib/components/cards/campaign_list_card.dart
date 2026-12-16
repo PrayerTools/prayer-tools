@@ -116,13 +116,14 @@ class CampaignListCard extends StatelessWidget {
                           ? context.palette.secondary
                           : muted,
                     ),
-                    _CommittedCount(count: c.peopleCommitted),
+                    if (c.showPeopleCount)
+                      _CommittedCount(count: c.peopleCommitted),
                   ],
                 ),
               ),
             ],
           ),
-          if (c.progress?.percent case final percent?)
+          if (c.shownPercent case final percent?)
             GoalProgressBar(
               percent: percent,
               label: l10n.goalPercent(percent),

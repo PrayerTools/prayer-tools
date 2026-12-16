@@ -282,7 +282,7 @@
         }
       ]
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/demo-247/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "ec929807-afc8-4492-bdb9-63b830f1e14e",
@@ -448,7 +448,7 @@
       "title": "24/7 for Beirut",
       "canonical": "http://demo-247.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/demo-247/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "ec929807-afc8-4492-bdb9-63b830f1e14e",

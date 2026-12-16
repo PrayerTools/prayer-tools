@@ -160,6 +160,47 @@ class AppStringsVi extends AppStrings {
   String get amen => 'A-men';
 
   @override
+  String get timerStart => 'Bắt đầu đồng hồ cầu nguyện';
+
+  @override
+  String get timerPause => 'Tạm dừng đồng hồ cầu nguyện';
+
+  @override
+  String get timerRestart => 'Bắt đầu lại đồng hồ cầu nguyện';
+
+  @override
+  String get timerLength => 'Chọn thời lượng cầu nguyện';
+
+  @override
+  String get timerDone => 'Xong';
+
+  @override
+  String timerMin(int n) {
+    return '$n phút';
+  }
+
+  @override
+  String get timerSound => 'Phát âm thanh khi hết giờ';
+
+  @override
+  String get timerNotificationBody => 'Thời gian cầu nguyện của bạn đã hết.';
+
+  @override
+  String get groupQuestion =>
+      'Cầu nguyện theo nhóm? Hãy cho chúng tôi biết số người';
+
+  @override
+  String get groupCount =>
+      'Có bao nhiêu người đã cùng nhau cầu nguyện (bao gồm cả bạn)?';
+
+  @override
+  String get groupSubmit => 'Gửi';
+
+  @override
+  String get groupThanks =>
+      'Cảm ơn bạn! Sự cầu nguyện của nhóm bạn đã được ghi nhận.';
+
+  @override
   String get noCampaignSelected =>
       'Hãy chọn một chiến dịch để bắt đầu cầu nguyện.';
 
@@ -806,6 +847,22 @@ class AppStringsVi extends AppStrings {
   String get betweenEnded => 'Chiến dịch này đã kết thúc.';
 
   @override
+  String get betweenCtaDefault => 'Tiếp tục';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Tiếp tục cầu nguyện cùng $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Bạn vẫn đang cầu nguyện cùng $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Đọc hướng dẫn cầu nguyện';
+
+  @override
   String get betweenResults => 'Kết quả cuối cùng';
 
   @override
@@ -988,6 +1045,55 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get signOutFailed => 'Không thể đăng xuất. Vui lòng thử lại sau.';
+
+  @override
+  String get downloadMyData => 'Tải xuống dữ liệu của tôi';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Không thể tải dữ liệu của bạn. Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get deleteMyAccount => 'Xóa tài khoản của tôi';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Xóa tài khoản của bạn?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Thao tác này xóa giờ cầu nguyện, lịch sử cầu nguyện và thông tin của bạn khỏi mọi chiến dịch, cùng với tài khoản của bạn. Không thể hoàn tác.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Dữ liệu cầu nguyện của bạn sẽ bị xóa, nhưng tài khoản vẫn được giữ vì bạn là người phụ trách $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Dữ liệu cầu nguyện của bạn sẽ bị xóa, nhưng tài khoản vẫn được giữ vì bạn cũng dùng nó để đăng nhập ứng dụng quản trị Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Không thể xóa tài khoản của bạn. Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get accountDeleted => 'Dữ liệu của bạn đã được xóa.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Dữ liệu cầu nguyện của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn là người điều hành Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Dữ liệu cầu nguyện của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn thuộc đội ngũ của một chiến dịch. Bạn có thể xóa tài khoản từ trang tài khoản trong ứng dụng quản trị.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Dữ liệu cầu nguyện của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn dùng tài khoản này để đăng nhập ứng dụng quản trị bằng mật khẩu hoặc Apple. Bạn có thể xóa tài khoản từ trang tài khoản trong ứng dụng quản trị.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Dữ liệu cầu nguyện của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì các hồ sơ bạn đã tạo trong đội ngũ của một chiến dịch vẫn liên kết đến tài khoản này.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

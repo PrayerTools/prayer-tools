@@ -39,11 +39,13 @@ class PrayerArea {
   /// Campaigns prayed for today: the "Prayed today" mark on home cards.
   final ValueNotifier<Set<String>> prayedToday = ValueNotifier(const {});
 
-  /// The latest "praying now" count for the site being prayed for.
+  /// The latest "praying now" count for the site being prayed for; null
+  /// before it arrives and when the site hides it.
   final ValueNotifier<int?> prayingNow = ValueNotifier(null);
 
   static const Duration _prayingNowGap = Duration(minutes: 2);
   DateTime? _lastPrayingNow;
+  String? _prayingNowSite;
 
   Future<void> load() => _refreshPrayedToday();
 
@@ -69,7 +71,8 @@ class PrayerArea {
         'day': ?day,
         'language': language,
       });
-      if (now != null) prayingNow.value = now;
+      // Null when the site hides it: the line goes.
+      if (campaign.siteSlug == _prayingNowSite) prayingNow.value = now;
     } catch (e) {
       // Offline or refused: a missing ping only drops this session from a
       // count for a moment.
@@ -77,7 +80,8 @@ class PrayerArea {
   }
 
   /// Records a finished session: in the history at once, and through the
-  /// outbox to the server (decision D9).
+  /// outbox to the server (decision D9). [groupSize] is how many prayed
+  /// together, when the person said so before the Amen.
   Future<void> amen({
     required String campaignKey,
     required String sessionId,
@@ -85,6 +89,7 @@ class PrayerArea {
     required String language,
     required DateTime openedAt,
     required int seconds,
+    int? groupSize,
   }) async {
     final now = _clock();
     final campaign = _campaignOf(campaignKey);
@@ -110,11 +115,39 @@ class PrayerArea {
             'language': language,
             'prayed_at': now.toUtc().toIso8601String(),
             'seconds': seconds,
+            'group_size': ?groupSize,
           },
         });
       }
     });
     await _refreshPrayedToday();
+  }
+
+  /// "Praying as a group?" after the Amen: [count] people prayed together
+  /// in session [sessionId], which is already recorded. The server counts the
+  /// group once per session, from another Amen for the same id; a session
+  /// this phone never recorded has nothing to add it to.
+  Future<void> addGroup({
+    required String campaignKey,
+    required String sessionId,
+    required int count,
+  }) async {
+    final campaign = _campaignOf(campaignKey);
+    final campaignId = campaign?.campaignId;
+    if (campaign == null || campaignId == null) return;
+    final record = await (_db.select(
+      _db.prayerRecords,
+    )..where((r) => r.id.equals(sessionId))).getSingleOrNull();
+    if (record == null) return;
+    await _outbox.add(campaign.siteSlug, OutboxKind.amen, {
+      'body': {
+        'id': sessionId,
+        'campaign': campaignId,
+        'prayed_at': record.prayedAt.toUtc().toIso8601String(),
+        'seconds': record.seconds,
+        'group_size': count,
+      },
+    });
   }
 
   /// Brings the person's prayer history from the server onto the phone, so
@@ -178,16 +211,22 @@ class PrayerArea {
     prayedToday.value = {for (final r in rows) r.campaignKey};
   }
 
-  /// Refetches [siteSlug]'s praying-now count, at most every two minutes.
-  /// A failed fetch keeps the last value.
+  /// Refetches [siteSlug]'s praying-now count, at most every two minutes for
+  /// one site. Moving to another site drops the last site's count at once. A
+  /// failed fetch keeps the last value; null (the site hides it) clears it.
   Future<void> refreshPrayingNow(String siteSlug) async {
     final now = _clock();
+    if (siteSlug != _prayingNowSite) {
+      _prayingNowSite = siteSlug;
+      _lastPrayingNow = null;
+      prayingNow.value = null;
+    }
     final last = _lastPrayingNow;
     if (last != null && now.difference(last) < _prayingNowGap) return;
     _lastPrayingNow = now;
     try {
       final count = await _content.prayingNow(siteSlug);
-      if (count != null) prayingNow.value = count;
+      if (siteSlug == _prayingNowSite) prayingNow.value = count;
     } catch (e, s) {
       reportError(e, s, reason: 'praying now failed to load');
     }

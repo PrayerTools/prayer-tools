@@ -160,6 +160,45 @@ class AppStringsTr extends AppStrings {
   String get amen => 'Amin';
 
   @override
+  String get timerStart => 'Dua zamanlayıcısını başlat';
+
+  @override
+  String get timerPause => 'Dua zamanlayıcısını duraklat';
+
+  @override
+  String get timerRestart => 'Dua zamanlayıcısını yeniden başlat';
+
+  @override
+  String get timerLength => 'Ne kadar dua edeceğinizi seçin';
+
+  @override
+  String get timerDone => 'Bitti';
+
+  @override
+  String timerMin(int n) {
+    return '$n dk';
+  }
+
+  @override
+  String get timerSound => 'Süre dolunca ses çal';
+
+  @override
+  String get timerNotificationBody => 'Dua süreniz doldu.';
+
+  @override
+  String get groupQuestion =>
+      'Grup olarak mı dua ediyorsunuz? Kaç kişi olduğunuzu bize bildirin';
+
+  @override
+  String get groupCount => 'Kaç kişi birlikte dua etti (siz dahil)?';
+
+  @override
+  String get groupSubmit => 'Gönder';
+
+  @override
+  String get groupThanks => 'Teşekkürler! Grubunuzun duaları sayıldı.';
+
+  @override
   String get noCampaignSelected =>
       'Dua etmeye başlamak için bir kampanya seçin.';
 
@@ -805,6 +844,22 @@ class AppStringsTr extends AppStrings {
   String get betweenEnded => 'Bu kampanya sona erdi.';
 
   @override
+  String get betweenCtaDefault => 'Devam et';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '$campaign ile dua etmeye devam edin';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return '$campaign ile dua etmeye devam ediyorsunuz.';
+  }
+
+  @override
+  String get betweenGuide => 'Dua rehberini okuyun';
+
+  @override
   String get betweenResults => 'Sonuçlar';
 
   @override
@@ -991,6 +1046,55 @@ class AppStringsTr extends AppStrings {
   @override
   String get signOutFailed =>
       'Çıkış yapılamadı. Lütfen daha sonra tekrar deneyin.';
+
+  @override
+  String get downloadMyData => 'Verilerimi indir';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Verileriniz indirilemedi. Bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get deleteMyAccount => 'Hesabımı sil';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Hesabınız silinsin mi?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Bu işlem dua saatlerinizi, dua geçmişinizi ve bilgilerinizi tüm kampanyalardan ve hesabınızı siler. Geri alınamaz.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Dua verileriniz silinecek, ancak $sites kampanyasının sorumlusu olduğunuz için hesabınız kalacak.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Dua verileriniz silinecek, ancak Prayer.Tools yönetim uygulamasına da bu hesapla giriş yaptığınız için hesabınız kalacak.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Hesabınız silinemedi. Bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get accountDeleted => 'Verileriniz silindi.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Dua verileriniz silindi. Prayer.Tools operatörü olduğunuz için hesabınız duruyor.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Dua verileriniz silindi. Bir kampanya ekibinde olduğunuz için hesabınız duruyor. Hesabınızı yönetim uygulamasındaki hesap sayfanızdan silebilirsiniz.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Dua verileriniz silindi. Yönetim uygulamasına bu hesapla parola veya Apple kullanarak giriş yaptığınız için hesabınız duruyor. Hesabınızı yönetim uygulamasındaki hesap sayfanızdan silebilirsiniz.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Dua verileriniz silindi. Bir kampanya ekibinde oluşturduğunuz kayıtlar hâlâ hesabınıza bağlı olduğu için hesabınız duruyor.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

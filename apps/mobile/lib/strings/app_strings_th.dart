@@ -158,6 +158,44 @@ class AppStringsTh extends AppStrings {
   String get amen => 'อาเมน';
 
   @override
+  String get timerStart => 'เริ่มตัวจับเวลาอธิษฐาน';
+
+  @override
+  String get timerPause => 'หยุดตัวจับเวลาอธิษฐานชั่วคราว';
+
+  @override
+  String get timerRestart => 'เริ่มตัวจับเวลาอธิษฐานอีกครั้ง';
+
+  @override
+  String get timerLength => 'เลือกระยะเวลาอธิษฐาน';
+
+  @override
+  String get timerDone => 'เสร็จแล้ว';
+
+  @override
+  String timerMin(int n) {
+    return '$n นาที';
+  }
+
+  @override
+  String get timerSound => 'ส่งเสียงเมื่อหมดเวลา';
+
+  @override
+  String get timerNotificationBody => 'หมดเวลาอธิษฐานของคุณแล้ว';
+
+  @override
+  String get groupQuestion => 'อธิษฐานเป็นกลุ่มหรือ? บอกเราว่ากี่คน';
+
+  @override
+  String get groupCount => 'มีกี่คนที่อธิษฐานด้วยกัน (รวมตัวคุณเอง)?';
+
+  @override
+  String get groupSubmit => 'ส่ง';
+
+  @override
+  String get groupThanks => 'ขอบคุณ! เรานับการอธิษฐานของกลุ่มคุณแล้ว';
+
+  @override
   String get noCampaignSelected => 'เลือกแคมเปญเพื่อเริ่มอธิษฐาน';
 
   @override
@@ -800,6 +838,22 @@ class AppStringsTh extends AppStrings {
   String get betweenEnded => 'แคมเปญนี้สิ้นสุดแล้ว';
 
   @override
+  String get betweenCtaDefault => 'ดำเนินการต่อ';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'อธิษฐานต่อกับ $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'คุณยังคงอธิษฐานกับ $campaign อยู่';
+  }
+
+  @override
+  String get betweenGuide => 'อ่านคู่มืออธิษฐาน';
+
+  @override
   String get betweenResults => 'ผลลัพธ์สุดท้าย';
 
   @override
@@ -982,6 +1036,55 @@ class AppStringsTh extends AppStrings {
 
   @override
   String get signOutFailed => 'ออกจากระบบไม่ได้ กรุณาลองอีกครั้งภายหลัง';
+
+  @override
+  String get downloadMyData => 'ดาวน์โหลดข้อมูลของฉัน';
+
+  @override
+  String get downloadMyDataFailed =>
+      'ไม่สามารถดาวน์โหลดข้อมูลของคุณได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
+  String get deleteMyAccount => 'ลบบัญชีของฉัน';
+
+  @override
+  String get deleteAccountConfirmTitle => 'ลบบัญชีของคุณหรือไม่';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'การดำเนินการนี้จะลบเวลาอธิษฐาน ประวัติการอธิษฐาน และข้อมูลของคุณออกจากทุกแคมเปญ รวมถึงบัญชีของคุณ และไม่สามารถย้อนกลับได้';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'ข้อมูลการอธิษฐานของคุณจะถูกลบ แต่บัญชีของคุณจะยังอยู่ เพราะคุณเป็นผู้นำแคมเปญของ $sites';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'ข้อมูลการอธิษฐานของคุณจะถูกลบ แต่บัญชีของคุณจะยังอยู่ เพราะคุณใช้บัญชีนี้เข้าสู่ระบบแอปผู้ดูแล Prayer.Tools ด้วย';
+
+  @override
+  String get deleteAccountFailed =>
+      'ไม่สามารถลบบัญชีของคุณได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
+  String get accountDeleted => 'ลบข้อมูลของคุณแล้ว';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'ลบข้อมูลการอธิษฐานของคุณแล้ว บัญชีของคุณยังคงอยู่เพราะคุณเป็นผู้ดูแลระบบ Prayer.Tools';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'ลบข้อมูลการอธิษฐานของคุณแล้ว บัญชีของคุณยังคงอยู่เพราะคุณอยู่ในทีมของแคมเปญหนึ่ง คุณลบบัญชีได้จากหน้าบัญชีในแอปผู้ดูแล';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'ลบข้อมูลการอธิษฐานของคุณแล้ว บัญชีของคุณยังคงอยู่เพราะคุณใช้บัญชีนี้เข้าสู่ระบบแอปผู้ดูแลด้วยรหัสผ่านหรือ Apple คุณลบบัญชีได้จากหน้าบัญชีในแอปผู้ดูแล';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'ลบข้อมูลการอธิษฐานของคุณแล้ว บัญชีของคุณยังคงอยู่เพราะข้อมูลที่คุณสร้างไว้ในทีมของแคมเปญยังอ้างอิงถึงบัญชีนี้';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

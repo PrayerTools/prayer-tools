@@ -57,10 +57,11 @@ class _Recording {
 
   /// The landing (or between) page view of one campaign.
   Map<String, dynamic>? landing(String site, String campaign) =>
-      sites[site]?['/api/view?path=/$campaign'] as Map<String, dynamic>?;
+      sites[site]?['/v1/sites/$site/pages/$campaign'] as Map<String, dynamic>?;
 
   Map<String, dynamic>? about(String site, String campaign) =>
-      sites[site]?['/api/view?path=/$campaign/about'] as Map<String, dynamic>?;
+      sites[site]?['/v1/sites/$site/pages/$campaign/about']
+          as Map<String, dynamic>?;
 
   Map<String, dynamic>? content(String site, String campaign, int day) =>
       sites[site]?['/v1/sites/$site/content/$day?campaign=$campaign']
@@ -155,6 +156,24 @@ class SampleAccountRepository implements AccountRepository {
 
   @override
   Future<void> forgetDevice() async => _log('sign-out');
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async {
+    _log('data download');
+    return {'email': null, 'name': null, 'sites': <dynamic>[]};
+  }
+
+  @override
+  Future<Map<String, dynamic>> deletionPreview() async => {
+    'keeps': null,
+    'champion_of': <dynamic>[],
+  };
+
+  @override
+  Future<Map<String, dynamic>> deleteAccount() async {
+    _log('account deletion');
+    return {'ok': true, 'account_deleted': true};
+  }
 
   @override
   Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async {

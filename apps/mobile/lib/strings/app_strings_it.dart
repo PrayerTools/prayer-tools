@@ -161,6 +161,46 @@ class AppStringsIt extends AppStrings {
   String get amen => 'Amen';
 
   @override
+  String get timerStart => 'Avvia il timer di preghiera';
+
+  @override
+  String get timerPause => 'Metti in pausa il timer di preghiera';
+
+  @override
+  String get timerRestart => 'Riavvia il timer di preghiera';
+
+  @override
+  String get timerLength => 'Scegli per quanto tempo pregare';
+
+  @override
+  String get timerDone => 'Fatto';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get timerSound => 'Suono allo scadere del tempo';
+
+  @override
+  String get timerNotificationBody => 'Il tuo tempo di preghiera è finito.';
+
+  @override
+  String get groupQuestion => 'State pregando in gruppo? Dicci quanti siete';
+
+  @override
+  String get groupCount =>
+      'Quante persone hanno pregato insieme (te compreso)?';
+
+  @override
+  String get groupSubmit => 'Invia';
+
+  @override
+  String get groupThanks =>
+      'Grazie! Le preghiere del tuo gruppo sono state contate.';
+
+  @override
   String get noCampaignSelected =>
       'Scegli una campagna per iniziare a pregare.';
 
@@ -812,6 +852,22 @@ class AppStringsIt extends AppStrings {
   String get betweenEnded => 'Questa campagna è terminata.';
 
   @override
+  String get betweenCtaDefault => 'Continua';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Continua a pregare con $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Stai ancora pregando con $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Leggi la guida di preghiera';
+
+  @override
   String get betweenResults => 'Risultati finali';
 
   @override
@@ -995,6 +1051,55 @@ class AppStringsIt extends AppStrings {
 
   @override
   String get signOutFailed => 'Impossibile uscire. Riprova più tardi.';
+
+  @override
+  String get downloadMyData => 'Scarica i miei dati';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Impossibile scaricare i tuoi dati. Controlla la connessione e riprova.';
+
+  @override
+  String get deleteMyAccount => 'Elimina il mio account';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Eliminare il tuo account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Questo rimuove i tuoi momenti di preghiera, la tua cronologia di preghiera e i tuoi dati da ogni campagna, insieme al tuo account. Non può essere annullato.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'I tuoi dati di preghiera verranno eliminati, ma il tuo account resta perché sei responsabile di $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'I tuoi dati di preghiera verranno eliminati, ma il tuo account resta perché lo usi anche per accedere all’app di amministrazione di Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Impossibile eliminare il tuo account. Controlla la connessione e riprova.';
+
+  @override
+  String get accountDeleted => 'I tuoi dati sono stati eliminati.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'I tuoi dati di preghiera sono stati eliminati. Il tuo account resta perché sei un operatore di Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'I tuoi dati di preghiera sono stati eliminati. Il tuo account resta perché fai parte del team di una campagna. Puoi eliminarlo dalla pagina del tuo account nell\'app di amministrazione.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'I tuoi dati di preghiera sono stati eliminati. Il tuo account resta perché lo usi per accedere all\'app di amministrazione con una password o con Apple. Puoi eliminarlo dalla pagina del tuo account nell\'app di amministrazione.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'I tuoi dati di preghiera sono stati eliminati. Il tuo account resta perché i record che hai creato nel team di una campagna fanno ancora riferimento a esso.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

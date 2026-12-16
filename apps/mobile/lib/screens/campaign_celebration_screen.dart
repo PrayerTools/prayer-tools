@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../components/buttons/action_button.dart';
+import '../components/buttons/next_step_button.dart';
 import '../components/misc/campaign_image.dart';
 import '../components/misc/close_icon.dart';
 import '../components/misc/confetti_cannons.dart';
@@ -10,8 +11,11 @@ import '../components/misc/hyphenated_text.dart';
 import '../components/misc/share_campaign_modal.dart';
 import '../components/nav/sheet_page.dart';
 import '../layouts/page_scaffold.dart';
+import '../models/campaign.dart';
+import '../models/campaign_detail.dart';
 import '../services/campaign_renewal.dart';
 import '../services/campaign_subscription_flow.dart';
+import '../services/campaigns_service.dart';
 import '../state/app_state.dart';
 import '../state/past_campaigns.dart';
 import '../state/subscribed_campaigns.dart';
@@ -24,7 +28,8 @@ import '../theme/campaign_theme.dart';
 import 'renew_campaign_screen.dart';
 
 /// Celebrates a followed campaign that has ended: thanks the person, shows
-/// what they prayed, and offers its page or to clear it from Home. Clearing
+/// what they prayed, and offers the champion's way on (or the campaign's
+/// page), sharing, or clearing it from Home. Clearing
 /// keeps it, with its prayers, among the past campaigns in Settings.
 ///
 /// Shown once by itself when Home first sees the campaign ended
@@ -95,17 +100,7 @@ class CampaignCelebrationScreen extends StatelessWidget {
                         builder: (context, _, _) =>
                             _Totals(entry: app.past.byKey(group.slug)),
                       ),
-                      // Until the champion's own call to action reaches the
-                      // app (board card "Show the champion's call to action
-                      // and next campaign when a campaign ends in the app"),
-                      // the way on is the campaign's page.
-                      ActionButton.fullWidth(
-                        label: l.seeCampaignDetails,
-                        onPressed: () => pushSheet<void>(
-                          context,
-                          '/campaigns/${group.slug}',
-                        ),
-                      ),
+                      _WayOn(slug: group.slug),
                       // The end is a moment people are likely to invite
                       // others, to its next campaign or to pray the same way.
                       ActionButton.fullWidth(
@@ -156,6 +151,57 @@ class CampaignCelebrationScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The main way on: the champion's own call to action or the campaign it
+/// hands on to, as the campaign's ended page gives them, else the
+/// campaign's page. "You're still praying with X" shows above it. The
+/// campaign's page until the ended page has loaded, or when it can't.
+class _WayOn extends StatefulWidget {
+  const _WayOn({required this.slug});
+
+  final String slug;
+
+  @override
+  State<_WayOn> createState() => _WayOnState();
+}
+
+class _WayOnState extends State<_WayOn> {
+  late final Future<CampaignDetail> _detail = fetchCampaignDetail(
+    widget.slug,
+    lang: app.content.languageFor(widget.slug),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppStrings.of(context);
+    final slug = widget.slug;
+    return FutureBuilder<CampaignDetail>(
+      future: _detail,
+      builder: (context, snapshot) {
+        final next = snapshot.data?.between?.next;
+        final site = parseCampaignKey(slug)?.$1;
+        return Column(
+          spacing: AppSpacing.xl,
+          children: [
+            if (next case NextStepPraying(:final campaign))
+              HyphenatedText(
+                l.betweenStillPraying(campaign),
+                style: AppTypography.titleMedium,
+                textAlign: TextAlign.center,
+              ),
+            if (next != null && site != null && NextStepButton.hasButton(next))
+              NextStepButton(step: next, siteSlug: site, fullWidth: true)
+            else
+              ActionButton.fullWidth(
+                label: l.seeCampaignDetails,
+                onPressed: () => pushSheet<void>(context, '/campaigns/$slug'),
+              ),
+          ],
+        );
+      },
     );
   }
 }

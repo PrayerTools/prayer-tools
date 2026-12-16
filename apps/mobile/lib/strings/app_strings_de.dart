@@ -162,6 +162,47 @@ class AppStringsDe extends AppStrings {
   String get amen => 'Amen';
 
   @override
+  String get timerStart => 'Gebets-Timer starten';
+
+  @override
+  String get timerPause => 'Gebets-Timer anhalten';
+
+  @override
+  String get timerRestart => 'Gebets-Timer neu starten';
+
+  @override
+  String get timerLength => 'Wähle, wie lange du beten möchtest';
+
+  @override
+  String get timerDone => 'Fertig';
+
+  @override
+  String timerMin(int n) {
+    return '$n Min.';
+  }
+
+  @override
+  String get timerSound => 'Ton, wenn die Zeit um ist';
+
+  @override
+  String get timerNotificationBody => 'Deine Gebetszeit ist um.';
+
+  @override
+  String get groupQuestion =>
+      'Betet ihr als Gruppe? Sag uns, wie viele ihr seid';
+
+  @override
+  String get groupCount =>
+      'Wie viele Personen haben gemeinsam gebetet (einschließlich dir)?';
+
+  @override
+  String get groupSubmit => 'Senden';
+
+  @override
+  String get groupThanks =>
+      'Danke! Die Gebete deiner Gruppe werden mitgezählt.';
+
+  @override
   String get noCampaignSelected =>
       'Wähle eine Kampagne, um mit dem Beten zu beginnen.';
 
@@ -810,6 +851,22 @@ class AppStringsDe extends AppStrings {
   String get betweenEnded => 'Diese Kampagne ist beendet.';
 
   @override
+  String get betweenCtaDefault => 'Weiter';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Bete weiter mit $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Du betest weiterhin mit $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Gebetsleitfaden lesen';
+
+  @override
   String get betweenResults => 'Endergebnis';
 
   @override
@@ -995,6 +1052,55 @@ class AppStringsDe extends AppStrings {
   @override
   String get signOutFailed =>
       'Abmelden nicht möglich. Bitte versuche es später noch einmal.';
+
+  @override
+  String get downloadMyData => 'Meine Daten herunterladen';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Deine Daten konnten nicht heruntergeladen werden. Prüfe deine Verbindung und versuche es noch einmal.';
+
+  @override
+  String get deleteMyAccount => 'Mein Konto löschen';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Dein Konto löschen?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Damit werden deine Gebetszeiten, dein Gebetsverlauf und deine Angaben aus allen Kampagnen entfernt, ebenso dein Konto. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Deine Gebetsdaten werden gelöscht, aber dein Konto bleibt, weil du Kampagnenleiter von $sites bist.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Deine Gebetsdaten werden gelöscht, aber dein Konto bleibt, weil du dich damit auch in der Prayer.Tools-Admin-App anmeldest.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Dein Konto konnte nicht gelöscht werden. Prüfe deine Verbindung und versuche es noch einmal.';
+
+  @override
+  String get accountDeleted => 'Deine Daten wurden gelöscht.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Deine Gebetsdaten wurden gelöscht. Dein Konto bleibt bestehen, weil du Betreiber von Prayer.Tools bist.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Deine Gebetsdaten wurden gelöscht. Dein Konto bleibt bestehen, weil du im Team einer Kampagne bist. Du kannst es auf deiner Kontoseite in der Admin-App löschen.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Deine Gebetsdaten wurden gelöscht. Dein Konto bleibt bestehen, weil du dich damit per Passwort oder Apple in der Admin-App einloggst. Du kannst es auf deiner Kontoseite in der Admin-App löschen.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Deine Gebetsdaten wurden gelöscht. Dein Konto bleibt bestehen, weil Einträge, die du im Team einer Kampagne erstellt hast, noch darauf verweisen.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

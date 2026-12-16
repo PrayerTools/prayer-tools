@@ -2,14 +2,14 @@ import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
 import '../models/platform_links.dart';
 
-/// Where campaigns come from: the server's `/v1/directory` and
-/// `/v1/sites/<slug>`, and each campaign's pages from the site's `/api/view`.
+/// Where campaigns come from: the server's `/v1/directory`,
+/// `/v1/sites/<slug>` and each campaign's `/v1/sites/<slug>/pages/<campaign>`.
 abstract interface class CampaignRepository {
   /// Every campaign the user can browse.
   Future<List<Campaign>> list({required String language});
 
-  /// One campaign's details: its landing and about pages. [slug] is the
-  /// campaign's key (`<site>~<campaign>`).
+  /// One campaign's details: its landing and about pages, in [language] when
+  /// the site offers it. [slug] is the campaign's key (`<site>~<campaign>`).
   Future<CampaignDetail> detail(String slug, {required String language});
 
   /// Prayer.Tools' own links (`/v1/platform`), from the stored copy when
@@ -112,6 +112,18 @@ abstract interface class AccountRepository {
   /// `GET /v1/me/history`: the person's finished prayer sessions across
   /// sites, newest first.
   Future<Map<String, dynamic>> myHistory();
+
+  /// `GET /v1/me/export`: everything the account holds, across sites.
+  Future<Map<String, dynamic>> exportMyData();
+
+  /// `GET /v1/me/deletion`: whether deleting would keep the account, and
+  /// why (`keeps`), with the sites the person is a champion of.
+  Future<Map<String, dynamic>> deletionPreview();
+
+  /// `POST /v1/me/delete`: deletes the account's prayer data everywhere,
+  /// every phone of the account, then the account unless it is still in
+  /// use (`account_deleted`, `kept_reason`).
+  Future<Map<String, dynamic>> deleteAccount();
 
   /// `POST /v1/sites/<site>/report`: tells Prayer.Tools operators that a
   /// site is inappropriate. [reason] is at most 60 characters.

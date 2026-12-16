@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../components/account/account_data_actions.dart';
 import '../components/account/account_section.dart';
 import '../components/inputs/prayer_language_field.dart';
 import '../components/misc/hyphenated_text.dart';
@@ -78,6 +79,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: l.pastCampaigns,
                   onTap: () => context.push('/settings/past-campaigns'),
                 ),
+                const Divider(height: 1),
+                const AccountDataActions(),
                 const Divider(height: 1),
                 IfCanGive(
                   child: _SettingsLink(

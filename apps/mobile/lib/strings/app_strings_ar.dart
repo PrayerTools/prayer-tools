@@ -165,6 +165,44 @@ class AppStringsAr extends AppStrings {
   String get amen => 'آمين';
 
   @override
+  String get timerStart => 'ابدأ مؤقّت الصلاة';
+
+  @override
+  String get timerPause => 'أوقف مؤقّت الصلاة مؤقتًا';
+
+  @override
+  String get timerRestart => 'أعد تشغيل مؤقّت الصلاة';
+
+  @override
+  String get timerLength => 'اختر مدة الصلاة';
+
+  @override
+  String get timerDone => 'تم';
+
+  @override
+  String timerMin(int n) {
+    return '$n دقيقة';
+  }
+
+  @override
+  String get timerSound => 'صوت عند انتهاء الوقت';
+
+  @override
+  String get timerNotificationBody => 'انتهى وقت صلاتك.';
+
+  @override
+  String get groupQuestion => 'هل تصلون كمجموعة؟ أخبرنا بعددكم';
+
+  @override
+  String get groupCount => 'كم عدد الأشخاص الذين صلّوا معًا (بمن فيهم أنت)؟';
+
+  @override
+  String get groupSubmit => 'إرسال';
+
+  @override
+  String get groupThanks => 'شكرًا! تم احتساب صلوات مجموعتك.';
+
+  @override
   String get noCampaignSelected => 'اختر حملة لتبدأ الصلاة.';
 
   @override
@@ -830,6 +868,22 @@ class AppStringsAr extends AppStrings {
   String get betweenEnded => 'انتهت هذه الحملة.';
 
   @override
+  String get betweenCtaDefault => 'متابعة';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'واصل الصلاة مع $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'ما زلت تصلّي مع $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'اقرأ دليل الصلاة';
+
+  @override
   String get betweenResults => 'النتائج النهائية';
 
   @override
@@ -1014,6 +1068,55 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get signOutFailed => 'تعذّر تسجيل الخروج. يُرجى المحاولة لاحقًا.';
+
+  @override
+  String get downloadMyData => 'تنزيل بياناتي';
+
+  @override
+  String get downloadMyDataFailed =>
+      'تعذّر تنزيل بياناتك. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get deleteMyAccount => 'احذف حسابي';
+
+  @override
+  String get deleteAccountConfirmTitle => 'هل تريد حذف حسابك؟';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'سيؤدي هذا إلى إزالة أوقات صلاتك وسجل صلواتك وبياناتك من كل حملة، وإزالة حسابك. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'ستُحذف بيانات صلاتك، لكن حسابك سيبقى لأنك قائد حملة في $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'ستُحذف بيانات صلاتك، لكن حسابك سيبقى لأنك تستخدمه أيضًا لتسجيل الدخول إلى تطبيق إدارة Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'تعذّر حذف حسابك. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get accountDeleted => 'تم حذف بياناتك.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'تم حذف بيانات صلاتك. يبقى حسابك لأنك مشغّل في Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'تم حذف بيانات صلاتك. يبقى حسابك لأنك في فريق إحدى الحملات. يمكنك حذفه من صفحة حسابك في تطبيق الإدارة.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'تم حذف بيانات صلاتك. يبقى حسابك لأنك تسجّل الدخول به إلى تطبيق الإدارة بكلمة مرور أو عبر Apple. يمكنك حذفه من صفحة حسابك في تطبيق الإدارة.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'تم حذف بيانات صلاتك. يبقى حسابك لأن سجلات أنشأتها في فريق إحدى الحملات لا تزال تشير إليه.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

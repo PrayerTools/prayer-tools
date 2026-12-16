@@ -110,7 +110,7 @@
       "language": "en",
       "blocks": []
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/ten-days/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "f6b0c009-c3c0-4057-a68e-d759aaed9a68",
@@ -232,7 +232,7 @@
       "title": "10 Days for the Unreached",
       "canonical": "http://ten-days.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/ten-days/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "f6b0c009-c3c0-4057-a68e-d759aaed9a68",

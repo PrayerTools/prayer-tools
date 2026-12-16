@@ -51,8 +51,8 @@ abstract interface class CredentialSource {
   String? get credential;
 }
 
-/// JSON over HTTP to the public server: `/v1` on the API host and
-/// `/api/view` on each site's host. Every failure becomes an [ApiException].
+/// JSON over HTTP to the public server's `/v1` API. Every failure becomes an
+/// [ApiException].
 class ApiClient {
   ApiClient({
     required this.config,

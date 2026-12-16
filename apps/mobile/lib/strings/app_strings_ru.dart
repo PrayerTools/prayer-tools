@@ -164,6 +164,44 @@ class AppStringsRu extends AppStrings {
   String get amen => 'Аминь';
 
   @override
+  String get timerStart => 'Запустить таймер молитвы';
+
+  @override
+  String get timerPause => 'Приостановить таймер молитвы';
+
+  @override
+  String get timerRestart => 'Запустить таймер молитвы заново';
+
+  @override
+  String get timerLength => 'Выберите, сколько молиться';
+
+  @override
+  String get timerDone => 'Готово';
+
+  @override
+  String timerMin(int n) {
+    return '$n мин';
+  }
+
+  @override
+  String get timerSound => 'Звук по окончании времени';
+
+  @override
+  String get timerNotificationBody => 'Ваше время молитвы закончилось.';
+
+  @override
+  String get groupQuestion => 'Молитесь вместе с группой? Скажите, сколько вас';
+
+  @override
+  String get groupCount => 'Сколько человек молилось вместе (включая вас)?';
+
+  @override
+  String get groupSubmit => 'Отправить';
+
+  @override
+  String get groupThanks => 'Спасибо! Молитвы вашей группы учтены.';
+
+  @override
   String get noCampaignSelected => 'Выберите кампанию, чтобы начать молиться.';
 
   @override
@@ -823,6 +861,22 @@ class AppStringsRu extends AppStrings {
   String get betweenEnded => 'Эта кампания завершена.';
 
   @override
+  String get betweenCtaDefault => 'Продолжить';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Продолжать молиться в кампании «$campaign»';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Вы продолжаете молиться в кампании «$campaign».';
+  }
+
+  @override
+  String get betweenGuide => 'Читать молитвенное руководство';
+
+  @override
   String get betweenResults => 'Итоги';
 
   @override
@@ -1007,6 +1061,55 @@ class AppStringsRu extends AppStrings {
 
   @override
   String get signOutFailed => 'Не удалось выйти. Попробуйте позже.';
+
+  @override
+  String get downloadMyData => 'Скачать мои данные';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Не удалось скачать ваши данные. Проверьте подключение и попробуйте ещё раз.';
+
+  @override
+  String get deleteMyAccount => 'Удалить мой аккаунт';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Удалить аккаунт?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Это удалит ваше время молитвы, историю молитв и ваши данные из всех кампаний, а также ваш аккаунт. Это действие нельзя отменить.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Ваши данные о молитвах будут удалены, но аккаунт останется, потому что вы руководите кампанией $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Ваши данные о молитвах будут удалены, но аккаунт останется, потому что вы также входите с ним в админ-приложение Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Не удалось удалить аккаунт. Проверьте подключение и попробуйте ещё раз.';
+
+  @override
+  String get accountDeleted => 'Ваши данные удалены.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Ваши данные о молитве удалены. Аккаунт сохранён, потому что вы оператор Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Ваши данные о молитве удалены. Аккаунт сохранён, потому что вы входите в команду кампании. Удалить его можно на странице аккаунта в админ-панели.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Ваши данные о молитве удалены. Аккаунт сохранён, потому что вы входите с ним в админ-панель с паролем или через Apple. Удалить его можно на странице аккаунта в админ-панели.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Ваши данные о молитве удалены. Аккаунт сохранён, потому что на него ссылаются записи, созданные вами в команде кампании.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

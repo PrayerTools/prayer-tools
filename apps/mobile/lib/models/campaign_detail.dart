@@ -8,6 +8,26 @@ class CampaignStory {
   final String? name;
 }
 
+/// A video a champion added to a page: a YouTube or Vimeo player address,
+/// or a video file (the server's `VideoEmbed`).
+class CampaignVideo {
+  const CampaignVideo({required this.kind, required this.src});
+
+  /// `youtube`, `vimeo` or `file`.
+  final String kind;
+  final String src;
+
+  /// A video file, played by the phone's own player rather than an embed.
+  bool get isFile => kind == 'file';
+
+  static CampaignVideo? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    final kind = json['kind'], src = json['src'];
+    if (kind is! String || src is! String || src.isEmpty) return null;
+    return CampaignVideo(kind: kind, src: src);
+  }
+}
+
 /// A champion's own landing-page section.
 class CustomSection {
   const CustomSection({
@@ -15,6 +35,7 @@ class CustomSection {
     required this.heading,
     required this.html,
     this.imageUrl,
+    this.video,
     this.buttonUrl,
     this.buttonLabel,
   });
@@ -23,6 +44,7 @@ class CustomSection {
   final String heading;
   final String html;
   final String? imageUrl;
+  final CampaignVideo? video;
   final String? buttonUrl;
   final String? buttonLabel;
 }
@@ -44,11 +66,62 @@ class SideCampaignLink {
   final DateTime? endDate;
 }
 
+/// Where an ended campaign points its intercessors (the server's `NextStep`):
+/// the champion's own button, an invitation to the campaign it hands on to,
+/// or a note that the person already prays in that one.
+sealed class NextStep {
+  const NextStep();
+
+  static NextStep? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    final campaign = json['campaign'] as String? ?? '';
+    return switch (json['kind']) {
+      'cta' when json['url'] is String => NextStepCta(
+        label: json['label'] as String? ?? '',
+        url: json['url'] as String,
+      ),
+      'join' when json['slug'] is String => NextStepJoin(
+        campaign: campaign,
+        campaignSlug: json['slug'] as String,
+      ),
+      'praying' => NextStepPraying(campaign: campaign),
+      _ => null,
+    };
+  }
+}
+
+/// The champion's own call to action: [label] (empty for the default
+/// wording) and the address it opens.
+final class NextStepCta extends NextStep {
+  const NextStepCta({required this.label, required this.url});
+
+  final String label;
+  final String url;
+}
+
+/// "Keep praying with [campaign]": the site's campaign the ended one hands
+/// on to, by its slug on the same site.
+final class NextStepJoin extends NextStep {
+  const NextStepJoin({required this.campaign, required this.campaignSlug});
+
+  final String campaign;
+  final String campaignSlug;
+}
+
+/// "You're still praying with [campaign]."
+final class NextStepPraying extends NextStep {
+  const NextStepPraying({required this.campaign});
+
+  final String campaign;
+}
+
 /// An ended campaign's page: its results and where to go next (the server's
 /// `between` view).
 class BetweenPage {
   const BetweenPage({
     this.endMessage,
+    this.next,
+    this.hasGuide = false,
     this.commitments = 0,
     this.minutesCommitted,
     this.againCampaign,
@@ -57,6 +130,12 @@ class BetweenPage {
   });
 
   final String? endMessage;
+
+  /// Where the champion sends people now, when anywhere.
+  final NextStep? next;
+
+  /// Whether the campaign's prayers can still be read, from day 1.
+  final bool hasGuide;
   final int commitments;
   final int? minutesCommitted;
 
@@ -145,6 +224,8 @@ class CampaignDetail {
       final again = page['again'] as Map<String, dynamic>?;
       between = BetweenPage(
         endMessage: page['endMessage'] as String?,
+        next: NextStep.fromJson(page['next']),
+        hasGuide: page['hasGuide'] == true,
         commitments: (stats?['commitments'] as num?)?.toInt() ?? 0,
         minutesCommitted: (stats?['minutesCommitted'] as num?)?.toInt(),
         againCampaign: again?['campaign'] as String?,
@@ -177,6 +258,7 @@ class CampaignDetail {
               heading: c['heading'] as String? ?? '',
               html: c['html'] as String? ?? '',
               imageUrl: c['imageUrl'] as String?,
+              video: CampaignVideo.fromJson(c['video']),
               buttonUrl: c['buttonUrl'] as String?,
               buttonLabel: c['buttonLabel'] as String?,
             ),

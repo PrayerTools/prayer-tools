@@ -524,7 +524,7 @@
         }
       ]
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/grace-church/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "c71bc1eb-3674-4318-8b33-6700f7e00bd3",
@@ -659,7 +659,7 @@
       "title": "Grace Church Prays",
       "canonical": "http://grace-church.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/grace-church/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "c71bc1eb-3674-4318-8b33-6700f7e00bd3",

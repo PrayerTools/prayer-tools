@@ -156,6 +156,44 @@ class AppStringsZh extends AppStrings {
   String get amen => '阿们';
 
   @override
+  String get timerStart => '开始祷告计时';
+
+  @override
+  String get timerPause => '暂停祷告计时';
+
+  @override
+  String get timerRestart => '重新开始祷告计时';
+
+  @override
+  String get timerLength => '选择祷告时长';
+
+  @override
+  String get timerDone => '完成';
+
+  @override
+  String timerMin(int n) {
+    return '$n 分钟';
+  }
+
+  @override
+  String get timerSound => '时间到时响铃';
+
+  @override
+  String get timerNotificationBody => '你的祷告时间到了。';
+
+  @override
+  String get groupQuestion => '和小组一起祷告？告诉我们有几个人';
+
+  @override
+  String get groupCount => '一起祷告的有多少人（包括您自己）？';
+
+  @override
+  String get groupSubmit => '提交';
+
+  @override
+  String get groupThanks => '谢谢！您小组的祷告已记录。';
+
+  @override
   String get noCampaignSelected => '选择一个活动，开始祷告。';
 
   @override
@@ -780,6 +818,22 @@ class AppStringsZh extends AppStrings {
   String get betweenEnded => '本活动已结束。';
 
   @override
+  String get betweenCtaDefault => '继续';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '继续与 $campaign 一起祷告';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return '您仍在与 $campaign 一起祷告。';
+  }
+
+  @override
+  String get betweenGuide => '阅读祷告指南';
+
+  @override
   String get betweenResults => '最终结果';
 
   @override
@@ -954,6 +1008,53 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get signOutFailed => '无法退出登录。请稍后再试。';
+
+  @override
+  String get downloadMyData => '下载我的数据';
+
+  @override
+  String get downloadMyDataFailed => '无法下载你的数据。请检查网络连接后重试。';
+
+  @override
+  String get deleteMyAccount => '删除我的账户';
+
+  @override
+  String get deleteAccountConfirmTitle => '删除你的账户？';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      '这将从每个活动中删除你的祷告时间、祷告记录和个人资料，并删除你的账户。此操作无法撤消。';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return '你的祷告数据将被删除，但你的账户会保留，因为你是 $sites 的活动负责人。';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      '你的祷告数据将被删除，但你的账户会保留，因为你也用它登录 Prayer.Tools 管理应用。';
+
+  @override
+  String get deleteAccountFailed => '无法删除你的账户。请检查网络连接后重试。';
+
+  @override
+  String get accountDeleted => '您的数据已删除。';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      '您的祷告数据已删除。由于您是 Prayer.Tools 的运营人员，您的账号会保留。';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      '您的祷告数据已删除。由于您是某个活动团队的成员，您的账号会保留。您可以在管理后台的账号页面删除它。';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      '您的祷告数据已删除。由于您用此账号通过密码或 Apple 登录管理后台，您的账号会保留。您可以在管理后台的账号页面删除它。';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      '您的祷告数据已删除。由于您在某个活动团队中创建的记录仍关联此账号，您的账号会保留。';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {
@@ -1143,6 +1244,44 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get amen => '阿們';
+
+  @override
+  String get timerStart => '開始禱告計時器';
+
+  @override
+  String get timerPause => '暫停禱告計時器';
+
+  @override
+  String get timerRestart => '重新開始禱告計時器';
+
+  @override
+  String get timerLength => '選擇禱告時長';
+
+  @override
+  String get timerDone => '完成';
+
+  @override
+  String timerMin(int n) {
+    return '$n 分鐘';
+  }
+
+  @override
+  String get timerSound => '時間到時發出聲音';
+
+  @override
+  String get timerNotificationBody => '你的禱告時間到了。';
+
+  @override
+  String get groupQuestion => '和小組一起禱告嗎？請告訴我們有多少人';
+
+  @override
+  String get groupCount => '有多少人一起禱告（包括您自己）？';
+
+  @override
+  String get groupSubmit => '送出';
+
+  @override
+  String get groupThanks => '謝謝！您小組的禱告已記錄。';
 
   @override
   String get noCampaignSelected => '選擇一個禱告活動，開始禱告。';
@@ -1769,6 +1908,22 @@ class AppStringsZhHant extends AppStringsZh {
   String get betweenEnded => '此禱告活動已結束。';
 
   @override
+  String get betweenCtaDefault => '繼續';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '繼續與 $campaign 一起禱告';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return '您仍在與 $campaign 一起禱告。';
+  }
+
+  @override
+  String get betweenGuide => '閱讀禱告指引';
+
+  @override
   String get betweenResults => '最終結果';
 
   @override
@@ -1943,6 +2098,53 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get signOutFailed => '無法登出。請稍後再試。';
+
+  @override
+  String get downloadMyData => '下載我的資料';
+
+  @override
+  String get downloadMyDataFailed => '無法下載你的資料。請檢查網路連線後重試。';
+
+  @override
+  String get deleteMyAccount => '刪除我的帳戶';
+
+  @override
+  String get deleteAccountConfirmTitle => '刪除你的帳戶？';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      '這將從每個活動中刪除你的禱告時間、禱告紀錄和個人資料，並刪除你的帳戶。此操作無法復原。';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return '你的禱告資料將被刪除，但你的帳戶會保留，因為你是 $sites 的活動負責人。';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      '你的禱告資料將被刪除，但你的帳戶會保留，因為你也用它登入 Prayer.Tools 管理應用程式。';
+
+  @override
+  String get deleteAccountFailed => '無法刪除你的帳戶。請檢查網路連線後重試。';
+
+  @override
+  String get accountDeleted => '您的資料已刪除。';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      '您的禱告資料已刪除。由於您是 Prayer.Tools 營運人員，您的帳號會保留。';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      '您的禱告資料已刪除。由於您是某個禱告活動團隊的成員，您的帳號會保留。您可以在管理後台的帳號頁面刪除它。';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      '您的禱告資料已刪除。由於您使用密碼或 Apple 以此帳號登入管理後台，您的帳號會保留。您可以在管理後台的帳號頁面刪除它。';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      '您的禱告資料已刪除。由於您在禱告活動團隊中建立的紀錄仍與此帳號相關，您的帳號會保留。';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

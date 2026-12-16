@@ -70,8 +70,8 @@ Decisions and the server behaviour they rest on are in
 
 - **Repositories** (`lib/data/repositories.dart`) are the border with the
   server: `CampaignRepository`, `PrayerContentRepository` and
-  `AccountRepository`. `lib/data/api/` implements them over `/v1` (and each
-  site's `/api/view` for campaign pages); `lib/data/sample/` implements them
+  `AccountRepository`. `lib/data/api/` implements them over `/v1`;
+  `lib/data/sample/` implements them
   from recorded responses in `assets/sample/api/`, for tests and for running
   with `PT_BASE_HOST=sample`. Re-record after reseeding or an API change, from
   the repo root: `bun run scripts/record-mobile-sample.ts [site base host]`.

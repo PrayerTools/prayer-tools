@@ -418,7 +418,7 @@
         }
       ]
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/sahel-niger/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "3aaeedea-1f90-453b-9b8f-25b3235fd207",
@@ -553,7 +553,7 @@
       "title": "Pray for Niger",
       "canonical": "http://sahel-niger.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/sahel-niger/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "3aaeedea-1f90-453b-9b8f-25b3235fd207",

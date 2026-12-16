@@ -50,9 +50,7 @@ class ReportCampaignButton extends StatelessWidget {
       child: TextButton.icon(
         icon: const Icon(Icons.flag_outlined, size: 18),
         label: Text(AppStrings.of(context).reportCampaign),
-        style: TextButton.styleFrom(
-          foregroundColor: context.palette.textMuted,
-        ),
+        style: TextButton.styleFrom(foregroundColor: context.palette.textMuted),
         onPressed: () => showReportCampaignSheet(context, campaign: campaign),
       ),
     );

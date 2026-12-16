@@ -432,7 +432,7 @@
         }
       ]
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/sahel-mali/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "646eaa01-7e68-4f00-a0c1-e12102c2d383",
@@ -567,7 +567,7 @@
       "title": "Pray for Mali",
       "canonical": "http://sahel-mali.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/sahel-mali/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "646eaa01-7e68-4f00-a0c1-e12102c2d383",

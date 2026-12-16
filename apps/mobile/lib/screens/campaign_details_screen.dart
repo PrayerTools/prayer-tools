@@ -38,6 +38,8 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../theme/campaign_theme.dart';
 import '../components/cards/section_card.dart';
+import '../components/misc/video_embed.dart';
+import '../components/buttons/next_step_button.dart';
 import '../components/inputs/prayer_language_field.dart';
 import '../state/app_state.dart';
 import '../state/subscribed_campaigns.dart';
@@ -60,6 +62,10 @@ class CampaignDetailsScreen extends StatefulWidget {
 }
 
 class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
+  /// The pages come in the language the campaign is prayed in: the one the
+  /// person picked for it, else the app's, else the site's default.
+  String get _language => app.content.languageFor(widget.slug ?? '');
+
   Future<CampaignDetail> _load({bool forceRefresh = false}) {
     final slug = widget.slug;
     if (slug == null || slug.isEmpty) {
@@ -67,7 +73,7 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
     }
     return fetchCampaignDetail(
       slug,
-      lang: app.language.code.value,
+      lang: _language,
       forceRefresh: forceRefresh,
     );
   }
@@ -89,19 +95,30 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
             child: PageContainer(
               verticalPadding: 0,
               horizontalPadding: 0,
-              child: CachedDataBuilder<CampaignDetail>(
-                cacheKey: campaignDetailCacheKey(
-                  widget.slug ?? '',
-                  app.language.code.value,
+              // Picking another language for the campaign, or for the app,
+              // loads the pages again in it.
+              child: ListenableBuilder(
+                listenable: Listenable.merge([
+                  app.campaigns.state,
+                  app.language.code,
+                ]),
+                builder: (context, _) => CachedDataBuilder<CampaignDetail>(
+                  cacheKey: campaignDetailCacheKey(
+                    widget.slug ?? '',
+                    _language,
+                  ),
+                  fetch: _load,
+                  keepPreviousWhileLoading: true,
+                  loading: (context) => const CampaignDetailsSkeleton(),
+                  error: (context, retry) => ErrorRetryView(
+                    message: l.couldNotLoadCampaignDetailsMessage,
+                    onRetry: retry,
+                  ),
+                  builder: (context, detail) => _DetailBody(
+                    detail: detail,
+                    fromWizard: widget.fromWizard,
+                  ),
                 ),
-                fetch: _load,
-                loading: (context) => const CampaignDetailsSkeleton(),
-                error: (context, retry) => ErrorRetryView(
-                  message: l.couldNotLoadCampaignDetailsMessage,
-                  onRetry: retry,
-                ),
-                builder: (context, detail) =>
-                    _DetailBody(detail: detail, fromWizard: widget.fromWizard),
               ),
             ),
           ),
@@ -213,7 +230,10 @@ class _DetailBodyState extends State<_DetailBody> {
           url: '${campaign.siteUrl}/contact',
         ),
         _ => switch (detail.customSection(key)) {
-          final custom? => _CustomCard(section: custom),
+          final custom? => _CustomCard(
+            section: custom,
+            siteUrl: campaign.siteUrl,
+          ),
           null => null,
         },
       };
@@ -240,12 +260,42 @@ class _DetailBodyState extends State<_DetailBody> {
             style: AppTypography.bodyMedium,
             textAlign: TextAlign.center,
           ),
+          if (between.next case NextStepPraying(:final campaign))
+            HyphenatedText(
+              l.betweenStillPraying(campaign),
+              style: AppTypography.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+          if (NextStepButton.hasButton(between.next) || between.hasGuide)
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.md,
+              children: [
+                if (between.next case final step?
+                    when NextStepButton.hasButton(step))
+                  NextStepButton(step: step, siteSlug: campaign.siteSlug),
+                if (between.hasGuide)
+                  ActionButton(
+                    label: l.betweenGuide,
+                    color: ActionButtonColor.secondary,
+                    isOutlined: true,
+                    onPressed: () => context.push(
+                      '/campaigns/${campaign.slug}/pray',
+                      extra: {
+                        'name': campaign.name,
+                        'date': ?campaign.startDate,
+                      },
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
       SectionCard.titled(
         title: l.betweenResults,
         children: [
-          if (campaign.progress?.percent case final percent?)
+          if (campaign.shownPercent case final percent?)
             GoalProgressBar(percent: percent, label: l.goalPercent(percent)),
           HyphenatedText(
             l.nCommitments(between.commitments),
@@ -442,15 +492,16 @@ class _GoalCard extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTypography.titleMedium,
         ),
-        if (c.progress?.percent case final percent?)
+        if (c.shownPercent case final percent?)
           GoalProgressBar(percent: percent, label: l.goalPercent(percent)),
-        HyphenatedText(
-          l.nPeopleCommitted(c.peopleCommitted),
-          textAlign: TextAlign.center,
-          style: AppTypography.bodyMedium,
-        ),
+        if (c.showPeopleCount)
+          HyphenatedText(
+            l.nPeopleCommitted(c.peopleCommitted),
+            textAlign: TextAlign.center,
+            style: AppTypography.bodyMedium,
+          ),
         if (detail.signedUp case final signedUp?
-            when signedUp > 0 && c.startDate != null)
+            when c.showPeopleCount && signedUp > 0 && c.startDate != null)
           HyphenatedText(
             l.signedUpSince(
               signedUp,
@@ -686,9 +737,12 @@ class _LinkCard extends StatelessWidget {
 }
 
 class _CustomCard extends StatelessWidget {
-  const _CustomCard({required this.section});
+  const _CustomCard({required this.section, this.siteUrl});
 
   final CustomSection section;
+
+  /// The site's address, the page the video player sees itself in.
+  final String? siteUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -705,6 +759,8 @@ class _CustomCard extends StatelessWidget {
               semanticLabel: section.heading,
             ),
           ),
+        if (section.video case final video?)
+          VideoEmbed(video: video, baseUrl: siteUrl),
         _Html(section.html),
         if (section.buttonUrl case final url? when url.isNotEmpty)
           Center(

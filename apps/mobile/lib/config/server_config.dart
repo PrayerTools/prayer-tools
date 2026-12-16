@@ -25,8 +25,7 @@ const String buildBaseHost = String.fromEnvironment(
 /// The base host that selects the bundled sample data instead of a server.
 const String sampleBaseHost = 'sample';
 
-/// Where the app's server is: the API on `api.<base>` and each site on
-/// `<slug>.<base>`.
+/// Where the app's server is: the API on `api.<base>`.
 class ServerConfig {
   const ServerConfig(this.baseHost);
 
@@ -50,11 +49,6 @@ class ServerConfig {
   /// [path] on the API host, such as `/v1/directory`.
   Uri api(String path, [Map<String, String>? query]) =>
       _uri('api.$_host', path, query);
-
-  /// [path] on [siteSlug]'s own host, such as `/api/view`. A site with a
-  /// custom domain answers there with a redirect to that domain.
-  Uri site(String siteSlug, String path, [Map<String, String>? query]) =>
-      _uri('$siteSlug.$_host', path, query);
 
   /// [path] on the platform host itself, such as `/my`.
   Uri platform(String path) => _uri(_host, path, null);

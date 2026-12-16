@@ -31,6 +31,8 @@ import '../misc/app_icon.dart';
 import '../misc/cached_data_builder.dart';
 import '../misc/error_retry_view.dart';
 import 'praying_now_banner.dart';
+import 'praying_as_group.dart';
+import 'prayer_timer.dart';
 import 'prayer_content_skeleton.dart';
 import '../nav/sheet_page.dart';
 import 'campaign_not_started_view.dart';
@@ -41,6 +43,10 @@ import 'prayer_thank_you_modal.dart';
 import '../misc/hyphenated_text.dart';
 
 const _minimumDurationInSeconds = 5;
+
+/// Space under the page so the prayer timer, which floats over its end,
+/// never covers the last button.
+const double _timerClearance = 72;
 
 /// How often a running session re-reports itself, and for how long. The server
 /// treats a session's most recent report as its "last seen" time, so these pings
@@ -115,6 +121,10 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   bool _amenFired = false;
   bool _sessionActive = false;
 
+  /// How many prayed together in this session, when the person said so
+  /// before the Amen; it goes with the Amen.
+  int? _groupSize;
+
   /// Whether the day on show has a prayer: a day without one is no day
   /// prayed.
   bool _hasPrayer = false;
@@ -151,6 +161,13 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
 
   /// The campaign as the list last loaded it; null until it has.
   Campaign? get _campaign => knownCampaign(widget.slug);
+
+  /// How long the person's prayer time for this campaign is, for the timer.
+  int? get _prayerTimeMinutes => app.prayerTimes
+      .forCampaign(widget.slug)
+      .map((t) => t.durationMin)
+      .nonNulls
+      .firstOrNull;
 
   /// Read a day at a time from the person's own start, not by the calendar.
   bool get _personal => app.content.isPersonal(widget.slug);
@@ -301,6 +318,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     // than creating several.
     _sessionId = app.prayer.newSessionId();
     _amenFired = false;
+    _groupSize = null;
     _sessionActive = true;
     _scheduleSessionPings();
     // Refresh the praying-now count on every session start. This is the only
@@ -384,9 +402,15 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
   Future<void> _recordAmen(String slug, {bool explicit = false}) async {
     final openedAt = _openedAt;
     final sessionId = _sessionId;
+    final groupSize = _groupSize;
     if (openedAt == null || sessionId == null) return;
     final seconds = DateTime.now().difference(openedAt).inSeconds;
-    if (!explicit && seconds <= _minimumDurationInSeconds) return;
+    // A group's count is a prayer however short the session.
+    if (!explicit &&
+        groupSize == null &&
+        seconds <= _minimumDurationInSeconds) {
+      return;
+    }
     final day = _dayOf(slug);
     await app.prayer.amen(
       campaignKey: slug,
@@ -395,6 +419,7 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
       language: app.content.languageFor(slug),
       openedAt: openedAt,
       seconds: seconds,
+      groupSize: groupSize,
     );
     if (_hasPrayer) await app.content.prayed(slug, day);
   }
@@ -546,6 +571,21 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
           );
   }
 
+  /// "Praying as a group?": held for the Amen, or added to the session
+  /// already recorded.
+  Future<void> _onGroup(int count) async {
+    final sessionId = _sessionId;
+    if (!_amenFired) {
+      _groupSize = count;
+    } else if (sessionId != null) {
+      await app.prayer.addGroup(
+        campaignKey: widget.slug,
+        sessionId: sessionId,
+        count: count,
+      );
+    }
+  }
+
   Future<void> _onAmen() async {
     if (_submitting || _amenFired) return;
     final openedAt = _openedAt;
@@ -614,34 +654,55 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
             // headings); this keeps every block its own accessibility stop.
             // The Column stretches so the full-bleed colour bands fill the
             // width.
-            child: SingleChildScrollView(
-              controller: _scroll,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.header case final header?)
-                    ColoredBox(color: context.palette.surface, child: header),
-                  // One builder for every group and day: a change swaps the
-                  // prayer in place — the old one stays up until the new one
-                  // is here, then only the blocks that differ fade over —
-                  // under a header and date bar that never rebuild for it.
-                  // Only the very first load shows the skeleton.
-                  CachedDataBuilder<PrayerContentResponse>(
-                    cacheKey: cacheKey,
-                    keepPreviousWhileLoading: true,
-                    fadeDuration: const Duration(milliseconds: 220),
-                    fetch: _load,
-                    loading: (context) => const PrayerContentSkeleton(),
-                    error: (context, retry) => PageContainer(
-                      child: ErrorRetryView(
-                        message: l10n.couldNotLoadPrayerContent,
-                        onRetry: retry,
+            child: Stack(
+              children: [
+                SingleChildScrollView(
+                  controller: _scroll,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (widget.header case final header?)
+                        ColoredBox(
+                          color: context.palette.surface,
+                          child: header,
+                        ),
+                      // One builder for every group and day: a change swaps the
+                      // prayer in place — the old one stays up until the new one
+                      // is here, then only the blocks that differ fade over —
+                      // under a header and date bar that never rebuild for it.
+                      // Only the very first load shows the skeleton.
+                      CachedDataBuilder<PrayerContentResponse>(
+                        cacheKey: cacheKey,
+                        keepPreviousWhileLoading: true,
+                        fadeDuration: const Duration(milliseconds: 220),
+                        fetch: _load,
+                        loading: (context) => const PrayerContentSkeleton(),
+                        error: (context, retry) => PageContainer(
+                          child: ErrorRetryView(
+                            message: l10n.couldNotLoadPrayerContent,
+                            onRetry: retry,
+                          ),
+                        ),
+                        builder: (context, data) => _prayer(l10n, data),
                       ),
-                    ),
-                    builder: (context, data) => _prayer(l10n, data),
+                      // Room for the timer over the end of the page.
+                      const SizedBox(height: _timerClearance),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                if (_campaign case final campaign?)
+                  PositionedDirectional(
+                    end: AppSpacing.md,
+                    bottom: AppSpacing.md,
+                    child: PrayerTimer(
+                      key: ValueKey(widget.slug),
+                      siteSlug: campaign.siteSlug,
+                      campaignName: campaign.name,
+                      minutes: _prayerTimeMinutes,
+                      lengths: campaign.durationOptions,
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
@@ -718,6 +779,8 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
                   onPressed: _submitting ? null : _onAmen,
                   color: ActionButtonColor.secondary,
                 ),
+                const SizedBox(height: AppSpacing.lg),
+                PrayingAsGroup(key: ValueKey(_sessionId), onSend: _onGroup),
               ],
             ),
           ),

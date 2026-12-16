@@ -50,6 +50,29 @@ AndroidScheduleMode _scheduleMode({required bool canExact}) => canExact
     ? AndroidScheduleMode.exactAllowWhileIdle
     : AndroidScheduleMode.inexactAllowWhileIdle;
 
+/// The prayer timer's end, on its own channels: one with sound and one
+/// without, since an Android channel's sound can't change once made.
+const String _timerChannelId = 'prayer_timer';
+const String _timerSilentChannelId = 'prayer_timer_silent';
+const String _timerChannelName = 'Prayer timer';
+const String _timerChannelDescription = 'When the prayer timer ends.';
+
+NotificationDetails _timerDetails({required bool sound}) => NotificationDetails(
+  android: AndroidNotificationDetails(
+    sound ? _timerChannelId : _timerSilentChannelId,
+    _timerChannelName,
+    channelDescription: _timerChannelDescription,
+    importance: Importance.high,
+    priority: Priority.high,
+    playSound: sound,
+  ),
+  iOS: DarwinNotificationDetails(
+    presentAlert: true,
+    presentBanner: true,
+    presentSound: sound,
+  ),
+);
+
 final FlutterLocalNotificationsPlugin _plugin =
     FlutterLocalNotificationsPlugin();
 
@@ -181,6 +204,20 @@ Future<void> initRemindersNotifications() async {
       importance: Importance.high,
     ),
   );
+  for (final (id, sound) in [
+    (_timerChannelId, true),
+    (_timerSilentChannelId, false),
+  ]) {
+    await android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        id,
+        _timerChannelName,
+        description: _timerChannelDescription,
+        importance: Importance.high,
+        playSound: sound,
+      ),
+    );
+  }
 
   // iOS bridge: the AppDelegate forwards notification taps here (see the doc on
   // [_notificationTapChannel]). Seed the same notifier the shell listens to, so
@@ -430,12 +467,20 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   _scheduled = scheduled;
 
   final now = DateTime.now();
+  // cancelAll took the prayer timer's end too.
+  final timer = _timerEnd;
+  if (timer != null && timer.at.isAfter(now)) {
+    await _scheduleTimerEnd(timer);
+  } else {
+    _timerEnd = null;
+  }
   final renewals = _renewalNotices(all, now);
   final upcoming = upcomingReminders(
     all,
     isOpen: (key) => app.campaigns.value.bySlug(key)?.isOpen ?? false,
     now: now,
-    limit: maxPendingNotifications - renewals.length,
+    limit:
+        maxPendingNotifications - renewals.length - (_timerEnd == null ? 0 : 1),
   );
   if (upcoming.isEmpty && renewals.isEmpty) return;
 
@@ -493,6 +538,52 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
       reportError(e, s, reason: 'renewal notice schedule failed');
     }
   }
+}
+
+/// The prayer timer's end, while it runs: [title] is the campaign's name.
+typedef TimerEnd = ({DateTime at, String title, String body, bool sound});
+
+/// The running prayer timer's notification, kept so a reminder reschedule,
+/// which cancels every notification, can put it back.
+TimerEnd? _timerEnd;
+
+/// The prayer timer's notification id, apart from the reminders' (which
+/// count up from [_firstReminderId]) and the debug test's.
+const int _timerNotificationId = 0x7ffffffe;
+
+/// Tells the person when the prayer timer ends, with or without [TimerEnd.sound],
+/// even when the phone is locked. Tapping it opens the Pray tab. Replaces
+/// any earlier timer's.
+Future<void> scheduleTimerEnd(TimerEnd end) async {
+  if (!_initialized) await initRemindersNotifications();
+  _timerEnd = end;
+  await _scheduleTimerEnd(end);
+}
+
+Future<void> _scheduleTimerEnd(TimerEnd end) async {
+  try {
+    final canExact = await exactAlarmsAuthorized();
+    await _plugin.zonedSchedule(
+      id: _timerNotificationId,
+      title: end.title,
+      body: end.body,
+      scheduledDate: tz.TZDateTime.from(end.at, tz.local),
+      notificationDetails: _timerDetails(sound: end.sound),
+      androidScheduleMode: _scheduleMode(canExact: canExact),
+      payload: 'pray',
+    );
+  } catch (e, s) {
+    reportError(e, s, reason: 'prayer timer notification failed');
+  }
+}
+
+/// Takes back the prayer timer's notification: the timer was paused,
+/// changed or left.
+Future<void> cancelTimerEnd() async {
+  if (_timerEnd == null) return;
+  _timerEnd = null;
+  if (!_initialized) return;
+  await _plugin.cancel(id: _timerNotificationId);
 }
 
 /// A notification payload that opens Home, where the campaign after it

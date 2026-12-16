@@ -161,6 +161,46 @@ class AppStringsEs extends AppStrings {
   String get amen => 'Amén';
 
   @override
+  String get timerStart => 'Iniciar el temporizador de oración';
+
+  @override
+  String get timerPause => 'Pausar el temporizador de oración';
+
+  @override
+  String get timerRestart => 'Volver a iniciar el temporizador de oración';
+
+  @override
+  String get timerLength => 'Elige cuánto tiempo orar';
+
+  @override
+  String get timerDone => 'Listo';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get timerSound => 'Sonido al terminar el tiempo';
+
+  @override
+  String get timerNotificationBody => 'Tu tiempo de oración ha terminado.';
+
+  @override
+  String get groupQuestion => '¿Oran en grupo? Dinos cuántos son';
+
+  @override
+  String get groupCount =>
+      '¿Cuántas personas oraron juntas (incluyéndote a ti)?';
+
+  @override
+  String get groupSubmit => 'Enviar';
+
+  @override
+  String get groupThanks =>
+      '¡Gracias! Las oraciones de tu grupo quedaron registradas.';
+
+  @override
   String get noCampaignSelected => 'Elige una campaña para empezar a orar.';
 
   @override
@@ -806,6 +846,22 @@ class AppStringsEs extends AppStrings {
   String get betweenEnded => 'Esta campaña ha terminado.';
 
   @override
+  String get betweenCtaDefault => 'Continuar';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Sigue orando con $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Sigues orando con $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Leer la guía de oración';
+
+  @override
   String get betweenResults => 'Resultados finales';
 
   @override
@@ -991,6 +1047,55 @@ class AppStringsEs extends AppStrings {
   @override
   String get signOutFailed =>
       'No se pudo cerrar sesión. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get downloadMyData => 'Descargar mis datos';
+
+  @override
+  String get downloadMyDataFailed =>
+      'No se pudieron descargar tus datos. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get deleteMyAccount => 'Eliminar mi cuenta';
+
+  @override
+  String get deleteAccountConfirmTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Esto elimina tus horarios de oración, tu historial de oración y tus datos de todas las campañas, y también tu cuenta. No se puede deshacer.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Se eliminarán tus datos de oración, pero tu cuenta se mantiene porque eres responsable de $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Se eliminarán tus datos de oración, pero tu cuenta se mantiene porque también la usas para iniciar sesión en la aplicación de administración de Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'No se pudo eliminar tu cuenta. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get accountDeleted => 'Tus datos han sido eliminados.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Tus datos de oración se han eliminado. Tu cuenta se mantiene porque eres operador de Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Tus datos de oración se han eliminado. Tu cuenta se mantiene porque estás en el equipo de una campaña. Puedes eliminarla desde la página de tu cuenta en la aplicación de administración.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Tus datos de oración se han eliminado. Tu cuenta se mantiene porque inicias sesión con ella en la aplicación de administración con una contraseña o con Apple. Puedes eliminarla desde la página de tu cuenta en la aplicación de administración.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Tus datos de oración se han eliminado. Tu cuenta se mantiene porque los registros que creaste en el equipo de una campaña todavía hacen referencia a ella.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {
