@@ -94,6 +94,8 @@ export default defineEventHandler(async (event) => {
   }
 
   if (kind.kind === 'platform') {
+    // The app's link files for every `*.<base>` host are read from here.
+    if (pathname === '/.well-known/apple-app-site-association' || pathname === '/.well-known/assetlinks.json') return
     // My prayer's confirm buttons must not be clickable from inside another site's frame.
     setResponseHeader(event, 'content-security-policy', "frame-ancestors 'none'")
     // With PT_MARKETING_URL set, the marketing site owns "/"; otherwise the landing view renders.

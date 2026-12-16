@@ -1,6 +1,6 @@
-// Google / Apple sign-in in the app. A phone starts on an anonymous account
+// Google / Apple and email sign-in in the app. A phone starts on an anonymous account
 // (`POST /v1/devices`); signing in moves everything on it into the account
-// the identity belongs to, and the phone acts for that account from then on.
+// the identity or address belongs to, and the phone acts for that account from then on.
 //
 // One site per transaction: the phone's subscriptions are found in person
 // scope and each is moved inside its own site's org.
@@ -8,8 +8,9 @@ import { sql } from 'kysely'
 import type { Db, Tx } from './db/scope'
 import { withOrg, withPerson } from './db/scope'
 import type { Account, IdentityProfile } from './accounts'
-import { accountByEmail, accountById, accountForIdentity, linkContactToAccount } from './accounts'
-import { upsertContact } from './crm'
+import { accountByEmail, accountById, accountForIdentity, ensureAccount, linkContactToAccount, markAccountVerified } from './accounts'
+import { appNotifySites } from './notify-requests'
+import { normalizeEmail, upsertContact } from './crm'
 
 // Why a sign-in was turned down, as `POST /v1/devices/me/identity` says it:
 // - `signed_in_elsewhere`: the phone already acts for another account. What
@@ -38,6 +39,27 @@ export async function appSignIn(db: Db, deviceUserId: string, provider: 'google'
   return { account, refused: null }
 }
 
+// Signs the phone in with an address it just proved with an emailed code
+// (`takeAppEmailCode`): the address's account, made when there is none, takes
+// in the phone's anonymous one. Unlike a provider login, the code proves the
+// person holds the address now, as My prayer's emailed link does, so an
+// account with admin access needs no second confirmation; the phone only gets
+// its prayer side. A phone already signed in to another account is refused.
+export async function appEmailSignIn(db: Db, deviceUserId: string, email: string, language: string | null): Promise<AppSignIn> {
+  if (await emailSignInRefused(db, deviceUserId, email)) return { account: null, refused: 'signed_in_elsewhere' }
+  const { id } = await ensureAccount(db, email, language)
+  await markAccountVerified(db, id)
+  const account = (await accountById(db, id))!
+  await joinAppAccount(db, deviceUserId, account)
+  return { account, refused: null }
+}
+
+// True when the phone is already signed in with another address.
+export async function emailSignInRefused(db: Db, deviceUserId: string, email: string): Promise<boolean> {
+  const device = await accountById(db, deviceUserId)
+  return !!device?.email && normalizeEmail(device.email).normalized !== normalizeEmail(email).normalized
+}
+
 // The account `accountForIdentity` would find for this identity, found
 // without writing: the one it is linked to, else the one with its address.
 // Null when it would make a new account.
@@ -53,8 +75,8 @@ async function identityOwner(db: Db, provider: 'google' | 'apple', profile: Iden
 }
 
 // Moves the phone's anonymous account `fromUserId` into `account`: its app
-// subscriptions with their prayer times, prayers and totals, and its
-// devices. Where `account` already has an app subscription on a site (from
+// subscriptions with their prayer times, prayers and totals, its requests to
+// hear when a campaign runs again, and its devices. Where `account` already has an app subscription on a site (from
 // another phone), the phone's prayer times and totals join that one. The
 // account's own web subscriptions stay as they are. The anonymous account is
 // then deleted. Does nothing when the phone already acts for `account`, or
@@ -70,16 +92,33 @@ export async function joinAppAccount(db: Db, fromUserId: string, account: Accoun
   const from = await db.selectFrom('users').select(['id', 'email']).where('id', '=', fromUserId).executeTakeFirst()
   if (!from || from.email) return
   await moveAppSubscriptions(db, fromUserId, account)
+  await moveNotifyRequests(db, fromUserId, account.id)
   await db.updateTable('pt_user_device').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
   // A site the phone joined while the first pass ran, before the device
   // acted for the account.
   await moveAppSubscriptions(db, fromUserId, account)
+  await moveNotifyRequests(db, fromUserId, account.id)
   await withPerson(db, fromUserId, tx => tx
     .deleteFrom('users')
     .where('id', '=', fromUserId)
     .where('email', 'is', null)
     .where(eb => eb.not(eb.exists(eb.selectFrom('pt_subscription').select('id').where('user_id', '=', fromUserId))))
     .execute())
+}
+
+// The phone's requests to hear when a campaign runs again, one site at a
+// time. One the account is already waiting on is dropped.
+async function moveNotifyRequests(db: Db, fromUserId: string, toUserId: string): Promise<void> {
+  for (const orgId of await withPerson(db, fromUserId, tx => appNotifySites(tx, fromUserId))) {
+    await withOrg(db, orgId, async (tx) => {
+      await sql`
+        DELETE FROM pt_app_notify_request f
+        WHERE f.user_id = ${fromUserId} AND f.notified_at IS NULL
+          AND EXISTS (SELECT 1 FROM pt_app_notify_request t WHERE t.user_id = ${toUserId} AND t.campaign_id = f.campaign_id AND t.notified_at IS NULL)
+      `.execute(tx)
+      await tx.updateTable('pt_app_notify_request').set({ user_id: toUserId }).where('user_id', '=', fromUserId).execute()
+    })
+  }
 }
 
 // Each of `fromUserId`'s subscriptions into `account`, one site at a time.

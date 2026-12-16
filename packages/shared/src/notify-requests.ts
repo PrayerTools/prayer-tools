@@ -3,6 +3,7 @@
 // account, and only for the address that confirmed it, while that is still
 // the contact's primary email; the worker then tells them once, when the next
 // run in the campaign's series is published. Runs inside the site's org.
+import { sql } from 'kysely'
 import type { Tx } from './db/scope'
 import type { CampaignRow } from './subscriptions'
 import { linkContactToAccount, type Account } from './accounts'
@@ -144,6 +145,52 @@ export async function requestNotifyAsAccount(tx: Tx, input: {
   return await requestNotifyConfirmed(tx, { contactId: contact.contactId, campaignId: input.campaign.id, language: input.language, email: account.email }, now)
 }
 
+// The app's "Notify me": the phone's account `userId` hears by push once the
+// next run is published, with no address needed. 'closed' when the campaign's
+// page offers no request form.
+export async function requestNotifyInApp(tx: Tx, input: {
+  site: { status: string }
+  campaign: CampaignRow
+  userId: string
+  language: string
+}, now = new Date()): Promise<'closed' | 'confirmed' | 'already'> {
+  if (!(await notifyOffer(tx, input.site, input.campaign, now)).form) return 'closed'
+  const added = await tx.insertInto('pt_app_notify_request')
+    .values({ user_id: input.userId, campaign_id: input.campaign.id, language: input.language })
+    .onConflict(oc => oc.columns(['user_id', 'campaign_id']).where('notified_at', 'is', null).doNothing())
+    .returning('id')
+    .executeTakeFirst()
+  return added ? 'confirmed' : 'already'
+}
+
+// The sites the account has app requests on, answered or not. Runs in person scope.
+export async function appNotifySites(tx: Tx, userId: string): Promise<string[]> {
+  const rows = await tx.selectFrom('pt_app_notify_request').select('org_id').distinct().where('user_id', '=', userId).execute()
+  return rows.map(r => r.org_id)
+}
+
+// The app requests still waiting on this site, and whether the account hears
+// by email too.
+export async function appNotifyWaiting(tx: Tx, userId: string): Promise<{ campaign: string, email: boolean }[]> {
+  const rows = await tx
+    .selectFrom('pt_app_notify_request as a')
+    .innerJoin('pt_campaign as k', 'k.id', 'a.campaign_id')
+    .select(['k.slug', appAlsoByEmail(tx).as('email')])
+    .where('a.user_id', '=', userId)
+    .where('a.notified_at', 'is', null)
+    .execute()
+  return rows.map(r => ({ campaign: r.slug, email: !!r.email }))
+}
+
+// Whether the account of app request `a` also waits, confirmed, by email.
+function appAlsoByEmail(tx: Tx) {
+  return sql<boolean>`EXISTS (${countedRequests(tx)
+    .innerJoin('records_entries as r', 'r.id', 'n.contact_id')
+    .select('n.id')
+    .where('r.user_id', '=', sql<string>`a.user_id`)
+    .where('n.campaign_id', '=', sql<string>`a.campaign_id`)})`
+}
+
 // Uses up a confirm link: the request counts for the address the link was
 // mailed to, that address is verified and gets the site-updates consent,
 // recorded with `capture`. Returns the campaign asked on, or null for an
@@ -193,11 +240,21 @@ export async function notifyOffer(tx: Tx, site: { status: string }, campaign: Ca
   return { form: !running, running }
 }
 
-// Requests that count and are not yet answered, counted by the campaign asked on.
+// People waiting to hear, counted by the campaign asked on: email requests
+// that count and app requests, once for someone who made both.
 export async function waitingCounts(tx: Tx): Promise<Map<string, number>> {
-  const rows = await countedRequests(tx)
+  const emails = await countedRequests(tx)
     .select(['n.campaign_id', eb => eb.fn.countAll<string>().as('n')])
     .groupBy('n.campaign_id')
     .execute()
-  return new Map(rows.map(r => [r.campaign_id, Number(r.n)]))
+  const apps = await tx
+    .selectFrom('pt_app_notify_request as a')
+    .select(['a.campaign_id', eb => eb.fn.countAll<string>().as('n')])
+    .where('a.notified_at', 'is', null)
+    .where(eb => eb.not(appAlsoByEmail(tx)))
+    .groupBy('a.campaign_id')
+    .execute()
+  const out = new Map<string, number>()
+  for (const r of [...emails, ...apps]) out.set(r.campaign_id, (out.get(r.campaign_id) ?? 0) + Number(r.n))
+  return out
 }

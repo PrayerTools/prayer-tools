@@ -77,7 +77,7 @@ export interface PtUserDeviceTable {
   last_seen_at: Timestamp
 }
 
-export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo' | 'identity_link' | 'feedback'
+export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo' | 'identity_link' | 'feedback' | 'app_email'
 
 export interface PtAuthCodeTable {
   id: Generated<string>
@@ -87,12 +87,14 @@ export interface PtAuthCodeTable {
   // handoff: the host the code may be redeemed on.
   host: string | null
   // email_change: the new address; email_undo: the address to go back to;
-  // identity_link: the address the link was mailed to.
+  // identity_link, app_email: the address the link or code was mailed to.
   email: string | null
   // identity_link: the Google / Apple identity the code links to the account.
   provider: string | null
   subject: string | null
   return_to: string | null
+  // app_email: how many wrong codes were tried.
+  attempts: Generated<number>
   // handoff: when the person signed in, carried to the session it starts.
   authenticated_at: NullableTimestamp
   expires_at: Timestamp
@@ -654,6 +656,18 @@ export interface PtNotifyRequestTable {
   notified_campaign_id: string | null
 }
 
+// The same request made in the app, by the phone's account, answered by a push.
+export interface PtAppNotifyRequestTable {
+  id: Generated<string>
+  org_id: Generated<string>
+  user_id: string
+  campaign_id: string
+  language: string
+  created_at: Timestamp
+  notified_at: NullableTimestamp
+  notified_campaign_id: string | null
+}
+
 // An inbox conversation a site team member sent to Prayer.Tools; one open
 // request per conversation.
 export interface PtHelpRequestTable {
@@ -841,6 +855,7 @@ export interface PtTables {
   pt_checkin: PtCheckinTable
   pt_signup_request: PtSignupRequestTable
   pt_notify_request: PtNotifyRequestTable
+  pt_app_notify_request: PtAppNotifyRequestTable
   pt_help_request: PtHelpRequestTable
   pt_email_log: PtEmailLogTable
   pt_prayer_session: PtPrayerSessionTable

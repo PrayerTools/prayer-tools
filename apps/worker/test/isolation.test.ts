@@ -25,7 +25,7 @@ const GLOBAL_ORG_TABLES = new Set([
 const ACTIVE_ORG = `(org_id = (NULLIF(current_setting('app.current_org'::text, true), ''::text))::uuid)`
 const CURRENT_USER = `(owner_user_id = (NULLIF(current_setting('app.current_user'::text, true), ''::text))::uuid)`
 // The public server's person scope (`withPerson`) reads a person's own rows across sites.
-const PERSON_READ_TABLES = ['pt_commitment', 'pt_person_total', 'pt_subscription']
+const PERSON_READ_TABLES = ['pt_app_notify_request', 'pt_commitment', 'pt_person_total', 'pt_subscription']
 
 // A personal item shared through its `<table>_shares` table: the owner reads
 // and writes, people it is shared with read it, editors update it, and no

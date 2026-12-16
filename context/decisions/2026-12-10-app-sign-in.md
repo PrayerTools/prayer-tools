@@ -25,7 +25,7 @@
 - Replacing the phone's data with the account's, or asking each time.
 - The web's sign-in in an in-app browser with a deep link back: no native sheet (which Apple expects), and a cookie hand-off to manage.
 - Moving the phone's prayer times into the account's email subscription: the app manages only its app subscription, and those times would start getting email reminders.
-- The web's confirm-by-email step for admin accounts in the app: it would make sign-in depend on the magic-link card.
+- The web's confirm-by-email step for admin accounts in the app: it would make sign-in depend on the magic-link card. (Email sign-in came later, by code: [2026-12-16](2026-12-16-app-email-codes-and-run-notices.md).)
 - Signing admin accounts in at prayer level without linking the identity (this record's first version): the review of PR 79 pointed out that the phone still received the account's personal data on the strength of the provider's email alone.
 - Switching a signed-in phone to the other account, or merging the two: left to the sign-out card.
 

@@ -5,9 +5,11 @@ import { addDays, todayIn } from '@prayertools/shared/dates'
 import { suppress } from '@prayertools/shared/email/suppression'
 import { ptMarketingHost, WAITING_AUDIENCE_PREFIX } from '@prayertools/shared/marketing-host'
 import { campaignById } from '@prayertools/shared/campaigns'
-import { accountById, type Account } from '@prayertools/shared/accounts'
-import { confirmNotify, nextRun, notifyOffer, reissueNotifyTokens, requestNotify, requestNotifyAsAccount, unconfirmedRequestCount, waitingCounts } from '@prayertools/shared/notify-requests'
+import { accountById, createAnonymousAccount, type Account } from '@prayertools/shared/accounts'
+import { confirmNotify, nextRun, notifyOffer, reissueNotifyTokens, requestNotify, requestNotifyAsAccount, requestNotifyInApp, appNotifyWaiting, unconfirmedRequestCount, waitingCounts } from '@prayertools/shared/notify-requests'
+import { hashToken, randomToken } from '@prayertools/shared/tokens'
 import { announceRunsAgain } from '../src/daily/runs-again'
+import type { PushMessage } from '../src/push'
 import { cleanup, closeEnv, createCampaign, createSite, mailsTo, testCtx, testEmail, testEnv, type TestEnv } from './helpers'
 
 let env: TestEnv
@@ -441,5 +443,82 @@ describe('notify me when signed in', () => {
     expect(await askAsAccount(orgId, running, account)).toBe('closed')
     expect(await askAsAccount(orgId, first, account)).toBe('closed')
     expect(await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_notify_request').select('id').execute())).toEqual([])
+  })
+})
+
+describe('notify me from the app', () => {
+  // A phone as `POST /v1/devices` registers it, with a push id unless null.
+  async function phone(pushId: string | null): Promise<string> {
+    const userId = await createAnonymousAccount(env.admin)
+    env.users.push(userId)
+    await env.admin.insertInto('pt_user_device').values({ user_id: userId, credential_hash: hashToken(randomToken(32)), push_id: pushId }).execute()
+    return userId
+  }
+
+  async function ask(orgId: string, campaignId: string, userId: string) {
+    return await withOrg(env.app, orgId, async (tx) => {
+      const site = await tx.selectFrom('pt_site').select('status').executeTakeFirstOrThrow()
+      const campaign = (await campaignById(tx, campaignId))!
+      return await requestNotifyInApp(tx, { site, campaign, userId, language: 'en' })
+    })
+  }
+
+  const relaunch = (orgId: string, first: string) =>
+    createCampaign(env, orgId, { name: 'Lent 2027', relaunchOf: first, startDate: addDays(today, 10), endDate: addDays(today, 40) })
+
+  it('pushes once when the next run opens, and leaves a phone without pushes waiting', async () => {
+    const { orgId, slug } = await createSite(env)
+    const first = await endedCampaign(orgId)
+    const user = await phone('push-1')
+    const silent = await phone(null)
+    expect(await ask(orgId, first, user)).toBe('confirmed')
+    expect(await ask(orgId, first, user)).toBe('already')
+    expect(await ask(orgId, first, silent)).toBe('confirmed')
+    expect((await withOrg(env.app, orgId, tx => waitingCounts(tx))).get(first)).toBe(2)
+
+    expect(await withOrg(env.app, orgId, tx => appNotifyWaiting(tx, user))).toMatchObject([{ email: false }])
+    const pushes: PushMessage[] = []
+    const ctx = testCtx(env, { push: async (m) => { pushes.push(m) } })
+    await announceRunsAgain(ctx, ctx.log)
+    expect(pushes).toHaveLength(0)
+    const next = await relaunch(orgId, first)
+    expect(await ask(orgId, first, user)).toBe('closed')
+    expect(await announceRunsAgain(ctx, ctx.log)).toMatchObject({ pushed: 1, push_failed: 0 })
+    expect(pushes).toHaveLength(1)
+    expect(pushes[0]).toMatchObject({ pushIds: ['push-1'], heading: 'Lent 2027 is running again', data: { kind: 'runs_again', campaign: next, site_slug: slug } })
+    await announceRunsAgain(ctx, ctx.log)
+    expect(pushes).toHaveLength(1)
+    expect((await withOrg(env.app, orgId, tx => waitingCounts(tx))).get(first)).toBe(1)
+  })
+
+  it('tries again after a push that failed', async () => {
+    const { orgId } = await createSite(env)
+    const first = await endedCampaign(orgId)
+    await ask(orgId, first, await phone('push-2'))
+    await relaunch(orgId, first)
+    const down = testCtx(env, { push: async () => { throw new Error('down') } })
+    expect(await announceRunsAgain(down, down.log)).toMatchObject({ pushed: 0, push_failed: 1 })
+    const up = testCtx(env, { push: async () => {} })
+    expect(await announceRunsAgain(up, up.log)).toMatchObject({ pushed: 1 })
+  })
+
+  it('tells someone who also asked by email both ways, and counts them once', async () => {
+    const { orgId } = await createSite(env)
+    const first = await endedCampaign(orgId)
+    const user = await phone('push-3')
+    const email = testEmail(env, 'both')
+    await env.admin.updateTable('users').set({ email, verified: true }).where('id', '=', user).execute()
+    await ask(orgId, first, user)
+    await withOrg(env.app, orgId, async (tx) => {
+      const site = await tx.selectFrom('pt_site').select('status').executeTakeFirstOrThrow()
+      const account = (await accountById(tx, user))!
+      await requestNotifyAsAccount(tx, { site, campaign: (await campaignById(tx, first))!, account, language: 'en', consent: { wording: { key: 'between.notify_title' }, surface: 'app_notify', source: 'app' } })
+      expect((await waitingCounts(tx)).get(first)).toBe(1)
+      expect(await appNotifyWaiting(tx, user)).toMatchObject([{ email: true }])
+    })
+    await relaunch(orgId, first)
+    const ctx = testCtx(env, { push: async () => {} })
+    expect(await announceRunsAgain(ctx, ctx.log)).toMatchObject({ sent: 1, pushed: 1 })
+    expect(mailsTo(ctx.mails, email)).toHaveLength(1)
   })
 })

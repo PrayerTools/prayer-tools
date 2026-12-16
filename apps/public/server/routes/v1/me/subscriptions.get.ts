@@ -1,8 +1,10 @@
 // The device person's subscriptions across sites, with each campaign's
 // status so the app can stop reminders for ended campaigns or inactive
 // subscriptions, and the campaigns behind them with what they prayed in
-// each. Listed in person scope; site details read per org.
+// each. Also the ended campaigns they asked to hear about when they run
+// again. Listed in person scope; site details read per org.
 import { withOrg, withPerson } from '@prayertools/shared/db/scope'
+import { appNotifySites, appNotifyWaiting } from '@prayertools/shared/notify-requests'
 import { siteSettings } from '@prayertools/shared/site'
 import { useDb } from '../../../utils/db'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
@@ -50,5 +52,11 @@ export default defineEventHandler(async (event) => {
       }
     }))
   }
-  return { subscriptions: out }
+  const waiting = []
+  for (const orgId of await withPerson(useDb(), device.userId, tx => appNotifySites(tx, device.userId))) {
+    const org = await useDb().selectFrom('orgs').select(['slug', 'suspended_at']).where('id', '=', orgId).executeTakeFirst()
+    if (!org || org.suspended_at) continue
+    for (const w of await withOrg(useDb(), orgId, tx => appNotifyWaiting(tx, device.userId))) waiting.push({ site: org.slug, ...w })
+  }
+  return { subscriptions: out, waiting_to_hear: waiting }
 })

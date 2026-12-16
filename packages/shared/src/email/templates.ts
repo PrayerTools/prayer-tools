@@ -565,6 +565,21 @@ export function myPrayerEmail(lang: string, url: string, hours: number, minutes?
   }
 }
 
+// The code that proves an address typed into the app. The code leads the
+// subject, so a notification shows it without opening the email.
+export function appEmailCodeEmail(lang: string, code: string, minutes: number): Rendered {
+  const ctx: SiteMailContext = {
+    orgId: '', slug: '', siteName: 'Prayer.Tools', siteUrl: platformOrigin(), color: '#2f6f5e', textOnColor: '#ffffff',
+    logoUrl: null, fromName: 'Prayer.Tools', fromLocal: 'my', replyTo: null, signature: {}, defaultLanguage: 'en'
+  }
+  const bodyText = emailT(lang, 'app_code.body', { minutes })
+  return {
+    subject: emailT(lang, 'app_code.subject', { code }),
+    html: layout(ctx, lang, `<p dir="ltr" style="margin:0 0 16px;font-size:32px;font-weight:700;letter-spacing:6px;text-align:center;">${escapeHtml(code)}</p>${paragraph(bodyText)}`, { reason: bodyText, hideMy: true }),
+    text: `${code}\n\n${bodyText}`
+  }
+}
+
 // Confirms a new address for the person's account; a platform email like
 // the My prayer link.
 // To the current address when a change to another one is asked for.

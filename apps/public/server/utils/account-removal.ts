@@ -1,7 +1,8 @@
 // "Download my data" and "Delete my data everywhere" for one account, as My
 // prayer on the web and the app's Settings offer them. One site per
 // transaction; the account itself goes last, unless it is still in use.
-import { withOrg } from '@prayertools/shared/db/scope'
+import { withOrg, withPerson } from '@prayertools/shared/db/scope'
+import { appNotifySites } from '@prayertools/shared/notify-requests'
 import { deleteSubscriptionData, personData } from '@prayertools/shared/subscriptions'
 import { deleteChannelIfUnused, withdrawNewsForRemoval } from '@prayertools/shared/crm'
 import { accountById, accountUse, deleteAccountOnRequest, type AccountKeptReason } from '@prayertools/shared/accounts'
@@ -17,7 +18,16 @@ export async function accountExport(userId: string) {
     const org = await useDb().selectFrom('orgs').select(['name', 'slug']).where('id', '=', s.org_id).executeTakeFirst()
     sites.push({ site: org?.name ?? null, ...(await withOrg(useDb(), s.org_id, tx => personData(tx, s.id))) })
   }
-  return { email: person?.email ?? null, name: person?.display_name || null, since: person?.created ?? null, sites }
+  const notify = []
+  for (const orgId of await withPerson(useDb(), userId, tx => appNotifySites(tx, userId))) {
+    notify.push(...await withOrg(useDb(), orgId, tx => tx
+      .selectFrom('pt_app_notify_request as a')
+      .innerJoin('pt_campaign as k', 'k.id', 'a.campaign_id')
+      .select(['k.name as campaign', 'a.created_at as asked', 'a.notified_at as told'])
+      .where('a.user_id', '=', userId)
+      .execute()))
+  }
+  return { email: person?.email ?? null, name: person?.display_name || null, since: person?.created ?? null, sites, notify_when_runs_again: notify }
 }
 
 // The names of the sites the person is on the team of (a champion's).
@@ -48,11 +58,16 @@ export async function accountDeletionPreview(userId: string): Promise<{ keeps: A
 // [beforeAccount] runs just before the account goes (ending the web session,
 // or removing the account's phones).
 export async function deleteAccountData(userId: string, surface: string, beforeAccount?: () => Promise<unknown>): Promise<{ deleted: true } | { deleted: false, reason: AccountKeptReason }> {
-  const orgIds = await accountSiteIds(userId)
+  const notifySites = await withPerson(useDb(), userId, tx => appNotifySites(tx, userId))
+  // A request to hear by email makes a contact on a site without a subscription there.
+  const orgIds = new Set([...await accountSiteIds(userId), ...notifySites])
   const account = await accountById(useDb(), userId)
   await withdrawNewsForAccountRemoval(userId, account?.email ?? null, { surface, source: 'account_deleted' })
   for (const s of await personSubscriptions(userId)) {
     await withOrg(useDb(), s.org_id, tx => deleteSubscriptionData(tx, s.id))
+  }
+  for (const orgId of notifySites) {
+    await withOrg(useDb(), orgId, tx => tx.deleteFrom('pt_app_notify_request').where('user_id', '=', userId).execute())
   }
   // Contacts without a subscription here (the staff org's News from Prayer.Tools).
   for (const orgId of orgIds) {
