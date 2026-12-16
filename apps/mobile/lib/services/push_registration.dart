@@ -16,9 +16,9 @@ bool _started = false;
 
 Future<String> _appId() async {
   try {
-    final json =
-        jsonDecode(await rootBundle.loadString(_configAsset))
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      await rootBundle.loadString(_configAsset),
+    ) as Map<String, dynamic>;
     final key = isProductionBuild ? 'production' : 'testing';
     return (json[key] as String? ?? '').trim();
   } catch (_) {
@@ -38,13 +38,16 @@ Future<void> startPushNotifications() async {
   if (appId.isEmpty) return;
   _started = true;
   try {
-    OneSignal.initialize(appId);
+    final started = OneSignal.initialize(appId);
     OneSignal.User.pushSubscription.addObserver(
       (state) => app.setPushId(state.current.id),
     );
     OneSignal.Notifications.addClickListener(
       (_) => reminderTapPayload.value = openHomePayload,
     );
+    // The subscription id is null until this finishes, even on a phone that
+    // subscribed on an earlier launch.
+    await started;
     await app.setPushId(OneSignal.User.pushSubscription.id);
   } catch (e, s) {
     reportError(e, s, reason: 'push notifications failed to start');
