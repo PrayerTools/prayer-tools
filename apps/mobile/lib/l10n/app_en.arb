@@ -23,6 +23,22 @@
   "signInIntro": "Sign in to keep your campaigns and prayers on every phone, and on prayer.tools.",
   "signInWithGoogle": "Sign in with Google",
   "signInWithApple": "Sign in with Apple",
+  "signInWithEmail": "Sign in with email",
+  "signIn": "Sign in",
+  "emailAddress": "Email address",
+  "emailSendCode": "Send me a code",
+  "emailCodeSent": "We sent a 6-digit code to {email}. Enter it here.",
+  "@emailCodeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailCodeLabel": "6-digit code",
+  "emailCodeWrong": "That code is wrong or has expired. Check it, or ask for a new one.",
+  "emailCodeTooMany": "Too many tries. Please wait a while and try again.",
+  "emailUseAnother": "Send a new code or use another email",
   "signInNamedNote": "Campaigns you follow will see your name and email.",
   "signedInAs": "Signed in as {email}",
   "@signedInAs": {
@@ -764,6 +780,30 @@
   },
   "betweenNotifyTitle": "Notify me when this campaign runs again",
   "betweenNotifyButton": "Notify me",
+  "notifyAsked": "We'll send a notification to this phone when it runs again.",
+  "notifyAskedEmail": "We'll send you a notification and an email when it runs again.",
+  "notifyAddEmail": "Email me too",
+  "notifyEmailNote": "We'll also email {email}, and {site} may send you its updates.",
+  "@notifyEmailNote": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyEmailIntro": "We'll email you when this campaign runs again, and {site} may send you its updates. Your email also signs you in, so your campaigns and prayers are kept.",
+  "@notifyEmailIntro": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyOffline": "Could not send your request. Check your connection and try again.",
+  "notifyFailed": "Your request could not be sent. Please try again later.",
   "nCommitments": "{count, plural, =1{1 person prayed} other{{count} people prayed}}",
   "@nCommitments": {
     "placeholders": {

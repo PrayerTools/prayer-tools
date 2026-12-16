@@ -59,6 +59,36 @@ class AppStringsTh extends AppStrings {
   String get signInWithApple => 'ลงชื่อเข้าใช้ด้วย Apple';
 
   @override
+  String get signInWithEmail => 'เข้าสู่ระบบด้วยอีเมล';
+
+  @override
+  String get signIn => 'เข้าสู่ระบบ';
+
+  @override
+  String get emailAddress => 'อีเมล';
+
+  @override
+  String get emailSendCode => 'ส่งรหัสให้ฉัน';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'เราส่งรหัส 6 หลักไปที่ $email แล้ว กรอกรหัสที่นี่';
+  }
+
+  @override
+  String get emailCodeLabel => 'รหัส 6 หลัก';
+
+  @override
+  String get emailCodeWrong =>
+      'รหัสไม่ถูกต้องหรือหมดอายุแล้ว โปรดตรวจสอบหรือขอรหัสใหม่';
+
+  @override
+  String get emailCodeTooMany => 'ลองหลายครั้งเกินไป โปรดรอสักครู่แล้วลองใหม่';
+
+  @override
+  String get emailUseAnother => 'ส่งรหัสใหม่หรือใช้อีเมลอื่น';
+
+  @override
   String get signInNamedNote => 'แคมเปญที่คุณติดตามจะเห็นชื่อและอีเมลของคุณ';
 
   @override
@@ -987,6 +1017,34 @@ class AppStringsTh extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'แจ้งให้ฉันทราบ';
+
+  @override
+  String get notifyAsked =>
+      'เราจะส่งการแจ้งเตือนมาที่โทรศัพท์นี้เมื่อแคมเปญจัดขึ้นอีกครั้ง';
+
+  @override
+  String get notifyAskedEmail =>
+      'เราจะส่งการแจ้งเตือนและอีเมลให้คุณเมื่อแคมเปญจัดขึ้นอีกครั้ง';
+
+  @override
+  String get notifyAddEmail => 'ส่งอีเมลให้ฉันด้วย';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'เราจะส่งอีเมลไปที่ $email ด้วย และ $site อาจส่งข่าวสารให้คุณ';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'เราจะส่งอีเมลเมื่อแคมเปญนี้จัดขึ้นอีกครั้ง และ $site อาจส่งข่าวสารให้คุณ อีเมลนี้ยังใช้เข้าสู่ระบบ เพื่อเก็บแคมเปญและคำอธิษฐานของคุณไว้';
+  }
+
+  @override
+  String get notifyOffline =>
+      'ส่งคำขอไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองใหม่';
+
+  @override
+  String get notifyFailed => 'ส่งคำขอไม่ได้ โปรดลองใหม่ภายหลัง';
 
   @override
   String nCommitments(num count) {

@@ -59,6 +59,38 @@ class AppStringsNl extends AppStrings {
   String get signInWithApple => 'Inloggen met Apple';
 
   @override
+  String get signInWithEmail => 'Inloggen met e-mail';
+
+  @override
+  String get signIn => 'Inloggen';
+
+  @override
+  String get emailAddress => 'E-mailadres';
+
+  @override
+  String get emailSendCode => 'Stuur mij een code';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'We hebben een code van 6 cijfers gestuurd naar $email. Voer die hier in.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Code van 6 cijfers';
+
+  @override
+  String get emailCodeWrong =>
+      'Die code is onjuist of verlopen. Controleer hem of vraag een nieuwe aan.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Te veel pogingen. Wacht even en probeer het opnieuw.';
+
+  @override
+  String get emailUseAnother =>
+      'Nieuwe code sturen of ander e-mailadres gebruiken';
+
+  @override
   String get signInNamedNote =>
       'Campagnes die u volgt, zien uw naam en e-mailadres.';
 
@@ -994,6 +1026,35 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Houd mij op de hoogte';
+
+  @override
+  String get notifyAsked =>
+      'We sturen een melding naar deze telefoon wanneer de campagne opnieuw begint.';
+
+  @override
+  String get notifyAskedEmail =>
+      'We sturen u een melding en een e-mail wanneer de campagne opnieuw begint.';
+
+  @override
+  String get notifyAddEmail => 'Mail mij ook';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'We mailen ook naar $email, en $site mag u nieuws sturen.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'We mailen u wanneer deze campagne opnieuw begint, en $site mag u nieuws sturen. Met uw e-mailadres logt u ook in, zodat uw campagnes en gebeden bewaard blijven.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Uw verzoek kon niet worden verzonden. Controleer uw verbinding en probeer het opnieuw.';
+
+  @override
+  String get notifyFailed =>
+      'Uw verzoek kon niet worden verzonden. Probeer het later opnieuw.';
 
   @override
   String nCommitments(num count) {

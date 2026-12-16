@@ -59,6 +59,37 @@ class AppStringsHi extends AppStrings {
   String get signInWithApple => 'Apple से साइन इन करें';
 
   @override
+  String get signInWithEmail => 'ईमेल से साइन इन करें';
+
+  @override
+  String get signIn => 'साइन इन करें';
+
+  @override
+  String get emailAddress => 'ईमेल पता';
+
+  @override
+  String get emailSendCode => 'मुझे कोड भेजें';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'हमने $email पर 6 अंकों का कोड भेजा है। उसे यहाँ डालें।';
+  }
+
+  @override
+  String get emailCodeLabel => '6 अंकों का कोड';
+
+  @override
+  String get emailCodeWrong =>
+      'यह कोड गलत है या इसका समय खत्म हो गया है। इसे जाँचें या नया कोड माँगें।';
+
+  @override
+  String get emailCodeTooMany =>
+      'बहुत ज़्यादा कोशिशें हुईं। थोड़ी देर रुककर फिर कोशिश करें।';
+
+  @override
+  String get emailUseAnother => 'नया कोड भेजें या दूसरा ईमेल इस्तेमाल करें';
+
+  @override
   String get signInNamedNote =>
       'आप जिन अभियानों को फ़ॉलो करते हैं, वे आपका नाम और ईमेल देखेंगे।';
 
@@ -993,6 +1024,35 @@ class AppStringsHi extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'मुझे सूचित करें';
+
+  @override
+  String get notifyAsked =>
+      'यह अभियान फिर से चलेगा तो हम इस फ़ोन पर सूचना भेजेंगे।';
+
+  @override
+  String get notifyAskedEmail =>
+      'यह अभियान फिर से चलेगा तो हम आपको सूचना और ईमेल भेजेंगे।';
+
+  @override
+  String get notifyAddEmail => 'मुझे ईमेल भी करें';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'हम $email पर भी लिखेंगे, और $site आपको अपने समाचार भेज सकता है।';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'यह अभियान फिर से चलेगा तो हम आपको ईमेल करेंगे, और $site आपको अपने समाचार भेज सकता है। आपका ईमेल आपको साइन इन भी करता है, ताकि आपके अभियान और प्रार्थनाएँ सुरक्षित रहें।';
+  }
+
+  @override
+  String get notifyOffline =>
+      'आपका अनुरोध नहीं भेजा जा सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get notifyFailed =>
+      'आपका अनुरोध नहीं भेजा जा सका। कृपया बाद में फिर कोशिश करें।';
 
   @override
   String nCommitments(num count) {

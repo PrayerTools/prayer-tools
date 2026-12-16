@@ -59,6 +59,37 @@ class AppStringsPt extends AppStrings {
   String get signInWithApple => 'Iniciar sessão com a Apple';
 
   @override
+  String get signInWithEmail => 'Entrar com e-mail';
+
+  @override
+  String get signIn => 'Entrar';
+
+  @override
+  String get emailAddress => 'Endereço de e-mail';
+
+  @override
+  String get emailSendCode => 'Enviar um código';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Enviamos um código de 6 dígitos para $email. Digite-o aqui.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Código de 6 dígitos';
+
+  @override
+  String get emailCodeWrong =>
+      'Esse código está errado ou expirou. Confira-o ou peça um novo.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Muitas tentativas. Espere um pouco e tente de novo.';
+
+  @override
+  String get emailUseAnother => 'Enviar novo código ou usar outro e-mail';
+
+  @override
   String get signInNamedNote =>
       'As campanhas que você segue verão seu nome e seu e-mail.';
 
@@ -993,6 +1024,35 @@ class AppStringsPt extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Avise-me';
+
+  @override
+  String get notifyAsked =>
+      'Enviaremos uma notificação para este telefone quando ela acontecer de novo.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Enviaremos uma notificação e um e-mail quando ela acontecer de novo.';
+
+  @override
+  String get notifyAddEmail => 'Avisar também por e-mail';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Também escreveremos para $email, e $site poderá enviar suas novidades.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Escreveremos quando esta campanha acontecer de novo, e $site poderá enviar suas novidades. Seu e-mail também faz seu login, para guardar suas campanhas e orações.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Não foi possível enviar seu pedido. Verifique sua conexão e tente de novo.';
+
+  @override
+  String get notifyFailed =>
+      'Não foi possível enviar seu pedido. Tente de novo mais tarde.';
 
   @override
   String nCommitments(num count) {

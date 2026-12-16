@@ -59,6 +59,38 @@ class AppStringsNe extends AppStrings {
   String get signInWithApple => 'Apple मार्फत साइन इन गर्नुहोस्';
 
   @override
+  String get signInWithEmail => 'इमेलबाट साइन इन गर्नुहोस्';
+
+  @override
+  String get signIn => 'साइन इन गर्नुहोस्';
+
+  @override
+  String get emailAddress => 'इमेल ठेगाना';
+
+  @override
+  String get emailSendCode => 'मलाई कोड पठाउनुहोस्';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'हामीले $email मा ६ अङ्कको कोड पठायौं। यहाँ हाल्नुहोस्।';
+  }
+
+  @override
+  String get emailCodeLabel => '६ अङ्कको कोड';
+
+  @override
+  String get emailCodeWrong =>
+      'यो कोड गलत छ वा यसको म्याद सकिएको छ। जाँच्नुहोस् वा नयाँ माग्नुहोस्।';
+
+  @override
+  String get emailCodeTooMany =>
+      'धेरै पटक प्रयास भयो। केही बेर पर्खेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get emailUseAnother =>
+      'नयाँ कोड पठाउनुहोस् वा अर्को इमेल प्रयोग गर्नुहोस्';
+
+  @override
   String get signInNamedNote =>
       'तपाईंले पछ्याउने अभियानहरूले तपाईंको नाम र इमेल देख्नेछन्।';
 
@@ -995,6 +1027,35 @@ class AppStringsNe extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'मलाई जानकारी दिनुहोस्';
+
+  @override
+  String get notifyAsked =>
+      'यो अभियान फेरि चल्दा हामी यस फोनमा सूचना पठाउनेछौं।';
+
+  @override
+  String get notifyAskedEmail =>
+      'यो अभियान फेरि चल्दा हामी तपाईंलाई सूचना र इमेल पठाउनेछौं।';
+
+  @override
+  String get notifyAddEmail => 'मलाई इमेल पनि गर्नुहोस्';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'हामी $email मा पनि लेख्नेछौं, र $site ले तपाईंलाई आफ्ना समाचार पठाउन सक्छ।';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'यो अभियान फेरि चल्दा हामी तपाईंलाई इमेल गर्नेछौं, र $site ले तपाईंलाई आफ्ना समाचार पठाउन सक्छ। तपाईंको इमेलले तपाईंलाई साइन इन पनि गराउँछ, ताकि तपाईंका अभियान र प्रार्थनाहरू सुरक्षित रहून्।';
+  }
+
+  @override
+  String get notifyOffline =>
+      'तपाईंको अनुरोध पठाउन सकिएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get notifyFailed =>
+      'तपाईंको अनुरोध पठाउन सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।';
 
   @override
   String nCommitments(num count) {

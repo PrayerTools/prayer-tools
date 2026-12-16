@@ -59,6 +59,38 @@ class AppStringsFr extends AppStrings {
   String get signInWithApple => 'Se connecter avec Apple';
 
   @override
+  String get signInWithEmail => 'Se connecter par e-mail';
+
+  @override
+  String get signIn => 'Se connecter';
+
+  @override
+  String get emailAddress => 'Adresse e-mail';
+
+  @override
+  String get emailSendCode => 'M’envoyer un code';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Nous avons envoyé un code à 6 chiffres à $email. Saisissez-le ici.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Code à 6 chiffres';
+
+  @override
+  String get emailCodeWrong =>
+      'Ce code est incorrect ou a expiré. Vérifiez-le ou demandez-en un nouveau.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Trop de tentatives. Patientez un peu, puis réessayez.';
+
+  @override
+  String get emailUseAnother =>
+      'Envoyer un nouveau code ou utiliser un autre e-mail';
+
+  @override
   String get signInNamedNote =>
       'Les campagnes que vous suivez verront votre nom et votre e-mail.';
 
@@ -1000,6 +1032,35 @@ class AppStringsFr extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Me prévenir';
+
+  @override
+  String get notifyAsked =>
+      'Nous enverrons une notification sur ce téléphone lorsqu’elle reprendra.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Nous vous enverrons une notification et un e-mail lorsqu’elle reprendra.';
+
+  @override
+  String get notifyAddEmail => 'Me prévenir aussi par e-mail';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Nous écrirons aussi à $email, et $site pourra vous envoyer ses nouvelles.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Nous vous écrirons lorsque cette campagne reprendra, et $site pourra vous envoyer ses nouvelles. Votre e-mail vous connecte aussi, pour conserver vos campagnes et vos prières.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Impossible d’envoyer votre demande. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get notifyFailed =>
+      'Votre demande n’a pas pu être envoyée. Réessayez plus tard.';
 
   @override
   String nCommitments(num count) {

@@ -6,6 +6,7 @@ import 'identity.dart';
 import 'outbox.dart';
 import 'past_campaigns.dart';
 import 'prayer_times.dart';
+import 'run_notices.dart';
 import 'subscribed_campaigns.dart';
 
 /// How a [SyncArea.pull] went, for a screen that reports it.
@@ -45,6 +46,7 @@ class SyncArea {
     required this._campaigns,
     required this._prayerTimes,
     required this._past,
+    required this._runNotices,
   }) {
     _outbox.onSiteGone = _siteGone;
     _outbox.onCredentialRejected = _replayAll;
@@ -57,6 +59,7 @@ class SyncArea {
   final SubscribedCampaignsArea _campaigns;
   final PrayerTimesArea _prayerTimes;
   final PastCampaignsArea _past;
+  final RunNoticesArea _runNotices;
 
   bool _pulling = false;
 
@@ -104,6 +107,9 @@ class SyncArea {
     }
     await _lostSites(listed);
     await _past.replace(past);
+    if (body['waiting_to_hear'] case final List<dynamic> waiting) {
+      await _runNotices.replace(waiting);
+    }
   }
 
   Future<void> _mergeSite(

@@ -35,6 +35,20 @@ int? dayNumberFor(Campaign campaign, DateTime date) {
   };
 }
 
+/// The first date of [campaign]'s day [day], the reverse of [dayNumberFor];
+/// null when its days aren't dates.
+DateTime? dateOfDay(Campaign campaign, int day) {
+  final start = campaign.startDate;
+  if (campaign.personalStart || start == null || day < 1) return null;
+  if (campaign.cadence != 'monthly') {
+    final days = (day - 1) * (campaign.cadence == 'weekly' ? 7 : 1);
+    return DateTime.utc(start.year, start.month, start.day + days);
+  }
+  // Past the end of a short month, the date runs into the next one, where
+  // [dayNumberFor] counts it too.
+  return DateTime.utc(start.year, start.month + day - 1, start.day);
+}
+
 /// [d]'s calendar date, as a local midnight: what the date bar steps through.
 DateTime localDate(DateTime d) => DateTime(d.year, d.month, d.day);
 

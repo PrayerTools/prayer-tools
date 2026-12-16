@@ -59,6 +59,37 @@ class AppStringsEn extends AppStrings {
   String get signInWithApple => 'Sign in with Apple';
 
   @override
+  String get signInWithEmail => 'Sign in with email';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get emailAddress => 'Email address';
+
+  @override
+  String get emailSendCode => 'Send me a code';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'We sent a 6-digit code to $email. Enter it here.';
+  }
+
+  @override
+  String get emailCodeLabel => '6-digit code';
+
+  @override
+  String get emailCodeWrong =>
+      'That code is wrong or has expired. Check it, or ask for a new one.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Too many tries. Please wait a while and try again.';
+
+  @override
+  String get emailUseAnother => 'Send a new code or use another email';
+
+  @override
   String get signInNamedNote =>
       'Campaigns you follow will see your name and email.';
 
@@ -990,6 +1021,35 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Notify me';
+
+  @override
+  String get notifyAsked =>
+      'We\'ll send a notification to this phone when it runs again.';
+
+  @override
+  String get notifyAskedEmail =>
+      'We\'ll send you a notification and an email when it runs again.';
+
+  @override
+  String get notifyAddEmail => 'Email me too';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'We\'ll also email $email, and $site may send you its updates.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'We\'ll email you when this campaign runs again, and $site may send you its updates. Your email also signs you in, so your campaigns and prayers are kept.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Could not send your request. Check your connection and try again.';
+
+  @override
+  String get notifyFailed =>
+      'Your request could not be sent. Please try again later.';
 
   @override
   String nCommitments(num count) {

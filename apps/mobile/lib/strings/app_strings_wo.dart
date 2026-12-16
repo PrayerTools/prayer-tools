@@ -59,6 +59,37 @@ class AppStringsWo extends AppStrings {
   String get signInWithApple => 'Dugg ak Apple';
 
   @override
+  String get signInWithEmail => 'Duggal ak imeel';
+
+  @override
+  String get signIn => 'Duggal';
+
+  @override
+  String get emailAddress => 'Adres imeel';
+
+  @override
+  String get emailSendCode => 'Yónnee ma kod';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Yónnee nañu kod bu am 6 siifar ci $email. Bindal ko fii.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Kod bu am 6 siifar';
+
+  @override
+  String get emailCodeWrong =>
+      'Kod bi baaxul walla àppam jeex na. Seetaatal ko walla nga laaj beneen.';
+
+  @override
+  String get emailCodeTooMany => 'Jéem nga lu bare. Xaaral tuuti nga jéemaat.';
+
+  @override
+  String get emailUseAnother =>
+      'Yónnee beneen kod walla jëfandikoo beneen imeel';
+
+  @override
   String get signInNamedNote =>
       'Kampaañ yi ngay topp dinañu gis sa tur ak sa email.';
 
@@ -988,6 +1019,34 @@ class AppStringsWo extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Yëgal ma';
+
+  @override
+  String get notifyAsked =>
+      'Dinanu yónnee yégle ci telefon bii bu kàmpaañ bi amaatee.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Dinanu la yónnee yégle ak imeel bu kàmpaañ bi amaatee.';
+
+  @override
+  String get notifyAddEmail => 'Yónnee ma imeel itam';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Dinanu bind itam $email, te $site mën na la yónnee ay xibaaram.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Dinanu la bind bu kàmpaañ bii amaatee, te $site mën na la yónnee ay xibaaram. Sa imeel dina la dugal itam, ngir say kàmpaañ ak say ñaan des.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Mënuñu yónnee sa laaj. Seetal sa konneksioŋ te jéemaat.';
+
+  @override
+  String get notifyFailed => 'Mënuñu yónnee sa laaj. Jéemaatal ci kanam.';
 
   @override
   String nCommitments(num count) {

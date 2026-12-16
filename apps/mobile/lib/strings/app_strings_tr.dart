@@ -59,6 +59,37 @@ class AppStringsTr extends AppStrings {
   String get signInWithApple => 'Apple ile giriş yap';
 
   @override
+  String get signInWithEmail => 'E-posta ile giriş yap';
+
+  @override
+  String get signIn => 'Giriş yap';
+
+  @override
+  String get emailAddress => 'E-posta adresi';
+
+  @override
+  String get emailSendCode => 'Bana kod gönder';
+
+  @override
+  String emailCodeSent(String email) {
+    return '$email adresine 6 haneli bir kod gönderdik. Buraya girin.';
+  }
+
+  @override
+  String get emailCodeLabel => '6 haneli kod';
+
+  @override
+  String get emailCodeWrong =>
+      'Bu kod yanlış veya süresi dolmuş. Kontrol edin ya da yeni bir kod isteyin.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Çok fazla deneme. Biraz bekleyip yeniden deneyin.';
+
+  @override
+  String get emailUseAnother => 'Yeni kod gönder veya başka e-posta kullan';
+
+  @override
   String get signInNamedNote =>
       'Takip ettiğiniz kampanyalar adınızı ve e-posta adresinizi görecek.';
 
@@ -993,6 +1024,35 @@ class AppStringsTr extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Bana haber verin';
+
+  @override
+  String get notifyAsked =>
+      'Yeniden başladığında bu telefona bildirim göndereceğiz.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Yeniden başladığında size bildirim ve e-posta göndereceğiz.';
+
+  @override
+  String get notifyAddEmail => 'E-posta ile de haber ver';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '$email adresine de yazacağız; $site size haberlerini gönderebilir.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Bu kampanya yeniden başladığında size yazacağız; $site size haberlerini gönderebilir. E-postanızla giriş de yapmış olursunuz; böylece kampanyalarınız ve dualarınız korunur.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'İsteğiniz gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get notifyFailed =>
+      'İsteğiniz gönderilemedi. Lütfen daha sonra yeniden deneyin.';
 
   @override
   String nCommitments(num count) {

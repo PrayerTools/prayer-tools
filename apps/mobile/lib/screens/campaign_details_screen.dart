@@ -37,6 +37,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../theme/campaign_theme.dart';
+import '../components/cards/notify_card.dart';
 import '../components/cards/section_card.dart';
 import '../components/misc/video_embed.dart';
 import '../components/buttons/next_step_button.dart';
@@ -326,13 +327,8 @@ class _DetailBodyState extends State<_DetailBody> {
             ),
           ],
         )
-      else if (between.notify && campaign.siteUrl != null)
-        _LinkCard(
-          title: l.betweenNotifyTitle,
-          label: l.betweenNotifyButton,
-          icon: Icons.notifications_outlined,
-          url: '${campaign.siteUrl}/${campaign.campaignSlug}/notify',
-        ),
+      else if (between.notify)
+        NotifyCard(campaign: campaign),
     ];
   }
 

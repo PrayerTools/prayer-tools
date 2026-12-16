@@ -59,6 +59,36 @@ class AppStringsIt extends AppStrings {
   String get signInWithApple => 'Accedi con Apple';
 
   @override
+  String get signInWithEmail => 'Accedi con l’email';
+
+  @override
+  String get signIn => 'Accedi';
+
+  @override
+  String get emailAddress => 'Indirizzo email';
+
+  @override
+  String get emailSendCode => 'Inviami un codice';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Abbiamo inviato un codice di 6 cifre a $email. Inseriscilo qui.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Codice di 6 cifre';
+
+  @override
+  String get emailCodeWrong =>
+      'Il codice è errato o scaduto. Controllalo o chiedine uno nuovo.';
+
+  @override
+  String get emailCodeTooMany => 'Troppi tentativi. Attendi un po’ e riprova.';
+
+  @override
+  String get emailUseAnother => 'Invia un nuovo codice o usa un’altra email';
+
+  @override
   String get signInNamedNote =>
       'Le campagne che segui vedranno il tuo nome e la tua email.';
 
@@ -1000,6 +1030,35 @@ class AppStringsIt extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Avvisami';
+
+  @override
+  String get notifyAsked =>
+      'Invieremo una notifica a questo telefono quando ripartirà.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Ti invieremo una notifica e un’email quando ripartirà.';
+
+  @override
+  String get notifyAddEmail => 'Avvisami anche via email';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Scriveremo anche a $email, e $site potrà inviarti i suoi aggiornamenti.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Ti scriveremo quando questa campagna ripartirà, e $site potrà inviarti i suoi aggiornamenti. La tua email ti fa anche accedere, così conservi campagne e preghiere.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Impossibile inviare la richiesta. Controlla la connessione e riprova.';
+
+  @override
+  String get notifyFailed =>
+      'Impossibile inviare la richiesta. Riprova più tardi.';
 
   @override
   String nCommitments(num count) {

@@ -12,6 +12,13 @@ abstract interface class CampaignRepository {
   /// the site offers it. [slug] is the campaign's key (`<site>~<campaign>`).
   Future<CampaignDetail> detail(String slug, {required String language});
 
+  /// Site [site]'s campaign slugs, and the one its address shows, when any.
+  /// Throws an `ApiException` when there is no such site.
+  Future<({String? current, List<String> slugs})> siteCampaigns(
+    String site, {
+    required String language,
+  });
+
   /// Prayer.Tools' own links (`/v1/platform`), from the stored copy when
   /// the server can't be reached.
   Future<PlatformLinks> platform();
@@ -66,6 +73,17 @@ abstract interface class AccountRepository {
   /// token, moving this phone's account into the person's account. Returns
   /// the account (`intercessor_id`, `name`, `email`).
   Future<Map<String, dynamic>> signIn(Map<String, dynamic> body);
+
+  /// `POST /v1/devices/me/email`: mails a six-digit code to `email`.
+  Future<void> requestEmailCode(Map<String, dynamic> body);
+
+  /// `POST /v1/devices/me/email/confirm`: signs in with the emailed code, as
+  /// [signIn] does with a provider's token. Returns the account.
+  Future<Map<String, dynamic>> confirmEmailCode(Map<String, dynamic> body);
+
+  /// `POST /v1/sites/<site>/notify`: asks to hear when an ended campaign
+  /// runs again. Returns whether the account hears by `email` too.
+  Future<Map<String, dynamic>> notify(String site, Map<String, dynamic> body);
 
   /// `PUT /v1/sites/<site>/subscription`: joins the site or updates the
   /// subscription's language and time zone. Returns the subscription.

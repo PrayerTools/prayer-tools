@@ -59,6 +59,37 @@ class AppStringsKn extends AppStrings {
   String get signInWithApple => 'Apple ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ';
 
   @override
+  String get signInWithEmail => 'ಇಮೇಲ್ ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ';
+
+  @override
+  String get signIn => 'ಸೈನ್ ಇನ್ ಮಾಡಿ';
+
+  @override
+  String get emailAddress => 'ಇಮೇಲ್ ವಿಳಾಸ';
+
+  @override
+  String get emailSendCode => 'ನನಗೆ ಕೋಡ್ ಕಳುಹಿಸಿ';
+
+  @override
+  String emailCodeSent(String email) {
+    return '$email ಗೆ 6 ಅಂಕಿಗಳ ಕೋಡ್ ಕಳುಹಿಸಿದ್ದೇವೆ. ಅದನ್ನು ಇಲ್ಲಿ ನಮೂದಿಸಿ.';
+  }
+
+  @override
+  String get emailCodeLabel => '6 ಅಂಕಿಗಳ ಕೋಡ್';
+
+  @override
+  String get emailCodeWrong =>
+      'ಆ ಕೋಡ್ ತಪ್ಪಾಗಿದೆ ಅಥವಾ ಅವಧಿ ಮುಗಿದಿದೆ. ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಹೊಸದನ್ನು ಕೇಳಿ.';
+
+  @override
+  String get emailCodeTooMany =>
+      'ತುಂಬಾ ಪ್ರಯತ್ನಗಳಾಗಿವೆ. ಸ್ವಲ್ಪ ಸಮಯ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get emailUseAnother => 'ಹೊಸ ಕೋಡ್ ಕಳುಹಿಸಿ ಅಥವಾ ಬೇರೆ ಇಮೇಲ್ ಬಳಸಿ';
+
+  @override
   String get signInNamedNote =>
       'ನೀವು ಅನುಸರಿಸುವ ಅಭಿಯಾನಗಳು ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಇಮೇಲ್ ಅನ್ನು ನೋಡುತ್ತವೆ.';
 
@@ -995,6 +1026,35 @@ class AppStringsKn extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'ನನಗೆ ತಿಳಿಸಿ';
+
+  @override
+  String get notifyAsked =>
+      'ಇದು ಮತ್ತೆ ನಡೆದಾಗ ಈ ಫೋನ್‌ಗೆ ಅಧಿಸೂಚನೆ ಕಳುಹಿಸುತ್ತೇವೆ.';
+
+  @override
+  String get notifyAskedEmail =>
+      'ಇದು ಮತ್ತೆ ನಡೆದಾಗ ನಿಮಗೆ ಅಧಿಸೂಚನೆ ಮತ್ತು ಇಮೇಲ್ ಕಳುಹಿಸುತ್ತೇವೆ.';
+
+  @override
+  String get notifyAddEmail => 'ನನಗೆ ಇಮೇಲ್ ಸಹ ಮಾಡಿ';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '$email ಗೂ ಬರೆಯುತ್ತೇವೆ, ಮತ್ತು $site ನಿಮಗೆ ತನ್ನ ಸುದ್ದಿಗಳನ್ನು ಕಳುಹಿಸಬಹುದು.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'ಈ ಅಭಿಯಾನ ಮತ್ತೆ ನಡೆದಾಗ ನಿಮಗೆ ಇಮೇಲ್ ಮಾಡುತ್ತೇವೆ, ಮತ್ತು $site ನಿಮಗೆ ತನ್ನ ಸುದ್ದಿಗಳನ್ನು ಕಳುಹಿಸಬಹುದು. ನಿಮ್ಮ ಇಮೇಲ್ ನಿಮ್ಮನ್ನು ಸೈನ್ ಇನ್ ಸಹ ಮಾಡುತ್ತದೆ, ಇದರಿಂದ ನಿಮ್ಮ ಅಭಿಯಾನಗಳು ಮತ್ತು ಪ್ರಾರ್ಥನೆಗಳು ಉಳಿಯುತ್ತವೆ.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get notifyFailed =>
+      'ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String nCommitments(num count) {

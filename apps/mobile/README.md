@@ -166,10 +166,11 @@ so stack traces stay readable.
 ## Push notifications
 
 Prayer reminders are local notifications. The server's own pushes (a
-campaign's thank-you when it ends, champions' announcements) come through
+campaign's thank-you when it ends, the notice that one runs again,
+champions' announcements) come through
 OneSignal (`lib/services/push_registration.dart`): the app sends its push
 subscription id to the server (`PATCH /v1/devices/me`, `push_id`) and again
-whenever it changes, and a tap opens Home. It asks for no permission of its
+whenever it changes, and a tap opens Home, or the campaign that runs again. It asks for no permission of its
 own: the reminders' permission prompt covers it.
 
 The OneSignal app ids are in a git-ignored file, picked up by every build:
@@ -185,21 +186,39 @@ for Android in each OneSignal app.
 
 ## Deep links
 
+Links to a campaign site open the app on its campaign and prayer pages, in
+any language; every other page, and every emailed link, stays in the browser
+(`lib/services/site_links.dart`).
+
 | Link | Opens |
 | --- | --- |
-| `/app/<slug>` | Campaign details, or onboarding with the campaign preselected |
-| `/<slug>/prayer` and `/<slug>/prayer/<YYYY-MM-DD>` | That campaign's prayer |
+| `https://<site>.prayer.tools/[<lang>/][<campaign>]` | Campaign details, or onboarding with the campaign preselected. Without a campaign, the site's current one |
+| `https://<site>.prayer.tools/[<lang>/][<campaign>/]pray[/<day>]` | That campaign's prayer |
+| `https://go.prayer.tools/<site>/…` | The same, behind a short link or a printed QR code |
 
-They work with the `prayertools://` scheme straight away
-(`prayertools:///app/pray-for-tokyo`). `https://prayer.tools/...` links are
-set up (Android intent filters with `autoVerify`, iOS
-`applinks:prayer.tools`) but open the browser until the server serves:
+The app shares `https://<site>.prayer.tools/<campaign>`, also for a site with
+its own domain: an app can't claim champions' domains, and this address leads
+browsers there.
 
-- `https://prayer.tools/.well-known/apple-app-site-association`, listing
-  `BU8VZ68HN6.tools.prayer.app` for `/app/*`, `/*/prayer` and `/*/prayer/*`;
-- `https://prayer.tools/.well-known/assetlinks.json`, with package
-  `tools.prayer.app` and the release signing certificate's SHA-256
-  fingerprint.
+The same links work with the `prayertools://` scheme and the server's host
+(`prayertools://paris.localhost:3031/lent-2027`), which is how to try them on a
+simulator. So do the app's own routes, `prayertools:///app/<site>~<campaign>`
+and `prayertools:///<site>~<campaign>/prayer[/<YYYY-MM-DD>]`.
+
+The https links are claimed for `*.prayer.tools` and `go.prayer.tools` (and
+the same under the staging server, `v3.prayer.tools`) in
+`ios/Runner/Runner.entitlements` and the Android manifest. They open the
+browser until the public server has these set (`apps/public/.env.example`):
+
+- `PT_APPLE_APP_IDS`: `BU8VZ68HN6.tools.prayer.app`;
+- `PT_ANDROID_PACKAGE`: `tools.prayer.app`, and `PT_ANDROID_SHA256`: the
+  release signing certificate's SHA-256 fingerprint (Play App Signing's).
+
+Both systems read a wildcard's file from its root, so
+`https://prayer.tools/.well-known/apple-app-site-association` and
+`/.well-known/assetlinks.json` must reach the public server, and so must
+`go.prayer.tools`'s. Apple caches the file for about a day, and phones for up
+to a week.
 
 iOS builds are signed by team `BU8VZ68HN6` (automatic signing); the App ID
 has the Associated Domains capability.

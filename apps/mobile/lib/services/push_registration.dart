@@ -6,7 +6,9 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 import '../build_env.dart';
 import '../state/app_state.dart';
 import 'app_log.dart';
-import 'reminders_notifications.dart' show openHomePayload, reminderTapPayload;
+import '../models/campaign.dart' show campaignKey;
+import 'reminders_notifications.dart'
+    show campaignPayloadPrefix, openHomePayload, reminderTapPayload;
 
 /// This machine's OneSignal app ids, one per environment: git-ignored, like
 /// the Google sign-in config (see the README's Push notifications section).
@@ -27,10 +29,11 @@ Future<String> _appId() async {
 }
 
 /// Starts OneSignal, which delivers the server's push notifications (a
-/// campaign's thank-you when it ends, a champion's announcements); prayer
+/// campaign's thank-you when it ends, the notice that it runs again, a
+/// champion's announcements); prayer
 /// reminders stay local notifications. The phone's push subscription id goes
 /// to the server ([AppState.setPushId]) now and whenever it changes. A tap on
-/// one of these pushes opens Home. Nothing happens in a build without an app
+/// one of these pushes opens Home, or the campaign that runs again. Nothing happens in a build without an app
 /// id.
 Future<void> startPushNotifications() async {
   if (_started) return;
@@ -43,7 +46,9 @@ Future<void> startPushNotifications() async {
       (state) => app.setPushId(state.current.id),
     );
     OneSignal.Notifications.addClickListener(
-      (_) => reminderTapPayload.value = openHomePayload,
+      (event) => reminderTapPayload.value = pushTapPayload(
+        event.notification.additionalData,
+      ),
     );
     // The subscription id is null until this finishes, even on a phone that
     // subscribed on an earlier launch.
@@ -52,6 +57,18 @@ Future<void> startPushNotifications() async {
   } catch (e, s) {
     reportError(e, s, reason: 'push notifications failed to start');
   }
+}
+
+/// What a tap on a push with this [data] opens.
+String pushTapPayload(Map<String, dynamic>? data) {
+  if (data case {
+    'kind': 'runs_again',
+    'site_slug': final String site,
+    'campaign_slug': final String campaign,
+  }) {
+    return '$campaignPayloadPrefix${campaignKey(site, campaign)}';
+  }
+  return openHomePayload;
 }
 
 /// After the phone was reset (sign-out): its new anonymous account is told

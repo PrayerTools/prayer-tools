@@ -61,6 +61,37 @@ class AppStringsUk extends AppStrings {
   String get signInWithApple => 'Увійти з Apple';
 
   @override
+  String get signInWithEmail => 'Увійти за ел. поштою';
+
+  @override
+  String get signIn => 'Увійти';
+
+  @override
+  String get emailAddress => 'Адреса ел. пошти';
+
+  @override
+  String get emailSendCode => 'Надіслати код';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Ми надіслали код із 6 цифр на $email. Введіть його тут.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Код із 6 цифр';
+
+  @override
+  String get emailCodeWrong =>
+      'Код неправильний або застарів. Перевірте його або запросіть новий.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Забагато спроб. Зачекайте трохи й спробуйте знову.';
+
+  @override
+  String get emailUseAnother => 'Надіслати новий код або вказати іншу адресу';
+
+  @override
   String get signInNamedNote =>
       'Кампанії, на які ви підписані, бачитимуть ваше ім\'я та електронну адресу.';
 
@@ -1008,6 +1039,34 @@ class AppStringsUk extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Повідомити мене';
+
+  @override
+  String get notifyAsked =>
+      'Ми надішлемо сповіщення на цей телефон, коли кампанія відбудеться знову.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Ми надішлемо вам сповіщення й лист, коли кампанія відбудеться знову.';
+
+  @override
+  String get notifyAddEmail => 'Повідомити й поштою';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Ми також напишемо на $email, а $site зможе надсилати вам новини.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Ми напишемо вам, коли ця кампанія відбудеться знову, а $site зможе надсилати вам новини. За цією адресою ви також увійдете в обліковий запис, і ваші кампанії та молитви збережуться.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Не вдалося надіслати запит. Перевірте з’єднання та спробуйте знову.';
+
+  @override
+  String get notifyFailed => 'Не вдалося надіслати запит. Спробуйте пізніше.';
 
   @override
   String nCommitments(num count) {

@@ -59,6 +59,37 @@ class AppStringsVi extends AppStrings {
   String get signInWithApple => 'Đăng nhập bằng Apple';
 
   @override
+  String get signInWithEmail => 'Đăng nhập bằng email';
+
+  @override
+  String get signIn => 'Đăng nhập';
+
+  @override
+  String get emailAddress => 'Địa chỉ email';
+
+  @override
+  String get emailSendCode => 'Gửi mã cho tôi';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Chúng tôi đã gửi mã 6 chữ số đến $email. Hãy nhập mã tại đây.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Mã 6 chữ số';
+
+  @override
+  String get emailCodeWrong =>
+      'Mã này sai hoặc đã hết hạn. Hãy kiểm tra lại hoặc yêu cầu mã mới.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Quá nhiều lần thử. Hãy đợi một lát rồi thử lại.';
+
+  @override
+  String get emailUseAnother => 'Gửi mã mới hoặc dùng email khác';
+
+  @override
   String get signInNamedNote =>
       'Các chiến dịch bạn theo dõi sẽ thấy tên và email của bạn.';
 
@@ -995,6 +1026,35 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Báo cho tôi';
+
+  @override
+  String get notifyAsked =>
+      'Chúng tôi sẽ gửi thông báo đến điện thoại này khi chiến dịch diễn ra lần nữa.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Chúng tôi sẽ gửi cho bạn thông báo và email khi chiến dịch diễn ra lần nữa.';
+
+  @override
+  String get notifyAddEmail => 'Gửi cả email cho tôi';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Chúng tôi cũng sẽ gửi email đến $email, và $site có thể gửi tin tức cho bạn.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Chúng tôi sẽ gửi email khi chiến dịch này diễn ra lần nữa, và $site có thể gửi tin tức cho bạn. Email cũng giúp bạn đăng nhập để giữ lại các chiến dịch và lời cầu nguyện.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Không thể gửi yêu cầu của bạn. Hãy kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get notifyFailed =>
+      'Không thể gửi yêu cầu của bạn. Vui lòng thử lại sau.';
 
   @override
   String nCommitments(num count) {

@@ -16,9 +16,10 @@ import '../buttons/action_button.dart';
 import '../misc/action_modal.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/notice.dart';
+import 'email_sign_in_sheet.dart';
 
-/// Settings' Account section: who the person is signed in as, or Google and
-/// Apple sign-in. Signing in is optional; it keeps the person's campaigns
+/// Settings' Account section: who the person is signed in as, or Google,
+/// Apple and email sign-in. Signing in is optional; it keeps the person's campaigns
 /// and prayers on every phone and on prayer.tools, and names them to the
 /// campaigns they follow, which it says before they choose.
 class AccountSection extends StatefulWidget {
@@ -80,6 +81,19 @@ class _AccountSectionState extends State<AccountSection> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _signInWithEmail() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppStrings.of(context);
+    final signedIn = await showEmailSignInSheet(context, intro: l.signInIntro);
+    final account = app.identity.account.value;
+    if (!signedIn || account == null) return;
+    showNotice(
+      messenger,
+      l.signedInAs(account.email),
+      kind: NoticeKind.success,
+    );
   }
 
   /// Confirms, then signs out and starts onboarding again (see
@@ -195,6 +209,13 @@ class _AccountSectionState extends State<AccountSection> {
                   : () => _signIn('google', signInWithGoogle),
             )
           : const SizedBox.shrink(),
+    ),
+    ActionButton.fullWidth(
+      label: l.signInWithEmail,
+      icon: const Icon(Icons.mail_outline),
+      color: ActionButtonColor.white,
+      isOutlined: true,
+      onPressed: _busy ? null : _signInWithEmail,
     ),
     HyphenatedText(
       l.signInNamedNote,

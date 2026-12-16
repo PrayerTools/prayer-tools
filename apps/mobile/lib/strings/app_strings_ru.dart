@@ -61,6 +61,37 @@ class AppStringsRu extends AppStrings {
   String get signInWithApple => 'Вход с Apple';
 
   @override
+  String get signInWithEmail => 'Войти по эл. почте';
+
+  @override
+  String get signIn => 'Войти';
+
+  @override
+  String get emailAddress => 'Адрес эл. почты';
+
+  @override
+  String get emailSendCode => 'Отправить код';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Мы отправили код из 6 цифр на $email. Введите его здесь.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Код из 6 цифр';
+
+  @override
+  String get emailCodeWrong =>
+      'Код неверен или устарел. Проверьте его или запросите новый.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Слишком много попыток. Подождите немного и попробуйте снова.';
+
+  @override
+  String get emailUseAnother => 'Отправить новый код или указать другой адрес';
+
+  @override
   String get signInNamedNote =>
       'Кампании, на которые вы подписаны, будут видеть ваше имя и адрес эл. почты.';
 
@@ -1008,6 +1039,34 @@ class AppStringsRu extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Сообщить мне';
+
+  @override
+  String get notifyAsked =>
+      'Мы пришлём уведомление на этот телефон, когда кампания пройдёт снова.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Мы пришлём вам уведомление и письмо, когда кампания пройдёт снова.';
+
+  @override
+  String get notifyAddEmail => 'Сообщить и по почте';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Мы также напишем на $email, а $site сможет присылать вам новости.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Мы напишем вам, когда эта кампания пройдёт снова, а $site сможет присылать вам новости. По этому адресу вы также войдёте в аккаунт, и ваши кампании и молитвы сохранятся.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Не удалось отправить запрос. Проверьте подключение и попробуйте снова.';
+
+  @override
+  String get notifyFailed => 'Не удалось отправить запрос. Попробуйте позже.';
 
   @override
   String nCommitments(num count) {

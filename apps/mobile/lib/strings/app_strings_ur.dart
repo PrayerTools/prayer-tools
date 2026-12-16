@@ -59,6 +59,37 @@ class AppStringsUr extends AppStrings {
   String get signInWithApple => 'Apple کے ساتھ سائن اِن کریں';
 
   @override
+  String get signInWithEmail => 'ای میل سے سائن ان کریں';
+
+  @override
+  String get signIn => 'سائن ان کریں';
+
+  @override
+  String get emailAddress => 'ای میل پتہ';
+
+  @override
+  String get emailSendCode => 'مجھے کوڈ بھیجیں';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'ہم نے $email پر 6 ہندسوں کا کوڈ بھیجا ہے۔ اسے یہاں درج کریں۔';
+  }
+
+  @override
+  String get emailCodeLabel => '6 ہندسوں کا کوڈ';
+
+  @override
+  String get emailCodeWrong =>
+      'یہ کوڈ غلط ہے یا اس کی میعاد ختم ہو گئی ہے۔ اسے دیکھیں یا نیا کوڈ مانگیں۔';
+
+  @override
+  String get emailCodeTooMany =>
+      'بہت زیادہ کوششیں۔ کچھ دیر انتظار کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get emailUseAnother => 'نیا کوڈ بھیجیں یا دوسرا ای میل استعمال کریں';
+
+  @override
   String get signInNamedNote =>
       'جن مہمات کو آپ فالو کرتے ہیں وہ آپ کا نام اور ای میل دیکھ سکیں گی۔';
 
@@ -992,6 +1023,35 @@ class AppStringsUr extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'مجھے اطلاع دیں';
+
+  @override
+  String get notifyAsked =>
+      'جب یہ مہم دوبارہ ہوگی تو ہم اس فون پر اطلاع بھیجیں گے۔';
+
+  @override
+  String get notifyAskedEmail =>
+      'جب یہ مہم دوبارہ ہوگی تو ہم آپ کو اطلاع اور ای میل بھیجیں گے۔';
+
+  @override
+  String get notifyAddEmail => 'مجھے ای میل بھی کریں';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'ہم $email پر بھی لکھیں گے، اور $site آپ کو اپنی خبریں بھیج سکتا ہے۔';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'جب یہ مہم دوبارہ ہوگی تو ہم آپ کو ای میل کریں گے، اور $site آپ کو اپنی خبریں بھیج سکتا ہے۔ آپ کا ای میل آپ کو سائن ان بھی کرتا ہے، تاکہ آپ کی مہمات اور دعائیں محفوظ رہیں۔';
+  }
+
+  @override
+  String get notifyOffline =>
+      'آپ کی درخواست نہیں بھیجی جا سکی۔ اپنا کنکشن دیکھیں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get notifyFailed =>
+      'آپ کی درخواست نہیں بھیجی جا سکی۔ براہ کرم بعد میں کوشش کریں۔';
 
   @override
   String nCommitments(num count) {

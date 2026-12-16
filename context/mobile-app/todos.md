@@ -18,10 +18,7 @@ The mobile app is not built yet and will be a separate codebase. This file lists
 
 ## 3. An app install can't add an email
 
-- **Use case:** the app intercessor "may add an email later" (Intercessor (app)). The README also lists this as not built.
-- **Code:** an app install is an anonymous account created by `POST /v1/devices`. Nothing in `/v1` attaches an email or a sign-in to it.
-- **Effect:** an app-only account can't reach My prayer on the web, which needs an email to sign in, and can't be recovered on a new phone.
-- **Where:** `apps/public/server/routes/v1/devices/`; `packages/shared/src/accounts.ts`.
+Built: `POST /v1/devices/me/email` mails a six-digit code and `/v1/devices/me/email/confirm` signs the phone in to that address's account ([decision](../decisions/2026-12-16-app-email-codes-and-run-notices.md)).
 
 ## 4. No Google or Apple sign-in in the app API
 

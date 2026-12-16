@@ -50,17 +50,37 @@ class ApiCampaignRepository implements CampaignRepository {
     }
   }
 
-  /// Every campaign of [site] that has a landing page. A site or campaign
-  /// that fails to load is left out, so one broken site (a custom domain
-  /// whose certificate has lapsed, say) doesn't empty the whole list.
-  Future<List<Campaign>> _siteCampaigns(String site, String language) async {
-    try {
-      final body = asJsonObject(
+  Future<Map<String, dynamic>> _site(String site, String language) async =>
+      asJsonObject(
         await _client.get(
           _client.config.api('/v1/sites/$site', {'language': language}),
         ),
         'site',
       );
+
+  @override
+  Future<({String? current, List<String> slugs})> siteCampaigns(
+    String site, {
+    required String language,
+  }) async {
+    final body = await _site(site, language);
+    return (
+      current:
+          (body['current_campaign'] as Map<String, dynamic>?)?['slug']
+              as String?,
+      slugs: [
+        for (final c in body['campaigns'] as List<dynamic>? ?? const [])
+          (c as Map<String, dynamic>)['slug'] as String,
+      ],
+    );
+  }
+
+  /// Every campaign of [site] that has a landing page. A site or campaign
+  /// that fails to load is left out, so one broken site (a custom domain
+  /// whose certificate has lapsed, say) doesn't empty the whole list.
+  Future<List<Campaign>> _siteCampaigns(String site, String language) async {
+    try {
+      final body = await _site(site, language);
       final campaigns = [
         for (final c in body['campaigns'] as List<dynamic>? ?? const [])
           c as Map<String, dynamic>,
@@ -206,6 +226,31 @@ class ApiAccountRepository implements AccountRepository {
         await _client.send('POST', _api('/v1/devices/me/identity'), body: body),
         'sign-in',
       );
+
+  @override
+  Future<void> requestEmailCode(Map<String, dynamic> body) =>
+      _client.send('POST', _api('/v1/devices/me/email'), body: body);
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailCode(
+    Map<String, dynamic> body,
+  ) async => asJsonObject(
+    await _client.send(
+      'POST',
+      _api('/v1/devices/me/email/confirm'),
+      body: body,
+    ),
+    'sign-in',
+  );
+
+  @override
+  Future<Map<String, dynamic>> notify(
+    String site,
+    Map<String, dynamic> body,
+  ) async => asJsonObject(
+    await _client.send('POST', _api('/v1/sites/$site/notify'), body: body),
+    'notify',
+  );
 
   @override
   Future<Map<String, dynamic>> putSubscription(

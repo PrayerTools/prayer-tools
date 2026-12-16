@@ -43,7 +43,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Ended campaign: thanks, results | `BetweenView.vue` | `_betweenCards` | 🟢 Same |
 | Ended campaign: champion's call to action, "keep praying in X", read the prayer guide | `page.next`, `page.hasGuide` | `BetweenPage.next`/`hasGuide`, `NextStepButton` on the ended page and the celebration screen | 🟢 Same |
 | Ended campaign: next run of the series | `page.again` | `_againCampaign` card | 🟢 Same |
-| Notify me when it runs again | `NotifyForm.vue`, `server/api/notify.post.ts` (email) | `_LinkCard` opens `<site>/<campaign>/notify` | 🟡 Different: opens the website and asks for an email (Q8) |
+| Notify me when it runs again | `NotifyForm.vue`, `server/api/notify.post.ts` (email) | `components/cards/notify_card.dart`: one tap for a push, and by email too once signed in | 🟢 Same (the app adds the push) |
 | Report a campaign | no web page; `/v1/sites/<slug>/report` exists for the app | none | 🟣 Planned (card) |
 
 ## Sign-up
@@ -63,7 +63,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Email verification | `verificationEmail`, check-email prompts | none needed | 🟡 Different: nothing to verify |
 | Google or Apple at sign-up | `SignInButtons.vue` in the form | Settings → Account, merges the phone into the account | ⚪ Decided |
 | Bot check | Turnstile | none | 🟣 Planned (card): App Attest |
-| Referral (`?r=`) credited to the sharer | `server/api/signup.post.ts` `referral` | `PUT /v1/…/subscription` sent without `referral` (`state/subscribed_campaigns.dart`) | 🔴 Missing in app (Q6) |
+| Referral (`?r=`) credited to the sharer | `server/api/signup.post.ts` `referral` | none | ⚪ Decided: not in the app |
 | Joining a side campaign when already signed up | confirm by email (`addTimesEmail`) | follows at once | 🟡 Different: no confirmation step |
 | Share prompt after signing up | `SharePrompt.vue` | none | 🟣 Planned (card) |
 | Sign-ups closed on an ended campaign | `signup.closed` | no Follow on an ended campaign (D29) | 🟢 Same |
@@ -107,7 +107,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Sign in by email link | `server/api/my/link.post.ts` | none | 🟣 Planned (card): email linking by magic link |
+| Sign in by email | `server/api/my/link.post.ts`: a link | `components/account/email_sign_in_sheet.dart`: a six-digit code | 🟢 Same (a code in the app, so it works whichever device the email is read on) |
 | Sign in with Google or Apple | `server/utils/social-sign-in.ts` | Settings → Account (`components/account/account_section.dart`) | ⚪ Decided |
 | Sign out | `server/api/my/logout.post.ts` | none | 🟣 Planned (card), undecided |
 | Account name | editable (`server/api/my/account.post.ts`) | taken from Google or Apple, not editable | 🔴 Missing in app |
@@ -133,19 +133,19 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | The champion's reminder text | `email_text.reminder` in every reminder email | not used | 🟡 Different (Q2) |
 | Welcome with prayer times and manage link | `welcomeEmail` | none | 🟡 Different: no email |
 | Thank-you when a campaign ends | `thankYouEmail` with the end message and call to action | celebration screen (D19); push later | ⚪ Decided; push is Planned (card) |
-| "It runs again" | `runsAgainEmail` | none | 🟡 Different (Q8) |
+| "It runs again" | `runsAgainEmail` | push, and `runsAgainEmail` for a signed-in person who asked | 🟢 Same |
 | Restart reminders after going inactive | `restartEmail`, `RestartView.vue` | the next prayer reactivates | 🟡 Different |
 | Site updates and champion's emails | marketing layer | none | 🟣 Planned (card): email linking and news |
 | Champion's push announcements | `apps/worker/src/jobs/push-announcement.ts` | the app isn't registered for push | 🟣 Planned (card): OneSignal |
 | Stop reminders when told to by the server | — | — | 🟣 Planned (card): silent push |
-| Deep links into the app from links | reminder link `/pray#p=…` credits the prayer | `/:slug/prayer`, `/app/:slug` routes (`router.dart`) | 🟣 Planned (card): deep links on *.prayer.tools |
+| Deep links into the app from links | reminder link `/pray#p=…` credits the prayer, so it stays on the website | campaign and prayer pages on `*.prayer.tools` and `go.prayer.tools` (`services/site_links.dart`) | 🟢 Same |
 
 ## Sharing and giving
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
 | Share button | `ShareButton.vue`: native share or WhatsApp, copy link | `components/misc/share_campaign_modal.dart`: QR code and share sheet, on details and Home cards | 🟡 Different: QR in the app, no copy-link |
-| Link shared | the site's own URL with `?r=<referral>` (`useSite.ts` `shareUrl`) | `https://prayer.tools/app/<site>~<campaign>` (`config/app_links.dart`), no referral | 🟡 Different (Q6) |
+| Link shared | the site's own URL with `?r=<referral>` (`useSite.ts` `shareUrl`) | the campaign's page on its site's Prayer.Tools address, no referral | ⚪ Decided: no referrals in the app |
 | Share message | the champion's per-language message (`site.shareMessage`) | the app's own text | 🟡 Different (Q2) |
 | Share prompts | after sign-up, 3rd and 7th Amen | none | 🟣 Planned (card) |
 | Give | `footer.give` → `site.donateUrl` | none | 🟣 Planned (card) |
@@ -271,6 +271,8 @@ silently undoing an unsubscribe is a consent problem.
 
 ### Q6. Which link should the app share, and should it carry the sharer's referral code?
 
+**Built 2026-12-16:** the site's own Prayer.Tools address, which opens in the app or any browser. No referral code: the app doesn't do referrals.
+
 The app shares `https://prayer.tools/app/<site>~<campaign>`. On the platform
 host the public server answers 404 for anything outside `/my`, `/privacy` and
 `/terms` (`server/middleware/01.host.ts`), so a friend without the app may land
@@ -306,6 +308,8 @@ Recommendation: b now, then the timer. Group prayer is the prayer-group
 leader persona's main action, and the app currently undercounts it.
 
 ### Q8. How does an app user ask to hear when a campaign runs again?
+
+**Built 2026-12-16 (option a, with email):** one tap, answered by a push. Someone signed in, or who then signs in with an emailed code, gets the email too.
 
 The app's "Notify me" button opens the website's form, which asks for an email
 and later sends `runsAgainEmail`. An anonymous app user has no email in the

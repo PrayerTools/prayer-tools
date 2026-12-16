@@ -594,6 +594,10 @@ const String renewPayloadPrefix = 'renew:';
 /// announcement).
 const String openHomePayload = 'home';
 
+/// A tap that opens a campaign's page, whose key follows: the push that says
+/// a campaign runs again.
+const String campaignPayloadPrefix = 'campaign:';
+
 /// One notification for each ongoing campaign whose prayer times run out,
 /// a day after the last one (see [campaignRunsOutAt]), while that is still
 /// to come.

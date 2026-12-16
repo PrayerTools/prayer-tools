@@ -60,6 +60,37 @@ class AppStringsRo extends AppStrings {
   String get signInWithApple => 'Conectați-vă cu Apple';
 
   @override
+  String get signInWithEmail => 'Conectare cu e-mail';
+
+  @override
+  String get signIn => 'Conectare';
+
+  @override
+  String get emailAddress => 'Adresă de e-mail';
+
+  @override
+  String get emailSendCode => 'Trimiteți-mi un cod';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Am trimis un cod de 6 cifre la $email. Introduceți-l aici.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Cod de 6 cifre';
+
+  @override
+  String get emailCodeWrong =>
+      'Codul este greșit sau a expirat. Verificați-l sau cereți altul.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Prea multe încercări. Așteptați puțin și încercați din nou.';
+
+  @override
+  String get emailUseAnother => 'Trimiteți alt cod sau folosiți alt e-mail';
+
+  @override
   String get signInNamedNote =>
       'Campaniile pe care le urmăriți vor vedea numele și e-mailul dumneavoastră.';
 
@@ -1005,6 +1036,35 @@ class AppStringsRo extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Anunțați-mă';
+
+  @override
+  String get notifyAsked =>
+      'Vom trimite o notificare pe acest telefon când va avea loc din nou.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Vă vom trimite o notificare și un e-mail când va avea loc din nou.';
+
+  @override
+  String get notifyAddEmail => 'Anunțați-mă și prin e-mail';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Vom scrie și la $email, iar $site vă poate trimite noutăți.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Vă vom scrie când această campanie va avea loc din nou, iar $site vă poate trimite noutăți. E-mailul vă și conectează, ca să vă păstrați campaniile și rugăciunile.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Cererea nu a putut fi trimisă. Verificați conexiunea și încercați din nou.';
+
+  @override
+  String get notifyFailed =>
+      'Cererea nu a putut fi trimisă. Încercați din nou mai târziu.';
 
   @override
   String nCommitments(num count) {

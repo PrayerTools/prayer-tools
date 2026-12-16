@@ -59,6 +59,35 @@ class AppStringsKo extends AppStrings {
   String get signInWithApple => 'Apple로 로그인';
 
   @override
+  String get signInWithEmail => '이메일로 로그인';
+
+  @override
+  String get signIn => '로그인';
+
+  @override
+  String get emailAddress => '이메일 주소';
+
+  @override
+  String get emailSendCode => '코드 보내기';
+
+  @override
+  String emailCodeSent(String email) {
+    return '$email(으)로 6자리 코드를 보냈습니다. 여기에 입력하세요.';
+  }
+
+  @override
+  String get emailCodeLabel => '6자리 코드';
+
+  @override
+  String get emailCodeWrong => '코드가 올바르지 않거나 만료되었습니다. 확인하거나 새 코드를 요청하세요.';
+
+  @override
+  String get emailCodeTooMany => '시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get emailUseAnother => '새 코드 받기 또는 다른 이메일 사용';
+
+  @override
   String get signInNamedNote => '팔로우하는 캠페인에 이름과 이메일이 표시됩니다.';
 
   @override
@@ -974,6 +1003,31 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get betweenNotifyButton => '알림 받기';
+
+  @override
+  String get notifyAsked => '캠페인이 다시 열리면 이 휴대전화로 알림을 보내 드립니다.';
+
+  @override
+  String get notifyAskedEmail => '캠페인이 다시 열리면 알림과 이메일을 보내 드립니다.';
+
+  @override
+  String get notifyAddEmail => '이메일로도 받기';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '$email(으)로도 알려 드리며, $site에서 소식을 보내 드릴 수 있습니다.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return '이 캠페인이 다시 열리면 이메일로 알려 드리며, $site에서 소식을 보내 드릴 수 있습니다. 이 이메일로 로그인도 되어 캠페인과 기도 기록이 보관됩니다.';
+  }
+
+  @override
+  String get notifyOffline => '요청을 보낼 수 없습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get notifyFailed => '요청을 보낼 수 없습니다. 나중에 다시 시도하세요.';
 
   @override
   String nCommitments(num count) {

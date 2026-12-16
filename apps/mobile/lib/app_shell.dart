@@ -12,6 +12,7 @@ import 'components/feedback/feedback_sheet.dart';
 import 'components/misc/app_icon.dart';
 import 'components/nav/bottom_nav_bar.dart';
 import 'components/nav/campaign_switcher_button.dart';
+import 'components/nav/sheet_page.dart';
 import 'router.dart';
 import 'services/campaigns_service.dart';
 import 'services/reminders_notifications.dart';
@@ -109,6 +110,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     // asks what to do.
     if (payload == openHomePayload || payload.startsWith(renewPayloadPrefix)) {
       widget.navigationShell.goBranch(AppRoute.home.index);
+      return;
+    }
+    if (payload.startsWith(campaignPayloadPrefix)) {
+      final key = payload.substring(campaignPayloadPrefix.length);
+      unawaited(pushSheet<void>(context, '/campaigns/$key'));
       return;
     }
     // The payload is the slug the reminder was set for, so the Pray tab opens

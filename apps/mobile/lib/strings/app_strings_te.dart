@@ -59,6 +59,37 @@ class AppStringsTe extends AppStrings {
   String get signInWithApple => 'Apple తో సైన్ ఇన్ చేయండి';
 
   @override
+  String get signInWithEmail => 'ఇమెయిల్‌తో సైన్ ఇన్ చేయండి';
+
+  @override
+  String get signIn => 'సైన్ ఇన్ చేయండి';
+
+  @override
+  String get emailAddress => 'ఇమెయిల్ చిరునామా';
+
+  @override
+  String get emailSendCode => 'నాకు కోడ్ పంపండి';
+
+  @override
+  String emailCodeSent(String email) {
+    return '$emailకు 6 అంకెల కోడ్ పంపాము. దాన్ని ఇక్కడ నమోదు చేయండి.';
+  }
+
+  @override
+  String get emailCodeLabel => '6 అంకెల కోడ్';
+
+  @override
+  String get emailCodeWrong =>
+      'ఆ కోడ్ తప్పు లేదా దాని గడువు ముగిసింది. సరిచూడండి లేదా కొత్తది అడగండి.';
+
+  @override
+  String get emailCodeTooMany =>
+      'చాలా ప్రయత్నాలు జరిగాయి. కాసేపు ఆగి మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get emailUseAnother => 'కొత్త కోడ్ పంపండి లేదా వేరే ఇమెయిల్ వాడండి';
+
+  @override
   String get signInNamedNote =>
       'మీరు ఫాలో అయ్యే క్యాంపెయిన్‌లు మీ పేరు, ఈమెయిల్ చూస్తాయి.';
 
@@ -995,6 +1026,35 @@ class AppStringsTe extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'నాకు తెలియజేయండి';
+
+  @override
+  String get notifyAsked =>
+      'ఇది మళ్ళీ జరిగినప్పుడు ఈ ఫోన్‌కు నోటిఫికేషన్ పంపుతాము.';
+
+  @override
+  String get notifyAskedEmail =>
+      'ఇది మళ్ళీ జరిగినప్పుడు మీకు నోటిఫికేషన్, ఇమెయిల్ పంపుతాము.';
+
+  @override
+  String get notifyAddEmail => 'నాకు ఇమెయిల్ కూడా పంపండి';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '$emailకు కూడా రాస్తాము, $site మీకు తమ వార్తలు పంపవచ్చు.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'ఈ ప్రచారం మళ్ళీ జరిగినప్పుడు మీకు ఇమెయిల్ చేస్తాము, $site మీకు తమ వార్తలు పంపవచ్చు. మీ ఇమెయిల్ మిమ్మల్ని సైన్ ఇన్ కూడా చేస్తుంది, కాబట్టి మీ ప్రచారాలు, ప్రార్థనలు భద్రంగా ఉంటాయి.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'మీ అభ్యర్థనను పంపలేకపోయాము. మీ కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.';
+
+  @override
+  String get notifyFailed =>
+      'మీ అభ్యర్థనను పంపలేకపోయాము. దయచేసి తర్వాత మళ్ళీ ప్రయత్నించండి.';
 
   @override
   String nCommitments(num count) {

@@ -22,6 +22,7 @@ import 'prayer.dart';
 import 'prayer_content.dart';
 import 'prayer_language.dart';
 import 'prayer_times.dart';
+import 'run_notices.dart';
 import 'subscribed_campaigns.dart';
 import 'sync.dart';
 
@@ -44,6 +45,7 @@ class AppState {
     required this.prayer,
     required this.sync,
     required this.past,
+    required this.runNotices,
     required this.onboarded,
   });
 
@@ -64,6 +66,7 @@ class AppState {
   final PrayerArea prayer;
   final SyncArea sync;
   final PastCampaignsArea past;
+  final RunNoticesArea runNotices;
 
   /// Whether onboarding has ended (finished or skipped): until then nothing
   /// is sent and the device doesn't register (decision D4).
@@ -139,6 +142,7 @@ class AppState {
       campaignOf: campaignOf,
     );
     final past = PastCampaignsArea();
+    final runNotices = RunNoticesArea(account: account, identity: identity);
     final sync = SyncArea(
       db: database,
       account: account,
@@ -147,6 +151,7 @@ class AppState {
       campaigns: campaigns,
       prayerTimes: prayerTimes,
       past: past,
+      runNotices: runNotices,
     );
     await Future.wait([
       identity.load(),
@@ -154,6 +159,7 @@ class AppState {
       prayerTimes.load(),
       prayer.load(),
       past.load(),
+      runNotices.load(),
     ]);
     return AppState._(
       config: config,
@@ -170,6 +176,7 @@ class AppState {
       prayer: prayer,
       sync: sync,
       past: past,
+      runNotices: runNotices,
       onboarded: onboarded,
     );
   }
@@ -223,9 +230,21 @@ class AppState {
     String provider,
     String idToken, {
     String? name,
-  }) async {
+  }) => _joinAccount(() => identity.signIn(provider, idToken, name: name));
+
+  /// Has the server mail a sign-in code to [email].
+  Future<void> requestEmailCode(String email) =>
+      identity.requestEmailCode(email, language: language.code.value);
+
+  /// Signs in with the code mailed to [email], as [signIn] does.
+  Future<SignedInAccount> signInWithEmail(String email, String code) =>
+      _joinAccount(() => identity.signInWithEmail(email, code));
+
+  Future<SignedInAccount> _joinAccount(
+    Future<SignedInAccount> Function() signIn,
+  ) async {
     await outbox.retryNow();
-    final account = await identity.signIn(provider, idToken, name: name);
+    final account = await signIn();
     await sync.pull();
     await prayer.restoreHistory();
     return account;
@@ -317,6 +336,7 @@ class AppState {
       prayerTimes.load(),
       prayer.load(),
       past.load(),
+      runNotices.load(),
     ]);
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_prayer_tools/data/api/api_client.dart';
 
 import 'harness.dart';
 
@@ -22,6 +23,24 @@ void main() {
     // Kept on the phone, as at the next launch.
     await h.identity.load();
     expect(h.identity.account.value?.name, 'Ada');
+  });
+
+  test('an emailed code signs in as a provider does', () async {
+    await h.identity.requestEmailCode('Ada@example.com', language: 'fr');
+    expect(h.account.registrations, 1);
+    expect(h.account.callsOf('requestEmailCode').single.body, {
+      'email': 'Ada@example.com',
+      'language': 'fr',
+    });
+    h.account.fail('confirmEmailCode', 403, 'code');
+    await expectLater(
+      h.identity.signInWithEmail('Ada@example.com', '000000'),
+      throwsA(isA<ApiException>()),
+    );
+    expect(h.identity.account.value, isNull);
+    await h.identity.signInWithEmail('Ada@example.com', '123456');
+    expect(h.identity.account.value?.email, 'ada@example.com');
+    expect(h.account.registrations, 1);
   });
 
   test('a credential the server no longer knows signs the phone out', () async {

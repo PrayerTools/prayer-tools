@@ -223,6 +223,60 @@ abstract class AppStrings {
   /// **'Sign in with Apple'**
   String get signInWithApple;
 
+  /// No description provided for @signInWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with email'**
+  String get signInWithEmail;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailAddress;
+
+  /// No description provided for @emailSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me a code'**
+  String get emailSendCode;
+
+  /// No description provided for @emailCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email}. Enter it here.'**
+  String emailCodeSent(String email);
+
+  /// No description provided for @emailCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get emailCodeLabel;
+
+  /// No description provided for @emailCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired. Check it, or ask for a new one.'**
+  String get emailCodeWrong;
+
+  /// No description provided for @emailCodeTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Please wait a while and try again.'**
+  String get emailCodeTooMany;
+
+  /// No description provided for @emailUseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code or use another email'**
+  String get emailUseAnother;
+
   /// No description provided for @signInNamedNote.
   ///
   /// In en, this message translates to:
@@ -1632,6 +1686,48 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Notify me'**
   String get betweenNotifyButton;
+
+  /// No description provided for @notifyAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a notification to this phone when it runs again.'**
+  String get notifyAsked;
+
+  /// No description provided for @notifyAskedEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send you a notification and an email when it runs again.'**
+  String get notifyAskedEmail;
+
+  /// No description provided for @notifyAddEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me too'**
+  String get notifyAddEmail;
+
+  /// No description provided for @notifyEmailNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll also email {email}, and {site} may send you its updates.'**
+  String notifyEmailNote(String email, String site);
+
+  /// No description provided for @notifyEmailIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email you when this campaign runs again, and {site} may send you its updates. Your email also signs you in, so your campaigns and prayers are kept.'**
+  String notifyEmailIntro(String site);
+
+  /// No description provided for @notifyOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send your request. Check your connection and try again.'**
+  String get notifyOffline;
+
+  /// No description provided for @notifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request could not be sent. Please try again later.'**
+  String get notifyFailed;
 
   /// No description provided for @nCommitments.
   ///

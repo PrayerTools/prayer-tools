@@ -44,17 +44,26 @@ class ServerConfig {
   /// A local server is reached over plain HTTP; everything else over HTTPS.
   bool get _local => _host == 'localhost' || _host.endsWith('.localhost');
 
-  String get _scheme => _local ? 'http' : 'https';
+  String get scheme => _local ? 'http' : 'https';
 
   /// [path] on the API host, such as `/v1/directory`.
   Uri api(String path, [Map<String, String>? query]) =>
       _uri('api.$_host', path, query);
 
+  /// The base of site addresses: campaigns live at `<site>.<siteBase>` and
+  /// short links at `go.<siteBase>`. Sample data uses the real one.
+  String get siteBase => isSample ? 'prayer.tools' : _host;
+
+  /// [path] on site [slug]'s own address.
+  Uri site(String slug, String path) => isSample
+      ? Uri.https('$slug.$siteBase', path)
+      : _uri('$slug.$_host', path, null);
+
   /// [path] on the platform host itself, such as `/my`.
   Uri platform(String path) => _uri(_host, path, null);
 
   Uri _uri(String host, String path, Map<String, String>? query) => Uri(
-    scheme: _scheme,
+    scheme: scheme,
     host: host,
     port: _port,
     path: path,

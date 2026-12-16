@@ -59,6 +59,37 @@ class AppStringsId extends AppStrings {
   String get signInWithApple => 'Masuk dengan Apple';
 
   @override
+  String get signInWithEmail => 'Masuk dengan email';
+
+  @override
+  String get signIn => 'Masuk';
+
+  @override
+  String get emailAddress => 'Alamat email';
+
+  @override
+  String get emailSendCode => 'Kirimi saya kode';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Kami mengirim kode 6 digit ke $email. Masukkan di sini.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Kode 6 digit';
+
+  @override
+  String get emailCodeWrong =>
+      'Kode itu salah atau sudah kedaluwarsa. Periksa lagi atau minta yang baru.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+
+  @override
+  String get emailUseAnother => 'Kirim kode baru atau gunakan email lain';
+
+  @override
   String get signInNamedNote =>
       'Kampanye yang Anda ikuti akan melihat nama dan email Anda.';
 
@@ -992,6 +1023,35 @@ class AppStringsId extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Beri tahu saya';
+
+  @override
+  String get notifyAsked =>
+      'Kami akan mengirim notifikasi ke ponsel ini saat kampanye ini berjalan lagi.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Kami akan mengirimi Anda notifikasi dan email saat kampanye ini berjalan lagi.';
+
+  @override
+  String get notifyAddEmail => 'Kirimi saya email juga';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Kami juga akan menulis ke $email, dan $site dapat mengirimkan kabarnya.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Kami akan mengirim email saat kampanye ini berjalan lagi, dan $site dapat mengirimkan kabarnya. Email Anda juga membuat Anda masuk, sehingga kampanye dan doa Anda tersimpan.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Permintaan Anda tidak dapat dikirim. Periksa koneksi Anda lalu coba lagi.';
+
+  @override
+  String get notifyFailed =>
+      'Permintaan Anda tidak dapat dikirim. Silakan coba lagi nanti.';
 
   @override
   String nCommitments(num count) {

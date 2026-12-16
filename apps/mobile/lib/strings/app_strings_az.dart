@@ -59,6 +59,38 @@ class AppStringsAz extends AppStrings {
   String get signInWithApple => 'Apple ilə daxil olun';
 
   @override
+  String get signInWithEmail => 'E-poçtla daxil olun';
+
+  @override
+  String get signIn => 'Daxil olun';
+
+  @override
+  String get emailAddress => 'E-poçt ünvanı';
+
+  @override
+  String get emailSendCode => 'Mənə kod göndərin';
+
+  @override
+  String emailCodeSent(String email) {
+    return '$email ünvanına 6 rəqəmli kod göndərdik. Onu bura daxil edin.';
+  }
+
+  @override
+  String get emailCodeLabel => '6 rəqəmli kod';
+
+  @override
+  String get emailCodeWrong =>
+      'Bu kod səhvdir və ya vaxtı bitib. Yoxlayın və ya yenisini istəyin.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Həddən çox cəhd. Bir az gözləyib yenidən cəhd edin.';
+
+  @override
+  String get emailUseAnother =>
+      'Yeni kod göndərin və ya başqa e-poçt istifadə edin';
+
+  @override
   String get signInNamedNote =>
       'İzlədiyiniz kampaniyalar adınızı və e-poçtunuzu görəcək.';
 
@@ -995,6 +1027,35 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Mənə xəbər verin';
+
+  @override
+  String get notifyAsked =>
+      'Kampaniya yenidən keçiriləndə bu telefona bildiriş göndərəcəyik.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Kampaniya yenidən keçiriləndə sizə bildiriş və e-poçt göndərəcəyik.';
+
+  @override
+  String get notifyAddEmail => 'Mənə e-poçt da göndərin';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '$email ünvanına da yazacağıq və $site sizə xəbərlərini göndərə bilər.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Bu kampaniya yenidən keçiriləndə sizə yazacağıq və $site sizə xəbərlərini göndərə bilər. E-poçtunuzla həm də hesabınıza daxil olursunuz ki, kampaniyalarınız və dualarınız qalsın.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Sorğunuz göndərilmədi. Bağlantınızı yoxlayıb yenidən cəhd edin.';
+
+  @override
+  String get notifyFailed =>
+      'Sorğunuz göndərilmədi. Zəhmət olmasa, sonra yenidən cəhd edin.';
 
   @override
   String nCommitments(num count) {

@@ -59,6 +59,38 @@ class AppStringsTa extends AppStrings {
   String get signInWithApple => 'Apple மூலம் உள்நுழைக';
 
   @override
+  String get signInWithEmail => 'மின்னஞ்சல் மூலம் உள்நுழைக';
+
+  @override
+  String get signIn => 'உள்நுழைக';
+
+  @override
+  String get emailAddress => 'மின்னஞ்சல் முகவரி';
+
+  @override
+  String get emailSendCode => 'எனக்குக் குறியீடு அனுப்புக';
+
+  @override
+  String emailCodeSent(String email) {
+    return '$email முகவரிக்கு 6 இலக்கக் குறியீட்டை அனுப்பினோம். அதை இங்கே உள்ளிடுங்கள்.';
+  }
+
+  @override
+  String get emailCodeLabel => '6 இலக்கக் குறியீடு';
+
+  @override
+  String get emailCodeWrong =>
+      'இந்தக் குறியீடு தவறானது அல்லது காலாவதியானது. சரிபார்க்கவும் அல்லது புதியதைக் கேளுங்கள்.';
+
+  @override
+  String get emailCodeTooMany =>
+      'அதிக முயற்சிகள். சிறிது நேரம் காத்திருந்து மீண்டும் முயலுங்கள்.';
+
+  @override
+  String get emailUseAnother =>
+      'புதிய குறியீடு அனுப்புக அல்லது வேறு மின்னஞ்சலைப் பயன்படுத்துக';
+
+  @override
   String get signInNamedNote =>
       'நீங்கள் பின்தொடரும் செயல்பாடுகள் உங்கள் பெயரையும் ஈமெயிலையும் பார்க்கும்.';
 
@@ -998,6 +1030,35 @@ class AppStringsTa extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'எனக்குத் தெரிவிக்கவும்';
+
+  @override
+  String get notifyAsked =>
+      'இது மீண்டும் நடக்கும்போது இந்தத் தொலைபேசிக்கு அறிவிப்பு அனுப்புவோம்.';
+
+  @override
+  String get notifyAskedEmail =>
+      'இது மீண்டும் நடக்கும்போது உங்களுக்கு அறிவிப்பும் மின்னஞ்சலும் அனுப்புவோம்.';
+
+  @override
+  String get notifyAddEmail => 'மின்னஞ்சலிலும் தெரிவிக்கவும்';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '$email முகவரிக்கும் எழுதுவோம்; $site தன் செய்திகளை உங்களுக்கு அனுப்பலாம்.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'இந்த இயக்கம் மீண்டும் நடக்கும்போது உங்களுக்கு மின்னஞ்சல் அனுப்புவோம்; $site தன் செய்திகளை உங்களுக்கு அனுப்பலாம். உங்கள் மின்னஞ்சல் உங்களை உள்நுழையவும் செய்யும், எனவே உங்கள் இயக்கங்களும் ஜெபங்களும் பாதுகாக்கப்படும்.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'உங்கள் கோரிக்கையை அனுப்ப முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலுங்கள்.';
+
+  @override
+  String get notifyFailed =>
+      'உங்கள் கோரிக்கையை அனுப்ப முடியவில்லை. பின்னர் மீண்டும் முயலுங்கள்.';
 
   @override
   String nCommitments(num count) {

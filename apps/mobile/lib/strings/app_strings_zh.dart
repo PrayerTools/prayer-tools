@@ -58,6 +58,35 @@ class AppStringsZh extends AppStrings {
   String get signInWithApple => '通过 Apple 登录';
 
   @override
+  String get signInWithEmail => '使用电子邮箱登录';
+
+  @override
+  String get signIn => '登录';
+
+  @override
+  String get emailAddress => '电子邮箱';
+
+  @override
+  String get emailSendCode => '发送验证码';
+
+  @override
+  String emailCodeSent(String email) {
+    return '我们已向 $email 发送 6 位验证码，请在此输入。';
+  }
+
+  @override
+  String get emailCodeLabel => '6 位验证码';
+
+  @override
+  String get emailCodeWrong => '验证码不正确或已过期。请检查，或重新获取。';
+
+  @override
+  String get emailCodeTooMany => '尝试次数过多。请稍后再试。';
+
+  @override
+  String get emailUseAnother => '重新发送验证码或使用其他邮箱';
+
+  @override
   String get signInNamedNote => '您关注的活动将能看到您的名字和电子邮箱。';
 
   @override
@@ -968,6 +997,31 @@ class AppStringsZh extends AppStrings {
   String get betweenNotifyButton => '通知我';
 
   @override
+  String get notifyAsked => '活动再次举行时，我们会向这部手机发送通知。';
+
+  @override
+  String get notifyAskedEmail => '活动再次举行时，我们会向您发送通知和电子邮件。';
+
+  @override
+  String get notifyAddEmail => '也用邮件通知我';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '我们也会发邮件到 $email，$site 也可能向您发送最新消息。';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return '这个活动再次举行时，我们会发邮件通知您，$site 也可能向您发送最新消息。您也会用此邮箱登录，以保留您的活动和祷告记录。';
+  }
+
+  @override
+  String get notifyOffline => '无法发送您的请求。请检查网络连接后重试。';
+
+  @override
+  String get notifyFailed => '无法发送您的请求。请稍后再试。';
+
+  @override
   String nCommitments(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1266,6 +1320,35 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get signInWithApple => '使用 Apple 登入';
+
+  @override
+  String get signInWithEmail => '使用電子郵件登入';
+
+  @override
+  String get signIn => '登入';
+
+  @override
+  String get emailAddress => '電子郵件地址';
+
+  @override
+  String get emailSendCode => '傳送驗證碼';
+
+  @override
+  String emailCodeSent(String email) {
+    return '我們已將 6 位數驗證碼傳送至 $email，請在此輸入。';
+  }
+
+  @override
+  String get emailCodeLabel => '6 位數驗證碼';
+
+  @override
+  String get emailCodeWrong => '驗證碼不正確或已過期。請檢查，或重新取得。';
+
+  @override
+  String get emailCodeTooMany => '嘗試次數過多。請稍後再試。';
+
+  @override
+  String get emailUseAnother => '重新傳送驗證碼或使用其他電子郵件';
 
   @override
   String get signInNamedNote => '您關注的禱告活動將能看到您的名字和電子郵件。';
@@ -2176,6 +2259,31 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get betweenNotifyButton => '通知我';
+
+  @override
+  String get notifyAsked => '活動再次舉行時，我們會向這支手機傳送通知。';
+
+  @override
+  String get notifyAskedEmail => '活動再次舉行時，我們會向您傳送通知和電子郵件。';
+
+  @override
+  String get notifyAddEmail => '也用電子郵件通知我';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '我們也會寄信到 $email，$site 也可能向您傳送最新消息。';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return '這個活動再次舉行時，我們會寄信通知您，$site 也可能向您傳送最新消息。您也會用此電子郵件登入，以保留您的活動和禱告紀錄。';
+  }
+
+  @override
+  String get notifyOffline => '無法送出您的請求。請檢查網路連線後再試一次。';
+
+  @override
+  String get notifyFailed => '無法送出您的請求。請稍後再試。';
 
   @override
   String nCommitments(num count) {

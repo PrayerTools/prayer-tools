@@ -62,6 +62,37 @@ class AppStringsAr extends AppStrings {
   String get signInWithApple => 'تسجيل الدخول باستخدام Apple';
 
   @override
+  String get signInWithEmail => 'تسجيل الدخول بالبريد الإلكتروني';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get emailAddress => 'البريد الإلكتروني';
+
+  @override
+  String get emailSendCode => 'أرسل لي رمزًا';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'أرسلنا رمزًا من 6 أرقام إلى $email. أدخله هنا.';
+  }
+
+  @override
+  String get emailCodeLabel => 'رمز من 6 أرقام';
+
+  @override
+  String get emailCodeWrong =>
+      'هذا الرمز غير صحيح أو انتهت صلاحيته. تحقق منه أو اطلب رمزًا جديدًا.';
+
+  @override
+  String get emailCodeTooMany =>
+      'محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.';
+
+  @override
+  String get emailUseAnother => 'إرسال رمز جديد أو استخدام بريد آخر';
+
+  @override
   String get signInNamedNote =>
       'ستَرى الحملات التي تتابعها اسمك وبريدك الإلكتروني.';
 
@@ -1013,6 +1044,34 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'أعلمني';
+
+  @override
+  String get notifyAsked =>
+      'سنرسل إشعارًا إلى هذا الهاتف عندما تُقام الحملة مجددًا.';
+
+  @override
+  String get notifyAskedEmail =>
+      'سنرسل إليك إشعارًا ورسالة بريد إلكتروني عندما تُقام الحملة مجددًا.';
+
+  @override
+  String get notifyAddEmail => 'أعلمني بالبريد أيضًا';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'سنراسل $email أيضًا، وقد يرسل إليك $site أخباره.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'سنراسلك عندما تُقام هذه الحملة مجددًا، وقد يرسل إليك $site أخباره. كما يسجّل بريدك دخولك لتبقى حملاتك وصلواتك محفوظة.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'تعذّر إرسال طلبك. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get notifyFailed => 'تعذّر إرسال طلبك. حاول مرة أخرى لاحقًا.';
 
   @override
   String nCommitments(num count) {

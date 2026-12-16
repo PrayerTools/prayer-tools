@@ -96,6 +96,25 @@ class SampleCampaignRepository implements CampaignRepository {
     return CampaignDetail.fromViews(landing, rec.about(key.$1, key.$2));
   }
 
+  @override
+  Future<({String? current, List<String> slugs})> siteCampaigns(
+    String site, {
+    required String language,
+  }) async {
+    final rec = await _Recording.load();
+    if (!rec.sites.containsKey(site)) throw Exception('No sample site "$site"');
+    final body = rec.site(site);
+    return (
+      current:
+          (body['current_campaign'] as Map<String, dynamic>?)?['slug']
+              as String?,
+      slugs: [
+        for (final c in body['campaigns'] as List<dynamic>)
+          (c as Map<String, dynamic>)['slug'] as String,
+      ],
+    );
+  }
+
   /// The production links: the sample has no server to ask. No donation
   /// page is set up yet, so no Give link shows.
   @override
@@ -183,6 +202,31 @@ class SampleAccountRepository implements AccountRepository {
       'name': 'Sample',
       'email': 'sample@example.com',
     };
+  }
+
+  @override
+  Future<void> requestEmailCode(Map<String, dynamic> body) async =>
+      _log('email code (any six digits work)');
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailCode(
+    Map<String, dynamic> body,
+  ) async {
+    _log('email sign-in');
+    return {
+      'intercessor_id': 'sample-account',
+      'name': null,
+      'email': body['email'],
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> notify(
+    String site,
+    Map<String, dynamic> body,
+  ) async {
+    _log('notify request on $site');
+    return {'ok': true, 'already': false, 'email': body['email']};
   }
 
   @override

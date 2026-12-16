@@ -59,6 +59,37 @@ class AppStringsEs extends AppStrings {
   String get signInWithApple => 'Iniciar sesión con Apple';
 
   @override
+  String get signInWithEmail => 'Iniciar sesión con correo';
+
+  @override
+  String get signIn => 'Iniciar sesión';
+
+  @override
+  String get emailAddress => 'Correo electrónico';
+
+  @override
+  String get emailSendCode => 'Envíame un código';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Enviamos un código de 6 dígitos a $email. Escríbelo aquí.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Código de 6 dígitos';
+
+  @override
+  String get emailCodeWrong =>
+      'Ese código no es correcto o ha vencido. Revísalo o pide uno nuevo.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Demasiados intentos. Espera un poco y vuelve a intentarlo.';
+
+  @override
+  String get emailUseAnother => 'Enviar otro código o usar otro correo';
+
+  @override
   String get signInNamedNote =>
       'Las campañas que sigues verán tu nombre y tu correo.';
 
@@ -995,6 +1026,35 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get betweenNotifyButton => 'Avísame';
+
+  @override
+  String get notifyAsked =>
+      'Enviaremos una notificación a este teléfono cuando se realice de nuevo.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Te enviaremos una notificación y un correo cuando se realice de nuevo.';
+
+  @override
+  String get notifyAddEmail => 'Avísame también por correo';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'También escribiremos a $email, y $site podrá enviarte sus novedades.';
+  }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Te escribiremos cuando esta campaña se realice de nuevo, y $site podrá enviarte sus novedades. Tu correo también inicia tu sesión, para conservar tus campañas y oraciones.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'No se pudo enviar tu solicitud. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get notifyFailed =>
+      'No se pudo enviar tu solicitud. Inténtalo de nuevo más tarde.';
 
   @override
   String nCommitments(num count) {

@@ -23,7 +23,8 @@ final class Registered extends IdentityState {
   final String credential;
 }
 
-/// The account the person signed in to with Google or Apple, as the server
+/// The account the person signed in to with Google, Apple or their email, as
+/// the server
 /// named it. The phone's credential acts for it.
 @immutable
 class SignedInAccount {
@@ -94,11 +95,33 @@ class IdentityArea implements CredentialSource {
     String? name,
   }) async {
     await ensureRegistered();
-    final json = await _account.signIn({
-      'provider': provider,
-      'id_token': idToken,
-      if (name != null && name.isNotEmpty) 'name': name,
-    });
+    return _signedIn(
+      await _account.signIn({
+        'provider': provider,
+        'id_token': idToken,
+        if (name != null && name.isNotEmpty) 'name': name,
+      }),
+    );
+  }
+
+  /// Has the server mail a six-digit code to [email], for [signInWithEmail].
+  Future<void> requestEmailCode(
+    String email, {
+    required String language,
+  }) async {
+    await ensureRegistered();
+    await _account.requestEmailCode({'email': email, 'language': language});
+  }
+
+  /// Signs in with the [code] mailed to [email], as [signIn] does with a
+  /// provider's token. Throws an [ApiException] (403) for a wrong code.
+  Future<SignedInAccount> signInWithEmail(String email, String code) async =>
+      _signedIn(
+        await _account.confirmEmailCode({'email': email, 'code': code}),
+      );
+
+  /// Keeps the account the server signed this phone in to.
+  Future<SignedInAccount> _signedIn(Map<String, dynamic> json) async {
     final signedIn = SignedInAccount(
       email: json['email'] as String,
       name: json['name'] as String?,
