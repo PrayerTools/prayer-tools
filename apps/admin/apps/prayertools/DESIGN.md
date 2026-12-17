@@ -49,6 +49,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 ## Your sites
 
+- A site whose team you aren't on says so on its dashboard, not "isn't a prayer campaign site". Host admins get "Open for support" there (joins the team as an owner, logged), the same support access as Admin → Sites.
 - An owner can delete a draft site from its card's ⋯ menu, after a confirm dialog; published and archived sites are deleted only from Settings → Status, where the site address must be typed. A tester looked for delete on the list and didn't find the Settings row.
 
 ## Site address
@@ -63,6 +64,8 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-17: Host admins see a Sites panel on staff org contacts: each site whose team the person is on, with role, status and campaigns, linking to its dashboard.
+- 2026-12-17: Opening a site you aren't on says so, and offers host admins "Open for support" on the dashboard.
 - 2026-12-17: The site address locks on any signup or notify-me request, confirmed or not; the change-address modal's availability check treats the site's own sending address as free.
 - 2026-12-17: Owners change the site address from Site settings → General (Change, modal with the availability check), only until someone signs up; old links aren't redirected.
 - 2026-12-11: Email settings move to a Settings tab on the Email page with a live preview; site email headers default to the logo beside the name, with a layout, header name, logo and footer to choose; the colour stays the site's.
