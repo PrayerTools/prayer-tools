@@ -55,6 +55,7 @@ async function patchSite(body: Record<string, unknown>, message = 'Saved') {
 
 // Details
 const details = reactive({ name: '' })
+const addressOpen = ref(false)
 // Languages and time zone
 const languages = ref<string[]>([])
 const defaultLanguage = ref('en')
@@ -304,6 +305,22 @@ watch(tab, (t) => {
             </UFormField>
             <UFormField>
               <template #label>
+                Site address <InfoTip text="Where people find your site. Links to an earlier address go to this one." />
+              </template>
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="font-mono text-sm">{{ site.subdomainUrl.replace(/^https?:\/\//, '') }}</span>
+                <UButton
+                  v-if="can('pt.site.manage')"
+                  type="button"
+                  variant="outline"
+                  color="neutral"
+                  label="Change"
+                  @click="addressOpen = true"
+                />
+              </div>
+            </UFormField>
+            <UFormField>
+              <template #label>
                 Dates, goal, place and content <InfoTip text="Each campaign has its own start, end, goal, rhythm, place and people group." />
               </template>
               <UButton
@@ -391,6 +408,10 @@ watch(tab, (t) => {
         :disabled="!languagesValid"
         @save="saveGeneral"
         @discard="resetGeneral"
+      />
+      <PtSiteAddressModal
+        v-model:open="addressOpen"
+        :slug="site.org.slug"
       />
     </template>
 

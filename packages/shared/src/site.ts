@@ -11,6 +11,18 @@ export function subdomainUrl(slug: string): string {
   return `${c.siteScheme}://${slug}.${c.siteBaseHost}`
 }
 
+// The hostname of `{slug}.<base host>`, without a port, as `pt_site_alias` stores it.
+export function subdomainHostname(slug: string): string {
+  return `${slug}.${platformConfig().siteBaseHost.replace(/:\d+$/, '')}`
+}
+
+// True when `slug` was another site's address, kept so its old links redirect.
+export async function formerSlugOfAnotherOrg(db: Db | Tx, slug: string, exceptOrgId: string | null = null): Promise<boolean> {
+  let query = db.selectFrom('pt_site_alias').select('org_id').where('hostname', '=', subdomainHostname(slug))
+  if (exceptOrgId) query = query.where('org_id', '<>', exceptOrgId)
+  return !!await query.executeTakeFirst()
+}
+
 export function siteUrl(slug: string, activeDomain?: string | null): string {
   if (activeDomain) return `https://${activeDomain}`
   return subdomainUrl(slug)

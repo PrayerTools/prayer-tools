@@ -12,7 +12,7 @@ import { accountById, tagChampion } from '@prayertools/shared/accounts'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { jsonb, pgArray } from '@prayertools/shared/db/json'
 import { forwardEvent } from '@prayertools/shared/statinator'
-import { enableSiteApps, setStaffOrgApps, settingsOverrides } from '@prayertools/shared/site'
+import { enableSiteApps, formerSlugOfAnotherOrg, setStaffOrgApps, settingsOverrides } from '@prayertools/shared/site'
 import { randomToken } from '@prayertools/shared/tokens'
 import { previewKey } from '@prayertools/shared/links'
 import { randomBrandColor } from '@prayertools/shared/colors'
@@ -76,7 +76,7 @@ export function ptValidateSiteInput(input: CreateSiteInput): Record<string, stri
 // An address is taken when an org has it or another site sends its email from it.
 export async function ptSlugTaken(slug: string): Promise<boolean> {
   const row = await db.selectFrom('orgs').select('id').where('slug', '=', slug).executeTakeFirst()
-  return !!row || await ptSendingAddressTaken(slug)
+  return !!row || await ptSendingAddressTaken(slug) || await formerSlugOfAnotherOrg(ptAdminDb(), slug)
 }
 
 // True when a site other than `exceptOrgId` sends its email from `local`. Sites

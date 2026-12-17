@@ -51,6 +51,10 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 - An owner can delete a draft site from its card's ⋯ menu, after a confirm dialog; published and archived sites are deleted only from Settings → Status, where the site address must be typed. A tester looked for delete on the list and didn't find the Settings row.
 
+## Site address
+
+- Site settings → General shows the site address with a Change button for owners; it opens a modal with the live availability check from the new-site form. A tester looked in Settings for a way to rename the site's link and didn't find one.
+
 ## Colours
 
 - A random brand colour never picks slate: in dark mode it turns grey and buttons look disabled. Champions can still choose it.
@@ -59,6 +63,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-17: Owners change the site address from Site settings → General (Change, modal); old links redirect.
 - 2026-12-11: Email settings move to a Settings tab on the Email page with a live preview; site email headers default to the logo beside the name, with a layout, header name, logo and footer to choose; the colour stays the site's.
 - 2026-12-11: Draft sites can be deleted from their card on Your sites (owners, ⋯ menu, confirm dialog).
 - 2026-12-11: A soft hint past 50 characters on campaign and site names (new campaign, setup wizard, Site settings), no hard limit.

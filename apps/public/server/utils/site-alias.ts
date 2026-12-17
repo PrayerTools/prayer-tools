@@ -2,7 +2,7 @@
 // `yemen.pray4movement.org`) → the site's address, so old links redirect to
 // the same path there.
 import { withOrg } from '@prayertools/shared/db/scope'
-import { siteUrlFor } from '@prayertools/shared/site'
+import { siteUrlFor, subdomainHostname } from '@prayertools/shared/site'
 import { useDb } from './db'
 
 export async function siteAliasTarget(hostname: string): Promise<string | null> {
@@ -19,4 +19,14 @@ export async function siteAliasTarget(hostname: string): Promise<string | null> 
     if (!site || site.status === 'draft') return null
     return await siteUrlFor(tx, row.id, row.slug)
   })
+}
+
+// The site whose former address was `{slug}.<base host>`, for short links made before it changed.
+export async function formerSlugOrg(slug: string) {
+  return await useDb()
+    .selectFrom('pt_site_alias')
+    .innerJoin('orgs', 'orgs.id', 'pt_site_alias.org_id')
+    .select(['orgs.id as id', 'orgs.slug as slug', 'orgs.suspended_at as suspended_at'])
+    .where('pt_site_alias.hostname', '=', subdomainHostname(slug))
+    .executeTakeFirst()
 }
