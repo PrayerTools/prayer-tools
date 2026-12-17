@@ -22,7 +22,7 @@ import 'email_sign_in_sheet.dart';
 import 'sign_in_buttons.dart';
 
 /// The Account page's own part: who the person is signed in as, with their
-/// name and address to change when the account is theirs to edit, or Google,
+/// name and address to change, or Google,
 /// Apple and email sign-up. Signing in is optional; it keeps the person's
 /// campaigns and prayers on every phone and on prayer.tools, and names them
 /// to the campaigns they follow, which it says before they choose.
@@ -160,32 +160,29 @@ class _AccountSectionState extends State<AccountSection>
     AppStrings l,
     SignedInAccount a,
   ) => [
-    if (!a.canEdit)
-      if (a.name case final name? when name.isNotEmpty)
-        HyphenatedText(name, style: AppTypography.bodyLarge),
     HyphenatedText(l.signedInAs(a.email), style: AppTypography.bodyMedium),
-    if (a.canEdit) ...[
-      AppTextField(
-        label: l.feedbackYourName,
-        controller: _name,
-        autofillHints: const [AutofillHints.name],
-        onChanged: (_) => setState(() {}),
-      ),
-      if (error case final message?) FormErrorText(message),
-      Wrap(
-        spacing: AppSpacing.md,
-        runSpacing: AppSpacing.md,
-        children: [
-          ActionButton(
-            label: l.save,
-            color: ActionButtonColor.secondary,
-            onPressed:
-                busy ||
-                    _name.text.trim().isEmpty ||
-                    _name.text.trim() == (a.name ?? '')
-                ? null
-                : _saveName,
-          ),
+    AppTextField(
+      label: l.feedbackYourName,
+      controller: _name,
+      autofillHints: const [AutofillHints.name],
+      onChanged: (_) => setState(() {}),
+    ),
+    if (error case final message?) FormErrorText(message),
+    Wrap(
+      spacing: AppSpacing.md,
+      runSpacing: AppSpacing.md,
+      children: [
+        ActionButton(
+          label: l.save,
+          color: ActionButtonColor.secondary,
+          onPressed:
+              busy ||
+                  _name.text.trim().isEmpty ||
+                  _name.text.trim() == (a.name ?? '')
+              ? null
+              : _saveName,
+        ),
+        if (a.canChangeEmail)
           ActionButton.iconLabel(
             label: l.changeEmail,
             icon: const Icon(Icons.mail_outline),
@@ -193,11 +190,11 @@ class _AccountSectionState extends State<AccountSection>
             isOutlined: true,
             onPressed: busy ? null : _changeEmail,
           ),
-        ],
-      ),
-    ] else
+      ],
+    ),
+    if (!a.canChangeEmail)
       HyphenatedText(
-        l.accountNotEditableNote,
+        l.accountEmailInAdmin,
         style: AppTypography.caption.copyWith(color: context.palette.textMuted),
       ),
     Align(

@@ -1570,8 +1570,8 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'Không thể thay đổi tên và email của tài khoản này trong ứng dụng. Để dùng email khác, hãy đăng xuất rồi đăng nhập bằng email đó.';
+  String get accountEmailInAdmin =>
+      'Email của tài khoản này được thay đổi trong ứng dụng quản trị.';
 
   @override
   String get couldNotSend => 'Không thể gửi. Vui lòng thử lại sau.';

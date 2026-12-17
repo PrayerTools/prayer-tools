@@ -29,14 +29,18 @@ final class Registered extends IdentityState {
 /// named it. The phone's credential acts for it.
 @immutable
 class SignedInAccount {
-  const SignedInAccount({required this.email, this.name, this.canEdit = false});
+  const SignedInAccount({
+    required this.email,
+    this.name,
+    this.canChangeEmail = false,
+  });
 
   final String email;
   final String? name;
 
-  /// Whether the name and address can be changed in the app: the server says
-  /// no for an account with Google or Apple linked, or with admin access.
-  final bool canEdit;
+  /// Whether the address can be changed in the app: the server says no for a
+  /// platform admin's, which changes in the admin app.
+  final bool canChangeEmail;
 }
 
 /// The device's registration and credential. The credential lives with the
@@ -57,7 +61,7 @@ class IdentityArea implements CredentialSource {
   static const _credentialKey = 'device_credential';
   static const _accountEmailKey = 'account_email';
   static const _accountNameKey = 'account_name';
-  static const _accountCanEditKey = 'account_can_edit';
+  static const _canChangeEmailKey = 'account_can_edit';
 
   final ValueNotifier<IdentityState> state = ValueNotifier(
     const Unregistered(),
@@ -90,7 +94,7 @@ class IdentityArea implements CredentialSource {
         : SignedInAccount(
             email: email,
             name: await _prefs.getString(_accountNameKey),
-            canEdit: await _prefs.getBool(_accountCanEditKey) ?? false,
+            canChangeEmail: await _prefs.getBool(_canChangeEmailKey) ?? false,
           );
   }
 
@@ -189,9 +193,9 @@ class IdentityArea implements CredentialSource {
     final signedIn = SignedInAccount(
       email: json['email'] as String,
       name: json['name'] as String?,
-      canEdit: json['can_edit'] == true,
+      canChangeEmail: json['can_edit'] == true,
     );
-    await _prefs.setBool(_accountCanEditKey, signedIn.canEdit);
+    await _prefs.setBool(_canChangeEmailKey, signedIn.canChangeEmail);
     await _prefs.setString(_accountEmailKey, signedIn.email);
     if (signedIn.name case final n?) {
       await _prefs.setString(_accountNameKey, n);
@@ -230,7 +234,7 @@ class IdentityArea implements CredentialSource {
     await _prefs.remove(_credentialKey);
     await _prefs.remove(_accountEmailKey);
     await _prefs.remove(_accountNameKey);
-    await _prefs.remove(_accountCanEditKey);
+    await _prefs.remove(_canChangeEmailKey);
     codeCooldown.clear();
     state.value = const Unregistered();
     account.value = null;

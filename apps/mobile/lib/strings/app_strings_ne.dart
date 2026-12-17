@@ -1571,8 +1571,8 @@ class AppStringsNe extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'यस खाताको नाम र इमेल एपमा परिवर्तन गर्न सकिँदैन। अर्को इमेल प्रयोग गर्न, साइन आउट गरेर त्यसैबाट साइन इन गर्नुहोस्।';
+  String get accountEmailInAdmin =>
+      'यस खाताको इमेल एडमिन एपमा परिवर्तन गरिन्छ।';
 
   @override
   String get couldNotSend => 'पठाउन सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।';

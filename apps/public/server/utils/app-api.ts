@@ -41,24 +41,31 @@ export async function markDeviceSignedIn(deviceId: string): Promise<void> {
 }
 
 // The account a phone is signed in to, as the app is told it. `can_edit`: the
-// name and address are the person's to change here, which they aren't for an
-// account that signs in with Google or Apple, or an operator's.
+// address can be changed in the app. As on My prayer, an operator's changes
+// only in the admin app. A name can always be changed.
 export async function appAccountJson(account: Account) {
-  const linked = await useDb().selectFrom('user_identities').select('user_id').where('user_id', '=', account.id).executeTakeFirst()
   return {
     intercessor_id: account.id,
     name: account.display_name || null,
     email: account.email,
-    can_edit: !!account.email && !linked && !(await isOperator(useDb(), account.id))
+    can_edit: !!account.email && !(await isOperator(useDb(), account.id))
   }
 }
 
-// The signed-in account, when its name and address may change in the app.
-export async function requireEditableAccount(event: H3Event): Promise<{ device: Device, account: Account }> {
+// The account the phone is signed in to. 403 `signed_out` while it is anonymous.
+export async function requireSignedInAccount(event: H3Event): Promise<{ device: Device, account: Account }> {
   const device = await requireDevice(event)
   const account = await accountById(useDb(), device.userId)
-  if (!account || !(await appAccountJson(account)).can_edit) throw createError({ statusCode: 403, statusMessage: 'provider' })
+  if (!account?.email) throw createError({ statusCode: 403, statusMessage: 'signed_out' })
   return { device, account }
+}
+
+// The signed-in account, when its address may change in the app. 403
+// `operator` when it may not.
+export async function requireMovableAccount(event: H3Event): Promise<{ device: Device, account: Account }> {
+  const signedIn = await requireSignedInAccount(event)
+  if (!(await appAccountJson(signedIn.account)).can_edit) throw createError({ statusCode: 403, statusMessage: 'operator' })
+  return signedIn
 }
 
 // As on My prayer, a stolen long-lived credential can't move the account to

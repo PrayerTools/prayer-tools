@@ -413,7 +413,7 @@
   "newEmailAddress": "Nuovo indirizzo email",
   "changeEmailConfirmFirst": "Prima conferma che sei tu: inserisci il codice di 6 cifre che abbiamo inviato a {email}.",
   "emailChanged": "La tua email ora è {email}.",
-  "accountNotEditableNote": "Il nome e l'email di questo account non si possono modificare nell'app. Per usare un'altra email, esci e accedi con quella.",
+  "accountEmailInAdmin": "L'email di questo account si modifica nell'app di amministrazione.",
   "couldNotSend": "Invio non riuscito. Riprova più tardi.",
   "couldNotSendOffline": "Invio non riuscito. Controlla la connessione e riprova.",
   "couldNotLoadTimes": "Impossibile caricare gli orari di preghiera. Controlla la connessione e riprova."

@@ -1518,7 +1518,7 @@ class AppStringsZh extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote => '无法在应用中更改此账号的姓名和邮箱。要使用其他邮箱，请退出后用它登录。';
+  String get accountEmailInAdmin => '此账号的邮箱需在管理应用中更改。';
 
   @override
   String get couldNotSend => '无法发送。请稍后再试。';
@@ -3044,8 +3044,7 @@ class AppStringsZhHant extends AppStringsZh {
   }
 
   @override
-  String get accountNotEditableNote =>
-      '無法在應用程式中變更此帳號的姓名和電子郵件。若要使用其他電子郵件，請登出後用它登入。';
+  String get accountEmailInAdmin => '此帳號的電子郵件需在管理應用程式中變更。';
 
   @override
   String get couldNotSend => '無法傳送。請稍後再試。';

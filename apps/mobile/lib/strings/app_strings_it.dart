@@ -1576,8 +1576,8 @@ class AppStringsIt extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'Il nome e l\'email di questo account non si possono modificare nell\'app. Per usare un\'altra email, esci e accedi con quella.';
+  String get accountEmailInAdmin =>
+      'L\'email di questo account si modifica nell\'app di amministrazione.';
 
   @override
   String get couldNotSend => 'Invio non riuscito. Riprova più tardi.';

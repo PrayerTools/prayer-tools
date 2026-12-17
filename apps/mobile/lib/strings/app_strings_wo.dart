@@ -1559,8 +1559,8 @@ class AppStringsWo extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'Mënuloo soppi tur wi ak imeel bi ci kont bii ci aplikaasioŋ bi. Ngir jëfandikoo beneen email, génnal ba noppi dugg ak moom.';
+  String get accountEmailInAdmin =>
+      'Imeel bu kont bii, ci aplikaasioŋ admin bi lañu koy soppee.';
 
   @override
   String get couldNotSend => 'Mënuñu ko yónnee. Jéemaatal ci kanam.';

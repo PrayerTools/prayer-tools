@@ -1573,8 +1573,8 @@ class AppStringsKn extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'ಈ ಖಾತೆಯ ಹೆಸರು ಮತ್ತು ಇಮೇಲ್ ಅನ್ನು ಆ್ಯಪ್‌ನಲ್ಲಿ ಬದಲಾಯಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಬೇರೆ ಇಮೇಲ್ ಬಳಸಲು, ಸೈನ್ ಔಟ್ ಮಾಡಿ ಮತ್ತು ಅದರಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.';
+  String get accountEmailInAdmin =>
+      'ಈ ಖಾತೆಯ ಇಮೇಲ್ ಅನ್ನು ಅಡ್ಮಿನ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ.';
 
   @override
   String get couldNotSend => 'ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';

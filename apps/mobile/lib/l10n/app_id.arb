@@ -413,7 +413,7 @@
   "newEmailAddress": "Alamat email baru",
   "changeEmailConfirmFirst": "Pertama, pastikan ini Anda: masukkan kode 6 digit yang kami kirim ke {email}.",
   "emailChanged": "Email Anda sekarang {email}.",
-  "accountNotEditableNote": "Nama dan email akun ini tidak dapat diubah di aplikasi. Untuk memakai email lain, keluar lalu masuk dengan email itu.",
+  "accountEmailInAdmin": "Email akun ini diubah di aplikasi admin.",
   "couldNotSend": "Tidak dapat dikirim. Silakan coba lagi nanti.",
   "couldNotSendOffline": "Tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.",
   "couldNotLoadTimes": "Waktu doa tidak dapat dimuat. Periksa koneksi Anda dan coba lagi."

@@ -1574,8 +1574,8 @@ class AppStringsAz extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'Bu hesabın adını və e-poçtunu tətbiqdə dəyişmək mümkün deyil. Başqa e-poçtdan istifadə etmək üçün hesabdan çıxın və onunla daxil olun.';
+  String get accountEmailInAdmin =>
+      'Bu hesabın e-poçtu idarəetmə tətbiqində dəyişdirilir.';
 
   @override
   String get couldNotSend =>

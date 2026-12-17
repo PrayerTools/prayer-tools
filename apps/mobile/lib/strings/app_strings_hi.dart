@@ -1569,8 +1569,8 @@ class AppStringsHi extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'इस खाते का नाम और ईमेल ऐप में नहीं बदला जा सकता। दूसरा ईमेल उपयोग करने के लिए, साइन आउट करें और उससे साइन इन करें।';
+  String get accountEmailInAdmin =>
+      'इस खाते का ईमेल एडमिन ऐप में बदला जाता है।';
 
   @override
   String get couldNotSend => 'नहीं भेजा जा सका। कृपया बाद में फिर कोशिश करें।';

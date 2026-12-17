@@ -1570,8 +1570,8 @@ class AppStringsNl extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'De naam en het e-mailadres van dit account kunnen niet in de app worden gewijzigd. Wil je een ander e-mailadres gebruiken, log dan uit en log daarmee in.';
+  String get accountEmailInAdmin =>
+      'Het e-mailadres van dit account wijzig je in de beheerapp.';
 
   @override
   String get couldNotSend =>

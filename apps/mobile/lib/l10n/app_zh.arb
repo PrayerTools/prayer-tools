@@ -413,7 +413,7 @@
   "newEmailAddress": "新邮箱地址",
   "changeEmailConfirmFirst": "请先确认是你本人：输入我们发送到 {email} 的 6 位验证码。",
   "emailChanged": "你的邮箱现在是 {email}。",
-  "accountNotEditableNote": "无法在应用中更改此账号的姓名和邮箱。要使用其他邮箱，请退出后用它登录。",
+  "accountEmailInAdmin": "此账号的邮箱需在管理应用中更改。",
   "couldNotSend": "无法发送。请稍后再试。",
   "couldNotSendOffline": "无法发送。请检查网络连接后重试。",
   "couldNotLoadTimes": "无法加载祷告时间。请检查网络连接后重试。"

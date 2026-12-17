@@ -925,7 +925,7 @@
         "tags": ["Prayer"],
         "operationId": "updateAccount",
         "summary": "Change the name",
-        "description": "Changes the account's name, which every site then shows. 403 `provider` when `can_edit` is false.",
+        "description": "Changes the account's name, which every site then shows. 403 `signed_out` while the device is anonymous.",
         "security": [{ "device": [] }],
         "requestBody": {
           "required": true,
@@ -945,7 +945,7 @@
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
-          "403": { "description": "`provider`" },
+          "403": { "description": "`signed_out`" },
           "429": { "$ref": "#/components/responses/TooManyRequests" }
         }
       }
@@ -972,7 +972,7 @@
         "responses": {
           "200": { "$ref": "#/components/responses/Ok" },
           "400": { "$ref": "#/components/responses/BadRequest" },
-          "403": { "description": "`provider` or `reauth`" },
+          "403": { "description": "`signed_out`, `operator` (an operator's address changes only in the admin app) or `reauth`" },
           "429": { "$ref": "#/components/responses/TooManyRequests" }
         }
       }
@@ -1333,7 +1333,7 @@
           "email": { "type": ["string", "null"] },
           "can_edit": {
             "type": "boolean",
-            "description": "Whether the name and address can be changed here: false while anonymous, for an account that signs in with Google or Apple, and for an operator's."
+            "description": "Whether the address can be changed here: false while anonymous, and for an operator's, which changes in the admin app. The name of a signed-in account can always be changed."
           }
         }
       },

@@ -1581,8 +1581,8 @@ class AppStringsRu extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'Имя и адрес этого аккаунта нельзя изменить в приложении. Чтобы использовать другой адрес, выйдите и войдите с ним.';
+  String get accountEmailInAdmin =>
+      'Адрес этого аккаунта меняется в приложении администратора.';
 
   @override
   String get couldNotSend => 'Не удалось отправить. Попробуйте позже.';

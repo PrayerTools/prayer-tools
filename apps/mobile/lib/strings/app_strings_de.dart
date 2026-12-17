@@ -1579,8 +1579,8 @@ class AppStringsDe extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'Name und E-Mail-Adresse dieses Kontos können in der App nicht geändert werden. Um eine andere E-Mail-Adresse zu verwenden, melde dich ab und damit wieder an.';
+  String get accountEmailInAdmin =>
+      'Die E-Mail-Adresse dieses Kontos wird in der Admin-App geändert.';
 
   @override
   String get couldNotSend =>

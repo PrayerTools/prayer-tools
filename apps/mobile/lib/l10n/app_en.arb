@@ -1181,9 +1181,9 @@
       }
     }
   },
-  "accountNotEditableNote": "The name and email on this account can't be changed in the app. To use another email, sign out and sign in with it.",
-  "@accountNotEditableNote": {
-    "description": "Shown for an account with Google or Apple linked, or with admin access, however the person signed in."
+  "accountEmailInAdmin": "This account's email is changed in the admin app.",
+  "@accountEmailInAdmin": {
+    "description": "Shown instead of the Change email button to a platform admin."
   },
   "couldNotSend": "Could not send it. Please try again later.",
   "couldNotSendOffline": "Could not send it. Check your connection and try again.",

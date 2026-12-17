@@ -1585,8 +1585,8 @@ class AppStringsAr extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'لا يمكن تغيير الاسم والبريد الإلكتروني لهذا الحساب في التطبيق. لاستخدام بريد آخر، سجّل الخروج ثم سجّل الدخول به.';
+  String get accountEmailInAdmin =>
+      'يتم تغيير البريد الإلكتروني لهذا الحساب في تطبيق الإدارة.';
 
   @override
   String get couldNotSend => 'تعذّر الإرسال. يرجى المحاولة لاحقاً.';

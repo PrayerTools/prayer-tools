@@ -413,7 +413,7 @@
   "newEmailAddress": "新的電子郵件地址",
   "changeEmailConfirmFirst": "請先確認是你本人：輸入我們寄到 {email} 的 6 位數驗證碼。",
   "emailChanged": "你的電子郵件現在是 {email}。",
-  "accountNotEditableNote": "無法在應用程式中變更此帳號的姓名和電子郵件。若要使用其他電子郵件，請登出後用它登入。",
+  "accountEmailInAdmin": "此帳號的電子郵件需在管理應用程式中變更。",
   "couldNotSend": "無法傳送。請稍後再試。",
   "couldNotSendOffline": "無法傳送。請檢查網路連線後重試。",
   "couldNotLoadTimes": "無法載入禱告時間。請檢查網路連線後重試。"

@@ -174,8 +174,8 @@ abstract interface class AccountRepository {
   /// consents, for a signed-in account.
   Future<void> sendSignupDetails(String site, Map<String, dynamic> body);
 
-  /// `GET /v1/me/account`: the account, and whether its name and address
-  /// can be changed here (`can_edit`).
+  /// `GET /v1/me/account`: the account, and whether its address can be
+  /// changed here (`can_edit`).
   Future<Map<String, dynamic>> myAccount();
 
   /// `PATCH /v1/me/account`: changes the name. Returns the account.

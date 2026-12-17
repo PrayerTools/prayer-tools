@@ -1571,8 +1571,8 @@ class AppStringsTr extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'Bu hesabın adı ve e-postası uygulamada değiştirilemez. Başka bir e-posta kullanmak için oturumu kapatıp onunla oturum açın.';
+  String get accountEmailInAdmin =>
+      'Bu hesabın e-postası yönetici uygulamasında değiştirilir.';
 
   @override
   String get couldNotSend => 'Gönderilemedi. Lütfen daha sonra tekrar deneyin.';

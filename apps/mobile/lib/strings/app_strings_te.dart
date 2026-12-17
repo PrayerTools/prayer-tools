@@ -1571,8 +1571,8 @@ class AppStringsTe extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'ఈ ఖాతా పేరు, ఇమెయిల్‌ను యాప్‌లో మార్చలేరు. వేరే ఇమెయిల్ ఉపయోగించడానికి, సైన్ అవుట్ చేసి దానితో సైన్ ఇన్ చేయండి.';
+  String get accountEmailInAdmin =>
+      'ఈ ఖాతా ఇమెయిల్‌ను అడ్మిన్ యాప్‌లో మార్చాలి.';
 
   @override
   String get couldNotSend => 'పంపలేకపోయాము. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.';

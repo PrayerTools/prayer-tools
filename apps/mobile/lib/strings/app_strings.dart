@@ -2623,11 +2623,11 @@ abstract class AppStrings {
   /// **'Your email is now {email}.'**
   String emailChanged(String email);
 
-  /// Shown for an account with Google or Apple linked, or with admin access, however the person signed in.
+  /// Shown instead of the Change email button to a platform admin.
   ///
   /// In en, this message translates to:
-  /// **'The name and email on this account can\'t be changed in the app. To use another email, sign out and sign in with it.'**
-  String get accountNotEditableNote;
+  /// **'This account\'s email is changed in the admin app.'**
+  String get accountEmailInAdmin;
 
   /// No description provided for @couldNotSend.
   ///

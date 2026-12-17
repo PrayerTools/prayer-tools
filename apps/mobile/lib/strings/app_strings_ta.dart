@@ -1578,8 +1578,8 @@ class AppStringsTa extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'இந்தக் கணக்கின் பெயரையும் மின்னஞ்சலையும் செயலியில் மாற்ற முடியாது. வேறு மின்னஞ்சலைப் பயன்படுத்த, வெளியேறி அதன் மூலம் உள்நுழையுங்கள்.';
+  String get accountEmailInAdmin =>
+      'இந்தக் கணக்கின் மின்னஞ்சல் நிர்வாகச் செயலியில் மாற்றப்படுகிறது.';
 
   @override
   String get couldNotSend =>

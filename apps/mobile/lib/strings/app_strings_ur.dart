@@ -1568,8 +1568,8 @@ class AppStringsUr extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'اس اکاؤنٹ کا نام اور ای میل ایپ میں تبدیل نہیں کیے جا سکتے۔ دوسری ای میل استعمال کرنے کے لیے سائن آؤٹ کریں اور اس سے سائن ان کریں۔';
+  String get accountEmailInAdmin =>
+      'اس اکاؤنٹ کا ای میل ایڈمن ایپ میں تبدیل کیا جاتا ہے۔';
 
   @override
   String get couldNotSend =>

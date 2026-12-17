@@ -413,7 +413,7 @@
   "newEmailAddress": "Novo endereço de e-mail",
   "changeEmailConfirmFirst": "Primeiro, confirme que é você: digite o código de 6 dígitos que enviamos para {email}.",
   "emailChanged": "Seu e-mail agora é {email}.",
-  "accountNotEditableNote": "O nome e o e-mail desta conta não podem ser alterados no aplicativo. Para usar outro e-mail, saia e entre com ele.",
+  "accountEmailInAdmin": "O e-mail desta conta é alterado no aplicativo de administração.",
   "couldNotSend": "Não foi possível enviar. Tente novamente mais tarde.",
   "couldNotSendOffline": "Não foi possível enviar. Verifique sua conexão e tente novamente.",
   "couldNotLoadTimes": "Não foi possível carregar os horários de oração. Verifique sua conexão e tente novamente."

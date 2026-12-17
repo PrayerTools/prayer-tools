@@ -11,11 +11,11 @@ import { background, limit, readJson, str } from '../../../../../utils/request'
 import { queueAccountMail } from '../../../../../utils/mail'
 import { UI_LANGUAGES } from '../../../../../utils/site-data'
 import { setAccountEmail } from '../../../../../utils/account-links'
-import { appAccountJson, requireEditableAccount, requireRecentSignIn } from '../../../../../utils/app-api'
+import { appAccountJson, requireMovableAccount, requireRecentSignIn } from '../../../../../utils/app-api'
 
 export default defineEventHandler(async (event) => {
   limit(event, 'v1-email-confirm', 10, 60_000)
-  const { device, account } = await requireEditableAccount(event)
+  const { device, account } = await requireMovableAccount(event)
   await requireRecentSignIn(device)
   const body = await readJson(event, 1024)
   const { normalized, valid } = normalizeEmail(str(body.email, 254))

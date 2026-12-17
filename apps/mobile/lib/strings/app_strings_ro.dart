@@ -1587,8 +1587,8 @@ class AppStringsRo extends AppStrings {
   }
 
   @override
-  String get accountNotEditableNote =>
-      'Numele și e-mailul acestui cont nu pot fi schimbate în aplicație. Pentru a folosi alt e-mail, deconectează-te și conectează-te cu acela.';
+  String get accountEmailInAdmin =>
+      'E-mailul acestui cont se schimbă în aplicația de administrare.';
 
   @override
   String get couldNotSend =>
