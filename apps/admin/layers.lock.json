@@ -2,14 +2,14 @@
   "core": {
     "pkg": "@nuxtinator/core",
     "version": "^5",
-    "ref": "@nuxtinator/core@5.6.0",
+    "ref": "@nuxtinator/core@5.7.1",
     "source": "github:Nuxtinator/nuxtinator/layers/core",
     "tagPrefix": "@nuxtinator/core@"
   },
   "tenancy": {
     "pkg": "@nuxtinator/tenancy",
     "version": "latest",
-    "ref": "@nuxtinator/tenancy@4.4.0",
+    "ref": "@nuxtinator/tenancy@4.4.1",
     "source": "github:Nuxtinator/nuxtinator/layers/tenancy",
     "tagPrefix": "@nuxtinator/tenancy@"
   },
@@ -30,7 +30,7 @@
   "oauth": {
     "pkg": "@nuxtinator/oauth",
     "version": "latest",
-    "ref": "@nuxtinator/oauth@1.5.1",
+    "ref": "@nuxtinator/oauth@1.6.2",
     "source": "github:Nuxtinator/nuxtinator/layers/oauth",
     "tagPrefix": "@nuxtinator/oauth@"
   },
@@ -44,21 +44,21 @@
   "ai": {
     "pkg": "@nuxtinator/ai",
     "version": "latest",
-    "ref": "@nuxtinator/ai@0.11.1",
+    "ref": "@nuxtinator/ai@0.11.2",
     "source": "github:Nuxtinator/nuxtinator/layers/ai",
     "tagPrefix": "@nuxtinator/ai@"
   },
   "records": {
     "pkg": "@nuxtinator/records",
     "version": "latest",
-    "ref": "@nuxtinator/records@0.20.0",
+    "ref": "@nuxtinator/records@0.24.0",
     "source": "github:Nuxtinator/nuxtinator/layers/records",
     "tagPrefix": "@nuxtinator/records@"
   },
   "crm": {
     "pkg": "@nuxtinator/crm",
     "version": "latest",
-    "ref": "@nuxtinator/crm@0.8.1",
+    "ref": "@nuxtinator/crm@0.9.1",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/crm",
     "tagPrefix": "@nuxtinator/crm@"
   },
@@ -72,14 +72,14 @@
   "views": {
     "pkg": "@nuxtinator/views",
     "version": "latest",
-    "ref": "@nuxtinator/views@0.12.1",
+    "ref": "@nuxtinator/views@0.17.0",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/views",
     "tagPrefix": "@nuxtinator/views@"
   },
   "feedback": {
     "pkg": "@nuxtinator/feedback",
     "version": "latest",
-    "ref": "@nuxtinator/feedback@2.8.0",
+    "ref": "@nuxtinator/feedback@2.10.1",
     "source": "github:Nuxtinator/nuxtinator/layers/apps/feedback",
     "tagPrefix": "@nuxtinator/feedback@"
   }
