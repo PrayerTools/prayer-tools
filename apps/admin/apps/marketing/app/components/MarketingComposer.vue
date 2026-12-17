@@ -8,7 +8,9 @@ const props = withDefaults(defineProps<{
   languages: MarketingLanguage[]
   variables: MarketingVariable[]
   preview: (lang: string) => Promise<MarketingPreview>
-  sendTest: (lang: string) => Promise<string>
+  sendTest: (lang: string, to?: string[]) => Promise<string>
+  // The org's testers; with them "Send a test" lets the user choose who gets it.
+  testers?: () => Promise<{ id: string, name: string, address: string, self: boolean }[]>
   translateHeaders?: Record<string, string>
   // How many of the chosen audience's people read each language.
   audienceLanguages?: Record<string, number>
@@ -164,7 +166,13 @@ watch([() => props.step, active, () => draft.value.versions], ([step]) => {
 }, { immediate: true })
 
 const testing = ref(false)
+const testOpen = ref(false)
+const activeLabel = computed(() => props.languages.find(l => l.code === active.value)?.label ?? active.value)
 async function test() {
+  if (props.testers) {
+    testOpen.value = true
+    return
+  }
   testing.value = true
   try {
     const to = await props.sendTest(active.value)
@@ -391,13 +399,20 @@ async function saveTemplate() {
         @click="openPreview"
       />
       <UButton
-        label="Send me a test"
+        :label="props.testers ? 'Send a test' : 'Send me a test'"
         icon="i-lucide-send"
         color="neutral"
         variant="outline"
         :loading="testing"
         :disabled="!complete(draft.source_language)"
         @click="test"
+      />
+      <MarketingTestModal
+        v-if="props.testers"
+        v-model:open="testOpen"
+        :load="props.testers"
+        :send="to => props.sendTest(active, to)"
+        :language="activeLabel"
       />
       <UButton
         v-if="step"

@@ -268,10 +268,11 @@ const previewFn = (lang: string) => $fetch<{ subject: string, html: string, lang
   method: 'POST',
   body: { versions: draft.value.versions, source_language: draft.value.source_language, audiences: draft.value.audiences, lang }
 })
-const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marketing/test', {
+const testFn = async (lang: string, to?: string[]) => (await $fetch<{ to: string }>('/api/marketing/test', {
   method: 'POST',
-  body: { versions: draft.value.versions, source_language: draft.value.source_language, audiences: draft.value.audiences, lang }
+  body: { versions: draft.value.versions, source_language: draft.value.source_language, audiences: draft.value.audiences, lang, to }
 })).to
+const testersFn = async () => (await $fetch<{ testers: { id: string, name: string, address: string, self: boolean }[] }>('/api/marketing/testers')).testers
 </script>
 
 <template>
@@ -421,6 +422,7 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
         :variables="meta.variables"
         :preview="previewFn"
         :send-test="testFn"
+        :testers="testersFn"
         :disabled="!editable"
         :step="editable ? step : undefined"
       />
