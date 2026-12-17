@@ -16,7 +16,7 @@ export default definePtHandler('pt.site.manage', async (event, tx, ctx) => {
   await tx.updateTable('pt_directory_entry').set({ slug: s }).where('org_id', '=', ctx.orgId).execute()
   await tx.deleteFrom('pt_site_alias').where('hostname', '=', subdomainHostname(s)).where('org_id', '=', ctx.orgId).execute()
   if (ctx.orgSlug) {
-    await tx.insertInto('pt_site_alias').values({ hostname: subdomainHostname(ctx.orgSlug), org_id: ctx.orgId }).onConflict(oc => oc.column('hostname').doNothing()).execute()
+    await tx.insertInto('pt_site_alias').values({ hostname: subdomainHostname(ctx.orgSlug), org_id: ctx.orgId }).onConflict(oc => oc.column('hostname').doUpdateSet({ org_id: ctx.orgId })).execute()
   }
   return { slug: s }
 })

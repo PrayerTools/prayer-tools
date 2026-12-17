@@ -74,9 +74,10 @@ export function ptValidateSiteInput(input: CreateSiteInput): Record<string, stri
 }
 
 // An address is taken when an org has it or another site sends its email from it.
-export async function ptSlugTaken(slug: string): Promise<boolean> {
+// `exceptOrgId`'s own former addresses count as free, so a site can switch back to one.
+export async function ptSlugTaken(slug: string, exceptOrgId: string | null = null): Promise<boolean> {
   const row = await db.selectFrom('orgs').select('id').where('slug', '=', slug).executeTakeFirst()
-  return !!row || await ptSendingAddressTaken(slug) || await formerSlugOfAnotherOrg(ptAdminDb(), slug)
+  return !!row || await ptSendingAddressTaken(slug, exceptOrgId) || await formerSlugOfAnotherOrg(ptAdminDb(), slug, exceptOrgId)
 }
 
 // True when a site other than `exceptOrgId` sends its email from `local`. Sites
