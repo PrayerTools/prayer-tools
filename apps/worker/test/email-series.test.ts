@@ -53,17 +53,20 @@ describe('email series sweep', () => {
       '2027-02-12': [],
       '2027-02-13': ['Why we pray during Ramadan'],
       '2027-02-14': ['What to expect when it\'s time to pray'],
-      '2027-02-15': ['Imagine doubling the prayer'],
+      '2027-02-15': ['Who could pray with you?'],
       '2027-02-16': ['Praying together'],
       '2027-02-17': []
     })
     const e = await enrollment(s.orgId, s.subscriptionId)
-    expect(e.next_at?.toISOString()).toBe('2027-03-16T13:00:00.000Z')
+    expect(e.next_at?.toISOString()).toBe('2027-03-11T14:00:00.000Z')
     const [first] = mailsTo(ctx.mails, s.email)
     expect(first).toMatchObject({ stream: 'site', orgId: s.orgId })
     expect(first!.text?.startsWith('Hi Test,')).toBe(true)
     const stop = first!.unsubscribeUrl!.split('/x/')[1]
     expect(parseLink(stop, 'x')).toMatchObject({ subscriptionId: s.subscriptionId, orgId: s.orgId })
+    const code = await withOrg(env.admin, s.orgId, tx => tx.selectFrom('pt_subscription').select('referral_code').where('id', '=', s.subscriptionId).executeTakeFirstOrThrow())
+    const invite = mailsTo(ctx.mails, s.email).find(m => m.subject === 'Who could pray with you?')!
+    expect(invite.text).toMatch(new RegExp(`Invite someone to pray: https?://\\S+\\?invite=${code.referral_code ?? ''}\\n`))
     const log = await withOrg(env.admin, s.orgId, tx => tx.selectFrom('pt_email_log').select('kind').where('subscription_id', '=', s.subscriptionId).execute())
     expect(log.filter(l => l.kind === 'series')).toHaveLength(4)
   })

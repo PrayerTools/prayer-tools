@@ -40,7 +40,7 @@ describe('series timing', () => {
       { id: 'ramadan-i.invite', on: '2027-02-03' },
       { id: 'ramadan-i.ready', on: '2027-02-06' },
       { id: 'ramadan-i.together', on: '2027-02-13' },
-      { id: 'ramadan-i.beyond', on: '2027-03-16' }
+      { id: 'ramadan-i.beyond', on: '2027-03-11' }
     ])
   })
 
@@ -58,7 +58,7 @@ describe('series timing', () => {
       { id: 'ramadan-i.expect', on: '2027-02-14' },
       { id: 'ramadan-i.invite', on: '2027-02-15' },
       { id: 'ramadan-i.together', on: '2027-02-16' },
-      { id: 'ramadan-i.beyond', on: '2027-03-16' }
+      { id: 'ramadan-i.beyond', on: '2027-03-11' }
     ])
   })
 
@@ -152,9 +152,8 @@ describe('series text', () => {
   it('says which languages the prayer content is in, or that it is still being prepared', () => {
     expect(contentStatus('en', ['en', 'fr', 'ar'])).toContain('ready in English, French, and Arabic')
     expect(contentStatus('en', [])).toContain('still being prepared')
-    const mail = renderSeriesEmail(ctx, 'en', 'ramadan-c.languages', { name: null, site: 'S', campaign: 'Ramadan 2027', content_languages: [], ui_languages: 26 }, {})
+    const mail = renderSeriesEmail(ctx, 'en', 'ramadan-c.welcome', { name: null, site: 'S', campaign: 'Ramadan 2027', content_languages: [] }, {})
     expect(mail.text).toContain('still being prepared')
-    expect(mail.text).toContain('translated into 26 languages')
     expect(mail.text).not.toMatch(/\{\w+\}/)
   })
 
@@ -168,9 +167,9 @@ describe('series text', () => {
 
   it('greets by name, falls back to English and carries the stop link', () => {
     const mail = renderSeriesEmail(ctx, 'fr', 'ramadan-i.invite', { name: 'Amina', site: 'Pray for Morocco', campaign: 'Ramadan 2027', share_url: 'https://x.test/share' }, { stopSeriesUrl: 'https://x.test/x/abc' })
-    expect(mail.subject).toBe('Imagine doubling the prayer')
+    expect(mail.subject).toBe('Who could pray with you?')
     expect(mail.text.startsWith('Hi Amina,')).toBe(true)
-    expect(mail.text).toContain('Signing up to pray with Ramadan 2027')
+    expect(mail.text).toContain('Thank you for praying with Pray for Morocco this Ramadan.')
     expect(mail.text).toContain('Stop these emails: https://x.test/x/abc')
     expect(mail.html).toContain('lang="en"')
   })

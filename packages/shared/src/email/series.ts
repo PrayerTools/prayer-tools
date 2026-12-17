@@ -48,7 +48,7 @@ export const SERIES: Record<SeriesKey, SeriesDef> = {
       { id: 'ramadan-i.invite', anchor: 'start', days: -5 },
       { id: 'ramadan-i.ready', anchor: 'start', days: -2, leadUpOnly: true },
       { id: 'ramadan-i.together', anchor: 'start', days: 5 },
-      { id: 'ramadan-i.beyond', anchor: 'end', days: 7 }
+      { id: 'ramadan-i.beyond', anchor: 'end', days: 2 }
     ]
   },
   'general-intercessor': {
@@ -70,11 +70,11 @@ export const SERIES: Record<SeriesKey, SeriesDef> = {
     emails: [
       { id: 'ramadan-c.welcome', anchor: 'joined', days: 0 },
       { id: 'ramadan-c.mobilize', anchor: 'start', days: -42, leadUpOnly: true },
+      { id: 'ramadan-c.team', anchor: 'start', days: -38 },
       { id: 'ramadan-c.multiply', anchor: 'start', days: -35, leadUpOnly: true },
-      { id: 'ramadan-c.languages', anchor: 'start', days: -28 },
       { id: 'ramadan-c.gaps', anchor: 'start', days: -7, leadUpOnly: true },
-      { id: 'ramadan-c.anticipate', anchor: 'start', days: -3 },
-      { id: 'ramadan-c.beyond', anchor: 'end', days: 5 }
+      { id: 'ramadan-c.keep-going', anchor: 'end', days: -7 },
+      { id: 'ramadan-c.beyond', anchor: 'end', days: 1 }
     ]
   },
   'general-champion': {

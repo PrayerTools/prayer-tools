@@ -1,0 +1,57 @@
+# Email series
+
+Short runs of teaching emails that Prayer.Tools sends on its own, in place of the Brevo drip campaigns. The series and their timing are in [series.ts](../packages/shared/src/email/series.ts), the text in [i18n/email-series.ts](../packages/shared/src/i18n/email-series.ts), and the sending in the worker's [series.ts](../apps/worker/src/series.ts). Admins see each series, when every email goes out and a preview under **Marketing › Email series**.
+
+## The four series
+
+| Series | Who gets it | Sent from | Starts when |
+|---|---|---|---|
+| General intercessor | People who sign up to pray | The site | The site's welcome email goes out |
+| Ramadan intercessor | People who sign up to pray in a Ramadan campaign | The site | The site's welcome email goes out |
+| General champion | People who create a campaign | Prayer.Tools (the staff org) | The campaign is created |
+| Ramadan champion | People who create a Ramadan campaign | Prayer.Tools (the staff org) | The campaign is created |
+
+A campaign is a Ramadan campaign when it uses the Ramadan template or its dates match a Ramadan. Its series replaces the general one: a general series still running for someone stops when they start the Ramadan series for the same role.
+
+## When emails go out
+
+- Each email is timed from the day the person joined (or created the campaign), or a number of days before or after the campaign's start or end date.
+- An email timed from a date the campaign doesn't have (a campaign that starts anytime, or never ends) goes out a set number of days after joining instead, or is skipped if it has no such fallback.
+- Some emails only make sense before the campaign starts; people who join after the start skip them.
+- Emails go out at 9am local time: the intercessor's own time zone, or the campaign's for champions.
+- At most one series email a day to a person, across every series and site.
+- Intercessors get the site's welcome email on the day they join, so their series starts the next day at the earliest.
+- People who join late catch up: emails whose day has passed go out one a day, in order.
+- A person gets each general email once ever, and each Ramadan email once per Ramadan, even across several sites.
+
+## Stopping
+
+- Every email's footer has a link to stop the series. Intercessors stop the series of that site; champions stop the Prayer.Tools series, and can turn them back on from My prayer.
+- Stopping is recorded as an opt-out of `intercessor_series` (in the site's CRM) or `champion_series` (in the staff org's CRM). Neither purpose is registered with the CRM, so the contact consent panel doesn't list them.
+- An intercessor's series also stops when they leave the campaign or switch to app reminders. Unsubscribing from everything stops a champion's series too.
+- Addresses that bounced or complained get no series email.
+
+## Writing guidelines
+
+- Each paragraph covers one idea.
+- Each email has one Bible verse, from the Berean Standard Bible, one list at most, and one main action (button).
+- Don't repeat the site or campaign name in the text. Ramadan emails name the site ("with Pray for Damascus this Ramadan"), never the campaign ("Ramadan 2027").
+- Champions don't just invite people to pray: they help others learn to pray. That is discipleship, the heart of Prayer.Tools.
+- Only say what is true. Prayer.Tools doesn't pray for each intercessor, so the emails don't say "we're praying for you".
+- An image at the top of an email shows above the greeting.
+- Emails end with "— {sender}": the site's name, or Prayer.Tools for champions, unless the site has its own email signature.
+- A language without its own text for an email gets that whole email in English, so one email never mixes languages.
+
+## Text markup
+
+Blocks are separated by blank lines.
+
+- `## ` starts a heading, `- ` or `1. ` lines make a list, `> ` lines make a quote.
+- `[button: Label]({url})` makes a centered button; a button whose link isn't available for that person is left out.
+- `![Description](image:file.jpg)` shows a photo listed in `SERIES_IMAGES`, served from `apps/public/public/email-images/`.
+- `**bold**` and `[links](url)` work inside text.
+- Fill-ins such as `{name}`, `{site}` and `{manage_url}` are listed in `SeriesVars`.
+
+## To do
+
+- Link "Join another campaign" in the Ramadan intercessor email "Prayer doesn't stop when Ramadan does" to the list of other campaigns once that page exists.

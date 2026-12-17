@@ -211,7 +211,7 @@ async function prepareIntercessor(ctx: WorkerContext, c: Claimed, def: SeriesDef
         campaign: campaign.name,
         starts_on: seriesDateLabel(campaign.start_date, lang),
         pray_url: prayUrl(mctx.siteUrl, campaignSegment(campaign, current), null, lang === site.default_language ? null : lang, c.org_id, sub.id),
-        share_url: sub.referral_code ? `${campaignUrl(mctx.siteUrl, campaign, current)}?r=${encodeURIComponent(sub.referral_code)}` : campaignUrl(mctx.siteUrl, campaign, current),
+        share_url: `${campaignUrl(mctx.siteUrl, campaign, current)}?invite=${encodeURIComponent(sub.referral_code ?? '')}`,
         story_url: `${mctx.siteUrl}/story`,
         manage_url: manage
       }
