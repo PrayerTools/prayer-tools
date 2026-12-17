@@ -9,7 +9,7 @@ import { getMarketingHost } from '../../lib/registry'
 import { parseVersions } from '../../lib/render'
 import { jsonb, textArray, uuidArray } from '../../lib/db'
 import { listConditions, listPurposes, parseListDefinition } from '../../lib/lists'
-import { deriveTranslations } from '../../lib/builder-content'
+import { deriveTranslations, ensureUids, extractTexts, textsByPosition } from '../../lib/builder-content'
 import type { EmailVersions, ListDefinition, MarketingDb, MarketingHost, MarketingLanguage, MarketingTx } from '../../lib/types'
 
 export type MarketingPerm = 'marketing.access' | 'marketing.send'
@@ -192,6 +192,27 @@ export async function marketingSitesLanguages(orgIds: string[]) {
 }
 
 // A new draft email for the active org.
+// A builder email's versions as stored: the design with an id on every block,
+// each translation as its words (a whole translated document is matched to
+// the design in order), and every translation's document rebuilt.
+export function marketingBuilderVersions(versions: EmailVersions, source: string): EmailVersions {
+  const src = versions[source]
+  if (!src) return versions
+  const design = ensureUids(src.content)
+  const out: EmailVersions = { ...versions, [source]: { ...src, content: design } }
+  for (const [lang, v] of Object.entries(versions)) {
+    if (lang === source || v.texts) continue
+    if (!Object.keys(extractTexts(ensureUids(v.content))).length) {
+      out[lang] = { ...v, texts: {} }
+      continue
+    }
+    const texts = textsByPosition(design, v.content)
+    if (!texts) marketingBadRequest(`The ${lang} version must have the same blocks, in the same order, as the ${source} version: a translation changes only the words.`)
+    out[lang] = { ...v, texts }
+  }
+  return deriveTranslations(out, source)
+}
+
 // An email's own lists from a request body: validated against the org's
 // conditions and purposes. Undefined when the body doesn't send them.
 export async function marketingParseLists(tx: Transaction<Database>, orgId: string, input: unknown): Promise<ListDefinition[] | undefined> {
@@ -215,7 +236,7 @@ export async function marketingCreateDraft(tx: Transaction<Database>, ctx: Tenan
     .insertInto('marketing_email')
     .values({
       editor,
-      versions: jsonb(editor ? deriveTranslations(input.versions, input.sourceLanguage) : input.versions),
+      versions: jsonb(editor ? marketingBuilderVersions(input.versions, input.sourceLanguage) : input.versions),
       source_language: input.sourceLanguage,
       audiences: textArray(input.audiences),
       lists: jsonb(lists),
@@ -234,7 +255,7 @@ export async function marketingUpdateDraft(tx: Transaction<Database>, ctx: Tenan
   const input = marketingDraftInput(body, languages.map(l => l.code))
   const lists = await marketingParseLists(tx, ctx.orgId, body.lists)
   const current = await tx.selectFrom('marketing_email').select('editor').where('id', '=', id).executeTakeFirst()
-  const versions = current?.editor === 'builder' ? deriveTranslations(input.versions, input.sourceLanguage) : input.versions
+  const versions = current?.editor === 'builder' ? marketingBuilderVersions(input.versions, input.sourceLanguage) : input.versions
   const res = await tx
     .updateTable('marketing_email')
     .set({ versions: jsonb(versions), source_language: input.sourceLanguage, audiences: textArray(input.audiences), ...(lists ? { lists: jsonb(lists) } : {}), updated_at: new Date() })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { registerEmailBlock } from '../lib/blocks'
 import { builtinBlocks } from '../lib/blocks-builtin'
-import { applyTexts, deriveTranslations, extractTexts, untranslatedCount } from '../lib/builder-content'
+import { applyTexts, deriveTranslations, ensureUids, extractTexts, textsByPosition, untranslatedCount } from '../lib/builder-content'
 import { pickLanguage } from '../lib/render'
 import type { EmailVersions, TiptapDoc } from '../lib/types'
 
@@ -45,6 +45,29 @@ describe('builder content', () => {
     const out = deriveTranslations(versions, 'en')
     expect(out.fr!.content.content).toHaveLength(4)
     expect(out.fr!.content.content![0]!.content).toEqual(text('Le Ramadan arrive'))
+  })
+
+  it('gives blocks without an id, or with a repeated one, a new id', () => {
+    const doc = ensureUids({ type: 'doc', content: [
+      { type: 'paragraph', content: text('a') },
+      { type: 'paragraph', attrs: { uid: 'x' }, content: text('b') },
+      { type: 'paragraph', attrs: { uid: 'x' }, content: text('c') },
+      { type: 'mktSpacer', attrs: { height: 8 } }
+    ] })
+    const uids = doc.content!.map(n => n.attrs?.uid as string)
+    expect(uids[1]).toBe('x')
+    expect(new Set(uids).size).toBe(4)
+  })
+
+  it('reads a whole translated document as words for the design, block by block in order', () => {
+    const translated: TiptapDoc = { type: 'doc', content: [
+      { type: 'heading', attrs: { level: 2 }, content: text('Le Ramadan arrive') },
+      { type: 'mktSection', attrs: {}, content: [{ type: 'paragraph', content: text('Priez avec nous') }] },
+      { type: 'mktButton', attrs: { label: 'S\'inscrire' } },
+      { type: 'paragraph' }
+    ] }
+    expect(textsByPosition(design, translated)).toEqual({ 'h1': text('Le Ramadan arrive'), 'p1': text('Priez avec nous'), 'b1.label': 'S\'inscrire' })
+    expect(textsByPosition(design, { type: 'doc', content: translated.content!.slice(0, 1) })).toBeNull()
   })
 
   it('sends the source language to readers of a translation that is not finished', () => {

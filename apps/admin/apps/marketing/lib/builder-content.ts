@@ -15,24 +15,68 @@ function uidOf(n: TiptapNode): string | null {
   return typeof uid === 'string' && uid ? uid : null
 }
 
-// The words of a document, by block id.
-export function extractTexts(doc: TiptapDoc | undefined): TextPieces {
-  const out: TextPieces = {}
+interface Piece { uid: string | null, field: string | null, value: TiptapNode[] | string }
+
+// A document's words in order: each text block's inline content and each
+// component block's text fields, with the block's id when it has one.
+function orderedPieces(doc: TiptapDoc | undefined): Piece[] {
+  const out: Piece[] = []
   const walk = (nodes: TiptapNode[] | undefined) => {
     for (const n of nodes ?? []) {
       const uid = uidOf(n)
-      if (uid && TEXT_BLOCK_TYPES.includes(n.type) && n.content?.length) out[uid] = n.content
-      const def = uid ? emailBlock(n.type) : undefined
+      if (TEXT_BLOCK_TYPES.includes(n.type) && n.content?.length) out.push({ uid, field: null, value: n.content })
+      const def = emailBlock(n.type)
       if (def) {
         for (const [key, f] of Object.entries(def.fields)) {
           const v = n.attrs?.[key]
-          if ((f.type === 'text' || f.type === 'textarea') && typeof v === 'string' && v.trim()) out[`${uid}.${key}`] = v
+          if ((f.type === 'text' || f.type === 'textarea') && typeof v === 'string' && v.trim()) out.push({ uid, field: key, value: v })
         }
       }
       walk(n.content)
     }
   }
   walk(doc?.content)
+  return out
+}
+
+// The words of a document, by block id.
+export function extractTexts(doc: TiptapDoc | undefined): TextPieces {
+  const out: TextPieces = {}
+  for (const p of orderedPieces(doc)) if (p.uid) out[p.field ? `${p.uid}.${p.field}` : p.uid] = p.value
+  return out
+}
+
+// The design with an id on every text block and component block that lacks
+// one (or shares another's).
+export function ensureUids(doc: TiptapDoc): TiptapDoc {
+  const seen = new Set<string>()
+  const map = (n: TiptapNode): TiptapNode => {
+    let out = n
+    if (TEXT_BLOCK_TYPES.includes(n.type) || emailBlock(n.type)) {
+      let uid = uidOf(n)
+      if (!uid || seen.has(uid)) {
+        uid = Math.random().toString(36).slice(2, 10)
+        out = { ...n, attrs: { ...n.attrs, uid } }
+      }
+      seen.add(uid)
+    }
+    return out.content ? { ...out, content: out.content.map(map) } : out
+  }
+  return { ...doc, content: (doc.content ?? []).map(map) }
+}
+
+// A whole translated document as words for the design, matched in order.
+// Null when the two don't have the same words in the same places.
+export function textsByPosition(design: TiptapDoc, translated: TiptapDoc): TextPieces | null {
+  const source = orderedPieces(design)
+  const target = orderedPieces(translated)
+  if (source.length !== target.length) return null
+  const out: TextPieces = {}
+  for (const [i, s] of source.entries()) {
+    const t = target[i]!
+    if (!s.uid || s.field !== t.field || typeof s.value !== typeof t.value) return null
+    out[s.field ? `${s.uid}.${s.field}` : s.uid] = t.value
+  }
   return out
 }
 
