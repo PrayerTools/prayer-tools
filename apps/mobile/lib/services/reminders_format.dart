@@ -40,6 +40,29 @@ String formatMoment(BuildContext context, DateTime at, String zone) {
   return '$date · ${TimeOfDay.fromDateTime(local).format(context)}';
 }
 
+/// [formatMoment] for one of [t]'s dates, with how long the prayer is when it
+/// has a length.
+String formatMomentOf(BuildContext context, PrayerTime t, DateTime at) =>
+    _withLength(context, t, formatMoment(context, at, t.timezone));
+
+/// [t] in full, a line for each moment: its chosen dates in order, or "Every
+/// day · 7:00 AM · 15 minutes".
+List<String> formatSchedule(BuildContext context, PrayerTime t) {
+  if (t.kind == 'dates') {
+    final moments = [for (final d in t.dates) ?DateTime.tryParse(d)]..sort();
+    return [for (final at in moments) formatMomentOf(context, t, at)];
+  }
+  final when =
+      '${formatReminderDays(context, t)} · ${formatReminderTime(context, t)}';
+  return [_withLength(context, t, when)];
+}
+
+String _withLength(BuildContext context, PrayerTime t, String when) {
+  final minutes = t.durationMin;
+  if (minutes == null) return when;
+  return '$when · ${AppStrings.of(context).minutesLabel(minutes)}';
+}
+
 /// The place an IANA time zone is named after: `America/New_York` →
 /// "New York".
 String zonePlaceName(String zone) => zone.split('/').last.replaceAll('_', ' ');

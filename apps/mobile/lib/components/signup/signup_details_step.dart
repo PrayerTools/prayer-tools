@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
 import '../../models/campaign_form.dart';
+import '../../models/prayer_time.dart';
 import '../../services/campaigns_service.dart';
 import '../../state/app_state.dart';
 import '../../state/identity.dart';
@@ -12,6 +13,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../account/email_sign_in_sheet.dart';
 import '../account/sign_in_buttons.dart';
+import '../account/signed_in_pill.dart';
 import '../buttons/action_button.dart';
 import '../buttons/button_bar_wrap.dart';
 import '../forms/form_sheet_body.dart';
@@ -22,11 +24,13 @@ import '../inputs/checkbox_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
 import '../reminders/coverage_times_form.dart';
+import 'schedule_summary.dart';
 
 /// The sign-up's second step, as the second half of the website's form: who
 /// the person is (Apple, Google, or a name and email), the champion's own
 /// questions, and what they agree to hear. Someone signed in already sees
-/// only the questions and consents.
+/// only the questions and consents. A 24/7 sign-up shows the chosen times
+/// first, to check them.
 ///
 /// Skip leaves all of it out, and the person follows the campaign without an
 /// account. Either way [onDone] signs them up; it gets what to send as the
@@ -35,12 +39,16 @@ class SignupDetailsStep extends StatefulWidget {
   const SignupDetailsStep({
     super.key,
     required this.campaign,
+    required this.times,
     required this.onDone,
     this.onBack,
     this.maxWidth,
   });
 
   final Campaign campaign;
+
+  /// The prayer times chosen in the first step.
+  final List<PrayerTime> times;
   final Future<void> Function(Map<String, dynamic>? details) onDone;
 
   /// Back to the prayer times, when the caller has no back of its own.
@@ -142,6 +150,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep>
     required bool waiting,
   }) {
     final l = AppStrings.of(context);
+    final picker = usesCoveragePicker(widget.campaign);
     void changed() => setState(() => error = null);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -158,9 +167,9 @@ class _SignupDetailsStepState extends State<SignupDetailsStep>
             ),
           ),
         // The last of the steps the 24/7 picker counts.
-        if (usesCoveragePicker(widget.campaign))
-          const SignupSteps(step: 3, of: 3),
+        if (picker) const SignupSteps(step: 3, of: 3),
         Center(child: H2(l.signupContactInfo, textAlign: TextAlign.center)),
+        if (picker) ScheduleSummary(times: widget.times),
         if (account == null) ...[
           HyphenatedText(
             l.signupStepBody,
@@ -176,11 +185,7 @@ class _SignupDetailsStepState extends State<SignupDetailsStep>
             ),
           ),
         ] else
-          HyphenatedText(
-            l.signedInAs(account.email),
-            style: AppTypography.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
+          SignedInPill(email: account.email),
         if (waiting) const Center(child: CircularProgressIndicator()),
         if (form.questions.isNotEmpty)
           QuestionFields(

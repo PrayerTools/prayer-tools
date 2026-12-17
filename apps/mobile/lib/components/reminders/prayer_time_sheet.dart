@@ -162,6 +162,7 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
                       ? null
                       : SignupDetailsStep(
                           campaign: widget.follow!,
+                          times: _chosen!,
                           onDone: _signUp,
                           onBack: () => setState(() => _chosen = null),
                         ),

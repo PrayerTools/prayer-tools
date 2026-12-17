@@ -57,7 +57,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | How long (required, optional or hidden; options; default) | `CommitmentFields.vue` | `prayer_time_form.dart` | 🟢 Same |
 | Time zone | `signup.timezone` | `TimezoneField`, device zone by default | 🟢 Same |
 | Personal-start campaign: one time | server keeps one commitment | D24 | 🟢 Same |
-| 24/7 slot picker and specific dates | `SignupForm.vue` with `/api/coverage.json` | `components/reminders/coverage_times_form.dart` with `/v1/sites/<slug>/coverage`, step for step | 🟢 Same |
+| 24/7 slot picker and specific dates | `SignupForm.vue` with `/api/coverage.json` | `components/reminders/coverage_times_form.dart` with `/v1/sites/<slug>/coverage`, step for step; the last step sums up the chosen times (`components/signup/schedule_summary.dart`) | 🟢 Same |
 | Sign-up questions | `form.fields` | `components/forms/question_fields.dart`, in the sign-up's second step | 🟢 Same |
 | Consents: site updates, Prayer.Tools news, the site's own options | `SignupForm.vue` consent fieldset | the sign-up's second step | 🟢 Same |
 | Email verification | `verificationEmail`, check-email prompts | none needed | 🟡 Different: nothing to verify |

@@ -33,7 +33,6 @@ class ChosenDatesView extends StatelessWidget {
       for (final d in time.dates)
         if (DateTime.tryParse(d) case final at? when at.isAfter(now)) at,
     ]..sort();
-    final minutes = time.durationMin;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,10 +49,7 @@ class ChosenDatesView extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  [
-                    formatMoment(context, at, time.timezone),
-                    if (minutes != null) l.minutesLabel(minutes),
-                  ].join(' · '),
+                  formatMomentOf(context, time, at),
                   style: AppTypography.bodyMedium,
                 ),
               ),

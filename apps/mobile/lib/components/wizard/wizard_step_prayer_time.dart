@@ -96,7 +96,11 @@ class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
             ],
           ),
           details: details
-              ? SignupDetailsStep(campaign: campaign, onDone: _save)
+              ? SignupDetailsStep(
+                  campaign: campaign,
+                  times: _current ?? const [],
+                  onDone: _save,
+                )
               : null,
         ),
       ],
