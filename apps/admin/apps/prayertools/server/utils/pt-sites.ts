@@ -73,10 +73,42 @@ export function ptValidateSiteInput(input: CreateSiteInput): Record<string, stri
   return errors
 }
 
-// An address is taken when an org has it or another site sends its email from it.
-export async function ptSlugTaken(slug: string): Promise<boolean> {
+// An address is taken when an org has it or a site other than `exceptOrgId` sends its email from it.
+export async function ptSlugTaken(slug: string, exceptOrgId: string | null = null): Promise<boolean> {
   const row = await db.selectFrom('orgs').select('id').where('slug', '=', slug).executeTakeFirst()
-  return !!row || await ptSendingAddressTaken(slug)
+  return !!row || await ptSendingAddressTaken(slug, exceptOrgId)
+}
+
+export type PtSlugCheck = { slug: string, available: boolean, reason?: string, suggestion?: string }
+
+// Whether `slug` is free for a new site, or for `exceptOrgId` to move to, with a numbered suggestion when taken.
+export async function ptSlugCheck(slug: string, exceptOrgId: string | null = null): Promise<PtSlugCheck> {
+  const err = slugError(slug) ?? (containsBlockedWord(slug) ? 'blocked' : null)
+  if (err) return { slug, available: false, reason: err }
+  if (!(await ptSlugTaken(slug, exceptOrgId))) return { slug, available: true }
+  for (let i = 2; i < 50; i++) {
+    const candidate = `${slug.slice(0, 36)}-${i}`
+    if (!(await ptSlugTaken(candidate, exceptOrgId))) return { slug, available: false, reason: 'taken', suggestion: candidate }
+  }
+  return { slug, available: false, reason: 'taken' }
+}
+
+// People the site has emailed links to its address: confirmed signups not since deleted, and
+// confirmed "notify me when it runs again" requests. While there are any, the address can't change.
+export async function ptAddressLock(tx: Transaction<Database>): Promise<{ signups: number, notifyRequests: number }> {
+  const t = ptTx(tx)
+  const [s, n] = await Promise.all([
+    t.selectFrom('pt_subscription')
+      .where('anonymized_at', 'is', null)
+      .where(eb => eb.or([eb('verified_at', 'is not', null), eb('delivery', '=', 'app')]))
+      .select(eb => eb.fn.countAll<string>().as('n'))
+      .executeTakeFirst(),
+    t.selectFrom('pt_notify_request')
+      .where('confirmed_at', 'is not', null)
+      .select(eb => eb.fn.countAll<string>().as('n'))
+      .executeTakeFirst()
+  ])
+  return { signups: Number(s?.n ?? 0), notifyRequests: Number(n?.n ?? 0) }
 }
 
 // True when a site other than `exceptOrgId` sends its email from `local`. Sites

@@ -10,13 +10,12 @@ const { data: meta } = usePtMeta()
 const toast = usePtToast()
 const value = ref('')
 const saving = ref(false)
-const signups = ref<number | null>(null)
+const lock = ref<{ signups: number, notifyRequests: number } | null>(null)
 watch(open, async (o) => {
   if (!o) return
   value.value = props.slug
-  signups.value = null
-  const res = await $fetch<{ signups: number }>('/api/pt/site/slug').catch(() => null)
-  signups.value = res?.signups ?? null
+  lock.value = null
+  lock.value = await $fetch<{ signups: number, notifyRequests: number }>('/api/pt/site/slug').catch(() => null)
 })
 
 type SlugCheck = { slug: string, available: boolean, reason?: string, suggestion?: string }
@@ -28,7 +27,7 @@ watch(wanted, (s) => {
   check.value = null
   if (!s || s === props.slug || localSlugError(s)) return
   timer = setTimeout(async () => {
-    const res = await $fetch<SlugCheck>('/api/pt/sites/slug-check', { query: { slug: s } }).catch(() => null)
+    const res = await $fetch<SlugCheck>('/api/pt/site/slug-check', { query: { slug: s } }).catch(() => null)
     if (res && res.slug === wanted.value) check.value = res
   }, 400)
 })
@@ -45,8 +44,14 @@ const message = computed(() => {
   if (c.reason === 'blocked') return 'Please choose another address.'
   return 'Use 3–40 lowercase letters, digits and single hyphens.'
 })
-const locked = computed(() => !!signups.value)
-const ok = computed(() => signups.value === 0 && !!check.value?.available && check.value.slug === wanted.value)
+const locked = computed(() => !!lock.value && (lock.value.signups > 0 || lock.value.notifyRequests > 0))
+const lockTitle = computed(() => {
+  const l = lock.value
+  if (!l) return ''
+  if (l.signups) return `${l.signups.toLocaleString()} ${l.signups === 1 ? 'person has' : 'people have'} signed up`
+  return `${l.notifyRequests.toLocaleString()} ${l.notifyRequests === 1 ? 'person asked' : 'people asked'} to hear when the campaign runs again`
+})
+const ok = computed(() => !!lock.value && !locked.value && !!check.value?.available && check.value.slug === wanted.value)
 
 async function save() {
   if (!ok.value) return
@@ -78,8 +83,8 @@ async function save() {
           color="warning"
           variant="subtle"
           icon="i-lucide-lock"
-          :title="`${signups!.toLocaleString()} ${signups === 1 ? 'person has' : 'people have'} signed up`"
-          :description="`The address can't change once people have signed up: their emails link to ${slug}.${meta?.siteBaseHost ?? ''}.`"
+          :title="lockTitle"
+          :description="`The address can't change once people have signed up or asked to be notified: their emails link to ${slug}.${meta?.siteBaseHost ?? ''}.`"
         />
         <UFormField :error="message">
           <template #label>
