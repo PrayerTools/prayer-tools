@@ -1575,4 +1575,15 @@ class AppStringsWo extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Mënuñu yeb waxtu ñaan yi. Seetal sa lëkkaloo te jéemaat.';
+
+  @override
+  String get signedUpTitle => 'Bindu nga';
+
+  @override
+  String get signedUpThanks => 'Jërëjëf ci li nga ñaanandoo ak nun!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Ngir yokk bis ci sa arminaat, ubbil ko ci “$screen”.';
+  }
 }

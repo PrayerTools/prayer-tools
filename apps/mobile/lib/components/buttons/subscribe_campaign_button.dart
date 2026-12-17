@@ -24,7 +24,8 @@ class SubscribeCampaignButton extends StatelessWidget {
   final Campaign campaign;
 
   /// Fires after the user successfully subscribes. The wizard uses this to pop
-  /// back with its selection made.
+  /// back with its selection made, and says they are signed up once
+  /// onboarding has ended.
   final VoidCallback? onAdded;
 
   @override
@@ -45,7 +46,11 @@ class SubscribeCampaignButton extends StatelessWidget {
                 await removeCampaignFlow(context, slug: campaign.slug);
                 return;
               }
-              final added = await addCampaignFlow(context, campaign);
+              final added = await addCampaignFlow(
+                context,
+                campaign,
+                confirm: onAdded == null,
+              );
               if (added) onAdded?.call();
             },
             color: subscribed

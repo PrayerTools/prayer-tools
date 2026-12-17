@@ -1544,4 +1544,15 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get couldNotLoadTimes => '기도 시간을 불러올 수 없습니다. 연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get signedUpTitle => '신청이 완료되었습니다';
+
+  @override
+  String get signedUpThanks => '함께 기도해 주셔서 감사합니다!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return '날짜를 캘린더에 추가하려면 ‘$screen’에서 여세요.';
+  }
 }

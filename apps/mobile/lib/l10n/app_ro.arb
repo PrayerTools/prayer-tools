@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "E-mailul acestui cont se schimbă în aplicația de administrare.",
   "couldNotSend": "Nu s-a putut trimite. Încearcă din nou mai târziu.",
   "couldNotSendOffline": "Nu s-a putut trimite. Verifică-ți conexiunea și încearcă din nou.",
-  "couldNotLoadTimes": "Orele de rugăciune nu au putut fi încărcate. Verifică-ți conexiunea și încearcă din nou."
+  "couldNotLoadTimes": "Orele de rugăciune nu au putut fi încărcate. Verifică-ți conexiunea și încearcă din nou.",
+  "signedUpTitle": "V-ați înscris",
+  "signedUpThanks": "Vă mulțumim că ni vă alăturați în rugăciune!",
+  "calendarFromPrayerTimes": "Pentru a adăuga o dată în calendar, deschideți-o în „{screen}”."
 }

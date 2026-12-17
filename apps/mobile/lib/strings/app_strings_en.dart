@@ -1581,4 +1581,15 @@ class AppStringsEn extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Could not load the prayer times. Check your connection and try again.';
+
+  @override
+  String get signedUpTitle => 'You\'re signed up';
+
+  @override
+  String get signedUpThanks => 'Thank you for joining us in prayer!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'To add a date to your calendar, open it in $screen.';
+  }
 }

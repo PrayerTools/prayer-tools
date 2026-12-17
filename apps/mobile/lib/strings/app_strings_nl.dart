@@ -1587,4 +1587,15 @@ class AppStringsNl extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'De gebedstijden konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get signedUpTitle => 'U bent aangemeld';
+
+  @override
+  String get signedUpThanks => 'Bedankt dat u met ons meebidt!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Open een datum in ‘$screen’ om die aan uw agenda toe te voegen.';
+  }
 }

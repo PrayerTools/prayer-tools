@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../components/misc/remove_campaign_modal.dart';
 import '../components/reminders/exact_alarm_permission_prompt.dart';
 import '../components/reminders/prayer_time_sheet.dart';
+import '../components/signup/signed_up_sheet.dart';
 import '../models/campaign.dart';
 import '../models/prayer_time.dart';
 import '../strings/app_strings.dart';
@@ -18,22 +19,33 @@ import '../components/misc/notice.dart';
 /// here, so each follow has a prayer time on the server, as a web sign-up
 /// does. A campaign that has ended takes no sign-ups.
 ///
+/// Ends by saying they are signed up, unless [confirm] is false because the
+/// caller does that itself.
+///
 /// Returns true when the user follows [campaign] by the time it finishes.
-Future<bool> addCampaignFlow(BuildContext context, Campaign campaign) async {
+Future<bool> addCampaignFlow(
+  BuildContext context,
+  Campaign campaign, {
+  bool confirm = true,
+}) async {
   if (app.campaigns.value.contains(campaign.slug)) return false;
   if (campaign.state == CampaignState.ended) return false;
-  return showPrayerTimeSheet(
+  final added = await showPrayerTimeSheet(
     context,
     campaignKey: campaign.slug,
     follow: campaign,
   );
+  if (added && confirm && context.mounted) {
+    await showSignedUpSheet(context, campaign.slug);
+  }
+  return added;
 }
 
 /// Saves the prayer times from the form: follows [follow] first when given,
 /// then adds [times], or saves the one time being edited, then sends the
 /// sign-up's [details] for a person who gave them. Asks for
 /// notification permission when a time reminds, and says so when it is
-/// refused.
+/// refused; after a sign-up, [showSignedUpSheet] says it.
 ///
 /// Returns whether to nudge for exact alarms (the person's first reminder).
 Future<bool> savePrayerTimes(
@@ -49,6 +61,7 @@ Future<bool> savePrayerTimes(
   // Before saving: is this the person's very first reminder?
   final wasFirstReminder = !app.prayerTimes.value.any((t) => t.remind);
   final granted = !reminds || await ensureNotificationPermission();
+  if (reminds) notificationsBlocked.value = !granted;
   if (follow != null && await app.campaigns.follow(follow)) {
     unawaited(app.content.storeAhead());
   }
@@ -62,7 +75,7 @@ Future<bool> savePrayerTimes(
   if (follow != null && details != null) {
     await app.sendSignupDetails(follow.slug, details);
   }
-  if (!granted) {
+  if (!granted && follow == null) {
     showNotice(
       messenger,
       l.notificationsDisabledStatus,

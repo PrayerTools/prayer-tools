@@ -10,12 +10,15 @@ import '../inputs/timezone_field.dart';
 import '../misc/hyphenated_text.dart';
 
 /// "Your prayer schedule": the [times] just chosen, to check before signing
-/// up. As on the website, a long list of dates scrolls inside the panel, so
-/// the rest of the form stays in reach.
+/// up or once signed up. As on the website, a long list of dates scrolls
+/// inside the panel, so the rest of the form stays in reach.
 class ScheduleSummary extends StatefulWidget {
-  const ScheduleSummary({super.key, required this.times});
+  const ScheduleSummary({super.key, required this.times, this.trailing});
 
   final List<PrayerTime> times;
+
+  /// What to show beside each time, such as a button for it.
+  final Widget? Function(PrayerTime time)? trailing;
 
   @override
   State<ScheduleSummary> createState() => _ScheduleSummaryState();
@@ -38,7 +41,6 @@ class _ScheduleSummaryState extends State<ScheduleSummary> {
     if (times.isEmpty) return const SizedBox.shrink();
     final l = AppStrings.of(context);
     final p = context.palette;
-    final lines = [for (final t in times) ...formatSchedule(context, t)];
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
@@ -61,8 +63,22 @@ class _ScheduleSummaryState extends State<ScheduleSummary> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: AppSpacing.xs,
                   children: [
-                    for (final line in lines)
-                      Text(line, style: AppTypography.bodySmall),
+                    for (final t in times)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: AppSpacing.xs,
+                              children: [
+                                for (final line in formatSchedule(context, t))
+                                  Text(line, style: AppTypography.bodySmall),
+                              ],
+                            ),
+                          ),
+                          ?widget.trailing?.call(t),
+                        ],
+                      ),
                   ],
                 ),
               ),

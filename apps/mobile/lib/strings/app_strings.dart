@@ -2652,6 +2652,24 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Could not load the prayer times. Check your connection and try again.'**
   String get couldNotLoadTimes;
+
+  /// No description provided for @signedUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed up'**
+  String get signedUpTitle;
+
+  /// No description provided for @signedUpThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for joining us in prayer!'**
+  String get signedUpThanks;
+
+  /// No description provided for @calendarFromPrayerTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'To add a date to your calendar, open it in {screen}.'**
+  String calendarFromPrayerTimes(String screen);
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

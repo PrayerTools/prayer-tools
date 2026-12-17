@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "이 계정의 이메일은 관리자 앱에서 변경합니다.",
   "couldNotSend": "보낼 수 없습니다. 나중에 다시 시도해 주세요.",
   "couldNotSendOffline": "보낼 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",
-  "couldNotLoadTimes": "기도 시간을 불러올 수 없습니다. 연결을 확인하고 다시 시도해 주세요."
+  "couldNotLoadTimes": "기도 시간을 불러올 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",
+  "signedUpTitle": "신청이 완료되었습니다",
+  "signedUpThanks": "함께 기도해 주셔서 감사합니다!",
+  "calendarFromPrayerTimes": "날짜를 캘린더에 추가하려면 ‘{screen}’에서 여세요."
 }

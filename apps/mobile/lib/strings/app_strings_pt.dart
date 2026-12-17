@@ -1587,4 +1587,15 @@ class AppStringsPt extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Não foi possível carregar os horários de oração. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get signedUpTitle => 'Sua inscrição foi feita';
+
+  @override
+  String get signedUpThanks => 'Obrigado por se juntar a nós em oração!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Para adicionar uma data ao seu calendário, abra-a em “$screen”.';
+  }
 }

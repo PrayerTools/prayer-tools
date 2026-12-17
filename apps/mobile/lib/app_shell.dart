@@ -13,9 +13,11 @@ import 'components/misc/app_icon.dart';
 import 'components/nav/bottom_nav_bar.dart';
 import 'components/nav/campaign_switcher_button.dart';
 import 'components/nav/sheet_page.dart';
+import 'components/signup/signed_up_sheet.dart';
 import 'router.dart';
 import 'services/campaigns_service.dart';
 import 'services/reminders_notifications.dart';
+import 'services/wizard_completion_controller.dart';
 import 'state/app_state.dart';
 import 'data/db/app_database.dart' show OutboxKind;
 import 'components/misc/notice.dart';
@@ -45,6 +47,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
     if (reminderTapPayload.value != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _onReminderTap());
+    }
+    if (signedUpInWizard case final slug?) {
+      signedUpInWizard = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(showSignedUpSheet(context, slug));
+      });
     }
     refreshNotificationsBlocked();
     refreshExactAlarmsBlocked();

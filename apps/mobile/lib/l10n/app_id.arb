@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "Email akun ini diubah di aplikasi admin.",
   "couldNotSend": "Tidak dapat dikirim. Silakan coba lagi nanti.",
   "couldNotSendOffline": "Tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.",
-  "couldNotLoadTimes": "Waktu doa tidak dapat dimuat. Periksa koneksi Anda dan coba lagi."
+  "couldNotLoadTimes": "Waktu doa tidak dapat dimuat. Periksa koneksi Anda dan coba lagi.",
+  "signedUpTitle": "Anda sudah terdaftar",
+  "signedUpThanks": "Terima kasih telah bergabung bersama kami dalam doa!",
+  "calendarFromPrayerTimes": "Untuk menambahkan tanggal ke kalender Anda, buka di “{screen}”."
 }

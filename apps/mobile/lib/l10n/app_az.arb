@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "Bu hesabın e-poçtu idarəetmə tətbiqində dəyişdirilir.",
   "couldNotSend": "Göndərmək mümkün olmadı. Zəhmət olmasa, sonra yenidən cəhd edin.",
   "couldNotSendOffline": "Göndərmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.",
-  "couldNotLoadTimes": "Dua vaxtlarını yükləmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin."
+  "couldNotLoadTimes": "Dua vaxtlarını yükləmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.",
+  "signedUpTitle": "Qeydiyyatdan keçdiniz",
+  "signedUpThanks": "Duada bizə qoşulduğunuz üçün təşəkkür edirik!",
+  "calendarFromPrayerTimes": "Tarixi təqviminizə əlavə etmək üçün onu “{screen}” bölməsində açın."
 }

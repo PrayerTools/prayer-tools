@@ -1596,4 +1596,15 @@ class AppStringsFr extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Impossible de charger les temps de prière. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get signedUpTitle => 'Vous êtes inscrit';
+
+  @override
+  String get signedUpThanks => 'Merci de vous joindre à nous dans la prière !';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Pour ajouter une date à votre calendrier, ouvrez-la dans « $screen ».';
+  }
 }

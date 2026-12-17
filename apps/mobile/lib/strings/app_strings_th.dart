@@ -1574,4 +1574,15 @@ class AppStringsTh extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'ไม่สามารถโหลดเวลาอธิษฐานได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
+  String get signedUpTitle => 'ลงทะเบียนเรียบร้อยแล้ว';
+
+  @override
+  String get signedUpThanks => 'ขอบคุณที่ร่วมอธิษฐานกับเรา!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'หากต้องการเพิ่มวันที่ลงในปฏิทิน ให้เปิดวันที่นั้นใน “$screen”';
+  }
 }

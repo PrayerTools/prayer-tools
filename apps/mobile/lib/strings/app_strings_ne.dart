@@ -1587,4 +1587,15 @@ class AppStringsNe extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'प्रार्थनाका समय लोड गर्न सकिएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get signedUpTitle => 'तपाईंले साइन अप गर्नुभयो';
+
+  @override
+  String get signedUpThanks => 'प्रार्थनामा हामीसँग सामेल हुनुभएकोमा धन्यवाद!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'मिति आफ्नो क्यालेन्डरमा थप्न, त्यसलाई “$screen” मा खोल्नुहोस्।';
+  }
 }

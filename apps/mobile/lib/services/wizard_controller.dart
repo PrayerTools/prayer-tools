@@ -195,8 +195,10 @@ class WizardController extends ChangeNotifier {
   /// Finishes onboarding and routes to home: the list's Skip, the
   /// details step's Sign up or Skip, and a sign-up made from a campaign's details
   /// page all end here. The device registers now and sends what the person
-  /// chose during onboarding (decision D4).
-  Future<void> complete(BuildContext context) async {
+  /// chose during onboarding (decision D4). Home then says they are signed up
+  /// to [signedUpTo], the campaign they signed up to, if any.
+  Future<void> complete(BuildContext context, {String? signedUpTo}) async {
+    signedUpInWizard = signedUpTo;
     await markWizardCompleted();
     unawaited(app.onboardingEnded());
     if (context.mounted) context.go('/home');

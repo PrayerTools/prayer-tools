@@ -1595,4 +1595,15 @@ class AppStringsTa extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'ஜெப நேரங்களை ஏற்ற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get signedUpTitle => 'நீங்கள் சைன் அப் செய்துவிட்டீர்கள்';
+
+  @override
+  String get signedUpThanks => 'எங்களோடு ஜெபத்தில் இணைந்ததற்கு நன்றி!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'ஒரு தேதியை உங்கள் நாட்காட்டியில் சேர்க்க, அதை “$screen” பகுதியில் திறக்கவும்.';
+  }
 }

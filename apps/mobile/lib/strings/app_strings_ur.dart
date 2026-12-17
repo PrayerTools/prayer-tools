@@ -1585,4 +1585,15 @@ class AppStringsUr extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'دعا کے اوقات لوڈ نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get signedUpTitle => 'آپ کا سائن اپ ہو گیا ہے';
+
+  @override
+  String get signedUpThanks => 'دعا میں ہمارے ساتھ شامل ہونے کا شکریہ!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'کسی تاریخ کو اپنے کیلنڈر میں شامل کرنے کے لیے اسے ”$screen“ میں کھولیں۔';
+  }
 }

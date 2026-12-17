@@ -57,7 +57,7 @@ class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
       );
       if (prompt && mounted) await showExactAlarmPermissionPrompt(context);
       if (!mounted) return;
-      await widget.controller.complete(context);
+      await widget.controller.complete(context, signedUpTo: campaign.slug);
     } finally {
       _saving = false;
     }

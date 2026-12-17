@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "此帳號的電子郵件需在管理應用程式中變更。",
   "couldNotSend": "無法傳送。請稍後再試。",
   "couldNotSendOffline": "無法傳送。請檢查網路連線後重試。",
-  "couldNotLoadTimes": "無法載入禱告時間。請檢查網路連線後重試。"
+  "couldNotLoadTimes": "無法載入禱告時間。請檢查網路連線後重試。",
+  "signedUpTitle": "報名成功！",
+  "signedUpThanks": "感謝您和我們一起禱告！",
+  "calendarFromPrayerTimes": "若要將日期加入行事曆，請在「{screen}」中開啟。"
 }

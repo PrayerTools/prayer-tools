@@ -65,6 +65,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Bot check | Turnstile | none | 🟣 Planned (card): App Attest |
 | Referral (`?r=`) credited to the sharer | `server/api/signup.post.ts` `referral` | none | ⚪ Decided: not in the app |
 | Joining a side campaign when already signed up | confirm by email (`addTimesEmail`) | follows at once | 🟡 Different: no confirmation step |
+| Confirmation after signing up | lands on `/manage`, with the calendar link (`ManageView.vue`) | "You're signed up", with Add to calendar (`components/signup/signed_up_sheet.dart`, D42) | 🟢 Same |
 | Share prompt after signing up | `SharePrompt.vue` | none | 🟣 Planned (card) |
 | Sign-ups closed on an ended campaign | `signup.closed` | no Follow on an ended campaign (D29) | 🟢 Same |
 | Prayer language | the site language at sign-up, one per site | per campaign, "Same as app" by default (D13) | 🟡 Different: the server still holds one language per site (data-layer "Known gaps") |

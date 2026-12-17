@@ -1601,4 +1601,15 @@ class AppStringsAr extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'تعذّر تحميل أوقات الصلاة. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get signedUpTitle => 'تم تسجيلك';
+
+  @override
+  String get signedUpThanks => 'شكرًا لانضمامك إلينا في الصلاة!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'لإضافة تاريخ إلى تقويمك، افتحه من «$screen».';
+  }
 }

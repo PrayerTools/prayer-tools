@@ -1586,4 +1586,15 @@ class AppStringsVi extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Không thể tải các giờ cầu nguyện. Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get signedUpTitle => 'Bạn đã đăng ký thành công';
+
+  @override
+  String get signedUpThanks => 'Cảm ơn bạn đã cùng chúng tôi cầu nguyện!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Để thêm một ngày vào lịch, hãy mở ngày đó trong “$screen”.';
+  }
 }

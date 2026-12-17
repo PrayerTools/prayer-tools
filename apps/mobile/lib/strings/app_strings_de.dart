@@ -1596,4 +1596,15 @@ class AppStringsDe extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Die Gebetszeiten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get signedUpTitle => 'Du bist angemeldet';
+
+  @override
+  String get signedUpThanks => 'Danke, dass du mit uns betest!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Um einen Termin zu deinem Kalender hinzuzufügen, öffne ihn unter „$screen“.';
+  }
 }

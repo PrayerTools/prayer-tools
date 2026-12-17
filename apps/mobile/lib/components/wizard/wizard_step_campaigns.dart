@@ -31,7 +31,8 @@ class WizardStepCampaigns extends StatelessWidget {
               onSelect: controller.proposeCampaign,
               // Signed up from the campaign's details page: that sheet
               // asked for the prayer time, so onboarding is done.
-              onSelectionConfirmed: (_) => controller.complete(context),
+              onSelectionConfirmed: (campaign) =>
+                  controller.complete(context, signedUpTo: campaign.slug),
               listBottomPadding: keyboardInset + AppSpacing.lg,
             ),
           ),

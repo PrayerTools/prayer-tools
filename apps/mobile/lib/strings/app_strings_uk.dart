@@ -1598,4 +1598,15 @@ class AppStringsUk extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Не вдалося завантажити час молитви. Перевірте з’єднання та спробуйте ще раз.';
+
+  @override
+  String get signedUpTitle => 'Ви записалися';
+
+  @override
+  String get signedUpThanks => 'Дякуємо, що приєдналися до молитви!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Щоб додати дату в календар, відкрийте її в розділі «$screen».';
+  }
 }

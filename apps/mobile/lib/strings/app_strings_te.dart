@@ -1587,4 +1587,15 @@ class AppStringsTe extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'ప్రార్థన సమయాలను లోడ్ చేయలేకపోయాము. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get signedUpTitle => 'మీరు సైన్ అప్ అయ్యారు';
+
+  @override
+  String get signedUpThanks => 'ప్రార్థనలో మాతో చేరినందుకు కృతజ్ఞతలు!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'తేదీని మీ క్యాలెండర్‌కు జోడించడానికి, దాన్ని “$screen”లో తెరవండి.';
+  }
 }

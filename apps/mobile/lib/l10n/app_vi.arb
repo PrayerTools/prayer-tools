@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "Email của tài khoản này được thay đổi trong ứng dụng quản trị.",
   "couldNotSend": "Không thể gửi. Vui lòng thử lại sau.",
   "couldNotSendOffline": "Không thể gửi. Hãy kiểm tra kết nối và thử lại.",
-  "couldNotLoadTimes": "Không thể tải các giờ cầu nguyện. Hãy kiểm tra kết nối và thử lại."
+  "couldNotLoadTimes": "Không thể tải các giờ cầu nguyện. Hãy kiểm tra kết nối và thử lại.",
+  "signedUpTitle": "Bạn đã đăng ký thành công",
+  "signedUpThanks": "Cảm ơn bạn đã cùng chúng tôi cầu nguyện!",
+  "calendarFromPrayerTimes": "Để thêm một ngày vào lịch, hãy mở ngày đó trong “{screen}”."
 }

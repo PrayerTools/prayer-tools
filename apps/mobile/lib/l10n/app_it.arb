@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "L'email di questo account si modifica nell'app di amministrazione.",
   "couldNotSend": "Invio non riuscito. Riprova più tardi.",
   "couldNotSendOffline": "Invio non riuscito. Controlla la connessione e riprova.",
-  "couldNotLoadTimes": "Impossibile caricare gli orari di preghiera. Controlla la connessione e riprova."
+  "couldNotLoadTimes": "Impossibile caricare gli orari di preghiera. Controlla la connessione e riprova.",
+  "signedUpTitle": "La tua iscrizione è completa",
+  "signedUpThanks": "Grazie per unirti a noi in preghiera!",
+  "calendarFromPrayerTimes": "Per aggiungere una data al tuo calendario, aprila in «{screen}»."
 }

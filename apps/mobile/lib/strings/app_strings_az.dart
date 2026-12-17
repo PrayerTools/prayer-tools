@@ -1591,4 +1591,15 @@ class AppStringsAz extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Dua vaxtlarını yükləmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.';
+
+  @override
+  String get signedUpTitle => 'Qeydiyyatdan keçdiniz';
+
+  @override
+  String get signedUpThanks => 'Duada bizə qoşulduğunuz üçün təşəkkür edirik!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Tarixi təqviminizə əlavə etmək üçün onu “$screen” bölməsində açın.';
+  }
 }

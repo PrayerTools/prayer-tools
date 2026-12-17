@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "Die E-Mail-Adresse dieses Kontos wird in der Admin-App geändert.",
   "couldNotSend": "Konnte nicht gesendet werden. Bitte versuche es später erneut.",
   "couldNotSendOffline": "Konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
-  "couldNotLoadTimes": "Die Gebetszeiten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+  "couldNotLoadTimes": "Die Gebetszeiten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "signedUpTitle": "Du bist angemeldet",
+  "signedUpThanks": "Danke, dass du mit uns betest!",
+  "calendarFromPrayerTimes": "Um einen Termin zu deinem Kalender hinzuzufügen, öffne ihn unter „{screen}“."
 }

@@ -1589,4 +1589,16 @@ class AppStringsKn extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'ಪ್ರಾರ್ಥನಾ ಸಮಯಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get signedUpTitle => 'ನೀವು ಸೈನ್ ಅಪ್ ಆಗಿದ್ದೀರಿ';
+
+  @override
+  String get signedUpThanks =>
+      'ಪ್ರಾರ್ಥನೆಯಲ್ಲಿ ನಮ್ಮೊಂದಿಗೆ ಸೇರಿದ್ದಕ್ಕಾಗಿ ಕೃತಜ್ಞತೆಗಳು!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'ದಿನಾಂಕವನ್ನು ನಿಮ್ಮ ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಲು, ಅದನ್ನು “$screen” ನಲ್ಲಿ ತೆರೆಯಿರಿ.';
+  }
 }

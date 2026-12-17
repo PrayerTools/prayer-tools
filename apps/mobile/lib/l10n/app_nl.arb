@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "Het e-mailadres van dit account wijzig je in de beheerapp.",
   "couldNotSend": "Kon niet worden verzonden. Probeer het later opnieuw.",
   "couldNotSendOffline": "Kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.",
-  "couldNotLoadTimes": "De gebedstijden konden niet worden geladen. Controleer je verbinding en probeer het opnieuw."
+  "couldNotLoadTimes": "De gebedstijden konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
+  "signedUpTitle": "U bent aangemeld",
+  "signedUpThanks": "Bedankt dat u met ons meebidt!",
+  "calendarFromPrayerTimes": "Open een datum in ‘{screen}’ om die aan uw agenda toe te voegen."
 }

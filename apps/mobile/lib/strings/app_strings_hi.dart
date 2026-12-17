@@ -1585,4 +1585,15 @@ class AppStringsHi extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'प्रार्थना के समय लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get signedUpTitle => 'आपने साइन अप कर लिया है';
+
+  @override
+  String get signedUpThanks => 'प्रार्थना में हमारे साथ जुड़ने के लिए धन्यवाद!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'किसी तारीख को अपने कैलेंडर में जोड़ने के लिए, उसे “$screen” में खोलें।';
+  }
 }

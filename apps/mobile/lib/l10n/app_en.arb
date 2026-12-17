@@ -1188,5 +1188,15 @@
   },
   "couldNotSend": "Could not send it. Please try again later.",
   "couldNotSendOffline": "Could not send it. Check your connection and try again.",
-  "couldNotLoadTimes": "Could not load the prayer times. Check your connection and try again."
+  "couldNotLoadTimes": "Could not load the prayer times. Check your connection and try again.",
+  "signedUpTitle": "You're signed up",
+  "signedUpThanks": "Thank you for joining us in prayer!",
+  "calendarFromPrayerTimes": "To add a date to your calendar, open it in {screen}.",
+  "@calendarFromPrayerTimes": {
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      }
+    }
+  }
 }

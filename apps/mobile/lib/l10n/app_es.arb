@@ -417,5 +417,8 @@
   "accountEmailInAdmin": "El correo de esta cuenta se cambia en la aplicación de administración.",
   "couldNotSend": "No se pudo enviar. Inténtalo de nuevo más tarde.",
   "couldNotSendOffline": "No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo.",
-  "couldNotLoadTimes": "No se pudieron cargar los horarios de oración. Comprueba tu conexión e inténtalo de nuevo."
+  "couldNotLoadTimes": "No se pudieron cargar los horarios de oración. Comprueba tu conexión e inténtalo de nuevo.",
+  "signedUpTitle": "¡Ya estás inscrito!",
+  "signedUpThanks": "Gracias por unirte a nosotros en oración.",
+  "calendarFromPrayerTimes": "Para añadir una fecha a tu calendario, ábrela en «{screen}»."
 }

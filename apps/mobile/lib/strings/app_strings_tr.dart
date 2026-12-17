@@ -1587,4 +1587,16 @@ class AppStringsTr extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Dua saatleri yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.';
+
+  @override
+  String get signedUpTitle => 'Kaydoldunuz';
+
+  @override
+  String get signedUpThanks =>
+      'Bizimle birlikte dua etmeye katıldığınız için teşekkür ederiz!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Bir tarihi takviminize eklemek için onu “$screen” bölümünde açın.';
+  }
 }

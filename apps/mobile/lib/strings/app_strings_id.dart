@@ -1583,4 +1583,16 @@ class AppStringsId extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Waktu doa tidak dapat dimuat. Periksa koneksi Anda dan coba lagi.';
+
+  @override
+  String get signedUpTitle => 'Anda sudah terdaftar';
+
+  @override
+  String get signedUpThanks =>
+      'Terima kasih telah bergabung bersama kami dalam doa!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Untuk menambahkan tanggal ke kalender Anda, buka di “$screen”.';
+  }
 }

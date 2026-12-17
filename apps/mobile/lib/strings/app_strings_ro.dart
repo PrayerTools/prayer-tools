@@ -1604,4 +1604,15 @@ class AppStringsRo extends AppStrings {
   @override
   String get couldNotLoadTimes =>
       'Orele de rugăciune nu au putut fi încărcate. Verifică-ți conexiunea și încearcă din nou.';
+
+  @override
+  String get signedUpTitle => 'V-ați înscris';
+
+  @override
+  String get signedUpThanks => 'Vă mulțumim că ni vă alăturați în rugăciune!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Pentru a adăuga o dată în calendar, deschideți-o în „$screen”.';
+  }
 }

@@ -1531,6 +1531,17 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get couldNotLoadTimes => '无法加载祷告时间。请检查网络连接后重试。';
+
+  @override
+  String get signedUpTitle => '您已报名成功';
+
+  @override
+  String get signedUpThanks => '感谢您与我们一起祷告！';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return '要将日期添加到日历，请在“$screen”中打开它。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3060,4 +3071,15 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get couldNotLoadTimes => '無法載入禱告時間。請檢查網路連線後重試。';
+
+  @override
+  String get signedUpTitle => '報名成功！';
+
+  @override
+  String get signedUpThanks => '感謝您和我們一起禱告！';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return '若要將日期加入行事曆，請在「$screen」中開啟。';
+  }
 }
