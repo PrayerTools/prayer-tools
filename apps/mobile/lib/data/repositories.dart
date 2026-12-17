@@ -164,4 +164,23 @@ abstract interface class AccountRepository {
 
   /// `POST /v1/sites/<site>/story`: a story for the champion.
   Future<void> sendStory(String site, Map<String, dynamic> body);
+
+  /// `POST /v1/sites/<site>/details`: the sign-up form's answers and
+  /// consents, for a signed-in account.
+  Future<void> sendSignupDetails(String site, Map<String, dynamic> body);
+
+  /// `GET /v1/me/account`: the account, and whether its name and address
+  /// can be changed here (`can_edit`).
+  Future<Map<String, dynamic>> myAccount();
+
+  /// `PATCH /v1/me/account`: changes the name. Returns the account.
+  Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> body);
+
+  /// `POST /v1/me/account/email`: mails a code to the new address. 403
+  /// `reauth` when the phone signed in too long ago.
+  Future<void> requestEmailChange(Map<String, dynamic> body);
+
+  /// `POST /v1/me/account/email/confirm`: moves the account to the new
+  /// address. Returns the account.
+  Future<Map<String, dynamic>> confirmEmailChange(Map<String, dynamic> body);
 }

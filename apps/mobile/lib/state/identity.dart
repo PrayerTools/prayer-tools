@@ -28,10 +28,14 @@ final class Registered extends IdentityState {
 /// named it. The phone's credential acts for it.
 @immutable
 class SignedInAccount {
-  const SignedInAccount({required this.email, this.name});
+  const SignedInAccount({required this.email, this.name, this.canEdit = false});
 
   final String email;
   final String? name;
+
+  /// Whether the name and address can be changed in the app: the server says
+  /// no for an account that signs in with Google or Apple.
+  final bool canEdit;
 }
 
 /// The device's registration and credential. The credential lives with the
@@ -52,6 +56,7 @@ class IdentityArea implements CredentialSource {
   static const _credentialKey = 'device_credential';
   static const _accountEmailKey = 'account_email';
   static const _accountNameKey = 'account_name';
+  static const _accountCanEditKey = 'account_can_edit';
 
   final ValueNotifier<IdentityState> state = ValueNotifier(
     const Unregistered(),
@@ -80,6 +85,7 @@ class IdentityArea implements CredentialSource {
         : SignedInAccount(
             email: email,
             name: await _prefs.getString(_accountNameKey),
+            canEdit: await _prefs.getBool(_accountCanEditKey) ?? false,
           );
   }
 
@@ -114,18 +120,63 @@ class IdentityArea implements CredentialSource {
   }
 
   /// Signs in with the [code] mailed to [email], as [signIn] does with a
-  /// provider's token. Throws an [ApiException] (403) for a wrong code.
-  Future<SignedInAccount> signInWithEmail(String email, String code) async =>
-      _signedIn(
-        await _account.confirmEmailCode({'email': email, 'code': code}),
-      );
+  /// provider's token. [name] is kept for an account that has none. Throws an
+  /// [ApiException] (403) for a wrong code.
+  Future<SignedInAccount> signInWithEmail(
+    String email,
+    String code, {
+    String? name,
+  }) async => _signedIn(
+    await _account.confirmEmailCode({
+      'email': email,
+      'code': code,
+      if (name != null && name.isNotEmpty) 'name': name,
+    }),
+  );
+
+  /// Asks the server who the phone is signed in as, and whether that can be
+  /// changed here. Keeps what is known when it can't be reached.
+  Future<void> refreshAccount() async {
+    if (account.value == null) return;
+    try {
+      final json = await _account.myAccount();
+      if (json['email'] != null) await _signedIn(json);
+    } catch (_) {
+      // Offline, or no server (sample data).
+    }
+  }
+
+  /// Changes the account's name, which every site then shows.
+  Future<void> rename(String name) async =>
+      _signedIn(await _account.updateAccount({'name': name}));
+
+  /// Has the server mail a code to the new address [email]. Throws an
+  /// [ApiException] with message `reauth` when the phone signed in too long
+  /// ago: [signInWithEmail] with the current address comes first.
+  Future<void> requestEmailChange(String email, {required String language}) =>
+      _account.requestEmailChange({'email': email, 'language': language});
+
+  /// Moves the account to [email] with the [code] mailed there.
+  Future<SignedInAccount> confirmEmailChange(
+    String email,
+    String code, {
+    required String language,
+  }) async => _signedIn(
+    await _account.confirmEmailChange({
+      'email': email,
+      'code': code,
+      'language': language,
+    }),
+  );
 
   /// Keeps the account the server signed this phone in to.
   Future<SignedInAccount> _signedIn(Map<String, dynamic> json) async {
     final signedIn = SignedInAccount(
       email: json['email'] as String,
       name: json['name'] as String?,
+      canEdit: json['can_edit'] == true,
     );
+    await _prefs.setBool(_accountCanEditKey, signedIn.canEdit);
     await _prefs.setString(_accountEmailKey, signedIn.email);
     if (signedIn.name case final n?) {
       await _prefs.setString(_accountNameKey, n);
@@ -164,6 +215,7 @@ class IdentityArea implements CredentialSource {
     await _prefs.remove(_credentialKey);
     await _prefs.remove(_accountEmailKey);
     await _prefs.remove(_accountNameKey);
+    await _prefs.remove(_accountCanEditKey);
     state.value = const Unregistered();
     account.value = null;
   }

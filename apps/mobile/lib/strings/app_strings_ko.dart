@@ -1345,7 +1345,28 @@ class AppStringsKo extends AppStrings {
   String get contactDone => '감사합니다! 메시지가 전송되었습니다. 운영팀이 이메일로 답장해 드릴 것입니다.';
 
   @override
+  String get signupContactInfo => '연락처';
+
+  @override
   String get signupFirstName => '이름';
+
+  @override
+  String get signupWithApple => 'Apple로 신청하기';
+
+  @override
+  String get signupWithGoogle => 'Google로 신청하기';
+
+  @override
+  String get signupConsentTitle => '소식 받기 (선택 사항)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return '$site의 소식 받기';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Prayer.Tools의 소식과 GospelAmbition.org로부터 가끔 연락을 받습니다.';
 
   @override
   String get requiredQuestions => '필수 질문에 답해 주세요.';
@@ -1376,6 +1397,36 @@ class AppStringsKo extends AppStrings {
   @override
   String get reportConfidential =>
       '신고 내용과 이메일 주소는 Prayer.Tools 팀만 볼 수 있으며 캠페인 주최자는 볼 수 없습니다. 신고를 다른 용도로 사용할 경우 먼저 회원님의 정보를 삭제합니다.';
+
+  @override
+  String get signUpWithEmail => '이메일로 가입';
+
+  @override
+  String get signupStepBody =>
+      '가입하면 모든 휴대폰에서 캠페인을 유지하고 팀의 소식을 받을 수 있습니다. 이 단계는 건너뛰어도 됩니다.';
+
+  @override
+  String get nameSaved => '이름이 저장되었습니다.';
+
+  @override
+  String get changeEmail => '이메일 변경';
+
+  @override
+  String get newEmailAddress => '새 이메일 주소';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return '먼저 본인 확인이 필요합니다. $email(으)로 보낸 6자리 코드를 입력하세요.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return '이메일이 $email(으)로 변경되었습니다.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Google 또는 Apple로 로그인하고 있습니다. 다른 이메일을 사용하려면 로그아웃한 뒤 그 이메일로 로그인하세요.';
 
   @override
   String get couldNotSend => '보낼 수 없습니다. 나중에 다시 시도해 주세요.';

@@ -1333,7 +1333,28 @@ class AppStringsZh extends AppStrings {
   String get contactDone => '谢谢！您的留言已发送，团队会通过电子邮件回复您。';
 
   @override
+  String get signupContactInfo => '联系方式';
+
+  @override
   String get signupFirstName => '名字';
+
+  @override
+  String get signupWithApple => '用 Apple 报名';
+
+  @override
+  String get signupWithGoogle => '用 Google 报名';
+
+  @override
+  String get signupConsentTitle => '保持联系（选填）';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return '给我发送 $site 的最新消息';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      '接收Prayer.Tools的最新消息，还有偶尔来自GospelAmbition.org的消息推送';
 
   @override
   String get requiredQuestions => '请回答必填问题。';
@@ -1364,6 +1385,34 @@ class AppStringsZh extends AppStrings {
   @override
   String get reportConfidential =>
       '只有 Prayer.Tools 团队能看到你的举报和邮箱地址，活动组织者看不到。如果我们将举报用于其他用途，会先移除你的个人信息。';
+
+  @override
+  String get signUpWithEmail => '用邮箱注册';
+
+  @override
+  String get signupStepBody => '注册后，你的活动会保留在每部手机上，并能收到团队的消息。你也可以跳过此步。';
+
+  @override
+  String get nameSaved => '你的名字已保存。';
+
+  @override
+  String get changeEmail => '更改邮箱';
+
+  @override
+  String get newEmailAddress => '新邮箱地址';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return '请先确认是你本人：输入我们发送到 $email 的 6 位验证码。';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return '你的邮箱现在是 $email。';
+  }
+
+  @override
+  String get accountProviderNote => '你使用 Google 或 Apple 登录。要使用其他邮箱，请退出后用它登录。';
 
   @override
   String get couldNotSend => '无法发送。请稍后再试。';
@@ -2701,7 +2750,28 @@ class AppStringsZhHant extends AppStringsZh {
   String get contactDone => '謝謝！您的訊息已送出，團隊會以電子郵件回覆。';
 
   @override
+  String get signupContactInfo => '聯絡方式';
+
+  @override
   String get signupFirstName => '名字';
+
+  @override
+  String get signupWithApple => '使用 Apple 報名';
+
+  @override
+  String get signupWithGoogle => '使用 Google 報名';
+
+  @override
+  String get signupConsentTitle => '保持聯繫（選填）';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return '寄給我 $site 的最新消息';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      '接收Prayer.Tools的最新消息，還有偶爾來自GospelAmbition.org的消息推送';
 
   @override
   String get requiredQuestions => '請回答必填問題。';
@@ -2732,6 +2802,35 @@ class AppStringsZhHant extends AppStringsZh {
   @override
   String get reportConfidential =>
       '只有 Prayer.Tools 團隊能看到你的檢舉和電子郵件地址，活動主辦者看不到。如果我們將檢舉用於其他用途，會先移除你的個人資料。';
+
+  @override
+  String get signUpWithEmail => '用電子郵件註冊';
+
+  @override
+  String get signupStepBody => '註冊後，你的活動會保留在每支手機上，並能收到團隊的消息。你也可以略過此步驟。';
+
+  @override
+  String get nameSaved => '你的名字已儲存。';
+
+  @override
+  String get changeEmail => '更改電子郵件';
+
+  @override
+  String get newEmailAddress => '新的電子郵件地址';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return '請先確認是你本人：輸入我們寄到 $email 的 6 位數驗證碼。';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return '你的電子郵件現在是 $email。';
+  }
+
+  @override
+  String get accountProviderNote =>
+      '你使用 Google 或 Apple 登入。若要使用其他電子郵件，請登出後用它登入。';
 
   @override
   String get couldNotSend => '無法傳送。請稍後再試。';

@@ -1386,7 +1386,28 @@ class AppStringsNe extends AppStrings {
       'धन्यवाद! तपाईंको सन्देश पठाइयो। टोलीले इमेलमार्फत जवाफ दिनेछ।';
 
   @override
+  String get signupContactInfo => 'सम्पर्क जानकारी';
+
+  @override
   String get signupFirstName => 'पहिलो नाम';
+
+  @override
+  String get signupWithApple => 'Apple मार्फत साइन अप गर्नुहोस्';
+
+  @override
+  String get signupWithGoogle => 'Google मार्फत साइन अप गर्नुहोस्';
+
+  @override
+  String get signupConsentTitle => 'सम्पर्कमा रहनुहोस् (ऐच्छिक)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'मलाई $site बाट अपडेटहरू पठाउनुहोस्';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Prayer.Tools बाट समाचार र GospelAmbition.org बाट समय-समयमा सन्देशहरू प्राप्त गर्नुहोस्';
 
   @override
   String get requiredQuestions => 'कृपया अनिवार्य प्रश्नहरूको जवाफ दिनुहोस्।';
@@ -1417,6 +1438,36 @@ class AppStringsNe extends AppStrings {
   @override
   String get reportConfidential =>
       'तपाईंको रिपोर्ट र इमेल ठेगाना Prayer.Tools टोलीले मात्र देख्छ, अभियानका आयोजकहरूले देख्दैनन्। रिपोर्ट अरू कामका लागि प्रयोग गरेमा हामी पहिले तपाईंको विवरण हटाउँछौं।';
+
+  @override
+  String get signUpWithEmail => 'इमेलबाट साइन अप गर्नुहोस्';
+
+  @override
+  String get signupStepBody =>
+      'आफ्ना अभियानहरू हरेक फोनमा राख्न र टोलीबाट खबर पाउन साइन अप गर्नुहोस्। तपाईं यो छोड्न पनि सक्नुहुन्छ।';
+
+  @override
+  String get nameSaved => 'तपाईंको नाम सुरक्षित गरियो।';
+
+  @override
+  String get changeEmail => 'इमेल बदल्नुहोस्';
+
+  @override
+  String get newEmailAddress => 'नयाँ इमेल ठेगाना';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'पहिले, यो तपाईं नै हो भनी पुष्टि गर्नुहोस्: $email मा पठाइएको ६ अङ्कको कोड लेख्नुहोस्।';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'तपाईंको इमेल अब $email हो।';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'तपाईं Google वा Apple बाट साइन इन गर्नुहुन्छ। अर्को इमेल प्रयोग गर्न, साइन आउट गरेर त्यसैबाट साइन इन गर्नुहोस्।';
 
   @override
   String get couldNotSend => 'पठाउन सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।';

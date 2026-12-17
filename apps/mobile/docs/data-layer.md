@@ -48,6 +48,7 @@ Started 2026-12-07. Paths are relative to the repo root.
 | D33 | Settings → Past campaigns lists the campaigns behind the person, from `past` in each site of `GET /v1/me/subscriptions` (the same list as My prayer's Past), with their prayer and minute totals. The last list pulled is kept on the phone. Each opens the campaign's details page. | Decided 2026-12-10: past campaigns come from the server, so history survives a reinstall and, later, sign-in. |
 | D34 | "Notify me when this campaign runs again" is sent at once (`RunNoticesArea.ask`), not through the outbox, and the phone keeps the list so the page says they asked. The pull's `waiting_to_hear` replaces it. | Someone told "we'll let you know" should be able to rely on it. The server's list drops requests once answered and brings in the account's other phones. |
 
+| D35 | Signing up has a second step: Apple, Google, or a name and email proved with a six-digit code, then the champion's questions and the consents. Skip leaves all of it out, required questions too, and follows the campaign anonymously. Someone signed in sees only the questions and consents. The answers go through the outbox after the sign-up (`OutboxKind.signupDetails`). | Nath, 2026-12-16: "matches the signup form on the web, but allow the user skip without signing up". |
 | D36 | A campaign's section titles, button labels and share message come from the server (`text` on its pages): the champion's wording, else the website's. The app's own strings stand in when there are none, and cover only its own screens. Reminders keep the app's text. | One place for a site's translations. Decided 2026-12-11 and 2026-12-17. |
 
 ## Sync assumptions
@@ -107,7 +108,6 @@ None.
 | Register the app for push notifications (OneSignal) | Backlog card under "Create prototype" | D12 |
 | Check that the Prayer times screen and leaving a campaign behave the way we want | Backlog card under "Create prototype" | D31 |
 | Check Home's campaign carousel and switcher with many campaigns | Backlog card under "Create prototype" | D32 |
-| Ask a campaign's own sign-up questions and consents in the app | Backlog card under "Create prototype" | D29 |
 | Return a reliable `updated_at` from `/v1`, bumped by every write | `context/plans/2026-09-24-mobile-app.md`, Later: "Last write wins across devices" | A8 |
 | A `/v1` way to bring back a `completed` subscription | `context/plans/2026-09-24-mobile-app.md`: "Praying a finished campaign again" | A5 |
 

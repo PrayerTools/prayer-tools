@@ -50,16 +50,16 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Where it starts | form on the landing page and `/signup` (`SignupForm.vue`) | Follow → prayer-time sheet; onboarding's last step (D29) | 🟡 Different: no name or email |
-| Name and email | required | none: anonymous device account (D4, D14) | ⚪ Decided |
+| Where it starts | form on the landing page and `/signup` (`SignupForm.vue`) | Follow → prayer-time sheet, then who you are and the champion's questions (`components/signup/signup_details_step.dart`); the same as onboarding's last two steps | 🟢 Same (the second step can be skipped) |
+| Name and email | required | offered in that step, with Apple and Google; skipping it keeps the anonymous device account (D4, D14) | ⚪ Decided |
 | Daily or weekly times, up to 10 in one sign-up | `CommitmentFields.vue` | `components/reminders/prayer_time_form.dart` (`kMaxTimesPerSignup`) | 🟢 Same |
 | Monthly: the 1st, the 15th, or the first of a weekday | `CommitmentFields.vue` | `prayer_time_form.dart` | 🟢 Same |
 | How long (required, optional or hidden; options; default) | `CommitmentFields.vue` | `prayer_time_form.dart` | 🟢 Same |
 | Time zone | `signup.timezone` | `TimezoneField`, device zone by default | 🟢 Same |
 | Personal-start campaign: one time | server keeps one commitment | D24 | 🟢 Same |
 | 24/7 slot picker and specific dates | `SignupForm.vue` with `/api/coverage.json` | plain daily/weekly form | 🟣 Planned (card): 24/7 sign-up (D29) |
-| Sign-up questions | `form.fields` | none | 🟣 Planned (card) |
-| Consents: site updates, Prayer.Tools news, the site's own options | `SignupForm.vue` consent fieldset | none | 🟣 Planned (card) |
+| Sign-up questions | `form.fields` | `components/forms/question_fields.dart`, in the sign-up's second step | 🟢 Same |
+| Consents: site updates, Prayer.Tools news, the site's own options | `SignupForm.vue` consent fieldset | the sign-up's second step | 🟢 Same |
 | Email verification | `verificationEmail`, check-email prompts | none needed | 🟡 Different: nothing to verify |
 | Google or Apple at sign-up | `SignInButtons.vue` in the form | Settings → Account, merges the phone into the account | ⚪ Decided |
 | Bot check | Turnstile | none | 🟣 Planned (card): App Attest |
@@ -110,8 +110,8 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Sign in by email | `server/api/my/link.post.ts`: a link | `components/account/email_sign_in_sheet.dart`: a six-digit code | 🟢 Same (a code in the app, so it works whichever device the email is read on) |
 | Sign in with Google or Apple | `server/utils/social-sign-in.ts` | Settings → Account (`components/account/account_section.dart`) | ⚪ Decided |
 | Sign out | `server/api/my/logout.post.ts` | none | 🟣 Planned (card), undecided |
-| Account name | editable (`server/api/my/account.post.ts`) | taken from Google or Apple, not editable | 🔴 Missing in app |
-| Change email | `server/api/my/email.post.ts` | none | 🔴 Missing in app |
+| Account name | editable (`server/api/my/account.post.ts`) | Settings → Account, for accounts that sign in by email | 🟢 Same |
+| Change email | `server/api/my/email.post.ts` | Settings → Account, for accounts that sign in by email | 🟢 Same |
 | Language | site language switcher; the account's email language | one Language setting for app text and prayers (D25) | ⚪ Decided |
 | App text in the website's 26 interface languages | `i18n/locales/` | `lib/l10n/` → `AppStrings` | ⚪ Decided |
 | Current campaigns on every site | My prayer, per site | Home: carousel or grid (D32) | ⚪ Decided |
@@ -162,8 +162,8 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Durations and default length | `durationRule`, `durations`, `default_duration_min` | prayer-time form | 🟢 Same |
 | 24/7 slot length | `slot_min` | plain form | 🟣 Planned (card): 24/7 sign-up |
 | Languages and default language | `pt_site.languages` | per-campaign language for content, lists and pages | 🟢 Same |
-| Sign-up questions | `SignupForm.vue` `form.fields` | none | 🟣 Planned (card) |
-| Consent options | `form.consentOptions` | none | 🟣 Planned (card) |
+| Sign-up questions | `SignupForm.vue` `form.fields` | `components/forms/question_fields.dart`, in the sign-up's second step | 🟢 Same |
+| Consent options | `form.consentOptions` | the sign-up's second step | 🟢 Same |
 | Branding: colour, logo, hero image, credit | `SiteShell.vue`, `CampaignHero.vue` | `CampaignTheme`, `CampaignImage`, `CreditPopoverButton` | 🟢 Same |
 | Landing text, order, hidden and custom sections | `LandingView.vue` | `campaign_details_screen.dart` | 🟢 Same |
 | Champion's wording overrides, share messages, reminder text | `site.strings`, `campaign.share.messages`, `email_text` | `text` and `shareMessage`; reminder text stays in emails | 🟢 Same |

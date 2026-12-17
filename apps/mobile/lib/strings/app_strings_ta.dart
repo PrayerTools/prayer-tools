@@ -1392,7 +1392,28 @@ class AppStringsTa extends AppStrings {
       'நன்றி! உங்கள் செய்தி அனுப்பப்பட்டது. குழுவினர் ஈமெயில் மூலம் பதிலளிப்பார்கள்.';
 
   @override
+  String get signupContactInfo => 'தொடர்பு விவரங்கள்';
+
+  @override
   String get signupFirstName => 'முதல் பெயர்';
+
+  @override
+  String get signupWithApple => 'Apple மூலம் சைன் அப் செய்யவும்';
+
+  @override
+  String get signupWithGoogle => 'Google மூலம் சைன் அப் செய்யவும்';
+
+  @override
+  String get signupConsentTitle => 'தொடர்பில் இருங்கள் (விருப்பத்தேர்வு)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return '$site இலிருந்து புதிய தகவல்களை எனக்கு அனுப்பவும்';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'ப்ரேயர்.டூல்ஸ்-ன் செய்திகளையும் GospelAmbition.org -ன் அவ்வப்போதைய தகவல்களையும் பெற்றுக்கொள்ளுங்கள்';
 
   @override
   String get requiredQuestions => 'தேவையான கேள்விகளுக்குப் பதிலளிக்கவும்.';
@@ -1423,6 +1444,36 @@ class AppStringsTa extends AppStrings {
   @override
   String get reportConfidential =>
       'உங்கள் புகாரையும் மின்னஞ்சல் முகவரியையும் Prayer.Tools குழு மட்டுமே பார்க்கும்; இயக்கத்தின் அமைப்பாளர்கள் பார்க்க மாட்டார்கள். புகார்களை வேறு எதற்காவது பயன்படுத்தினால், முதலில் உங்கள் விவரங்களை நீக்குவோம்.';
+
+  @override
+  String get signUpWithEmail => 'மின்னஞ்சல் மூலம் பதிவு செய்க';
+
+  @override
+  String get signupStepBody =>
+      'உங்கள் இயக்கங்களை எல்லா போன்களிலும் வைத்திருக்கவும் குழுவிடமிருந்து செய்திகளைப் பெறவும் பதிவு செய்யுங்கள். இதைத் தவிர்க்கவும் செய்யலாம்.';
+
+  @override
+  String get nameSaved => 'உங்கள் பெயர் சேமிக்கப்பட்டது.';
+
+  @override
+  String get changeEmail => 'மின்னஞ்சலை மாற்று';
+
+  @override
+  String get newEmailAddress => 'புதிய மின்னஞ்சல் முகவரி';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'முதலில், இது நீங்கள்தான் என உறுதிப்படுத்துங்கள்: $email க்கு அனுப்பிய 6 இலக்கக் குறியீட்டை உள்ளிடுங்கள்.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'உங்கள் மின்னஞ்சல் இப்போது $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'நீங்கள் Google அல்லது Apple மூலம் உள்நுழைகிறீர்கள். வேறு மின்னஞ்சலைப் பயன்படுத்த, வெளியேறி அதன் மூலம் உள்நுழையுங்கள்.';
 
   @override
   String get couldNotSend =>

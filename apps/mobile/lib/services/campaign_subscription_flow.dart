@@ -30,7 +30,8 @@ Future<bool> addCampaignFlow(BuildContext context, Campaign campaign) async {
 }
 
 /// Saves the prayer times from the form: follows [follow] first when given,
-/// then adds [times], or saves the one time being edited. Asks for
+/// then adds [times], or saves the one time being edited, then sends the
+/// sign-up's [details] for a person who gave them. Asks for
 /// notification permission when a time reminds, and says so when it is
 /// refused.
 ///
@@ -39,6 +40,7 @@ Future<bool> savePrayerTimes(
   BuildContext context,
   List<PrayerTime> times, {
   Campaign? follow,
+  Map<String, dynamic>? details,
   bool editing = false,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
@@ -56,6 +58,9 @@ Future<bool> savePrayerTimes(
     for (final t in times) {
       await app.prayerTimes.add(t);
     }
+  }
+  if (follow != null && details != null) {
+    await app.sendSignupDetails(follow.slug, details);
   }
   if (!granted) {
     showNotice(

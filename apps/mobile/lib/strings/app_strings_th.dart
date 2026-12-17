@@ -1372,7 +1372,28 @@ class AppStringsTh extends AppStrings {
       'ขอบคุณ! ส่งข้อความของคุณแล้ว ทีมงานจะตอบกลับทางอีเมล';
 
   @override
+  String get signupContactInfo => 'ข้อมูลติดต่อ';
+
+  @override
   String get signupFirstName => 'ชื่อ';
+
+  @override
+  String get signupWithApple => 'ลงทะเบียนด้วย Apple';
+
+  @override
+  String get signupWithGoogle => 'ลงทะเบียนด้วย Google';
+
+  @override
+  String get signupConsentTitle => 'ติดต่อกันต่อไป (ไม่บังคับ)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'ส่งข่าวสารจาก $site ให้ฉัน';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'รับข่าวสารจาก Prayer.Tools และการสื่อสารเป็นครั้งคราวจาก GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'กรุณาตอบคำถามที่จำเป็น';
@@ -1403,6 +1424,36 @@ class AppStringsTh extends AppStrings {
   @override
   String get reportConfidential =>
       'มีเพียงทีม Prayer.Tools เท่านั้นที่เห็นรายงานและอีเมลของคุณ ผู้จัดแคมเปญจะไม่เห็น หากเราใช้รายงานเพื่อจุดประสงค์อื่น เราจะลบข้อมูลของคุณออกก่อน';
+
+  @override
+  String get signUpWithEmail => 'ลงชื่อด้วยอีเมล';
+
+  @override
+  String get signupStepBody =>
+      'ลงชื่อเพื่อเก็บแคมเปญของคุณไว้ในทุกเครื่องและรับข่าวสารจากทีม คุณจะข้ามขั้นตอนนี้ก็ได้';
+
+  @override
+  String get nameSaved => 'บันทึกชื่อของคุณแล้ว';
+
+  @override
+  String get changeEmail => 'เปลี่ยนอีเมล';
+
+  @override
+  String get newEmailAddress => 'ที่อยู่อีเมลใหม่';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'ก่อนอื่น โปรดยืนยันว่าเป็นคุณ: ป้อนรหัส 6 หลักที่เราส่งไปที่ $email';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'อีเมลของคุณตอนนี้คือ $email';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'คุณลงชื่อเข้าใช้ด้วย Google หรือ Apple หากต้องการใช้อีเมลอื่น ให้ออกจากระบบแล้วลงชื่อเข้าใช้ด้วยอีเมลนั้น';
 
   @override
   String get couldNotSend => 'ส่งไม่ได้ โปรดลองอีกครั้งในภายหลัง';

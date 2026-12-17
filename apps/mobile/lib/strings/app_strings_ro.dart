@@ -1399,7 +1399,28 @@ class AppStringsRo extends AppStrings {
       'Mulțumim! Mesajul a fost trimis. Echipa vă va răspunde prin e-mail.';
 
   @override
+  String get signupContactInfo => 'Date de contact';
+
+  @override
   String get signupFirstName => 'Prenume';
+
+  @override
+  String get signupWithApple => 'Înscrieți-vă cu Apple';
+
+  @override
+  String get signupWithGoogle => 'Înscrieți-vă cu Google';
+
+  @override
+  String get signupConsentTitle => 'Rămâneți în legătură (opțional)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Trimiteți-mi noutăți de la $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Primiți știri de la Prayer.Tools și comunicări ocazionale de la GospelAmbition.org';
 
   @override
   String get requiredQuestions =>
@@ -1431,6 +1452,36 @@ class AppStringsRo extends AppStrings {
   @override
   String get reportConfidential =>
       'Doar echipa Prayer.Tools vede raportarea și adresa ta de e-mail. Organizatorii campaniei nu le văd. Dacă folosim raportările în alt scop, îți eliminăm mai întâi datele.';
+
+  @override
+  String get signUpWithEmail => 'Înscrie-te cu e-mail';
+
+  @override
+  String get signupStepBody =>
+      'Înscrie-te pentru a-ți păstra campaniile pe orice telefon și a primi vești de la echipă. Poți și să sari peste acest pas.';
+
+  @override
+  String get nameSaved => 'Numele tău a fost salvat.';
+
+  @override
+  String get changeEmail => 'Schimbă e-mailul';
+
+  @override
+  String get newEmailAddress => 'Adresă de e-mail nouă';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Mai întâi, confirmă că ești tu: introdu codul de 6 cifre trimis la $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'E-mailul tău este acum $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Te conectezi cu Google sau Apple. Pentru a folosi alt e-mail, deconectează-te și conectează-te cu acela.';
 
   @override
   String get couldNotSend =>

@@ -1382,7 +1382,28 @@ class AppStringsUr extends AppStrings {
       'شکریہ! آپ کا پیغام بھیج دیا گیا ہے۔ ٹیم ای میل کے ذریعے جواب دے گی۔';
 
   @override
+  String get signupContactInfo => 'رابطے کی معلومات';
+
+  @override
   String get signupFirstName => 'پہلا نام';
+
+  @override
+  String get signupWithApple => 'Apple کے ساتھ سائن اپ کریں';
+
+  @override
+  String get signupWithGoogle => 'Google کے ساتھ سائن اپ کریں';
+
+  @override
+  String get signupConsentTitle => 'رابطے میں رہیں (اختیاری)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'مجھے $site کی خبریں بھیجیں';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Prayer.Tools سے خبریں اور GospelAmbition.org سے کبھی کبھار پیغامات حاصل کریں';
 
   @override
   String get requiredQuestions => 'براہِ کرم لازمی سوالات کے جواب دیں۔';
@@ -1413,6 +1434,36 @@ class AppStringsUr extends AppStrings {
   @override
   String get reportConfidential =>
       'آپ کی رپورٹ اور ای میل پتہ صرف Prayer.Tools ٹیم دیکھتی ہے، مہم کے منتظمین نہیں۔ اگر ہم رپورٹس کسی اور کام کے لیے استعمال کریں تو پہلے آپ کی تفصیلات ہٹا دیتے ہیں۔';
+
+  @override
+  String get signUpWithEmail => 'ای میل سے سائن اپ کریں';
+
+  @override
+  String get signupStepBody =>
+      'اپنی مہمات ہر فون پر رکھنے اور ٹیم سے خبریں پانے کے لیے سائن اپ کریں۔ آپ اسے چھوڑ بھی سکتے ہیں۔';
+
+  @override
+  String get nameSaved => 'آپ کا نام محفوظ ہو گیا۔';
+
+  @override
+  String get changeEmail => 'ای میل تبدیل کریں';
+
+  @override
+  String get newEmailAddress => 'نیا ای میل پتہ';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'پہلے تصدیق کریں کہ یہ آپ ہی ہیں: $email پر بھیجا گیا 6 ہندسوں کا کوڈ درج کریں۔';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'آپ کی ای میل اب $email ہے۔';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'آپ Google یا Apple سے سائن ان کرتے ہیں۔ دوسری ای میل استعمال کرنے کے لیے سائن آؤٹ کریں اور اس سے سائن ان کریں۔';
 
   @override
   String get couldNotSend =>

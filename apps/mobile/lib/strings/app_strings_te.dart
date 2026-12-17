@@ -1385,7 +1385,28 @@ class AppStringsTe extends AppStrings {
       'కృతజ్ఞతలు! మీ సందేశం పంపబడింది. బృందం ఈమెయిల్ ద్వారా జవాబిస్తుంది.';
 
   @override
+  String get signupContactInfo => 'సంప్రదింపు వివరాలు';
+
+  @override
   String get signupFirstName => 'మొదటి పేరు';
+
+  @override
+  String get signupWithApple => 'Apple తో సైన్ అప్ చేయండి';
+
+  @override
+  String get signupWithGoogle => 'Google తో సైన్ అప్ చేయండి';
+
+  @override
+  String get signupConsentTitle => 'సంప్రదింపులో ఉండండి (ఐచ్ఛికం)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return '$site నుండి నాకు సమాచారం పంపండి';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Prayer.Tools నుండి సమాచారమును, GospelAmbition.org నుండి అప్పుడప్పుడు పత్రికలను పొందండి';
 
   @override
   String get requiredQuestions => 'దయచేసి తప్పనిసరి ప్రశ్నలకు జవాబివ్వండి.';
@@ -1416,6 +1437,36 @@ class AppStringsTe extends AppStrings {
   @override
   String get reportConfidential =>
       'మీ ఫిర్యాదును, ఇమెయిల్ చిరునామాను Prayer.Tools బృందం మాత్రమే చూస్తుంది. ప్రచార నిర్వాహకులు చూడరు. ఫిర్యాదులను మరే ఇతర పనికైనా ఉపయోగిస్తే, ముందుగా మీ వివరాలను తొలగిస్తాము.';
+
+  @override
+  String get signUpWithEmail => 'ఇమెయిల్‌తో సైన్ అప్ చేయండి';
+
+  @override
+  String get signupStepBody =>
+      'మీ ప్రచారాలను ప్రతి ఫోన్‌లో ఉంచుకోవడానికి, బృందం నుండి వార్తలు పొందడానికి సైన్ అప్ చేయండి. దీన్ని దాటవేయవచ్చు కూడా.';
+
+  @override
+  String get nameSaved => 'మీ పేరు సేవ్ అయింది.';
+
+  @override
+  String get changeEmail => 'ఇమెయిల్ మార్చండి';
+
+  @override
+  String get newEmailAddress => 'కొత్త ఇమెయిల్ చిరునామా';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'ముందుగా, ఇది మీరేనని నిర్ధారించండి: $email కు పంపిన 6 అంకెల కోడ్‌ను నమోదు చేయండి.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'మీ ఇమెయిల్ ఇప్పుడు $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'మీరు Google లేదా Apple తో సైన్ ఇన్ చేస్తారు. వేరే ఇమెయిల్ ఉపయోగించడానికి, సైన్ అవుట్ చేసి దానితో సైన్ ఇన్ చేయండి.';
 
   @override
   String get couldNotSend => 'పంపలేకపోయాము. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.';

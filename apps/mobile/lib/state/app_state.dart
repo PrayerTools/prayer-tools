@@ -237,8 +237,11 @@ class AppState {
       identity.requestEmailCode(email, language: language.code.value);
 
   /// Signs in with the code mailed to [email], as [signIn] does.
-  Future<SignedInAccount> signInWithEmail(String email, String code) =>
-      _joinAccount(() => identity.signInWithEmail(email, code));
+  Future<SignedInAccount> signInWithEmail(
+    String email,
+    String code, {
+    String? name,
+  }) => _joinAccount(() => identity.signInWithEmail(email, code, name: name));
 
   Future<SignedInAccount> _joinAccount(
     Future<SignedInAccount> Function() signIn,
@@ -332,6 +335,23 @@ class AppState {
   Future<void> sendStory(String site, Map<String, dynamic> body) async {
     await identity.ensureRegistered();
     await account.sendStory(site, {...body, 'language': language.code.value});
+  }
+
+  /// What a signed-in person answered and agreed to when signing up to the
+  /// campaign [campaignKey], sent through the outbox after the sign-up
+  /// itself.
+  Future<void> sendSignupDetails(
+    String campaignKey,
+    Map<String, dynamic> details,
+  ) async {
+    final (site, campaign) = parseCampaignKey(campaignKey)!;
+    await outbox.add(site, OutboxKind.signupDetails, {
+      'body': {
+        ...details,
+        'campaign': campaign,
+        'language': content.languageFor(campaignKey),
+      },
+    });
   }
 
   /// Onboarding just ended: register and send what was queued during it.

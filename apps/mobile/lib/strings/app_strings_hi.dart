@@ -1383,7 +1383,28 @@ class AppStringsHi extends AppStrings {
       'धन्यवाद! आपका संदेश भेज दिया गया है। टीम ईमेल द्वारा उत्तर देगी।';
 
   @override
+  String get signupContactInfo => 'संपर्क जानकारी';
+
+  @override
   String get signupFirstName => 'पहला नाम';
+
+  @override
+  String get signupWithApple => 'Apple के साथ साइन अप करें';
+
+  @override
+  String get signupWithGoogle => 'Google के साथ साइन अप करें';
+
+  @override
+  String get signupConsentTitle => 'संपर्क में रहें (वैकल्पिक)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'मुझे $site से अपडेट भेजें';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Prayer.Tools से समाचार और GospelAmbition.org से समय-समय पर सूचनाएँ प्राप्त करें';
 
   @override
   String get requiredQuestions => 'कृपया आवश्यक प्रश्नों के उत्तर दें।';
@@ -1414,6 +1435,36 @@ class AppStringsHi extends AppStrings {
   @override
   String get reportConfidential =>
       'आपकी रिपोर्ट और ईमेल पता केवल Prayer.Tools टीम देखती है, अभियान के आयोजक नहीं। अगर हम रिपोर्ट का किसी और काम के लिए उपयोग करते हैं, तो पहले आपकी जानकारी हटा देते हैं।';
+
+  @override
+  String get signUpWithEmail => 'ईमेल से साइन अप करें';
+
+  @override
+  String get signupStepBody =>
+      'अपने अभियान हर फ़ोन पर रखने और टीम से समाचार पाने के लिए साइन अप करें। आप इसे छोड़ भी सकते हैं।';
+
+  @override
+  String get nameSaved => 'आपका नाम सहेज लिया गया।';
+
+  @override
+  String get changeEmail => 'ईमेल बदलें';
+
+  @override
+  String get newEmailAddress => 'नया ईमेल पता';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'पहले पुष्टि करें कि यह आप ही हैं: $email पर भेजा गया 6 अंकों का कोड दर्ज करें।';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'आपका ईमेल अब $email है।';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'आप Google या Apple से साइन इन करते हैं। दूसरा ईमेल उपयोग करने के लिए, साइन आउट करें और उससे साइन इन करें।';
 
   @override
   String get couldNotSend => 'नहीं भेजा जा सका। कृपया बाद में फिर कोशिश करें।';

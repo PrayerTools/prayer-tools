@@ -1388,7 +1388,28 @@ class AppStringsAz extends AppStrings {
       'Təşəkkür edirik! Mesajınız göndərildi. Komanda e-poçtla cavab verəcək.';
 
   @override
+  String get signupContactInfo => 'Əlaqə məlumatları';
+
+  @override
   String get signupFirstName => 'Ad';
+
+  @override
+  String get signupWithApple => 'Apple ilə qeydiyyatdan keçin';
+
+  @override
+  String get signupWithGoogle => 'Google ilə qeydiyyatdan keçin';
+
+  @override
+  String get signupConsentTitle => 'Əlaqədə qalaq (istəyə bağlı)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return '$site saytının yeniliklərini mənə göndərin';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Prayer.Tools-dan xəbərlər və bəzən GospelAmbition.org-dan məlumatlar alın';
 
   @override
   String get requiredQuestions =>
@@ -1420,6 +1441,36 @@ class AppStringsAz extends AppStrings {
   @override
   String get reportConfidential =>
       'Bildirişinizi və e-poçt ünvanınızı yalnız Prayer.Tools komandası görür. Kampaniyanın təşkilatçıları görmür. Bildirişlərdən başqa məqsədlə istifadə etsək, əvvəlcə məlumatlarınızı silirik.';
+
+  @override
+  String get signUpWithEmail => 'E-poçtla qeydiyyatdan keç';
+
+  @override
+  String get signupStepBody =>
+      'Kampaniyalarınızı hər telefonda saxlamaq və komandadan xəbər almaq üçün qeydiyyatdan keçin. Bu addımı keçə də bilərsiniz.';
+
+  @override
+  String get nameSaved => 'Adınız yadda saxlanıldı.';
+
+  @override
+  String get changeEmail => 'E-poçtu dəyiş';
+
+  @override
+  String get newEmailAddress => 'Yeni e-poçt ünvanı';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Əvvəlcə siz olduğunuzu təsdiqləyin: $email ünvanına göndərdiyimiz 6 rəqəmli kodu daxil edin.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'E-poçtunuz indi $email ünvanıdır.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Google və ya Apple ilə daxil olursunuz. Başqa e-poçtdan istifadə etmək üçün hesabdan çıxın və onunla daxil olun.';
 
   @override
   String get couldNotSend =>

@@ -1384,7 +1384,28 @@ class AppStringsNl extends AppStrings {
       'Dank u! Uw bericht is verstuurd. Het team antwoordt per e-mail.';
 
   @override
+  String get signupContactInfo => 'Contactgegevens';
+
+  @override
   String get signupFirstName => 'Voornaam';
+
+  @override
+  String get signupWithApple => 'Aanmelden met Apple';
+
+  @override
+  String get signupWithGoogle => 'Aanmelden met Google';
+
+  @override
+  String get signupConsentTitle => 'Blijf op de hoogte (optioneel)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Stuur mij nieuws van $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Ontvang nieuws van Prayer.Tools en af en toe communicatie van GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'Beantwoord de verplichte vragen.';
@@ -1415,6 +1436,36 @@ class AppStringsNl extends AppStrings {
   @override
   String get reportConfidential =>
       'Alleen het team van Prayer.Tools ziet je melding en e-mailadres. De organisatoren van de campagne zien ze niet. Als we meldingen voor iets anders gebruiken, verwijderen we eerst je gegevens.';
+
+  @override
+  String get signUpWithEmail => 'Aanmelden met e-mail';
+
+  @override
+  String get signupStepBody =>
+      'Meld je aan om je campagnes op elke telefoon te houden en van het team te horen. Je kunt dit ook overslaan.';
+
+  @override
+  String get nameSaved => 'Je naam is opgeslagen.';
+
+  @override
+  String get changeEmail => 'E-mail wijzigen';
+
+  @override
+  String get newEmailAddress => 'Nieuw e-mailadres';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Bevestig eerst dat jij het bent: voer de 6-cijferige code in die we naar $email hebben gestuurd.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Je e-mailadres is nu $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Je logt in met Google of Apple. Wil je een ander e-mailadres gebruiken, log dan uit en log daarmee in.';
 
   @override
   String get couldNotSend =>

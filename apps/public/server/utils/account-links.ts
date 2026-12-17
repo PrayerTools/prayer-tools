@@ -62,7 +62,7 @@ export async function confirmEmailChange(event: H3Event, code: string) {
 }
 
 // `/my/email-undo/<code>`: from the notice sent to the old address. Keeps or
-// restores that address, cancels pending changes, signs out everyone else
+// restores that address, cancels pending changes, signs out everyone else (the app's phones too)
 // and resets admin access, since whoever holds the other address may have
 // signed in with it and set a password.
 export async function undoEmailChange(event: H3Event, code: string) {
@@ -72,6 +72,7 @@ export async function undoEmailChange(event: H3Event, code: string) {
   await db.updateTable('pt_auth_code').set({ used_at: new Date() }).where('user_id', '=', row.user_id).where('purpose', '=', 'email_change').where('used_at', 'is', null).execute()
   if (!(await setAccountEmail(row.user_id, row.email))) return myRedirect(event, { notice: 'email_taken' })
   await endAllAccountSessions(row.user_id)
+  await db.deleteFrom('pt_user_device').where('user_id', '=', row.user_id).execute()
   await resetAdminAccess(db, row.user_id)
   await startAccountSession(event, row.user_id)
   return myRedirect(event, { notice: 'email_kept' })
@@ -79,7 +80,7 @@ export async function undoEmailChange(event: H3Event, code: string) {
 
 // Gives the account this address and copies it to every site's contact.
 // False when another account already uses it.
-async function setAccountEmail(userId: string, email: string): Promise<boolean> {
+export async function setAccountEmail(userId: string, email: string): Promise<boolean> {
   const db = useDb()
   const taken = await accountByEmail(db, email)
   if (taken && taken.id !== userId) return false

@@ -1,4 +1,5 @@
 import 'campaign.dart';
+import 'campaign_form.dart';
 import 'campaign_stats.dart';
 
 /// A story someone shared about praying with the campaign.
@@ -238,7 +239,7 @@ class CampaignDetail {
     this.prayingNow = 0,
     this.todayDay,
     this.between,
-
+    this.form = const SignupForm(),
     this.wording = const {},
     this.ownWording = const {},
   });
@@ -274,6 +275,9 @@ class CampaignDetail {
 
   /// Set when the campaign has ended.
   final BetweenPage? between;
+
+  /// What signing up asks besides the prayer times.
+  final SignupForm form;
 
   /// The campaign's section titles and button labels by the website's keys
   /// (`landing.goal.title`), in this language: the champion's wording, else
@@ -382,6 +386,7 @@ class CampaignDetail {
       aboutHtml: html(aboutPage?['about']) ?? '',
       togetherHtml: html(aboutPage?['together']) ?? '',
       between: between,
+      form: SignupForm.fromJson(page['form']),
       wording: _strings(landing['text']),
       ownWording: _strings(
         (landing['site'] as Map<String, dynamic>)['strings'],

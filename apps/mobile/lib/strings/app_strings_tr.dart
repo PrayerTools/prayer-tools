@@ -1385,7 +1385,28 @@ class AppStringsTr extends AppStrings {
       'Teşekkürler! Mesajınız gönderildi. Ekip size e-postayla yanıt verecek.';
 
   @override
+  String get signupContactInfo => 'İletişim bilgileri';
+
+  @override
   String get signupFirstName => 'Adınız';
+
+  @override
+  String get signupWithApple => 'Apple ile kaydol';
+
+  @override
+  String get signupWithGoogle => 'Google ile kaydol';
+
+  @override
+  String get signupConsentTitle => 'İletişimde kalalım (isteğe bağlı)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Bana $site ile ilgili güncellemeler gönderin';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Prayer.Tools\'dan haberler ve GospelAmbition.org\'dan ara sıra iletişim alın';
 
   @override
   String get requiredQuestions => 'Lütfen zorunlu soruları yanıtlayın.';
@@ -1416,6 +1437,36 @@ class AppStringsTr extends AppStrings {
   @override
   String get reportConfidential =>
       'Bildiriminizi ve e-posta adresinizi yalnızca Prayer.Tools ekibi görür, kampanyanın düzenleyicileri görmez. Bildirimleri başka bir amaçla kullanırsak önce bilgilerinizi kaldırırız.';
+
+  @override
+  String get signUpWithEmail => 'E-posta ile kaydol';
+
+  @override
+  String get signupStepBody =>
+      'Kampanyalarınızı her telefonda tutmak ve ekipten haber almak için kaydolun. Bu adımı atlayabilirsiniz.';
+
+  @override
+  String get nameSaved => 'Adınız kaydedildi.';
+
+  @override
+  String get changeEmail => 'E-postayı değiştir';
+
+  @override
+  String get newEmailAddress => 'Yeni e-posta adresi';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Önce siz olduğunuzu doğrulayın: $email adresine gönderdiğimiz 6 haneli kodu girin.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'E-posta adresiniz artık $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Google veya Apple ile oturum açıyorsunuz. Başka bir e-posta kullanmak için oturumu kapatıp onunla oturum açın.';
 
   @override
   String get couldNotSend => 'Gönderilemedi. Lütfen daha sonra tekrar deneyin.';

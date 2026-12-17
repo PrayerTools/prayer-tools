@@ -1383,7 +1383,28 @@ class AppStringsPt extends AppStrings {
       'Obrigado! Sua mensagem foi enviada. A equipe responderá por e-mail.';
 
   @override
+  String get signupContactInfo => 'Dados de contato';
+
+  @override
   String get signupFirstName => 'Nome';
+
+  @override
+  String get signupWithApple => 'Inscrever-se com a Apple';
+
+  @override
+  String get signupWithGoogle => 'Inscrever-se com o Google';
+
+  @override
+  String get signupConsentTitle => 'Vamos manter contato (opcional)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Quero receber novidades de $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Receber notícias do Prayer.Tools e, ocasionalmente, comunicações do GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'Responda às perguntas obrigatórias.';
@@ -1414,6 +1435,36 @@ class AppStringsPt extends AppStrings {
   @override
   String get reportConfidential =>
       'Somente a equipe do Prayer.Tools vê sua denúncia e seu e-mail. Os organizadores da campanha não os veem. Se usarmos as denúncias para outra finalidade, removeremos seus dados antes.';
+
+  @override
+  String get signUpWithEmail => 'Inscrever-se com e-mail';
+
+  @override
+  String get signupStepBody =>
+      'Inscreva-se para manter suas campanhas em todos os seus celulares e receber notícias da equipe. Você também pode pular esta etapa.';
+
+  @override
+  String get nameSaved => 'Seu nome foi salvo.';
+
+  @override
+  String get changeEmail => 'Alterar e-mail';
+
+  @override
+  String get newEmailAddress => 'Novo endereço de e-mail';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Primeiro, confirme que é você: digite o código de 6 dígitos que enviamos para $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Seu e-mail agora é $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Você entra com Google ou Apple. Para usar outro e-mail, saia e entre com ele.';
 
   @override
   String get couldNotSend =>

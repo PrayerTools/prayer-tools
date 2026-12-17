@@ -1058,7 +1058,20 @@
   "contactMessage": "Message",
   "contactSend": "Send message",
   "contactDone": "Thank you! Your message was sent. The team will reply by email.",
+  "signupContactInfo": "Contact info",
   "signupFirstName": "First name",
+  "signupWithApple": "Sign up with Apple",
+  "signupWithGoogle": "Sign up with Google",
+  "signupConsentTitle": "Stay in touch (optional)",
+  "consentSiteUpdates": "Send me updates from {site}",
+  "@consentSiteUpdates": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "consentPlatformNews": "Receive news from Prayer.Tools and occasional communication from GospelAmbition.org",
   "requiredQuestions": "Please answer the required questions.",
   "chooseOption": "Choose…",
   "optionalHint": "Optional",
@@ -1075,6 +1088,28 @@
     }
   },
   "reportConfidential": "Only the Prayer.Tools team sees your report and email address. The campaign's organisers don't. If we use reports for anything else, we remove your details first.",
+  "signUpWithEmail": "Sign up with email",
+  "signupStepBody": "Sign up to keep your campaigns on every phone and to hear from the team. You can also skip this.",
+  "nameSaved": "Your name was saved.",
+  "changeEmail": "Change email",
+  "newEmailAddress": "New email address",
+  "changeEmailConfirmFirst": "First, confirm it's you: enter the 6-digit code we sent to {email}.",
+  "@changeEmailConfirmFirst": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailChanged": "Your email is now {email}.",
+  "@emailChanged": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accountProviderNote": "You sign in with Google or Apple. To use another email, sign out and sign in with it.",
   "couldNotSend": "Could not send it. Please try again later.",
   "couldNotSendOffline": "Could not send it. Check your connection and try again."
 }

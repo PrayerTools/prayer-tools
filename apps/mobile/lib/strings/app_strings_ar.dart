@@ -1399,7 +1399,28 @@ class AppStringsAr extends AppStrings {
       'شكرًا! تم إرسال رسالتك. سيردّ عليك الفريق بالبريد الإلكتروني.';
 
   @override
+  String get signupContactInfo => 'معلومات التواصل';
+
+  @override
   String get signupFirstName => 'الاسم الأول';
+
+  @override
+  String get signupWithApple => 'التسجيل باستخدام Apple';
+
+  @override
+  String get signupWithGoogle => 'التسجيل باستخدام Google';
+
+  @override
+  String get signupConsentTitle => 'لنبقَ على تواصل (اختياري)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'أرسلوا إليّ آخر أخبار $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'تلق تحديثات Prayer.Tools والتواصل العرضي من GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'يُرجى الإجابة عن الأسئلة المطلوبة.';
@@ -1430,6 +1451,36 @@ class AppStringsAr extends AppStrings {
   @override
   String get reportConfidential =>
       'لا يرى بلاغك وبريدك الإلكتروني سوى فريق Prayer.Tools، ولا يراهما منظمو الحملة. وإذا استخدمنا البلاغات لأي غرض آخر، فسنزيل بياناتك أولاً.';
+
+  @override
+  String get signUpWithEmail => 'التسجيل بالبريد الإلكتروني';
+
+  @override
+  String get signupStepBody =>
+      'سجّل لتحتفظ بحملاتك على كل هواتفك ولتصلك أخبار الفريق. يمكنك أيضاً تخطي هذه الخطوة.';
+
+  @override
+  String get nameSaved => 'تم حفظ اسمك.';
+
+  @override
+  String get changeEmail => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get newEmailAddress => 'عنوان البريد الإلكتروني الجديد';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'أولاً، أكّد هويتك: أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه إلى $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'بريدك الإلكتروني الآن هو $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'أنت تسجّل الدخول عبر Google أو Apple. لاستخدام بريد آخر، سجّل الخروج ثم سجّل الدخول به.';
 
   @override
   String get couldNotSend => 'تعذّر الإرسال. يرجى المحاولة لاحقاً.';

@@ -240,8 +240,9 @@ class SampleAccountRepository implements AccountRepository {
     _log('email sign-in');
     return {
       'intercessor_id': 'sample-account',
-      'name': null,
+      'name': body['name'],
       'email': body['email'],
+      'can_edit': true,
     };
   }
 
@@ -330,4 +331,33 @@ class SampleAccountRepository implements AccountRepository {
   @override
   Future<void> sendStory(String site, Map<String, dynamic> body) async =>
       _log('story for $site');
+
+  @override
+  Future<void> sendSignupDetails(
+    String site,
+    Map<String, dynamic> body,
+  ) async => _log('sign-up details for $site');
+
+  @override
+  Future<Map<String, dynamic>> myAccount() async =>
+      throw UnsupportedError('No server');
+
+  @override
+  Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> body) async {
+    _log('name change');
+    return {
+      'name': body['name'],
+      'email': 'sample@example.com',
+      'can_edit': true,
+    };
+  }
+
+  @override
+  Future<void> requestEmailChange(Map<String, dynamic> body) async =>
+      _log('email change (any six digits work)');
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailChange(
+    Map<String, dynamic> body,
+  ) async => {'name': 'Sample', 'email': body['email'], 'can_edit': true};
 }

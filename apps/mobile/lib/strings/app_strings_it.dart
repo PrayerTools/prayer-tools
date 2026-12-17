@@ -1389,7 +1389,28 @@ class AppStringsIt extends AppStrings {
       'Grazie! Il tuo messaggio è stato inviato. Il team ti risponderà via email.';
 
   @override
+  String get signupContactInfo => 'Dati di contatto';
+
+  @override
   String get signupFirstName => 'Nome';
+
+  @override
+  String get signupWithApple => 'Iscriviti con Apple';
+
+  @override
+  String get signupWithGoogle => 'Iscriviti con Google';
+
+  @override
+  String get signupConsentTitle => 'Restiamo in contatto (facoltativo)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Inviami aggiornamenti da $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Ricevi notizie da Prayer.Tools e comunicazioni occasionali da GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'Rispondi alle domande obbligatorie.';
@@ -1420,6 +1441,36 @@ class AppStringsIt extends AppStrings {
   @override
   String get reportConfidential =>
       'Solo il team di Prayer.Tools vede la tua segnalazione e il tuo indirizzo email. Gli organizzatori della campagna non li vedono. Se usiamo le segnalazioni per altro, prima rimuoviamo i tuoi dati.';
+
+  @override
+  String get signUpWithEmail => 'Iscriviti con l\'email';
+
+  @override
+  String get signupStepBody =>
+      'Iscriviti per avere le tue campagne su ogni telefono e ricevere notizie dal team. Puoi anche saltare questo passaggio.';
+
+  @override
+  String get nameSaved => 'Il tuo nome è stato salvato.';
+
+  @override
+  String get changeEmail => 'Cambia email';
+
+  @override
+  String get newEmailAddress => 'Nuovo indirizzo email';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Prima conferma che sei tu: inserisci il codice di 6 cifre che abbiamo inviato a $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'La tua email ora è $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Accedi con Google o Apple. Per usare un\'altra email, esci e accedi con quella.';
 
   @override
   String get couldNotSend => 'Invio non riuscito. Riprova più tardi.';

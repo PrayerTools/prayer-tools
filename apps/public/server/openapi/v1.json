@@ -907,6 +907,111 @@
         }
       }
     },
+    "/v1/me/account": {
+      "get": {
+        "tags": ["Prayer"],
+        "operationId": "getAccount",
+        "summary": "The signed-in account",
+        "description": "The account this device acts for; `email` is null while it is anonymous.",
+        "security": [{ "device": [] }],
+        "responses": {
+          "200": {
+            "description": "The account.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Prayer"],
+        "operationId": "updateAccount",
+        "summary": "Change the name",
+        "description": "Changes the account's name, which every site then shows. 403 `provider` when `can_edit` is false.",
+        "security": [{ "device": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 200 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "description": "`provider`" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/me/account/email": {
+      "post": {
+        "tags": ["Prayer"],
+        "operationId": "requestEmailChange",
+        "summary": "Change the address: send a code",
+        "description": "Mails a six-digit code to the new address; nothing changes until it is confirmed. 403 `reauth`: the device signed in more than 30 minutes ago, so first confirm the current address again with `/v1/devices/me/email` and `/v1/devices/me/email/confirm`. An address another account uses gets no code, with the same answer.",
+        "security": [{ "device": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": { "email": { "type": "string" }, "language": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "description": "`provider` or `reauth`" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/me/account/email/confirm": {
+      "post": {
+        "tags": ["Prayer"],
+        "operationId": "confirmEmailChange",
+        "summary": "Change the address: confirm",
+        "description": "Moves the account to the new address. The old one is told, with a link that puts it back.",
+        "security": [{ "device": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "code"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "code": { "type": "string", "pattern": "^\\d{6}$" },
+                  "language": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "description": "`code`, `provider` or `reauth`" },
+          "409": { "description": "`email_taken`" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/sites/{slug}/pages/{campaign}/stats": {
       "get": {
         "tags": ["Sites"],
@@ -1029,6 +1134,50 @@
         }
       }
     },
+    "/v1/sites/{slug}/details": {
+      "post": {
+        "tags": ["Subscriptions"],
+        "operationId": "sendSignupDetails",
+        "summary": "The sign-up form's questions and consents",
+        "description": "What the website's sign-up form asks besides the prayer times (the campaign page's `form`), for a signed-in account. A consent left out changes nothing.",
+        "security": [{ "device": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "campaign": { "type": "string", "description": "The campaign's id or slug." },
+                  "language": { "type": "string" },
+                  "answers": {
+                    "type": "object",
+                    "description": "Answers by field key: text, an option key, or true.",
+                    "additionalProperties": true
+                  },
+                  "consents": {
+                    "type": "object",
+                    "properties": {
+                      "site_updates": { "type": "boolean" },
+                      "platform_news": { "type": "boolean" },
+                      "custom": { "type": "array", "items": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "description": "`required_field`: a required question has no answer." },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "description": "`not_signed_in`: the device is anonymous." },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/sites/{slug}/leave": {
       "post": {
         "tags": ["Subscriptions"],
@@ -1124,6 +1273,19 @@
       }
     },
     "schemas": {
+      "Account": {
+        "type": "object",
+        "required": ["intercessor_id", "name", "email", "can_edit"],
+        "properties": {
+          "intercessor_id": { "type": "string", "format": "uuid" },
+          "name": { "type": ["string", "null"] },
+          "email": { "type": ["string", "null"] },
+          "can_edit": {
+            "type": "boolean",
+            "description": "Whether the name and address can be changed here: false while anonymous, for an account that signs in with Google or Apple, and for an operator's."
+          }
+        }
+      },
       "FormField": {
         "type": "object",
         "properties": {

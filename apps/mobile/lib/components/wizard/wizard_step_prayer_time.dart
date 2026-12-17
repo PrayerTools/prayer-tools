@@ -12,12 +12,15 @@ import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
 import '../reminders/exact_alarm_permission_prompt.dart';
 import '../reminders/prayer_time_form.dart';
+import '../signup/signup_details_step.dart';
+import '../signup/signup_flow.dart';
 import 'wizard_step_layout.dart';
 
-/// Onboarding's last step: the prayer time for the campaign just chosen.
-/// Signing up follows the campaign with it, as everywhere else; there is no
-/// Skip, since a followed campaign always has a prayer time. Back returns to
-/// the list.
+/// Onboarding's last two steps: the prayer times for the campaign just
+/// chosen, then who the person is and the champion's questions
+/// ([SignupDetailsStep]), which can be skipped. Either way the campaign is
+/// followed with those times, as everywhere else. The times have no Skip,
+/// since a followed campaign always has a prayer time.
 class WizardStepPrayerTime extends StatefulWidget {
   const WizardStepPrayerTime({super.key, required this.controller});
 
@@ -31,18 +34,23 @@ class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
   List<PrayerTime>? _current;
   bool _saving = false;
 
-  Future<void> _save() async {
+  Future<void> _save(Map<String, dynamic>? details) async {
     final times = _current;
     final campaign = widget.controller.chosenCampaign;
     if (times == null || campaign == null || _saving) return;
-    setState(() => _saving = true);
+    _saving = true;
     try {
-      final prompt = await savePrayerTimes(context, times, follow: campaign);
+      final prompt = await savePrayerTimes(
+        context,
+        times,
+        follow: campaign,
+        details: details,
+      );
       if (prompt && mounted) await showExactAlarmPermissionPrompt(context);
       if (!mounted) return;
       await widget.controller.complete(context);
     } finally {
-      if (mounted) setState(() => _saving = false);
+      _saving = false;
     }
   }
 
@@ -51,36 +59,51 @@ class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
     final l = AppStrings.of(context);
     final campaign = widget.controller.chosenCampaign;
     if (campaign == null) return const SizedBox.shrink();
+    final details = widget.controller.step == WizardStep.details;
     return WizardStepLayout(
       content: [
-        H1(l.wizardPrayerTimeTitle, textAlign: TextAlign.center),
-        HyphenatedText(
-          l.wizardPrayerTimeBody(campaign.name),
-          style: AppTypography.bodyMedium,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        PrayerTimeForm(
-          campaignKey: campaign.slug,
-          campaign: campaign,
-          title: '',
-          onChanged: (times) => setState(() => _current = times),
+        SignupFlow(
+          times: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              H1(l.wizardPrayerTimeTitle, textAlign: TextAlign.center),
+              HyphenatedText(
+                l.wizardPrayerTimeBody(campaign.name),
+                style: AppTypography.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              PrayerTimeForm(
+                campaignKey: campaign.slug,
+                campaign: campaign,
+                title: '',
+                onChanged: (times) => setState(() => _current = times),
+              ),
+            ],
+          ),
+          details: details
+              ? SignupDetailsStep(campaign: campaign, onDone: _save)
+              : null,
         ),
       ],
-      actions: (maxWidth) => ButtonBarWrap(
-        maxWidth: maxWidth,
-        leading: ActionButton(
-          label: l.back,
-          color: ActionButtonColor.white,
-          isOutlined: true,
-          onPressed: _saving ? null : widget.controller.back,
-        ),
-        trailing: ActionButton(
-          label: l.signUp,
-          color: ActionButtonColor.secondary,
-          onPressed: _current != null && !_saving ? _save : null,
-        ),
-      ),
+      actions: (maxWidth) => details
+          ? const SizedBox.shrink()
+          : ButtonBarWrap(
+              maxWidth: maxWidth,
+              leading: ActionButton(
+                label: l.back,
+                color: ActionButtonColor.white,
+                isOutlined: true,
+                onPressed: widget.controller.back,
+              ),
+              trailing: ActionButton(
+                label: l.continueLabel,
+                color: ActionButtonColor.secondary,
+                onPressed: _current != null
+                    ? widget.controller.timesChosen
+                    : null,
+              ),
+            ),
     );
   }
 }

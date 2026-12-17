@@ -116,7 +116,8 @@ picks the prayers' language (decision D25 in `docs/data-layer.md`).
 
 ## Sign-in
 
-Signing in is optional (Settings → Account): Google and Apple, through their
+Signing in is optional (the sign-up's second step, or Settings → Account): with an
+emailed code, or with Google and Apple, through their
 native sheets, then `POST /v1/devices/me/identity`, which merges this
 phone's anonymous account into the person's account (see
 `context/decisions/2026-12-10-app-sign-in.md`). Each provider shows only

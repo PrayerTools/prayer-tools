@@ -1374,7 +1374,28 @@ class AppStringsWo extends AppStrings {
       'Jërëjëf! Sa bataaxal yónne nañu ko. Ekip bi dina la tontu ci email.';
 
   @override
+  String get signupContactInfo => 'Xibaar ngir jokkoo';
+
+  @override
   String get signupFirstName => 'Tur';
+
+  @override
+  String get signupWithApple => 'Bindu ak Apple';
+
+  @override
+  String get signupWithGoogle => 'Bindu ak Google';
+
+  @override
+  String get signupConsentTitle => 'Nanu wéy di jokkoo (bu la neexee)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Yónne ma xibaar yu $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Jot xibaar yu Prayer.Tools, ak ay bataaxal yu GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'Tontul laaj yi nga war a tontu.';
@@ -1405,6 +1426,36 @@ class AppStringsWo extends AppStrings {
   @override
   String get reportConfidential =>
       'Ekib Prayer.Tools rekk mooy gis sa kàddu ak sa adresu email. Ñi taxawal kàmpaañ bi duñu ko gis. Su nu jëfandikoo kàddu yi ci leneen, dinanu jëkk dindi say leeral.';
+
+  @override
+  String get signUpWithEmail => 'Bindu ak email';
+
+  @override
+  String get signupStepBody =>
+      'Bindul ngir denc say kàmpaañ ci telefon yépp te jot xibaar yu jóge ci ekib bi. Mën nga tëb lii itam.';
+
+  @override
+  String get nameSaved => 'Denc nañu sa tur.';
+
+  @override
+  String get changeEmail => 'Soppi email';
+
+  @override
+  String get newEmailAddress => 'Adresu email bu bees';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Jëkkal a dëggal ne yow la: dugalal kod 6 siifar bi nu yónnee $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Sa email léegi mooy $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Yaa ngi duggee ak Google wala Apple. Ngir jëfandikoo beneen email, génnal ba noppi dugg ak moom.';
 
   @override
   String get couldNotSend => 'Mënuñu ko yónnee. Jéemaatal ci kanam.';

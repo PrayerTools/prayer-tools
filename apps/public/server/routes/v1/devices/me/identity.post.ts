@@ -15,7 +15,7 @@
 import { appSignIn } from '@prayertools/shared/app-sign-in'
 import { useDb } from '../../../../utils/db'
 import { limit, readJson, str } from '../../../../utils/request'
-import { requireDevice } from '../../../../utils/app-api'
+import { appAccountJson, markDeviceSignedIn, requireDevice } from '../../../../utils/app-api'
 import { syncAccountEverywhere } from '../../../../utils/my'
 import { appIdentityProfile, isSocialProvider } from '../../../../utils/social-sign-in'
 
@@ -34,9 +34,6 @@ export default defineEventHandler(async (event) => {
   if (refused === 'confirm_on_web') throw createError({ statusCode: 403, statusMessage: refused })
   if (refused) throw createError({ statusCode: 409, statusMessage: refused })
   await syncAccountEverywhere(account.id)
-  return {
-    intercessor_id: account.id,
-    name: account.display_name || null,
-    email: account.email
-  }
+  await markDeviceSignedIn(device.deviceId)
+  return await appAccountJson(account)
 })

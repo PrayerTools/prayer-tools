@@ -219,6 +219,42 @@ class FakeAccount implements AccountRepository {
   @override
   Future<void> sendStory(String site, Map<String, dynamic> body) async =>
       _run('sendStory', site, body, () => null);
+
+  @override
+  Future<void> sendSignupDetails(
+    String site,
+    Map<String, dynamic> body,
+  ) async => _run('sendSignupDetails', site, body, () => null);
+
+  Map<String, dynamic> _account(Map<String, dynamic> changes) => {
+    'name': 'Ada',
+    'email': 'ada@example.com',
+    'can_edit': true,
+    ...changes,
+  };
+
+  @override
+  Future<Map<String, dynamic>> myAccount() async =>
+      _run('myAccount', '', null, () => _account({})) as Map<String, dynamic>;
+
+  @override
+  Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> body) async =>
+      _run('updateAccount', '', body, () => _account(body))
+          as Map<String, dynamic>;
+
+  @override
+  Future<void> requestEmailChange(Map<String, dynamic> body) async =>
+      _run('requestEmailChange', '', body, () => null);
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailChange(
+    Map<String, dynamic> body,
+  ) async => _run(
+    'confirmEmailChange',
+    '',
+    body,
+    () => _account({'email': body['email']}),
+  ) as Map<String, dynamic>;
 }
 
 /// The data layer wired together over an in-memory database and [account].

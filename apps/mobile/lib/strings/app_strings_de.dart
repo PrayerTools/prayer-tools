@@ -1392,7 +1392,28 @@ class AppStringsDe extends AppStrings {
       'Danke! Deine Nachricht wurde gesendet. Das Team antwortet dir per E-Mail.';
 
   @override
+  String get signupContactInfo => 'Kontaktdaten';
+
+  @override
   String get signupFirstName => 'Vorname';
+
+  @override
+  String get signupWithApple => 'Mit Apple anmelden';
+
+  @override
+  String get signupWithGoogle => 'Mit Google anmelden';
+
+  @override
+  String get signupConsentTitle => 'In Kontakt bleiben (optional)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Ich möchte Neuigkeiten von $site erhalten';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Erhalte Neuigkeiten von Prayer.Tools sowie gelegentliche Mitteilungen von GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'Bitte beantworte die Pflichtfragen.';
@@ -1423,6 +1444,36 @@ class AppStringsDe extends AppStrings {
   @override
   String get reportConfidential =>
       'Nur das Team von Prayer.Tools sieht deine Meldung und deine E-Mail-Adresse, nicht die Organisatoren der Kampagne. Wenn wir Meldungen für etwas anderes verwenden, entfernen wir vorher deine Daten.';
+
+  @override
+  String get signUpWithEmail => 'Mit E-Mail anmelden';
+
+  @override
+  String get signupStepBody =>
+      'Melde dich an, um deine Kampagnen auf jedem Handy zu behalten und vom Team zu hören. Du kannst das auch überspringen.';
+
+  @override
+  String get nameSaved => 'Dein Name wurde gespeichert.';
+
+  @override
+  String get changeEmail => 'E-Mail ändern';
+
+  @override
+  String get newEmailAddress => 'Neue E-Mail-Adresse';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Bestätige zuerst, dass du es bist: Gib den 6-stelligen Code ein, den wir an $email gesendet haben.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Deine E-Mail-Adresse ist jetzt $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Du meldest dich mit Google oder Apple an. Um eine andere E-Mail-Adresse zu verwenden, melde dich ab und damit wieder an.';
 
   @override
   String get couldNotSend =>

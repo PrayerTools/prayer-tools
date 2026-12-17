@@ -1384,7 +1384,28 @@ class AppStringsVi extends AppStrings {
       'Cảm ơn bạn! Tin nhắn của bạn đã được gửi. Đội ngũ sẽ trả lời qua email.';
 
   @override
+  String get signupContactInfo => 'Thông tin liên hệ';
+
+  @override
   String get signupFirstName => 'Tên';
+
+  @override
+  String get signupWithApple => 'Đăng ký bằng Apple';
+
+  @override
+  String get signupWithGoogle => 'Đăng ký bằng Google';
+
+  @override
+  String get signupConsentTitle => 'Giữ liên lạc (không bắt buộc)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Gửi cho tôi tin tức cập nhật từ $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Nhận tin tức từ Prayer.Tools và thỉnh thoảng nhận thông tin từ GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'Vui lòng trả lời các câu hỏi bắt buộc.';
@@ -1415,6 +1436,36 @@ class AppStringsVi extends AppStrings {
   @override
   String get reportConfidential =>
       'Chỉ đội ngũ Prayer.Tools thấy báo cáo và địa chỉ email của bạn. Ban tổ chức chiến dịch không thấy. Nếu dùng báo cáo cho việc khác, chúng tôi sẽ xóa thông tin của bạn trước.';
+
+  @override
+  String get signUpWithEmail => 'Đăng ký bằng email';
+
+  @override
+  String get signupStepBody =>
+      'Đăng ký để giữ các chiến dịch của bạn trên mọi điện thoại và nhận tin từ đội ngũ. Bạn cũng có thể bỏ qua bước này.';
+
+  @override
+  String get nameSaved => 'Đã lưu tên của bạn.';
+
+  @override
+  String get changeEmail => 'Đổi email';
+
+  @override
+  String get newEmailAddress => 'Địa chỉ email mới';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Trước tiên, hãy xác nhận đó là bạn: nhập mã 6 chữ số chúng tôi đã gửi tới $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Email của bạn bây giờ là $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Bạn đăng nhập bằng Google hoặc Apple. Để dùng email khác, hãy đăng xuất rồi đăng nhập bằng email đó.';
 
   @override
   String get couldNotSend => 'Không thể gửi. Vui lòng thử lại sau.';

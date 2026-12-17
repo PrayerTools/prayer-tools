@@ -10,8 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../components/account/account_data_actions.dart';
-import '../components/account/account_section.dart';
 import '../components/inputs/prayer_language_field.dart';
 import '../components/misc/hyphenated_text.dart';
 import '../components/misc/platform_link.dart';
@@ -19,6 +17,7 @@ import '../models/campaign.dart';
 import '../services/campaign_names.dart';
 import '../services/locale_controller.dart' show appLanguages;
 import '../state/app_state.dart';
+import '../state/identity.dart';
 import '../theme/app_typography.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -44,8 +43,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const AccountSection(),
-                const SizedBox(height: AppSpacing.xl),
                 HyphenatedText(l.appearance, style: AppTypography.titleMedium),
                 const SizedBox(height: AppSpacing.md),
                 const ThemeModeSelector(),
@@ -53,6 +50,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const _PrayerLanguageSetting(),
                 const SizedBox(height: AppSpacing.xl),
                 const Divider(height: 1),
+                ValueListenableBuilder<SignedInAccount?>(
+                  valueListenable: app.identity.account,
+                  builder: (context, account, _) => _SettingsLink(
+                    title: l.accountSection,
+                    subtitle: account?.email,
+                    onTap: () => context.push('/settings/account'),
+                  ),
+                ),
                 // Reminders moved here from the tab bar. Flagged the way
                 // its tab used to be when reminders can't fire as set.
                 ListenableBuilder(
@@ -79,8 +84,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: l.pastCampaigns,
                   onTap: () => context.push('/settings/past-campaigns'),
                 ),
-                const Divider(height: 1),
-                const AccountDataActions(),
                 const Divider(height: 1),
                 IfCanGive(
                   child: _SettingsLink(
@@ -111,11 +114,13 @@ class _SettingsLink extends StatelessWidget {
   const _SettingsLink({
     required this.title,
     required this.onTap,
+    this.subtitle,
     this.warn = false,
     this.external = false,
   });
 
   final String title;
+  final String? subtitle;
   final bool warn;
   final bool external;
   final VoidCallback onTap;
@@ -125,6 +130,7 @@ class _SettingsLink extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: HyphenatedText(title),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

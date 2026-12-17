@@ -384,4 +384,37 @@ class ApiAccountRepository implements AccountRepository {
   @override
   Future<void> sendStory(String site, Map<String, dynamic> body) =>
       _post('/v1/sites/$site/story', body);
+
+  @override
+  Future<void> sendSignupDetails(String site, Map<String, dynamic> body) =>
+      _post('/v1/sites/$site/details', body);
+
+  @override
+  Future<Map<String, dynamic>> myAccount() async => asJsonObject(
+    await _client.get(_api('/v1/me/account'), authed: true),
+    'account',
+  );
+
+  @override
+  Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> body) async =>
+      asJsonObject(
+        await _client.send('PATCH', _api('/v1/me/account'), body: body),
+        'account',
+      );
+
+  @override
+  Future<void> requestEmailChange(Map<String, dynamic> body) =>
+      _post('/v1/me/account/email', body);
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailChange(
+    Map<String, dynamic> body,
+  ) async => asJsonObject(
+    await _client.send(
+      'POST',
+      _api('/v1/me/account/email/confirm'),
+      body: body,
+    ),
+    'account',
+  );
 }

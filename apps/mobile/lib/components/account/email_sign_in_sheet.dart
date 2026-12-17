@@ -6,185 +6,222 @@ import '../../services/app_log.dart';
 import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
 import '../../theme/app_palette.dart';
-import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
+import '../forms/form_sheet_body.dart';
+import '../forms/sends_form.dart';
 import '../inputs/text_field.dart';
 import '../misc/hyphenated_text.dart';
-import '../misc/titles.dart';
 import '../nav/form_sheet.dart';
 
 /// Signs the person in with their email: they type the address, then the
-/// six-digit code mailed to it. [intro] says what the address is for. Returns
+/// six-digit code mailed to it. [intro] says what the address is for.
+/// [askName] asks for a name too, kept for an account that has none. Given
+/// [email] (and [name]), typed already, the code is sent at once. Returns
 /// whether they signed in.
 Future<bool> showEmailSignInSheet(
   BuildContext context, {
   required String intro,
-}) async =>
-    await showFormSheet<bool>(
-      context,
-      builder: (_) => _EmailSignInSheet(intro: intro),
-    ) ??
-    false;
-
-class _EmailSignInSheet extends StatefulWidget {
-  const _EmailSignInSheet({required this.intro});
-
-  final String intro;
-
-  @override
-  State<_EmailSignInSheet> createState() => _EmailSignInSheetState();
+  bool askName = false,
+  String? email,
+  String? name,
+}) async {
+  final l = AppStrings.of(context);
+  return await showFormSheet<bool>(
+        context,
+        builder: (_) => EmailCodeSheet(
+          title: askName ? l.signUpWithEmail : l.signInWithEmail,
+          intro: intro,
+          note: l.signInNamedNote,
+          askName: askName,
+          email: email,
+          send: app.requestEmailCode,
+          confirm: (email, code, typedName) =>
+              app.signInWithEmail(email, code, name: name ?? typedName),
+        ),
+      ) ??
+      false;
 }
 
-class _EmailSignInSheetState extends State<_EmailSignInSheet> {
+/// A sheet that proves an address: it is typed, or given as [email], [send]
+/// mails it a six-digit code, and [confirm] takes the code. Pops with true
+/// once [confirm] succeeds.
+class EmailCodeSheet extends StatefulWidget {
+  const EmailCodeSheet({
+    super.key,
+    required this.title,
+    required this.send,
+    required this.confirm,
+    this.intro,
+    this.sentMessage,
+    this.emailLabel,
+    this.note,
+    this.askName = false,
+    this.email,
+  });
+
+  final String title;
+  final String? intro;
+
+  /// What to say once the code has gone to an address.
+  final String Function(String email)? sentMessage;
+  final String? emailLabel;
+  final String? note;
+  final bool askName;
+  final String? email;
+  final Future<void> Function(String email) send;
+  final Future<void> Function(String email, String code, String? name) confirm;
+
+  @override
+  State<EmailCodeSheet> createState() => _EmailCodeSheetState();
+}
+
+class _EmailCodeSheetState extends State<EmailCodeSheet>
+    with SendsForm<EmailCodeSheet> {
   static const _codeLength = 6;
 
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.email);
+  final _name = TextEditingController();
   final _code = TextEditingController();
 
   /// The address the code went to; null while it is still being typed.
   String? _sentTo;
-  bool _busy = false;
-  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.email != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _send();
+      });
+    }
+  }
 
   @override
   void dispose() {
     _email.dispose();
+    _name.dispose();
     _code.dispose();
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() request) async {
+  Future<bool> _run(Future<void> Function() request) {
     final l = AppStrings.of(context);
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    String? error;
-    try {
-      await request();
-    } on ApiException catch (e, s) {
-      error = switch (e.statusCode) {
-        null => l.signInOffline,
-        400 => l.feedbackInvalidEmail,
-        403 => l.emailCodeWrong,
-        429 => l.emailCodeTooMany,
-        _ => l.signInFailed,
-      };
-      if (e.isServer || e.statusCode == 409) {
-        reportError(e, s, reason: 'email sign-in failed');
-      }
-    } catch (e, s) {
-      error = l.signInFailed;
-      reportError(e, s, reason: 'email sign-in failed');
-    }
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _error = error;
-    });
+    return sendForm(
+      request,
+      what: 'email code',
+      messageOf: (e) {
+        if (e.isServer || e.statusCode == 409) {
+          reportError(e, null, reason: 'email code refused');
+        }
+        return _messageOf(e, l);
+      },
+    );
   }
+
+  String _messageOf(ApiException e, AppStrings l) => switch (e.statusCode) {
+    null => l.signInOffline,
+    400 => l.feedbackInvalidEmail,
+    403 => l.emailCodeWrong,
+    429 => l.emailCodeTooMany,
+    _ => l.signInFailed,
+  };
 
   Future<void> _send() => _run(() async {
     final email = _email.text.trim();
-    await app.requestEmailCode(email);
+    await widget.send(email);
     _code.clear();
     _sentTo = email;
   });
 
-  Future<void> _confirm() => _run(() async {
-    await app.signInWithEmail(_sentTo!, _code.text);
-    if (mounted) Navigator.of(context).pop(true);
-  });
+  Future<void> _confirm() async {
+    final name = _name.text.trim();
+    final done = await _run(
+      () => widget.confirm(_sentTo!, _code.text, name.isEmpty ? null : name),
+    );
+    if (done && mounted) Navigator.of(context).pop(true);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     final sentTo = _sentTo;
-    final error = _error;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.lg,
-          children: [
-            Center(child: H2(l.signInWithEmail)),
-            HyphenatedText(
-              sentTo == null ? widget.intro : l.emailCodeSent(sentTo),
-              style: AppTypography.bodyMedium,
-              textAlign: TextAlign.center,
+    final text = sentTo == null
+        ? widget.intro
+        : widget.sentMessage?.call(sentTo) ?? l.emailCodeSent(sentTo);
+    return FormSheetBody(
+      title: widget.title,
+      children: [
+        if (text != null)
+          HyphenatedText(
+            text,
+            style: AppTypography.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
+        if (sentTo == null) ...[
+          if (widget.askName)
+            AppTextField(
+              label: l.signupFirstName,
+              controller: _name,
+              autofillHints: const [AutofillHints.name],
             ),
-            if (sentTo == null)
-              AppTextField(
-                key: const ValueKey('email'),
-                label: l.emailAddress,
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                autofocus: true,
-                onChanged: (_) => setState(() {}),
-              )
-            else
-              AppTextField(
-                key: const ValueKey('code'),
-                label: l.emailCodeLabel,
-                controller: _code,
-                keyboardType: TextInputType.number,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                autofocus: true,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(_codeLength),
-                ],
-                onChanged: (_) => setState(() {}),
-              ),
-            if (error != null)
-              Semantics(
-                liveRegion: true,
-                child: HyphenatedText(
-                  error,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: context.palette.danger,
-                  ),
-                ),
-              ),
-            if (sentTo == null)
-              ActionButton.fullWidth(
-                label: l.emailSendCode,
-                color: ActionButtonColor.secondary,
-                onPressed: _busy || !_email.text.contains('@') ? null : _send,
-              )
-            else ...[
-              ActionButton.fullWidth(
-                label: l.signIn,
-                color: ActionButtonColor.secondary,
-                onPressed: _busy || _code.text.length < _codeLength
-                    ? null
-                    : _confirm,
-              ),
-              TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => setState(() {
-                        _sentTo = null;
-                        _error = null;
-                      }),
-                child: Text(l.emailUseAnother),
-              ),
+          AppTextField(
+            key: const ValueKey('email'),
+            label: widget.emailLabel ?? l.emailAddress,
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            autofocus: !widget.askName && widget.email == null,
+            onChanged: (_) => setState(() {}),
+          ),
+        ] else
+          AppTextField(
+            key: const ValueKey('code'),
+            label: l.emailCodeLabel,
+            controller: _code,
+            keyboardType: TextInputType.number,
+            autofillHints: const [AutofillHints.oneTimeCode],
+            autofocus: true,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(_codeLength),
             ],
-            HyphenatedText(
-              l.signInNamedNote,
-              style: AppTypography.caption.copyWith(
-                color: context.palette.textMuted,
-              ),
-              textAlign: TextAlign.center,
+            onChanged: (_) => setState(() {}),
+          ),
+        if (error case final message?) FormErrorText(message),
+        if (sentTo == null)
+          ActionButton.fullWidth(
+            label: l.emailSendCode,
+            color: ActionButtonColor.secondary,
+            onPressed: busy || !looksLikeEmail(_email.text) ? null : _send,
+          )
+        else ...[
+          ActionButton.fullWidth(
+            label: l.continueLabel,
+            color: ActionButtonColor.secondary,
+            onPressed: busy || _code.text.length < _codeLength
+                ? null
+                : _confirm,
+          ),
+          TextButton(
+            onPressed: busy
+                ? null
+                : () => setState(() {
+                    _sentTo = null;
+                    error = null;
+                  }),
+            child: Text(l.emailUseAnother),
+          ),
+        ],
+        if (widget.note case final note?)
+          HyphenatedText(
+            note,
+            style: AppTypography.caption.copyWith(
+              color: context.palette.textMuted,
             ),
-          ],
-        ),
-      ),
+            textAlign: TextAlign.center,
+          ),
+      ],
     );
   }
 }

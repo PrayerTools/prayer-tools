@@ -1392,7 +1392,28 @@ class AppStringsFr extends AppStrings {
       'Merci ! Votre message a été envoyé. L\'équipe vous répondra par e-mail.';
 
   @override
+  String get signupContactInfo => 'Coordonnées';
+
+  @override
   String get signupFirstName => 'Prénom';
+
+  @override
+  String get signupWithApple => 'S\'inscrire avec Apple';
+
+  @override
+  String get signupWithGoogle => 'S\'inscrire avec Google';
+
+  @override
+  String get signupConsentTitle => 'Restons en contact (facultatif)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Recevoir des nouvelles de $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Recevez des nouvelles de Prayer.Tools, ainsi que des communications occasionnelles de GospelAmbition.org';
 
   @override
   String get requiredQuestions =>
@@ -1424,6 +1445,36 @@ class AppStringsFr extends AppStrings {
   @override
   String get reportConfidential =>
       'Seule l\'équipe de Prayer.Tools voit votre signalement et votre adresse e-mail. Les organisateurs de la campagne ne les voient pas. Si nous utilisons les signalements à d\'autres fins, nous retirons d\'abord vos informations.';
+
+  @override
+  String get signUpWithEmail => 'S\'inscrire par e-mail';
+
+  @override
+  String get signupStepBody =>
+      'Inscrivez-vous pour garder vos campagnes sur tous vos téléphones et recevoir des nouvelles de l\'équipe. Vous pouvez aussi passer cette étape.';
+
+  @override
+  String get nameSaved => 'Votre nom a été enregistré.';
+
+  @override
+  String get changeEmail => 'Changer d\'e-mail';
+
+  @override
+  String get newEmailAddress => 'Nouvelle adresse e-mail';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Confirmez d\'abord qu\'il s\'agit bien de vous : saisissez le code à 6 chiffres envoyé à $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Votre adresse e-mail est maintenant $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Vous vous connectez avec Google ou Apple. Pour utiliser une autre adresse, déconnectez-vous puis reconnectez-vous avec elle.';
 
   @override
   String get couldNotSend => 'Envoi impossible. Veuillez réessayer plus tard.';

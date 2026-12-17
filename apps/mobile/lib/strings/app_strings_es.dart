@@ -1385,7 +1385,28 @@ class AppStringsEs extends AppStrings {
       '¡Gracias! Tu mensaje fue enviado. El equipo te responderá por correo.';
 
   @override
+  String get signupContactInfo => 'Datos de contacto';
+
+  @override
   String get signupFirstName => 'Nombre';
+
+  @override
+  String get signupWithApple => 'Inscribirse con Apple';
+
+  @override
+  String get signupWithGoogle => 'Registrarse con Google';
+
+  @override
+  String get signupConsentTitle => 'Mantengámonos en contacto (opcional)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Envíenme novedades de $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Recibe novedades de Prayer.Tools y mensajes ocasionales de GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'Responde las preguntas obligatorias.';
@@ -1416,6 +1437,36 @@ class AppStringsEs extends AppStrings {
   @override
   String get reportConfidential =>
       'Solo el equipo de Prayer.Tools ve tu denuncia y tu correo. Los organizadores de la campaña no los ven. Si usamos las denuncias para otra cosa, antes quitamos tus datos.';
+
+  @override
+  String get signUpWithEmail => 'Inscribirse con correo electrónico';
+
+  @override
+  String get signupStepBody =>
+      'Inscríbete para conservar tus campañas en todos tus teléfonos y recibir noticias del equipo. También puedes omitir este paso.';
+
+  @override
+  String get nameSaved => 'Tu nombre se guardó.';
+
+  @override
+  String get changeEmail => 'Cambiar correo';
+
+  @override
+  String get newEmailAddress => 'Nueva dirección de correo';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Primero, confirma que eres tú: introduce el código de 6 dígitos que enviamos a $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Tu correo ahora es $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Inicias sesión con Google o Apple. Para usar otro correo, cierra sesión e inicia sesión con él.';
 
   @override
   String get couldNotSend => 'No se pudo enviar. Inténtalo de nuevo más tarde.';

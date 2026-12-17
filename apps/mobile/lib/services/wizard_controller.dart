@@ -11,7 +11,7 @@ import 'referral_controller.dart';
 import '../state/app_state.dart';
 import 'wizard_completion_controller.dart';
 
-enum WizardStep { welcome, campaignsList, campaignConfirm, prayerTime }
+enum WizardStep { welcome, campaignsList, campaignConfirm, prayerTime, details }
 
 class WizardController extends ChangeNotifier {
   WizardController() {
@@ -127,7 +127,10 @@ class WizardController extends ChangeNotifier {
     }
   }
 
-  /// Maps the 4-state machine onto 3 progress dots — both "choose a
+  /// How many dots [progressIndex] counts along.
+  static const int progressCount = 4;
+
+  /// Maps the steps onto [progressCount] progress dots — both "choose a
   /// campaign" steps (list, confirm) share the second dot.
   int get progressIndex {
     switch (_step) {
@@ -138,6 +141,8 @@ class WizardController extends ChangeNotifier {
         return 1;
       case WizardStep.prayerTime:
         return 2;
+      case WizardStep.details:
+        return 3;
     }
   }
 
@@ -155,6 +160,8 @@ class WizardController extends ChangeNotifier {
       case WizardStep.prayerTime:
         _chosenCampaign = null;
         _set(WizardStep.campaignsList);
+      case WizardStep.details:
+        _set(WizardStep.prayerTime);
     }
   }
 
@@ -182,8 +189,11 @@ class WizardController extends ChangeNotifier {
     _set(WizardStep.prayerTime);
   }
 
+  /// The prayer-time step's Continue: on to who the person is.
+  void timesChosen() => _set(WizardStep.details);
+
   /// Finishes onboarding and routes to home: the list's Skip, the
-  /// prayer-time step's Save, and a sign-up made from a campaign's details
+  /// details step's Sign up or Skip, and a sign-up made from a campaign's details
   /// page all end here. The device registers now and sends what the person
   /// chose during onboarding (decision D4).
   Future<void> complete(BuildContext context) async {

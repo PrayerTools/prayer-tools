@@ -8,6 +8,7 @@ import type { CampaignRow, CommitmentRow, SubscriptionRow } from '@prayertools/s
 import { campaignStatus, defaultDuration, durationOptions, durationRule, goalTarget, isSideCampaign, slotMinutes } from '@prayertools/shared/setup'
 import { toIsoDate } from '@prayertools/shared/dates'
 import { nameAppSubscription } from '@prayertools/shared/app-sign-in'
+import { accountById, isOperator, type Account } from '@prayertools/shared/accounts'
 import { campaignEntries } from '@prayertools/shared/content'
 import { subdomainUrl } from '@prayertools/shared/site'
 import { useDb } from './db'
@@ -32,6 +33,43 @@ export async function requireDevice(event: H3Event): Promise<Device> {
 // The device when the request carries a credential, else null.
 export async function optionalDevice(event: H3Event): Promise<Device | null> {
   return getRequestHeader(event, 'authorization') ? await requireDevice(event) : null
+}
+
+// Records that the phone just proved who the person is.
+export async function markDeviceSignedIn(deviceId: string): Promise<void> {
+  await useDb().updateTable('pt_user_device').set({ signed_in_at: new Date() }).where('id', '=', deviceId).execute()
+}
+
+// The account a phone is signed in to, as the app is told it. `can_edit`: the
+// name and address are the person's to change here, which they aren't for an
+// account that signs in with Google or Apple, or an operator's.
+export async function appAccountJson(account: Account) {
+  const linked = await useDb().selectFrom('user_identities').select('user_id').where('user_id', '=', account.id).executeTakeFirst()
+  return {
+    intercessor_id: account.id,
+    name: account.display_name || null,
+    email: account.email,
+    can_edit: !!account.email && !linked && !(await isOperator(useDb(), account.id))
+  }
+}
+
+// The signed-in account, when its name and address may change in the app.
+export async function requireEditableAccount(event: H3Event): Promise<{ device: Device, account: Account }> {
+  const device = await requireDevice(event)
+  const account = await accountById(useDb(), device.userId)
+  if (!account || !(await appAccountJson(account)).can_edit) throw createError({ statusCode: 403, statusMessage: 'provider' })
+  return { device, account }
+}
+
+// As on My prayer, a stolen long-lived credential can't move the account to
+// another address: the phone must have signed in within the last minutes.
+export const APP_EMAIL_CHANGE_SIGN_IN_MINUTES = 30
+
+export async function requireRecentSignIn(device: Device): Promise<void> {
+  const row = await useDb().selectFrom('pt_user_device').select('signed_in_at').where('id', '=', device.deviceId).executeTakeFirst()
+  if (!row?.signed_in_at || Date.now() - new Date(row.signed_in_at).getTime() > APP_EMAIL_CHANGE_SIGN_IN_MINUTES * 60_000) {
+    throw createError({ statusCode: 403, statusMessage: 'reauth' })
+  }
 }
 
 export interface ApiSite {

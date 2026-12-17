@@ -44,3 +44,24 @@ typedef FormAnswers = Map<String, Object>;
 /// Whether [answers] has one for every required question.
 bool requiredAnswered(List<FormQuestion> questions, FormAnswers answers) =>
     questions.every((q) => !q.required || q.answeredBy(answers[q.key]));
+
+/// What the website's sign-up form asks besides the prayer times: the
+/// champion's questions, and the consents of their own.
+class SignupForm {
+  const SignupForm({this.questions = const [], this.consents = const []});
+
+  final List<FormQuestion> questions;
+  final List<({String key, String label})> consents;
+
+  static SignupForm fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return const SignupForm();
+    return SignupForm(
+      questions: FormQuestion.listFromJson(json['fields']),
+      consents: [
+        for (final o in json['consentOptions'] as List<dynamic>? ?? const [])
+          if (o is Map<String, dynamic>)
+            (key: o['key'] as String, label: o['label'] as String? ?? ''),
+      ],
+    );
+  }
+}

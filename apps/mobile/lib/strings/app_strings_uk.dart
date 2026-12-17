@@ -1395,7 +1395,28 @@ class AppStringsUk extends AppStrings {
       'Дякуємо! Ваше повідомлення надіслано. Команда відповість вам електронною поштою.';
 
   @override
+  String get signupContactInfo => 'Контактні дані';
+
+  @override
   String get signupFirstName => 'Ім\'я';
+
+  @override
+  String get signupWithApple => 'Зареєструватися через Apple';
+
+  @override
+  String get signupWithGoogle => 'Зареєструватися через Google';
+
+  @override
+  String get signupConsentTitle => 'Залишатися на зв\'язку (необов\'язково)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Надсилати мені новини від $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Отримуйте новини від Prayer.Tools та періодичні повідомлення від GospelAmbition.org';
 
   @override
   String get requiredQuestions =>
@@ -1427,6 +1448,36 @@ class AppStringsUk extends AppStrings {
   @override
   String get reportConfidential =>
       'Вашу скаргу й адресу електронної пошти бачить лише команда Prayer.Tools, а не організатори кампанії. Якщо ми використаємо скарги для чогось іншого, спершу вилучимо ваші дані.';
+
+  @override
+  String get signUpWithEmail => 'Зареєструватися через ел. пошту';
+
+  @override
+  String get signupStepBody =>
+      'Зареєструйтеся, щоб мати свої кампанії на кожному телефоні й отримувати новини від команди. Цей крок можна пропустити.';
+
+  @override
+  String get nameSaved => 'Ваше ім’я збережено.';
+
+  @override
+  String get changeEmail => 'Змінити ел. пошту';
+
+  @override
+  String get newEmailAddress => 'Нова адреса ел. пошти';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Спершу підтвердьте, що це ви: введіть 6-значний код, надісланий на $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Тепер ваша адреса — $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Ви входите через Google або Apple. Щоб використовувати іншу адресу, вийдіть і ввійдіть із нею.';
 
   @override
   String get couldNotSend => 'Не вдалося надіслати. Спробуйте пізніше.';

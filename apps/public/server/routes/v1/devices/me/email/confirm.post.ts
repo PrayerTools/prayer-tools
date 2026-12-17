@@ -7,7 +7,7 @@ import { appEmailSignIn } from '@prayertools/shared/app-sign-in'
 import { takeAppEmailCode } from '@prayertools/shared/auth-codes'
 import { useDb } from '../../../../../utils/db'
 import { limit, readJson, str } from '../../../../../utils/request'
-import { requireDevice } from '../../../../../utils/app-api'
+import { appAccountJson, markDeviceSignedIn, requireDevice } from '../../../../../utils/app-api'
 import { syncAccountEverywhere } from '../../../../../utils/my'
 
 export default defineEventHandler(async (event) => {
@@ -21,10 +21,13 @@ export default defineEventHandler(async (event) => {
   const language = await db.selectFrom('pt_user_device').select('language').where('id', '=', device.deviceId).executeTakeFirst()
   const { account, refused } = await appEmailSignIn(db, device.userId, normalized, language?.language ?? null)
   if (refused) throw createError({ statusCode: 409, statusMessage: refused })
-  await syncAccountEverywhere(account.id)
-  return {
-    intercessor_id: account.id,
-    name: account.display_name || null,
-    email: account.email
+  // The name typed at sign-up, for an account that has none yet.
+  const name = str(body.name, 200).trim()
+  if (name && !account.display_name) {
+    await db.updateTable('users').set({ display_name: name, updated: new Date() }).where('id', '=', account.id).execute()
+    account.display_name = name
   }
+  await syncAccountEverywhere(account.id)
+  await markDeviceSignedIn(device.deviceId)
+  return await appAccountJson(account)
 })

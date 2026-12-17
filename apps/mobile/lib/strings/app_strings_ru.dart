@@ -1394,7 +1394,28 @@ class AppStringsRu extends AppStrings {
       'Спасибо! Ваше сообщение отправлено. Команда ответит вам по электронной почте.';
 
   @override
+  String get signupContactInfo => 'Контактные данные';
+
+  @override
   String get signupFirstName => 'Имя';
+
+  @override
+  String get signupWithApple => 'Записаться через Apple';
+
+  @override
+  String get signupWithGoogle => 'Записаться через Google';
+
+  @override
+  String get signupConsentTitle => 'Оставаться на связи (необязательно)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Присылать мне новости от $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Получать новости от Prayer.Tools и периодические сообщения от GospelAmbition.org';
 
   @override
   String get requiredQuestions =>
@@ -1426,6 +1447,36 @@ class AppStringsRu extends AppStrings {
   @override
   String get reportConfidential =>
       'Вашу жалобу и адрес электронной почты видит только команда Prayer.Tools, но не организаторы кампании. Если мы используем жалобы для чего-то ещё, сначала удалим ваши данные.';
+
+  @override
+  String get signUpWithEmail => 'Зарегистрироваться по эл. почте';
+
+  @override
+  String get signupStepBody =>
+      'Зарегистрируйтесь, чтобы ваши кампании были на каждом телефоне и вы получали новости от команды. Этот шаг можно пропустить.';
+
+  @override
+  String get nameSaved => 'Ваше имя сохранено.';
+
+  @override
+  String get changeEmail => 'Изменить эл. почту';
+
+  @override
+  String get newEmailAddress => 'Новый адрес эл. почты';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Сначала подтвердите, что это вы: введите 6-значный код, отправленный на $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Теперь ваш адрес — $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Вы входите через Google или Apple. Чтобы использовать другой адрес, выйдите и войдите с ним.';
 
   @override
   String get couldNotSend => 'Не удалось отправить. Попробуйте позже.';

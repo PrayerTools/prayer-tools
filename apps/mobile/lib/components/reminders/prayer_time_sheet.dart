@@ -12,14 +12,18 @@ import '../../theme/app_spacing.dart';
 import '../../theme/campaign_theme.dart';
 import '../inputs/select_field.dart';
 import '../misc/hyphenated_text.dart';
+import '../signup/signup_details_step.dart';
+import '../signup/signup_flow.dart';
 import 'exact_alarm_permission_prompt.dart';
 import 'prayer_time_form.dart';
 
 /// Opens the prayer-time sheet, in one of four ways:
 ///
 /// - with [existing], it edits that time, and can delete it;
-/// - with [follow], a campaign not followed yet, it is the sign-up: saving
-///   follows the campaign with the chosen times;
+/// - with [follow], a campaign not followed yet, it is the sign-up: a second
+///   step asks who the person is and the champion's questions
+///   ([SignupDetailsStep]), and finishing or skipping it follows the campaign
+///   with the chosen times;
 /// - with [campaignKey] alone, it adds times to that followed campaign;
 /// - with none of them (the Prayer times screen's add button), it asks which
 ///   campaign first, among those that can take a new time.
@@ -76,12 +80,29 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
       ].firstOrNull ??
       _choices.firstOrNull?.slug;
 
+  /// The times chosen in the first step of a sign-up, while its second step
+  /// shows; null in the first.
+  List<PrayerTime>? _chosen;
+
   Future<void> _onSaved(List<PrayerTime> times) async {
+    if (widget.follow != null) {
+      setState(() => _chosen = times);
+      return;
+    }
     final prompt = await savePrayerTimes(
       context,
       times,
-      follow: widget.follow,
       editing: widget.existing != null,
+    );
+    if (mounted) Navigator.of(context).pop(prompt);
+  }
+
+  Future<void> _signUp(Map<String, dynamic>? details) async {
+    final prompt = await savePrayerTimes(
+      context,
+      _chosen!,
+      follow: widget.follow,
+      details: details,
     );
     if (mounted) Navigator.of(context).pop(prompt);
   }
@@ -114,12 +135,13 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     final key = _key;
-    final campaign = widget.follow;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: SingleChildScrollView(
+        // A new step starts at its top.
+        key: ValueKey(_chosen == null),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xxl,
           AppSpacing.xl,
@@ -131,24 +153,37 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
             // In the campaign's colours, as on its own page, changing with
             // the choice of campaign.
             : CampaignTheme(
-                brand: campaign?.brandColor ?? campaignBrandFor(key),
-                child: PrayerTimeForm(
-                  // A new campaign starts the times afresh: its days and
-                  // lengths may differ, and a start-now one takes one time.
-                  key: ValueKey(key),
-                  campaignKey: key,
-                  campaign: campaign,
-                  initial: widget.existing,
-                  title: campaign == null
+                brand: widget.follow?.brandColor ?? campaignBrandFor(key),
+                child: SignupFlow(
+                  times: _times(l, key),
+                  details: _chosen == null
                       ? null
-                      : l.signUpToPray(campaign.name),
-                  saveLabel: campaign == null ? null : l.signUp,
-                  campaignField: _campaignField(l),
-                  onSaved: _onSaved,
-                  onDelete: widget.existing == null ? null : _onDelete,
+                      : SignupDetailsStep(
+                          campaign: widget.follow!,
+                          onDone: _signUp,
+                          onBack: () => setState(() => _chosen = null),
+                        ),
                 ),
               ),
       ),
+    );
+  }
+
+  Widget _times(AppStrings l, String key) {
+    final follow = widget.follow;
+    final existing = widget.existing;
+    return PrayerTimeForm(
+      // A new campaign starts the times afresh: its days and
+      // lengths may differ, and a start-now one takes one time.
+      key: ValueKey(key),
+      campaignKey: key,
+      campaign: follow,
+      initial: existing,
+      title: follow == null ? null : l.signUpToPray(follow.name),
+      saveLabel: follow == null ? null : l.continueLabel,
+      campaignField: _campaignField(l),
+      onSaved: _onSaved,
+      onDelete: existing == null ? null : _onDelete,
     );
   }
 }

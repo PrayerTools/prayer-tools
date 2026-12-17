@@ -1382,7 +1382,28 @@ class AppStringsId extends AppStrings {
       'Terima kasih! Pesan Anda telah terkirim. Tim akan membalas lewat email.';
 
   @override
+  String get signupContactInfo => 'Info kontak';
+
+  @override
   String get signupFirstName => 'Nama depan';
+
+  @override
+  String get signupWithApple => 'Daftar dengan Apple';
+
+  @override
+  String get signupWithGoogle => 'Daftar dengan Google';
+
+  @override
+  String get signupConsentTitle => 'Tetap terhubung (opsional)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Kirimi saya kabar terbaru dari $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Terima berita dari Prayer.Tools dan komunikasi sesekali dari GospelAmbition.org';
 
   @override
   String get requiredQuestions => 'Silakan jawab pertanyaan yang wajib diisi.';
@@ -1413,6 +1434,36 @@ class AppStringsId extends AppStrings {
   @override
   String get reportConfidential =>
       'Hanya tim Prayer.Tools yang melihat laporan dan alamat email Anda. Penyelenggara kampanye tidak melihatnya. Jika kami memakai laporan untuk hal lain, data Anda kami hapus terlebih dahulu.';
+
+  @override
+  String get signUpWithEmail => 'Daftar dengan email';
+
+  @override
+  String get signupStepBody =>
+      'Daftar untuk menyimpan kampanye Anda di setiap ponsel dan menerima kabar dari tim. Anda juga dapat melewati langkah ini.';
+
+  @override
+  String get nameSaved => 'Nama Anda telah disimpan.';
+
+  @override
+  String get changeEmail => 'Ubah email';
+
+  @override
+  String get newEmailAddress => 'Alamat email baru';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Pertama, pastikan ini Anda: masukkan kode 6 digit yang kami kirim ke $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Email Anda sekarang $email.';
+  }
+
+  @override
+  String get accountProviderNote =>
+      'Anda masuk dengan Google atau Apple. Untuk memakai email lain, keluar lalu masuk dengan email itu.';
 
   @override
   String get couldNotSend => 'Tidak dapat dikirim. Silakan coba lagi nanti.';

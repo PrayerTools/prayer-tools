@@ -2293,11 +2293,47 @@ abstract class AppStrings {
   /// **'Thank you! Your message was sent. The team will reply by email.'**
   String get contactDone;
 
+  /// No description provided for @signupContactInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact info'**
+  String get signupContactInfo;
+
   /// No description provided for @signupFirstName.
   ///
   /// In en, this message translates to:
   /// **'First name'**
   String get signupFirstName;
+
+  /// No description provided for @signupWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Apple'**
+  String get signupWithApple;
+
+  /// No description provided for @signupWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Google'**
+  String get signupWithGoogle;
+
+  /// No description provided for @signupConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay in touch (optional)'**
+  String get signupConsentTitle;
+
+  /// No description provided for @consentSiteUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me updates from {site}'**
+  String consentSiteUpdates(String site);
+
+  /// No description provided for @consentPlatformNews.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive news from Prayer.Tools and occasional communication from GospelAmbition.org'**
+  String get consentPlatformNews;
 
   /// No description provided for @requiredQuestions.
   ///
@@ -2352,6 +2388,54 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Only the Prayer.Tools team sees your report and email address. The campaign\'s organisers don\'t. If we use reports for anything else, we remove your details first.'**
   String get reportConfidential;
+
+  /// No description provided for @signUpWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with email'**
+  String get signUpWithEmail;
+
+  /// No description provided for @signupStepBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up to keep your campaigns on every phone and to hear from the team. You can also skip this.'**
+  String get signupStepBody;
+
+  /// No description provided for @nameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name was saved.'**
+  String get nameSaved;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmail;
+
+  /// No description provided for @newEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'New email address'**
+  String get newEmailAddress;
+
+  /// No description provided for @changeEmailConfirmFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First, confirm it\'s you: enter the 6-digit code we sent to {email}.'**
+  String changeEmailConfirmFirst(String email);
+
+  /// No description provided for @emailChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email is now {email}.'**
+  String emailChanged(String email);
+
+  /// No description provided for @accountProviderNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with Google or Apple. To use another email, sign out and sign in with it.'**
+  String get accountProviderNote;
 
   /// No description provided for @couldNotSend.
   ///

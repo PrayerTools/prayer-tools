@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/api/api_client.dart';
 import '../../services/app_log.dart';
 import '../../services/device_reset.dart';
-import '../../services/open_external.dart';
-import '../../services/social_sign_in.dart';
 import '../../state/app_state.dart';
 import '../../state/identity.dart';
 import '../../strings/app_strings.dart';
@@ -16,12 +14,18 @@ import '../buttons/action_button.dart';
 import '../misc/action_modal.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/notice.dart';
+import '../forms/form_sheet_body.dart';
+import '../forms/sends_form.dart';
+import '../inputs/text_field.dart';
+import 'change_email_sheet.dart';
 import 'email_sign_in_sheet.dart';
+import 'sign_in_buttons.dart';
 
-/// Settings' Account section: who the person is signed in as, or Google,
-/// Apple and email sign-in. Signing in is optional; it keeps the person's campaigns
-/// and prayers on every phone and on prayer.tools, and names them to the
-/// campaigns they follow, which it says before they choose.
+/// The Account page's own part: who the person is signed in as, with their
+/// name and address to change when the account is theirs to edit, or Google,
+/// Apple and email sign-up. Signing in is optional; it keeps the person's
+/// campaigns and prayers on every phone and on prayer.tools, and names them
+/// to the campaigns they follow, which it says before they choose.
 class AccountSection extends StatefulWidget {
   const AccountSection({super.key});
 
@@ -29,69 +33,66 @@ class AccountSection extends StatefulWidget {
   State<AccountSection> createState() => _AccountSectionState();
 }
 
-class _AccountSectionState extends State<AccountSection> {
-  late final Future<bool> _apple = appleSignInAvailable();
-  late final Future<bool> _google = googleSignInAvailable();
-  bool _busy = false;
+class _AccountSectionState extends State<AccountSection>
+    with SendsForm<AccountSection> {
+  late final _name = TextEditingController(
+    text: app.identity.account.value?.name,
+  );
 
-  Future<void> _signIn(
-    String provider,
-    Future<ProviderSignIn?> Function() sheet,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l = AppStrings.of(context);
-    setState(() => _busy = true);
-    try {
-      final result = await sheet();
-      if (result == null) return;
-      final account = await app.signIn(
-        provider,
-        result.idToken,
-        name: result.name,
-      );
-      showNotice(
-        messenger,
-        l.signedInAs(account.email),
-        kind: NoticeKind.success,
-      );
-    } on ApiException catch (e, s) {
-      if (e.message == 'confirm_on_web') {
-        // An account with admin access: the website confirms this login by
-        // email and links it, after which signing in here works.
-        final website = app.config.platform('/my').toString();
-        showNotice(
-          messenger,
-          l.signInConfirmOnWeb,
-          kind: NoticeKind.warning,
-          duration: const Duration(seconds: 12),
-          actionLabel: l.openWebsite,
-          onAction: () => openExternal(website),
-        );
-        return;
-      }
-      if (!e.isNetwork) reportError(e, s, reason: 'sign-in refused');
-      showNotice(
-        messenger,
-        e.isNetwork ? l.signInOffline : l.signInFailed,
-        kind: e.isNetwork ? NoticeKind.warning : NoticeKind.error,
-      );
-    } catch (e, s) {
-      reportError(e, s, reason: 'sign-in failed');
-      showNotice(messenger, l.signInFailed, kind: NoticeKind.error);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+  @override
+  void initState() {
+    super.initState();
+    // Another phone or the website may have changed it since.
+    app.identity.refreshAccount().then((_) {
+      final name = app.identity.account.value?.name;
+      if (mounted && name != null) setState(() => _name.text = name);
+    });
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
   }
 
   Future<void> _signInWithEmail() async {
     final messenger = ScaffoldMessenger.of(context);
     final l = AppStrings.of(context);
-    final signedIn = await showEmailSignInSheet(context, intro: l.signInIntro);
+    final signedIn = await showEmailSignInSheet(
+      context,
+      intro: l.signInIntro,
+      askName: true,
+    );
     final account = app.identity.account.value;
     if (!signedIn || account == null) return;
+    if (mounted) setState(() => _name.text = account.name ?? '');
     showNotice(
       messenger,
       l.signedInAs(account.email),
+      kind: NoticeKind.success,
+    );
+  }
+
+  Future<void> _saveName() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppStrings.of(context);
+    final name = _name.text.trim();
+    final saved = await sendForm(
+      () => app.identity.rename(name),
+      what: 'name change',
+    );
+    if (saved) showNotice(messenger, l.nameSaved, kind: NoticeKind.success);
+  }
+
+  Future<void> _changeEmail() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppStrings.of(context);
+    final changed = await showChangeEmailSheet(context);
+    final account = app.identity.account.value;
+    if (!changed || account == null) return;
+    showNotice(
+      messenger,
+      l.emailChanged(account.email),
       kind: NoticeKind.success,
     );
   }
@@ -123,7 +124,7 @@ class _AccountSectionState extends State<AccountSection> {
       ),
     );
     if (confirmed != true) return;
-    setState(() => _busy = true);
+    setState(() => busy = true);
     try {
       await resetDevice(signOut: true);
       router.go('/wizard');
@@ -135,7 +136,7 @@ class _AccountSectionState extends State<AccountSection> {
         kind: e.isNetwork ? NoticeKind.warning : NoticeKind.error,
       );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -147,75 +148,77 @@ class _AccountSectionState extends State<AccountSection> {
       builder: (context, account, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.md,
-        children: [
-          HyphenatedText(l.accountSection, style: AppTypography.titleMedium),
-          if (account != null)
-            _signedIn(context, l, account)
-          else
-            ..._signInButtons(context, l),
-        ],
+        children: account == null
+            ? _signedOut(context, l)
+            : _signedIn(context, l, account),
       ),
     );
   }
 
-  Widget _signedIn(BuildContext context, AppStrings l, SignedInAccount a) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.xxs,
+  List<Widget> _signedIn(
+    BuildContext context,
+    AppStrings l,
+    SignedInAccount a,
+  ) => [
+    if (!a.canEdit)
+      if (a.name case final name? when name.isNotEmpty)
+        HyphenatedText(name, style: AppTypography.bodyLarge),
+    HyphenatedText(l.signedInAs(a.email), style: AppTypography.bodyMedium),
+    if (a.canEdit) ...[
+      AppTextField(
+        label: l.feedbackYourName,
+        controller: _name,
+        autofillHints: const [AutofillHints.name],
+        onChanged: (_) => setState(() {}),
+      ),
+      if (error case final message?) FormErrorText(message),
+      Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.md,
         children: [
-          if (a.name case final name? when name.isNotEmpty)
-            HyphenatedText(name, style: AppTypography.bodyLarge),
-          HyphenatedText(
-            l.signedInAs(a.email),
-            style: AppTypography.bodySmall.copyWith(
-              color: context.palette.textMuted,
-            ),
+          ActionButton(
+            label: l.save,
+            color: ActionButtonColor.secondary,
+            onPressed:
+                busy ||
+                    _name.text.trim().isEmpty ||
+                    _name.text.trim() == (a.name ?? '')
+                ? null
+                : _saveName,
           ),
-          const SizedBox(height: AppSpacing.sm),
           ActionButton.iconLabel(
-            label: l.signOut,
-            icon: const Icon(Icons.logout),
+            label: l.changeEmail,
+            icon: const Icon(Icons.mail_outline),
             color: ActionButtonColor.white,
             isOutlined: true,
-            onPressed: _busy ? null : () => _signOut(a),
+            onPressed: busy ? null : _changeEmail,
           ),
         ],
-      );
+      ),
+    ] else
+      HyphenatedText(
+        l.accountProviderNote,
+        style: AppTypography.caption.copyWith(color: context.palette.textMuted),
+      ),
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ActionButton.iconLabel(
+        label: l.signOut,
+        icon: const Icon(Icons.logout),
+        color: ActionButtonColor.white,
+        isOutlined: true,
+        onPressed: busy ? null : () => _signOut(a),
+      ),
+    ),
+  ];
 
-  List<Widget> _signInButtons(BuildContext context, AppStrings l) => [
+  List<Widget> _signedOut(BuildContext context, AppStrings l) => [
     HyphenatedText(l.signInIntro, style: AppTypography.bodyMedium),
-    FutureBuilder<bool>(
-      future: _apple,
-      builder: (context, snapshot) => snapshot.data == true
-          ? ActionButton.fullWidth(
-              label: l.signInWithApple,
-              icon: const Icon(Icons.apple),
-              color: ActionButtonColor.white,
-              isOutlined: true,
-              onPressed: _busy ? null : () => _signIn('apple', signInWithApple),
-            )
-          : const SizedBox.shrink(),
-    ),
-    FutureBuilder<bool>(
-      future: _google,
-      builder: (context, snapshot) => snapshot.data == true
-          ? ActionButton.fullWidth(
-              label: l.signInWithGoogle,
-              icon: const Icon(Icons.account_circle_outlined),
-              color: ActionButtonColor.white,
-              isOutlined: true,
-              onPressed: _busy
-                  ? null
-                  : () => _signIn('google', signInWithGoogle),
-            )
-          : const SizedBox.shrink(),
-    ),
-    ActionButton.fullWidth(
-      label: l.signInWithEmail,
-      icon: const Icon(Icons.mail_outline),
-      color: ActionButtonColor.white,
-      isOutlined: true,
-      onPressed: _busy ? null : _signInWithEmail,
+    const SignInButtons(),
+    SignInButton(
+      label: l.signUpWithEmail,
+      icon: Icons.mail_outline,
+      onPressed: busy ? null : _signInWithEmail,
     ),
     HyphenatedText(
       l.signInNamedNote,
