@@ -15,7 +15,11 @@ Future<void> openPlatformLink(
   final messenger = ScaffoldMessenger.of(context);
   final failed = AppStrings.of(context).couldNotOpenLink;
   try {
-    final url = pick(await fetchPlatformLinks());
+    // Links loaded earlier in the session may be from before the server had
+    // this one, so a missing link is asked for again.
+    final url =
+        pick(await fetchPlatformLinks()) ??
+        pick(await fetchPlatformLinks(forceRefresh: true));
     if (url != null && await openExternal(url)) return;
   } catch (_) {
     // Offline with nothing stored: said below.

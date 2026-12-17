@@ -83,8 +83,12 @@ Future<CampaignStats> fetchCampaignStats(
 }
 
 /// Prayer.Tools' own links: where to give, privacy and terms.
-Future<PlatformLinks> fetchPlatformLinks() =>
-    cachedValue('platform-links', app.campaignRepository.platform);
+Future<PlatformLinks> fetchPlatformLinks({bool forceRefresh = false}) =>
+    cachedValue(
+      'platform-links',
+      app.campaignRepository.platform,
+      forceRefresh: forceRefresh,
+    );
 
 /// Loads the campaign list at startup so names and brand colours are known
 /// from the first frame.
