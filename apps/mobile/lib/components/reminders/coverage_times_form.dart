@@ -303,35 +303,36 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
     final wanted = _part ?? DayPart.morning;
     final part = parts.contains(wanted) ? wanted : parts.firstOrNull;
     return [
-      // Marked at the heading: the grid below it can be longer than the screen.
-      CheckedField(
-        problem: _complete ? null : l.questionRequired,
-        builder: (errorText) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            HyphenatedText(
-              _daily ? l.pickTime : l.pickSlots,
-              style: AppTypography.titleMedium,
-            ),
-            if (errorText != null) FieldErrorText(errorText),
-          ],
-        ),
+      HyphenatedText(
+        _daily ? l.pickTime : l.pickSlots,
+        style: AppTypography.titleMedium,
       ),
       HyphenatedText(
         l.timesShownIn(timezoneLabel(_zone!)),
         style: AppTypography.caption,
       ),
       if (!_daily && day != null) _datePicker(l, days, day),
-      if (slots.isEmpty)
-        HyphenatedText(l.noUpcomingTimes, style: AppTypography.bodyMedium)
-      else ...[
+      if (slots.isNotEmpty) ...[
         if (parts.length > 1) _partPicker(l, parts, part!),
         _legend(l),
-        _grid([
-          for (final s in slots)
-            if (s.part == part) s,
-        ], day),
       ],
+      CheckedField(
+        problem: _complete ? null : l.questionRequired,
+        builder: (errorText) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.sm,
+          children: [
+            if (slots.isEmpty)
+              HyphenatedText(l.noUpcomingTimes, style: AppTypography.bodyMedium)
+            else
+              _grid([
+                for (final s in slots)
+                  if (s.part == part) s,
+              ], day),
+            if (errorText != null) FieldErrorText(errorText),
+          ],
+        ),
+      ),
       if (!_daily && _picks.isNotEmpty) _pickedList(l),
       TimezoneField(
         value: _zone,
