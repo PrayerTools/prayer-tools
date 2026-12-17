@@ -2545,6 +2545,24 @@ abstract class AppStrings {
   /// **'Sign up to keep your campaigns on every phone and to hear from the team. You can also skip this.'**
   String get signupStepBody;
 
+  /// No description provided for @campaignUnsubscribed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsubscribed'**
+  String get campaignUnsubscribed;
+
+  /// No description provided for @rejoinCampaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get rejoinCampaign;
+
+  /// No description provided for @prayerTimePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get prayerTimePaused;
+
   /// No description provided for @nameSaved.
   ///
   /// In en, this message translates to:

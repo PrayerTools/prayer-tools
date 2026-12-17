@@ -57,8 +57,9 @@ class PrayerTime {
   final String timezone;
   final int? durationMin;
 
-  /// Paused on the server, which takes it out of the campaign's coverage and
-  /// stats. Kept as the server says; the app doesn't change it.
+  /// Paused on the server, from My prayer on the web, which takes it out of
+  /// the campaign's coverage and stats. The app never pauses a time, but
+  /// turning its reminder on starts it again.
   final bool paused;
 
   /// Whether this phone sends a reminder at this time. Device only: the
@@ -72,6 +73,9 @@ class PrayerTime {
   /// Personal-start campaigns: how far the person has come, as the server
   /// last said.
   final EntryProgress? progress;
+
+  /// Whether this phone reminds the person: not while paused on the server.
+  bool get reminds => remind && !paused;
 
   int get hour => int.parse(time.split(':')[0]);
   int get minute => int.parse(time.split(':')[1]);

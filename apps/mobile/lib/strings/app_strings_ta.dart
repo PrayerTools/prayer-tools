@@ -1532,6 +1532,15 @@ class AppStringsTa extends AppStrings {
       'உங்கள் இயக்கங்களை எல்லா போன்களிலும் வைத்திருக்கவும் குழுவிடமிருந்து செய்திகளைப் பெறவும் பதிவு செய்யுங்கள். இதைத் தவிர்க்கவும் செய்யலாம்.';
 
   @override
+  String get campaignUnsubscribed => 'சந்தா நீக்கப்பட்டது';
+
+  @override
+  String get rejoinCampaign => 'மீண்டும் தொடங்கு';
+
+  @override
+  String get prayerTimePaused => 'இடைநிறுத்தப்பட்டது';
+
+  @override
   String get nameSaved => 'உங்கள் பெயர் சேமிக்கப்பட்டது.';
 
   @override

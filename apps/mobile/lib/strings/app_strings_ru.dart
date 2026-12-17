@@ -1534,6 +1534,15 @@ class AppStringsRu extends AppStrings {
       'Зарегистрируйтесь, чтобы ваши кампании были на каждом телефоне и вы получали новости от команды. Этот шаг можно пропустить.';
 
   @override
+  String get campaignUnsubscribed => 'Подписка отменена';
+
+  @override
+  String get rejoinCampaign => 'Начать снова';
+
+  @override
+  String get prayerTimePaused => 'Приостановлено';
+
+  @override
   String get nameSaved => 'Ваше имя сохранено.';
 
   @override

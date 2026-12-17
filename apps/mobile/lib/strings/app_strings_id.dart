@@ -1521,6 +1521,15 @@ class AppStringsId extends AppStrings {
       'Daftar untuk menyimpan kampanye Anda di setiap ponsel dan menerima kabar dari tim. Anda juga dapat melewati langkah ini.';
 
   @override
+  String get campaignUnsubscribed => 'Berhenti berlangganan';
+
+  @override
+  String get rejoinCampaign => 'Mulai lagi';
+
+  @override
+  String get prayerTimePaused => 'Dijeda';
+
+  @override
   String get nameSaved => 'Nama Anda telah disimpan.';
 
   @override

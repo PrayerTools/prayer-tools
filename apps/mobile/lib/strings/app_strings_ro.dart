@@ -1540,6 +1540,15 @@ class AppStringsRo extends AppStrings {
       'Înscrie-te pentru a-ți păstra campaniile pe orice telefon și a primi vești de la echipă. Poți și să sari peste acest pas.';
 
   @override
+  String get campaignUnsubscribed => 'Dezabonat';
+
+  @override
+  String get rejoinCampaign => 'Începe din nou';
+
+  @override
+  String get prayerTimePaused => 'În pauză';
+
+  @override
   String get nameSaved => 'Numele tău a fost salvat.';
 
   @override

@@ -1525,6 +1525,15 @@ class AppStringsNe extends AppStrings {
       'आफ्ना अभियानहरू हरेक फोनमा राख्न र टोलीबाट खबर पाउन साइन अप गर्नुहोस्। तपाईं यो छोड्न पनि सक्नुहुन्छ।';
 
   @override
+  String get campaignUnsubscribed => 'सदस्यता रद्द गरियो';
+
+  @override
+  String get rejoinCampaign => 'फेरि सुरु गर्नुहोस्';
+
+  @override
+  String get prayerTimePaused => 'रोकिएको';
+
+  @override
   String get nameSaved => 'तपाईंको नाम सुरक्षित गरियो।';
 
   @override

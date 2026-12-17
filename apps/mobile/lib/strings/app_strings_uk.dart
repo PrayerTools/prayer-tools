@@ -1535,6 +1535,15 @@ class AppStringsUk extends AppStrings {
       'Зареєструйтеся, щоб мати свої кампанії на кожному телефоні й отримувати новини від команди. Цей крок можна пропустити.';
 
   @override
+  String get campaignUnsubscribed => 'Підписку скасовано';
+
+  @override
+  String get rejoinCampaign => 'Почати знову';
+
+  @override
+  String get prayerTimePaused => 'Призупинено';
+
+  @override
   String get nameSaved => 'Ваше ім’я збережено.';
 
   @override

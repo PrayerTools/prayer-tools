@@ -33,7 +33,7 @@ List<UpcomingReminder> upcomingReminders(
   final seen = <String>{};
   final out = <UpcomingReminder>[];
   for (final t in all) {
-    if (!t.remind || t.paused || !isOpen(t.campaignKey)) continue;
+    if (!t.reminds || !isOpen(t.campaignKey)) continue;
     for (final at in _occurrences(t, now, until)) {
       if (seen.add('${t.campaignKey} ${at.millisecondsSinceEpoch}')) {
         out.add((slug: t.campaignKey, at: at));

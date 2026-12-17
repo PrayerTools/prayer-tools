@@ -1,18 +1,17 @@
 // End-of-campaign thank-you by email (and push when OneSignal is set). The campaign-wide job stores a
 // cursor plus the ids sent in the current batch, so a retry never sends twice.
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
-import { primaryEmailOf } from '@prayertools/shared/crm'
 import { isSuppressed, suppressedAmong } from '@prayertools/shared/email/suppression'
 import { logEmails, type EmailLogEntry } from '@prayertools/shared/email/log'
 import { loadSiteMailContext, thankYouEmail, type SiteMailContext } from '@prayertools/shared/email/templates'
 import { emailT } from '@prayertools/shared/i18n/email'
 import { textIn } from '@prayertools/shared/translatable'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
-import { thankYouAudience } from '@prayertools/shared/campaign-end'
+import { appReachedByEmail, thankYouAudience } from '@prayertools/shared/campaign-end'
 import { nextStep, nextStepCampaign, prayingIn, type NextCampaign } from '@prayertools/shared/next-step'
 import type { PtCampaignTable, PtSubscriptionTable } from '@prayertools/shared/db/schema'
-import type { Selectable } from 'kysely'
-import { personLanguage, personLinks, siteMail, siteRow, type SiteRow } from '../mail'
+import { sql, type Selectable } from 'kysely'
+import { mailAddressOf, personLanguage, personLinks, siteMail, siteRow, type SiteRow } from '../mail'
 import { mapPool } from '../util'
 import { JobDeferred, JobError, requireString, type JobContext } from './registry'
 
@@ -108,8 +107,8 @@ async function thankYou(ctx: JobContext, payload: Record<string, unknown>) {
       const subs = await q.execute()
       const emails = new Map<string, string>()
       for (const s of subs) {
-        const e = s.contact_id ? await primaryEmailOf(tx, s.contact_id) : null
-        if (e) emails.set(s.id, e.email)
+        const e = await mailAddressOf(tx, s)
+        if (e) emails.set(s.id, e)
       }
       const suppressed = await suppressedAmong(tx, [...emails.values()], orgId)
       const totals = await totalsFor(tx, campaignId, subs.map(s => s.id))
@@ -153,6 +152,7 @@ async function thankYou(ctx: JobContext, payload: Record<string, unknown>) {
 }
 
 // App users of the campaign, grouped by language, one notification per group.
+// Someone who already finished it was thanked then.
 async function pushCampaign(ctx: JobContext, orgId: string, campaignId: string, p: Progress): Promise<void> {
   for (;;) {
     const batch = await withOrg(ctx.app, orgId, async (tx) => {
@@ -164,7 +164,7 @@ async function pushCampaign(ctx: JobContext, orgId: string, campaignId: string, 
         .where('s.delivery', '=', 'app')
         .where('s.status', '<>', 'unsubscribed')
         .where('d.push_id', 'is not', null)
-        .where(eb => eb.exists(eb.selectFrom('pt_commitment as c').select('c.id').whereRef('c.subscription_id', '=', 's.id').where('c.campaign_id', '=', campaignId).where('c.left_at', 'is', null)))
+        .where(eb => eb.exists(eb.selectFrom('pt_commitment as c').select('c.id').whereRef('c.subscription_id', '=', 's.id').where('c.campaign_id', '=', campaignId).where('c.left_at', 'is', null).where('c.finished_at', 'is', null)))
         .orderBy('s.id')
         .limit(500)
       if (p.push_cursor) q = q.where('s.id', '>', p.push_cursor)
@@ -199,13 +199,18 @@ async function thankYouPerson(ctx: JobContext, payload: Record<string, unknown>)
     const kept = await tx.selectFrom('pt_commitment').select('id').where('subscription_id', '=', sub.id).where('campaign_id', '=', campaignId).where('left_at', 'is', null).executeTakeFirst()
     if (!kept) return null
     const totals = await totalsFor(tx, campaignId, [sub.id])
-    const email = sub.delivery === 'email' && sub.verified_at && sub.contact_id ? await primaryEmailOf(tx, sub.contact_id) : null
-    const suppressed = email ? await isSuppressed(tx, email.email, orgId) : false
+    const byEmail = sub.delivery === 'email'
+      ? !!sub.verified_at
+      : !!(await tx.selectFrom('pt_subscription as s').select('s.id').where('s.id', '=', sub.id).where(appReachedByEmail(sql.ref('s'), sql`AND EXISTS (
+          SELECT 1 FROM pt_commitment wc WHERE wc.subscription_id = w.id AND wc.campaign_id = ${campaignId} AND wc.left_at IS NULL
+        )`)).executeTakeFirst())
+    const email = byEmail ? await mailAddressOf(tx, sub) : null
+    const suppressed = email ? await isSuppressed(tx, email, orgId) : false
     const pushIds = sub.delivery === 'app' && sub.user_id
       ? (await tx.selectFrom('pt_user_device').select('push_id').where('user_id', '=', sub.user_id).where('push_id', 'is not', null).execute()).map(d => d.push_id!)
       : []
     const praying = base.main ? (await prayingIn(tx, base.main.id, [sub.id])).has(sub.id) : false
-    return { ...base, sub, totals, praying, email: suppressed ? null : email?.email ?? null, pushIds }
+    return { ...base, sub, totals, praying, email: suppressed ? null : email, pushIds }
   })
   if (!work) return { skipped: 1 }
   let sent = 0

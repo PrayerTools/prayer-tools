@@ -178,9 +178,14 @@ class PrayerTimesScreen extends StatelessWidget {
               campaignName: groups.bySlug(t.campaignKey)?.name,
               brand: campaignBrandFor(t.campaignKey),
               time: formatReminderTimeWithLocal(context, t),
-              daysSummary: formatReminderDays(context, t),
-              enabled: t.remind,
-              onToggle: (v) => app.prayerTimes.setRemind(t.id, v),
+              // Paused on the website: the switch starts it again.
+              daysSummary: t.paused
+                  ? '${formatReminderDays(context, t)} · ${l.prayerTimePaused}'
+                  : formatReminderDays(context, t),
+              enabled: t.reminds,
+              onToggle: (v) => v && t.paused
+                  ? app.prayerTimes.resume(t.id)
+                  : app.prayerTimes.setRemind(t.id, v),
               onTap: () => showPrayerTimeSheet(context, existing: t),
             ),
           ),

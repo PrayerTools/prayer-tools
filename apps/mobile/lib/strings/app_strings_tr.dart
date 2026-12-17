@@ -1524,6 +1524,15 @@ class AppStringsTr extends AppStrings {
       'Kampanyalarınızı her telefonda tutmak ve ekipten haber almak için kaydolun. Bu adımı atlayabilirsiniz.';
 
   @override
+  String get campaignUnsubscribed => 'Abonelikten çıkıldı';
+
+  @override
+  String get rejoinCampaign => 'Yeniden başla';
+
+  @override
+  String get prayerTimePaused => 'Duraklatıldı';
+
+  @override
   String get nameSaved => 'Adınız kaydedildi.';
 
   @override

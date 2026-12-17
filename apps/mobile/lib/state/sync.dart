@@ -118,8 +118,12 @@ class SyncArea {
     Map<String, dynamic> entry,
   ) async {
     final subscription = entry['subscription'] as Map<String, dynamic>;
-    await _campaigns.applySubscription(slug, subscription);
-    await _adoptNew(slug, entry);
+    // A choice of the person's still on its way (starting again after an
+    // unsubscribe, say) is newer than the server's answer.
+    if (!await _outbox.hasPending(slug)) {
+      await _campaigns.applySubscription(slug, subscription);
+    }
+    if (subscription['status'] != 'unsubscribed') await _adoptNew(slug, entry);
     final followed = _campaigns.value.onSite(slug).toList();
     if (site['status'] != 'published') {
       await _campaigns.setSiteState(slug, CampaignServerState.unavailable);

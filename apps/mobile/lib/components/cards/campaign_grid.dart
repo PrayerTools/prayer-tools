@@ -23,6 +23,7 @@ class CampaignGrid extends StatelessWidget {
     this.onPray,
     this.onRemove,
     this.onCelebrate,
+    this.onRejoin,
     this.ranOut = const {},
     this.onSignUpMore,
     this.onLeave,
@@ -37,6 +38,9 @@ class CampaignGrid extends StatelessWidget {
 
   /// Opens an ended campaign's celebration, offered on its card.
   final ValueChanged<SubscribedCampaign>? onCelebrate;
+
+  /// Starts a campaign again after the person unsubscribed from its site.
+  final ValueChanged<SubscribedCampaign>? onRejoin;
 
   /// The ongoing campaigns whose prayer times have all passed: their cards
   /// offer [onSignUpMore] and [onLeave] in place of Pray.
@@ -127,6 +131,7 @@ class CampaignGrid extends StatelessWidget {
     onPray: _bind(onPray, group),
     onRemove: _bind(onRemove, group),
     onCelebrate: group.hasEnded ? _bind(onCelebrate, group) : null,
+    onRejoin: group.isUnsubscribed ? _bind(onRejoin, group) : null,
     onDetails: _bind(onDetails, group),
     onShare: _bind(onShare, group),
   );

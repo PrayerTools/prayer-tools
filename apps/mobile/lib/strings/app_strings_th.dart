@@ -1511,6 +1511,15 @@ class AppStringsTh extends AppStrings {
       'ลงชื่อเพื่อเก็บแคมเปญของคุณไว้ในทุกเครื่องและรับข่าวสารจากทีม คุณจะข้ามขั้นตอนนี้ก็ได้';
 
   @override
+  String get campaignUnsubscribed => 'ยกเลิกการรับข่าวสารแล้ว';
+
+  @override
+  String get rejoinCampaign => 'เริ่มอีกครั้ง';
+
+  @override
+  String get prayerTimePaused => 'หยุดชั่วคราว';
+
+  @override
   String get nameSaved => 'บันทึกชื่อของคุณแล้ว';
 
   @override

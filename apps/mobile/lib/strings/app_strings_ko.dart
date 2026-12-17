@@ -1484,6 +1484,15 @@ class AppStringsKo extends AppStrings {
       '가입하면 모든 휴대폰에서 캠페인을 유지하고 팀의 소식을 받을 수 있습니다. 이 단계는 건너뛰어도 됩니다.';
 
   @override
+  String get campaignUnsubscribed => '구독 취소됨';
+
+  @override
+  String get rejoinCampaign => '다시 시작';
+
+  @override
+  String get prayerTimePaused => '일시 중지됨';
+
+  @override
   String get nameSaved => '이름이 저장되었습니다.';
 
   @override

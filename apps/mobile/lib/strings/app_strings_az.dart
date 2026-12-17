@@ -1528,6 +1528,15 @@ class AppStringsAz extends AppStrings {
       'Kampaniyalarınızı hər telefonda saxlamaq və komandadan xəbər almaq üçün qeydiyyatdan keçin. Bu addımı keçə də bilərsiniz.';
 
   @override
+  String get campaignUnsubscribed => 'Abunəlik ləğv edilib';
+
+  @override
+  String get rejoinCampaign => 'Yenidən başla';
+
+  @override
+  String get prayerTimePaused => 'Dayandırılıb';
+
+  @override
   String get nameSaved => 'Adınız yadda saxlanıldı.';
 
   @override

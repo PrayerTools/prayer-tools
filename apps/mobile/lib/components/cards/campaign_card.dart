@@ -28,6 +28,7 @@ class CampaignCard extends StatelessWidget {
     this.onPray,
     this.onRemove,
     this.onCelebrate,
+    this.onRejoin,
     this.onShare,
     this.onDetails,
   });
@@ -67,6 +68,9 @@ class CampaignCard extends StatelessWidget {
   /// celebration, which can clear it from Home.
   final VoidCallback? onCelebrate;
 
+  /// Offered on a campaign the person unsubscribed from: starts it again.
+  final VoidCallback? onRejoin;
+
   /// Opens the share modal, which carries both the QR code and the
   /// device's share sheet.
   final VoidCallback? onShare;
@@ -93,6 +97,12 @@ class CampaignCard extends StatelessWidget {
             ?today,
           if (closedLabel case final label?) ...[
             CampaignStatePill.closed(label),
+            if (onRejoin != null)
+              ActionButton(
+                label: l.rejoinCampaign,
+                onPressed: onRejoin,
+                color: ActionButtonColor.secondary,
+              ),
             if (onCelebrate != null)
               ActionButton(
                 label: l.seeHowItWent,

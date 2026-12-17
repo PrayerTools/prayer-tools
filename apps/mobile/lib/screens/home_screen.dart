@@ -90,6 +90,7 @@ class HomeScreen extends StatelessWidget {
                 onPray: (g) => _openPray(context, g.slug),
                 onRemove: (g) => removeCampaignFlow(context, slug: g.slug),
                 onCelebrate: (g) => showCampaignCelebration(context, g),
+                onRejoin: (g) => app.campaigns.rejoin(g.siteSlug),
                 onDetails: (g) => _openDetails(g.slug, context),
                 onShare: (g) =>
                     shareCampaign(context, slug: g.slug, name: g.name),
@@ -110,6 +111,7 @@ class HomeScreen extends StatelessWidget {
                 onPray: (g) => _openPray(context, g.slug),
                 onRemove: (g) => removeCampaignFlow(context, slug: g.slug),
                 onCelebrate: (g) => showCampaignCelebration(context, g),
+                onRejoin: (g) => app.campaigns.rejoin(g.siteSlug),
                 onDetails: (g) => _openDetails(g.slug, context),
                 onShare: (g) =>
                     shareCampaign(context, slug: g.slug, name: g.name),

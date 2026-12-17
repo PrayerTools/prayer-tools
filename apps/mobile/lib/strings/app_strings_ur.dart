@@ -1521,6 +1521,15 @@ class AppStringsUr extends AppStrings {
       'اپنی مہمات ہر فون پر رکھنے اور ٹیم سے خبریں پانے کے لیے سائن اپ کریں۔ آپ اسے چھوڑ بھی سکتے ہیں۔';
 
   @override
+  String get campaignUnsubscribed => 'رکنیت ختم';
+
+  @override
+  String get rejoinCampaign => 'دوبارہ شروع کریں';
+
+  @override
+  String get prayerTimePaused => 'موقوف';
+
+  @override
   String get nameSaved => 'آپ کا نام محفوظ ہو گیا۔';
 
   @override

@@ -1524,6 +1524,15 @@ class AppStringsTe extends AppStrings {
       'మీ ప్రచారాలను ప్రతి ఫోన్‌లో ఉంచుకోవడానికి, బృందం నుండి వార్తలు పొందడానికి సైన్ అప్ చేయండి. దీన్ని దాటవేయవచ్చు కూడా.';
 
   @override
+  String get campaignUnsubscribed => 'సభ్యత్వం రద్దయింది';
+
+  @override
+  String get rejoinCampaign => 'మళ్లీ ప్రారంభించండి';
+
+  @override
+  String get prayerTimePaused => 'పాజ్ చేయబడింది';
+
+  @override
   String get nameSaved => 'మీ పేరు సేవ్ అయింది.';
 
   @override

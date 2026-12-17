@@ -1522,6 +1522,15 @@ class AppStringsHi extends AppStrings {
       'अपने अभियान हर फ़ोन पर रखने और टीम से समाचार पाने के लिए साइन अप करें। आप इसे छोड़ भी सकते हैं।';
 
   @override
+  String get campaignUnsubscribed => 'सदस्यता समाप्त';
+
+  @override
+  String get rejoinCampaign => 'फिर से शुरू करें';
+
+  @override
+  String get prayerTimePaused => 'रुका हुआ';
+
+  @override
   String get nameSaved => 'आपका नाम सहेज लिया गया।';
 
   @override

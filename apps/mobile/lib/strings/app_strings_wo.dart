@@ -1513,6 +1513,15 @@ class AppStringsWo extends AppStrings {
       'Bindul ngir denc say kàmpaañ ci telefon yépp te jot xibaar yu jóge ci ekib bi. Mën nga tëb lii itam.';
 
   @override
+  String get campaignUnsubscribed => 'Génn nga ci abonnemaa bi';
+
+  @override
+  String get rejoinCampaign => 'Tàmbaliwaat';
+
+  @override
+  String get prayerTimePaused => 'Taxaw na';
+
+  @override
   String get nameSaved => 'Denc nañu sa tur.';
 
   @override

@@ -1518,6 +1518,15 @@ class AppStringsEn extends AppStrings {
       'Sign up to keep your campaigns on every phone and to hear from the team. You can also skip this.';
 
   @override
+  String get campaignUnsubscribed => 'Unsubscribed';
+
+  @override
+  String get rejoinCampaign => 'Start again';
+
+  @override
+  String get prayerTimePaused => 'Paused';
+
+  @override
   String get nameSaved => 'Your name was saved.';
 
   @override

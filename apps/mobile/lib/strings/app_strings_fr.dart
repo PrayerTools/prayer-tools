@@ -1534,6 +1534,15 @@ class AppStringsFr extends AppStrings {
       'Inscrivez-vous pour garder vos campagnes sur tous vos téléphones et recevoir des nouvelles de l\'équipe. Vous pouvez aussi passer cette étape.';
 
   @override
+  String get campaignUnsubscribed => 'Désinscrit';
+
+  @override
+  String get rejoinCampaign => 'Recommencer';
+
+  @override
+  String get prayerTimePaused => 'En pause';
+
+  @override
   String get nameSaved => 'Votre nom a été enregistré.';
 
   @override

@@ -1526,6 +1526,15 @@ class AppStringsKn extends AppStrings {
       'ನಿಮ್ಮ ಅಭಿಯಾನಗಳನ್ನು ಪ್ರತಿ ಫೋನ್‌ನಲ್ಲೂ ಇರಿಸಿಕೊಳ್ಳಲು ಮತ್ತು ತಂಡದಿಂದ ಸುದ್ದಿ ಪಡೆಯಲು ಸೈನ್ ಅಪ್ ಮಾಡಿ. ಇದನ್ನು ಬಿಟ್ಟುಬಿಡಲೂಬಹುದು.';
 
   @override
+  String get campaignUnsubscribed => 'ಚಂದಾದಾರಿಕೆ ರದ್ದಾಗಿದೆ';
+
+  @override
+  String get rejoinCampaign => 'ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ';
+
+  @override
+  String get prayerTimePaused => 'ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ';
+
+  @override
   String get nameSaved => 'ನಿಮ್ಮ ಹೆಸರನ್ನು ಉಳಿಸಲಾಗಿದೆ.';
 
   @override

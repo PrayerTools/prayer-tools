@@ -1532,6 +1532,15 @@ class AppStringsDe extends AppStrings {
       'Melde dich an, um deine Kampagnen auf jedem Handy zu behalten und vom Team zu hören. Du kannst das auch überspringen.';
 
   @override
+  String get campaignUnsubscribed => 'Abgemeldet';
+
+  @override
+  String get rejoinCampaign => 'Wieder beginnen';
+
+  @override
+  String get prayerTimePaused => 'Pausiert';
+
+  @override
   String get nameSaved => 'Dein Name wurde gespeichert.';
 
   @override

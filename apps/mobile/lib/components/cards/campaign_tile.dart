@@ -30,6 +30,7 @@ class CampaignTile extends StatelessWidget {
     this.onPray,
     this.onRemove,
     this.onCelebrate,
+    this.onRejoin,
     this.onShare,
     this.onDetails,
   });
@@ -67,6 +68,9 @@ class CampaignTile extends StatelessWidget {
 
   /// See [CampaignCard.onCelebrate]: tapping the tile opens it.
   final VoidCallback? onCelebrate;
+
+  /// Offered on a campaign the person unsubscribed from: starts it again.
+  final VoidCallback? onRejoin;
   final VoidCallback? onShare;
   final VoidCallback? onDetails;
 
@@ -140,6 +144,7 @@ class CampaignTile extends StatelessWidget {
       if (_canPray && onPray != null) (l.pray, AppIconName.pray, onPray!),
       if (onCelebrate != null)
         (l.seeHowItWent, AppIconName.heart, onCelebrate!),
+      if (onRejoin != null) (l.rejoinCampaign, AppIconName.pray, onRejoin!),
       if (ranOutLabel != null && onSignUpMore != null)
         (l.signUpForMore, AppIconName.bell, onSignUpMore!),
       if (ranOutLabel != null && onLeave != null)

@@ -2,6 +2,8 @@
 import type { Tx } from '@prayertools/shared/db/scope'
 import { PT_STREAMS, type OutgoingMail } from '@prayertools/shared/email/mail'
 import type { Rendered, SiteMailContext } from '@prayertools/shared/email/templates'
+import { primaryEmailOf } from '@prayertools/shared/crm'
+import { subscriptionEmail } from '@prayertools/shared/subscriptions'
 import { manageUrl, unsubscribeUrl } from '@prayertools/shared/links'
 
 export interface SiteRow {
@@ -42,4 +44,11 @@ export function siteMail(ctx: SiteMailContext, to: string, rendered: Rendered, u
     text: rendered.text,
     unsubscribeUrl: unsubscribe ?? undefined
   }
+}
+
+// The address a subscription's mail goes to: its contact's, or for an app
+// subscription the account's it is signed in to.
+export async function mailAddressOf(tx: Tx, sub: { delivery: string, user_id: string | null, contact_id: string | null, verified_at: Date | string | null }): Promise<string | null> {
+  if (sub.delivery === 'app') return await subscriptionEmail(tx, sub as Parameters<typeof subscriptionEmail>[1])
+  return sub.contact_id ? (await primaryEmailOf(tx, sub.contact_id))?.email ?? null : null
 }

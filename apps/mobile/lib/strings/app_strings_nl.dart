@@ -1524,6 +1524,15 @@ class AppStringsNl extends AppStrings {
       'Meld je aan om je campagnes op elke telefoon te houden en van het team te horen. Je kunt dit ook overslaan.';
 
   @override
+  String get campaignUnsubscribed => 'Afgemeld';
+
+  @override
+  String get rejoinCampaign => 'Opnieuw beginnen';
+
+  @override
+  String get prayerTimePaused => 'Gepauzeerd';
+
+  @override
   String get nameSaved => 'Je naam is opgeslagen.';
 
   @override

@@ -62,6 +62,7 @@ String? campaignClosedLabel(AppStrings l, CampaignServerState state) =>
       CampaignServerState.ended => l.stateEnded,
       CampaignServerState.finished => l.campaignFinished,
       CampaignServerState.unavailable => l.campaignUnavailable,
+      CampaignServerState.unsubscribed => l.campaignUnsubscribed,
     };
 
 /// "Starts in 5 days" for a campaign that hasn't started on [now], or null

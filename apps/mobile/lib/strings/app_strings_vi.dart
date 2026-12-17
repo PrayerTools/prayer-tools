@@ -1523,6 +1523,15 @@ class AppStringsVi extends AppStrings {
       'Đăng ký để giữ các chiến dịch của bạn trên mọi điện thoại và nhận tin từ đội ngũ. Bạn cũng có thể bỏ qua bước này.';
 
   @override
+  String get campaignUnsubscribed => 'Đã hủy đăng ký';
+
+  @override
+  String get rejoinCampaign => 'Bắt đầu lại';
+
+  @override
+  String get prayerTimePaused => 'Đã tạm dừng';
+
+  @override
   String get nameSaved => 'Đã lưu tên của bạn.';
 
   @override

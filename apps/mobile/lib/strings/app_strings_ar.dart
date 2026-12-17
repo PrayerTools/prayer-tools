@@ -1538,6 +1538,15 @@ class AppStringsAr extends AppStrings {
       'سجّل لتحتفظ بحملاتك على كل هواتفك ولتصلك أخبار الفريق. يمكنك أيضاً تخطي هذه الخطوة.';
 
   @override
+  String get campaignUnsubscribed => 'تم إلغاء الاشتراك';
+
+  @override
+  String get rejoinCampaign => 'البدء من جديد';
+
+  @override
+  String get prayerTimePaused => 'متوقف مؤقتاً';
+
+  @override
   String get nameSaved => 'تم حفظ اسمك.';
 
   @override

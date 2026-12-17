@@ -18,6 +18,10 @@ enum CampaignServerState {
 
   /// The site is unpublished, archived, suspended or deleted.
   unavailable,
+
+  /// The person unsubscribed from the site, on the web or by a link in an
+  /// email. Only their own tap starts it again.
+  unsubscribed,
 }
 
 /// What an outbox entry asks the server to do.
@@ -106,8 +110,8 @@ class Commitments extends Table {
   TextColumn get timezone => text()();
   IntColumn get durationMin => integer().nullable()();
 
-  /// Paused on the server: out of coverage and stats. The app never sets it
-  /// (board card "Decide whether app users can pause a prayer time…").
+  /// Paused on the server (My prayer on the web does it): out of coverage
+  /// and stats. The app never pauses; its switch can start the time again.
   BoolColumn get paused => boolean().withDefault(const Constant(false))();
 
   /// Whether this phone reminds the person at this time. Device only: the

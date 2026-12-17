@@ -1471,6 +1471,15 @@ class AppStringsZh extends AppStrings {
   String get signupStepBody => '注册后，你的活动会保留在每部手机上，并能收到团队的消息。你也可以跳过此步。';
 
   @override
+  String get campaignUnsubscribed => '已退订';
+
+  @override
+  String get rejoinCampaign => '重新开始';
+
+  @override
+  String get prayerTimePaused => '已暂停';
+
+  @override
   String get nameSaved => '你的名字已保存。';
 
   @override
@@ -2967,6 +2976,15 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get signupStepBody => '註冊後，你的活動會保留在每支手機上，並能收到團隊的消息。你也可以略過此步驟。';
+
+  @override
+  String get campaignUnsubscribed => '已取消訂閱';
+
+  @override
+  String get rejoinCampaign => '重新開始';
+
+  @override
+  String get prayerTimePaused => '已暫停';
 
   @override
   String get nameSaved => '你的名字已儲存。';

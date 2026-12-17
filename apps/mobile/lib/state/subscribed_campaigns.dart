@@ -61,6 +61,9 @@ class SubscribedCampaign {
   /// The campaign itself has ended: there is a celebration for it.
   bool get hasEnded => serverState == CampaignServerState.ended;
 
+  /// The person unsubscribed from its site, on the web or from an email.
+  bool get isUnsubscribed => serverState == CampaignServerState.unsubscribed;
+
   factory SubscribedCampaign._fromRow(FollowedCampaign row) =>
       SubscribedCampaign(
         slug: row.key,
@@ -201,12 +204,39 @@ class SubscribedCampaignsArea implements OutboxHandler {
       await _queueSubscription(
         campaign.siteSlug,
         campaign.languageOrDefault(_language.code.value),
+        resubscribe: true,
       );
+      await _reopen(campaign.siteSlug);
     });
     await _prefs.setString(_activeKey, campaign.slug);
     await _reload();
     return true;
   }
+
+  /// Starts [site] again after the person unsubscribed from it elsewhere:
+  /// their own choice, so the server may subscribe them again.
+  Future<void> rejoin(String site) async {
+    final first = state.value.onSite(site).firstOrNull;
+    if (first == null) return;
+    await _db.transaction(() async {
+      await _queueSubscription(site, languageOf(first), resubscribe: true);
+      await _reopen(site);
+    });
+    await _reload();
+  }
+
+  /// [site]'s campaigns the person had unsubscribed from run again.
+  Future<void> _reopen(String site) =>
+      (_db.update(_db.followedCampaigns)..where(
+            (c) =>
+                c.siteSlug.equals(site) &
+                c.serverState.equalsValue(CampaignServerState.unsubscribed),
+          ))
+          .write(
+            const FollowedCampaignsCompanion(
+              serverState: Value(CampaignServerState.open),
+            ),
+          );
 
   /// Follows a campaign the server lists for the person that this phone
   /// doesn't follow: one followed on another phone of the account they
@@ -312,23 +342,30 @@ class SubscribedCampaignsArea implements OutboxHandler {
   }
 
   /// Tells the server about [site]: joins it, or updates its language and
-  /// time zone. Always `resubscribe`, since following is the person's own
-  /// choice (A5).
-  Future<void> _queueSubscription(String site, String language) async =>
-      _outbox.add(site, OutboxKind.putSubscription, {
-        'body': {
-          'language': language,
-          'timezone': await _timezone(),
-          'resubscribe': true,
-        },
-      }, subject: site);
+  /// time zone. Only the person's own choice to follow or start again sends
+  /// [resubscribe]; anything else leaves an unsubscribe made on the web as it
+  /// is.
+  Future<void> _queueSubscription(
+    String site,
+    String language, {
+    bool resubscribe = false,
+  }) async => _outbox.add(site, OutboxKind.putSubscription, {
+    'body': {
+      'language': language,
+      'timezone': await _timezone(),
+      if (resubscribe) 'resubscribe': true,
+    },
+  }, subject: site);
 
   /// Joins every followed site again: the replay after a new account (A7)
-  /// or after the server let go of a subscription (A6).
+  /// or after the server let go of a subscription (A6). Not one they
+  /// unsubscribed from.
   Future<void> resubscribe({String? site}) async {
     final sites = {
       for (final g in state.value.list)
-        if (site == null || g.siteSlug == site) g.siteSlug,
+        if ((site == null || g.siteSlug == site) &&
+            g.serverState != CampaignServerState.unsubscribed)
+          g.siteSlug,
     };
     for (final s in sites) {
       final first = state.value.onSite(s).first;
@@ -411,10 +448,20 @@ class SubscribedCampaignsArea implements OutboxHandler {
     await _reload();
   }
 
-  /// Records what the server said about every campaign on [site].
-  Future<void> setSiteState(String site, CampaignServerState value) async {
-    await (_db.update(_db.followedCampaigns)
-          ..where((c) => c.siteSlug.equals(site)))
+  /// Records what the server said about every campaign on [site], or with
+  /// [onlyOpen] about those still running: an ended one stays ended.
+  Future<void> setSiteState(
+    String site,
+    CampaignServerState value, {
+    bool onlyOpen = false,
+  }) async {
+    await (_db.update(_db.followedCampaigns)..where(
+          (c) =>
+              c.siteSlug.equals(site) &
+              (onlyOpen
+                  ? c.serverState.equalsValue(CampaignServerState.open)
+                  : const Constant(true)),
+        ))
         .write(FollowedCampaignsCompanion(serverState: Value(value)));
     await _reload();
   }
@@ -441,8 +488,19 @@ class SubscribedCampaignsArea implements OutboxHandler {
             status: Value(status),
           ),
         );
-    if (status == 'completed') {
-      await setSiteState(site, CampaignServerState.finished);
+    switch (status) {
+      case 'completed':
+        await setSiteState(site, CampaignServerState.finished);
+      case 'unsubscribed':
+        await setSiteState(
+          site,
+          CampaignServerState.unsubscribed,
+          onlyOpen: true,
+        );
+      case 'active' || 'inactive':
+        // Started again on the web.
+        await _reopen(site);
+        await _reload();
     }
   }
 
