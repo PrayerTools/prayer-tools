@@ -1570,8 +1570,8 @@ class AppStringsNl extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Je logt in met Google of Apple. Wil je een ander e-mailadres gebruiken, log dan uit en log daarmee in.';
+  String get accountNotEditableNote =>
+      'De naam en het e-mailadres van dit account kunnen niet in de app worden gewijzigd. Wil je een ander e-mailadres gebruiken, log dan uit en log daarmee in.';
 
   @override
   String get couldNotSend =>

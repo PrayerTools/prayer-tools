@@ -413,7 +413,7 @@
   "newEmailAddress": "Nueva dirección de correo",
   "changeEmailConfirmFirst": "Primero, confirma que eres tú: introduce el código de 6 dígitos que enviamos a {email}.",
   "emailChanged": "Tu correo ahora es {email}.",
-  "accountProviderNote": "Inicias sesión con Google o Apple. Para usar otro correo, cierra sesión e inicia sesión con él.",
+  "accountNotEditableNote": "El nombre y el correo de esta cuenta no se pueden cambiar en la aplicación. Para usar otro correo, cierra sesión e inicia sesión con él.",
   "couldNotSend": "No se pudo enviar. Inténtalo de nuevo más tarde.",
   "couldNotSendOffline": "No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo.",
   "couldNotLoadTimes": "No se pudieron cargar los horarios de oración. Comprueba tu conexión e inténtalo de nuevo."

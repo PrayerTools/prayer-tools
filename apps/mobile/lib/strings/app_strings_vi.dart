@@ -1570,8 +1570,8 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Bạn đăng nhập bằng Google hoặc Apple. Để dùng email khác, hãy đăng xuất rồi đăng nhập bằng email đó.';
+  String get accountNotEditableNote =>
+      'Không thể thay đổi tên và email của tài khoản này trong ứng dụng. Để dùng email khác, hãy đăng xuất rồi đăng nhập bằng email đó.';
 
   @override
   String get couldNotSend => 'Không thể gửi. Vui lòng thử lại sau.';

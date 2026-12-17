@@ -413,7 +413,7 @@
   "newEmailAddress": "Adresu email bu bees",
   "changeEmailConfirmFirst": "Jëkkal a dëggal ne yow la: dugalal kod 6 siifar bi nu yónnee {email}.",
   "emailChanged": "Sa email léegi mooy {email}.",
-  "accountProviderNote": "Yaa ngi duggee ak Google wala Apple. Ngir jëfandikoo beneen email, génnal ba noppi dugg ak moom.",
+  "accountNotEditableNote": "Mënuloo soppi tur wi ak imeel bi ci kont bii ci aplikaasioŋ bi. Ngir jëfandikoo beneen email, génnal ba noppi dugg ak moom.",
   "couldNotSend": "Mënuñu ko yónnee. Jéemaatal ci kanam.",
   "couldNotSendOffline": "Mënuñu ko yónnee. Seetal sa lëkkaloo te jéemaat.",
   "couldNotLoadTimes": "Mënuñu yeb waxtu ñaan yi. Seetal sa lëkkaloo te jéemaat."

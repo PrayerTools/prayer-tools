@@ -1570,8 +1570,8 @@ class AppStringsPt extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Você entra com Google ou Apple. Para usar outro e-mail, saia e entre com ele.';
+  String get accountNotEditableNote =>
+      'O nome e o e-mail desta conta não podem ser alterados no aplicativo. Para usar outro e-mail, saia e entre com ele.';
 
   @override
   String get couldNotSend =>

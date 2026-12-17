@@ -1581,8 +1581,8 @@ class AppStringsRu extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Вы входите через Google или Apple. Чтобы использовать другой адрес, выйдите и войдите с ним.';
+  String get accountNotEditableNote =>
+      'Имя и адрес этого аккаунта нельзя изменить в приложении. Чтобы использовать другой адрес, выйдите и войдите с ним.';
 
   @override
   String get couldNotSend => 'Не удалось отправить. Попробуйте позже.';

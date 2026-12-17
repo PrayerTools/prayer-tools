@@ -1578,8 +1578,8 @@ class AppStringsTa extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'நீங்கள் Google அல்லது Apple மூலம் உள்நுழைகிறீர்கள். வேறு மின்னஞ்சலைப் பயன்படுத்த, வெளியேறி அதன் மூலம் உள்நுழையுங்கள்.';
+  String get accountNotEditableNote =>
+      'இந்தக் கணக்கின் பெயரையும் மின்னஞ்சலையும் செயலியில் மாற்ற முடியாது. வேறு மின்னஞ்சலைப் பயன்படுத்த, வெளியேறி அதன் மூலம் உள்நுழையுங்கள்.';
 
   @override
   String get couldNotSend =>

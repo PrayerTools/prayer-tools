@@ -1579,8 +1579,8 @@ class AppStringsDe extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Du meldest dich mit Google oder Apple an. Um eine andere E-Mail-Adresse zu verwenden, melde dich ab und damit wieder an.';
+  String get accountNotEditableNote =>
+      'Name und E-Mail-Adresse dieses Kontos können in der App nicht geändert werden. Um eine andere E-Mail-Adresse zu verwenden, melde dich ab und damit wieder an.';
 
   @override
   String get couldNotSend =>

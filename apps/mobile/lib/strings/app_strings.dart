@@ -2623,11 +2623,11 @@ abstract class AppStrings {
   /// **'Your email is now {email}.'**
   String emailChanged(String email);
 
-  /// No description provided for @accountProviderNote.
+  /// Shown for an account with Google or Apple linked, or with admin access, however the person signed in.
   ///
   /// In en, this message translates to:
-  /// **'You sign in with Google or Apple. To use another email, sign out and sign in with it.'**
-  String get accountProviderNote;
+  /// **'The name and email on this account can\'t be changed in the app. To use another email, sign out and sign in with it.'**
+  String get accountNotEditableNote;
 
   /// No description provided for @couldNotSend.
   ///

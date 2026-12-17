@@ -413,7 +413,7 @@
   "newEmailAddress": "Yeni e-posta adresi",
   "changeEmailConfirmFirst": "Önce siz olduğunuzu doğrulayın: {email} adresine gönderdiğimiz 6 haneli kodu girin.",
   "emailChanged": "E-posta adresiniz artık {email}.",
-  "accountProviderNote": "Google veya Apple ile oturum açıyorsunuz. Başka bir e-posta kullanmak için oturumu kapatıp onunla oturum açın.",
+  "accountNotEditableNote": "Bu hesabın adı ve e-postası uygulamada değiştirilemez. Başka bir e-posta kullanmak için oturumu kapatıp onunla oturum açın.",
   "couldNotSend": "Gönderilemedi. Lütfen daha sonra tekrar deneyin.",
   "couldNotSendOffline": "Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "couldNotLoadTimes": "Dua saatleri yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."

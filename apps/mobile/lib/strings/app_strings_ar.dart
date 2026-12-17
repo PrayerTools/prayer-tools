@@ -1585,8 +1585,8 @@ class AppStringsAr extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'أنت تسجّل الدخول عبر Google أو Apple. لاستخدام بريد آخر، سجّل الخروج ثم سجّل الدخول به.';
+  String get accountNotEditableNote =>
+      'لا يمكن تغيير الاسم والبريد الإلكتروني لهذا الحساب في التطبيق. لاستخدام بريد آخر، سجّل الخروج ثم سجّل الدخول به.';
 
   @override
   String get couldNotSend => 'تعذّر الإرسال. يرجى المحاولة لاحقاً.';

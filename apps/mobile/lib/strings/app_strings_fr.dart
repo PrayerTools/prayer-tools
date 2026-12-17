@@ -1580,8 +1580,8 @@ class AppStringsFr extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Vous vous connectez avec Google ou Apple. Pour utiliser une autre adresse, déconnectez-vous puis reconnectez-vous avec elle.';
+  String get accountNotEditableNote =>
+      'Le nom et l’adresse e-mail de ce compte ne peuvent pas être modifiés dans l’application. Pour utiliser une autre adresse, déconnectez-vous puis reconnectez-vous avec elle.';
 
   @override
   String get couldNotSend => 'Envoi impossible. Veuillez réessayer plus tard.';

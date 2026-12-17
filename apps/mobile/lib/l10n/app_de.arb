@@ -413,7 +413,7 @@
   "newEmailAddress": "Neue E-Mail-Adresse",
   "changeEmailConfirmFirst": "Bestätige zuerst, dass du es bist: Gib den 6-stelligen Code ein, den wir an {email} gesendet haben.",
   "emailChanged": "Deine E-Mail-Adresse ist jetzt {email}.",
-  "accountProviderNote": "Du meldest dich mit Google oder Apple an. Um eine andere E-Mail-Adresse zu verwenden, melde dich ab und damit wieder an.",
+  "accountNotEditableNote": "Name und E-Mail-Adresse dieses Kontos können in der App nicht geändert werden. Um eine andere E-Mail-Adresse zu verwenden, melde dich ab und damit wieder an.",
   "couldNotSend": "Konnte nicht gesendet werden. Bitte versuche es später erneut.",
   "couldNotSendOffline": "Konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
   "couldNotLoadTimes": "Die Gebetszeiten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."

@@ -1576,8 +1576,8 @@ class AppStringsIt extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Accedi con Google o Apple. Per usare un\'altra email, esci e accedi con quella.';
+  String get accountNotEditableNote =>
+      'Il nome e l\'email di questo account non si possono modificare nell\'app. Per usare un\'altra email, esci e accedi con quella.';
 
   @override
   String get couldNotSend => 'Invio non riuscito. Riprova più tardi.';

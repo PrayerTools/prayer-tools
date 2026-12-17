@@ -1571,8 +1571,8 @@ class AppStringsTe extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'మీరు Google లేదా Apple తో సైన్ ఇన్ చేస్తారు. వేరే ఇమెయిల్ ఉపయోగించడానికి, సైన్ అవుట్ చేసి దానితో సైన్ ఇన్ చేయండి.';
+  String get accountNotEditableNote =>
+      'ఈ ఖాతా పేరు, ఇమెయిల్‌ను యాప్‌లో మార్చలేరు. వేరే ఇమెయిల్ ఉపయోగించడానికి, సైన్ అవుట్ చేసి దానితో సైన్ ఇన్ చేయండి.';
 
   @override
   String get couldNotSend => 'పంపలేకపోయాము. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.';

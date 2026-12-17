@@ -1574,8 +1574,8 @@ class AppStringsAz extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Google və ya Apple ilə daxil olursunuz. Başqa e-poçtdan istifadə etmək üçün hesabdan çıxın və onunla daxil olun.';
+  String get accountNotEditableNote =>
+      'Bu hesabın adını və e-poçtunu tətbiqdə dəyişmək mümkün deyil. Başqa e-poçtdan istifadə etmək üçün hesabdan çıxın və onunla daxil olun.';
 
   @override
   String get couldNotSend =>

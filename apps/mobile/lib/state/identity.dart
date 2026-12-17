@@ -35,7 +35,7 @@ class SignedInAccount {
   final String? name;
 
   /// Whether the name and address can be changed in the app: the server says
-  /// no for an account that signs in with Google or Apple.
+  /// no for an account with Google or Apple linked, or with admin access.
   final bool canEdit;
 }
 

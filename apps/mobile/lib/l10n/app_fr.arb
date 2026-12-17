@@ -413,7 +413,7 @@
   "newEmailAddress": "Nouvelle adresse e-mail",
   "changeEmailConfirmFirst": "Confirmez d'abord qu'il s'agit bien de vous : saisissez le code à 6 chiffres envoyé à {email}.",
   "emailChanged": "Votre adresse e-mail est maintenant {email}.",
-  "accountProviderNote": "Vous vous connectez avec Google ou Apple. Pour utiliser une autre adresse, déconnectez-vous puis reconnectez-vous avec elle.",
+  "accountNotEditableNote": "Le nom et l’adresse e-mail de ce compte ne peuvent pas être modifiés dans l’application. Pour utiliser une autre adresse, déconnectez-vous puis reconnectez-vous avec elle.",
   "couldNotSend": "Envoi impossible. Veuillez réessayer plus tard.",
   "couldNotSendOffline": "Envoi impossible. Vérifiez votre connexion et réessayez.",
   "couldNotLoadTimes": "Impossible de charger les temps de prière. Vérifiez votre connexion et réessayez."

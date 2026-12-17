@@ -1558,8 +1558,8 @@ class AppStringsTh extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'คุณลงชื่อเข้าใช้ด้วย Google หรือ Apple หากต้องการใช้อีเมลอื่น ให้ออกจากระบบแล้วลงชื่อเข้าใช้ด้วยอีเมลนั้น';
+  String get accountNotEditableNote =>
+      'ไม่สามารถเปลี่ยนชื่อและอีเมลของบัญชีนี้ในแอปได้ หากต้องการใช้อีเมลอื่น ให้ออกจากระบบแล้วลงชื่อเข้าใช้ด้วยอีเมลนั้น';
 
   @override
   String get couldNotSend => 'ส่งไม่ได้ โปรดลองอีกครั้งในภายหลัง';

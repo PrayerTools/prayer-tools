@@ -197,7 +197,7 @@ class _AccountSectionState extends State<AccountSection>
       ),
     ] else
       HyphenatedText(
-        l.accountProviderNote,
+        l.accountNotEditableNote,
         style: AppTypography.caption.copyWith(color: context.palette.textMuted),
       ),
     Align(

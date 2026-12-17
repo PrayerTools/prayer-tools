@@ -1568,8 +1568,8 @@ class AppStringsUr extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'آپ Google یا Apple سے سائن ان کرتے ہیں۔ دوسری ای میل استعمال کرنے کے لیے سائن آؤٹ کریں اور اس سے سائن ان کریں۔';
+  String get accountNotEditableNote =>
+      'اس اکاؤنٹ کا نام اور ای میل ایپ میں تبدیل نہیں کیے جا سکتے۔ دوسری ای میل استعمال کرنے کے لیے سائن آؤٹ کریں اور اس سے سائن ان کریں۔';
 
   @override
   String get couldNotSend =>

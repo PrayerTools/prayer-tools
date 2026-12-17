@@ -413,7 +413,7 @@
   "newEmailAddress": "Adresă de e-mail nouă",
   "changeEmailConfirmFirst": "Mai întâi, confirmă că ești tu: introdu codul de 6 cifre trimis la {email}.",
   "emailChanged": "E-mailul tău este acum {email}.",
-  "accountProviderNote": "Te conectezi cu Google sau Apple. Pentru a folosi alt e-mail, deconectează-te și conectează-te cu acela.",
+  "accountNotEditableNote": "Numele și e-mailul acestui cont nu pot fi schimbate în aplicație. Pentru a folosi alt e-mail, deconectează-te și conectează-te cu acela.",
   "couldNotSend": "Nu s-a putut trimite. Încearcă din nou mai târziu.",
   "couldNotSendOffline": "Nu s-a putut trimite. Verifică-ți conexiunea și încearcă din nou.",
   "couldNotLoadTimes": "Orele de rugăciune nu au putut fi încărcate. Verifică-ți conexiunea și încearcă din nou."

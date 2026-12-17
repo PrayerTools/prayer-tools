@@ -1568,8 +1568,8 @@ class AppStringsId extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Anda masuk dengan Google atau Apple. Untuk memakai email lain, keluar lalu masuk dengan email itu.';
+  String get accountNotEditableNote =>
+      'Nama dan email akun ini tidak dapat diubah di aplikasi. Untuk memakai email lain, keluar lalu masuk dengan email itu.';
 
   @override
   String get couldNotSend => 'Tidak dapat dikirim. Silakan coba lagi nanti.';

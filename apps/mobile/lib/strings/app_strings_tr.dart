@@ -1571,8 +1571,8 @@ class AppStringsTr extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Google veya Apple ile oturum açıyorsunuz. Başka bir e-posta kullanmak için oturumu kapatıp onunla oturum açın.';
+  String get accountNotEditableNote =>
+      'Bu hesabın adı ve e-postası uygulamada değiştirilemez. Başka bir e-posta kullanmak için oturumu kapatıp onunla oturum açın.';
 
   @override
   String get couldNotSend => 'Gönderilemedi. Lütfen daha sonra tekrar deneyin.';

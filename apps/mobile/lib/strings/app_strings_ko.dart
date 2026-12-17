@@ -1531,8 +1531,8 @@ class AppStringsKo extends AppStrings {
   }
 
   @override
-  String get accountProviderNote =>
-      'Google 또는 Apple로 로그인하고 있습니다. 다른 이메일을 사용하려면 로그아웃한 뒤 그 이메일로 로그인하세요.';
+  String get accountNotEditableNote =>
+      '이 계정의 이름과 이메일은 앱에서 변경할 수 없습니다. 다른 이메일을 사용하려면 로그아웃한 뒤 그 이메일로 로그인하세요.';
 
   @override
   String get couldNotSend => '보낼 수 없습니다. 나중에 다시 시도해 주세요.';

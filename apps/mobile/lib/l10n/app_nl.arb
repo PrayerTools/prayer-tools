@@ -413,7 +413,7 @@
   "newEmailAddress": "Nieuw e-mailadres",
   "changeEmailConfirmFirst": "Bevestig eerst dat jij het bent: voer de 6-cijferige code in die we naar {email} hebben gestuurd.",
   "emailChanged": "Je e-mailadres is nu {email}.",
-  "accountProviderNote": "Je logt in met Google of Apple. Wil je een ander e-mailadres gebruiken, log dan uit en log daarmee in.",
+  "accountNotEditableNote": "De naam en het e-mailadres van dit account kunnen niet in de app worden gewijzigd. Wil je een ander e-mailadres gebruiken, log dan uit en log daarmee in.",
   "couldNotSend": "Kon niet worden verzonden. Probeer het later opnieuw.",
   "couldNotSendOffline": "Kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.",
   "couldNotLoadTimes": "De gebedstijden konden niet worden geladen. Controleer je verbinding en probeer het opnieuw."

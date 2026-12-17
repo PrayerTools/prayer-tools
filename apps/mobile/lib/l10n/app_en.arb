@@ -1181,7 +1181,10 @@
       }
     }
   },
-  "accountProviderNote": "You sign in with Google or Apple. To use another email, sign out and sign in with it.",
+  "accountNotEditableNote": "The name and email on this account can't be changed in the app. To use another email, sign out and sign in with it.",
+  "@accountNotEditableNote": {
+    "description": "Shown for an account with Google or Apple linked, or with admin access, however the person signed in."
+  },
   "couldNotSend": "Could not send it. Please try again later.",
   "couldNotSendOffline": "Could not send it. Check your connection and try again.",
   "couldNotLoadTimes": "Could not load the prayer times. Check your connection and try again."
