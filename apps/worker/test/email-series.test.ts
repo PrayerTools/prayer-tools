@@ -151,4 +151,44 @@ describe('email_series_champion job', () => {
     expect(welcome!.unsubscribeUrl).toContain('/my/series/')
     await env.admin.deleteFrom('pt_series_enrollment').where('user_id', '=', owner.id).execute()
   })
+
+  // A champion who owns each given site, started on the general champion series by a campaign on the first.
+  async function championOf(sites: string[], now: Date) {
+    const email = testEmail(env, 'champ')
+    const user = await env.admin.insertInto('users').values({ email, display_name: 'Champ Person', verified: true }).returning('id').executeTakeFirstOrThrow()
+    env.users.push(user.id)
+    for (const orgId of sites) await env.admin.insertInto('memberships').values({ user_id: user.id, org_id: orgId, roles: ['admin'], created_at: new Date(), updated_at: new Date() } as never).execute()
+    await env.admin.insertInto('orgs').values({ slug: 'staff', name: 'Prayer.Tools', created_at: new Date(), updated_at: new Date() }).onConflict(oc => oc.column('slug').doNothing()).execute()
+    const campaigns = []
+    for (const orgId of sites) campaigns.push(await createCampaign(env, orgId, { templateKey: 'generic', startDate: '2027-05-01', endDate: '2027-12-31' }))
+    const ctx = testCtx(env)
+    ctx.setNow(now)
+    const jctx = { ...ctx, saveProgress: async () => {}, progress: async () => ({}), job: { id: 'j', type: 'email_series_champion', org_id: sites[0]!, reference_type: null, reference_id: null, payload: {}, attempts: 0, max_attempts: 3 } } as JobContext
+    expect(await emailSeriesChampionJob(jctx, { orgId: sites[0]!, campaignId: campaigns[0]!, creatorId: user.id })).toEqual({ started: 1 })
+    const enrollment = async () => await env.admin.selectFrom('pt_series_enrollment').selectAll().where('user_id', '=', user.id).executeTakeFirstOrThrow()
+    return { ctx, email, user, campaigns, enrollment }
+  }
+
+  it('moves a champion\'s series to their other campaign when its own campaign is deleted', async () => {
+    const a = await createSite(env)
+    const b = await createSite(env)
+    const champ = await championOf([a.orgId, b.orgId], new Date('2027-04-01T12:00:00Z'))
+    await withOrg(env.admin, a.orgId, tx => tx.deleteFrom('pt_campaign').where('id', '=', champ.campaigns[0]!).execute())
+    champ.ctx.setNow(new Date('2027-04-01T14:05:00Z'))
+    await runEmailSeries(champ.ctx, champ.ctx.log)
+    expect(mailsTo(champ.ctx.mails, champ.email).map(m => m.subject)).toEqual(['Welcome, prayer champion'])
+    expect(await champ.enrollment()).toMatchObject({ campaign_org_id: b.orgId, campaign_id: champ.campaigns[1], stopped_at: null })
+    await env.admin.deleteFrom('pt_series_enrollment').where('user_id', '=', champ.user.id).execute()
+  })
+
+  it('stops a champion\'s series once they are no longer on any site with a campaign in that series', async () => {
+    const a = await createSite(env)
+    const champ = await championOf([a.orgId], new Date('2027-04-01T12:00:00Z'))
+    await env.admin.deleteFrom('memberships').where('user_id', '=', champ.user.id).execute()
+    champ.ctx.setNow(new Date('2027-04-01T14:05:00Z'))
+    await runEmailSeries(champ.ctx, champ.ctx.log)
+    expect(mailsTo(champ.ctx.mails, champ.email)).toEqual([])
+    expect(await champ.enrollment()).toMatchObject({ next_at: null, stop_reason: 'no_campaign' })
+    await env.admin.deleteFrom('pt_series_enrollment').where('user_id', '=', champ.user.id).execute()
+  })
 })

@@ -25,7 +25,9 @@ A campaign is a Ramadan campaign when it uses the Ramadan template or its dates 
 - At most one series email a day to a person, across every series and site.
 - Intercessors get the site's welcome email on the day they join, so their series starts the next day at the earliest.
 - People who join late catch up: emails whose day has passed go out one a day, in order.
-- A person gets each general email once ever, and each Ramadan email once per Ramadan, even across several sites.
+- A person gets each general email once ever, and each Ramadan email once per Ramadan, even across several sites. So a champion's second campaign doesn't start the general series again.
+- Each email goes out at most once: it is marked as sent just before it is handed to the mail outbox. If the worker stops between the two, that email is lost rather than risk sending it twice. An email that fails to queue is tried again 10 minutes later.
+- One worker never runs two sweeps at once. Two worker processes overlapping, as during a deploy, could rarely send the same email from two sites.
 
 ## Stopping
 
@@ -33,6 +35,8 @@ A campaign is a Ramadan campaign when it uses the Ramadan template or its dates 
 - Stopping is recorded as an opt-out of `intercessor_series` (in the site's CRM) or `champion_series` (in the staff org's CRM). Neither purpose is registered with the CRM, so the contact consent panel doesn't list them.
 - An intercessor's series also stops when they leave the campaign or switch to app reminders. Unsubscribing from everything stops a champion's series too.
 - Addresses that bounced or complained get no series email.
+- A champion's series follows a campaign they still have. If its campaign is deleted, its site archived, or they leave that site, it moves to their newest other campaign in the same series (general, or the same Ramadan), and stops if there is none.
+- The champion stop link doesn't expire: it can only turn the series off, and the champion can turn it back on in My prayer.
 
 ## Writing guidelines
 

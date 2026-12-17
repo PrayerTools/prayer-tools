@@ -5,6 +5,7 @@
 // everything else happens inside one org at a time.
 import { sql } from 'kysely'
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
+import { pgArray } from '@prayertools/shared/db/json'
 import { addDays, localDateOf, toIsoDate } from '@prayertools/shared/dates'
 import { accountById } from '@prayertools/shared/accounts'
 import { platformConfig } from '@prayertools/shared/config'
@@ -18,7 +19,7 @@ import { loadOrgMailContext, loadSiteMailContext } from '@prayertools/shared/ema
 import { logEmails } from '@prayertools/shared/email/log'
 import { championSeriesStopUrl, manageUrl, prayUrl, seriesStopUrl, unsubscribeUrl } from '@prayertools/shared/links'
 import { championAdminLinks, firstName, isSeriesKey, pickSeriesEmail, renderSeriesEmail, SERIES, seriesDateLabel, seriesPurpose, seriesSendAt, type SeriesDef, type SeriesVars } from '@prayertools/shared/email/series'
-import { seriesDates, seriesSchedule, startChampionSeries, type SeriesCampaign } from '@prayertools/shared/email/series-enroll'
+import { seriesDates, seriesOfCampaign, seriesSchedule, startChampionSeries, type SeriesCampaign } from '@prayertools/shared/email/series-enroll'
 import { seriesCommon } from '@prayertools/shared/i18n/email-series'
 import { siteUrlFor } from '@prayertools/shared/site'
 import { UI_LANGUAGES } from '@prayertools/shared/languages'
@@ -44,6 +45,7 @@ interface Claimed {
   campaign_org_id: string
   campaign_id: string
   next_at: Date
+  created_at: Date
 }
 
 export async function claimDueSeries(ctx: WorkerContext, now: Date, limit: number): Promise<Claimed[]> {
@@ -52,44 +54,54 @@ export async function claimDueSeries(ctx: WorkerContext, now: Date, limit: numbe
       SELECT e.id FROM pt_series_enrollment e
       WHERE e.next_at IS NOT NULL AND e.next_at <= ${now}::timestamptz
         AND (e.claimed_at IS NULL OR e.claimed_at < ${now}::timestamptz - make_interval(mins => ${CLAIM_LEASE_MINUTES}))
-      ORDER BY e.next_at
+      ORDER BY e.next_at, e.created_at, e.id
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
     )
     UPDATE pt_series_enrollment e SET claimed_at = ${now}::timestamptz
     FROM due WHERE e.id = due.id
     RETURNING e.id::text AS id, e.org_id::text AS org_id, e.user_id::text AS user_id, e.series, e.period,
-      e.campaign_org_id::text AS campaign_org_id, e.campaign_id::text AS campaign_id, e.next_at
+      e.campaign_org_id::text AS campaign_org_id, e.campaign_id::text AS campaign_id, e.next_at, e.created_at
   `.execute(ctx.admin)
-  return res.rows.map(r => ({ ...r, next_at: new Date(r.next_at) }))
+  // RETURNING doesn't keep the claim's order: oldest enrollment first when several are due together.
+  return res.rows
+    .map(r => ({ ...r, next_at: new Date(r.next_at), created_at: new Date(r.created_at) }))
+    .sort((a, b) => a.next_at.getTime() - b.next_at.getTime() || a.created_at.getTime() - b.created_at.getTime() || a.id.localeCompare(b.id))
 }
 
 // General series still running for someone who has since started a Ramadan
 // series of the same audience, on any site, stop.
 export async function stopReplacedGeneral(ctx: WorkerContext, now: Date, log: Logger): Promise<number> {
-  const res = await sql<{ id: string, org_id: string }>`
-    SELECT g.id::text AS id, g.org_id::text AS org_id FROM pt_series_enrollment g
-    WHERE g.next_at IS NOT NULL AND g.series LIKE 'general-%'
-      AND EXISTS (
-        SELECT 1 FROM pt_series_enrollment r
-        WHERE r.user_id = g.user_id AND r.series = replace(g.series, 'general-', 'ramadan-')
-          AND r.created_at > g.created_at AND r.stopped_at IS NULL
-      )
-    LIMIT 1000
-  `.execute(ctx.admin)
   let n = 0
-  for (const [orgId, rows] of groupBy(res.rows, r => r.org_id)) {
-    try {
-      await withOrg(ctx.app, orgId, async (tx) => {
-        const r = await tx.updateTable('pt_series_enrollment')
-          .set({ next_at: null, claimed_at: null, stopped_at: now, stop_reason: 'ramadan' })
-          .where('id', 'in', rows.map(x => x.id))
-          .executeTakeFirst()
-        n += Number(r.numUpdatedRows ?? 0)
-      })
-    } catch (err) {
-      log.error('series.replace_failed', { site: orgId, err })
+  const failed: string[] = []
+  for (let batch = 0; batch < 20; batch++) {
+    const res = await sql<{ id: string, org_id: string }>`
+      SELECT g.id::text AS id, g.org_id::text AS org_id FROM pt_series_enrollment g
+      WHERE g.next_at IS NOT NULL AND g.series LIKE 'general-%'
+        AND g.org_id <> ALL(${pgArray(failed, 'uuid')})
+        AND EXISTS (
+          SELECT 1 FROM pt_series_enrollment r
+          WHERE r.user_id = g.user_id AND r.series = replace(g.series, 'general-', 'ramadan-')
+            AND r.created_at > g.created_at AND r.stopped_at IS NULL
+        )
+      ORDER BY g.created_at
+      LIMIT 1000
+    `.execute(ctx.admin)
+    for (const [orgId, rows] of groupBy(res.rows, r => r.org_id)) {
+      try {
+        await withOrg(ctx.app, orgId, async (tx) => {
+          const r = await tx.updateTable('pt_series_enrollment')
+            .set({ next_at: null, claimed_at: null, stopped_at: now, stop_reason: 'ramadan' })
+            .where('id', 'in', rows.map(x => x.id))
+            .executeTakeFirst()
+          n += Number(r.numUpdatedRows ?? 0)
+        })
+      } catch (err) {
+        failed.push(orgId)
+        log.error('series.replace_failed', { site: orgId, err })
+      }
     }
+    if (res.rows.length < 1000) break
   }
   return n
 }
@@ -237,7 +249,7 @@ interface ChampionSite {
 }
 
 // The champion's campaign and site, read inside the site's org.
-async function championSite(ctx: WorkerContext, c: Claimed): Promise<ChampionSite | null> {
+async function championSite(ctx: WorkerContext, c: Pick<Claimed, 'campaign_org_id' | 'campaign_id'>): Promise<ChampionSite | null> {
   return await withOrg(ctx.app, c.campaign_org_id, async (tx) => {
     const org = await tx.selectFrom('orgs').select(['slug', 'name']).where('id', '=', c.campaign_org_id).executeTakeFirst()
     const site = await tx.selectFrom('pt_site').select(['status']).executeTakeFirst()
@@ -252,12 +264,39 @@ async function championSite(ctx: WorkerContext, c: Claimed): Promise<ChampionSit
   })
 }
 
+// The series follows a campaign the champion still has: its own while they
+// are on that site, else their newest other campaign in the same series.
+async function championTarget(ctx: WorkerContext, c: Claimed): Promise<{ site: ChampionSite, moveTo: { orgId: string, campaignId: string } | null } | null> {
+  const member = await ctx.admin.selectFrom('memberships').select('id').where('org_id', '=', c.campaign_org_id).where('user_id', '=', c.user_id).executeTakeFirst()
+  const own = member ? await championSite(ctx, c) : null
+  if (own) return { site: own, moveTo: null }
+  const others = await ctx.admin
+    .selectFrom('pt_campaign as k')
+    .innerJoin('memberships as m', 'm.org_id', 'k.org_id')
+    .innerJoin('pt_site as s', 's.org_id', 'k.org_id')
+    .select(['k.id', 'k.org_id', 'k.template_key', 'k.start_date', 'k.end_date', 'k.timezone'])
+    .where('m.user_id', '=', c.user_id)
+    .where('s.status', '!=', 'archived')
+    .where('k.id', '!=', c.campaign_id)
+    .orderBy('k.created_at', 'desc')
+    .execute()
+  for (const k of others) {
+    const { def, period } = seriesOfCampaign('champion', k)
+    if (def.key !== c.series || period !== c.period) continue
+    const site = await championSite(ctx, { campaign_org_id: k.org_id, campaign_id: k.id })
+    if (site) return { site, moveTo: { orgId: k.org_id, campaignId: k.id } }
+  }
+  return null
+}
+
 async function prepareChampion(ctx: WorkerContext, c: Claimed, def: SeriesDef, now: Date, ledger: { received: Set<string>, lastAt: Date | null }, sentThisRun: boolean): Promise<Step> {
-  const site = await championSite(ctx, c)
+  const target = await championTarget(ctx, c)
   return await withOrg(ctx.app, c.org_id, async (tx) => {
     const e = await loadEnrollment(tx, c)
     if (!e) return { outcome: 'changed' }
-    if (!site) return { outcome: await stop(tx, e.id, 'campaign_deleted', now) }
+    if (!target) return { outcome: await stop(tx, e.id, 'no_campaign', now) }
+    const { site, moveTo } = target
+    if (moveTo) await tx.updateTable('pt_series_enrollment').set({ campaign_org_id: moveTo.orgId, campaign_id: moveTo.campaignId }).where('id', '=', e.id).execute()
     const account = await accountById(tx, e.user_id)
     if (!account?.email) return { outcome: await stop(tx, e.id, 'no_email', now) }
     const channels = await tx.selectFrom('crm_channels').select('id').where('channel_type', '=', 'email').where('normalized_value', '=', normalizeEmail(account.email).normalized).execute()
