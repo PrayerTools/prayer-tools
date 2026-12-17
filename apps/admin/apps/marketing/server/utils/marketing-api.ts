@@ -88,6 +88,13 @@ export function marketingNotFound(message = 'Not found'): never {
   throw createError({ statusCode: 404, statusMessage: message })
 }
 
+// Refuses with the host's reason when the org may not send right now.
+export async function marketingRequireNotBlocked(tx: Transaction<Database>, orgId: string): Promise<void> {
+  const host = marketingHost()
+  const reason = host.sendingBlocked ? await host.sendingBlocked(marketingTx(tx), orgId) : null
+  if (reason) throw createError({ statusCode: 423, statusMessage: reason })
+}
+
 export function marketingIsUuid(v: unknown): v is string {
   return typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
 }

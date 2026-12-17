@@ -9,13 +9,16 @@ import { collectRecipients, consentedFor } from './audiences'
 import { inOrg } from './db'
 import { renderEmail } from './render'
 import { addressFingerprint, signToken, unsubscribeUrls } from './tokens'
-import type { MarketingDb, MarketingHost, MarketingMail, MarketingTx } from './types'
+import type { AutoPauseReason, MarketingDb, MarketingHost, MarketingMail, MarketingTx } from './types'
 
 export const COMPLAINT_PAUSE_RATE = 0.003
 // Complaints are measured against at least this many sends, so one complaint
 // on a small send doesn't pause a site.
 export const COMPLAINT_MIN_VOLUME = 1000
 export const COMPLAINT_WINDOW_DAYS = 7
+export const UNSUBSCRIBE_PAUSE_RATE = 0.03
+// Unsubscribes are measured against at least this many sends.
+export const UNSUBSCRIBE_MIN_VOLUME = 200
 export const CLAIM_TIMEOUT_MS = 15 * 60_000
 export const MAX_ATTEMPTS = 3
 export const BATCH_SIZE = 50
@@ -174,6 +177,7 @@ async function startDue(admin: MarketingDb, app: MarketingDb, host: MarketingHos
   for (const email of due) {
     try {
       const ok = await inOrg(app, email.org_id, async (tx) => {
+        if (host.sendingBlocked && await host.sendingBlocked(tx, email.org_id)) return false
         const row = await tx
           .updateTable('marketing_email')
           .set({ status: 'sending', started_at: now, updated_at: now })
@@ -267,10 +271,11 @@ async function sendDue(admin: MarketingDb, app: MarketingDb, host: MarketingHost
         result.refused++
         log('refused an email whose recipients are not all the site\'s own', { emailId, orgId, ...problem })
       }
+      if (host.sendingBlocked && await inOrg(app, orgId, tx => host.sendingBlocked!(tx, orgId))) continue
       const gate = await inOrg(app, orgId, tx => checkOrgGate(host, tx, orgId, now))
       if (gate.paused) {
         result.paused += gate.paused
-        log('paused an org\'s marketing for its complaint rate', { orgId, rate: gate.rate })
+        log(`paused an org's marketing for its ${gate.reason}`, { orgId, rate: gate.rate })
         continue
       }
       let budget = Math.min(gate.budget, remaining)
@@ -343,23 +348,42 @@ async function failEmail(tx: MarketingTx, emailId: string, reason: string, now: 
   await recount(tx, emailId)
 }
 
-async function checkOrgGate(host: MarketingHost, tx: MarketingTx, orgId: string, now: Date): Promise<{ budget: number, paused: number, rate?: number }> {
+async function checkOrgGate(host: MarketingHost, tx: MarketingTx, orgId: string, now: Date): Promise<{ budget: number, paused: number, rate?: number, reason?: AutoPauseReason }> {
   const since = new Date(now.getTime() - COMPLAINT_WINDOW_DAYS * 86_400_000)
   const complaints = await host.complaintCount(tx, orgId, since)
   if (complaints > 0) {
-    const sent = await countSent(tx, since)
-    const rate = complaints / Math.max(sent, COMPLAINT_MIN_VOLUME)
-    if (rate >= (host.complaintPauseRate ?? COMPLAINT_PAUSE_RATE)) {
-      const paused = await tx
-        .updateTable('marketing_email')
-        .set({ status: 'paused', paused_reason: 'complaint_rate', updated_at: now })
-        .where('status', '=', 'sending')
-        .executeTakeFirst()
-      return { budget: 0, paused: Number(paused.numUpdatedRows), rate }
-    }
+    const rate = complaints / Math.max(await countSent(tx, since), COMPLAINT_MIN_VOLUME)
+    if (rate >= (host.complaintPauseRate ?? COMPLAINT_PAUSE_RATE)) return await autoPause(host, tx, orgId, 'complaint_rate', rate, now)
   }
+  const unsub = await unsubscribeRate(tx, since)
+  if (unsub !== null && unsub >= (host.unsubscribePauseRate ?? UNSUBSCRIBE_PAUSE_RATE)) return await autoPause(host, tx, orgId, 'unsubscribe_rate', unsub, now)
   const lastMinute = await countSent(tx, new Date(now.getTime() - 60_000))
   return { budget: Math.max(0, host.throttlePerMinute(orgId) - lastMinute), paused: 0 }
+}
+
+// Pauses the org's sending emails; the host hears about it only when this
+// pass paused something, so a rate that stays high doesn't alert every pass.
+async function autoPause(host: MarketingHost, tx: MarketingTx, orgId: string, reason: AutoPauseReason, rate: number, now: Date) {
+  const res = await tx
+    .updateTable('marketing_email')
+    .set({ status: 'paused', paused_reason: reason, updated_at: now })
+    .where('status', '=', 'sending')
+    .executeTakeFirst()
+  const paused = Number(res.numUpdatedRows)
+  if (paused && host.onAutoPause) await host.onAutoPause(tx, orgId, { reason, rate, emails: paused })
+  return { budget: 0, paused, rate, reason }
+}
+
+// Unsubscribes per send for the emails the org started since `since`, or null
+// while they have reached fewer than UNSUBSCRIBE_MIN_VOLUME people.
+async function unsubscribeRate(tx: MarketingTx, since: Date): Promise<number | null> {
+  const row = await tx
+    .selectFrom('marketing_email')
+    .select(eb => [eb.fn.sum<string>('sent').as('sent'), eb.fn.sum<string>('unsubscribes').as('unsubscribes')])
+    .where('started_at', '>', since)
+    .executeTakeFirstOrThrow()
+  const sent = Number(row.sent ?? 0)
+  return sent < UNSUBSCRIBE_MIN_VOLUME ? null : Number(row.unsubscribes ?? 0) / sent
 }
 
 async function countSent(tx: MarketingTx, since: Date): Promise<number> {

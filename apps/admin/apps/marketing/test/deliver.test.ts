@@ -137,6 +137,41 @@ describe('single-site send', () => {
     expect(await emailRow(env, site.orgId, emailId)).toMatchObject({ status: 'paused', paused_reason: 'complaint_rate' })
   })
 
+  it('pauses a site\'s sends when its unsubscribe rate is too high, and tells the host once', async () => {
+    const site = await createSite(env)
+    await addPerson(env, site)
+    const earlier = await createEmail(env, site.orgId, { status: 'draft' })
+    await withOrg(env.app, site.orgId, tx => tx.updateTable('marketing_email')
+      .set({ status: 'sent', started_at: new Date(Date.now() - 86_400_000), sent: 200, unsubscribes: 8 })
+      .where('id', '=', earlier).execute())
+    const emailId = await createEmail(env, site.orgId)
+    const pauses: { reason: string, emails: number }[] = []
+    const host = captureHost({
+      onAutoPause: async (_tx, _orgId, info) => {
+        pauses.push(info)
+      }
+    })
+    await run(host)
+    await run(host)
+    expect(host.mails).toHaveLength(0)
+    expect(await emailRow(env, site.orgId, emailId)).toMatchObject({ status: 'paused', paused_reason: 'unsubscribe_rate' })
+    expect(pauses).toEqual([expect.objectContaining({ reason: 'unsubscribe_rate', emails: 1 })])
+  })
+
+  it('leaves a blocked site\'s email scheduled and sends nothing until it is unblocked', async () => {
+    const site = await createSite(env)
+    await addPerson(env, site)
+    const emailId = await createEmail(env, site.orgId)
+    let blocked: string | null = 'Paused by the operator.'
+    const host = captureHost({ sendingBlocked: async () => blocked })
+    await run(host)
+    expect(host.mails).toHaveLength(0)
+    expect((await emailRow(env, site.orgId, emailId)).status).toBe('scheduled')
+    blocked = null
+    await run(host)
+    expect(host.mails).toHaveLength(1)
+  })
+
   it('stops sending when the email is cancelled', async () => {
     const site = await createSite(env)
     await addPerson(env, site)

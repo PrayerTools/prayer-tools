@@ -433,6 +433,9 @@ export interface PtSiteTable {
   published_at: NullableTimestamp
   archived_at: NullableTimestamp
   anonymized_at: NullableTimestamp
+  // Set while an operator has paused the site's marketing email.
+  email_paused_at: NullableTimestamp
+  email_paused_by: string | null
   created_at: Timestamp
   updated_at: Timestamp
 }

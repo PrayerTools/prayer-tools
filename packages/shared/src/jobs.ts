@@ -15,6 +15,7 @@ export type JobType =
   | 'export'
   | 'push_announcement'
   | 'help_request_alert'
+  | 'marketing_pause_alert'
   | 'go_crm'
   | 'revoke_oauth_consents'
 

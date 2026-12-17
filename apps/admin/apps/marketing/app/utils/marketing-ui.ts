@@ -27,7 +27,8 @@ export const MARKETING_SKIP_REASONS: Record<string, string> = {
 
 export const MARKETING_PAUSE_REASONS: Record<string, string> = {
   manual: 'Paused by a team member.',
-  complaint_rate: 'Paused automatically: too many recipients marked this site\'s email as spam this week. It stays paused until the complaint rate drops.'
+  complaint_rate: 'Paused automatically: too many recipients marked this site\'s email as spam this week. It stays paused until the complaint rate drops.',
+  unsubscribe_rate: 'Paused automatically: an unusually large share of recipients unsubscribed this week. It stays paused until the unsubscribe rate drops.'
 }
 
 export const MARKETING_FAILED_REASONS: Record<string, string> = {

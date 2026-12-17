@@ -1,6 +1,6 @@
 // What the composer needs for the active site: languages, placeholders, the
-// pages' wording, whether the user may send and whether the org can be part of
-// a send to several orgs.
+// pages' wording, whether the user may send, why the org can't send right now
+// (if it can't) and whether the org can be part of a send to several orgs.
 export default defineMarketingHandler('marketing.access', async (_event, tx, ctx) => {
   const host = marketingHost()
   const mtx = marketingTx(tx)
@@ -17,6 +17,7 @@ export default defineMarketingHandler('marketing.access', async (_event, tx, ctx
       audienceNote: copy.audienceNote ?? 'Only people who opted in are counted and emailed. Addresses that bounced or complained anywhere are left out.'
     },
     canSend: ctx.perms.has('marketing.send' as never),
+    blocked: host.sendingBlocked ? await host.sendingBlocked(mtx, ctx.orgId) : null,
     multiOrg: host.multiOrgSends ? await host.multiOrgSends(mtx, ctx.orgId) : true
   }
 })

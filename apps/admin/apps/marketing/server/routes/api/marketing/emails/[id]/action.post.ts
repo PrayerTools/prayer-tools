@@ -1,6 +1,6 @@
 import { cancelEmail, pauseEmail, resumeEmail } from '../../../../../../lib/deliver'
 
-export default defineMarketingHandler('marketing.send', async (event, tx) => {
+export default defineMarketingHandler('marketing.send', async (event, tx, ctx) => {
   const id = getRouterParam(event, 'id')
   if (!marketingIsUuid(id)) marketingNotFound()
   const { action } = await marketingBody<{ action?: string }>(event)
@@ -8,8 +8,10 @@ export default defineMarketingHandler('marketing.send', async (event, tx) => {
   let ok = false
   if (action === 'cancel') ok = await cancelEmail(mtx, id)
   else if (action === 'pause') ok = await pauseEmail(mtx, id)
-  else if (action === 'resume') ok = await resumeEmail(mtx, id)
-  else if (action === 'unschedule') {
+  else if (action === 'resume') {
+    await marketingRequireNotBlocked(tx, ctx.orgId)
+    ok = await resumeEmail(mtx, id)
+  } else if (action === 'unschedule') {
     const res = await tx
       .updateTable('marketing_email')
       .set({ status: 'draft', scheduled_at: null, updated_at: new Date() })

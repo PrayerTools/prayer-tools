@@ -17,6 +17,7 @@ import { toIsoDate } from './dates'
 import { campaignStatus, pickCurrentCampaign } from './setup'
 import { loadCampaigns } from './campaigns'
 import { countedRequests } from './notify-requests'
+import { enqueue } from './jobs'
 import { PT_LIBRARY_APP } from './site'
 import { tiptapToHtml, tiptapToText } from './tiptap'
 import { blocksToDoc, BLOCKS_FORMAT_HELP, docToBlocks, type ContentBlock } from './content-blocks'
@@ -389,6 +390,16 @@ export const ptMarketingHost = {
 
   throttlePerMinute(_orgId: string): number {
     return Number(process.env.MARKETING_THROTTLE_PER_MINUTE) || 300
+  },
+
+  // A site an operator paused can't send; the staff org has no site row.
+  async sendingBlocked(tx: Tx, orgId: string): Promise<string | null> {
+    const site = await tx.selectFrom('pt_site').select('email_paused_at').where('org_id', '=', orgId).executeTakeFirst()
+    return site?.email_paused_at ? 'Prayer.Tools has paused email from this site while it takes a look, and will be in touch.' : null
+  },
+
+  async onAutoPause(tx: Tx, orgId: string, info: { reason: string, rate: number, emails: number }): Promise<void> {
+    await enqueue(tx, 'marketing_pause_alert', { reason: info.reason, rate: info.rate, emails: info.emails }, { orgId })
   }
 }
 
@@ -410,6 +421,8 @@ export const ptOrgMarketingOptions = {
   send: ptMarketingHost.send,
   complaintCount: ptMarketingHost.complaintCount,
   throttlePerMinute: ptMarketingHost.throttlePerMinute,
+  sendingBlocked: ptMarketingHost.sendingBlocked,
+  onAutoPause: ptMarketingHost.onAutoPause,
   mcpContent: ptMarketingHost.mcpContent,
   optOutPurposes: ptMarketingHost.optOutPurposes,
 

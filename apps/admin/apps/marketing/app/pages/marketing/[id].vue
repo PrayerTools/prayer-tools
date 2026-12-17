@@ -4,7 +4,7 @@ import { MARKETING_FAILED_REASONS, MARKETING_PAUSE_REASONS, MARKETING_SKIP_REASO
 
 definePageMeta({ middleware: 'auth' })
 
-interface Meta { site: { id: string, slug: string, name: string }, languages: MarketingLanguage[], defaultLanguage: string, variables: MarketingVariable[], copy: { audienceNote: string }, canSend: boolean }
+interface Meta { site: { id: string, slug: string, name: string }, languages: MarketingLanguage[], defaultLanguage: string, variables: MarketingVariable[], copy: { audienceNote: string }, canSend: boolean, blocked: string | null }
 interface Email {
   id: string
   parent_id: string | null
@@ -250,6 +250,15 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
         size="lg"
       />
     </div>
+
+    <UAlert
+      v-if="meta?.blocked"
+      color="warning"
+      variant="soft"
+      icon="i-lucide-octagon-pause"
+      title="Email from this site is paused"
+      :description="meta.blocked"
+    />
 
     <UAlert
       v-if="error"

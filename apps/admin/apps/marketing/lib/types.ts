@@ -15,7 +15,8 @@ export const DELIVERY_STATUSES = ['pending', 'sent', 'skipped', 'failed'] as con
 export type DeliveryStatus = typeof DELIVERY_STATUSES[number]
 
 export type SkipReason = 'no_consent' | 'suppressed' | 'cancelled' | 'no_address' | 'recipient_check'
-export type PauseReason = 'manual' | 'complaint_rate'
+export type PauseReason = 'manual' | 'complaint_rate' | 'unsubscribe_rate'
+export type AutoPauseReason = Exclude<PauseReason, 'manual'>
 // The worker refused the send: more deliveries than the site has email
 // addresses, or a delivery to another site's address.
 export type FailedReason = 'recipient_check'
@@ -325,6 +326,13 @@ export interface MarketingHost {
   throttlePerMinute(orgId: string): number
   // Complaint rate that pauses an org's sends; defaults to COMPLAINT_PAUSE_RATE.
   complaintPauseRate?: number
+  // Unsubscribe rate that pauses an org's sends; defaults to UNSUBSCRIBE_PAUSE_RATE.
+  unsubscribePauseRate?: number
+  // Why the org may not send right now (shown to its team), or null. A blocked
+  // org's scheduled emails wait and its queued deliveries are held.
+  sendingBlocked?(tx: HostTx, orgId: string): Promise<string | null>
+  // Called once when the layer pauses an org's sending emails on its own.
+  onAutoPause?(tx: HostTx, orgId: string, info: { reason: AutoPauseReason, rate: number, emails: number }): Promise<void>
 
   // The email body format AI clients write through the MCP tools: `help`
   // describes it, `toDoc` converts it (throwing an Error that says what is

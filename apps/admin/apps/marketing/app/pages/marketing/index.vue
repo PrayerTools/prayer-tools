@@ -26,7 +26,7 @@ const moreItems = [
 ]
 
 const emails = ref<Row[]>([])
-const meta = ref<{ site: { name: string }, copy: { title: string, intro: string }, canSend: boolean, multiOrg: boolean } | null>(null)
+const meta = ref<{ site: { name: string }, copy: { title: string, intro: string }, canSend: boolean, multiOrg: boolean, blocked: string | null } | null>(null)
 const loading = ref(true)
 const error = ref('')
 
@@ -35,7 +35,7 @@ async function load() {
   try {
     const [list, m] = await Promise.all([
       $fetch<{ emails: Row[] }>('/api/marketing/emails'),
-      $fetch<{ site: { name: string }, copy: { title: string, intro: string }, canSend: boolean, multiOrg: boolean }>('/api/marketing/meta')
+      $fetch<{ site: { name: string }, copy: { title: string, intro: string }, canSend: boolean, multiOrg: boolean, blocked: string | null }>('/api/marketing/meta')
     ])
     emails.value = list.emails
     meta.value = m
@@ -88,6 +88,15 @@ function when(e: Row): string {
         </UDropdownMenu>
       </div>
     </div>
+
+    <UAlert
+      v-if="meta?.blocked"
+      color="warning"
+      variant="soft"
+      icon="i-lucide-octagon-pause"
+      title="Email from this site is paused"
+      :description="meta.blocked"
+    />
 
     <UAlert
       v-if="error"
