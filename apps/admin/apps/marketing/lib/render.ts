@@ -86,6 +86,17 @@ export interface RenderedEmail {
   text: string
 }
 
+// Sends the body's web links through the host's click counter, in order
+// (`index`). Links in the footer the host wraps around the body stay as they are.
+export function trackLinks(html: string, track: (index: number, url: string) => string | null): string {
+  let index = 0
+  return html.replace(/href="(https?:\/\/[^"]+)"/g, (m, raw: string) => {
+    const url = raw.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, '\'').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    const tracked = track(index++, url)
+    return tracked ? `href="${escapeHtml(tracked)}"` : m
+  })
+}
+
 export async function renderEmail(
   host: MarketingHost,
   tx: MarketingTx,
@@ -93,7 +104,7 @@ export async function renderEmail(
   email: { versions: EmailVersions, source_language: string },
   wantedLang: string,
   recipient: MarketingRecipient | null,
-  opts: { unsubscribeUrl: string | null, test: boolean, vars?: Record<string, string>, purpose?: string | null }
+  opts: { unsubscribeUrl: string | null, test: boolean, vars?: Record<string, string>, purpose?: string | null, track?: { emailId: string, deliveryId: string } }
 ): Promise<RenderedEmail> {
   const lang = pickLanguage(email.versions, email.source_language, wantedLang)
   const v = email.versions[lang] ?? email.versions[email.source_language]!
@@ -101,6 +112,8 @@ export async function renderEmail(
   const subject = fillVars(v.subject, vars)
   const preheader = fillVars(v.preheader ?? '', vars)
   const body = await renderWithBlocks(v.content, vars, doc => host.renderContent(tx, orgId, doc, { lang, vars }))
+  const track = opts.track
+  if (track && host.trackLink) body.html = trackLinks(body.html, (index, url) => host.trackLink!({ orgId, emailId: track.emailId, deliveryId: track.deliveryId, index, url }))
   const wrapped = await host.wrap(tx, orgId, lang, { html: preheaderHtml(preheader) + body.html, text: body.text }, { unsubscribeUrl: opts.unsubscribeUrl, test: opts.test, purpose: opts.purpose ?? null })
   return { lang, subject, preheader, html: wrapped.html, text: wrapped.text }
 }

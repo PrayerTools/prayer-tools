@@ -1,12 +1,13 @@
 // Data retention: per-org anonymization (12 months unsubscribed or archived), idle app devices,
 // unused accounts, and platform-wide expiry of raw analytics, old session partitions, the email
-// log, account codes and expired sign-ins on the admin connection.
+// log, account codes, expired sign-ins and old email clicks on the admin connection.
 import { sql } from 'kysely'
 import { forEachOrg } from '@prayertools/shared/db/scope'
 import { sumFinishedDays } from '@prayertools/shared/prayer-stats'
 import { anonymizeSubscription } from '@prayertools/shared/subscriptions'
 import { accountInUse, deleteAccountIfUnused } from '@prayertools/shared/accounts'
 import { NOTIFY_CONFIRM_DAYS } from '@prayertools/shared/notify-requests'
+import { CLICK_RETENTION_DAYS } from '@prayertools/shared/marketing-clicks'
 import type { WorkerContext } from '../context'
 import type { Logger } from '../log'
 import { DAY, groupBy } from '../util'
@@ -193,6 +194,13 @@ export async function purgeEmailLog(ctx: WorkerContext): Promise<number> {
   `.execute(ctx.admin)).numAffectedRows ?? 0))
 }
 
+export async function purgeMarketingClicks(ctx: WorkerContext): Promise<number> {
+  const cutoff = new Date(ctx.now().getTime() - CLICK_RETENTION_DAYS * DAY)
+  return await deleteInBatches(ctx, async () => Number((await sql`
+    DELETE FROM marketing_click WHERE id IN (SELECT id FROM marketing_click WHERE clicked_at < ${cutoff}::timestamptz LIMIT ${BATCH})
+  `.execute(ctx.admin)).numAffectedRows ?? 0))
+}
+
 export async function purgeAuthCodes(ctx: WorkerContext): Promise<{ codes: number, sessions: number }> {
   const now = ctx.now()
   const codes = await ctx.admin.deleteFrom('pt_auth_code').where('expires_at', '<', new Date(now.getTime() - DAY)).executeTakeFirst()
@@ -224,6 +232,7 @@ export async function runRetention(ctx: WorkerContext, log: Logger): Promise<Rec
   const codes = await purgeAuthCodes(ctx)
   const requests = await purgeSignupRequests(ctx)
   const notifyRequests = await purgeNotifyRequests(ctx)
+  const clicks = await purgeMarketingClicks(ctx)
   return {
     anonymized_unsubscribed: unsubscribed,
     anonymized_archived: archived,
@@ -237,6 +246,7 @@ export async function runRetention(ctx: WorkerContext, log: Logger): Promise<Rec
     auth_codes_deleted: codes.codes,
     sessions_deleted: codes.sessions,
     signup_requests_deleted: requests,
-    notify_requests_deleted: notifyRequests
+    notify_requests_deleted: notifyRequests,
+    email_clicks_deleted: clicks
   }
 }

@@ -20,6 +20,7 @@ import { countedRequests } from './notify-requests'
 import { enqueue } from './jobs'
 import { siteConditions, siteContactMembers, staffConditions } from './marketing-conditions'
 import { SITE_TEMPLATES, STAFF_TEMPLATES } from './marketing-templates'
+import { clickUrl } from './marketing-clicks'
 import { PT_LIBRARY_APP } from './site'
 import { tiptapToHtml, tiptapToText } from './tiptap'
 import { blocksToDoc, BLOCKS_FORMAT_HELP, docToBlocks, type ContentBlock } from './content-blocks'
@@ -404,6 +405,10 @@ export const ptMarketingHost = {
     return Number(process.env.MARKETING_THROTTLE_PER_MINUTE) || 300
   },
 
+  trackLink(link: { orgId: string, emailId: string, deliveryId: string, index: number, url: string }): string {
+    return clickUrl({ o: link.orgId, e: link.emailId, d: link.deliveryId, i: link.index, u: link.url })
+  },
+
   // A site an operator paused can't send; the staff org has no site row.
   async sendingBlocked(tx: Tx, orgId: string): Promise<string | null> {
     const site = await tx.selectFrom('pt_site').select('email_paused_at').where('org_id', '=', orgId).executeTakeFirst()
@@ -441,6 +446,7 @@ export const ptOrgMarketingOptions = {
   throttlePerMinute: ptMarketingHost.throttlePerMinute,
   sendingBlocked: ptMarketingHost.sendingBlocked,
   onAutoPause: ptMarketingHost.onAutoPause,
+  trackLink: ptMarketingHost.trackLink,
   conditions: staffConditions,
   async editorFor() {
     return 'builder' as const

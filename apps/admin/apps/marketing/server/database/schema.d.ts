@@ -7,6 +7,7 @@ declare global {
   interface NuxtinatorDatabaseTables {
     marketing_email: MarketingTables['marketing_email']
     marketing_list: MarketingTables['marketing_list']
+    marketing_click: MarketingTables['marketing_click']
     marketing_delivery: MarketingTables['marketing_delivery']
     marketing_parent: MarketingTables['marketing_parent']
     marketing_parent_recipient: MarketingTables['marketing_parent_recipient']

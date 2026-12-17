@@ -444,7 +444,7 @@ async function claimBatch(host: MarketingHost, tx: MarketingTx, orgId: string, e
     const token = signToken({ o: orgId, d: r.id }, secret)
     const urls = unsubscribeUrls(base, token)
     const recipient = { contactId: r.contact_id, channelId: r.channel_id, address: r.address!, language: r.language, firstName: r.first_name }
-    const rendered = await renderEmail(host, tx, orgId, email, r.language, recipient, { unsubscribeUrl: urls.page, test: false, purpose: r.purpose })
+    const rendered = await renderEmail(host, tx, orgId, email, r.language, recipient, { unsubscribeUrl: urls.page, test: false, purpose: r.purpose, track: { emailId, deliveryId: r.id } })
     items.push({
       id: r.id,
       attempts: r.attempts,

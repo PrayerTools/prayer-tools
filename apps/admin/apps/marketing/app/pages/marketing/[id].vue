@@ -36,6 +36,7 @@ const meta = ref<Meta | null>(null)
 const email = ref<Email | null>(null)
 const pending = ref(0)
 const skipReasons = ref<Record<string, number>>({})
+const links = ref<{ url: string, people: number, clicks: number }[]>([])
 const draft = ref<MarketingDraft>({ versions: {}, source_language: 'en', audiences: [], lists: [] })
 const savedLists = ref<SavedList[]>([])
 const conditionDefs = ref<MarketingConditionDef[]>([])
@@ -84,11 +85,12 @@ const editable = computed(() => isDraft.value && !!meta.value?.canSend)
 
 async function loadEmail() {
   if (id.value === 'new') return
-  const res = await $fetch<{ email: Email, pending: number, skipReasons: Record<string, number> }>(`/api/marketing/emails/${id.value}`)
+  const res = await $fetch<{ email: Email, pending: number, skipReasons: Record<string, number>, links?: { url: string, people: number, clicks: number }[] }>(`/api/marketing/emails/${id.value}`)
   const firstLoad = !email.value
   email.value = res.email
   pending.value = res.pending
   skipReasons.value = res.skipReasons
+  links.value = res.links ?? []
   if (res.email.status === 'draft' || firstLoad) {
     draft.value = { versions: res.email.versions, source_language: res.email.source_language, audiences: res.email.audiences, lists: res.email.lists ?? [] }
   }
@@ -343,6 +345,21 @@ const testersFn = async () => (await $fetch<{ testers: { id: string, name: strin
         <span v-else-if="email.started_at">Started {{ marketingDate(email.started_at) }}<span v-if="email.finished_at">, finished {{ marketingDate(email.finished_at) }}</span>.</span>
       </p>
       <MarketingStats :stats="{ ...email, pending }" />
+      <UCard v-if="links.length">
+        <template #header>
+          <span class="font-medium">Links clicked <InfoTip text="People who clicked each link, and clicks in all. Clicks within seconds of delivery are left out: those are usually mail scanners, not people." /></span>
+        </template>
+        <ul class="space-y-1 text-sm">
+          <li
+            v-for="l in links"
+            :key="l.url"
+            class="flex items-center justify-between gap-3"
+          >
+            <span class="min-w-0 truncate">{{ l.url }}</span>
+            <span class="shrink-0 tabular-nums text-(--ui-text-muted)">{{ l.people.toLocaleString() }} {{ l.people === 1 ? 'person' : 'people' }} · {{ l.clicks.toLocaleString() }} {{ l.clicks === 1 ? 'click' : 'clicks' }}</span>
+          </li>
+        </ul>
+      </UCard>
       <div
         v-if="Object.keys(skipReasons).length"
         class="text-sm space-y-1"

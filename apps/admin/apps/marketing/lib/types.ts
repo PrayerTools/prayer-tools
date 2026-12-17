@@ -187,7 +187,18 @@ export interface MarketingListTable {
   updated_at: Generated<Date>
 }
 
+export interface MarketingClickTable {
+  id: Generated<string>
+  org_id: Generated<string>
+  email_id: string
+  delivery_id: string
+  link_index: number
+  url: string
+  clicked_at: Generated<Date>
+}
+
 export interface MarketingTables {
+  marketing_click: MarketingClickTable
   marketing_list: MarketingListTable
   marketing_email: MarketingEmailTable
   marketing_delivery: MarketingDeliveryTable
@@ -404,6 +415,10 @@ export interface MarketingHost {
   listName?(tx: HostTx, orgId: string, purpose: string): Promise<string | null>
 
   send(mail: MarketingMail): Promise<MarketingSendResult>
+
+  // The address a link in a sent email's body goes through so its clicks are
+  // counted; null (or no hook) leaves links as they are.
+  trackLink?(link: { orgId: string, emailId: string, deliveryId: string, index: number, url: string }): string | null
 
   // Marketing complaints recorded for the org since `since`.
   complaintCount(tx: HostTx, orgId: string, since: Date): Promise<number>

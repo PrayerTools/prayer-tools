@@ -40,6 +40,13 @@ async function layerConditions(host: MarketingHost, tx: HostTx, orgId: string): 
     .orderBy('normalized_value')
     .limit(500)
     .execute()
+  const sentEmails: { id: string, subject: string | null }[] = await tx
+    .selectFrom('marketing_email')
+    .select(['id', sql<string>`versions -> source_language ->> 'subject'`.as('subject')])
+    .where('status', 'in', ['sending', 'paused', 'sent'])
+    .orderBy('started_at', 'desc')
+    .limit(50)
+    .execute()
   const roles: { role: string }[] = (await sql<{ role: string }>`
     SELECT DISTINCT unnest(roles) AS role FROM memberships WHERE org_id = ${orgId} ORDER BY 1
   `.execute(tx)).rows
@@ -102,6 +109,24 @@ async function layerConditions(host: MarketingHost, tx: HostTx, orgId: string): 
         if (!role) return []
         const rows = await sql<{ id: string }>`SELECT user_id AS id FROM memberships WHERE org_id = ${orgId} AND ${role} = ANY(roles)`.execute(tx)
         return rows.rows.map(r => r.id)
+      }
+    },
+    {
+      key: 'clicked',
+      label: 'clicked a link in {email}',
+      params: [{ key: 'email', label: 'Email', type: 'choice', options: sentEmails.map(e => ({ value: e.id, label: e.subject || 'Untitled email' })) }],
+      returns: 'contacts',
+      async resolve(tx, _orgId, params) {
+        const email = text(params, 'email')
+        if (!/^[0-9a-f-]{36}$/i.test(email)) return []
+        const rows: { id: string | null }[] = await tx
+          .selectFrom('marketing_click as c')
+          .innerJoin('marketing_delivery as d', 'd.id', 'c.delivery_id')
+          .select('d.contact_id as id')
+          .distinct()
+          .where('c.email_id', '=', email)
+          .execute()
+        return rows.map(r => r.id).filter((id): id is string => !!id)
       }
     },
     {

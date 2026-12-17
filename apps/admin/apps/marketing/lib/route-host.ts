@@ -35,6 +35,7 @@ export function routeMarketingHost({ shared, pick }: RouteHostOptions): Marketin
     optOutPurposes: shared.optOutPurposes,
     withdrawConsent: (tx, channelId, purpose, capture) => shared.withdrawConsent(tx, channelId, purpose, capture),
     send: mail => shared.send(mail),
+    trackLink: shared.trackLink ? link => shared.trackLink!(link) : undefined,
     throttlePerMinute: orgId => shared.throttlePerMinute(orgId),
 
     listAudiences: async (tx, orgId) => (await hostFor(tx, orgId)).listAudiences(tx, orgId),

@@ -9,6 +9,8 @@ import { loadCampaigns } from '@prayertools/shared/campaigns'
 import { previewKeyMatches } from '@prayertools/shared/links'
 import { siteUrlFor } from '@prayertools/shared/site'
 import { useDb } from '../utils/db'
+import { followClick } from '../utils/click'
+import { CLICK_PATH } from '@prayertools/shared/marketing-clicks'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, limit, requestHost, setCache } from '../utils/request'
 import { buildSiteContext, resolveSiteCached } from '../utils/site-context'
 import { PREVIEW_COOKIE, previewCookieMatches, setPreviewCookie } from '../utils/cookies'
@@ -73,6 +75,7 @@ export default defineEventHandler(async (event) => {
 
   if (kind.kind === 'go') {
     if (pathname.startsWith('/.well-known/') || pathname === '/robots.txt') return
+    if (pathname.startsWith(CLICK_PATH)) return await followClick(event, pathname.slice(CLICK_PATH.length))
     const segs = pathname.split('/').filter(Boolean)
     if (!segs.length) return sendRedirect(event, marketingUrl(), 302)
     const slug = segs[0]!.toLowerCase()
