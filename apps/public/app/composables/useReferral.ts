@@ -18,6 +18,14 @@ export function useReferral() {
   return code
 }
 
+export function storedReferral(orgId: string): string | null {
+  try {
+    return localStorage.getItem(`pt_ref:${orgId}`)
+  } catch {
+    return null
+  }
+}
+
 export function rememberReferral(orgId: string, code: string): void {
   try {
     localStorage.setItem(`pt_ref:${orgId}`, code)

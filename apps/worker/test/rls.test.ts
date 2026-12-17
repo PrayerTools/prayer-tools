@@ -13,11 +13,11 @@ import { addCommitment, cleanup, closeEnv, createCampaign, createSite, createSub
 import { DAY } from '../src/util'
 
 // Tables the admin (BYPASSRLS) connection may write: global tables, the
-// reminder claim stamp, and platform-wide expiry of raw analytics.
+// reminder and email series claim stamps, and platform-wide expiry of raw analytics.
 const ADMIN_WRITABLE = new Set([
   'pt_job', 'pt_site_domain', 'users', 'pt_auth_code', 'pt_account_session', 'pt_user_device',
   'pt_event', 'pt_stat_visitor_day', 'pt_commitment', 'pt_email_log', 'pt_signup_request', 'pt_notify_request',
-  'pt_worker_lease'
+  'pt_worker_lease', 'pt_series_enrollment'
 ])
 
 const queries: string[] = []
@@ -73,6 +73,8 @@ describe('connections', () => {
     // The only admin write to pt_commitment is the claim stamp.
     const commitmentWrites = queries.filter(q => writesIn(q).includes('pt_commitment'))
     expect(commitmentWrites.every(q => /SET claimed_at = \$\d+::timestamptz\s+FROM due/.test(q))).toBe(true)
+    const seriesWrites = queries.filter(q => writesIn(q).includes('pt_series_enrollment'))
+    expect(seriesWrites.every(q => /SET claimed_at = \$\d+::timestamptz\s+FROM due/.test(q))).toBe(true)
   })
 })
 

@@ -258,7 +258,8 @@
     "platform_news": "Prayer.Tools의 소식과 GospelAmbition.org로부터 가끔 연락을 받습니다.",
     "prayer_tools_news": "Prayer.Tools 소식",
     "go_news": "GospelAmbition.org로부터의 가끔 연락",
-    "champion_updates": "캠페인 리더를 위한 소식 받기"
+    "champion_updates": "캠페인 리더를 위한 소식 받기",
+    "champion_series": "캠페인 설정을 돕는 이메일 받기"
   },
   "stats": {
     "title": "지금까지의 기도",
@@ -398,6 +399,12 @@
     "body": "{campaign} 기도를 중단하고 알림을 끄시겠어요? {site}의 다른 캠페인은 계속됩니다.",
     "confirm": "{campaign} 알림 중단"
   },
+  "series_stop": {
+    "title": "이 이메일 중단",
+    "body": "{site}에서 함께 기도하는 방법에 관한 짧은 이메일 시리즈를 중단하시겠어요? 기도 알림은 계속됩니다.",
+    "champion_body": "기도 캠페인 설정을 돕는 이메일을 중단하시겠어요? Prayer.Tools의 다른 소식은 영향을 받지 않습니다.",
+    "confirm": "이 이메일 중단"
+  },
   "restart": {
     "title": "알림 다시 받기",
     "body": "{site}의 기도 알림을 다시 받으시겠어요?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "모든 Prayer.Tools 캠페인에서 수신 거부되었습니다. 이제 기도 알림을 받지 않습니다.",
     "unsubscribed_all_emails": "모든 Prayer.Tools 캠페인과 마케팅 이메일에서 수신 거부되었습니다. 이제 알림이나 이메일을 받지 않습니다.",
     "left_campaign": "이 캠페인의 알림을 더 이상 받지 않습니다. {site}의 다른 기도 시간은 계속됩니다.",
+    "series_stopped": "이제 이 이메일을 받지 않습니다. 기도 알림은 계속됩니다.",
     "verify_invalid": "유효하지 않거나 만료된 확인 링크입니다. 다시 신청해 주세요.",
     "deleted": "데이터가 삭제되었습니다.",
     "not_found": "찾으시는 내용을 찾을 수 없습니다.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "기도 데이터가 삭제되었습니다. 캠페인 팀에서 작성하신 기록이 이 계정을 참조하고 있어 계정은 유지됩니다.",
     "notice_stopped_reminders": "모든 기도 알림이 중단되었습니다.",
     "notice_stopped_all": "모든 기도 알림과 이메일이 중단되었습니다.",
+    "notice_series_stopped": "이제 캠페인 설정에 관한 이메일을 받지 않습니다.",
     "notice_link_sent": "이메일에서 링크를 확인하세요.",
     "notice_social_failed": "로그인하지 못했습니다. 다시 시도하시거나 이메일로 링크를 받으세요.",
     "notice_identity_link_sent": "{provider} 로그인을 마치려면 이메일을 확인하세요",

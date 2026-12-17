@@ -27,7 +27,11 @@ export const PURPOSE_GO_NEWS = 'go_news'
 export const PURPOSE_CHAMPION_UPDATES = 'champion_updates'
 // Mail to the staff org's admins. Opt-out: every admin gets it until they unsubscribe.
 export const PURPOSE_STAFF_UPDATES = 'staff_updates'
-export const OPT_OUT_PURPOSES = [PURPOSE_STAFF_UPDATES]
+// Email series (email/series.ts): an intercessor's, held by the site; a
+// champion's, held in the staff org. Opt-out: recorded only when stopped.
+export const PURPOSE_INTERCESSOR_SERIES = 'intercessor_series'
+export const PURPOSE_CHAMPION_SERIES = 'champion_series'
+export const OPT_OUT_PURPOSES = [PURPOSE_STAFF_UPDATES, PURPOSE_INTERCESSOR_SERIES, PURPOSE_CHAMPION_SERIES]
 export const CHAMPION_TAG = 'champion'
 export const customPurpose = (key: string) => `custom:${key}`
 

@@ -258,7 +258,8 @@
     "platform_news": "Receive news from Prayer.Tools and occasional communication from GospelAmbition.org",
     "prayer_tools_news": "News from Prayer.Tools",
     "go_news": "Occasional communication from GospelAmbition.org",
-    "champion_updates": "Send me updates for campaign leaders"
+    "champion_updates": "Send me updates for campaign leaders",
+    "champion_series": "Send me emails that help me set up my campaigns"
   },
   "stats": {
     "title": "Prayer so far",
@@ -398,6 +399,12 @@
     "body": "Stop praying with {campaign} and stop its reminders? Your other campaigns with {site} continue.",
     "confirm": "Stop reminders for {campaign}"
   },
+  "series_stop": {
+    "title": "Stop these emails",
+    "body": "Stop the short series of emails about praying with {site}? Your prayer reminders continue.",
+    "champion_body": "Stop the emails that help you set up your prayer campaigns? Other news from Prayer.Tools isn't affected.",
+    "confirm": "Stop these emails"
+  },
   "restart": {
     "title": "Start your reminders again",
     "body": "Start your prayer reminders from {site} again?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "You are unsubscribed from all Prayer.Tools campaigns. You will not receive any more prayer reminders from them.",
     "unsubscribed_all_emails": "You are unsubscribed from all Prayer.Tools campaigns and their marketing emails. You will not receive any more reminders or emails from them.",
     "left_campaign": "You will no longer get reminders for this campaign. Your other prayer times with {site} continue.",
+    "series_stopped": "You will no longer get these emails. Your prayer reminders continue.",
     "verify_invalid": "This confirmation link is not valid or has expired. Please sign up again.",
     "deleted": "Your data has been deleted.",
     "not_found": "We could not find what you were looking for.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "Your prayer data has been deleted. Your account stays because records you created on a campaign's team still refer to it.",
     "notice_stopped_reminders": "All your prayer reminders have stopped.",
     "notice_stopped_all": "All your prayer reminders and emails have stopped.",
+    "notice_series_stopped": "You will no longer get emails about setting up your campaigns.",
     "notice_link_sent": "Check your email for your link.",
     "notice_social_failed": "Signing in didn't work. Try again, or have a link emailed to you.",
     "notice_identity_link_sent": "Check your email to finish signing in with {provider}",

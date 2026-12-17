@@ -3,26 +3,19 @@
 // never resolves as a site.
 import { sql } from 'kysely'
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
+import { championSeriesState, setChampionSeries } from '@prayertools/shared/email/series-enroll'
 import { CHAMPION_TAG, normalizeEmail, PLATFORM_NEWS_WORDING_VERSION, PURPOSE_CHAMPION_UPDATES, PURPOSE_GO_NEWS, PURPOSE_PLATFORM_NEWS, setConsent, upsertContact, withdrawNewsForRemoval, type ConsentCapture } from '@prayertools/shared/crm'
 import { accountByEmail, linkContactToAccount, type Account } from '@prayertools/shared/accounts'
 import { GO_CRM_PURPOSE_LISTS, queueGoCrm } from '@prayertools/shared/go-crm'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
+import { ensureStaffOrg } from '@prayertools/shared/staff-org'
 import { useDb } from './db'
 
-export const STAFF_ORG_SLUG = 'staff'
 let staffId: string | null = null
 
 export async function staffOrgId(): Promise<string> {
-  if (staffId) return staffId
-  const db = useDb()
-  await db
-    .insertInto('orgs')
-    .values({ slug: STAFF_ORG_SLUG, name: 'Prayer.Tools', created_at: new Date(), updated_at: new Date() })
-    .onConflict(oc => oc.column('slug').doNothing())
-    .execute()
-  const row = await db.selectFrom('orgs').select('id').where('slug', '=', STAFF_ORG_SLUG).executeTakeFirstOrThrow()
-  staffId = row.id
-  return row.id
+  staffId ??= await ensureStaffOrg(useDb())
+  return staffId
 }
 
 export const NEWS_PURPOSES = [PURPOSE_PLATFORM_NEWS, PURPOSE_GO_NEWS] as const
@@ -135,4 +128,13 @@ export async function setChampionUpdates(userId: string, email: string | null, g
     for (const c of channels) await setConsent(tx, c.id, PURPOSE_CHAMPION_UPDATES, grant, { ...capture, wording: { key: 'consent.champion_updates' } })
     return channels.length > 0
   })
+}
+
+// Whether the account gets the champion email series; null when it never started one.
+export async function championSeriesGranted(userId: string, email: string | null): Promise<boolean | null> {
+  return await withOrg(useDb(), await staffOrgId(), tx => championSeriesState(tx, userId, email))
+}
+
+export async function setChampionSeriesFor(userId: string, email: string | null, grant: boolean, capture: Omit<ConsentCapture, 'wording'>): Promise<boolean> {
+  return await withOrg(useDb(), await staffOrgId(), tx => setChampionSeries(tx, userId, email, grant, capture))
 }
