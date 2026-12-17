@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
     .select([
       'o.id', 'o.slug', 'o.name', 'o.created_at', 'o.suspended_at', 's.status', 's.languages',
       sql<string[]>`coalesce((select array_agg(u.email) from memberships m join users u on u.id = m.user_id where m.org_id = o.id and 'admin' = any(m.roles)), '{}')`.as('owners'),
-      sql<number>`(select count(*)::int from pt_subscription p where p.org_id = o.id and p.status = 'active')`.as('active_subscriptions')
+      sql<number>`(select count(*)::int from pt_subscription p where p.org_id = o.id and p.status = 'active' and p.anonymized_at is null)`.as('active_subscriptions')
     ])
     .$if(!!q, qb => qb.where(eb => eb.or([eb('o.name', 'ilike', `%${q}%`), eb('o.slug', 'ilike', `%${q}%`)])))
     .orderBy('o.created_at', 'desc')

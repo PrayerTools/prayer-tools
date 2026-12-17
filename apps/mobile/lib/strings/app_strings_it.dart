@@ -1246,16 +1246,16 @@ class AppStringsIt extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Questo rimuove i tuoi momenti di preghiera, la tua cronologia di preghiera e i tuoi dati da ogni campagna, insieme al tuo account. Non può essere annullato.';
+      'Questo rimuove il tuo nome, la tua email e i tuoi promemoria da ogni campagna. Le preghiere che hai fatto contano ancora nei totali di ogni campagna, ma non sono più collegate a te. Non può essere annullato.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'I tuoi dati di preghiera verranno eliminati, ma il tuo account resta perché sei responsabile di $sites.';
+    return 'Il tuo account resta perché sei responsabile di $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'I tuoi dati di preghiera verranno eliminati, ma il tuo account resta perché lo usi anche per accedere all’app di amministrazione di Prayer.Tools.';
+      'Il tuo account resta perché lo usi anche per accedere all’app di amministrazione di Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1266,19 +1266,19 @@ class AppStringsIt extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'I tuoi dati di preghiera sono stati eliminati. Il tuo account resta perché sei un operatore di Prayer.Tools.';
+      'I tuoi dati sono stati eliminati. Il tuo account resta perché sei un operatore di Prayer.Tools.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'I tuoi dati di preghiera sono stati eliminati. Il tuo account resta perché fai parte del team di una campagna. Puoi eliminarlo dalla pagina del tuo account nell\'app di amministrazione.';
+      'I tuoi dati sono stati eliminati. Il tuo account resta perché fai parte del team di una campagna. Puoi eliminarlo dalla pagina del tuo account nell\'app di amministrazione.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'I tuoi dati di preghiera sono stati eliminati. Il tuo account resta perché lo usi per accedere all\'app di amministrazione con una password o con Apple. Puoi eliminarlo dalla pagina del tuo account nell\'app di amministrazione.';
+      'I tuoi dati sono stati eliminati. Il tuo account resta perché lo usi per accedere all\'app di amministrazione con una password o con Apple. Puoi eliminarlo dalla pagina del tuo account nell\'app di amministrazione.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'I tuoi dati di preghiera sono stati eliminati. Il tuo account resta perché i record che hai creato nel team di una campagna fanno ancora riferimento a esso.';
+      'I tuoi dati sono stati eliminati. Il tuo account resta perché i record che hai creato nel team di una campagna fanno ancora riferimento a esso.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

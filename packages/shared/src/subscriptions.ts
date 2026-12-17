@@ -242,7 +242,8 @@ export async function leaveCampaign(tx: Tx, subscriptionId: string, campaignId: 
     await tx
       .updateTable('pt_commitment')
       .set({
-        ends_on: todayIn(c.timezone, now),
+        // One that had already ended keeps its own last day.
+        ends_on: sql`LEAST(ends_on, ${todayIn(c.timezone, now)}::date)`,
         ...(c.kind === 'dates' ? { dates: sql`${past}::timestamptz[]` } : {}),
         left_at: now,
         next_reminder_utc: null,
@@ -577,19 +578,61 @@ export async function personData(tx: Tx, subscriptionId: string) {
   }
 }
 
-// Deletes the person's data on this site: subscription, commitments and the
-// CRM contact with its address. Consent proof events stay (the CRM keeps
-// them past erasure). An account left with nothing is removed by the
-// worker's retention sweep, which can see every site.
+// Deletes a CRM contact with its address. Consent proof events stay (the CRM
+// keeps them past erasure).
+async function deleteContact(tx: Tx, contactId: string): Promise<void> {
+  const channels = await tx.selectFrom('crm_contact_channels').select('channel_id').where('record_id', '=', contactId).execute()
+  await tx.deleteFrom('records_entries').where('id', '=', contactId).execute()
+  for (const ch of channels) await deleteChannelIfUnused(tx, ch.channel_id)
+}
+
+// Deletes a subscription outright, with its commitments, prayer totals and
+// contact. Only for signups nobody confirmed, which no campaign counts; a
+// person who asks for their data to go is detached instead.
 export async function deleteSubscriptionData(tx: Tx, subscriptionId: string): Promise<void> {
   const sub = await tx.selectFrom('pt_subscription').select(['contact_id']).where('id', '=', subscriptionId).executeTakeFirst()
   if (!sub) return
   await tx.deleteFrom('pt_subscription').where('id', '=', subscriptionId).execute()
-  if (sub.contact_id) {
-    const channels = await tx.selectFrom('crm_contact_channels').select('channel_id').where('record_id', '=', sub.contact_id).execute()
-    await tx.deleteFrom('records_entries').where('id', '=', sub.contact_id).execute()
-    for (const ch of channels) await deleteChannelIfUnused(tx, ch.channel_id)
-  }
+  if (sub.contact_id) await deleteContact(tx, sub.contact_id)
+}
+
+// "Delete my data" on this site: deletes what says who the person is and
+// keeps the prayer that happened. Their contact, emails, check-ins and link
+// to the account go; prayer sessions, prayer totals and prayer times stay on
+// a subscription that belongs to nobody, so the campaign's history doesn't
+// change. Their prayer times in running campaigns end today. An account left
+// with nothing is removed by the worker's retention sweep, which can see
+// every site.
+export async function detachSubscription(tx: Tx, subscriptionId: string, now: Date = new Date()): Promise<void> {
+  const sub = await tx.selectFrom('pt_subscription').select(['contact_id', 'user_id', 'delivery', 'verified_at', 'anonymized_at']).where('id', '=', subscriptionId).executeTakeFirst()
+  if (!sub || sub.anonymized_at) return
+  if (sub.delivery === 'email' && !sub.verified_at) return await deleteSubscriptionData(tx, subscriptionId)
+  const running = await tx
+    .selectFrom('pt_commitment as c')
+    .innerJoin('pt_campaign as k', 'k.id', 'c.campaign_id')
+    .select('c.campaign_id')
+    .distinct()
+    .where('c.subscription_id', '=', subscriptionId)
+    .where('k.ended_at', 'is', null)
+    .execute()
+  for (const c of running) await leaveCampaign(tx, subscriptionId, c.campaign_id, now)
+  await tx.updateTable('pt_prayer_session').set({ user_id: null })
+    .where(eb => eb.or([eb('subscription_id', '=', subscriptionId), ...(sub.user_id ? [eb('user_id', '=', sub.user_id)] : [])])).execute()
+  await tx.deleteFrom('pt_email_log').where('subscription_id', '=', subscriptionId).execute()
+  await tx.deleteFrom('pt_signup_request').where('subscription_id', '=', subscriptionId).execute()
+  await tx.deleteFrom('pt_checkin').where('subscription_id', '=', subscriptionId).execute()
+  await tx.updateTable('pt_subscription').set({ ...NO_PERSON, contact_id: null, platform_news_requested_at: null, anonymized_at: now, updated_at: now }).where('id', '=', subscriptionId).execute()
+  if (sub.contact_id) await deleteContact(tx, sub.contact_id)
+}
+
+// The subscription's own fields that lead back to the person.
+const NO_PERSON = {
+  user_id: null,
+  verify_token_hash: null,
+  verify_expires_at: null,
+  verify_email: null,
+  restart_token_hash: null,
+  joined_from: null
 }
 
 export const ANONYMIZED_NAME = 'Anonymized'
@@ -620,13 +663,8 @@ export async function anonymizeSubscription(tx: Tx, subscriptionId: string, now:
   await tx
     .updateTable('pt_subscription')
     .set({
+      ...NO_PERSON,
       anonymized_at: now,
-      user_id: null,
-      verify_token_hash: null,
-      verify_expires_at: null,
-      verify_email: null,
-      restart_token_hash: null,
-      joined_from: null,
       updated_at: now
     })
     .where('id', '=', subscriptionId)

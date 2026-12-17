@@ -1246,16 +1246,16 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Bu, dua vaxtlarınızı, dua tarixçənizi və məlumatlarınızı bütün kampaniyalardan, həmçinin hesabınızı silir. Bunu geri qaytarmaq mümkün deyil.';
+      'Bu, adınızı, e-poçtunuzu və xatırlatmalarınızı bütün kampaniyalardan silir. Etdiyiniz dualar hər kampaniyanın ümumi sayında qalır, lakin artıq sizinlə əlaqələndirilmir. Bunu geri qaytarmaq mümkün deyil.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Dua məlumatlarınız silinəcək, lakin hesabınız qalacaq, çünki siz $sites üçün kampaniya rəhbərisiniz.';
+    return 'Hesabınız qalacaq, çünki siz $sites üçün kampaniya rəhbərisiniz.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Dua məlumatlarınız silinəcək, lakin hesabınız qalacaq, çünki ondan Prayer.Tools idarəetmə tətbiqinə daxil olmaq üçün də istifadə edirsiniz.';
+      'Hesabınız qalacaq, çünki ondan Prayer.Tools idarəetmə tətbiqinə daxil olmaq üçün də istifadə edirsiniz.';
 
   @override
   String get deleteAccountFailed =>
@@ -1266,19 +1266,19 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Dua məlumatlarınız silindi. Prayer.Tools operatoru olduğunuz üçün hesabınız qalır.';
+      'Məlumatlarınız silindi. Prayer.Tools operatoru olduğunuz üçün hesabınız qalır.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Dua məlumatlarınız silindi. Kampaniya komandasının üzvü olduğunuz üçün hesabınız qalır. Onu admin tətbiqindəki hesab səhifənizdən silə bilərsiniz.';
+      'Məlumatlarınız silindi. Kampaniya komandasının üzvü olduğunuz üçün hesabınız qalır. Onu admin tətbiqindəki hesab səhifənizdən silə bilərsiniz.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Dua məlumatlarınız silindi. Admin tətbiqinə bu hesabla parol və ya Apple vasitəsilə daxil olduğunuz üçün hesabınız qalır. Onu admin tətbiqindəki hesab səhifənizdən silə bilərsiniz.';
+      'Məlumatlarınız silindi. Admin tətbiqinə bu hesabla parol və ya Apple vasitəsilə daxil olduğunuz üçün hesabınız qalır. Onu admin tətbiqindəki hesab səhifənizdən silə bilərsiniz.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Dua məlumatlarınız silindi. Kampaniya komandasında yaratdığınız qeydlər hələ də ona istinad etdiyi üçün hesabınız qalır.';
+      'Məlumatlarınız silindi. Kampaniya komandasında yaratdığınız qeydlər hələ də ona istinad etdiyi üçün hesabınız qalır.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

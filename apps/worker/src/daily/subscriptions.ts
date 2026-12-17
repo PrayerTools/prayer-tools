@@ -54,7 +54,7 @@ export async function appInactivity(ctx: WorkerContext, log: Logger): Promise<Re
   const monthlyCutoff = new Date(now.getTime() - APP_INACTIVE_MONTHLY_DAYS * DAY)
   const due = await sql<{ id: string, org_id: string }>`
     SELECT s.id::text AS id, s.org_id::text AS org_id FROM pt_subscription s
-    WHERE s.delivery = 'app' AND s.status = 'active' AND ${quietSince(cutoff, monthlyCutoff)}
+    WHERE s.delivery = 'app' AND s.status = 'active' AND s.anonymized_at IS NULL AND ${quietSince(cutoff, monthlyCutoff)}
   `.execute(ctx.admin)
   let inactive = 0
   await forEachOrg(ctx.app, groupBy(due.rows, r => r.org_id).keys(), async (tx, orgId) => {

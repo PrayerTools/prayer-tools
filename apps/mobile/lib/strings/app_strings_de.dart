@@ -1249,16 +1249,16 @@ class AppStringsDe extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Damit werden deine Gebetszeiten, dein Gebetsverlauf und deine Angaben aus allen Kampagnen entfernt, ebenso dein Konto. Das kann nicht rückgängig gemacht werden.';
+      'Damit werden dein Name, deine E-Mail-Adresse und deine Erinnerungen aus allen Kampagnen entfernt. Deine bisherigen Gebete zählen weiter in der Gesamtzahl jeder Kampagne, sind aber nicht mehr mit dir verknüpft. Das kann nicht rückgängig gemacht werden.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Deine Gebetsdaten werden gelöscht, aber dein Konto bleibt, weil du Kampagnenleiter von $sites bist.';
+    return 'Dein Konto bleibt, weil du Kampagnenleiter von $sites bist.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Deine Gebetsdaten werden gelöscht, aber dein Konto bleibt, weil du dich damit auch in der Prayer.Tools-Admin-App anmeldest.';
+      'Dein Konto bleibt, weil du dich damit auch in der Prayer.Tools-Admin-App anmeldest.';
 
   @override
   String get deleteAccountFailed =>
@@ -1269,19 +1269,19 @@ class AppStringsDe extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Deine Gebetsdaten wurden gelöscht. Dein Konto bleibt bestehen, weil du Betreiber von Prayer.Tools bist.';
+      'Deine Daten wurden gelöscht. Dein Konto bleibt bestehen, weil du Betreiber von Prayer.Tools bist.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Deine Gebetsdaten wurden gelöscht. Dein Konto bleibt bestehen, weil du im Team einer Kampagne bist. Du kannst es auf deiner Kontoseite in der Admin-App löschen.';
+      'Deine Daten wurden gelöscht. Dein Konto bleibt bestehen, weil du im Team einer Kampagne bist. Du kannst es auf deiner Kontoseite in der Admin-App löschen.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Deine Gebetsdaten wurden gelöscht. Dein Konto bleibt bestehen, weil du dich damit per Passwort oder Apple in der Admin-App einloggst. Du kannst es auf deiner Kontoseite in der Admin-App löschen.';
+      'Deine Daten wurden gelöscht. Dein Konto bleibt bestehen, weil du dich damit per Passwort oder Apple in der Admin-App einloggst. Du kannst es auf deiner Kontoseite in der Admin-App löschen.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Deine Gebetsdaten wurden gelöscht. Dein Konto bleibt bestehen, weil Einträge, die du im Team einer Kampagne erstellt hast, noch darauf verweisen.';
+      'Deine Daten wurden gelöscht. Dein Konto bleibt bestehen, weil Einträge, die du im Team einer Kampagne erstellt hast, noch darauf verweisen.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

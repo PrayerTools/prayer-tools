@@ -1237,16 +1237,16 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'This removes your prayer times, your prayer history and your details from every campaign, and your account. It cannot be undone.';
+      'This removes your name, email and reminders from every campaign. The prayers you\'ve prayed still count in each campaign\'s totals, but are no longer linked to you. It cannot be undone.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Your prayer data will be deleted, but your account stays because you\'re a champion of $sites.';
+    return 'Your account stays because you\'re a champion of $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Your prayer data will be deleted, but your account stays because you also use it to sign in to the Prayer.Tools admin app.';
+      'Your account stays because you also use it to sign in to the Prayer.Tools admin app.';
 
   @override
   String get deleteAccountFailed =>
@@ -1257,19 +1257,19 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Your prayer data has been deleted. Your account stays because you are a Prayer.Tools operator.';
+      'Your data has been deleted. Your account stays because you are a Prayer.Tools operator.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Your prayer data has been deleted. Your account stays because you are on a campaign\'s team. You can delete it from your account page in the admin app.';
+      'Your data has been deleted. Your account stays because you are on a campaign\'s team. You can delete it from your account page in the admin app.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Your prayer data has been deleted. Your account stays because you sign in to the admin app with it using a password or Apple. You can delete it from your account page in the admin app.';
+      'Your data has been deleted. Your account stays because you sign in to the admin app with it using a password or Apple. You can delete it from your account page in the admin app.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Your prayer data has been deleted. Your account stays because records you created on a campaign\'s team still refer to it.';
+      'Your data has been deleted. Your account stays because records you created on a campaign\'s team still refer to it.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

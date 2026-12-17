@@ -1239,16 +1239,16 @@ class AppStringsId extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Ini menghapus waktu doamu, riwayat doamu, dan datamu dari setiap kampanye, juga akunmu. Tindakan ini tidak dapat dibatalkan.';
+      'Ini menghapus nama, email, dan pengingatmu dari setiap kampanye. Doa yang sudah kamu panjatkan tetap dihitung dalam total setiap kampanye, tetapi tidak lagi terhubung denganmu. Tindakan ini tidak dapat dibatalkan.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Data doamu akan dihapus, tetapi akunmu tetap ada karena kamu adalah penggerak $sites.';
+    return 'Akunmu tetap ada karena kamu adalah penggerak $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Data doamu akan dihapus, tetapi akunmu tetap ada karena kamu juga memakainya untuk masuk ke aplikasi admin Prayer.Tools.';
+      'Akunmu tetap ada karena kamu juga memakainya untuk masuk ke aplikasi admin Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1259,19 +1259,19 @@ class AppStringsId extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Data doa Anda telah dihapus. Akun Anda tetap ada karena Anda adalah operator Prayer.Tools.';
+      'Data Anda telah dihapus. Akun Anda tetap ada karena Anda adalah operator Prayer.Tools.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Data doa Anda telah dihapus. Akun Anda tetap ada karena Anda termasuk dalam tim sebuah kampanye. Anda dapat menghapusnya dari halaman akun Anda di aplikasi admin.';
+      'Data Anda telah dihapus. Akun Anda tetap ada karena Anda termasuk dalam tim sebuah kampanye. Anda dapat menghapusnya dari halaman akun Anda di aplikasi admin.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Data doa Anda telah dihapus. Akun Anda tetap ada karena Anda menggunakannya untuk masuk ke aplikasi admin dengan kata sandi atau Apple. Anda dapat menghapusnya dari halaman akun Anda di aplikasi admin.';
+      'Data Anda telah dihapus. Akun Anda tetap ada karena Anda menggunakannya untuk masuk ke aplikasi admin dengan kata sandi atau Apple. Anda dapat menghapusnya dari halaman akun Anda di aplikasi admin.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Data doa Anda telah dihapus. Akun Anda tetap ada karena catatan yang Anda buat di tim sebuah kampanye masih merujuk ke akun tersebut.';
+      'Data Anda telah dihapus. Akun Anda tetap ada karena catatan yang Anda buat di tim sebuah kampanye masih merujuk ke akun tersebut.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

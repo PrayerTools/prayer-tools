@@ -934,11 +934,11 @@
   "@deleteAccountConfirmTitle": {
     "description": "Title of the confirmation before deleting the account."
   },
-  "deleteAccountConfirmBody": "This removes your prayer times, your prayer history and your details from every campaign, and your account. It cannot be undone.",
+  "deleteAccountConfirmBody": "This removes your name, email and reminders from every campaign. The prayers you've prayed still count in each campaign's totals, but are no longer linked to you. It cannot be undone.",
   "@deleteAccountConfirmBody": {
     "description": "The confirmation before deleting the account."
   },
-  "deleteAccountKeepsChampion": "Your prayer data will be deleted, but your account stays because you're a champion of {sites}.",
+  "deleteAccountKeepsChampion": "Your account stays because you're a champion of {sites}.",
   "@deleteAccountKeepsChampion": {
     "description": "In the confirmation, when the person runs campaign sites.",
     "placeholders": {
@@ -947,7 +947,7 @@
       }
     }
   },
-  "deleteAccountKeepsAdmin": "Your prayer data will be deleted, but your account stays because you also use it to sign in to the Prayer.Tools admin app.",
+  "deleteAccountKeepsAdmin": "Your account stays because you also use it to sign in to the Prayer.Tools admin app.",
   "@deleteAccountKeepsAdmin": {
     "description": "In the confirmation, when the account is an operator's or signs in to the admin app."
   },
@@ -959,19 +959,19 @@
   "@accountDeleted": {
     "description": "After deleting the account."
   },
-  "accountDeletedKeptOperator": "Your prayer data has been deleted. Your account stays because you are a Prayer.Tools operator.",
+  "accountDeletedKeptOperator": "Your data has been deleted. Your account stays because you are a Prayer.Tools operator.",
   "@accountDeletedKeptOperator": {
     "description": "After deleting, when the account stays."
   },
-  "accountDeletedKeptTeam": "Your prayer data has been deleted. Your account stays because you are on a campaign's team. You can delete it from your account page in the admin app.",
+  "accountDeletedKeptTeam": "Your data has been deleted. Your account stays because you are on a campaign's team. You can delete it from your account page in the admin app.",
   "@accountDeletedKeptTeam": {
     "description": "After deleting, when the account stays."
   },
-  "accountDeletedKeptAdminSignIn": "Your prayer data has been deleted. Your account stays because you sign in to the admin app with it using a password or Apple. You can delete it from your account page in the admin app.",
+  "accountDeletedKeptAdminSignIn": "Your data has been deleted. Your account stays because you sign in to the admin app with it using a password or Apple. You can delete it from your account page in the admin app.",
   "@accountDeletedKeptAdminSignIn": {
     "description": "After deleting, when the account stays."
   },
-  "accountDeletedKeptRecords": "Your prayer data has been deleted. Your account stays because records you created on a campaign's team still refer to it.",
+  "accountDeletedKeptRecords": "Your data has been deleted. Your account stays because records you created on a campaign's team still refer to it.",
   "@accountDeletedKeptRecords": {
     "description": "After deleting, when the account stays."
   },

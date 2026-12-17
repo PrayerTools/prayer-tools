@@ -1249,16 +1249,16 @@ class AppStringsFr extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Cela supprime vos moments de prière, votre historique de prière et vos informations de toutes les campagnes, ainsi que votre compte. Cette action est irréversible.';
+      'Cela supprime votre nom, votre e-mail et vos rappels de toutes les campagnes. Les prières que vous avez faites comptent toujours dans les totaux de chaque campagne, mais ne sont plus liées à vous. Cette action est irréversible.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Vos données de prière seront supprimées, mais votre compte reste, car vous êtes responsable de $sites.';
+    return 'Votre compte reste, car vous êtes responsable de $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Vos données de prière seront supprimées, mais votre compte reste, car vous l’utilisez aussi pour vous connecter à l’application d’administration de Prayer.Tools.';
+      'Votre compte reste, car vous l’utilisez aussi pour vous connecter à l’application d’administration de Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1269,19 +1269,19 @@ class AppStringsFr extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Vos données de prière ont été supprimées. Votre compte est conservé, car vous êtes opérateur de Prayer.Tools.';
+      'Vos données ont été supprimées. Votre compte est conservé, car vous êtes opérateur de Prayer.Tools.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Vos données de prière ont été supprimées. Votre compte est conservé, car vous faites partie de l’équipe d’une campagne. Vous pouvez le supprimer depuis la page de votre compte dans l\'application d\'administration.';
+      'Vos données ont été supprimées. Votre compte est conservé, car vous faites partie de l’équipe d’une campagne. Vous pouvez le supprimer depuis la page de votre compte dans l\'application d\'administration.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Vos données de prière ont été supprimées. Votre compte est conservé, car vous vous connectez avec lui à l\'application d\'administration par mot de passe ou avec Apple. Vous pouvez le supprimer depuis la page de votre compte dans l\'application d\'administration.';
+      'Vos données ont été supprimées. Votre compte est conservé, car vous vous connectez avec lui à l\'application d\'administration par mot de passe ou avec Apple. Vous pouvez le supprimer depuis la page de votre compte dans l\'application d\'administration.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Vos données de prière ont été supprimées. Votre compte est conservé, car des fiches que vous avez créées dans l’équipe d’une campagne y font encore référence.';
+      'Vos données ont été supprimées. Votre compte est conservé, car des fiches que vous avez créées dans l’équipe d’une campagne y font encore référence.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

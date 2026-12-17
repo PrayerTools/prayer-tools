@@ -1242,16 +1242,16 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Hiermee worden je gebedstijden, je gebedsgeschiedenis en je gegevens uit elke campagne verwijderd, en ook je account. Dit kan niet ongedaan worden gemaakt.';
+      'Hiermee worden je naam, e-mailadres en herinneringen uit elke campagne verwijderd. De gebeden die je hebt gebeden tellen nog mee in de totalen van elke campagne, maar zijn niet meer aan jou gekoppeld. Dit kan niet ongedaan worden gemaakt.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Je gebedsgegevens worden verwijderd, maar je account blijft bestaan omdat je campagneleider bent van $sites.';
+    return 'Je account blijft bestaan omdat je campagneleider bent van $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Je gebedsgegevens worden verwijderd, maar je account blijft bestaan omdat je er ook mee inlogt in de beheerapp van Prayer.Tools.';
+      'Je account blijft bestaan omdat je er ook mee inlogt in de beheerapp van Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1262,19 +1262,19 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Uw gebedsgegevens zijn verwijderd. Uw account blijft bestaan omdat u platformbeheerder van Prayer.Tools bent.';
+      'Uw gegevens zijn verwijderd. Uw account blijft bestaan omdat u platformbeheerder van Prayer.Tools bent.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Uw gebedsgegevens zijn verwijderd. Uw account blijft bestaan omdat u in het team van een campagne zit. U kunt het verwijderen via uw accountpagina in de beheer-app.';
+      'Uw gegevens zijn verwijderd. Uw account blijft bestaan omdat u in het team van een campagne zit. U kunt het verwijderen via uw accountpagina in de beheer-app.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Uw gebedsgegevens zijn verwijderd. Uw account blijft bestaan omdat u er met een wachtwoord of Apple mee inlogt in de beheer-app. U kunt het verwijderen via uw accountpagina in de beheer-app.';
+      'Uw gegevens zijn verwijderd. Uw account blijft bestaan omdat u er met een wachtwoord of Apple mee inlogt in de beheer-app. U kunt het verwijderen via uw accountpagina in de beheer-app.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Uw gebedsgegevens zijn verwijderd. Uw account blijft bestaan omdat gegevens die u in het team van een campagne hebt aangemaakt er nog naar verwijzen.';
+      'Uw gegevens zijn verwijderd. Uw account blijft bestaan omdat gegevens die u in het team van een campagne hebt aangemaakt er nog naar verwijzen.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

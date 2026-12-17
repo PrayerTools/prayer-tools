@@ -412,7 +412,7 @@
         "tags": ["Account"],
         "operationId": "deleteMyAccount",
         "summary": "Delete my account and data",
-        "description": "Deletes the account's prayer data and contacts on every site, then every phone of the account (each credential stops working), then the account itself unless it is still in use, as My prayer's \"Delete my data everywhere\" does. `kept_reason` says why the account stays. Rate limited to 3 requests per minute per IP.",
+        "description": "Deletes the person's details and contacts on every site and ends their prayer times; the prayers they prayed stay in each campaign's totals, linked to nobody. Then deletes every phone of the account (each credential stops working), then the account itself unless it is still in use, as My prayer's \"Delete my data everywhere\" does. `kept_reason` says why the account stays. Rate limited to 3 requests per minute per IP.",
         "security": [{ "device": [] }],
         "responses": {
           "200": {

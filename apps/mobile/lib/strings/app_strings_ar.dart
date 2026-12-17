@@ -1260,16 +1260,16 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'سيؤدي هذا إلى إزالة أوقات صلاتك وسجل صلواتك وبياناتك من كل حملة، وإزالة حسابك. لا يمكن التراجع عن ذلك.';
+      'سيؤدي هذا إلى إزالة اسمك وبريدك الإلكتروني وتذكيراتك من كل حملة. ستبقى الصلوات التي صلّيتها محسوبة في مجموع كل حملة، لكنها لن تكون مرتبطة بك. لا يمكن التراجع عن ذلك.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'ستُحذف بيانات صلاتك، لكن حسابك سيبقى لأنك قائد حملة في $sites.';
+    return 'حسابك سيبقى لأنك قائد حملة في $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'ستُحذف بيانات صلاتك، لكن حسابك سيبقى لأنك تستخدمه أيضًا لتسجيل الدخول إلى تطبيق إدارة Prayer.Tools.';
+      'حسابك سيبقى لأنك تستخدمه أيضًا لتسجيل الدخول إلى تطبيق إدارة Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1280,19 +1280,19 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'تم حذف بيانات صلاتك. يبقى حسابك لأنك مشغّل في Prayer.Tools.';
+      'تم حذف بياناتك. يبقى حسابك لأنك مشغّل في Prayer.Tools.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'تم حذف بيانات صلاتك. يبقى حسابك لأنك في فريق إحدى الحملات. يمكنك حذفه من صفحة حسابك في تطبيق الإدارة.';
+      'تم حذف بياناتك. يبقى حسابك لأنك في فريق إحدى الحملات. يمكنك حذفه من صفحة حسابك في تطبيق الإدارة.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'تم حذف بيانات صلاتك. يبقى حسابك لأنك تسجّل الدخول به إلى تطبيق الإدارة بكلمة مرور أو عبر Apple. يمكنك حذفه من صفحة حسابك في تطبيق الإدارة.';
+      'تم حذف بياناتك. يبقى حسابك لأنك تسجّل الدخول به إلى تطبيق الإدارة بكلمة مرور أو عبر Apple. يمكنك حذفه من صفحة حسابك في تطبيق الإدارة.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'تم حذف بيانات صلاتك. يبقى حسابك لأن سجلات أنشأتها في فريق إحدى الحملات لا تزال تشير إليه.';
+      'تم حذف بياناتك. يبقى حسابك لأن سجلات أنشأتها في فريق إحدى الحملات لا تزال تشير إليه.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

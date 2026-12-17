@@ -1241,16 +1241,16 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Thao tác này xóa giờ cầu nguyện, lịch sử cầu nguyện và thông tin của bạn khỏi mọi chiến dịch, cùng với tài khoản của bạn. Không thể hoàn tác.';
+      'Thao tác này xóa tên, email và lời nhắc của bạn khỏi mọi chiến dịch. Những lần bạn đã cầu nguyện vẫn được tính trong tổng số của từng chiến dịch, nhưng không còn liên kết với bạn. Không thể hoàn tác.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Dữ liệu cầu nguyện của bạn sẽ bị xóa, nhưng tài khoản vẫn được giữ vì bạn là người phụ trách $sites.';
+    return 'Tài khoản vẫn được giữ vì bạn là người phụ trách $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Dữ liệu cầu nguyện của bạn sẽ bị xóa, nhưng tài khoản vẫn được giữ vì bạn cũng dùng nó để đăng nhập ứng dụng quản trị Prayer.Tools.';
+      'Tài khoản vẫn được giữ vì bạn cũng dùng nó để đăng nhập ứng dụng quản trị Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1261,19 +1261,19 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Dữ liệu cầu nguyện của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn là người điều hành Prayer.Tools.';
+      'Dữ liệu của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn là người điều hành Prayer.Tools.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Dữ liệu cầu nguyện của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn thuộc đội ngũ của một chiến dịch. Bạn có thể xóa tài khoản từ trang tài khoản trong ứng dụng quản trị.';
+      'Dữ liệu của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn thuộc đội ngũ của một chiến dịch. Bạn có thể xóa tài khoản từ trang tài khoản trong ứng dụng quản trị.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Dữ liệu cầu nguyện của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn dùng tài khoản này để đăng nhập ứng dụng quản trị bằng mật khẩu hoặc Apple. Bạn có thể xóa tài khoản từ trang tài khoản trong ứng dụng quản trị.';
+      'Dữ liệu của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn dùng tài khoản này để đăng nhập ứng dụng quản trị bằng mật khẩu hoặc Apple. Bạn có thể xóa tài khoản từ trang tài khoản trong ứng dụng quản trị.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Dữ liệu cầu nguyện của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì các hồ sơ bạn đã tạo trong đội ngũ của một chiến dịch vẫn liên kết đến tài khoản này.';
+      'Dữ liệu của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì các hồ sơ bạn đã tạo trong đội ngũ của một chiến dịch vẫn liên kết đến tài khoản này.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

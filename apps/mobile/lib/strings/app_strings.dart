@@ -2044,19 +2044,19 @@ abstract class AppStrings {
   /// The confirmation before deleting the account.
   ///
   /// In en, this message translates to:
-  /// **'This removes your prayer times, your prayer history and your details from every campaign, and your account. It cannot be undone.'**
+  /// **'This removes your name, email and reminders from every campaign. The prayers you\'ve prayed still count in each campaign\'s totals, but are no longer linked to you. It cannot be undone.'**
   String get deleteAccountConfirmBody;
 
   /// In the confirmation, when the person runs campaign sites.
   ///
   /// In en, this message translates to:
-  /// **'Your prayer data will be deleted, but your account stays because you\'re a champion of {sites}.'**
+  /// **'Your account stays because you\'re a champion of {sites}.'**
   String deleteAccountKeepsChampion(String sites);
 
   /// In the confirmation, when the account is an operator's or signs in to the admin app.
   ///
   /// In en, this message translates to:
-  /// **'Your prayer data will be deleted, but your account stays because you also use it to sign in to the Prayer.Tools admin app.'**
+  /// **'Your account stays because you also use it to sign in to the Prayer.Tools admin app.'**
   String get deleteAccountKeepsAdmin;
 
   /// When deleting the account fails.
@@ -2074,25 +2074,25 @@ abstract class AppStrings {
   /// After deleting, when the account stays.
   ///
   /// In en, this message translates to:
-  /// **'Your prayer data has been deleted. Your account stays because you are a Prayer.Tools operator.'**
+  /// **'Your data has been deleted. Your account stays because you are a Prayer.Tools operator.'**
   String get accountDeletedKeptOperator;
 
   /// After deleting, when the account stays.
   ///
   /// In en, this message translates to:
-  /// **'Your prayer data has been deleted. Your account stays because you are on a campaign\'s team. You can delete it from your account page in the admin app.'**
+  /// **'Your data has been deleted. Your account stays because you are on a campaign\'s team. You can delete it from your account page in the admin app.'**
   String get accountDeletedKeptTeam;
 
   /// After deleting, when the account stays.
   ///
   /// In en, this message translates to:
-  /// **'Your prayer data has been deleted. Your account stays because you sign in to the admin app with it using a password or Apple. You can delete it from your account page in the admin app.'**
+  /// **'Your data has been deleted. Your account stays because you sign in to the admin app with it using a password or Apple. You can delete it from your account page in the admin app.'**
   String get accountDeletedKeptAdminSignIn;
 
   /// After deleting, when the account stays.
   ///
   /// In en, this message translates to:
-  /// **'Your prayer data has been deleted. Your account stays because records you created on a campaign\'s team still refer to it.'**
+  /// **'Your data has been deleted. Your account stays because records you created on a campaign\'s team still refer to it.'**
   String get accountDeletedKeptRecords;
 
   /// A prayer time set in another time zone than the phone is in now (the person is travelling): its time where it was set, and the same moment where the phone is.

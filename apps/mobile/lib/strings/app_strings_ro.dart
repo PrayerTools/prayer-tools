@@ -1255,16 +1255,16 @@ class AppStringsRo extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Aceasta îți elimină orele de rugăciune, istoricul rugăciunilor și datele tale din fiecare campanie, precum și contul. Acțiunea nu poate fi anulată.';
+      'Aceasta îți elimină numele, e-mailul și mementourile din fiecare campanie. Rugăciunile pe care le-ai făcut rămân în totalurile fiecărei campanii, dar nu mai sunt legate de tine. Acțiunea nu poate fi anulată.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Datele tale de rugăciune vor fi șterse, dar contul rămâne, pentru că ești responsabil de campanie pentru $sites.';
+    return 'Contul rămâne, pentru că ești responsabil de campanie pentru $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Datele tale de rugăciune vor fi șterse, dar contul rămâne, pentru că îl folosești și ca să te conectezi în aplicația de administrare Prayer.Tools.';
+      'Contul rămâne, pentru că îl folosești și ca să te conectezi în aplicația de administrare Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1275,19 +1275,19 @@ class AppStringsRo extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Datele de rugăciune au fost șterse. Contul rămâne, pentru că sunteți operator Prayer.Tools.';
+      'Datele dumneavoastră au fost șterse. Contul rămâne, pentru că sunteți operator Prayer.Tools.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Datele de rugăciune au fost șterse. Contul rămâne, pentru că faceți parte din echipa unei campanii. Îl puteți șterge din pagina contului, în aplicația de administrare.';
+      'Datele dumneavoastră au fost șterse. Contul rămâne, pentru că faceți parte din echipa unei campanii. Îl puteți șterge din pagina contului, în aplicația de administrare.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Datele de rugăciune au fost șterse. Contul rămâne, pentru că vă autentificați cu el în aplicația de administrare, cu o parolă sau cu Apple. Îl puteți șterge din pagina contului, în aplicația de administrare.';
+      'Datele dumneavoastră au fost șterse. Contul rămâne, pentru că vă autentificați cu el în aplicația de administrare, cu o parolă sau cu Apple. Îl puteți șterge din pagina contului, în aplicația de administrare.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Datele de rugăciune au fost șterse. Contul rămâne, pentru că înregistrările create de dumneavoastră în echipa unei campanii fac încă referire la el.';
+      'Datele dumneavoastră au fost șterse. Contul rămâne, pentru că înregistrările create de dumneavoastră în echipa unei campanii fac încă referire la el.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

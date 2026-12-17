@@ -1,5 +1,5 @@
-// "Delete my account" from the app: the account's prayer data on every site
-// and its contacts, then every phone of the account (each one's credential
+// "Delete my account" from the app: the account's link to its prayers on
+// every site (the prayers stay in the campaigns' history) and its contacts, then every phone of the account (each one's credential
 // stops working), then the account itself unless it is still in use, as on
 // the web. `kept_reason` says why it stays.
 import { useDb } from '../../../utils/db'

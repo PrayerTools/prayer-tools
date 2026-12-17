@@ -3,7 +3,7 @@
 // transaction; the account itself goes last, unless it is still in use.
 import { withOrg, withPerson } from '@prayertools/shared/db/scope'
 import { appNotifySites } from '@prayertools/shared/notify-requests'
-import { deleteSubscriptionData, personData } from '@prayertools/shared/subscriptions'
+import { detachSubscription, personData } from '@prayertools/shared/subscriptions'
 import { deleteChannelIfUnused, withdrawNewsForRemoval } from '@prayertools/shared/crm'
 import { accountById, accountUse, deleteAccountOnRequest, type AccountKeptReason } from '@prayertools/shared/accounts'
 import { useDb } from './db'
@@ -53,7 +53,8 @@ export async function accountDeletionPreview(userId: string): Promise<{ keeps: A
   return { keeps, championOf: keeps === 'team' ? await teamSiteNames(userId) : [] }
 }
 
-// Deletes the person's prayer data on every site and their contacts, then
+// Takes the person off their prayers on every site (detachSubscription: the
+// prayers stay in the campaigns' history) and deletes their contacts, then
 // the account unless it is still in use; the reply says why it stays.
 // [beforeAccount] runs just before the account goes (ending the web session,
 // or removing the account's phones).
@@ -64,7 +65,7 @@ export async function deleteAccountData(userId: string, surface: string, beforeA
   const account = await accountById(useDb(), userId)
   await withdrawNewsForAccountRemoval(userId, account?.email ?? null, { surface, source: 'account_deleted' })
   for (const s of await personSubscriptions(userId)) {
-    await withOrg(useDb(), s.org_id, tx => deleteSubscriptionData(tx, s.id))
+    await withOrg(useDb(), s.org_id, tx => detachSubscription(tx, s.id))
   }
   for (const orgId of notifySites) {
     await withOrg(useDb(), orgId, tx => tx.deleteFrom('pt_app_notify_request').where('user_id', '=', userId).execute())

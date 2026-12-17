@@ -1243,16 +1243,16 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Esto elimina tus horarios de oración, tu historial de oración y tus datos de todas las campañas, y también tu cuenta. No se puede deshacer.';
+      'Esto elimina tu nombre, tu correo electrónico y tus recordatorios de todas las campañas. Las oraciones que has hecho siguen contando en los totales de cada campaña, pero ya no estarán vinculadas a ti. No se puede deshacer.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Se eliminarán tus datos de oración, pero tu cuenta se mantiene porque eres responsable de $sites.';
+    return 'Tu cuenta se mantiene porque eres responsable de $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Se eliminarán tus datos de oración, pero tu cuenta se mantiene porque también la usas para iniciar sesión en la aplicación de administración de Prayer.Tools.';
+      'Tu cuenta se mantiene porque también la usas para iniciar sesión en la aplicación de administración de Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1263,19 +1263,19 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Tus datos de oración se han eliminado. Tu cuenta se mantiene porque eres operador de Prayer.Tools.';
+      'Tus datos han sido eliminados. Tu cuenta se mantiene porque eres operador de Prayer.Tools.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Tus datos de oración se han eliminado. Tu cuenta se mantiene porque estás en el equipo de una campaña. Puedes eliminarla desde la página de tu cuenta en la aplicación de administración.';
+      'Tus datos han sido eliminados. Tu cuenta se mantiene porque estás en el equipo de una campaña. Puedes eliminarla desde la página de tu cuenta en la aplicación de administración.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Tus datos de oración se han eliminado. Tu cuenta se mantiene porque inicias sesión con ella en la aplicación de administración con una contraseña o con Apple. Puedes eliminarla desde la página de tu cuenta en la aplicación de administración.';
+      'Tus datos han sido eliminados. Tu cuenta se mantiene porque inicias sesión con ella en la aplicación de administración con una contraseña o con Apple. Puedes eliminarla desde la página de tu cuenta en la aplicación de administración.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Tus datos de oración se han eliminado. Tu cuenta se mantiene porque los registros que creaste en el equipo de una campaña todavía hacen referencia a ella.';
+      'Tus datos han sido eliminados. Tu cuenta se mantiene porque los registros que creaste en el equipo de una campaña todavía hacen referencia a ella.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

@@ -1241,16 +1241,16 @@ class AppStringsPt extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Isto remove os seus horários de oração, o seu histórico de oração e os seus dados de todas as campanhas, bem como a sua conta. Não pode ser anulado.';
+      'Isto remove o seu nome, o seu e-mail e os seus lembretes de todas as campanhas. As orações que fez continuam a contar nos totais de cada campanha, mas deixam de estar associadas a si. Não pode ser anulado.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Os seus dados de oração serão eliminados, mas a sua conta mantém-se porque é responsável de $sites.';
+    return 'A sua conta mantém-se porque é responsável de $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Os seus dados de oração serão eliminados, mas a sua conta mantém-se porque também a usa para iniciar sessão na aplicação de administração do Prayer.Tools.';
+      'A sua conta mantém-se porque também a usa para iniciar sessão na aplicação de administração do Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1261,19 +1261,19 @@ class AppStringsPt extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Seus dados de oração foram excluídos. Sua conta continua porque você é operador do Prayer.Tools.';
+      'Seus dados foram excluídos. Sua conta continua porque você é operador do Prayer.Tools.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Seus dados de oração foram excluídos. Sua conta continua porque você está na equipe de uma campanha. Você pode excluí-la na página da sua conta no aplicativo de administração.';
+      'Seus dados foram excluídos. Sua conta continua porque você está na equipe de uma campanha. Você pode excluí-la na página da sua conta no aplicativo de administração.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Seus dados de oração foram excluídos. Sua conta continua porque você entra no aplicativo de administração com ela usando uma senha ou a Apple. Você pode excluí-la na página da sua conta no aplicativo de administração.';
+      'Seus dados foram excluídos. Sua conta continua porque você entra no aplicativo de administração com ela usando uma senha ou a Apple. Você pode excluí-la na página da sua conta no aplicativo de administração.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Seus dados de oração foram excluídos. Sua conta continua porque registros que você criou na equipe de uma campanha ainda fazem referência a ela.';
+      'Seus dados foram excluídos. Sua conta continua porque registros que você criou na equipe de uma campanha ainda fazem referência a ela.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

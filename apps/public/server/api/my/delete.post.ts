@@ -1,4 +1,5 @@
-// Delete my prayer data on every site, then the account itself with its
+// Take me off my prayers on every site (the prayers stay in the campaigns'
+// history) and delete my details, then the account itself with its
 // Google / Apple links and sign-ins, unless it is still in use (see
 // deleteAccountOnRequest); the reply then says why it stays.
 import { limit } from '../../utils/request'

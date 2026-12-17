@@ -70,7 +70,8 @@ export interface CampaignForCount extends CampaignDates {
 
 // People signed up to a campaign. Web people count once their email is
 // verified; app people once they joined and created a reminder. Fixed
-// campaigns count everyone who committed (completed included); ongoing ones
+// campaigns count everyone who committed (completed included, and people who
+// have since deleted their data); ongoing ones
 // count people with an active commitment, as of the last day once ended.
 export async function peopleCount(tx: Tx, c: CampaignForCount, now: Date = new Date()): Promise<number> {
   const ended = campaignStatus(c, now) === 'ended'
@@ -82,7 +83,6 @@ export async function peopleCount(tx: Tx, c: CampaignForCount, now: Date = new D
     .select(eb => eb.fn.count<string>('s.id').distinct().as('n'))
     .where('cm.campaign_id', '=', c.id)
     .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
-    .where('s.anonymized_at', 'is', null)
   if (!fixed) {
     q = q
       .where('s.status', 'in', countedStatuses(ended))

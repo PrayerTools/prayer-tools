@@ -1207,16 +1207,16 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      '모든 캠페인에서 기도 시간, 기도 기록, 개인 정보와 함께 계정이 삭제됩니다. 되돌릴 수 없습니다.';
+      '모든 캠페인에서 이름, 이메일, 알림이 삭제됩니다. 지금까지 드린 기도는 각 캠페인의 합계에 계속 포함되지만, 더 이상 본인과 연결되지 않습니다. 되돌릴 수 없습니다.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return '기도 데이터는 삭제되지만, $sites의 캠페인 리더이므로 계정은 유지됩니다.';
+    return '$sites의 캠페인 리더이므로 계정은 유지됩니다.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      '기도 데이터는 삭제되지만, Prayer.Tools 관리자 앱 로그인에도 이 계정을 사용하므로 계정은 유지됩니다.';
+      'Prayer.Tools 관리자 앱 로그인에도 이 계정을 사용하므로 계정은 유지됩니다.';
 
   @override
   String get deleteAccountFailed => '계정을 삭제할 수 없습니다. 연결을 확인하고 다시 시도하세요.';
@@ -1226,19 +1226,19 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      '기도 데이터가 삭제되었습니다. Prayer.Tools 운영자이시므로 계정은 유지됩니다.';
+      '데이터가 삭제되었습니다. Prayer.Tools 운영자이시므로 계정은 유지됩니다.';
 
   @override
   String get accountDeletedKeptTeam =>
-      '기도 데이터가 삭제되었습니다. 캠페인 팀에 속해 계시므로 계정은 유지됩니다. 관리자 앱의 계정 페이지에서 삭제하실 수 있습니다.';
+      '데이터가 삭제되었습니다. 캠페인 팀에 속해 계시므로 계정은 유지됩니다. 관리자 앱의 계정 페이지에서 삭제하실 수 있습니다.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      '기도 데이터가 삭제되었습니다. 이 계정으로 비밀번호나 Apple을 사용해 관리자 앱에 로그인하시므로 계정은 유지됩니다. 관리자 앱의 계정 페이지에서 삭제하실 수 있습니다.';
+      '데이터가 삭제되었습니다. 이 계정으로 비밀번호나 Apple을 사용해 관리자 앱에 로그인하시므로 계정은 유지됩니다. 관리자 앱의 계정 페이지에서 삭제하실 수 있습니다.';
 
   @override
   String get accountDeletedKeptRecords =>
-      '기도 데이터가 삭제되었습니다. 캠페인 팀에서 작성하신 기록이 이 계정을 참조하고 있어 계정은 유지됩니다.';
+      '데이터가 삭제되었습니다. 캠페인 팀에서 작성하신 기록이 이 계정을 참조하고 있어 계정은 유지됩니다.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

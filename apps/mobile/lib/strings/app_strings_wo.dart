@@ -1232,16 +1232,16 @@ class AppStringsWo extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      'Lii dina far sa waxtu ñaan yi, sa ñaan yu jàll ak sa xibaar ci kampaañ yépp, ak sa compte. Mënunu ko dellu.';
+      'Lii dina far sa tur, sa email ak say fàttali ci kampaañ yépp. Ñaan yi nga def dinañu leen wéy di waññ ci limu kampaañ bu nekk, waaye duñu leen lëkkale ak yaw. Mënunu ko dellu.';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return 'Dinañu far say njoxe ñaan, waaye sa compte dina des ndax yaa yore kampaañ $sites.';
+    return 'Sa compte dina des ndax yaa yore kampaañ $sites.';
   }
 
   @override
   String get deleteAccountKeepsAdmin =>
-      'Dinañu far say njoxe ñaan, waaye sa compte dina des ndax danga koy jëfandikoo itam ngir dugg ci appli admin bu Prayer.Tools.';
+      'Sa compte dina des ndax danga koy jëfandikoo itam ngir dugg ci appli admin bu Prayer.Tools.';
 
   @override
   String get deleteAccountFailed =>
@@ -1252,19 +1252,19 @@ class AppStringsWo extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      'Say xibaaru ñaan far nañu leen. Sa kont des na ndax yaa di doxalkatu Prayer.Tools.';
+      'Say xibaar far nañu leen. Sa kont des na ndax yaa di doxalkatu Prayer.Tools.';
 
   @override
   String get accountDeletedKeptTeam =>
-      'Say xibaaru ñaan far nañu leen. Sa kont des na ndax bokk nga ci ekipu ab kampaañ. Mën nga ko far ci xëtu sa kont ci aplikasioŋu saytu bi.';
+      'Say xibaar far nañu leen. Sa kont des na ndax bokk nga ci ekipu ab kampaañ. Mën nga ko far ci xëtu sa kont ci aplikasioŋu saytu bi.';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      'Say xibaaru ñaan far nañu leen. Sa kont des na ndax dangay dugg ak moom ci aplikasioŋu saytu bi, ak ab baatu jàll walla Apple. Mën nga ko far ci xëtu sa kont ci aplikasioŋu saytu bi.';
+      'Say xibaar far nañu leen. Sa kont des na ndax dangay dugg ak moom ci aplikasioŋu saytu bi, ak ab baatu jàll walla Apple. Mën nga ko far ci xëtu sa kont ci aplikasioŋu saytu bi.';
 
   @override
   String get accountDeletedKeptRecords =>
-      'Say xibaaru ñaan far nañu leen. Sa kont des na ndax ay mbind yoo def ci ekipu ab kampaañ ñoo ngi koy jëfandikoo ba tey.';
+      'Say xibaar far nañu leen. Sa kont des na ndax ay mbind yoo def ci ekipu ab kampaañ ñoo ngi koy jëfandikoo ba tey.';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

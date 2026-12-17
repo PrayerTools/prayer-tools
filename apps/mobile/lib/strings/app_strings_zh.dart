@@ -1197,16 +1197,15 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get deleteAccountConfirmBody =>
-      '这将从每个活动中删除你的祷告时间、祷告记录和个人资料，并删除你的账户。此操作无法撤消。';
+      '这将从每个活动中删除你的姓名、邮箱和提醒。你已做的祷告仍会计入每个活动的总数，但不再与你关联。此操作无法撤消。';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return '你的祷告数据将被删除，但你的账户会保留，因为你是 $sites 的活动负责人。';
+    return '你的账户会保留，因为你是 $sites 的活动负责人。';
   }
 
   @override
-  String get deleteAccountKeepsAdmin =>
-      '你的祷告数据将被删除，但你的账户会保留，因为你也用它登录 Prayer.Tools 管理应用。';
+  String get deleteAccountKeepsAdmin => '你的账户会保留，因为你也用它登录 Prayer.Tools 管理应用。';
 
   @override
   String get deleteAccountFailed => '无法删除你的账户。请检查网络连接后重试。';
@@ -1216,19 +1215,19 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get accountDeletedKeptOperator =>
-      '您的祷告数据已删除。由于您是 Prayer.Tools 的运营人员，您的账号会保留。';
+      '您的数据已删除。由于您是 Prayer.Tools 的运营人员，您的账号会保留。';
 
   @override
   String get accountDeletedKeptTeam =>
-      '您的祷告数据已删除。由于您是某个活动团队的成员，您的账号会保留。您可以在管理后台的账号页面删除它。';
+      '您的数据已删除。由于您是某个活动团队的成员，您的账号会保留。您可以在管理后台的账号页面删除它。';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      '您的祷告数据已删除。由于您用此账号通过密码或 Apple 登录管理后台，您的账号会保留。您可以在管理后台的账号页面删除它。';
+      '您的数据已删除。由于您用此账号通过密码或 Apple 登录管理后台，您的账号会保留。您可以在管理后台的账号页面删除它。';
 
   @override
   String get accountDeletedKeptRecords =>
-      '您的祷告数据已删除。由于您在某个活动团队中创建的记录仍关联此账号，您的账号会保留。';
+      '您的数据已删除。由于您在某个活动团队中创建的记录仍关联此账号，您的账号会保留。';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {
@@ -2461,16 +2460,15 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get deleteAccountConfirmBody =>
-      '這將從每個活動中刪除你的禱告時間、禱告紀錄和個人資料，並刪除你的帳戶。此操作無法復原。';
+      '這將從每個活動中刪除你的姓名、電子郵件和提醒。你已做的禱告仍會計入每個活動的總數，但不再與你關聯。此操作無法復原。';
 
   @override
   String deleteAccountKeepsChampion(String sites) {
-    return '你的禱告資料將被刪除，但你的帳戶會保留，因為你是 $sites 的活動負責人。';
+    return '你的帳戶會保留，因為你是 $sites 的活動負責人。';
   }
 
   @override
-  String get deleteAccountKeepsAdmin =>
-      '你的禱告資料將被刪除，但你的帳戶會保留，因為你也用它登入 Prayer.Tools 管理應用程式。';
+  String get deleteAccountKeepsAdmin => '你的帳戶會保留，因為你也用它登入 Prayer.Tools 管理應用程式。';
 
   @override
   String get deleteAccountFailed => '無法刪除你的帳戶。請檢查網路連線後重試。';
@@ -2480,19 +2478,19 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get accountDeletedKeptOperator =>
-      '您的禱告資料已刪除。由於您是 Prayer.Tools 營運人員，您的帳號會保留。';
+      '您的資料已刪除。由於您是 Prayer.Tools 營運人員，您的帳號會保留。';
 
   @override
   String get accountDeletedKeptTeam =>
-      '您的禱告資料已刪除。由於您是某個禱告活動團隊的成員，您的帳號會保留。您可以在管理後台的帳號頁面刪除它。';
+      '您的資料已刪除。由於您是某個禱告活動團隊的成員，您的帳號會保留。您可以在管理後台的帳號頁面刪除它。';
 
   @override
   String get accountDeletedKeptAdminSignIn =>
-      '您的禱告資料已刪除。由於您使用密碼或 Apple 以此帳號登入管理後台，您的帳號會保留。您可以在管理後台的帳號頁面刪除它。';
+      '您的資料已刪除。由於您使用密碼或 Apple 以此帳號登入管理後台，您的帳號會保留。您可以在管理後台的帳號頁面刪除它。';
 
   @override
   String get accountDeletedKeptRecords =>
-      '您的禱告資料已刪除。由於您在禱告活動團隊中建立的紀錄仍與此帳號相關，您的帳號會保留。';
+      '您的資料已刪除。由於您在禱告活動團隊中建立的紀錄仍與此帳號相關，您的帳號會保留。';
 
   @override
   String timeThereAndHere(String time, String place, String localTime) {

@@ -138,7 +138,7 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
           const token = parsed.rest[0] ?? ''
           const link = parseLink(token, 'u')
           const sub = link && link.orgId === ctx.orgId
-            ? await tx.selectFrom('pt_subscription').select(['id', 'user_id']).where('id', '=', link.subscriptionId).executeTakeFirst()
+            ? await tx.selectFrom('pt_subscription').select(['id', 'user_id']).where('id', '=', link.subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
             : undefined
           page = { kind: 'unsubscribe', token, valid: !!sub, account: !!sub?.user_id }
           break
@@ -148,7 +148,7 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
           const link = parseLink(token, 'l')
           let leaving: string | null = null
           if (link?.campaignId && link.orgId === ctx.orgId) {
-            const sub = await tx.selectFrom('pt_subscription').select('id').where('id', '=', link.subscriptionId).executeTakeFirst()
+            const sub = await tx.selectFrom('pt_subscription').select('id').where('id', '=', link.subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
             leaving = sub ? data.campaigns.find(c => c.id === link.campaignId)?.name ?? null : null
           }
           page = { kind: 'leave', token, campaign: leaving }
