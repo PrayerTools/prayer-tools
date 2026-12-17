@@ -18,6 +18,7 @@ A campaign is a Ramadan campaign when it uses the Ramadan template or its dates 
 - Each email is timed from the day the person joined (or created the campaign), or a number of days before or after the campaign's start or end date.
 - An email timed from a date the campaign doesn't have (a campaign that starts anytime, or never ends) goes out a set number of days after joining instead, or is skipped if it has no such fallback.
 - Some emails only make sense before the campaign starts; people who join after the start skip them.
+- Some emails need more time before the start: they are skipped unless the person joined more than a set number of days before it. Ramadan champions only get "Who else could champion a Ramadan campaign?" if they create the campaign more than 2 weeks before Ramadan.
 - Emails go out at 9am local time: the intercessor's own time zone, or the campaign's for champions.
 - At most one series email a day to a person, across every series and site.
 - Intercessors get the site's welcome email on the day they join, so their series starts the next day at the earliest.
@@ -51,6 +52,7 @@ Blocks are separated by blank lines.
 - `![Description](image:file.jpg)` shows a photo listed in `SERIES_IMAGES`, served from `apps/public/public/email-images/`.
 - `**bold**` and `[links](url)` work inside text.
 - Fill-ins such as `{name}`, `{site}` and `{manage_url}` are listed in `SeriesVars`.
+- Blocks between a `::: goal coverage` line and a `:::` line show only to campaigns with that goal (`people`, `prayer_time` or `coverage`; list several with commas). Use them for text that only fits some goals, such as how many people 24/7 prayer takes. Champions previewing in the staff org pick the goal in the preview.
 
 ## To do
 

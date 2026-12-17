@@ -8,10 +8,10 @@ import type { TenantContext } from '#tenant/server'
 import { platformConfig } from '@prayertools/shared/config'
 import { addDays, todayIn, toIsoDate } from '@prayertools/shared/dates'
 import { campaignById, loadCampaigns } from '@prayertools/shared/campaigns'
-import { pickCurrentCampaign, RAMADAN_START_DATES } from '@prayertools/shared/setup'
+import { GOALS, pickCurrentCampaign, RAMADAN_START_DATES } from '@prayertools/shared/setup'
 import { UI_LANGUAGES } from '@prayertools/shared/languages'
 import { loadOrgMailContext, loadSiteMailContext, type Rendered } from '@prayertools/shared/email/templates'
-import { championAdminLinks, firstName, renderSeriesEmail, SERIES, seriesDateLabel, seriesEmail, type SeriesDef, type SeriesVars } from '@prayertools/shared/email/series'
+import { championAdminLinks, firstName, hasGoalBlocks, renderSeriesEmail, SERIES, seriesDateLabel, seriesEmail, type SeriesDef, type SeriesVars } from '@prayertools/shared/email/series'
 import { seriesOfCampaign } from '@prayertools/shared/email/series-enroll'
 import { seriesCommon, seriesText } from '@prayertools/shared/i18n/email-series'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
@@ -78,6 +78,8 @@ export async function ptSeriesOverview(tx: Transaction<Database>, ctx: TenantCon
           days: e.days,
           otherwise: e.otherwise ?? null,
           leadUpOnly: !!e.leadUpOnly,
+          moreThanDaysAhead: e.moreThanDaysAhead ?? null,
+          byGoal: hasGoalBlocks(seriesText('en', e.id)?.body ?? ''),
           sent: sentBy.get(e.id) ?? 0
         }))
       }
@@ -92,7 +94,8 @@ function sampleDates(campaign: CampaignRow | null, ramadan: boolean, today: stri
   return { start, end: toIsoDate(campaign?.end_date) ?? addDays(start, 29) }
 }
 
-export async function ptSeriesPreview(tx: Transaction<Database>, ctx: TenantContext, emailId: unknown, language: unknown, campaignId: unknown, opts: { test?: boolean } = {}): Promise<Rendered & { stream: 'site' | 'platform' }> {
+// `goal` picks the goal-only blocks in Prayer.Tools' champion emails; a site's own campaign has its goal.
+export async function ptSeriesPreview(tx: Transaction<Database>, ctx: TenantContext, emailId: unknown, language: unknown, campaignId: unknown, goal: unknown, opts: { test?: boolean } = {}): Promise<Rendered & { stream: 'site' | 'platform' }> {
   const found = typeof emailId === 'string' ? seriesEmail(emailId) : null
   if (!found) ptBadRequest('Unknown email.')
   const scope = await scopeOf(tx, ctx, campaignId)
@@ -104,7 +107,7 @@ export async function ptSeriesPreview(tx: Transaction<Database>, ctx: TenantCont
     const mail = await loadSiteMailContext(ptTx(tx), ctx.orgId)
     const dead = `${mail.siteUrl}/#test-email`
     const dates = sampleDates(scope.campaign, found.def.ramadan, todayIn(scope.campaign?.timezone ?? 'UTC'))
-    const vars: SeriesVars = { name, site: mail.siteName, campaign: scope.campaign?.name ?? mail.siteName, starts_on: seriesDateLabel(dates.start, lang), pray_url: dead, manage_url: dead, share_url: dead, story_url: dead }
+    const vars: SeriesVars = { name, site: mail.siteName, campaign: scope.campaign?.name ?? mail.siteName, starts_on: seriesDateLabel(dates.start, lang), pray_url: dead, manage_url: dead, share_url: dead, story_url: dead, goal: scope.campaign?.goal ?? null }
     return { ...renderSeriesEmail(mail, lang, found.email.id, vars, { manageUrl: dead, stopSeriesUrl: dead, unsubscribeUrl: dead }, opts), stream: 'site' }
   }
   const mail = await loadOrgMailContext(ptTx(tx), ctx.orgId)
@@ -117,8 +120,8 @@ export async function ptSeriesPreview(tx: Transaction<Database>, ctx: TenantCont
     starts_on: seriesDateLabel(dates.start, lang),
     story_url: dead,
     campaign_url: dead,
-    content_languages: [],
     ui_languages: UI_LANGUAGES.length,
+    goal: GOALS.find(g => g === goal) ?? 'people',
     ...championAdminLinks(platformConfig().adminUrl, 'your-site')
   }
   return { ...renderSeriesEmail(mail, lang, found.email.id, vars, { stopSeriesUrl: dead, reason: seriesCommon(lang).champion_reason }, opts), stream: 'platform' }

@@ -22,6 +22,7 @@ import { seriesDates, seriesSchedule, startChampionSeries, type SeriesCampaign }
 import { seriesCommon } from '@prayertools/shared/i18n/email-series'
 import { siteUrlFor } from '@prayertools/shared/site'
 import { UI_LANGUAGES } from '@prayertools/shared/languages'
+import type { Goal } from '@prayertools/shared/db/schema'
 import type { WorkerContext } from './context'
 import type { Logger } from './log'
 import { personLanguage, siteMail, siteRow } from './mail'
@@ -213,7 +214,8 @@ async function prepareIntercessor(ctx: WorkerContext, c: Claimed, def: SeriesDef
         pray_url: prayUrl(mctx.siteUrl, campaignSegment(campaign, current), null, lang === site.default_language ? null : lang, c.org_id, sub.id),
         share_url: `${campaignUrl(mctx.siteUrl, campaign, current)}?invite=${encodeURIComponent(sub.referral_code ?? '')}`,
         story_url: `${mctx.siteUrl}/story`,
-        manage_url: manage
+        manage_url: manage,
+        goal: campaign.goal
       }
       const rendered = renderSeriesEmail(mctx, lang, emailId, vars, {
         manageUrl: manage,
@@ -229,30 +231,21 @@ interface ChampionSite {
   slug: string
   name: string
   siteUrl: string
-  campaign: SeriesCampaign & { name: string }
-  contentLanguages: string[]
+  campaign: SeriesCampaign & { name: string, goal: Goal }
 }
 
 // The champion's campaign and site, read inside the site's org.
 async function championSite(ctx: WorkerContext, c: Claimed): Promise<ChampionSite | null> {
   return await withOrg(ctx.app, c.campaign_org_id, async (tx) => {
     const org = await tx.selectFrom('orgs').select(['slug', 'name']).where('id', '=', c.campaign_org_id).executeTakeFirst()
-    const site = await tx.selectFrom('pt_site').select(['status', 'languages']).executeTakeFirst()
-    const campaign = await tx.selectFrom('pt_campaign').select(['id', 'name', 'template_key', 'start_date', 'end_date', 'timezone']).where('id', '=', c.campaign_id).executeTakeFirst()
+    const site = await tx.selectFrom('pt_site').select(['status']).executeTakeFirst()
+    const campaign = await tx.selectFrom('pt_campaign').select(['id', 'name', 'goal', 'template_key', 'start_date', 'end_date', 'timezone']).where('id', '=', c.campaign_id).executeTakeFirst()
     if (!org || !site || site.status === 'archived' || !campaign) return null
-    const langs = await tx.selectFrom('pt_campaign_library as cl')
-      .innerJoin('pt_site_entry as e', 'e.site_library_id', 'cl.site_library_id')
-      .select('e.language')
-      .distinct()
-      .where('cl.campaign_id', '=', campaign.id)
-      .orderBy('e.language')
-      .execute()
     return {
       slug: org.slug,
       name: org.name,
       siteUrl: await siteUrlFor(tx, c.campaign_org_id, org.slug),
-      campaign: { ...campaign, start_date: toIsoDate(campaign.start_date), end_date: toIsoDate(campaign.end_date) },
-      contentLanguages: langs.map(l => l.language)
+      campaign: { ...campaign, start_date: toIsoDate(campaign.start_date), end_date: toIsoDate(campaign.end_date) }
     }
   })
 }
@@ -280,7 +273,7 @@ async function prepareChampion(ctx: WorkerContext, c: Claimed, def: SeriesDef, n
         starts_on: seriesDateLabel(toIsoDate(site.campaign.start_date), lang),
         story_url: `${site.siteUrl}/story`,
         campaign_url: site.siteUrl,
-        content_languages: site.contentLanguages,
+        goal: site.campaign.goal,
         ui_languages: UI_LANGUAGES.length,
         ...championAdminLinks(platformConfig().adminUrl, site.slug)
       }

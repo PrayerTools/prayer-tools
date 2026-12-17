@@ -2,12 +2,13 @@
 // campaign (intercessors, from the site) or creates one (champions, from
 // Prayer.Tools). The series, their emails and when each goes out live here;
 // the text is in i18n/email-series.ts.
-import { addDays, zonedInstant } from '../dates'
+import { addDays, daysBetween, zonedInstant } from '../dates'
 import { platformOrigin } from '../config'
 import { escapeHtml } from '../tiptap'
 import { button, footerText, layout, paragraph, type FooterLinks, type Rendered, type SiteMailContext } from './templates'
 import { seriesText, seriesCommon } from '../i18n/email-series'
 import { PURPOSE_CHAMPION_SERIES, PURPOSE_INTERCESSOR_SERIES } from '../crm'
+import type { Goal } from '../db/schema'
 
 export const SERIES_KEYS = ['ramadan-intercessor', 'general-intercessor', 'ramadan-champion', 'general-champion'] as const
 export type SeriesKey = typeof SERIES_KEYS[number]
@@ -27,6 +28,8 @@ export interface SeriesEmail {
   otherwise?: number
   // Skipped by anyone who joins on or after the campaign's start date.
   leadUpOnly?: boolean
+  // Skipped unless the person joins more than this many days before the campaign starts.
+  moreThanDaysAhead?: number
 }
 
 export interface SeriesDef {
@@ -69,9 +72,9 @@ export const SERIES: Record<SeriesKey, SeriesDef> = {
     ramadan: true,
     emails: [
       { id: 'ramadan-c.welcome', anchor: 'joined', days: 0 },
-      { id: 'ramadan-c.mobilize', anchor: 'start', days: -42, leadUpOnly: true },
-      { id: 'ramadan-c.team', anchor: 'start', days: -38 },
-      { id: 'ramadan-c.multiply', anchor: 'start', days: -35, leadUpOnly: true },
+      { id: 'ramadan-c.mobilize', anchor: 'joined', days: 3, leadUpOnly: true },
+      { id: 'ramadan-c.team', anchor: 'joined', days: 7 },
+      { id: 'ramadan-c.multiply', anchor: 'start', days: -35, moreThanDaysAhead: 14 },
       { id: 'ramadan-c.gaps', anchor: 'start', days: -7, leadUpOnly: true },
       { id: 'ramadan-c.keep-going', anchor: 'end', days: -7 },
       { id: 'ramadan-c.beyond', anchor: 'end', days: 1 }
@@ -136,9 +139,10 @@ export function plannedOn(email: SeriesEmail, d: SeriesDates): string | null {
 }
 
 // An email left out for this person: lead-up only after the campaign
-// started, or tied to a date the campaign doesn't have.
+// started, joined too close to the start, or tied to a date the campaign doesn't have.
 export function skippedFor(email: SeriesEmail, d: SeriesDates): boolean {
   if (!plannedOn(email, d)) return true
+  if (email.moreThanDaysAhead !== undefined && d.startDate && daysBetween(d.joinedOn, d.startDate) <= email.moreThanDaysAhead) return true
   return !!email.leadUpOnly && !!d.startDate && d.joinedOn >= d.startDate
 }
 
@@ -234,9 +238,8 @@ export interface SeriesVars {
   // The champion's campaign on its site, where they can sign up to pray.
   campaign_url?: string | null
   ui_languages?: number | null
-  // The languages a Ramadan campaign's prayer content is in now; `{content_status}` says them.
-  content_languages?: string[] | null
-  content_status?: string | null
+  // The campaign's goal, which picks the goal-only blocks shown; none show without it.
+  goal?: Goal | null
 }
 
 // Photos in the series emails, served by the public server from
@@ -256,16 +259,6 @@ export const SERIES_IMAGES: Record<string, { width: number }> = {
 
 export function seriesImageUrl(file: string): string {
   return `${platformOrigin()}/email-images/${file}`
-}
-
-// One sentence on a campaign's prayer content: the languages it is in now,
-// or that it's still being prepared.
-export function contentStatus(lang: string, languages: string[]): string {
-  const common = seriesCommon(lang)
-  if (!languages.length) return common.content_coming
-  const names = new Intl.DisplayNames([lang], { type: 'language' })
-  const list = new Intl.ListFormat(lang, { type: 'conjunction' }).format(languages.map(l => names.of(l) ?? l))
-  return common.content_ready.replace('{languages}', list)
 }
 
 function fill(s: string, vars: SeriesVars): string {
@@ -288,13 +281,42 @@ function plain(s: string): string {
   return s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text: string, href: string) => UNFILLED.test(href) ? text : `${text} (${href})`)
 }
 
+const GOAL_START = /^:::\s*goal\s+([\w ,]+)$/
+
+export function hasGoalBlocks(source: string): boolean {
+  return source.split('\n').some(l => GOAL_START.test(l.trim()))
+}
+
+// Drops the blocks between `::: goal coverage` (several goals may be listed)
+// and `:::` unless the campaign's goal is one of them.
+export function goalBlocks(source: string, goal: Goal | null | undefined): string {
+  const out: string[] = []
+  let inside = false
+  let keep = true
+  for (const line of source.split('\n')) {
+    const start = line.trim().match(GOAL_START)
+    if (start && !inside) {
+      inside = true
+      keep = !!goal && start[1]!.split(/[\s,]+/).includes(goal)
+      out.push('')
+    } else if (inside && line.trim() === ':::') {
+      inside = false
+      keep = true
+      out.push('')
+    } else if (keep) {
+      out.push(line)
+    }
+  }
+  return out.join('\n')
+}
+
 const BUTTON = /^\[button: ([^\]]+)\]\(([^)\s]*)\)$/
 const IMAGE = /^!\[([^\]]*)\]\(image:([\w.-]+)\)$/
 
 // The body's small markup: blocks separated by blank lines; `## ` heading,
 // `- ` or `1. ` list lines, `> ` quote, `[button: Label](url)`,
 // `![Description](image:file.jpg)` for a photo in SERIES_IMAGES, and
-// **bold** and [links](url) inside text.
+// **bold** and [links](url) inside text. Goal-only blocks are handled by `goalBlocks`.
 export function seriesBody(ctx: SiteMailContext, source: string, vars: SeriesVars): { html: string, text: string } {
   const html: string[] = []
   const text: string[] = []
@@ -341,11 +363,11 @@ export function renderSeriesEmail(ctx: SiteMailContext, lang: string, emailId: s
   if (!t) throw new Error(`no text for series email ${emailId}`)
   const common = seriesCommon(t.lang)
   const greeting = vars.name ? fill(common.greeting, vars) : common.greeting_none
-  const filled = { ...vars, content_status: vars.content_languages ? contentStatus(t.lang, vars.content_languages) : null }
   // A photo that opens the body sits above the greeting.
-  const [first = '', ...rest] = t.body.trim().split(/\n\s*\n/)
-  const hero = IMAGE.test(first.trim()) ? seriesBody(ctx, first, filled).html : ''
-  const body = seriesBody(ctx, hero ? rest.join('\n\n') : t.body, filled)
+  const source = goalBlocks(t.body, vars.goal)
+  const [first = '', ...rest] = source.trim().split(/\n\s*\n/)
+  const hero = IMAGE.test(first.trim()) ? seriesBody(ctx, first, vars).html : ''
+  const body = seriesBody(ctx, hero ? rest.join('\n\n') : source, vars)
   const preheader = `<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(fill(t.preheader, vars))}</div>`
   // Signed with the sender's name, unless the site has its own email signature, which the layout adds.
   const signature = ctx.signature[t.lang] || ctx.signature[ctx.defaultLanguage]

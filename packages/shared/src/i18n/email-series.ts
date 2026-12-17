@@ -1,6 +1,7 @@
 // Text of the email series (email/series.ts), per language. A language
 // without an email falls back to English for that whole email, so one email
-// never mixes languages. Bodies use the small markup `seriesBody` renders;
+// never mixes languages. Bodies use the small markup `seriesBody` renders,
+// with `::: goal <goals>` … `:::` around blocks for some campaign goals only;
 // `{name}`-style fill-ins are listed in `SeriesVars`.
 export interface SeriesEmailText {
   subject: string
@@ -13,9 +14,6 @@ export interface SeriesCommonText {
   greeting_none: string
   // Footer reason on champion emails, which come from Prayer.Tools rather than a site.
   champion_reason: string
-  // `{content_status}` in a Ramadan champion email: the prayer content's languages now, or none yet.
-  content_ready: string
-  content_coming: string
   // The closing line when the site has no email signature: the site's name, or Prayer.Tools.
   sign_off: string
 }
@@ -33,8 +31,6 @@ const en: SeriesLanguage = {
     greeting: 'Hi {name},',
     greeting_none: 'Hi,',
     champion_reason: 'You are receiving this because you started a prayer campaign on Prayer.Tools.',
-    content_ready: 'This year\'s prayer content is ready in {languages}. More languages appear in your campaign automatically as their translations are finished, unless you have edited the content.',
-    content_coming: 'This year\'s prayer content is still being prepared. It appears in your campaign automatically, one language at a time as each is finished, unless you have replaced it with your own.',
     sign_off: '— {sender}'
   },
   emails: {
@@ -264,14 +260,24 @@ Here's a way to keep growing in prayer: **the Prayer Cycle** guides you through 
       preheader: 'Thank you for starting a Ramadan campaign. Here\'s how to get it ready.',
       body: `![A man worshipping with raised hands](image:worship-hands.jpg)
 
+::: goal people
+Thank you for starting a Ramadan campaign on {site}! You've joined champions around the world who gather people to pray for Muslims during Ramadan.
+:::
+
+::: goal prayer_time
+Thank you for starting a Ramadan campaign on {site}! You've joined champions around the world who gather hours of prayer every day for Muslims during Ramadan.
+:::
+
+::: goal coverage
 Thank you for starting a Ramadan campaign on {site}! You've joined champions around the world who gather people to pray 24/7 for Muslims during Ramadan.
+:::
 
 As a champion, you don't invite people to pray: you help others learn to pray. That's discipleship, and it's at the heart of Prayer.Tools.
 
 ## Getting started
 
 1. **Your landing page.** This is the page you share. Add your vision and a photo in [Landing page]({landing_url}).
-2. **Your prayer content.** These are the prayer points your intercessors will see each time they pray. Prayer.Tools provides 30 days of them for Ramadan. {content_status} You can also add your own in [Content]({content_url}).
+2. **Your prayer content.** These are the prayer points your intercessors will see each time they pray. Prayer.Tools provides 30 days of them for Ramadan. If you don't see this year's content yet, it is still being prepared. You can also add your own in [Content]({content_url}).
 3. **Your team.** Invite people to help you in [Team]({team_url}).
 4. **Sign up to pray yourself** on your [campaign's page]({campaign_url}). You'll get the same emails your intercessors get, and you can see all of them under [Email series]({email_series_url}).
 
@@ -283,19 +289,40 @@ Your campaign can also be shown in other languages: turn them on in [Settings]({
     },
     'ramadan-c.mobilize': {
       subject: 'Inviting people to pray',
-      preheader: 'How many people 24/7 prayer takes, and how to reach them.',
+      preheader: 'Your own contacts are a start. Here\'s how to reach further.',
       body: `![People worshipping with raised hands](image:crowd-worship.jpg)
 
 Once your landing page is ready, it's time to invite people to pray for the Muslim people God has put on your heart.
 
-**How many people do you need?** It takes 96 people praying 15 minutes a day to cover all 24 hours, and most campaigns aim for about 200. Your own contacts are a great start, but they usually aren't enough. Ask pastors, missionaries and friends to invite their networks too.
+::: goal people
+**Name your number.** Your campaign counts how many people sign up to pray. Tell people how many you're aiming for when you invite them: a clear number helps them see they're part of something bigger.
+:::
+
+::: goal prayer_time
+**Think in hours of prayer.** Your campaign adds up how much prayer people commit to each day. Every prayer time counts: four people praying 15 minutes each make an hour of prayer a day.
+:::
+
+::: goal coverage
+**How many people do you need?** It takes 96 people praying 15 minutes a day to cover all 24 hours. Some hours are hard to fill, especially the middle of the night when most of your intercessors live in one place, so aim for about 200 people. Look for networks in other time zones too, such as a church on the other side of the world.
+:::
+
+Inviting your own contacts is a great start, but they usually aren't enough to fill a campaign. Ask pastors, missionaries and friends to invite their networks too.
 
 ## Who's on your list?
 
+::: goal people, prayer_time
+- People who prayed with you before
+- Your church or small group
+- Mission organizations, ministries and prayer networks
+- Friends and partners in other countries
+:::
+
+::: goal coverage
 - People who prayed with you before
 - Your church or small group
 - Mission organizations, ministries and prayer networks
 - Friends and partners in other countries, who can pray while it's night where you are
+:::
 
 Still looking for ideas? Zúme's [List of 100](${LIST_OF_100_URL}) helps you write down everyone God has placed around you.
 
@@ -337,12 +364,33 @@ Tell them what leading yours has been like, and share Prayer.Tools with them tod
 > "And the things you have heard me say in the presence of many witnesses, entrust to reliable men who will be qualified to teach others as well." (2 Timothy 2:2)`
     },
     'ramadan-c.gaps': {
-      subject: 'One week to go: filling the empty hours',
-      preheader: 'See which hours still need someone, and how to fill them.',
+      subject: 'One week to go',
+      preheader: 'See how close you are to your goal, and how to reach it.',
       body: `![Hands holding a globe in the evening sun](image:globe-in-hand.jpg)
 
 Ramadan starts on {starts_on}. Here's how to make the most of the last week.
 
+::: goal people
+**See how close you are.** [Stats]({stats_url}) shows how many people have signed up so far, against your goal.
+
+## Reach your goal
+
+- Ask everyone who signed up to invite one more person.
+- Ask a small group or church to sign up together.
+- Share your landing page one more time, saying how many more people you need.
+:::
+
+::: goal prayer_time
+**See how close you are.** [Stats]({stats_url}) shows how much prayer people have committed to each day, against your goal.
+
+## Reach your goal
+
+- Ask everyone who signed up to invite one more person. Each new prayer time adds to the total.
+- Ask a small group or church to take an hour a day together.
+- Share your landing page one more time, saying how much prayer is still needed.
+:::
+
+::: goal coverage
 **See which hours are still open.** [Stats]({stats_url}) shows which hours of the day have someone praying, and which are still empty. The middle of the night is usually the hardest to fill.
 
 ## Fill the gaps
@@ -350,6 +398,7 @@ Ramadan starts on {starts_on}. Here's how to make the most of the last week.
 - Ask someone abroad to cover your night hours. It's daytime where they are.
 - Ask a small group or church to take one block of hours together.
 - Share your landing page one more time, naming the hours that are still open.
+:::
 
 **Get your intercessors ready.** Send everyone who signed up a short note from [Email]({email_url}): thank them, remind them when it starts, and ask them to invite one more person.
 
@@ -428,14 +477,23 @@ Your campaign can also be shown in other languages: turn them on in [Settings]({
 
 Once your landing page is ready, it's time to invite people to pray.
 
-Your own contacts are a great start, but they usually aren't enough to fill a campaign. Ask pastors, missionaries and friends to invite their networks too.
+Inviting your own contacts is a great start, but they usually aren't enough to fill a campaign. Ask pastors, missionaries and friends to invite their networks too.
 
 ## Who's on your list?
 
+::: goal people, prayer_time
+- People who prayed with you before
+- Your church or small group
+- Mission organizations, ministries and prayer networks
+- Friends and partners in other countries
+:::
+
+::: goal coverage
 - People who prayed with you before
 - Your church or small group
 - Mission organizations, ministries and prayer networks
 - Friends and partners in other countries, who can pray while it's night where you are
+:::
 
 Still looking for ideas? Zúme's [List of 100](${LIST_OF_100_URL}) helps you write down everyone God has placed around you.
 

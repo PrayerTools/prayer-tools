@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { contentStatus, nextSeriesEmail, pickSeriesEmail, renderSeriesEmail, SERIES, SERIES_IMAGES, seriesBody, seriesSendAt, type SeriesDates } from '../src/email/series'
+import { goalBlocks, nextSeriesEmail, pickSeriesEmail, renderSeriesEmail, SERIES, SERIES_IMAGES, seriesBody, seriesSendAt, type SeriesDates } from '../src/email/series'
 import { seriesOfCampaign } from '../src/email/series-enroll'
 import { SERIES_STRINGS } from '../src/i18n/email-series'
 import type { SiteMailContext } from '../src/email/templates'
@@ -93,6 +93,13 @@ describe('series timing', () => {
     expect(schedule(SERIES['ramadan-champion'], dates('2026-12-11'))[0]).toEqual({ id: 'ramadan-c.welcome', on: '2026-12-11' })
   })
 
+  it('asks Ramadan champions to recruit others only when they start more than two weeks ahead', () => {
+    const ids = (joinedOn: string) => schedule(SERIES['ramadan-champion'], dates(joinedOn)).map(s => s.id)
+    expect(ids('2027-01-24')).toContain('ramadan-c.multiply')
+    expect(ids('2027-01-25')).not.toContain('ramadan-c.multiply')
+    expect(schedule(SERIES['ramadan-champion'], dates('2027-01-25'))).toContainEqual({ id: 'ramadan-c.gaps', on: '2027-02-02' })
+  })
+
   it('passes over emails already received without using a day', () => {
     const pick = pickSeriesEmail(ramadan, dates('2027-02-12'), 0, null, '2027-02-13', new Set(['ramadan-i.why', 'ramadan-i.expect']))
     expect(pick).toEqual({ kind: 'send', index: 2 })
@@ -149,11 +156,31 @@ describe('series text', () => {
     expect(mail.text).not.toContain('image:')
   })
 
-  it('says which languages the prayer content is in, or that it is still being prepared', () => {
-    expect(contentStatus('en', ['en', 'fr', 'ar'])).toContain('ready in English, French, and Arabic')
-    expect(contentStatus('en', [])).toContain('still being prepared')
-    const mail = renderSeriesEmail(ctx, 'en', 'ramadan-c.welcome', { name: null, site: 'S', campaign: 'Ramadan 2027', content_languages: [] }, {})
-    expect(mail.text).toContain('still being prepared')
+  it('shows goal-only blocks only to campaigns with one of their goals', () => {
+    const source = 'Intro\n\n::: goal coverage, prayer_time\n## Hours\n\nFill them.\n:::\n\nEnd'
+    expect(goalBlocks(source, 'coverage')).toMatch(/Intro\n+## Hours\n\nFill them\.\n+End/)
+    expect(goalBlocks(source, 'people').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean)).toEqual(['Intro', 'End'])
+    expect(goalBlocks(source, null)).not.toContain('Hours')
+    const vars = { name: null, site: 'S', campaign: 'Ramadan 2027' }
+    expect(renderSeriesEmail(ctx, 'en', 'ramadan-c.mobilize', { ...vars, goal: 'coverage' }, {}).text).toContain('It takes 96 people')
+    const people = renderSeriesEmail(ctx, 'en', 'ramadan-c.mobilize', { ...vars, goal: 'people' }, {})
+    expect(people.text).not.toContain('96 people')
+    expect(people.html).not.toContain(':::')
+  })
+
+  it('leaves no goal markers in any email, and opens the Ramadan champion welcome once for each goal', () => {
+    const vars = { name: null, site: 'S', campaign: 'Ramadan 2027', starts_on: 'February 8, 2027' }
+    for (const goal of ['people', 'prayer_time', 'coverage'] as const) {
+      for (const def of Object.values(SERIES)) {
+        for (const e of def.emails) expect(renderSeriesEmail(ctx, 'en', e.id, { ...vars, goal }, {}).text).not.toContain(':::')
+      }
+      expect(renderSeriesEmail(ctx, 'en', 'ramadan-c.welcome', { ...vars, goal }, {}).text.match(/Thank you for starting/g)).toHaveLength(1)
+    }
+  })
+
+  it('fills every placeholder in the Ramadan champion welcome', () => {
+    const mail = renderSeriesEmail(ctx, 'en', 'ramadan-c.welcome', { name: null, site: 'S', campaign: 'Ramadan 2027' }, {})
+    expect(mail.text).toContain('If you don\'t see this year\'s content yet, it is still being prepared.')
     expect(mail.text).not.toMatch(/\{\w+\}/)
   })
 

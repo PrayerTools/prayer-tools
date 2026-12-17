@@ -2,14 +2,15 @@
 // The email series sent after someone joins the campaign chosen in the
 // switcher, or, in the staff org, after a champion creates a campaign. Each
 // email opens in a modal with a preview in any language, a test send, and
-// previous and next to step through the series.
+// previous and next to step through the series. Champion emails with text for
+// some campaign goals only are previewed for the goal picked in the modal.
 import { useActiveOrg } from '#tenant'
 import { languageFlag } from '@prayertools/shared/languages'
 
 definePageMeta({ middleware: 'auth' })
 useHead({ title: 'Email series' })
 
-interface SeriesEmailRow { id: string, subject: string, anchor: 'joined' | 'start' | 'end', days: number, otherwise: number | null, leadUpOnly: boolean, sent: number }
+interface SeriesEmailRow { id: string, subject: string, anchor: 'joined' | 'start' | 'end', days: number, otherwise: number | null, leadUpOnly: boolean, moreThanDaysAhead: number | null, byGoal: boolean, sent: number }
 interface SeriesView { key: string, audience: 'intercessor' | 'champion', ramadan: boolean, running: number, stopped: number, done: number, emails: SeriesEmailRow[] }
 interface Overview { kind: 'site' | 'staff' | 'none', campaign?: { id: string, name: string } | null, languages?: string[], defaultLanguage?: string, series: SeriesView[] }
 
@@ -42,9 +43,18 @@ function afterJoining(days: number, audience: SeriesView['audience']): string {
   return audience === 'champion' ? `${plural(days, 'day')} after the campaign is created` : `${plural(days, 'day')} after joining`
 }
 
+function period(days: number): string {
+  return days % 7 === 0 ? plural(days / 7, 'week') : plural(days, 'day')
+}
+
 // An email tied to the campaign's start or end falls back to a day after
 // joining when the campaign has no such date.
 function when(e: SeriesEmailRow, audience: SeriesView['audience']): string {
+  const ahead = e.moreThanDaysAhead === null ? '' : `; only if ${audience === 'champion' ? 'the campaign is created' : 'they join'} more than ${period(e.moreThanDaysAhead)} before it starts`
+  return timing(e, audience) + ahead
+}
+
+function timing(e: SeriesEmailRow, audience: SeriesView['audience']): string {
   if (e.anchor === 'joined') return afterJoining(e.days, audience)
   const edge = e.anchor === 'start' ? 'starts' : 'ends'
   const main = e.days === 0 ? `The day the campaign ${edge}` : `${plural(Math.abs(e.days), 'day')} ${e.days < 0 ? 'before' : 'after'} the campaign ${edge}`
@@ -72,6 +82,10 @@ defineShortcuts({
   arrowleft: () => step(-1),
   arrowright: () => step(1)
 })
+const goal = ref('people')
+const goalItems = Object.entries(PT_LABELS.goal).map(([value, label]) => ({ value, label }))
+const showGoal = computed(() => staff && !!open.value?.email.byGoal)
+
 const preview = ref<{ subject: string, html: string } | null>(null)
 const previewing = ref(false)
 
@@ -79,21 +93,21 @@ async function loadPreview() {
   if (!open.value) return
   previewing.value = true
   try {
-    preview.value = await $fetch('/api/pt/email-series/preview', { query: { emailId: open.value.email.id, language: lang.value, campaignId: campaignId.value } })
+    preview.value = await $fetch('/api/pt/email-series/preview', { query: { emailId: open.value.email.id, language: lang.value, campaignId: campaignId.value, goal: goal.value } })
   } catch (err) {
     toast.fail(err, 'Could not load the preview')
   } finally {
     previewing.value = false
   }
 }
-watch([open, lang], loadPreview)
+watch([open, lang, goal], loadPreview)
 
 const sending = ref(false)
 async function sendTest() {
   if (!open.value) return
   sending.value = true
   try {
-    const res = await $fetch<{ sentTo: string }>('/api/pt/email-series/test', { method: 'POST', body: { emailId: open.value.email.id, language: lang.value, campaignId: campaignId.value } })
+    const res = await $fetch<{ sentTo: string }>('/api/pt/email-series/test', { method: 'POST', body: { emailId: open.value.email.id, language: lang.value, campaignId: campaignId.value, goal: goal.value } })
     toast.ok('Test email sent', `Check ${res.sentTo}.`)
   } catch (err) {
     toast.fail(err, 'Could not send')
@@ -231,13 +245,23 @@ async function sendTest() {
                 @click="step(1)"
               />
             </div>
-            <UButton
-              label="Send me a test"
-              icon="i-lucide-send"
-              variant="soft"
-              :loading="sending"
-              @click="sendTest"
-            />
+            <div class="flex flex-wrap items-center gap-3">
+              <USelect
+                v-if="showGoal"
+                v-model="goal"
+                :items="goalItems"
+                aria-label="Campaign goal"
+                icon="i-lucide-target"
+                class="w-52"
+              />
+              <UButton
+                label="Send me a test"
+                icon="i-lucide-send"
+                variant="soft"
+                :loading="sending"
+                @click="sendTest"
+              />
+            </div>
           </div>
           <div class="rounded-lg border border-(--ui-border) overflow-hidden">
             <div class="px-4 py-2 border-b border-(--ui-border) text-sm">
