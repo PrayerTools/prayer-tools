@@ -113,7 +113,7 @@ check('declining removes the invitation', (await api(fourth, 'POST', `/api/pt/in
   && !(await api(fourth, 'GET', '/api/pt/sites')).json?.invites?.length
   && (await sql`select 1 from invites where id = ${toDecline?.id}`).length === 0)
 check('the new member can read site A stats', (await api(third, 'GET', '/api/pt/stats', undefined, slugA)).status === 200)
-check('the personal library opens for every user', (await api(third, 'GET', '/api/pt/assets')).status === 200 && (await api(third, 'GET', '/api/marketing/templates')).status === 200)
+check('the personal library opens for every user', (await api(third, 'GET', '/api/pt/assets')).status === 200)
 
 // Hand-off from My prayer: a code opens the admin app for an account, never for an operator.
 async function handoff(userId: string) {

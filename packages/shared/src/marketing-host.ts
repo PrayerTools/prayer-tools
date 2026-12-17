@@ -19,6 +19,7 @@ import { loadCampaigns } from './campaigns'
 import { countedRequests } from './notify-requests'
 import { enqueue } from './jobs'
 import { siteConditions, siteContactMembers, staffConditions } from './marketing-conditions'
+import { SITE_TEMPLATES, STAFF_TEMPLATES } from './marketing-templates'
 import { PT_LIBRARY_APP } from './site'
 import { tiptapToHtml, tiptapToText } from './tiptap'
 import { blocksToDoc, BLOCKS_FORMAT_HELP, docToBlocks, type ContentBlock } from './content-blocks'
@@ -294,6 +295,10 @@ export const ptMarketingHost = {
 
   conditions: siteConditions,
 
+  async builtinTemplates() {
+    return SITE_TEMPLATES
+  },
+
   async contactMembers(tx: Tx, orgId: string, contactIds: string[]) {
     return await siteContactMembers(tx, contactIds, (await siteInfo(tx, orgId)).defaultLanguage)
   },
@@ -431,6 +436,9 @@ export const ptOrgMarketingOptions = {
   sendingBlocked: ptMarketingHost.sendingBlocked,
   onAutoPause: ptMarketingHost.onAutoPause,
   conditions: staffConditions,
+  async builtinTemplates() {
+    return STAFF_TEMPLATES
+  },
   mcpContent: ptMarketingHost.mcpContent,
   optOutPurposes: ptMarketingHost.optOutPurposes,
 

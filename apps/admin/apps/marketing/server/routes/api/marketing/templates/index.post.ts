@@ -1,17 +1,14 @@
 import { jsonb } from '../../../../../lib/db'
-import { parseVersions } from '../../../../../lib/render'
 
-export default defineMarketingUserHandler(async (event, tx, userId) => {
+// Saves an email's versions as one of the org's templates.
+export default defineMarketingHandler('marketing.send', async (event, tx, ctx) => {
   const b = await marketingBody(event)
   const name = String(b.name ?? '').trim().slice(0, 120)
-  if (!name) marketingBadRequest('Give the template a name.')
-  const versions = parseVersions(b.versions ?? {})
-  const sourceLanguage = String(b.source_language ?? '')
-  if (!versions[sourceLanguage]) marketingBadRequest('The template needs its source language version.')
-  const row = await tx
-    .insertInto('marketing_template')
-    .values({ owner_user_id: userId, name, versions: jsonb(versions), source_language: sourceLanguage })
-    .returning('id')
-    .executeTakeFirstOrThrow()
+  if (!name) marketingBadRequest('Name the template.')
+  const { languages } = await marketingHost().languages(marketingTx(tx), ctx.orgId)
+  const input = marketingDraftInput(b, languages.map(l => l.code))
+  const row = await tx.insertInto('marketing_template')
+    .values({ name, versions: jsonb(input.versions), source_language: input.sourceLanguage, created_by: ctx.userId })
+    .returning('id').executeTakeFirstOrThrow()
   return { id: row.id }
 })

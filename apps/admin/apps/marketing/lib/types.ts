@@ -158,24 +158,13 @@ export interface MarketingParentRecipientTable {
 
 export interface MarketingTemplateTable {
   id: Generated<string>
-  owner_user_id: string
+  org_id: Generated<string>
   name: string
   versions: Json<EmailVersions>
   source_language: string
-  created_at: Timestamp
-  updated_at: Timestamp
-}
-
-// A share of one template (core's `createShareTable`): a user, or a pending
-// invite that becomes that user when accepted.
-export interface MarketingTemplateShareTable {
-  id: Generated<string>
-  resource_id: string
-  grantee_user_id: string | null
-  grantee_invite_id: string | null
-  role: 'viewer' | 'editor'
-  granted_by: string | null
+  created_by: string | null
   created_at: Generated<Date>
+  updated_at: Generated<Date>
 }
 
 export interface MarketingListTable {
@@ -196,7 +185,6 @@ export interface MarketingTables {
   marketing_parent: MarketingParentTable
   marketing_parent_recipient: MarketingParentRecipientTable
   marketing_template: MarketingTemplateTable
-  marketing_template_shares: MarketingTemplateShareTable
 }
 
 // The CRM and tenancy tables the layer reads directly.
@@ -284,6 +272,15 @@ export interface MarketingCondition {
   resolve(tx: HostTx, orgId: string, params: Record<string, unknown>): Promise<string[]>
 }
 
+// A template the host ships in code; orgs start emails from it or copy it.
+export interface MarketingBuiltinTemplate {
+  key: string
+  name: string
+  description?: string
+  versions: EmailVersions
+  source_language: string
+}
+
 export interface MarketingRecipient {
   contactId: string | null
   channelId: string | null
@@ -355,6 +352,8 @@ export interface MarketingHost {
   unsubscribeBaseUrl(): string
 
   listAudiences(tx: HostTx, orgId: string): Promise<MarketingAudience[]>
+  // Templates shipped in code for the org, shown above the org's own.
+  builtinTemplates?(tx: HostTx, orgId: string): Promise<MarketingBuiltinTemplate[]>
   // The org's own list conditions, beside the layer's.
   conditions?(tx: HostTx, orgId: string): Promise<MarketingCondition[]>
   // Recipients for contacts a list matched: each contact's verified email

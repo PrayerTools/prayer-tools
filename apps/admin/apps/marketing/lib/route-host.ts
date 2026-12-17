@@ -38,6 +38,10 @@ export function routeMarketingHost({ shared, pick }: RouteHostOptions): Marketin
     throttlePerMinute: orgId => shared.throttlePerMinute(orgId),
 
     listAudiences: async (tx, orgId) => (await hostFor(tx, orgId)).listAudiences(tx, orgId),
+    async builtinTemplates(tx, orgId) {
+      const host = await hostFor(tx, orgId)
+      return host.builtinTemplates ? await host.builtinTemplates(tx, orgId) : []
+    },
     async conditions(tx, orgId) {
       const host = await hostFor(tx, orgId)
       return host.conditions ? await host.conditions(tx, orgId) : []

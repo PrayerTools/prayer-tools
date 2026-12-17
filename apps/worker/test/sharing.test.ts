@@ -45,11 +45,6 @@ const ITEMS = [
     table: 'pt_personal_template',
     create: (owner: string) => as(owner, tx => sql<{ id: string }>`INSERT INTO pt_personal_template (owner_user_id, name) VALUES (${owner}, 'Template') RETURNING id`.execute(tx)),
     column: 'name'
-  },
-  {
-    table: 'marketing_template',
-    create: (owner: string) => as(owner, tx => sql<{ id: string }>`INSERT INTO marketing_template (owner_user_id, name, versions, source_language) VALUES (${owner}, 'Template', ${jsonb({ en: { subject: 'Hi', content: { type: 'doc' } } })}, 'en') RETURNING id`.execute(tx)),
-    column: 'name'
   }
 ]
 

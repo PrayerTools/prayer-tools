@@ -9,6 +9,10 @@ const props = withDefaults(defineProps<{
   variables: MarketingVariable[]
   preview: (lang: string) => Promise<MarketingPreview>
   sendTest: (lang: string, to?: string[]) => Promise<string>
+  // Where templates come from (default: the active org's) and whether this
+  // composer can save one.
+  loadTemplates?: () => Promise<{ builtin: MarketingTemplate[], templates: MarketingTemplate[] }>
+  canSaveTemplate?: boolean
   // The org's testers; with them "Send a test" lets the user choose who gets it.
   testers?: () => Promise<{ id: string, name: string, address: string, self: boolean }[]>
   translateHeaders?: Record<string, string>
@@ -17,7 +21,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   // Shows one step of a stepped draft; without it the whole composer shows at once.
   step?: MarketingStep
-}>(), { translateHeaders: () => ({}), audienceLanguages: () => ({}), disabled: false })
+}>(), { translateHeaders: () => ({}), audienceLanguages: () => ({}), disabled: false, canSaveTemplate: true })
 
 const draft = defineModel<MarketingDraft>({ required: true })
 const toast = useToast()
@@ -184,24 +188,29 @@ async function test() {
   }
 }
 
-// ── Personal templates ──────────────────────────────────────────────────────
-interface Template { id: string, name: string, versions: MarketingVersions, source_language: string, updated_at: string }
+// ── Templates ───────────────────────────────────────────────────────────────
+interface MarketingTemplate { id?: string, key?: string, name: string, description?: string, versions: MarketingVersions, source_language: string }
 const templatesOpen = ref(false)
-const templates = ref<Template[]>([])
+const builtinTemplates = ref<MarketingTemplate[]>([])
+const templates = ref<MarketingTemplate[]>([])
 const saveOpen = ref(false)
 const templateName = ref('')
 const savingTemplate = ref(false)
 
 async function openTemplates() {
   try {
-    templates.value = (await $fetch<{ templates: Template[] }>('/api/marketing/templates')).templates
+    const res = props.loadTemplates
+      ? await props.loadTemplates()
+      : await $fetch<{ builtin: MarketingTemplate[], templates: MarketingTemplate[] }>('/api/marketing/templates')
+    builtinTemplates.value = res.builtin
+    templates.value = res.templates
     templatesOpen.value = true
   } catch (err) {
     toast.add({ title: 'Could not load templates', description: marketingErrorMessage(err), color: 'error' })
   }
 }
 
-function useTemplate(t: Template) {
+function useTemplate(t: MarketingTemplate) {
   const codes = props.languages.map(l => l.code)
   const versions: MarketingVersions = {}
   for (const [lang, v] of Object.entries(t.versions)) if (codes.includes(lang)) versions[lang] = v
@@ -218,7 +227,7 @@ async function saveTemplate() {
   try {
     await $fetch('/api/marketing/templates', { method: 'POST', body: { name: templateName.value, versions: draft.value.versions, source_language: draft.value.source_language } })
     saveOpen.value = false
-    toast.add({ title: 'Saved to your templates', icon: 'i-lucide-bookmark', color: 'success' })
+    toast.add({ title: 'Saved to the templates', icon: 'i-lucide-bookmark', color: 'success' })
   } catch (err) {
     toast.add({ title: 'Could not save the template', description: marketingErrorMessage(err), color: 'error' })
   } finally {
@@ -255,7 +264,7 @@ async function saveTemplate() {
         @click="openTemplates"
       />
       <UButton
-        v-if="!step"
+        v-if="!step && props.canSaveTemplate"
         label="Save as template"
         icon="i-lucide-bookmark-plus"
         color="neutral"
@@ -415,7 +424,7 @@ async function saveTemplate() {
         :language="activeLabel"
       />
       <UButton
-        v-if="step"
+        v-if="step && props.canSaveTemplate"
         label="Save as template"
         icon="i-lucide-bookmark-plus"
         color="neutral"
@@ -444,37 +453,68 @@ async function saveTemplate() {
 
     <UModal
       v-model:open="templatesOpen"
-      title="Your templates"
-      description="Templates belong to you and work on any of your sites."
+      title="Start from a template"
     >
       <template #body>
-        <p
-          v-if="!templates.length"
-          class="text-sm text-(--ui-text-muted)"
-        >
-          No templates yet. Use "Save as template" on an email to add one.
-        </p>
-        <ul class="divide-y divide-(--ui-border)">
-          <li
-            v-for="t in templates"
-            :key="t.id"
-            class="flex items-center justify-between gap-2 py-2"
+        <div class="space-y-4">
+          <template v-if="builtinTemplates.length">
+            <USeparator label="Built-in" />
+            <ul class="divide-y divide-(--ui-border)">
+              <li
+                v-for="t in builtinTemplates"
+                :key="t.key"
+                class="flex items-center justify-between gap-2 py-2"
+              >
+                <div class="min-w-0">
+                  <p class="font-medium truncate">
+                    {{ t.name }} <UBadge
+                      label="Built-in"
+                      color="neutral"
+                      variant="subtle"
+                      size="sm"
+                    />
+                  </p>
+                  <p class="text-xs text-(--ui-text-muted) truncate">
+                    {{ t.description ?? t.versions[t.source_language]?.subject }}
+                  </p>
+                </div>
+                <UButton
+                  label="Use"
+                  size="sm"
+                  @click="useTemplate(t)"
+                />
+              </li>
+            </ul>
+          </template>
+          <USeparator label="Saved by your team" />
+          <p
+            v-if="!templates.length"
+            class="text-sm text-(--ui-text-muted)"
           >
-            <div class="min-w-0">
-              <p class="font-medium truncate">
-                {{ t.name }}
-              </p>
-              <p class="text-xs text-(--ui-text-muted) truncate">
-                {{ t.versions[t.source_language]?.subject }}
-              </p>
-            </div>
-            <UButton
-              label="Use"
-              size="sm"
-              @click="useTemplate(t)"
-            />
-          </li>
-        </ul>
+            None yet. Use "Save as template" on an email to add one.
+          </p>
+          <ul class="divide-y divide-(--ui-border)">
+            <li
+              v-for="t in templates"
+              :key="t.id"
+              class="flex items-center justify-between gap-2 py-2"
+            >
+              <div class="min-w-0">
+                <p class="font-medium truncate">
+                  {{ t.name }}
+                </p>
+                <p class="text-xs text-(--ui-text-muted) truncate">
+                  {{ t.versions[t.source_language]?.subject }}
+                </p>
+              </div>
+              <UButton
+                label="Use"
+                size="sm"
+                @click="useTemplate(t)"
+              />
+            </li>
+          </ul>
+        </div>
       </template>
     </UModal>
 
