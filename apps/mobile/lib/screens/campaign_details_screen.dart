@@ -322,7 +322,7 @@ class _DetailBodyState extends State<_DetailBody> {
                 label: l.openCampaign,
                 color: ActionButtonColor.secondary,
                 onPressed: () =>
-                    pushSheet<void>(context, '/campaigns/${next.slug}'),
+                    pushOrSwapSheet<void>(context, '/campaigns/${next.slug}'),
               ),
             ),
           ],
@@ -844,7 +844,7 @@ class _SideCampaignsCard extends StatelessWidget {
               style: AppTypography.caption,
             ),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => pushSheet<void>(
+            onTap: () => pushOrSwapSheet<void>(
               context,
               '/campaigns/${campaignKey(campaign.siteSlug, s.campaignSlug)}',
             ),

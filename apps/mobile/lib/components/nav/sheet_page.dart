@@ -62,6 +62,31 @@ Future<T?> pushSheet<T extends Object?>(
   }
 }
 
+/// Opens the sheet at [location] from a page that may itself be in a sheet,
+/// such as one campaign's details linking to another's.
+///
+/// From inside a sheet, the new sheet takes that one's place, as only one is
+/// ever open: closing it goes back to the page under both. Anywhere else this
+/// is [pushSheet], which from inside a sheet would do nothing.
+Future<T?> pushOrSwapSheet<T extends Object?>(
+  BuildContext context,
+  String location, {
+  Object? extra,
+}) async {
+  final inSheet = ModalRoute.of(context) is _SheetRoute;
+  if (!inSheet) return pushSheet<T>(context, location, extra: extra);
+  // A second tap, before the new sheet is in place.
+  if (_sheetPending) return null;
+  // With nothing under it (a deep link opened it), the router changes the
+  // sheet's content where it is, so there is no new sheet to wait for.
+  if (Navigator.of(context).canPop()) {
+    _sheetPending = true;
+    _pendingTimeout?.cancel();
+    _pendingTimeout = Timer(const Duration(seconds: 2), _clearPending);
+  }
+  return GoRouter.of(context).pushReplacement<T>(location, extra: extra);
+}
+
 void _clearPending() {
   _sheetPending = false;
   _pendingTimeout?.cancel();

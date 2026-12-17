@@ -261,6 +261,9 @@ final GoRouter appRouter = GoRouter(
           name: state.name,
           child: RootPopScope(
             child: CampaignDetailsScreen(
+              // A deep-linked sheet swapped for another campaign's keeps its
+              // route; the key gives that campaign a fresh screen.
+              key: ValueKey(state.pathParameters['slug']),
               slug: state.pathParameters['slug'],
               fromWizard: fromWizard,
             ),

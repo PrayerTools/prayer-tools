@@ -40,7 +40,7 @@ class NextStepButton extends StatelessWidget {
       ),
       NextStepJoin(:final campaign, :final campaignSlug) => (
         l.betweenKeepPraying(campaign),
-        () => pushSheet<void>(
+        () => pushOrSwapSheet<void>(
           context,
           '/campaigns/${campaignKey(siteSlug, campaignSlug)}',
         ),
