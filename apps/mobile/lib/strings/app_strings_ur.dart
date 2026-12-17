@@ -1367,10 +1367,28 @@ class AppStringsUr extends AppStrings {
   String get storyDone => 'اپنی کہانی شیئر کرنے کا شکریہ!';
 
   @override
+  String contactIntro(String site) {
+    return '$site کے پیچھے موجود ٹیم کو لکھیں۔ وہ ای میل کے ذریعے جواب دیں گے۔';
+  }
+
+  @override
+  String get contactMessage => 'پیغام';
+
+  @override
+  String get contactSend => 'پیغام بھیجیں';
+
+  @override
+  String get contactDone =>
+      'شکریہ! آپ کا پیغام بھیج دیا گیا ہے۔ ٹیم ای میل کے ذریعے جواب دے گی۔';
+
+  @override
   String get signupFirstName => 'پہلا نام';
 
   @override
   String get requiredQuestions => 'براہِ کرم لازمی سوالات کے جواب دیں۔';
+
+  @override
+  String get chooseOption => 'منتخب کریں…';
 
   @override
   String get optionalHint => 'اختیاری';

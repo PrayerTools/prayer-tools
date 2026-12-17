@@ -1379,11 +1379,29 @@ class AppStringsRu extends AppStrings {
   String get storyDone => 'Спасибо, что поделились своей историей!';
 
   @override
+  String contactIntro(String site) {
+    return 'Напишите команде $site. Вам ответят по электронной почте.';
+  }
+
+  @override
+  String get contactMessage => 'Сообщение';
+
+  @override
+  String get contactSend => 'Отправить сообщение';
+
+  @override
+  String get contactDone =>
+      'Спасибо! Ваше сообщение отправлено. Команда ответит вам по электронной почте.';
+
+  @override
   String get signupFirstName => 'Имя';
 
   @override
   String get requiredQuestions =>
       'Пожалуйста, ответьте на обязательные вопросы.';
+
+  @override
+  String get chooseOption => 'Выберите…';
 
   @override
   String get optionalHint => 'Необязательно';

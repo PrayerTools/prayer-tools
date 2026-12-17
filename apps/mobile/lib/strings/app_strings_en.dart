@@ -1364,10 +1364,28 @@ class AppStringsEn extends AppStrings {
   String get storyDone => 'Thank you for sharing your story!';
 
   @override
+  String contactIntro(String site) {
+    return 'Write to the team behind $site. They will reply by email.';
+  }
+
+  @override
+  String get contactMessage => 'Message';
+
+  @override
+  String get contactSend => 'Send message';
+
+  @override
+  String get contactDone =>
+      'Thank you! Your message was sent. The team will reply by email.';
+
+  @override
   String get signupFirstName => 'First name';
 
   @override
   String get requiredQuestions => 'Please answer the required questions.';
+
+  @override
+  String get chooseOption => 'Choose…';
 
   @override
   String get optionalHint => 'Optional';

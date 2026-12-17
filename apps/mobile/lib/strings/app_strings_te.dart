@@ -1370,10 +1370,28 @@ class AppStringsTe extends AppStrings {
   String get storyDone => 'మీ సాక్ష్యాన్ని పంచుకున్నందుకు కృతజ్ఞతలు!';
 
   @override
+  String contactIntro(String site) {
+    return '$site వెనుక ఉన్న బృందానికి వ్రాయండి. వారు ఈమెయిల్ ద్వారా జవాబిస్తారు.';
+  }
+
+  @override
+  String get contactMessage => 'సందేశం';
+
+  @override
+  String get contactSend => 'సందేశం పంపండి';
+
+  @override
+  String get contactDone =>
+      'కృతజ్ఞతలు! మీ సందేశం పంపబడింది. బృందం ఈమెయిల్ ద్వారా జవాబిస్తుంది.';
+
+  @override
   String get signupFirstName => 'మొదటి పేరు';
 
   @override
   String get requiredQuestions => 'దయచేసి తప్పనిసరి ప్రశ్నలకు జవాబివ్వండి.';
+
+  @override
+  String get chooseOption => 'ఎంచుకోండి…';
 
   @override
   String get optionalHint => 'ఐచ్ఛికం';

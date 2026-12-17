@@ -1,5 +1,6 @@
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
+import '../models/campaign_form.dart';
 import '../models/campaign_stats.dart';
 import '../models/platform_links.dart';
 
@@ -15,6 +16,12 @@ abstract interface class CampaignRepository {
 
   /// Campaign [slug]'s stats page, in [language] when the site offers it.
   Future<CampaignStats> stats(String slug, {required String language});
+
+  /// The questions the champion of [site] added to the contact form.
+  Future<List<FormQuestion>> contactQuestions(
+    String site, {
+    required String language,
+  });
 
   /// Site [site]'s campaign slugs, and the one its address shows, when any.
   /// Throws an `ApiException` when there is no such site.
@@ -151,6 +158,9 @@ abstract interface class AccountRepository {
   /// site is inappropriate. `reason` is at most 60 characters; `email` is
   /// where they may reply, which a signed-in account's address stands in for.
   Future<void> report(String site, Map<String, dynamic> body);
+
+  /// `POST /v1/sites/<site>/contact`: a message to the champion.
+  Future<void> sendContact(String site, Map<String, dynamic> body);
 
   /// `POST /v1/sites/<site>/story`: a story for the champion.
   Future<void> sendStory(String site, Map<String, dynamic> body);

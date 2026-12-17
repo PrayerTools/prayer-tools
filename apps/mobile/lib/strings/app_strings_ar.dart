@@ -1384,10 +1384,28 @@ class AppStringsAr extends AppStrings {
   String get storyDone => 'شكرًا لك على مشاركة شهادتك!';
 
   @override
+  String contactIntro(String site) {
+    return 'اكتب إلى فريق $site. وسيردّون عليك بالبريد الإلكتروني.';
+  }
+
+  @override
+  String get contactMessage => 'الرسالة';
+
+  @override
+  String get contactSend => 'إرسال الرسالة';
+
+  @override
+  String get contactDone =>
+      'شكرًا! تم إرسال رسالتك. سيردّ عليك الفريق بالبريد الإلكتروني.';
+
+  @override
   String get signupFirstName => 'الاسم الأول';
 
   @override
   String get requiredQuestions => 'يُرجى الإجابة عن الأسئلة المطلوبة.';
+
+  @override
+  String get chooseOption => 'اختر…';
 
   @override
   String get optionalHint => 'اختياري';

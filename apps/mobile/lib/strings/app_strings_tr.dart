@@ -1370,10 +1370,28 @@ class AppStringsTr extends AppStrings {
   String get storyDone => 'Hikâyenizi paylaştığınız için teşekkür ederiz!';
 
   @override
+  String contactIntro(String site) {
+    return '$site ekibine yazın. Size e-postayla yanıt verecekler.';
+  }
+
+  @override
+  String get contactMessage => 'Mesaj';
+
+  @override
+  String get contactSend => 'Mesajı gönder';
+
+  @override
+  String get contactDone =>
+      'Teşekkürler! Mesajınız gönderildi. Ekip size e-postayla yanıt verecek.';
+
+  @override
   String get signupFirstName => 'Adınız';
 
   @override
   String get requiredQuestions => 'Lütfen zorunlu soruları yanıtlayın.';
+
+  @override
+  String get chooseOption => 'Seçin…';
 
   @override
   String get optionalHint => 'İsteğe bağlı';

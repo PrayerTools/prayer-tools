@@ -1371,10 +1371,28 @@ class AppStringsKn extends AppStrings {
   String get storyDone => 'ನಿಮ್ಮ ಸಾಕ್ಷಿಯನ್ನು ಹಂಚಿಕೊಂಡಿದ್ದಕ್ಕಾಗಿ ಕೃತಜ್ಞತೆಗಳು!';
 
   @override
+  String contactIntro(String site) {
+    return '$site ತಂಡಕ್ಕೆ ಬರೆಯಿರಿ. ಅವರು ಇಮೇಲ್ ಮೂಲಕ ಉತ್ತರಿಸುತ್ತಾರೆ.';
+  }
+
+  @override
+  String get contactMessage => 'ಸಂದೇಶ';
+
+  @override
+  String get contactSend => 'ಸಂದೇಶ ಕಳುಹಿಸಿ';
+
+  @override
+  String get contactDone =>
+      'ಕೃತಜ್ಞತೆಗಳು! ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಕಳುಹಿಸಲಾಗಿದೆ. ತಂಡವು ಇಮೇಲ್ ಮೂಲಕ ಉತ್ತರಿಸುತ್ತದೆ.';
+
+  @override
   String get signupFirstName => 'ಮೊದಲ ಹೆಸರು';
 
   @override
   String get requiredQuestions => 'ದಯವಿಟ್ಟು ಅಗತ್ಯವಿರುವ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ.';
+
+  @override
+  String get chooseOption => 'ಆರಿಸಿ…';
 
   @override
   String get optionalHint => 'ಐಚ್ಛಿಕ';

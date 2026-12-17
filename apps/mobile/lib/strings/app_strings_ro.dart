@@ -1384,11 +1384,29 @@ class AppStringsRo extends AppStrings {
   String get storyDone => 'Vă mulțumim că ne-ați împărtășit povestea!';
 
   @override
+  String contactIntro(String site) {
+    return 'Scrieți echipei $site. Vă va răspunde prin e-mail.';
+  }
+
+  @override
+  String get contactMessage => 'Mesaj';
+
+  @override
+  String get contactSend => 'Trimiteți mesajul';
+
+  @override
+  String get contactDone =>
+      'Mulțumim! Mesajul a fost trimis. Echipa vă va răspunde prin e-mail.';
+
+  @override
   String get signupFirstName => 'Prenume';
 
   @override
   String get requiredQuestions =>
       'Vă rugăm să răspundeți la întrebările obligatorii.';
+
+  @override
+  String get chooseOption => 'Alegeți…';
 
   @override
   String get optionalHint => 'Opțional';

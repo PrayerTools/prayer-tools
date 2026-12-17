@@ -213,6 +213,10 @@ class FakeAccount implements AccountRepository {
       _run('report', site, body, () => null);
 
   @override
+  Future<void> sendContact(String site, Map<String, dynamic> body) async =>
+      _run('sendContact', site, body, () => null);
+
+  @override
   Future<void> sendStory(String site, Map<String, dynamic> body) async =>
       _run('sendStory', site, body, () => null);
 }

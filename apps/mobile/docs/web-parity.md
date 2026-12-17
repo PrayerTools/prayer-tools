@@ -31,7 +31,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | How it works | `how` section | `_HowCard` | 🟢 Same |
 | Today's prayer preview | `today` section | `_TodayCard` | 🟢 Same |
 | Custom sections | image, video, button | `_CustomCard`: image, video (`components/misc/video_embed.dart`) and button | 🟢 Same |
-| Contact the champion | `ContactView.vue`, `server/api/contact.post.ts` | `_LinkCard` opens `<site>/contact` in the browser | 🟡 Different: opens the website |
+| Contact the champion | `ContactView.vue`, `server/api/contact.post.ts` | `components/forms/contact_sheet.dart`, with the champion's own questions | 🟢 Same |
 | Side campaign cards | `page.side` | `_SideCampaignsCard` | 🟢 Same |
 | About page (about, praying together) | `AboutView.vue` | About tab, plus an "About Prayer.Tools" card | 🟢 Same |
 | Champion's own wording (renamed section titles, sign-up button text) | `st()` reads `site.strings` (`app/composables/useSite.ts`) | `text` in `/v1/sites/<slug>/pages/…`: the champion's wording, else the website's; the app's strings stand in offline | 🟢 Same |

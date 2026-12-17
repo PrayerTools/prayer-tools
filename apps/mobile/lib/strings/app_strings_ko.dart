@@ -1331,10 +1331,27 @@ class AppStringsKo extends AppStrings {
   String get storyDone => '이야기를 나눠 주셔서 감사합니다!';
 
   @override
+  String contactIntro(String site) {
+    return '$site 운영팀에게 글을 남겨 주세요. 이메일로 답장해 드립니다.';
+  }
+
+  @override
+  String get contactMessage => '메시지';
+
+  @override
+  String get contactSend => '메시지 보내기';
+
+  @override
+  String get contactDone => '감사합니다! 메시지가 전송되었습니다. 운영팀이 이메일로 답장해 드릴 것입니다.';
+
+  @override
   String get signupFirstName => '이름';
 
   @override
   String get requiredQuestions => '필수 질문에 답해 주세요.';
+
+  @override
+  String get chooseOption => '선택하세요…';
 
   @override
   String get optionalHint => '선택 사항';

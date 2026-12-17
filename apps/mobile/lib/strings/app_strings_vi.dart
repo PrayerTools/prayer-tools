@@ -1369,10 +1369,28 @@ class AppStringsVi extends AppStrings {
   String get storyDone => 'Cảm ơn bạn đã chia sẻ câu chuyện!';
 
   @override
+  String contactIntro(String site) {
+    return 'Viết cho đội ngũ phụ trách $site. Họ sẽ trả lời qua email.';
+  }
+
+  @override
+  String get contactMessage => 'Tin nhắn';
+
+  @override
+  String get contactSend => 'Gửi tin nhắn';
+
+  @override
+  String get contactDone =>
+      'Cảm ơn bạn! Tin nhắn của bạn đã được gửi. Đội ngũ sẽ trả lời qua email.';
+
+  @override
   String get signupFirstName => 'Tên';
 
   @override
   String get requiredQuestions => 'Vui lòng trả lời các câu hỏi bắt buộc.';
+
+  @override
+  String get chooseOption => 'Chọn…';
 
   @override
   String get optionalHint => 'Không bắt buộc';

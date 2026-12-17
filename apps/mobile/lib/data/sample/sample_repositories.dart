@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
+import '../../models/campaign_form.dart';
 import '../../models/campaign_stats.dart';
 import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
@@ -132,6 +133,12 @@ class SampleCampaignRepository implements CampaignRepository {
     return CampaignStats.fromJson(page?['stats']) ??
         CampaignStats.fromJson({'progress': page?['progress']})!;
   }
+
+  @override
+  Future<List<FormQuestion>> contactQuestions(
+    String site, {
+    required String language,
+  }) async => const [];
 
   /// The production links: the sample has no server to ask. No donation
   /// page is set up yet, so no Give link shows.
@@ -315,6 +322,10 @@ class SampleAccountRepository implements AccountRepository {
   @override
   Future<void> report(String site, Map<String, dynamic> body) async =>
       _log('report of $site: ${body['reason']}');
+
+  @override
+  Future<void> sendContact(String site, Map<String, dynamic> body) async =>
+      _log('message to $site');
 
   @override
   Future<void> sendStory(String site, Map<String, dynamic> body) async =>

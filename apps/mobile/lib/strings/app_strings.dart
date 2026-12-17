@@ -2269,6 +2269,30 @@ abstract class AppStrings {
   /// **'Thank you for sharing your story!'**
   String get storyDone;
 
+  /// No description provided for @contactIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to the team behind {site}. They will reply by email.'**
+  String contactIntro(String site);
+
+  /// No description provided for @contactMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get contactMessage;
+
+  /// No description provided for @contactSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get contactSend;
+
+  /// No description provided for @contactDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your message was sent. The team will reply by email.'**
+  String get contactDone;
+
   /// No description provided for @signupFirstName.
   ///
   /// In en, this message translates to:
@@ -2280,6 +2304,12 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Please answer the required questions.'**
   String get requiredQuestions;
+
+  /// No description provided for @chooseOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose…'**
+  String get chooseOption;
 
   /// No description provided for @optionalHint.
   ///

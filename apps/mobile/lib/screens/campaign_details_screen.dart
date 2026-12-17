@@ -8,6 +8,7 @@ import '../components/cards/details_cards.dart';
 import '../components/cards/elevated_card.dart';
 import '../components/cards/goal_calendar.dart';
 import '../components/cards/stats_cards.dart';
+import '../components/forms/contact_sheet.dart';
 import '../components/forms/story_form.dart';
 import '../components/feedback/report_campaign_sheet.dart';
 import '../components/misc/background_image_container.dart';
@@ -269,13 +270,7 @@ class _DetailBodyState extends State<_DetailBody> {
         ),
         'today' when detail.todayDay != null => _TodayCard(detail: detail),
         'share' => _ShareCard(detail: detail),
-        'contact' when campaign.siteUrl != null => _LinkCard(
-          title: detail.text('landing.contact.title', l.landingContactTitle),
-          body: detail.text('landing.contact.body', l.landingContactBody),
-          label: detail.text('landing.contact.title', l.landingContactTitle),
-          icon: Icons.mail_outline,
-          url: '${campaign.siteUrl}/contact',
-        ),
+        'contact' => _ContactCard(detail: detail),
         _ => switch (detail.customSection(key)) {
           final custom? => _CustomCard(
             section: custom,
@@ -801,6 +796,40 @@ class _ShareCard extends StatelessWidget {
   }
 }
 
+/// Writing to the champion, in a sheet.
+class _ContactCard extends StatelessWidget {
+  const _ContactCard({required this.detail});
+
+  final CampaignDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppStrings.of(context);
+    final title = detail.text('landing.contact.title', l.landingContactTitle);
+    return SectionCard.titled(
+      title: title,
+      children: [
+        HyphenatedText(
+          detail.text('landing.contact.body', l.landingContactBody),
+          textAlign: TextAlign.center,
+          style: AppTypography.bodyMedium,
+        ),
+        Center(
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.mail_outline),
+            label: Text(title),
+            onPressed: () => showContactSheet(
+              context,
+              campaign: detail.campaign,
+              title: title,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// The Stats tab, as the website's Stats page: how far the goal is, then the
 /// campaign's numbers.
 class _StatsCard extends StatelessWidget {
@@ -833,45 +862,6 @@ class _StatsCard extends StatelessWidget {
           ),
           builder: (context, stats) =>
               StatsGrid(campaign: campaign, stats: stats),
-        ),
-      ],
-    );
-  }
-}
-
-/// A section whose action happens on the website, such as the contact form.
-class _LinkCard extends StatelessWidget {
-  const _LinkCard({
-    required this.title,
-    required this.label,
-    required this.icon,
-    required this.url,
-    this.body,
-  });
-
-  final String title;
-  final String? body;
-  final String label;
-  final IconData icon;
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    return SectionCard.titled(
-      title: title,
-      children: [
-        if (body case final body?)
-          HyphenatedText(
-            body,
-            textAlign: TextAlign.center,
-            style: AppTypography.bodyMedium,
-          ),
-        Center(
-          child: OutlinedButton.icon(
-            icon: Icon(icon),
-            label: Text(label),
-            onPressed: () => openExternal(url),
-          ),
         ),
       ],
     );

@@ -929,6 +929,68 @@
         }
       }
     },
+    "/v1/sites/{slug}/contact": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getContactForm",
+        "summary": "The contact form's own questions",
+        "description": "The questions the champion added to the contact form.",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }, { "name": "language", "in": "query", "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "The questions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["fields"],
+                  "properties": { "fields": { "type": "array", "items": { "$ref": "#/components/schemas/FormField" } } }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "post": {
+        "tags": ["Sites"],
+        "operationId": "contactSite",
+        "summary": "Write to the champion",
+        "description": "Sends a message to the site's inbox. At most 5 an hour per device.",
+        "security": [{ "device": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "message"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "name": { "type": "string" },
+                  "message": { "type": "string", "maxLength": 10000 },
+                  "language": { "type": "string" },
+                  "answers": {
+                    "type": "object",
+                    "description": "Answers by field key: text, an option key, or true.",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/sites/{slug}/story": {
       "post": {
         "tags": ["Sites"],
@@ -1062,6 +1124,19 @@
       }
     },
     "schemas": {
+      "FormField": {
+        "type": "object",
+        "properties": {
+          "key": { "type": "string" },
+          "kind": { "type": "string", "enum": ["text", "select", "checkbox"] },
+          "label": { "type": "string" },
+          "required": { "type": "boolean" },
+          "options": {
+            "type": "array",
+            "items": { "type": "object", "properties": { "key": { "type": "string" }, "label": { "type": "string" } } }
+          }
+        }
+      },
       "Error": {
         "type": "object",
         "required": ["statusCode", "statusMessage"],

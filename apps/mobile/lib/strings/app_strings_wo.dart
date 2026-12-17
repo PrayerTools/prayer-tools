@@ -1359,10 +1359,28 @@ class AppStringsWo extends AppStrings {
   String get storyDone => 'Jërëjëf ci li nga séddoo sa seede!';
 
   @override
+  String contactIntro(String site) {
+    return 'Bindal ekip bi yor $site. Dinañu la tontu ci email.';
+  }
+
+  @override
+  String get contactMessage => 'Bataaxal';
+
+  @override
+  String get contactSend => 'Yónne bataaxal bi';
+
+  @override
+  String get contactDone =>
+      'Jërëjëf! Sa bataaxal yónne nañu ko. Ekip bi dina la tontu ci email.';
+
+  @override
   String get signupFirstName => 'Tur';
 
   @override
   String get requiredQuestions => 'Tontul laaj yi nga war a tontu.';
+
+  @override
+  String get chooseOption => 'Tànnal…';
 
   @override
   String get optionalHint => 'Bu la neexee';

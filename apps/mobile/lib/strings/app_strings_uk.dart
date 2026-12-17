@@ -1380,11 +1380,29 @@ class AppStringsUk extends AppStrings {
   String get storyDone => 'Дякуємо, що поділилися своєю історією!';
 
   @override
+  String contactIntro(String site) {
+    return 'Напишіть команді $site. Вам дадуть відповідь електронною поштою.';
+  }
+
+  @override
+  String get contactMessage => 'Повідомлення';
+
+  @override
+  String get contactSend => 'Надіслати повідомлення';
+
+  @override
+  String get contactDone =>
+      'Дякуємо! Ваше повідомлення надіслано. Команда відповість вам електронною поштою.';
+
+  @override
   String get signupFirstName => 'Ім\'я';
 
   @override
   String get requiredQuestions =>
       'Будь ласка, дайте відповідь на обов\'язкові запитання.';
+
+  @override
+  String get chooseOption => 'Оберіть…';
 
   @override
   String get optionalHint => 'Необов\'язково';

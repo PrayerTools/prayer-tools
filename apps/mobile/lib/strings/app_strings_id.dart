@@ -1367,10 +1367,28 @@ class AppStringsId extends AppStrings {
   String get storyDone => 'Terima kasih telah membagikan cerita Anda!';
 
   @override
+  String contactIntro(String site) {
+    return 'Tulis pesan kepada tim di balik $site. Mereka akan membalas lewat email.';
+  }
+
+  @override
+  String get contactMessage => 'Pesan';
+
+  @override
+  String get contactSend => 'Kirim pesan';
+
+  @override
+  String get contactDone =>
+      'Terima kasih! Pesan Anda telah terkirim. Tim akan membalas lewat email.';
+
+  @override
   String get signupFirstName => 'Nama depan';
 
   @override
   String get requiredQuestions => 'Silakan jawab pertanyaan yang wajib diisi.';
+
+  @override
+  String get chooseOption => 'Pilih…';
 
   @override
   String get optionalHint => 'Opsional';

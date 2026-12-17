@@ -1369,10 +1369,28 @@ class AppStringsNl extends AppStrings {
   String get storyDone => 'Bedankt voor het delen van uw verhaal!';
 
   @override
+  String contactIntro(String site) {
+    return 'Schrijf naar het team achter $site. Zij antwoorden per e-mail.';
+  }
+
+  @override
+  String get contactMessage => 'Bericht';
+
+  @override
+  String get contactSend => 'Bericht versturen';
+
+  @override
+  String get contactDone =>
+      'Dank u! Uw bericht is verstuurd. Het team antwoordt per e-mail.';
+
+  @override
   String get signupFirstName => 'Voornaam';
 
   @override
   String get requiredQuestions => 'Beantwoord de verplichte vragen.';
+
+  @override
+  String get chooseOption => 'Kies…';
 
   @override
   String get optionalHint => 'Optioneel';

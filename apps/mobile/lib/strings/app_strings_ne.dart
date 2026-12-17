@@ -1371,10 +1371,28 @@ class AppStringsNe extends AppStrings {
   String get storyDone => 'आफ्नो कथा साझा गर्नुभएकोमा धन्यवाद!';
 
   @override
+  String contactIntro(String site) {
+    return '$site चलाउने टोलीलाई लेख्नुहोस्। उहाँहरूले इमेलमार्फत जवाफ दिनुहुनेछ।';
+  }
+
+  @override
+  String get contactMessage => 'सन्देश';
+
+  @override
+  String get contactSend => 'सन्देश पठाउनुहोस्';
+
+  @override
+  String get contactDone =>
+      'धन्यवाद! तपाईंको सन्देश पठाइयो। टोलीले इमेलमार्फत जवाफ दिनेछ।';
+
+  @override
   String get signupFirstName => 'पहिलो नाम';
 
   @override
   String get requiredQuestions => 'कृपया अनिवार्य प्रश्नहरूको जवाफ दिनुहोस्।';
+
+  @override
+  String get chooseOption => 'छान्नुहोस्…';
 
   @override
   String get optionalHint => 'ऐच्छिक';

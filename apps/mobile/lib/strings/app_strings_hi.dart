@@ -1368,10 +1368,28 @@ class AppStringsHi extends AppStrings {
   String get storyDone => 'अपनी कहानी साझा करने के लिए धन्यवाद!';
 
   @override
+  String contactIntro(String site) {
+    return '$site की टीम को लिखें। वे ईमेल द्वारा उत्तर देंगे।';
+  }
+
+  @override
+  String get contactMessage => 'संदेश';
+
+  @override
+  String get contactSend => 'संदेश भेजें';
+
+  @override
+  String get contactDone =>
+      'धन्यवाद! आपका संदेश भेज दिया गया है। टीम ईमेल द्वारा उत्तर देगी।';
+
+  @override
   String get signupFirstName => 'पहला नाम';
 
   @override
   String get requiredQuestions => 'कृपया आवश्यक प्रश्नों के उत्तर दें।';
+
+  @override
+  String get chooseOption => 'चुनें…';
 
   @override
   String get optionalHint => 'वैकल्पिक';

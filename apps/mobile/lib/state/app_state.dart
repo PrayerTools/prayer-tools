@@ -320,8 +320,15 @@ class AppState {
     });
   }
 
-  /// Sends the champion of [site] a story, at once. Throws an
+  /// Sends the champion of [site] a message, at once. Throws an
   /// [ApiException] when it can't be sent.
+  Future<void> contactChampion(String site, Map<String, dynamic> body) async {
+    await identity.ensureRegistered();
+    await account.sendContact(site, {...body, 'language': language.code.value});
+  }
+
+  /// Sends the champion of [site] a story, at once, as [contactChampion]
+  /// does a message.
   Future<void> sendStory(String site, Map<String, dynamic> body) async {
     await identity.ensureRegistered();
     await account.sendStory(site, {...body, 'language': language.code.value});

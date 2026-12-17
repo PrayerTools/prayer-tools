@@ -1357,10 +1357,28 @@ class AppStringsTh extends AppStrings {
   String get storyDone => 'ขอบคุณที่แบ่งปันเรื่องราวของคุณ!';
 
   @override
+  String contactIntro(String site) {
+    return 'เขียนถึงทีมงานของ $site พวกเขาจะตอบกลับทางอีเมล';
+  }
+
+  @override
+  String get contactMessage => 'ข้อความ';
+
+  @override
+  String get contactSend => 'ส่งข้อความ';
+
+  @override
+  String get contactDone =>
+      'ขอบคุณ! ส่งข้อความของคุณแล้ว ทีมงานจะตอบกลับทางอีเมล';
+
+  @override
   String get signupFirstName => 'ชื่อ';
 
   @override
   String get requiredQuestions => 'กรุณาตอบคำถามที่จำเป็น';
+
+  @override
+  String get chooseOption => 'เลือก…';
 
   @override
   String get optionalHint => 'ไม่บังคับ';

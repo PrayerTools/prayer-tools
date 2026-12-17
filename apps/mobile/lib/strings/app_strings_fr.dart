@@ -1377,11 +1377,29 @@ class AppStringsFr extends AppStrings {
   String get storyDone => 'Merci d\'avoir partagé votre témoignage !';
 
   @override
+  String contactIntro(String site) {
+    return 'Écrivez à l\'équipe de $site. Elle vous répondra par e-mail.';
+  }
+
+  @override
+  String get contactMessage => 'Message';
+
+  @override
+  String get contactSend => 'Envoyer le message';
+
+  @override
+  String get contactDone =>
+      'Merci ! Votre message a été envoyé. L\'équipe vous répondra par e-mail.';
+
+  @override
   String get signupFirstName => 'Prénom';
 
   @override
   String get requiredQuestions =>
       'Veuillez répondre aux questions obligatoires.';
+
+  @override
+  String get chooseOption => 'Choisir…';
 
   @override
   String get optionalHint => 'Facultatif';

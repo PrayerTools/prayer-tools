@@ -1373,11 +1373,29 @@ class AppStringsAz extends AppStrings {
   String get storyDone => 'Şahidliyinizi bölüşdüyünüz üçün təşəkkür edirik!';
 
   @override
+  String contactIntro(String site) {
+    return '$site komandasına yazın. Onlar e-poçtla cavab verəcəklər.';
+  }
+
+  @override
+  String get contactMessage => 'Mesaj';
+
+  @override
+  String get contactSend => 'Mesajı göndərin';
+
+  @override
+  String get contactDone =>
+      'Təşəkkür edirik! Mesajınız göndərildi. Komanda e-poçtla cavab verəcək.';
+
+  @override
   String get signupFirstName => 'Ad';
 
   @override
   String get requiredQuestions =>
       'Zəhmət olmasa, məcburi suallara cavab verin.';
+
+  @override
+  String get chooseOption => 'Seçin…';
 
   @override
   String get optionalHint => 'İstəyə bağlı';

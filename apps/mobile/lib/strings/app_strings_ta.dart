@@ -1377,10 +1377,28 @@ class AppStringsTa extends AppStrings {
   String get storyDone => 'உங்கள் அனுபவத்தைப் பகிர்ந்ததற்கு நன்றி!';
 
   @override
+  String contactIntro(String site) {
+    return '$site குழுவுக்கு எழுதுங்கள். அவர்கள் ஈமெயில் மூலம் பதிலளிப்பார்கள்.';
+  }
+
+  @override
+  String get contactMessage => 'செய்தி';
+
+  @override
+  String get contactSend => 'செய்தியை அனுப்பு';
+
+  @override
+  String get contactDone =>
+      'நன்றி! உங்கள் செய்தி அனுப்பப்பட்டது. குழுவினர் ஈமெயில் மூலம் பதிலளிப்பார்கள்.';
+
+  @override
   String get signupFirstName => 'முதல் பெயர்';
 
   @override
   String get requiredQuestions => 'தேவையான கேள்விகளுக்குப் பதிலளிக்கவும்.';
+
+  @override
+  String get chooseOption => 'தெரிவு செய்க…';
 
   @override
   String get optionalHint => 'விருப்பத்தேர்வு';

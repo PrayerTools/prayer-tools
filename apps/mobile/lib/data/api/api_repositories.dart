@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
+import '../../models/campaign_form.dart';
 import '../../models/campaign_stats.dart';
 import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
@@ -145,6 +146,19 @@ class ApiCampaignRepository implements CampaignRepository {
     if (stats == null) throw const ApiException(404, 'No stats');
     return stats;
   }
+
+  @override
+  Future<List<FormQuestion>> contactQuestions(
+    String site, {
+    required String language,
+  }) async => FormQuestion.listFromJson(
+    asJsonObject(
+      await _client.get(
+        _client.config.api('/v1/sites/$site/contact', {'language': language}),
+      ),
+      'contact form',
+    )['fields'],
+  );
 
   @override
   Future<PlatformLinks> platform() async => PlatformLinks.fromJson(
@@ -362,6 +376,10 @@ class ApiAccountRepository implements AccountRepository {
   @override
   Future<void> report(String site, Map<String, dynamic> body) =>
       _post('/v1/sites/$site/report', body);
+
+  @override
+  Future<void> sendContact(String site, Map<String, dynamic> body) =>
+      _post('/v1/sites/$site/contact', body);
 
   @override
   Future<void> sendStory(String site, Map<String, dynamic> body) =>

@@ -1319,10 +1319,27 @@ class AppStringsZh extends AppStrings {
   String get storyDone => '感谢您分享见证！';
 
   @override
+  String contactIntro(String site) {
+    return '写信给 $site 背后的团队，他们会通过电子邮件回复您。';
+  }
+
+  @override
+  String get contactMessage => '留言内容';
+
+  @override
+  String get contactSend => '发送留言';
+
+  @override
+  String get contactDone => '谢谢！您的留言已发送，团队会通过电子邮件回复您。';
+
+  @override
   String get signupFirstName => '名字';
 
   @override
   String get requiredQuestions => '请回答必填问题。';
+
+  @override
+  String get chooseOption => '请选择…';
 
   @override
   String get optionalHint => '选填';
@@ -2670,10 +2687,27 @@ class AppStringsZhHant extends AppStringsZh {
   String get storyDone => '感謝您分享見證！';
 
   @override
+  String contactIntro(String site) {
+    return '寫信給 $site 背後的團隊，他們會以電子郵件回覆。';
+  }
+
+  @override
+  String get contactMessage => '訊息';
+
+  @override
+  String get contactSend => '傳送訊息';
+
+  @override
+  String get contactDone => '謝謝！您的訊息已送出，團隊會以電子郵件回覆。';
+
+  @override
   String get signupFirstName => '名字';
 
   @override
   String get requiredQuestions => '請回答必填問題。';
+
+  @override
+  String get chooseOption => '請選擇…';
 
   @override
   String get optionalHint => '選填';

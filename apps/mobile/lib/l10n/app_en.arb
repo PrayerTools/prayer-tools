@@ -1047,8 +1047,20 @@
   "storyUseName": "Use my name",
   "storySend": "Send story",
   "storyDone": "Thank you for sharing your story!",
+  "contactIntro": "Write to the team behind {site}. They will reply by email.",
+  "@contactIntro": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "contactMessage": "Message",
+  "contactSend": "Send message",
+  "contactDone": "Thank you! Your message was sent. The team will reply by email.",
   "signupFirstName": "First name",
   "requiredQuestions": "Please answer the required questions.",
+  "chooseOption": "Choose…",
   "optionalHint": "Optional",
   "todayLabel": "today",
   "statsTab": "Stats",
