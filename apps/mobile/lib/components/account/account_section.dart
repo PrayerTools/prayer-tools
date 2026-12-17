@@ -14,6 +14,7 @@ import '../buttons/action_button.dart';
 import '../misc/action_modal.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/notice.dart';
+import '../misc/platform_link.dart';
 import '../forms/form_sheet_body.dart';
 import '../forms/sends_form.dart';
 import '../inputs/text_field.dart';
@@ -182,14 +183,20 @@ class _AccountSectionState extends State<AccountSection>
               ? null
               : _saveName,
         ),
-        if (a.canChangeEmail)
-          ActionButton.iconLabel(
-            label: l.changeEmail,
-            icon: const Icon(Icons.mail_outline),
-            color: ActionButtonColor.white,
-            isOutlined: true,
-            onPressed: busy ? null : _changeEmail,
-          ),
+        // A platform admin's address changes in the admin app, so theirs
+        // opens its account page in the browser.
+        ActionButton.iconLabel(
+          label: l.changeEmail,
+          icon: Icon(a.canChangeEmail ? Icons.mail_outline : Icons.open_in_new),
+          color: ActionButtonColor.white,
+          isOutlined: true,
+          onPressed: busy
+              ? null
+              : a.canChangeEmail
+              ? _changeEmail
+              : () =>
+                    openPlatformLink(context, (links) => links.adminAccountUrl),
+        ),
       ],
     ),
     if (!a.canChangeEmail)

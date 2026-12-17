@@ -271,7 +271,7 @@
         "tags": ["Sites"],
         "operationId": "getPlatform",
         "summary": "Prayer.Tools' own links",
-        "description": "Where to give to Prayer.Tools, and its privacy and terms pages. Public and cacheable (`Cache-Control: public, max-age=3600, s-maxage=3600`).",
+        "description": "Where to give to Prayer.Tools, its privacy and terms pages, and the admin app's account page. Public and cacheable (`Cache-Control: public, max-age=3600, s-maxage=3600`).",
         "security": [],
         "responses": {
           "200": {
@@ -281,11 +281,12 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["donate_url", "privacy_url", "terms_url"],
+                  "required": ["donate_url", "privacy_url", "terms_url", "admin_account_url"],
                   "properties": {
                     "donate_url": { "type": ["string", "null"], "format": "uri", "description": "The donation page. Null when none is set up: show no Give link." },
                     "privacy_url": { "type": "string", "format": "uri" },
-                    "terms_url": { "type": "string", "format": "uri" }
+                    "terms_url": { "type": "string", "format": "uri" },
+                    "admin_account_url": { "type": "string", "format": "uri", "description": "The admin app's account page, where an operator changes their address (an `Account` with `can_edit` false)." }
                   }
                 }
               }

@@ -9,6 +9,7 @@ import 'package:mobile_prayer_tools/data/api/api_client.dart';
 import 'package:mobile_prayer_tools/data/api/api_repositories.dart';
 import 'package:mobile_prayer_tools/data/sample/sample_repositories.dart';
 import 'package:mobile_prayer_tools/models/prayer_content.dart';
+import 'package:mobile_prayer_tools/models/platform_links.dart';
 
 /// The real `/v1` responses recorded in
 /// `assets/sample/api/`, served by request: the API's contract as the app
@@ -158,6 +159,22 @@ void main() {
       ApiPrayerContentRepository(client)
           .dayBody(slug: first.slug, day: 9999, language: 'en'),
       throwsA(isA<PrayerContentNotFound>()),
+    );
+  });
+
+  test('the platform links work with and without the admin page', () {
+    final json = {
+      'donate_url': null,
+      'privacy_url': 'https://prayer.tools/privacy',
+      'terms_url': 'https://prayer.tools/terms',
+    };
+    // A server, or a stored copy, from before the field.
+    expect(PlatformLinks.fromJson(json).adminAccountUrl, isNull);
+    const url = 'https://admin.example.org/account';
+    expect(
+      PlatformLinks.fromJson({...json, 'admin_account_url': url})
+          .adminAccountUrl,
+      url,
     );
   });
 

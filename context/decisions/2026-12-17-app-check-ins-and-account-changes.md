@@ -8,7 +8,7 @@
 - "Are you still praying?" reaches app users too: a push to every phone with notifications on, and the email as well once signed in. They follow the web's cycle: 30 quiet days, a reminder 7 days later, inactive 7 days after that. With a monthly campaign the first wait is 100 days.
 - An app user check-ins can't reach, or don't cover (the site has them off, or the campaign is a short fixed one), still goes inactive after 30 quiet days (100 monthly).
 - A signed-in app user gets the end-of-campaign email as well as the push. Someone who also signed up on the web gets one email, for that sign-up.
-- Anyone signed in to the app can change their name, and their address unless they are an operator, whose address changes only in the admin app: the same as My prayer. This holds with Google or Apple linked, which still opens the account afterwards. The new address is proved with a code, and the old one is told, with a link that undoes it. That link also signs out the account's phones.
+- Anyone signed in to the app can change their name, and their address unless they are an operator, whose address changes only in the admin app (the app's Change email button opens its account page for them): the same as My prayer. This holds with Google or Apple linked, which still opens the account afterwards. The new address is proved with a code, and the old one is told, with a link that undoes it. That link also signs out the account's phones.
 - A phone that signed in more than 30 minutes ago proves the current address again before it can change it.
 - A report of a site keeps who sent it: the account, and its address or the one typed. Deleting an account removes both and keeps the report.
 

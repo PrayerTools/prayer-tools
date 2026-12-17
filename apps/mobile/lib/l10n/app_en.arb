@@ -1183,7 +1183,7 @@
   },
   "accountEmailInAdmin": "This account's email is changed in the admin app.",
   "@accountEmailInAdmin": {
-    "description": "Shown instead of the Change email button to a platform admin."
+    "description": "Shown to a platform admin under the Change email button, which opens the admin app's account page in the browser for them."
   },
   "couldNotSend": "Could not send it. Please try again later.",
   "couldNotSendOffline": "Could not send it. Check your connection and try again.",

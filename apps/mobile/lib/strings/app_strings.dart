@@ -2623,7 +2623,7 @@ abstract class AppStrings {
   /// **'Your email is now {email}.'**
   String emailChanged(String email);
 
-  /// Shown instead of the Change email button to a platform admin.
+  /// Shown to a platform admin under the Change email button, which opens the admin app's account page in the browser for them.
   ///
   /// In en, this message translates to:
   /// **'This account\'s email is changed in the admin app.'**
