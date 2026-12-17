@@ -1419,6 +1419,85 @@ class AppStringsKn extends AppStrings {
   String get optionalHint => 'ಐಚ್ಛಿಕ';
 
   @override
+  String get commitmentTitle => 'ಪ್ರಾರ್ಥನೆಯ ಬದ್ಧತೆ';
+
+  @override
+  String get whenWillYouPray => 'ನೀವು ಯಾವಾಗ ಪ್ರಾರ್ಥಿಸುವಿರಿ?';
+
+  @override
+  String get howLongWillYouPray => 'ನೀವು ಎಷ್ಟು ಹೊತ್ತು ಪ್ರಾರ್ಥಿಸುವಿರಿ?';
+
+  @override
+  String get howOften => 'ಎಷ್ಟು ಬಾರಿ?';
+
+  @override
+  String get dailyOption => 'ಪ್ರತಿದಿನ';
+
+  @override
+  String get datesOption => 'ದಿನಾಂಕಗಳು ಮತ್ತು ಸಮಯಗಳನ್ನು ಆರಿಸಿ';
+
+  @override
+  String stepOf(String step, String total) {
+    return '$total ರಲ್ಲಿ ಹಂತ $step';
+  }
+
+  @override
+  String get pickSlots =>
+      'ಪ್ರಾರ್ಥನೆ ದಿನಾಂಕ ಪಟ್ಟಿಯಲ್ಲಿ ನಿರ್ದಿಷ್ಟ ದಿನಾಂಕಗಳನ್ನು ಆರಿಸಿ';
+
+  @override
+  String get pickTime => 'ಸಮಯ';
+
+  @override
+  String get pickDate => 'ದಿನಾಂಕ';
+
+  @override
+  String get timeOfDay => 'ದಿನದ ಸಮಯ';
+
+  @override
+  String get overnight => 'ರಾತ್ರಿ';
+
+  @override
+  String get morning => 'ಬೆಳಿಗ್ಗೆ';
+
+  @override
+  String get afternoon => 'ಮಧ್ಯಾಹ್ನ';
+
+  @override
+  String get evening => 'ಸಂಜೆ';
+
+  @override
+  String get slotOpen => 'ಯಾರಾದರೂ ಬೇಕಾಗಿದ್ದಾರೆ';
+
+  @override
+  String get slotCovered => 'ಆವರಿಸಲ್ಪಟ್ಟಿದೆ';
+
+  @override
+  String get slotSelected => 'ನಿಮ್ಮ ಆಯ್ಕೆ';
+
+  @override
+  String get slotCountKey => 'ಸೈನ್ ಅಪ್ ಮಾಡಿದವರು';
+
+  @override
+  String get noUpcomingTimes => 'ಮುಂಬರುವ ಯಾವುದೇ ಪ್ರಾರ್ಥನೆ ಸಮಯಗಳು ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get pickedTimes => 'ನೀವು ದಿನಾಂಕ ಪಟ್ಟಿಯಲ್ಲಿ ಆರಿಸಿದ ಸಮಯಗಳು';
+
+  @override
+  String get prayerSchedule => 'ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆ ವೇಳಾಪಟ್ಟಿ';
+
+  @override
+  String timesShownIn(String tz) {
+    return '$tz ಪ್ರಕಾರ ಸಮಯಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n ಜನರು ಪ್ರಾರ್ಥಿಸುತ್ತಿದ್ದಾರೆ';
+  }
+
+  @override
   String get todayLabel => 'ಇಂದು';
 
   @override
@@ -1475,4 +1554,8 @@ class AppStringsKn extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'ಪ್ರಾರ್ಥನಾ ಸಮಯಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 }

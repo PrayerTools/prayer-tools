@@ -1417,6 +1417,84 @@ class AppStringsVi extends AppStrings {
   String get optionalHint => 'Không bắt buộc';
 
   @override
+  String get commitmentTitle => 'Cam kết cầu nguyện';
+
+  @override
+  String get whenWillYouPray => 'Bạn sẽ cầu nguyện khi nào?';
+
+  @override
+  String get howLongWillYouPray => 'Bạn sẽ cầu nguyện bao lâu?';
+
+  @override
+  String get howOften => 'Bao lâu một lần?';
+
+  @override
+  String get dailyOption => 'Hằng ngày';
+
+  @override
+  String get datesOption => 'Chọn ngày và giờ';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Bước $step/$total';
+  }
+
+  @override
+  String get pickSlots => 'Chọn ngày cụ thể trên lịch cầu nguyện';
+
+  @override
+  String get pickTime => 'Giờ';
+
+  @override
+  String get pickDate => 'Ngày';
+
+  @override
+  String get timeOfDay => 'Thời điểm trong ngày';
+
+  @override
+  String get overnight => 'Ban đêm';
+
+  @override
+  String get morning => 'Buổi sáng';
+
+  @override
+  String get afternoon => 'Buổi chiều';
+
+  @override
+  String get evening => 'Buổi tối';
+
+  @override
+  String get slotOpen => 'Cần người';
+
+  @override
+  String get slotCovered => 'Đã bao phủ';
+
+  @override
+  String get slotSelected => 'Lựa chọn của bạn';
+
+  @override
+  String get slotCountKey => 'Số người đã đăng ký';
+
+  @override
+  String get noUpcomingTimes => 'Không có thời gian cầu nguyện sắp tới nào.';
+
+  @override
+  String get pickedTimes => 'Thời gian bạn đã chọn trên lịch';
+
+  @override
+  String get prayerSchedule => 'Lịch cầu nguyện của bạn';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Giờ hiển thị theo $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n người cầu nguyện';
+  }
+
+  @override
   String get todayLabel => 'hôm nay';
 
   @override
@@ -1473,4 +1551,8 @@ class AppStringsVi extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Không thể gửi. Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Không thể tải các giờ cầu nguyện. Hãy kiểm tra kết nối và thử lại.';
 }

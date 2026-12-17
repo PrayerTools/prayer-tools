@@ -4,6 +4,7 @@ import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
 import '../../models/campaign_form.dart';
 import '../../models/campaign_stats.dart';
+import '../../models/coverage.dart';
 import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
 import '../../services/app_log.dart';
@@ -145,6 +146,22 @@ class ApiCampaignRepository implements CampaignRepository {
     );
     if (stats == null) throw const ApiException(404, 'No stats');
     return stats;
+  }
+
+  @override
+  Future<Coverage> coverage(String slug) async {
+    final (site, campaign) = parseCampaignKey(slug)!;
+    return Coverage.fromJson(
+      asJsonObject(
+        await _client.get(
+          _client.config.api('/v1/sites/$site/coverage', {
+            'campaign': campaign,
+          }),
+          policy: CachePolicy.refresh,
+        ),
+        'coverage',
+      ),
+    );
   }
 
   @override

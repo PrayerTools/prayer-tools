@@ -1416,6 +1416,85 @@ class AppStringsPt extends AppStrings {
   String get optionalHint => 'Opcional';
 
   @override
+  String get commitmentTitle => 'Compromisso de oração';
+
+  @override
+  String get whenWillYouPray => 'Quando você vai orar?';
+
+  @override
+  String get howLongWillYouPray => 'Por quanto tempo você vai orar?';
+
+  @override
+  String get howOften => 'Com que frequência?';
+
+  @override
+  String get dailyOption => 'Diariamente';
+
+  @override
+  String get datesOption => 'Escolher datas e horários';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Etapa $step de $total';
+  }
+
+  @override
+  String get pickSlots => 'Escolher datas específicas no calendário de oração';
+
+  @override
+  String get pickTime => 'Horário';
+
+  @override
+  String get pickDate => 'Data';
+
+  @override
+  String get timeOfDay => 'Período do dia';
+
+  @override
+  String get overnight => 'Madrugada';
+
+  @override
+  String get morning => 'Manhã';
+
+  @override
+  String get afternoon => 'Tarde';
+
+  @override
+  String get evening => 'Noite';
+
+  @override
+  String get slotOpen => 'Precisa de alguém';
+
+  @override
+  String get slotCovered => 'Coberto';
+
+  @override
+  String get slotSelected => 'Sua escolha';
+
+  @override
+  String get slotCountKey => 'Pessoas inscritas';
+
+  @override
+  String get noUpcomingTimes =>
+      'Não há horários de oração futuros disponíveis.';
+
+  @override
+  String get pickedTimes => 'Horários que você escolheu no calendário';
+
+  @override
+  String get prayerSchedule => 'Seu horário de oração';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Horários em $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n pessoas orando';
+  }
+
+  @override
   String get todayLabel => 'hoje';
 
   @override
@@ -1473,4 +1552,8 @@ class AppStringsPt extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Não foi possível enviar. Verifique sua conexão e tente novamente.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Não foi possível carregar os horários de oração. Verifique sua conexão e tente novamente.';
 }

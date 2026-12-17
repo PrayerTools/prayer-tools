@@ -1425,6 +1425,85 @@ class AppStringsTa extends AppStrings {
   String get optionalHint => 'விருப்பத்தேர்வு';
 
   @override
+  String get commitmentTitle => 'ஜெப அர்ப்பணிப்பு';
+
+  @override
+  String get whenWillYouPray => 'நீங்கள் எப்போது ஜெபிப்பீர்கள்?';
+
+  @override
+  String get howLongWillYouPray => 'எவ்வளவு நேரம் ஜெபிப்பீர்கள்?';
+
+  @override
+  String get howOften => 'எத்தனை முறை?';
+
+  @override
+  String get dailyOption => 'தினமும்';
+
+  @override
+  String get datesOption => 'தேதிகளையும் நேரங்களையும் தெரிவு செய்யவும்';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'படி $step / $total';
+  }
+
+  @override
+  String get pickSlots =>
+      'ஜெப காலண்டரில் குறிப்பிட்ட தேதிகளைத் தெரிவு செய்யவும்';
+
+  @override
+  String get pickTime => 'நேரம்';
+
+  @override
+  String get pickDate => 'தேதி';
+
+  @override
+  String get timeOfDay => 'நாளின் நேரம்';
+
+  @override
+  String get overnight => 'இரவு';
+
+  @override
+  String get morning => 'காலை';
+
+  @override
+  String get afternoon => 'மதியம்';
+
+  @override
+  String get evening => 'மாலை';
+
+  @override
+  String get slotOpen => 'ஆள் தேவை';
+
+  @override
+  String get slotCovered => 'நிரம்பியுள்ளது';
+
+  @override
+  String get slotSelected => 'உங்கள் தெரிவு';
+
+  @override
+  String get slotCountKey => 'பதிவு செய்தவர்கள்';
+
+  @override
+  String get noUpcomingTimes => 'வரவிருக்கும் ஜெப நேரங்கள் எதுவும் இல்லை.';
+
+  @override
+  String get pickedTimes => 'காலண்டரில் நீங்கள் தெரிவு செய்த நேரங்கள்';
+
+  @override
+  String get prayerSchedule => 'உங்கள் ஜெப அட்டவணை';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'நேரங்கள் $tz நேர மண்டலத்தில் காட்டப்பட்டுள்ளன';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n பேர் ஜெபிக்கிறார்கள்';
+  }
+
+  @override
   String get todayLabel => 'இன்று';
 
   @override
@@ -1482,4 +1561,8 @@ class AppStringsTa extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'அனுப்ப முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'ஜெப நேரங்களை ஏற்ற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
 }

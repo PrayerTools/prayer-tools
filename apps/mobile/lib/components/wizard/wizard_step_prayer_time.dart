@@ -10,6 +10,7 @@ import '../buttons/action_button.dart';
 import '../buttons/button_bar_wrap.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
+import '../reminders/coverage_times_form.dart';
 import '../reminders/exact_alarm_permission_prompt.dart';
 import '../reminders/prayer_time_form.dart';
 import '../signup/signup_details_step.dart';
@@ -60,6 +61,7 @@ class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
     final campaign = widget.controller.chosenCampaign;
     if (campaign == null) return const SizedBox.shrink();
     final details = widget.controller.step == WizardStep.details;
+    final picker = usesCoveragePicker(campaign);
     return WizardStepLayout(
       content: [
         SignupFlow(
@@ -73,12 +75,24 @@ class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl),
-              PrayerTimeForm(
-                campaignKey: campaign.slug,
-                campaign: campaign,
-                title: '',
-                onChanged: (times) => setState(() => _current = times),
-              ),
+              if (picker)
+                CoverageTimesForm(
+                  campaign: campaign,
+                  steps: 3,
+                  submitLabel: l.continueLabel,
+                  onBack: widget.controller.back,
+                  onSubmit: (times) async {
+                    _current = times;
+                    widget.controller.timesChosen();
+                  },
+                )
+              else
+                PrayerTimeForm(
+                  campaignKey: campaign.slug,
+                  campaign: campaign,
+                  title: '',
+                  onChanged: (times) => setState(() => _current = times),
+                ),
             ],
           ),
           details: details
@@ -86,7 +100,7 @@ class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
               : null,
         ),
       ],
-      actions: (maxWidth) => details
+      actions: (maxWidth) => picker || details
           ? const SizedBox.shrink()
           : ButtonBarWrap(
               maxWidth: maxWidth,

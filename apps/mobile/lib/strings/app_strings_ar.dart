@@ -1432,6 +1432,84 @@ class AppStringsAr extends AppStrings {
   String get optionalHint => 'اختياري';
 
   @override
+  String get commitmentTitle => 'الالتزام بالصلاة';
+
+  @override
+  String get whenWillYouPray => 'متى ستصلي؟';
+
+  @override
+  String get howLongWillYouPray => 'كم من الوقت ستصلي؟';
+
+  @override
+  String get howOften => 'كم مرة؟';
+
+  @override
+  String get dailyOption => 'يوميًا';
+
+  @override
+  String get datesOption => 'اختر التواريخ والأوقات';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get pickSlots => 'اختر تواريخ محددة من تقويم الصلاة';
+
+  @override
+  String get pickTime => 'الوقت';
+
+  @override
+  String get pickDate => 'التاريخ';
+
+  @override
+  String get timeOfDay => 'وقت اليوم';
+
+  @override
+  String get overnight => 'ليلاً';
+
+  @override
+  String get morning => 'صباحًا';
+
+  @override
+  String get afternoon => 'بعد الظهر';
+
+  @override
+  String get evening => 'مساءً';
+
+  @override
+  String get slotOpen => 'يحتاج إلى مصلٍّ';
+
+  @override
+  String get slotCovered => 'مغطّى';
+
+  @override
+  String get slotSelected => 'اختيارك';
+
+  @override
+  String get slotCountKey => 'عدد المسجلين';
+
+  @override
+  String get noUpcomingTimes => 'لا توجد أوقات صلاة قادمة متاحة.';
+
+  @override
+  String get pickedTimes => 'الأوقات التي اخترتها من التقويم';
+
+  @override
+  String get prayerSchedule => 'جدول صلاتك';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'الأوقات معروضة حسب $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return 'المصلون: $n';
+  }
+
+  @override
   String get todayLabel => 'اليوم';
 
   @override
@@ -1488,4 +1566,8 @@ class AppStringsAr extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'تعذّر تحميل أوقات الصلاة. تحقق من اتصالك وحاول مرة أخرى.';
 }

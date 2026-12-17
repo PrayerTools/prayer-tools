@@ -57,7 +57,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | How long (required, optional or hidden; options; default) | `CommitmentFields.vue` | `prayer_time_form.dart` | 🟢 Same |
 | Time zone | `signup.timezone` | `TimezoneField`, device zone by default | 🟢 Same |
 | Personal-start campaign: one time | server keeps one commitment | D24 | 🟢 Same |
-| 24/7 slot picker and specific dates | `SignupForm.vue` with `/api/coverage.json` | plain daily/weekly form | 🟣 Planned (card): 24/7 sign-up (D29) |
+| 24/7 slot picker and specific dates | `SignupForm.vue` with `/api/coverage.json` | `components/reminders/coverage_times_form.dart` with `/v1/sites/<slug>/coverage`, step for step | 🟢 Same |
 | Sign-up questions | `form.fields` | `components/forms/question_fields.dart`, in the sign-up's second step | 🟢 Same |
 | Consents: site updates, Prayer.Tools news, the site's own options | `SignupForm.vue` consent fieldset | the sign-up's second step | 🟢 Same |
 | Email verification | `verificationEmail`, check-email prompts | none needed | 🟡 Different: nothing to verify |
@@ -160,7 +160,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Start mode: on a date or when the person joins | `start_mode` | D28 | 🟢 Same |
 | End: a date, a number of days, none | `end_mode` | `campaignWhenLabel` | 🟢 Same |
 | Durations and default length | `durationRule`, `durations`, `default_duration_min` | prayer-time form | 🟢 Same |
-| 24/7 slot length | `slot_min` | plain form | 🟣 Planned (card): 24/7 sign-up |
+| 24/7 slot length | `slot_min` | the picker's slots | 🟢 Same |
 | Languages and default language | `pt_site.languages` | per-campaign language for content, lists and pages | 🟢 Same |
 | Sign-up questions | `SignupForm.vue` `form.fields` | `components/forms/question_fields.dart`, in the sign-up's second step | 🟢 Same |
 | Consent options | `form.consentOptions` | the sign-up's second step | 🟢 Same |

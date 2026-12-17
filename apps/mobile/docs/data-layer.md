@@ -50,6 +50,7 @@ Started 2026-12-07. Paths are relative to the repo root.
 
 | D35 | Signing up has a second step: Apple, Google, or a name and email proved with a six-digit code, then the champion's questions and the consents. Skip leaves all of it out, required questions too, and follows the campaign anonymously. Someone signed in sees only the questions and consents. The answers go through the outbox after the sign-up (`OutboxKind.signupDetails`). | Nath, 2026-12-16: "matches the signup form on the web, but allow the user skip without signing up". |
 | D36 | A campaign's section titles, button labels and share message come from the server (`text` on its pages): the champion's wording, else the website's. The app's own strings stand in when there are none, and cover only its own screens. Reminders keep the app's text. | One place for a site's translations. Decided 2026-12-11 and 2026-12-17. |
+| D37 | 24/7 campaigns sign up with the website's slot picker. "Daily" makes one daily prayer time; chosen dates make one `dates` prayer time. Its dates can be removed but not edited. Coverage is never read from the stored copy, so the picker needs a connection. | Others are choosing slots too. Built 2026-12-17. |
 
 ## Sync assumptions
 
@@ -168,8 +169,7 @@ Checked against a local server (`PT_BASE_HOST=localhost:3031`):
 - **The prayer-time form** (D29) covers daily and weekly prayer times, a
   monthly one on the 1st, the 15th or the first of a weekday for monthly
   campaigns, how long when the campaign asks, several times in one sign-up
-  and the time zone. Date-based prayer times and the 24/7 slot picker come
-  with the 24/7 sign-up.
+  and the time zone. 24/7 campaigns have their own (D37).
 - **Editing the time zone** needed a server fix: `PATCH …/commitments/<id>`
   now applies `timezone` (`apps/public/server/utils/sub-actions.ts`).
 - **Android Auto Backup is off** (`android:allowBackup="false"`), so the

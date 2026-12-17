@@ -2,6 +2,7 @@ import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
 import '../models/campaign_form.dart';
 import '../models/campaign_stats.dart';
+import '../models/coverage.dart';
 import '../models/platform_links.dart';
 
 /// Where campaigns come from: the server's `/v1/directory`,
@@ -16,6 +17,10 @@ abstract interface class CampaignRepository {
 
   /// Campaign [slug]'s stats page, in [language] when the site offers it.
   Future<CampaignStats> stats(String slug, {required String language});
+
+  /// The slots of 24/7 campaign [slug], as they are right now: never a
+  /// stored copy, since others are choosing too.
+  Future<Coverage> coverage(String slug);
 
   /// The questions the champion of [site] added to the contact form.
   Future<List<FormQuestion>> contactQuestions(

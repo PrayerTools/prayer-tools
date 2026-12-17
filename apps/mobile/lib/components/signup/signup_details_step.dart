@@ -21,6 +21,7 @@ import '../forms/sends_form.dart';
 import '../inputs/checkbox_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
+import '../reminders/coverage_times_form.dart';
 
 /// The sign-up's second step, as the second half of the website's form: who
 /// the person is (Apple, Google, or a name and email), the champion's own
@@ -156,6 +157,9 @@ class _SignupDetailsStepState extends State<SignupDetailsStep>
               label: Text(l.back),
             ),
           ),
+        // The last of the steps the 24/7 picker counts.
+        if (usesCoveragePicker(widget.campaign))
+          const SignupSteps(step: 3, of: 3),
         Center(child: H2(l.signupContactInfo, textAlign: TextAlign.center)),
         if (account == null) ...[
           HyphenatedText(

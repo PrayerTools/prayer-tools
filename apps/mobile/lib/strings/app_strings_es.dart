@@ -1418,6 +1418,85 @@ class AppStringsEs extends AppStrings {
   String get optionalHint => 'Opcional';
 
   @override
+  String get commitmentTitle => 'Compromiso de oración';
+
+  @override
+  String get whenWillYouPray => '¿Cuándo vas a orar?';
+
+  @override
+  String get howLongWillYouPray => '¿Cuánto tiempo vas a orar?';
+
+  @override
+  String get howOften => '¿Con qué frecuencia?';
+
+  @override
+  String get dailyOption => 'Cada día';
+
+  @override
+  String get datesOption => 'Elegir fechas y horas';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Paso $step de $total';
+  }
+
+  @override
+  String get pickSlots => 'Elegir fechas concretas en el calendario de oración';
+
+  @override
+  String get pickTime => 'Hora';
+
+  @override
+  String get pickDate => 'Fecha';
+
+  @override
+  String get timeOfDay => 'Momento del día';
+
+  @override
+  String get overnight => 'Madrugada';
+
+  @override
+  String get morning => 'Mañana';
+
+  @override
+  String get afternoon => 'Tarde';
+
+  @override
+  String get evening => 'Noche';
+
+  @override
+  String get slotOpen => 'Sin cubrir';
+
+  @override
+  String get slotCovered => 'Cubierto';
+
+  @override
+  String get slotSelected => 'Tu selección';
+
+  @override
+  String get slotCountKey => 'Personas inscritas';
+
+  @override
+  String get noUpcomingTimes =>
+      'No hay horarios de oración próximos disponibles.';
+
+  @override
+  String get pickedTimes => 'Horarios que elegiste en el calendario';
+
+  @override
+  String get prayerSchedule => 'Tu horario de oración';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Horarios en $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n personas orando';
+  }
+
+  @override
   String get todayLabel => 'hoy';
 
   @override
@@ -1474,4 +1553,8 @@ class AppStringsEs extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'No se pudieron cargar los horarios de oración. Comprueba tu conexión e inténtalo de nuevo.';
 }

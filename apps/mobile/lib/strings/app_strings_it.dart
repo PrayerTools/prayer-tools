@@ -1422,6 +1422,85 @@ class AppStringsIt extends AppStrings {
   String get optionalHint => 'Facoltativo';
 
   @override
+  String get commitmentTitle => 'Impegno di preghiera';
+
+  @override
+  String get whenWillYouPray => 'Quando pregherai?';
+
+  @override
+  String get howLongWillYouPray => 'Per quanto tempo pregherai?';
+
+  @override
+  String get howOften => 'Quanto spesso?';
+
+  @override
+  String get dailyOption => 'Ogni giorno';
+
+  @override
+  String get datesOption => 'Scegli date e orari';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Passo $step di $total';
+  }
+
+  @override
+  String get pickSlots => 'Scegli date precise sul calendario di preghiera';
+
+  @override
+  String get pickTime => 'Orario';
+
+  @override
+  String get pickDate => 'Data';
+
+  @override
+  String get timeOfDay => 'Momento della giornata';
+
+  @override
+  String get overnight => 'Notte';
+
+  @override
+  String get morning => 'Mattina';
+
+  @override
+  String get afternoon => 'Pomeriggio';
+
+  @override
+  String get evening => 'Sera';
+
+  @override
+  String get slotOpen => 'Serve qualcuno';
+
+  @override
+  String get slotCovered => 'Coperto';
+
+  @override
+  String get slotSelected => 'La tua scelta';
+
+  @override
+  String get slotCountKey => 'Persone iscritte';
+
+  @override
+  String get noUpcomingTimes =>
+      'Non ci sono prossimi orari di preghiera disponibili.';
+
+  @override
+  String get pickedTimes => 'Orari scelti sul calendario';
+
+  @override
+  String get prayerSchedule => 'Il tuo programma di preghiera';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Orari mostrati in $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n persone in preghiera';
+  }
+
+  @override
   String get todayLabel => 'oggi';
 
   @override
@@ -1478,4 +1557,8 @@ class AppStringsIt extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Invio non riuscito. Controlla la connessione e riprova.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Impossibile caricare gli orari di preghiera. Controlla la connessione e riprova.';
 }

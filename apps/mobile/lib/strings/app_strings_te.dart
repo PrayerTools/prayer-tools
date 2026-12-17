@@ -1418,6 +1418,84 @@ class AppStringsTe extends AppStrings {
   String get optionalHint => 'ఐచ్ఛికం';
 
   @override
+  String get commitmentTitle => 'ప్రార్థనా నిబద్ధత';
+
+  @override
+  String get whenWillYouPray => 'మీరు ఎప్పుడు ప్రార్థిస్తారు?';
+
+  @override
+  String get howLongWillYouPray => 'మీరు ఎంతసేపు ప్రార్థిస్తారు?';
+
+  @override
+  String get howOften => 'ఎంత తరచుగా?';
+
+  @override
+  String get dailyOption => 'ప్రతి రోజు';
+
+  @override
+  String get datesOption => 'తేదీలు మరియు సమయాలను ఎంచుకోండి';
+
+  @override
+  String stepOf(String step, String total) {
+    return '$totalలో దశ $step';
+  }
+
+  @override
+  String get pickSlots => 'ప్రార్థనా క్యాలెండర్‌లో నిర్దిష్ట తేదీలను ఎంచుకోండి';
+
+  @override
+  String get pickTime => 'సమయం';
+
+  @override
+  String get pickDate => 'తేదీ';
+
+  @override
+  String get timeOfDay => 'రోజులో సమయం';
+
+  @override
+  String get overnight => 'రాత్రి';
+
+  @override
+  String get morning => 'ఉదయం';
+
+  @override
+  String get afternoon => 'మధ్యాహ్నం';
+
+  @override
+  String get evening => 'సాయంత్రం';
+
+  @override
+  String get slotOpen => 'ఎవరైనా అవసరం';
+
+  @override
+  String get slotCovered => 'కవర్ అయ్యింది';
+
+  @override
+  String get slotSelected => 'మీ ఎంపిక';
+
+  @override
+  String get slotCountKey => 'సైన్ అప్ చేసినవారు';
+
+  @override
+  String get noUpcomingTimes => 'రాబోయే ప్రార్థనా సమయాలు ఏవీ అందుబాటులో లేవు.';
+
+  @override
+  String get pickedTimes => 'మీరు క్యాలెండర్‌లో ఎంచుకున్న సమయాలు';
+
+  @override
+  String get prayerSchedule => 'మీ ప్రార్థనా షెడ్యూల్';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'సమయాలు $tz లో చూపబడ్డాయి';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n మంది ప్రార్థిస్తున్నారు';
+  }
+
+  @override
   String get todayLabel => 'ఈరోజు';
 
   @override
@@ -1474,4 +1552,8 @@ class AppStringsTe extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'పంపలేకపోయాము. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'ప్రార్థన సమయాలను లోడ్ చేయలేకపోయాము. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
 }

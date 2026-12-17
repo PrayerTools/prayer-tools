@@ -1407,6 +1407,84 @@ class AppStringsWo extends AppStrings {
   String get optionalHint => 'Bu la neexee';
 
   @override
+  String get commitmentTitle => 'Dige ñaan';
+
+  @override
+  String get whenWillYouPray => 'Kañ ngay ñaan?';
+
+  @override
+  String get howLongWillYouPray => 'Ñaata diir ngay ñaan?';
+
+  @override
+  String get howOften => 'Ñaata yoon?';
+
+  @override
+  String get dailyOption => 'Bés bu nekk';
+
+  @override
+  String get datesOption => 'Tànn ay bés ak ay waxtu';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Jéego $step ci $total';
+  }
+
+  @override
+  String get pickSlots => 'Tànn ay bés ci arminaatu ñaan bi';
+
+  @override
+  String get pickTime => 'Waxtu';
+
+  @override
+  String get pickDate => 'Bés';
+
+  @override
+  String get timeOfDay => 'Waxtu ci bés bi';
+
+  @override
+  String get overnight => 'Guddi';
+
+  @override
+  String get morning => 'Suba';
+
+  @override
+  String get afternoon => 'Bëccëg';
+
+  @override
+  String get evening => 'Ngoon';
+
+  @override
+  String get slotOpen => 'Soxla na kenn';
+
+  @override
+  String get slotCovered => 'Am na ñaan';
+
+  @override
+  String get slotSelected => 'Sa tànn';
+
+  @override
+  String get slotCountKey => 'Ñi bindu';
+
+  @override
+  String get noUpcomingTimes => 'Amul benn waxtu ñaan bu ñëw.';
+
+  @override
+  String get pickedTimes => 'Waxtu yi nga tànn ci arminaat bi';
+
+  @override
+  String get prayerSchedule => 'Say waxtu ñaan';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Waxtu yi ñu wone ci $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n nit di ñaan';
+  }
+
+  @override
   String get todayLabel => 'tey';
 
   @override
@@ -1463,4 +1541,8 @@ class AppStringsWo extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Mënuñu ko yónnee. Seetal sa lëkkaloo te jéemaat.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Mënuñu yeb waxtu ñaan yi. Seetal sa lëkkaloo te jéemaat.';
 }

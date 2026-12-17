@@ -1034,6 +1034,57 @@
         }
       }
     },
+    "/v1/sites/{slug}/coverage": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getCoverage",
+        "summary": "A 24/7 campaign's slots",
+        "description": "How many people have each slot, in order from `start`. Each day owns slots `from` up to `to`. 404 for a campaign that is not 24/7.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Slug" },
+          {
+            "name": "campaign",
+            "in": "query",
+            "required": true,
+            "description": "The campaign's id or slug.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The slots.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["start", "slotMinutes", "timezone", "days", "slots"],
+                  "properties": {
+                    "start": { "type": "string", "format": "date-time" },
+                    "slotMinutes": { "type": "integer" },
+                    "timezone": { "type": "string" },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": { "type": "string", "format": "date" },
+                          "percent": { "type": "integer" },
+                          "from": { "type": "integer" },
+                          "to": { "type": "integer" }
+                        }
+                      }
+                    },
+                    "slots": { "type": "array", "items": { "type": "integer" } }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/v1/sites/{slug}/contact": {
       "get": {
         "tags": ["Sites"],

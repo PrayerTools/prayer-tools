@@ -1415,6 +1415,84 @@ class AppStringsId extends AppStrings {
   String get optionalHint => 'Opsional';
 
   @override
+  String get commitmentTitle => 'Komitmen doa';
+
+  @override
+  String get whenWillYouPray => 'Kapan Anda akan berdoa?';
+
+  @override
+  String get howLongWillYouPray => 'Berapa lama Anda akan berdoa?';
+
+  @override
+  String get howOften => 'Seberapa sering?';
+
+  @override
+  String get dailyOption => 'Setiap hari';
+
+  @override
+  String get datesOption => 'Pilih tanggal dan waktu';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Langkah $step dari $total';
+  }
+
+  @override
+  String get pickSlots => 'Pilih tanggal tertentu di kalender doa';
+
+  @override
+  String get pickTime => 'Jam';
+
+  @override
+  String get pickDate => 'Tanggal';
+
+  @override
+  String get timeOfDay => 'Waktu dalam sehari';
+
+  @override
+  String get overnight => 'Dini hari';
+
+  @override
+  String get morning => 'Pagi';
+
+  @override
+  String get afternoon => 'Siang';
+
+  @override
+  String get evening => 'Malam';
+
+  @override
+  String get slotOpen => 'Butuh pendoa';
+
+  @override
+  String get slotCovered => 'Terisi';
+
+  @override
+  String get slotSelected => 'Pilihan Anda';
+
+  @override
+  String get slotCountKey => 'Orang yang mendaftar';
+
+  @override
+  String get noUpcomingTimes => 'Tidak ada waktu doa mendatang yang tersedia.';
+
+  @override
+  String get pickedTimes => 'Waktu yang Anda pilih di kalender';
+
+  @override
+  String get prayerSchedule => 'Jadwal doa Anda';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Waktu ditampilkan dalam $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n orang berdoa';
+  }
+
+  @override
   String get todayLabel => 'hari ini';
 
   @override
@@ -1471,4 +1549,8 @@ class AppStringsId extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Waktu doa tidak dapat dimuat. Periksa koneksi Anda dan coba lagi.';
 }

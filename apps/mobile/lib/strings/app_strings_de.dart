@@ -1425,6 +1425,85 @@ class AppStringsDe extends AppStrings {
   String get optionalHint => 'Optional';
 
   @override
+  String get commitmentTitle => 'Gebetszusage';
+
+  @override
+  String get whenWillYouPray => 'Wann wirst du beten?';
+
+  @override
+  String get howLongWillYouPray => 'Wie lange wirst du beten?';
+
+  @override
+  String get howOften => 'Wie oft?';
+
+  @override
+  String get dailyOption => 'Täglich';
+
+  @override
+  String get datesOption => 'Tage und Uhrzeiten auswählen';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Schritt $step von $total';
+  }
+
+  @override
+  String get pickSlots => 'Bestimmte Tage im Gebetskalender auswählen';
+
+  @override
+  String get pickTime => 'Uhrzeit';
+
+  @override
+  String get pickDate => 'Datum';
+
+  @override
+  String get timeOfDay => 'Tageszeit';
+
+  @override
+  String get overnight => 'Nacht';
+
+  @override
+  String get morning => 'Morgen';
+
+  @override
+  String get afternoon => 'Nachmittag';
+
+  @override
+  String get evening => 'Abend';
+
+  @override
+  String get slotOpen => 'Noch offen';
+
+  @override
+  String get slotCovered => 'Abgedeckt';
+
+  @override
+  String get slotSelected => 'Deine Wahl';
+
+  @override
+  String get slotCountKey => 'Angemeldete Personen';
+
+  @override
+  String get noUpcomingTimes =>
+      'Es sind keine kommenden Gebetszeiten verfügbar.';
+
+  @override
+  String get pickedTimes => 'Im Kalender ausgewählte Zeiten';
+
+  @override
+  String get prayerSchedule => 'Dein Gebetsplan';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Zeiten in $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n Personen beten';
+  }
+
+  @override
   String get todayLabel => 'heute';
 
   @override
@@ -1482,4 +1561,8 @@ class AppStringsDe extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Die Gebetszeiten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.';
 }

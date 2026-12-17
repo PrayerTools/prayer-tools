@@ -1417,6 +1417,85 @@ class AppStringsNl extends AppStrings {
   String get optionalHint => 'Optioneel';
 
   @override
+  String get commitmentTitle => 'Gebedstoezegging';
+
+  @override
+  String get whenWillYouPray => 'Wanneer gaat u bidden?';
+
+  @override
+  String get howLongWillYouPray => 'Hoe lang gaat u bidden?';
+
+  @override
+  String get howOften => 'Hoe vaak?';
+
+  @override
+  String get dailyOption => 'Dagelijks';
+
+  @override
+  String get datesOption => 'Kies data en tijden';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Stap $step van $total';
+  }
+
+  @override
+  String get pickSlots => 'Kies specifieke data in de gebedskalender';
+
+  @override
+  String get pickTime => 'Tijd';
+
+  @override
+  String get pickDate => 'Datum';
+
+  @override
+  String get timeOfDay => 'Moment van de dag';
+
+  @override
+  String get overnight => 'Nacht';
+
+  @override
+  String get morning => 'Ochtend';
+
+  @override
+  String get afternoon => 'Middag';
+
+  @override
+  String get evening => 'Avond';
+
+  @override
+  String get slotOpen => 'Nog iemand nodig';
+
+  @override
+  String get slotCovered => 'Gedekt';
+
+  @override
+  String get slotSelected => 'Uw keuze';
+
+  @override
+  String get slotCountKey => 'Aangemelde personen';
+
+  @override
+  String get noUpcomingTimes =>
+      'Er zijn geen komende gebedstijden beschikbaar.';
+
+  @override
+  String get pickedTimes => 'Tijden die u in de kalender hebt gekozen';
+
+  @override
+  String get prayerSchedule => 'Uw gebedsrooster';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Tijden in $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n mensen bidden';
+  }
+
+  @override
   String get todayLabel => 'vandaag';
 
   @override
@@ -1474,4 +1553,8 @@ class AppStringsNl extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'De gebedstijden konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.';
 }

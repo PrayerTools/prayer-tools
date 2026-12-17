@@ -1433,6 +1433,85 @@ class AppStringsRo extends AppStrings {
   String get optionalHint => 'Opțional';
 
   @override
+  String get commitmentTitle => 'Angajament de rugăciune';
+
+  @override
+  String get whenWillYouPray => 'Când vă veți ruga?';
+
+  @override
+  String get howLongWillYouPray => 'Cât timp vă veți ruga?';
+
+  @override
+  String get howOften => 'Cât de des?';
+
+  @override
+  String get dailyOption => 'Zilnic';
+
+  @override
+  String get datesOption => 'Alegeți date și ore';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Pasul $step din $total';
+  }
+
+  @override
+  String get pickSlots => 'Alegeți anumite date în calendarul de rugăciune';
+
+  @override
+  String get pickTime => 'Ora';
+
+  @override
+  String get pickDate => 'Data';
+
+  @override
+  String get timeOfDay => 'Momentul zilei';
+
+  @override
+  String get overnight => 'Noaptea';
+
+  @override
+  String get morning => 'Dimineața';
+
+  @override
+  String get afternoon => 'După-amiaza';
+
+  @override
+  String get evening => 'Seara';
+
+  @override
+  String get slotOpen => 'E nevoie de cineva';
+
+  @override
+  String get slotCovered => 'Acoperit';
+
+  @override
+  String get slotSelected => 'Alegerea dumneavoastră';
+
+  @override
+  String get slotCountKey => 'Persoane înscrise';
+
+  @override
+  String get noUpcomingTimes =>
+      'Nu sunt disponibile ore de rugăciune în perioada următoare.';
+
+  @override
+  String get pickedTimes => 'Orele alese în calendar';
+
+  @override
+  String get prayerSchedule => 'Programul dumneavoastră de rugăciune';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Ore afișate în fusul orar $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return 'Persoane care se roagă: $n';
+  }
+
+  @override
   String get todayLabel => 'astăzi';
 
   @override
@@ -1490,4 +1569,8 @@ class AppStringsRo extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Nu s-a putut trimite. Verifică-ți conexiunea și încearcă din nou.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Orele de rugăciune nu au putut fi încărcate. Verifică-ți conexiunea și încearcă din nou.';
 }

@@ -14,6 +14,8 @@ import '../inputs/select_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../signup/signup_details_step.dart';
 import '../signup/signup_flow.dart';
+import 'chosen_dates_view.dart';
+import 'coverage_times_form.dart';
 import 'exact_alarm_permission_prompt.dart';
 import 'prayer_time_form.dart';
 
@@ -172,6 +174,31 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
   Widget _times(AppStrings l, String key) {
     final follow = widget.follow;
     final existing = widget.existing;
+    final campaign = follow ?? knownCampaign(key);
+    if (existing != null && existing.kind == 'dates') {
+      return ChosenDatesView(
+        time: existing,
+        campaignName: app.campaigns.value.bySlug(key)?.name ?? '',
+        onDelete: _onDelete,
+      );
+    }
+    if (existing == null && usesCoveragePicker(campaign)) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xl,
+        children: [
+          ?_campaignField(l),
+          CoverageTimesForm(
+            key: ValueKey(key),
+            campaign: campaign!,
+            steps: follow == null ? 2 : 3,
+            submitLabel: follow == null ? l.save : l.continueLabel,
+            onSubmit: _onSaved,
+          ),
+        ],
+      );
+    }
     return PrayerTimeForm(
       // A new campaign starts the times afresh: its days and
       // lengths may differ, and a start-now one takes one time.

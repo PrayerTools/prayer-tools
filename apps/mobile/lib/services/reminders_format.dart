@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' as intl;
 
 import '../strings/app_strings.dart';
 import '../models/prayer_time.dart';
+import 'reminder_schedule.dart' show nextOccurrence, timeIn;
 
 String formatReminderTime(BuildContext context, PrayerTime t) =>
     TimeOfDay(hour: t.hour, minute: t.minute).format(context);
@@ -15,6 +16,11 @@ String formatReminderTime(BuildContext context, PrayerTime t) =>
 /// the one [t] was set in, the same moment here: "7:00 AM in London ·
 /// 2:00 AM here". Prayer times keep their zone when the person travels.
 String formatReminderTimeWithLocal(BuildContext context, PrayerTime t) {
+  if (t.kind == 'dates') {
+    // Several moments: the next one, with its date.
+    final next = nextOccurrence(t, DateTime.now());
+    if (next != null) return formatMoment(context, next, t.timezone);
+  }
   final set = formatReminderTime(context, t);
   final here = timeInDeviceZone(t);
   if (here == null) return set;
@@ -23,6 +29,15 @@ String formatReminderTimeWithLocal(BuildContext context, PrayerTime t) {
     zonePlaceName(t.timezone),
     TimeOfDay(hour: here.hour, minute: here.minute).format(context),
   );
+}
+
+/// The moment [at] as [zone] reads it: "Thu, Dec 17, 2026 · 7:15 PM".
+String formatMoment(BuildContext context, DateTime at, String zone) {
+  final local = timeIn(zone, at);
+  final date = intl.DateFormat.yMMMEd(
+    dateLocaleOf(Localizations.localeOf(context).toString()),
+  ).format(DateTime(local.year, local.month, local.day));
+  return '$date · ${TimeOfDay.fromDateTime(local).format(context)}';
 }
 
 /// The place an IANA time zone is named after: `America/New_York` →

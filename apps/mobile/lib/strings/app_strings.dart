@@ -2353,6 +2353,150 @@ abstract class AppStrings {
   /// **'Optional'**
   String get optionalHint;
 
+  /// No description provided for @commitmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer commitment'**
+  String get commitmentTitle;
+
+  /// No description provided for @whenWillYouPray.
+  ///
+  /// In en, this message translates to:
+  /// **'When will you pray?'**
+  String get whenWillYouPray;
+
+  /// No description provided for @howLongWillYouPray.
+  ///
+  /// In en, this message translates to:
+  /// **'How long will you pray?'**
+  String get howLongWillYouPray;
+
+  /// No description provided for @howOften.
+  ///
+  /// In en, this message translates to:
+  /// **'How often?'**
+  String get howOften;
+
+  /// No description provided for @dailyOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get dailyOption;
+
+  /// No description provided for @datesOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates and times'**
+  String get datesOption;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String stepOf(String step, String total);
+
+  /// No description provided for @pickSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick specific dates on the prayer calendar'**
+  String get pickSlots;
+
+  /// No description provided for @pickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get pickTime;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get pickDate;
+
+  /// No description provided for @timeOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of day'**
+  String get timeOfDay;
+
+  /// No description provided for @overnight.
+  ///
+  /// In en, this message translates to:
+  /// **'Overnight'**
+  String get overnight;
+
+  /// No description provided for @morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get morning;
+
+  /// No description provided for @afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get afternoon;
+
+  /// No description provided for @evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get evening;
+
+  /// No description provided for @slotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs someone'**
+  String get slotOpen;
+
+  /// No description provided for @slotCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered'**
+  String get slotCovered;
+
+  /// No description provided for @slotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice'**
+  String get slotSelected;
+
+  /// No description provided for @slotCountKey.
+  ///
+  /// In en, this message translates to:
+  /// **'People signed up'**
+  String get slotCountKey;
+
+  /// No description provided for @noUpcomingTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming prayer times are available.'**
+  String get noUpcomingTimes;
+
+  /// No description provided for @pickedTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Times you picked on the calendar'**
+  String get pickedTimes;
+
+  /// No description provided for @prayerSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prayer schedule'**
+  String get prayerSchedule;
+
+  /// No description provided for @timesShownIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Times shown in {tz}'**
+  String timesShownIn(String tz);
+
+  /// No description provided for @peopleInSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} people praying'**
+  String peopleInSlot(String n);
+
   /// No description provided for @todayLabel.
   ///
   /// In en, this message translates to:
@@ -2448,6 +2592,12 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Could not send it. Check your connection and try again.'**
   String get couldNotSendOffline;
+
+  /// No description provided for @couldNotLoadTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the prayer times. Check your connection and try again.'**
+  String get couldNotLoadTimes;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

@@ -1429,6 +1429,84 @@ class AppStringsUk extends AppStrings {
   String get optionalHint => 'Необов\'язково';
 
   @override
+  String get commitmentTitle => 'Молитовне зобов\'язання';
+
+  @override
+  String get whenWillYouPray => 'Коли ви молитиметеся?';
+
+  @override
+  String get howLongWillYouPray => 'Скільки часу ви молитиметеся?';
+
+  @override
+  String get howOften => 'Як часто?';
+
+  @override
+  String get dailyOption => 'Щодня';
+
+  @override
+  String get datesOption => 'Оберіть дати й час';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Крок $step з $total';
+  }
+
+  @override
+  String get pickSlots => 'Обрати конкретні дати в календарі молитви';
+
+  @override
+  String get pickTime => 'Час';
+
+  @override
+  String get pickDate => 'Дата';
+
+  @override
+  String get timeOfDay => 'Час доби';
+
+  @override
+  String get overnight => 'Ніч';
+
+  @override
+  String get morning => 'Ранок';
+
+  @override
+  String get afternoon => 'День';
+
+  @override
+  String get evening => 'Вечір';
+
+  @override
+  String get slotOpen => 'Потрібна людина';
+
+  @override
+  String get slotCovered => 'Покрито';
+
+  @override
+  String get slotSelected => 'Ваш вибір';
+
+  @override
+  String get slotCountKey => 'Записалися';
+
+  @override
+  String get noUpcomingTimes => 'Немає найближчих доступних часів молитви.';
+
+  @override
+  String get pickedTimes => 'Часи, обрані в календарі';
+
+  @override
+  String get prayerSchedule => 'Ваш розклад молитви';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Часовий пояс: $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return 'Моляться: $n';
+  }
+
+  @override
   String get todayLabel => 'сьогодні';
 
   @override
@@ -1485,4 +1563,8 @@ class AppStringsUk extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Не вдалося надіслати. Перевірте з’єднання та спробуйте ще раз.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Не вдалося завантажити час молитви. Перевірте з’єднання та спробуйте ще раз.';
 }

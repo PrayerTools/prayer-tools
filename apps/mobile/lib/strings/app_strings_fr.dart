@@ -1426,6 +1426,86 @@ class AppStringsFr extends AppStrings {
   String get optionalHint => 'Facultatif';
 
   @override
+  String get commitmentTitle => 'Engagement de prière';
+
+  @override
+  String get whenWillYouPray => 'Quand allez-vous prier ?';
+
+  @override
+  String get howLongWillYouPray => 'Combien de temps allez-vous prier ?';
+
+  @override
+  String get howOften => 'À quelle fréquence ?';
+
+  @override
+  String get dailyOption => 'Tous les jours';
+
+  @override
+  String get datesOption => 'Choisir des dates et heures';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Étape $step sur $total';
+  }
+
+  @override
+  String get pickSlots =>
+      'Choisir des dates précises dans le calendrier de prière';
+
+  @override
+  String get pickTime => 'Heure';
+
+  @override
+  String get pickDate => 'Date';
+
+  @override
+  String get timeOfDay => 'Moment de la journée';
+
+  @override
+  String get overnight => 'Nuit';
+
+  @override
+  String get morning => 'Matin';
+
+  @override
+  String get afternoon => 'Après-midi';
+
+  @override
+  String get evening => 'Soir';
+
+  @override
+  String get slotOpen => 'À couvrir';
+
+  @override
+  String get slotCovered => 'Couvert';
+
+  @override
+  String get slotSelected => 'Votre choix';
+
+  @override
+  String get slotCountKey => 'Personnes inscrites';
+
+  @override
+  String get noUpcomingTimes =>
+      'Aucun créneau de prière à venir n’est disponible.';
+
+  @override
+  String get pickedTimes => 'Créneaux choisis dans le calendrier';
+
+  @override
+  String get prayerSchedule => 'Votre horaire de prière';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Heures affichées en $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n personnes en prière';
+  }
+
+  @override
   String get todayLabel => 'aujourd’hui';
 
   @override
@@ -1482,4 +1562,8 @@ class AppStringsFr extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Envoi impossible. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Impossible de charger les temps de prière. Vérifiez votre connexion et réessayez.';
 }

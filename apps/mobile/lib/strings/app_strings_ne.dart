@@ -1419,6 +1419,84 @@ class AppStringsNe extends AppStrings {
   String get optionalHint => 'ऐच्छिक';
 
   @override
+  String get commitmentTitle => 'प्रार्थनाको प्रतिबद्धता';
+
+  @override
+  String get whenWillYouPray => 'तपाईं कहिले प्रार्थना गर्नुहुन्छ?';
+
+  @override
+  String get howLongWillYouPray => 'तपाईं कति समय प्रार्थना गर्नुहुन्छ?';
+
+  @override
+  String get howOften => 'कति पटक?';
+
+  @override
+  String get dailyOption => 'हरेक दिन';
+
+  @override
+  String get datesOption => 'मिति र समय छान्नुहोस्';
+
+  @override
+  String stepOf(String step, String total) {
+    return '$total मध्ये चरण $step';
+  }
+
+  @override
+  String get pickSlots => 'प्रार्थना क्यालेन्डरमा निश्चित मितिहरू छान्नुहोस्';
+
+  @override
+  String get pickTime => 'समय';
+
+  @override
+  String get pickDate => 'मिति';
+
+  @override
+  String get timeOfDay => 'दिनको समय';
+
+  @override
+  String get overnight => 'राति';
+
+  @override
+  String get morning => 'बिहान';
+
+  @override
+  String get afternoon => 'दिउँसो';
+
+  @override
+  String get evening => 'साँझ';
+
+  @override
+  String get slotOpen => 'कसैको खाँचो छ';
+
+  @override
+  String get slotCovered => 'कभर भएको';
+
+  @override
+  String get slotSelected => 'तपाईंको छनोट';
+
+  @override
+  String get slotCountKey => 'साइन अप गरेका मानिसहरू';
+
+  @override
+  String get noUpcomingTimes => 'आगामी कुनै प्रार्थना समय उपलब्ध छैन।';
+
+  @override
+  String get pickedTimes => 'तपाईंले क्यालेन्डरमा छान्नुभएका समयहरू';
+
+  @override
+  String get prayerSchedule => 'तपाईंको प्रार्थना तालिका';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'समयहरू $tz अनुसार देखाइएका छन्';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n जना प्रार्थना गर्दै';
+  }
+
+  @override
   String get todayLabel => 'आज';
 
   @override
@@ -1475,4 +1553,8 @@ class AppStringsNe extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'पठाउन सकिएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get couldNotLoadTimes =>
+      'प्रार्थनाका समय लोड गर्न सकिएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।';
 }

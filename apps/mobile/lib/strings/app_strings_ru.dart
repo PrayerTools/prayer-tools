@@ -1428,6 +1428,84 @@ class AppStringsRu extends AppStrings {
   String get optionalHint => 'Необязательно';
 
   @override
+  String get commitmentTitle => 'Молитвенное обязательство';
+
+  @override
+  String get whenWillYouPray => 'Когда вы будете молиться?';
+
+  @override
+  String get howLongWillYouPray => 'Сколько вы будете молиться?';
+
+  @override
+  String get howOften => 'Как часто?';
+
+  @override
+  String get dailyOption => 'Ежедневно';
+
+  @override
+  String get datesOption => 'Выберите даты и время';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get pickSlots => 'Выбрать конкретные даты в календаре молитвы';
+
+  @override
+  String get pickTime => 'Время';
+
+  @override
+  String get pickDate => 'Дата';
+
+  @override
+  String get timeOfDay => 'Время суток';
+
+  @override
+  String get overnight => 'Ночь';
+
+  @override
+  String get morning => 'Утро';
+
+  @override
+  String get afternoon => 'День';
+
+  @override
+  String get evening => 'Вечер';
+
+  @override
+  String get slotOpen => 'Нужен человек';
+
+  @override
+  String get slotCovered => 'Покрыто';
+
+  @override
+  String get slotSelected => 'Ваш выбор';
+
+  @override
+  String get slotCountKey => 'Записавшиеся';
+
+  @override
+  String get noUpcomingTimes => 'Предстоящих времён молитвы нет.';
+
+  @override
+  String get pickedTimes => 'Время, выбранное в календаре';
+
+  @override
+  String get prayerSchedule => 'Ваше расписание молитвы';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Время указано в поясе $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return 'Молятся: $n';
+  }
+
+  @override
   String get todayLabel => 'сегодня';
 
   @override
@@ -1484,4 +1562,8 @@ class AppStringsRu extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Не удалось отправить. Проверьте подключение и попробуйте снова.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Не удалось загрузить время молитвы. Проверьте подключение и попробуйте снова.';
 }

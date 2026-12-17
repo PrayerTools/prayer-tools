@@ -1412,6 +1412,84 @@ class AppStringsEn extends AppStrings {
   String get optionalHint => 'Optional';
 
   @override
+  String get commitmentTitle => 'Prayer commitment';
+
+  @override
+  String get whenWillYouPray => 'When will you pray?';
+
+  @override
+  String get howLongWillYouPray => 'How long will you pray?';
+
+  @override
+  String get howOften => 'How often?';
+
+  @override
+  String get dailyOption => 'Daily';
+
+  @override
+  String get datesOption => 'Pick dates and times';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get pickSlots => 'Pick specific dates on the prayer calendar';
+
+  @override
+  String get pickTime => 'Time';
+
+  @override
+  String get pickDate => 'Date';
+
+  @override
+  String get timeOfDay => 'Time of day';
+
+  @override
+  String get overnight => 'Overnight';
+
+  @override
+  String get morning => 'Morning';
+
+  @override
+  String get afternoon => 'Afternoon';
+
+  @override
+  String get evening => 'Evening';
+
+  @override
+  String get slotOpen => 'Needs someone';
+
+  @override
+  String get slotCovered => 'Covered';
+
+  @override
+  String get slotSelected => 'Your choice';
+
+  @override
+  String get slotCountKey => 'People signed up';
+
+  @override
+  String get noUpcomingTimes => 'No upcoming prayer times are available.';
+
+  @override
+  String get pickedTimes => 'Times you picked on the calendar';
+
+  @override
+  String get prayerSchedule => 'Your prayer schedule';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Times shown in $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n people praying';
+  }
+
+  @override
   String get todayLabel => 'today';
 
   @override
@@ -1468,4 +1546,8 @@ class AppStringsEn extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Could not send it. Check your connection and try again.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Could not load the prayer times. Check your connection and try again.';
 }

@@ -1366,6 +1366,84 @@ class AppStringsZh extends AppStrings {
   String get optionalHint => '选填';
 
   @override
+  String get commitmentTitle => '祷告承诺';
+
+  @override
+  String get whenWillYouPray => '您什么时候祷告？';
+
+  @override
+  String get howLongWillYouPray => '您要祷告多久？';
+
+  @override
+  String get howOften => '多久一次？';
+
+  @override
+  String get dailyOption => '每天';
+
+  @override
+  String get datesOption => '选择日期和时间';
+
+  @override
+  String stepOf(String step, String total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get pickSlots => '在祷告日历上选择具体日期';
+
+  @override
+  String get pickTime => '时间';
+
+  @override
+  String get pickDate => '日期';
+
+  @override
+  String get timeOfDay => '时段';
+
+  @override
+  String get overnight => '凌晨';
+
+  @override
+  String get morning => '上午';
+
+  @override
+  String get afternoon => '下午';
+
+  @override
+  String get evening => '晚上';
+
+  @override
+  String get slotOpen => '需要有人';
+
+  @override
+  String get slotCovered => '已覆盖';
+
+  @override
+  String get slotSelected => '您的选择';
+
+  @override
+  String get slotCountKey => '已报名人数';
+
+  @override
+  String get noUpcomingTimes => '暂无即将到来的祷告时间。';
+
+  @override
+  String get pickedTimes => '您在日历上选择的时间';
+
+  @override
+  String get prayerSchedule => '您的祷告时间表';
+
+  @override
+  String timesShownIn(String tz) {
+    return '时间按 $tz 显示';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n 人在祷告';
+  }
+
+  @override
   String get todayLabel => '今天';
 
   @override
@@ -1419,6 +1497,9 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get couldNotSendOffline => '无法发送。请检查网络连接后重试。';
+
+  @override
+  String get couldNotLoadTimes => '无法加载祷告时间。请检查网络连接后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2783,6 +2864,84 @@ class AppStringsZhHant extends AppStringsZh {
   String get optionalHint => '選填';
 
   @override
+  String get commitmentTitle => '禱告承諾';
+
+  @override
+  String get whenWillYouPray => '您什麼時候禱告？';
+
+  @override
+  String get howLongWillYouPray => '您要禱告多久？';
+
+  @override
+  String get howOften => '多久一次？';
+
+  @override
+  String get dailyOption => '每天';
+
+  @override
+  String get datesOption => '選擇日期和時間';
+
+  @override
+  String stepOf(String step, String total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get pickSlots => '在禱告日曆上選擇特定日期';
+
+  @override
+  String get pickTime => '時間';
+
+  @override
+  String get pickDate => '日期';
+
+  @override
+  String get timeOfDay => '時段';
+
+  @override
+  String get overnight => '凌晨';
+
+  @override
+  String get morning => '上午';
+
+  @override
+  String get afternoon => '下午';
+
+  @override
+  String get evening => '晚上';
+
+  @override
+  String get slotOpen => '需要有人';
+
+  @override
+  String get slotCovered => '已覆蓋';
+
+  @override
+  String get slotSelected => '您的選擇';
+
+  @override
+  String get slotCountKey => '已報名人數';
+
+  @override
+  String get noUpcomingTimes => '暫無即將到來的禱告時間。';
+
+  @override
+  String get pickedTimes => '您在日曆上選擇的時間';
+
+  @override
+  String get prayerSchedule => '您的禱告時間表';
+
+  @override
+  String timesShownIn(String tz) {
+    return '時間以 $tz 顯示';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n 人正在禱告';
+  }
+
+  @override
   String get todayLabel => '今天';
 
   @override
@@ -2837,4 +2996,7 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get couldNotSendOffline => '無法傳送。請檢查網路連線後重試。';
+
+  @override
+  String get couldNotLoadTimes => '無法載入禱告時間。請檢查網路連線後重試。';
 }

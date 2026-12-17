@@ -7,8 +7,10 @@ import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
 import '../../models/campaign_form.dart';
 import '../../models/campaign_stats.dart';
+import '../../models/coverage.dart';
 import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
+import '../api/api_client.dart';
 import '../repositories.dart';
 
 /// How long the sample repositories pretend a request takes, so loading
@@ -133,6 +135,11 @@ class SampleCampaignRepository implements CampaignRepository {
     return CampaignStats.fromJson(page?['stats']) ??
         CampaignStats.fromJson({'progress': page?['progress']})!;
   }
+
+  /// Live coverage has no sample: the picker shows its own error.
+  @override
+  Future<Coverage> coverage(String slug) async =>
+      throw const ApiException(null, 'No server');
 
   @override
   Future<List<FormQuestion>> contactQuestions(

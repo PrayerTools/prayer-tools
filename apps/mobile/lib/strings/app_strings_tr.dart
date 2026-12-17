@@ -1418,6 +1418,84 @@ class AppStringsTr extends AppStrings {
   String get optionalHint => 'İsteğe bağlı';
 
   @override
+  String get commitmentTitle => 'Dua taahhüdü';
+
+  @override
+  String get whenWillYouPray => 'Ne zaman dua edeceksiniz?';
+
+  @override
+  String get howLongWillYouPray => 'Ne kadar dua edeceksiniz?';
+
+  @override
+  String get howOften => 'Ne sıklıkla?';
+
+  @override
+  String get dailyOption => 'Her gün';
+
+  @override
+  String get datesOption => 'Tarih ve saat seçin';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Adım $step / $total';
+  }
+
+  @override
+  String get pickSlots => 'Dua takviminden belirli tarihler seçin';
+
+  @override
+  String get pickTime => 'Saat';
+
+  @override
+  String get pickDate => 'Tarih';
+
+  @override
+  String get timeOfDay => 'Günün vakti';
+
+  @override
+  String get overnight => 'Gece';
+
+  @override
+  String get morning => 'Sabah';
+
+  @override
+  String get afternoon => 'Öğleden sonra';
+
+  @override
+  String get evening => 'Akşam';
+
+  @override
+  String get slotOpen => 'Birine ihtiyaç var';
+
+  @override
+  String get slotCovered => 'Karşılandı';
+
+  @override
+  String get slotSelected => 'Seçiminiz';
+
+  @override
+  String get slotCountKey => 'Kayıt olan kişiler';
+
+  @override
+  String get noUpcomingTimes => 'Yaklaşan uygun bir dua zamanı yok.';
+
+  @override
+  String get pickedTimes => 'Takvimde seçtiğiniz zamanlar';
+
+  @override
+  String get prayerSchedule => 'Dua programınız';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Saatler şu saat dilimine göre gösteriliyor: $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n kişi dua ediyor';
+  }
+
+  @override
   String get todayLabel => 'bugün';
 
   @override
@@ -1474,4 +1552,8 @@ class AppStringsTr extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Dua saatleri yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.';
 }

@@ -1378,6 +1378,84 @@ class AppStringsKo extends AppStrings {
   String get optionalHint => '선택 사항';
 
   @override
+  String get commitmentTitle => '기도 헌신';
+
+  @override
+  String get whenWillYouPray => '언제 기도하시겠어요?';
+
+  @override
+  String get howLongWillYouPray => '얼마 동안 기도하시겠어요?';
+
+  @override
+  String get howOften => '얼마나 자주?';
+
+  @override
+  String get dailyOption => '매일';
+
+  @override
+  String get datesOption => '날짜와 시간 선택';
+
+  @override
+  String stepOf(String step, String total) {
+    return '$total단계 중 $step단계';
+  }
+
+  @override
+  String get pickSlots => '기도 달력에서 날짜 직접 선택하기';
+
+  @override
+  String get pickTime => '시간';
+
+  @override
+  String get pickDate => '날짜';
+
+  @override
+  String get timeOfDay => '하루 중 시간';
+
+  @override
+  String get overnight => '새벽';
+
+  @override
+  String get morning => '오전';
+
+  @override
+  String get afternoon => '오후';
+
+  @override
+  String get evening => '저녁';
+
+  @override
+  String get slotOpen => '기도자 필요';
+
+  @override
+  String get slotCovered => '채워짐';
+
+  @override
+  String get slotSelected => '내 선택';
+
+  @override
+  String get slotCountKey => '신청한 사람 수';
+
+  @override
+  String get noUpcomingTimes => '예정된 기도 시간이 없습니다.';
+
+  @override
+  String get pickedTimes => '달력에서 선택한 시간';
+
+  @override
+  String get prayerSchedule => '나의 기도 일정';
+
+  @override
+  String timesShownIn(String tz) {
+    return '$tz 기준 시간';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n명 기도 중';
+  }
+
+  @override
   String get todayLabel => '오늘';
 
   @override
@@ -1433,4 +1511,7 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get couldNotSendOffline => '보낼 수 없습니다. 연결을 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get couldNotLoadTimes => '기도 시간을 불러올 수 없습니다. 연결을 확인하고 다시 시도해 주세요.';
 }

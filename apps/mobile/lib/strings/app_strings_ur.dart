@@ -1415,6 +1415,84 @@ class AppStringsUr extends AppStrings {
   String get optionalHint => 'اختیاری';
 
   @override
+  String get commitmentTitle => 'دعا کا عہد';
+
+  @override
+  String get whenWillYouPray => 'آپ کب دعا کریں گے؟';
+
+  @override
+  String get howLongWillYouPray => 'آپ کتنی دیر دعا کریں گے؟';
+
+  @override
+  String get howOften => 'کتنی بار؟';
+
+  @override
+  String get dailyOption => 'روزانہ';
+
+  @override
+  String get datesOption => 'تاریخیں اور اوقات منتخب کریں';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'مرحلہ $step از $total';
+  }
+
+  @override
+  String get pickSlots => 'دعائیہ کیلنڈر پر مخصوص تاریخیں منتخب کریں';
+
+  @override
+  String get pickTime => 'وقت';
+
+  @override
+  String get pickDate => 'تاریخ';
+
+  @override
+  String get timeOfDay => 'دن کا وقت';
+
+  @override
+  String get overnight => 'رات';
+
+  @override
+  String get morning => 'صبح';
+
+  @override
+  String get afternoon => 'دوپہر';
+
+  @override
+  String get evening => 'شام';
+
+  @override
+  String get slotOpen => 'کسی کی ضرورت ہے';
+
+  @override
+  String get slotCovered => 'ڈھکا ہوا';
+
+  @override
+  String get slotSelected => 'آپ کا انتخاب';
+
+  @override
+  String get slotCountKey => 'سائن اپ کرنے والے لوگ';
+
+  @override
+  String get noUpcomingTimes => 'کوئی آنے والا دعائیہ وقت دستیاب نہیں ہے۔';
+
+  @override
+  String get pickedTimes => 'کیلنڈر پر آپ کے منتخب کردہ اوقات';
+
+  @override
+  String get prayerSchedule => 'آپ کا دعائیہ شیڈول';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'اوقات $tz میں دکھائے گئے ہیں';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n لوگ دعا کر رہے ہیں';
+  }
+
+  @override
   String get todayLabel => 'آج';
 
   @override
@@ -1472,4 +1550,8 @@ class AppStringsUr extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'نہیں بھیجا جا سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
+
+  @override
+  String get couldNotLoadTimes =>
+      'دعا کے اوقات لوڈ نہیں ہو سکے۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
 }

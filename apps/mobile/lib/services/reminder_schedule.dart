@@ -81,6 +81,10 @@ Iterable<DateTime> _occurrences(
   }
 }
 
+/// [t]'s first moment after [from], or null when it has none within a year.
+DateTime? nextOccurrence(PrayerTime t, DateTime from) =>
+    _occurrences(t, from, from.add(const Duration(days: 366))).firstOrNull;
+
 /// [t]'s last moment, or null when it never ends (a recurring prayer time
 /// without an end date) or has no moments at all.
 DateTime? lastOccurrence(PrayerTime t) {
@@ -126,6 +130,10 @@ tz.Location? timeZoneNamed(String name) {
     return null;
   }
 }
+
+/// [at] on the clock of [zone] (an IANA name), or in UTC when it isn't known.
+tz.TZDateTime timeIn(String zone, DateTime at) =>
+    tz.TZDateTime.from(at, timeZoneNamed(zone) ?? tz.UTC);
 
 /// Whether recurring prayer time [t] falls on [day] (in its own zone).
 bool _fallsOn(PrayerTime t, DateTime day) => switch (t.frequency) {

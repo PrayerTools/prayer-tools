@@ -1075,6 +1075,54 @@
   "requiredQuestions": "Please answer the required questions.",
   "chooseOption": "Choose…",
   "optionalHint": "Optional",
+  "commitmentTitle": "Prayer commitment",
+  "whenWillYouPray": "When will you pray?",
+  "howLongWillYouPray": "How long will you pray?",
+  "howOften": "How often?",
+  "dailyOption": "Daily",
+  "datesOption": "Pick dates and times",
+  "stepOf": "Step {step} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pickSlots": "Pick specific dates on the prayer calendar",
+  "pickTime": "Time",
+  "pickDate": "Date",
+  "timeOfDay": "Time of day",
+  "overnight": "Overnight",
+  "morning": "Morning",
+  "afternoon": "Afternoon",
+  "evening": "Evening",
+  "slotOpen": "Needs someone",
+  "slotCovered": "Covered",
+  "slotSelected": "Your choice",
+  "slotCountKey": "People signed up",
+  "noUpcomingTimes": "No upcoming prayer times are available.",
+  "pickedTimes": "Times you picked on the calendar",
+  "prayerSchedule": "Your prayer schedule",
+  "timesShownIn": "Times shown in {tz}",
+  "@timesShownIn": {
+    "placeholders": {
+      "tz": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleInSlot": "{n} people praying",
+  "@peopleInSlot": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
   "todayLabel": "today",
   "statsTab": "Stats",
   "seeTheStats": "See the stats",
@@ -1111,5 +1159,6 @@
   },
   "accountProviderNote": "You sign in with Google or Apple. To use another email, sign out and sign in with it.",
   "couldNotSend": "Could not send it. Please try again later.",
-  "couldNotSendOffline": "Could not send it. Check your connection and try again."
+  "couldNotSendOffline": "Could not send it. Check your connection and try again.",
+  "couldNotLoadTimes": "Could not load the prayer times. Check your connection and try again."
 }

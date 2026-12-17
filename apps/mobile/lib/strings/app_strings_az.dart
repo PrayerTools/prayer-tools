@@ -1422,6 +1422,84 @@ class AppStringsAz extends AppStrings {
   String get optionalHint => 'İstəyə bağlı';
 
   @override
+  String get commitmentTitle => 'Dua öhdəliyi';
+
+  @override
+  String get whenWillYouPray => 'Nə vaxt dua edəcəksiniz?';
+
+  @override
+  String get howLongWillYouPray => 'Nə qədər dua edəcəksiniz?';
+
+  @override
+  String get howOften => 'Nə qədər tez-tez?';
+
+  @override
+  String get dailyOption => 'Hər gün';
+
+  @override
+  String get datesOption => 'Tarix və vaxtları seçin';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Addım $step/$total';
+  }
+
+  @override
+  String get pickSlots => 'Dua təqvimində konkret tarixlər seçin';
+
+  @override
+  String get pickTime => 'Saat';
+
+  @override
+  String get pickDate => 'Tarix';
+
+  @override
+  String get timeOfDay => 'Günün vaxtı';
+
+  @override
+  String get overnight => 'Gecə';
+
+  @override
+  String get morning => 'Səhər';
+
+  @override
+  String get afternoon => 'Günortadan sonra';
+
+  @override
+  String get evening => 'Axşam';
+
+  @override
+  String get slotOpen => 'Dua edənə ehtiyac var';
+
+  @override
+  String get slotCovered => 'Əhatə olunub';
+
+  @override
+  String get slotSelected => 'Seçiminiz';
+
+  @override
+  String get slotCountKey => 'Qeydiyyatdan keçənlər';
+
+  @override
+  String get noUpcomingTimes => 'Qarşıdakı heç bir dua vaxtı mövcud deyil.';
+
+  @override
+  String get pickedTimes => 'Təqvimdə seçdiyiniz vaxtlar';
+
+  @override
+  String get prayerSchedule => 'Dua cədvəliniz';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Vaxtlar $tz üzrə göstərilir';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n nəfər dua edir';
+  }
+
+  @override
   String get todayLabel => 'bu gün';
 
   @override
@@ -1479,4 +1557,8 @@ class AppStringsAz extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'Göndərmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Dua vaxtlarını yükləmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.';
 }

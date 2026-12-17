@@ -1416,6 +1416,84 @@ class AppStringsHi extends AppStrings {
   String get optionalHint => 'वैकल्पिक';
 
   @override
+  String get commitmentTitle => 'प्रार्थना की प्रतिबद्धता';
+
+  @override
+  String get whenWillYouPray => 'आप कब प्रार्थना करेंगे?';
+
+  @override
+  String get howLongWillYouPray => 'आप कितनी देर प्रार्थना करेंगे?';
+
+  @override
+  String get howOften => 'कितनी बार?';
+
+  @override
+  String get dailyOption => 'प्रतिदिन';
+
+  @override
+  String get datesOption => 'तिथियाँ और समय चुनें';
+
+  @override
+  String stepOf(String step, String total) {
+    return '$total में से चरण $step';
+  }
+
+  @override
+  String get pickSlots => 'प्रार्थना कैलेंडर पर विशेष तिथियाँ चुनें';
+
+  @override
+  String get pickTime => 'समय';
+
+  @override
+  String get pickDate => 'तिथि';
+
+  @override
+  String get timeOfDay => 'दिन का समय';
+
+  @override
+  String get overnight => 'रात';
+
+  @override
+  String get morning => 'सुबह';
+
+  @override
+  String get afternoon => 'दोपहर';
+
+  @override
+  String get evening => 'शाम';
+
+  @override
+  String get slotOpen => 'किसी की आवश्यकता है';
+
+  @override
+  String get slotCovered => 'कवर हो चुका';
+
+  @override
+  String get slotSelected => 'आपका चुनाव';
+
+  @override
+  String get slotCountKey => 'साइन अप करने वाले लोग';
+
+  @override
+  String get noUpcomingTimes => 'आने वाला कोई प्रार्थना समय उपलब्ध नहीं है।';
+
+  @override
+  String get pickedTimes => 'कैलेंडर पर आपके चुने हुए समय';
+
+  @override
+  String get prayerSchedule => 'आपकी प्रार्थना समय-सारणी';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'समय $tz में दिखाए गए हैं';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n लोग प्रार्थना कर रहे हैं';
+  }
+
+  @override
   String get todayLabel => 'आज';
 
   @override
@@ -1472,4 +1550,8 @@ class AppStringsHi extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'नहीं भेजा जा सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get couldNotLoadTimes =>
+      'प्रार्थना के समय लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर कोशिश करें।';
 }

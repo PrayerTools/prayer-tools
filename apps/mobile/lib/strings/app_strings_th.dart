@@ -1405,6 +1405,84 @@ class AppStringsTh extends AppStrings {
   String get optionalHint => 'ไม่บังคับ';
 
   @override
+  String get commitmentTitle => 'คำมั่นในการอธิษฐาน';
+
+  @override
+  String get whenWillYouPray => 'คุณจะอธิษฐานเมื่อใด?';
+
+  @override
+  String get howLongWillYouPray => 'คุณจะอธิษฐานนานเท่าใด?';
+
+  @override
+  String get howOften => 'บ่อยแค่ไหน?';
+
+  @override
+  String get dailyOption => 'ทุกวัน';
+
+  @override
+  String get datesOption => 'เลือกวันที่และเวลา';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'ขั้นตอนที่ $step จาก $total';
+  }
+
+  @override
+  String get pickSlots => 'เลือกวันที่เฉพาะในปฏิทินอธิษฐาน';
+
+  @override
+  String get pickTime => 'เวลา';
+
+  @override
+  String get pickDate => 'วันที่';
+
+  @override
+  String get timeOfDay => 'ช่วงเวลาของวัน';
+
+  @override
+  String get overnight => 'กลางดึก';
+
+  @override
+  String get morning => 'เช้า';
+
+  @override
+  String get afternoon => 'บ่าย';
+
+  @override
+  String get evening => 'เย็น';
+
+  @override
+  String get slotOpen => 'ยังต้องการผู้อธิษฐาน';
+
+  @override
+  String get slotCovered => 'ครอบคลุมแล้ว';
+
+  @override
+  String get slotSelected => 'ที่คุณเลือก';
+
+  @override
+  String get slotCountKey => 'ผู้ลงทะเบียน';
+
+  @override
+  String get noUpcomingTimes => 'ไม่มีเวลาอธิษฐานที่กำลังจะมาถึง';
+
+  @override
+  String get pickedTimes => 'เวลาที่คุณเลือกในปฏิทิน';
+
+  @override
+  String get prayerSchedule => 'ตารางอธิษฐานของคุณ';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'แสดงเวลาตาม $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n คนกำลังอธิษฐาน';
+  }
+
+  @override
   String get todayLabel => 'วันนี้';
 
   @override
@@ -1461,4 +1539,8 @@ class AppStringsTh extends AppStrings {
   @override
   String get couldNotSendOffline =>
       'ส่งไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
+
+  @override
+  String get couldNotLoadTimes =>
+      'ไม่สามารถโหลดเวลาอธิษฐานได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
 }
