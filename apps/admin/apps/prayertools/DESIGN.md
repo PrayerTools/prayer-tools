@@ -60,6 +60,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-17: Host admins see a Sites panel on staff org contacts: each site whose team the person is on, with role, status and campaigns, linking to its dashboard.
 - 2026-12-17: Opening a site you aren't on says so, and offers host admins "Open for support" on the dashboard.
 - 2026-12-11: Email settings move to a Settings tab on the Email page with a live preview; site email headers default to the logo beside the name, with a layout, header name, logo and footer to choose; the colour stays the site's.
 - 2026-12-11: Draft sites can be deleted from their card on Your sites (owners, ⋯ menu, confirm dialog).
