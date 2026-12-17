@@ -11,42 +11,45 @@ export interface Language {
   flag?: string
   // bolls.life translation used for Scripture lookups in this language.
   bible?: string
+  // The Bible quoted in this language (series emails' verses), by the name its publisher uses.
+  // `bible` is this Bible where bolls.life has it, else the nearest one there.
+  bibleName?: string
 }
 
 // Chosen by hand, with their flags and Bible translations. MORE_LANGUAGES adds
 // every other ISO 639-1 language, for content only.
 const MAIN_LANGUAGES: readonly Language[] = [
-  { code: 'en', name: 'English', native: 'English', flag: 'lang-en', dir: 'ltr', bible: 'BSB' },
-  { code: 'es', name: 'Spanish', native: 'Español', flag: 'lang-es', dir: 'ltr', bible: 'RV1960' },
-  { code: 'fr', name: 'French', native: 'Français', flag: 'lang-fr', dir: 'ltr', bible: 'FRLSG' },
-  { code: 'pt', name: 'Portuguese', native: 'Português', flag: 'lang-pt', dir: 'ltr', bible: 'NAA' },
-  { code: 'de', name: 'German', native: 'Deutsch', flag: 'lang-de', dir: 'ltr', bible: 'S00' },
-  { code: 'it', name: 'Italian', native: 'Italiano', flag: 'lang-it', dir: 'ltr', bible: 'NR06' },
-  { code: 'nl', name: 'Dutch', native: 'Nederlands', flag: 'lang-nl', dir: 'ltr', bible: 'HSV17' },
-  { code: 'ro', name: 'Romanian', native: 'Română', flag: 'lang-ro', dir: 'ltr', bible: 'NTR' },
-  { code: 'sl', name: 'Slovenian', native: 'Slovenščina', flag: 'lang-sl', dir: 'ltr' },
-  { code: 'ru', name: 'Russian', native: 'Русский', flag: 'lang-ru', dir: 'ltr', bible: 'SYNOD' },
-  { code: 'uk', name: 'Ukrainian', native: 'Українська', flag: 'lang-uk', dir: 'ltr', bible: 'UBIO' },
-  { code: 'tr', name: 'Turkish', native: 'Türkçe', flag: 'lang-tr', dir: 'ltr' },
-  { code: 'ar', name: 'Arabic', native: 'العربية', flag: 'lang-ar', dir: 'rtl', bible: 'SVD' },
-  { code: 'fa', name: 'Persian', native: 'فارسی', flag: 'lang-fa', dir: 'rtl', bible: 'POV' },
-  { code: 'ur', name: 'Urdu', native: 'اردو', flag: 'lang-ur', dir: 'rtl' },
-  { code: 'hi', name: 'Hindi', native: 'हिन्दी', flag: 'lang-hi', dir: 'ltr', bible: 'HIOV' },
-  { code: 'bn', name: 'Bengali', native: 'বাংলা', flag: 'lang-bn', dir: 'ltr' },
-  { code: 'ne', name: 'Nepali', native: 'नेपाली', flag: 'lang-ne', dir: 'ltr', bible: 'NNRV' },
-  { code: 'ta', name: 'Tamil', native: 'தமிழ்', flag: 'lang-ta', dir: 'ltr', bible: 'TAMOVR' },
-  { code: 'te', name: 'Telugu', native: 'తెలుగు', flag: 'lang-te', dir: 'ltr' },
-  { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', flag: 'lang-kn', dir: 'ltr', bible: 'KNCL' },
-  { code: 'id', name: 'Indonesian', native: 'Bahasa Indonesia', flag: 'lang-id', dir: 'ltr', bible: 'TB' },
-  { code: 'tl', name: 'Tagalog', native: 'Tagalog', flag: 'lang-tl', dir: 'ltr' },
-  { code: 'sw', name: 'Swahili', native: 'Kiswahili', flag: 'lang-sw', dir: 'ltr', bible: 'SUV' },
-  { code: 'am', name: 'Amharic', native: 'አማርኛ', flag: 'lang-am', dir: 'ltr' },
-  { code: 'wo', name: 'Wolof', native: 'Wolof', flag: 'sn', dir: 'ltr' },
-  { code: 'zh-hans', name: 'Chinese (Simplified)', native: '简体中文', flag: 'cn', dir: 'ltr', bible: 'CUNPS' },
-  { code: 'zh-hant', name: 'Chinese (Traditional)', native: '繁體中文', flag: 'tw', dir: 'ltr', bible: 'CUNP' },
-  { code: 'ko', name: 'Korean', native: '한국어', flag: 'lang-ko', dir: 'ltr', bible: 'KRV' },
-  { code: 'ja', name: 'Japanese', native: '日本語', flag: 'lang-ja', dir: 'ltr', bible: 'NJB' },
-  { code: 'vi', name: 'Vietnamese', native: 'Tiếng Việt', flag: 'lang-vi', dir: 'ltr', bible: 'VI1934' }
+  { code: 'en', name: 'English', native: 'English', flag: 'lang-en', dir: 'ltr', bible: 'BSB', bibleName: 'Berean Standard Bible' },
+  { code: 'es', name: 'Spanish', native: 'Español', flag: 'lang-es', dir: 'ltr', bible: 'RV1960', bibleName: 'Reina-Valera 1960' },
+  { code: 'fr', name: 'French', native: 'Français', flag: 'lang-fr', dir: 'ltr', bible: 'FRLSG', bibleName: 'Louis Segond 1910' },
+  { code: 'pt', name: 'Portuguese', native: 'Português', flag: 'lang-pt', dir: 'ltr', bible: 'NAA', bibleName: 'Nova Almeida Atualizada 2017' },
+  { code: 'de', name: 'German', native: 'Deutsch', flag: 'lang-de', dir: 'ltr', bible: 'S00', bibleName: 'Schlachter 2000' },
+  { code: 'it', name: 'Italian', native: 'Italiano', flag: 'lang-it', dir: 'ltr', bible: 'NR06', bibleName: 'Nuova Riveduta 2006' },
+  { code: 'nl', name: 'Dutch', native: 'Nederlands', flag: 'lang-nl', dir: 'ltr', bible: 'HSV17', bibleName: 'Herziene Statenvertaling 2017' },
+  { code: 'ro', name: 'Romanian', native: 'Română', flag: 'lang-ro', dir: 'ltr', bible: 'NTR', bibleName: 'Noua Traducere Românească 2016' },
+  { code: 'sl', name: 'Slovenian', native: 'Slovenščina', flag: 'lang-sl', dir: 'ltr', bibleName: 'Slovenski standardni prevod' },
+  { code: 'ru', name: 'Russian', native: 'Русский', flag: 'lang-ru', dir: 'ltr', bible: 'SYNOD', bibleName: 'Синодальный перевод' },
+  { code: 'uk', name: 'Ukrainian', native: 'Українська', flag: 'lang-uk', dir: 'ltr', bible: 'UBIO', bibleName: 'Біблія, переклад Івана Огієнка (1962)' },
+  { code: 'tr', name: 'Turkish', native: 'Türkçe', flag: 'lang-tr', dir: 'ltr', bibleName: 'Kutsal Kitap Yeni Çeviri' },
+  { code: 'ar', name: 'Arabic', native: 'العربية', flag: 'lang-ar', dir: 'rtl', bible: 'SVD', bibleName: 'Smith & Van Dyke' },
+  { code: 'fa', name: 'Persian', native: 'فارسی', flag: 'lang-fa', dir: 'rtl', bible: 'POV', bibleName: 'Persian Old Version' },
+  { code: 'ur', name: 'Urdu', native: 'اردو', flag: 'lang-ur', dir: 'rtl', bibleName: 'Revised Urdu Bible' },
+  { code: 'hi', name: 'Hindi', native: 'हिन्दी', flag: 'lang-hi', dir: 'ltr', bible: 'HIOV', bibleName: 'Hindi O.V. (BSI)' },
+  { code: 'bn', name: 'Bengali', native: 'বাংলা', flag: 'lang-bn', dir: 'ltr', bibleName: 'Bengali O.V. (BSI)' },
+  { code: 'ne', name: 'Nepali', native: 'नेपाली', flag: 'lang-ne', dir: 'ltr', bible: 'NNRV', bibleName: 'Nepali New Revised Version 2012' },
+  { code: 'ta', name: 'Tamil', native: 'தமிழ்', flag: 'lang-ta', dir: 'ltr', bible: 'TAMOVR', bibleName: 'பரிசுத்த வேதாகமம் O.V. (BSI)' },
+  { code: 'te', name: 'Telugu', native: 'తెలుగు', flag: 'lang-te', dir: 'ltr', bibleName: 'పరిశుద్ధ గ్రంథము O.V. (BSI)' },
+  { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', flag: 'lang-kn', dir: 'ltr', bible: 'KNCL', bibleName: 'ಕನ್ನಡ ಸತ್ಯವೇದವು C.L. (BSI)' },
+  { code: 'id', name: 'Indonesian', native: 'Bahasa Indonesia', flag: 'lang-id', dir: 'ltr', bible: 'TB', bibleName: 'Terjemahan Baru' },
+  { code: 'tl', name: 'Tagalog', native: 'Tagalog', flag: 'lang-tl', dir: 'ltr', bibleName: 'Magandang Balita Biblia' },
+  { code: 'sw', name: 'Swahili', native: 'Kiswahili', flag: 'lang-sw', dir: 'ltr', bible: 'SUV', bibleName: 'Swahili Union Version' },
+  { code: 'am', name: 'Amharic', native: 'አማርኛ', flag: 'lang-am', dir: 'ltr', bibleName: 'Amharic Bible 1962' },
+  { code: 'wo', name: 'Wolof', native: 'Wolof', flag: 'sn', dir: 'ltr', bibleName: 'Kàddug Yàlla' },
+  { code: 'zh-hans', name: 'Chinese (Simplified)', native: '简体中文', flag: 'cn', dir: 'ltr', bible: 'CUNPS', bibleName: '新标点和合本' },
+  { code: 'zh-hant', name: 'Chinese (Traditional)', native: '繁體中文', flag: 'tw', dir: 'ltr', bible: 'CUNP', bibleName: '新標點和合本' },
+  { code: 'ko', name: 'Korean', native: '한국어', flag: 'lang-ko', dir: 'ltr', bible: 'KRV', bibleName: '새번역' },
+  { code: 'ja', name: 'Japanese', native: '日本語', flag: 'lang-ja', dir: 'ltr', bible: 'NJB', bibleName: '新改訳聖書 第三版' },
+  { code: 'vi', name: 'Vietnamese', native: 'Tiếng Việt', flag: 'lang-vi', dir: 'ltr', bible: 'VI1934', bibleName: 'Kinh Thánh (1934)' }
 ]
 
 export const LANGUAGES: readonly Language[] = [...MAIN_LANGUAGES, ...MORE_LANGUAGES]
