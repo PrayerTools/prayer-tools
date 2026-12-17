@@ -5,13 +5,19 @@ extension AppStringsExtras on AppStrings {
   /// The name field's label wherever a name may be left out.
   String get firstNameOptional => '$signupFirstName ($optionalHint)';
 
-  /// Time spent praying: "45 min", "3 h 20 min", "2 h".
+  /// A length of time: "45 min", "3 h 20 min", "2 h".
   String prayedTime(int minutes) {
     final h = minutes ~/ 60;
     final m = minutes % 60;
     if (h == 0) return prayedMinutes(m);
     return m == 0 ? prayedHours(h) : prayedHoursMinutes(h, m);
   }
+
+  /// Why a code was refused as one too many, with how long to wait when the
+  /// server said.
+  String tooManyCodes(Duration? wait) => wait == null
+      ? emailCodeTooMany
+      : emailCodeTooManyWait(prayedTime((wait.inSeconds / 60).ceil()));
 
   /// The upcoming campaign's countdown: "Starts tomorrow", "Starts in 5
   /// days". Tomorrow is a message of its own: Flutter's plurals can't tell

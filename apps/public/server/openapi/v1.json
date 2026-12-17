@@ -180,7 +180,7 @@
           "400": { "$ref": "#/components/responses/BadRequest" },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "409": { "description": "`statusMessage` `signed_in_elsewhere`: the device is already signed in with another address.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-          "429": { "description": "`statusMessage` `too_many_codes`: the address was sent its share of codes for now; otherwise the rate limit.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+          "429": { "description": "`statusMessage` `too_many_codes`: the address was sent its share of codes for now; otherwise the rate limit.", "headers": { "Retry-After": { "description": "Seconds until another code can be sent.", "schema": { "type": "integer" } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
         }
       }
     },

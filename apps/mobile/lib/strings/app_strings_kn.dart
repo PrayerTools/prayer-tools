@@ -87,7 +87,20 @@ class AppStringsKn extends AppStrings {
       'ತುಂಬಾ ಪ್ರಯತ್ನಗಳಾಗಿವೆ. ಸ್ವಲ್ಪ ಸಮಯ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
-  String get emailUseAnother => 'ಹೊಸ ಕೋಡ್ ಕಳುಹಿಸಿ ಅಥವಾ ಬೇರೆ ಇಮೇಲ್ ಬಳಸಿ';
+  String emailCodeTooManyWait(String wait) {
+    return 'ತುಂಬಾ ಪ್ರಯತ್ನಗಳಾಗಿವೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಉಳಿದಿರುವ ಸಮಯ: $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'ಹೊಸ ಕೋಡ್ ಕಳುಹಿಸಿ';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'ಹೊಸ ಕೋಡ್ ಕಳುಹಿಸಿ ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'ಬೇರೆ ಇಮೇಲ್ ಬಳಸಿ';
 
   @override
   String get signInNamedNote =>

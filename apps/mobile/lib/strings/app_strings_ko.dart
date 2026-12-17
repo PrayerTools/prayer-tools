@@ -85,7 +85,20 @@ class AppStringsKo extends AppStrings {
   String get emailCodeTooMany => '시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요.';
 
   @override
-  String get emailUseAnother => '새 코드 받기 또는 다른 이메일 사용';
+  String emailCodeTooManyWait(String wait) {
+    return '시도 횟수가 너무 많습니다. $wait 후에 다시 시도하세요.';
+  }
+
+  @override
+  String get emailResendCode => '새 코드 받기';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return '새 코드 받기 ($time)';
+  }
+
+  @override
+  String get emailUseAnother => '다른 이메일 사용';
 
   @override
   String get signInNamedNote => '팔로우하는 캠페인에 이름과 이메일이 표시됩니다.';

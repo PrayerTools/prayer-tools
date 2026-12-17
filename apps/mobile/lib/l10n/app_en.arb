@@ -38,7 +38,26 @@
   "emailCodeLabel": "6-digit code",
   "emailCodeWrong": "That code is wrong or has expired. Check it, or ask for a new one.",
   "emailCodeTooMany": "Too many tries. Please wait a while and try again.",
-  "emailUseAnother": "Send a new code or use another email",
+  "emailCodeTooManyWait": "Too many tries. Try again in {wait}.",
+  "@emailCodeTooManyWait": {
+    "description": "[wait] is a length of time: \"42 min\".",
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "emailResendCode": "Send a new code",
+  "emailResendCodeIn": "Send a new code in {time}",
+  "@emailResendCodeIn": {
+    "description": "The resend button while it waits; [time] counts down: \"0:30\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "emailUseAnother": "Use another email",
   "signInNamedNote": "Campaigns you follow will see your name and email.",
   "signedInAs": "Signed in as {email}",
   "@signedInAs": {

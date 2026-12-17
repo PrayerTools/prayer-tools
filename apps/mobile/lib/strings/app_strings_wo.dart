@@ -86,8 +86,20 @@ class AppStringsWo extends AppStrings {
   String get emailCodeTooMany => 'Jéem nga lu bare. Xaaral tuuti nga jéemaat.';
 
   @override
-  String get emailUseAnother =>
-      'Yónnee beneen kod walla jëfandikoo beneen imeel';
+  String emailCodeTooManyWait(String wait) {
+    return 'Jéem nga lu bare. Jéemaatal fi ak $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Yónnee beneen kod';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Yónnee beneen kod ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Jëfandikoo beneen imeel';
 
   @override
   String get signInNamedNote =>

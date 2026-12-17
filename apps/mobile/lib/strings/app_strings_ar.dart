@@ -90,7 +90,20 @@ class AppStringsAr extends AppStrings {
       'محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.';
 
   @override
-  String get emailUseAnother => 'إرسال رمز جديد أو استخدام بريد آخر';
+  String emailCodeTooManyWait(String wait) {
+    return 'محاولات كثيرة جدًا. الوقت المتبقي للمحاولة مرة أخرى: $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'إرسال رمز جديد';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'إرسال رمز جديد ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'استخدام بريد آخر';
 
   @override
   String get signInNamedNote =>

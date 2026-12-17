@@ -26,6 +26,12 @@ void main() {
           expect(text, isNot(contains('{')), reason: '$locale: $text');
         }
       }
+      for (final text in [
+        l.emailCodeTooManyWait('42'),
+        l.emailResendCodeIn('42'),
+      ]) {
+        expect(text, contains('42'), reason: '$locale');
+      }
       expect(l.signUpToPray('Paris'), contains('Paris'), reason: '$locale');
       expect(l.monthlyOnDay(15), isNotEmpty);
       expect(

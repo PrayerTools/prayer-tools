@@ -87,7 +87,20 @@ class AppStringsEn extends AppStrings {
       'Too many tries. Please wait a while and try again.';
 
   @override
-  String get emailUseAnother => 'Send a new code or use another email';
+  String emailCodeTooManyWait(String wait) {
+    return 'Too many tries. Try again in $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Send a new code';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Send a new code in $time';
+  }
+
+  @override
+  String get emailUseAnother => 'Use another email';
 
   @override
   String get signInNamedNote =>

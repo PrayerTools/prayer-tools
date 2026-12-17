@@ -9,13 +9,21 @@ import '../../config/server_config.dart';
 /// A request that didn't succeed. [statusCode] is null when the server was
 /// never reached (offline, DNS, TLS, timeout).
 class ApiException implements Exception {
-  const ApiException(this.statusCode, this.message, {this.body});
+  const ApiException(
+    this.statusCode,
+    this.message, {
+    this.body,
+    this.retryAfter,
+  });
 
   final int? statusCode;
   final String message;
 
   /// The decoded error body, when the server sent JSON.
   final Object? body;
+
+  /// How long the server asked to wait before trying again, when it said.
+  final Duration? retryAfter;
 
   /// The server was never reached; the request can be retried as it is.
   bool get isNetwork => statusCode == null;
@@ -148,6 +156,10 @@ class ApiClient {
       response.statusCode,
       message ?? response.reasonPhrase ?? 'HTTP ${response.statusCode}',
       body: decoded,
+      retryAfter: switch (int.tryParse(response.headers['retry-after'] ?? '')) {
+        final seconds? => Duration(seconds: seconds),
+        null => null,
+      },
     );
   }
 

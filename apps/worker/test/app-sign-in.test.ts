@@ -180,7 +180,7 @@ describe('signing in with an emailed code in the app', () => {
       { user_id: p.userId, campaign_id: both, language: 'en' },
       { user_id: account.id, campaign_id: both, language: 'en' }
     ]).execute())
-    const code = (await issueAppEmailCode(env.app, p.userId, account.email!))!
+    const code = (await issueAppEmailCode(env.app, p.userId, account.email!)).code!
     expect(code).toMatch(/^\d{6}$/)
     expect(await takeAppEmailCode(env.app, p.userId, account.email!, code)).toBe(true)
     expect(await appEmailSignIn(env.app, p.userId, account.email!, null)).toMatchObject({ refused: null, account: { id: account.id } })
@@ -206,20 +206,27 @@ describe('signing in with an emailed code in the app', () => {
     const p = await phone()
     const other = await phone()
     const email = testEmail(env)
-    const first = (await issueAppEmailCode(env.app, p.userId, email))!
+    const first = (await issueAppEmailCode(env.app, p.userId, email)).code!
     expect(await takeAppEmailCode(env.app, other.userId, email, first)).toBe(false)
     expect(await takeAppEmailCode(env.app, p.userId, testEmail(env), first)).toBe(false)
     expect(await takeAppEmailCode(env.app, p.userId, email, wrong(first))).toBe(false)
     expect(await takeAppEmailCode(env.app, p.userId, email, first)).toBe(true)
     expect(await takeAppEmailCode(env.app, p.userId, email, first)).toBe(false)
-    const second = (await issueAppEmailCode(env.app, p.userId, email))!
+    const second = (await issueAppEmailCode(env.app, p.userId, email)).code!
     for (let i = 0; i < APP_EMAIL_ATTEMPTS; i++) expect(await takeAppEmailCode(env.app, p.userId, email, wrong(second))).toBe(false)
     expect(await takeAppEmailCode(env.app, p.userId, email, second)).toBe(false)
   })
 
   it('sends one address a limited number of codes, whichever phones ask', async () => {
     const email = testEmail(env)
-    for (let i = 0; i < APP_EMAILS_PER_HOUR; i++) expect(await issueAppEmailCode(env.app, (await phone()).userId, email)).not.toBeNull()
-    expect(await issueAppEmailCode(env.app, (await phone()).userId, email.toUpperCase())).toBeNull()
+    for (let i = 0; i < APP_EMAILS_PER_HOUR; i++) expect(await issueAppEmailCode(env.app, (await phone()).userId, email)).toMatchObject({ code: expect.any(String) })
+    const sentAgo = (ms: number) => env.admin.updateTable('pt_auth_code').set({ created_at: new Date(Date.now() - ms) }).where('email', '=', email).execute()
+    await sentAgo(20 * 60_000)
+    const refused = await issueAppEmailCode(env.app, (await phone()).userId, email.toUpperCase())
+    expect(refused.code).toBeNull()
+    expect(refused.retryAfter).toBeGreaterThan(39 * 60)
+    expect(refused.retryAfter).toBeLessThanOrEqual(40 * 60)
+    await sentAgo(61 * 60_000)
+    expect((await issueAppEmailCode(env.app, (await phone()).userId, email)).code).not.toBeNull()
   })
 })

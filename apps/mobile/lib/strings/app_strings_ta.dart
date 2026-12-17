@@ -87,8 +87,20 @@ class AppStringsTa extends AppStrings {
       'அதிக முயற்சிகள். சிறிது நேரம் காத்திருந்து மீண்டும் முயலுங்கள்.';
 
   @override
-  String get emailUseAnother =>
-      'புதிய குறியீடு அனுப்புக அல்லது வேறு மின்னஞ்சலைப் பயன்படுத்துக';
+  String emailCodeTooManyWait(String wait) {
+    return 'அதிக முயற்சிகள். மீண்டும் முயல மீதமுள்ள நேரம்: $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'புதிய குறியீடு அனுப்புக';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'புதிய குறியீடு அனுப்புக ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'வேறு மின்னஞ்சலைப் பயன்படுத்துக';
 
   @override
   String get signInNamedNote =>

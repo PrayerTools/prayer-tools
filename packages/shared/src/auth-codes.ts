@@ -97,9 +97,9 @@ export const APP_EMAILS_PER_DAY = 10
 const appEmailHash = (userId: string, email: string, code: string) => hashToken(`app_email:${userId}:${email}:${code}`)
 
 // A fresh six-digit code for `email`, asked for by the phone acting for
-// `userId`, replacing the phone's earlier ones. Null once the address was
-// sent its share.
-export async function issueAppEmailCode(db: Db, userId: string, address: string): Promise<string | null> {
+// `userId`, replacing the phone's earlier ones. Once the address was sent its
+// share there is no code, and `retryAfter` says in how many seconds there can be.
+export async function issueAppEmailCode(db: Db, userId: string, address: string): Promise<{ code: string, retryAfter: null } | { code: null, retryAfter: number }> {
   const email = normalizeEmail(address).normalized
   return await db.transaction().execute(async (tx) => {
     // Requests for one address take turns, so they count each other's codes.
@@ -110,9 +110,15 @@ export async function issueAppEmailCode(db: Db, userId: string, address: string)
       .where('purpose', '=', 'app_email')
       .where('email', '=', email)
       .where('created_at', '>', new Date(Date.now() - 86_400_000))
+      .orderBy('created_at', 'desc')
       .execute()
-    const lastHour = sent.filter(r => new Date(r.created_at).getTime() > Date.now() - 3_600_000)
-    if (lastHour.length >= APP_EMAILS_PER_HOUR || sent.length >= APP_EMAILS_PER_DAY) return null
+    // Each limit frees up when the code that filled it is as old as its window.
+    const freeAt = (max: number, windowMs: number) => {
+      const filled = sent[max - 1]
+      return filled ? new Date(filled.created_at).getTime() + windowMs : 0
+    }
+    const wait = Math.max(freeAt(APP_EMAILS_PER_HOUR, 3_600_000), freeAt(APP_EMAILS_PER_DAY, 86_400_000)) - Date.now()
+    if (wait > 0) return { code: null, retryAfter: Math.ceil(wait / 1000) }
     await tx.updateTable('pt_auth_code').set({ used_at: new Date() })
       .where('user_id', '=', userId).where('purpose', '=', 'app_email').where('used_at', 'is', null).execute()
     const code = String(randomInt(1_000_000)).padStart(6, '0')
@@ -124,7 +130,7 @@ export async function issueAppEmailCode(db: Db, userId: string, address: string)
       email,
       expires_at: new Date(Date.now() + APP_EMAIL_MINUTES * 60_000)
     }).execute()
-    return code
+    return { code, retryAfter: null }
   })
 }
 

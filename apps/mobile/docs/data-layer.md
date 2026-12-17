@@ -53,6 +53,7 @@ Started 2026-12-07. Paths are relative to the repo root.
 | D37 | 24/7 campaigns sign up with the website's slot picker. "Daily" makes one daily prayer time; chosen dates make one `dates` prayer time. Its dates can be removed but not edited. Coverage is never read from the stored copy, so the picker needs a connection. | Others are choosing slots too. Built 2026-12-17. |
 | D38 | "Add to calendar" opens the phone's own new-event screen, filled in (`lib/services/device_calendar.dart`). The app never writes to the calendar, so a later change doesn't update the event, and it sets no alert. | No calendar permission, and the person decides on alerts. Ruled out: events the app keeps in step. |
 | D39 | An app store review is asked for once, after the 10th Amen in all or when a campaign ends, whichever is first. | A campaign can be shorter than 10 prayers. |
+| D40 | A code can be resent once straight away; after that, each resend waits 30 seconds (`lib/services/code_cooldown.dart`), counted per address and kept while the app runs, so reopening the sheet doesn't reset it. The server's own limits (5 an hour, 10 a day) stay, and its `Retry-After` is shown as how long to wait. | Nath, 2026-12-17, after running into the limit by tapping resend. |
 
 ## Sync assumptions
 

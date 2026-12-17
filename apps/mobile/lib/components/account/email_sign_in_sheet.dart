@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/api/api_client.dart';
 import '../../services/app_log.dart';
+import '../../services/code_cooldown.dart';
 import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
 import '../../strings/composed_strings.dart';
@@ -59,6 +62,7 @@ class EmailCodeSheet extends StatefulWidget {
     this.note,
     this.askName = false,
     this.email,
+    this.cooldown,
   });
 
   final String title;
@@ -72,6 +76,9 @@ class EmailCodeSheet extends StatefulWidget {
   final String? email;
   final Future<void> Function(String email) send;
   final Future<void> Function(String email, String code, String? name) confirm;
+
+  /// When another code may be asked for; the app's own unless given.
+  final CodeCooldown? cooldown;
 
   @override
   State<EmailCodeSheet> createState() => _EmailCodeSheetState();
@@ -88,6 +95,11 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
   /// The address the code went to; null while it is still being typed.
   String? _sentTo;
 
+  late final _cooldown = widget.cooldown ?? app.identity.codeCooldown;
+
+  /// Redraws the countdown each second while there is one.
+  Timer? _tick;
+
   @override
   void initState() {
     super.initState();
@@ -100,6 +112,7 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
 
   @override
   void dispose() {
+    _tick?.cancel();
     _email.dispose();
     _name.dispose();
     _code.dispose();
@@ -124,16 +137,37 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
     null => l.signInOffline,
     400 => l.feedbackInvalidEmail,
     403 => l.emailCodeWrong,
-    429 => l.emailCodeTooMany,
+    429 => l.tooManyCodes(e.retryAfter),
     _ => l.signInFailed,
   };
 
-  Future<void> _send() => _run(() async {
+  /// Mails a code to the typed address. One sent moments ago still works, so
+  /// during the cooldown this goes straight to typing it.
+  Future<void> _send() async {
     final email = _email.text.trim();
-    await widget.send(email);
-    _code.clear();
-    _sentTo = email;
-  });
+    if (_cooldown.left(email) > Duration.zero) {
+      setState(() {
+        _sentTo = email;
+        error = null;
+      });
+    } else {
+      await _run(() async {
+        await widget.send(email);
+        _code.clear();
+        _sentTo = email;
+      });
+    }
+    if (mounted) _countDown();
+  }
+
+  void _countDown() {
+    _tick?.cancel();
+    if (_cooldown.left(_email.text) == Duration.zero) return;
+    _tick = Timer.periodic(const Duration(seconds: 1), (tick) {
+      if (_cooldown.left(_email.text) == Duration.zero) tick.cancel();
+      setState(() {});
+    });
+  }
 
   Future<void> _confirm() async {
     final name = _name.text.trim();
@@ -147,6 +181,7 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     final sentTo = _sentTo;
+    final wait = sentTo == null ? Duration.zero : _cooldown.left(sentTo);
     final text = sentTo == null
         ? widget.intro
         : widget.sentMessage?.call(sentTo) ?? l.emailCodeSent(sentTo);
@@ -205,10 +240,19 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
                 : _confirm,
           ),
           TextButton(
+            onPressed: busy || wait > Duration.zero ? null : _send,
+            child: Text(
+              wait > Duration.zero
+                  ? l.emailResendCodeIn(_clock(wait))
+                  : l.emailResendCode,
+            ),
+          ),
+          TextButton(
             onPressed: busy
                 ? null
                 : () => setState(() {
                     _sentTo = null;
+                    _code.clear();
                     error = null;
                   }),
             child: Text(l.emailUseAnother),
@@ -225,4 +269,10 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
       ],
     );
   }
+}
+
+/// [left] as a countdown shows it: "0:30".
+String _clock(Duration left) {
+  final seconds = (left.inMilliseconds / 1000).ceil();
+  return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 }

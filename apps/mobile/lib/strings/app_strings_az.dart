@@ -87,8 +87,20 @@ class AppStringsAz extends AppStrings {
       'Həddən çox cəhd. Bir az gözləyib yenidən cəhd edin.';
 
   @override
-  String get emailUseAnother =>
-      'Yeni kod göndərin və ya başqa e-poçt istifadə edin';
+  String emailCodeTooManyWait(String wait) {
+    return 'Həddən çox cəhd. Yenidən cəhd etməyə qalan vaxt: $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Yeni kod göndərin';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Yeni kod göndərin ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Başqa e-poçt istifadə edin';
 
   @override
   String get signInNamedNote =>

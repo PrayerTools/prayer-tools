@@ -8,7 +8,7 @@ import { accountByEmail } from '@prayertools/shared/accounts'
 import { APP_EMAIL_MINUTES, issueAppEmailCode } from '@prayertools/shared/auth-codes'
 import { appEmailCodeEmail } from '@prayertools/shared/email/templates'
 import { useDb } from '../../../../utils/db'
-import { limit, readJson, str } from '../../../../utils/request'
+import { limit, readJson, str, tooMany } from '../../../../utils/request'
 import { queueAccountMail } from '../../../../utils/mail'
 import { UI_LANGUAGES } from '../../../../utils/site-data'
 import { requireEditableAccount, requireRecentSignIn } from '../../../../utils/app-api'
@@ -21,8 +21,8 @@ export default defineEventHandler(async (event) => {
   const { normalized, valid } = normalizeEmail(str(body.email, 254))
   if (!valid) throw createError({ statusCode: 400, statusMessage: 'email' })
   if (!(await accountByEmail(useDb(), normalized))) {
-    const code = await issueAppEmailCode(useDb(), account.id, normalized)
-    if (!code) throw createError({ statusCode: 429, statusMessage: 'too_many_codes' })
+    const { code, retryAfter } = await issueAppEmailCode(useDb(), account.id, normalized)
+    if (code === null) throw tooMany(event, retryAfter, 'too_many_codes')
     const lang = UI_LANGUAGES.includes(str(body.language, 10)) ? str(body.language, 10) : 'en'
     await queueAccountMail({ stream: 'confirmations', to: normalized, rendered: appEmailCodeEmail(lang, code, APP_EMAIL_MINUTES) })
   }

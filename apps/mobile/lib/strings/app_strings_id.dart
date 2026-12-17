@@ -87,7 +87,20 @@ class AppStringsId extends AppStrings {
       'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
 
   @override
-  String get emailUseAnother => 'Kirim kode baru atau gunakan email lain';
+  String emailCodeTooManyWait(String wait) {
+    return 'Terlalu banyak percobaan. Coba lagi dalam $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Kirim kode baru';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Kirim kode baru ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Gunakan email lain';
 
   @override
   String get signInNamedNote =>

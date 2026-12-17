@@ -87,8 +87,20 @@ class AppStringsNe extends AppStrings {
       'धेरै पटक प्रयास भयो। केही बेर पर्खेर फेरि प्रयास गर्नुहोस्।';
 
   @override
-  String get emailUseAnother =>
-      'नयाँ कोड पठाउनुहोस् वा अर्को इमेल प्रयोग गर्नुहोस्';
+  String emailCodeTooManyWait(String wait) {
+    return 'धेरै पटक प्रयास भयो। $wait पछि फेरि प्रयास गर्नुहोस्।';
+  }
+
+  @override
+  String get emailResendCode => 'नयाँ कोड पठाउनुहोस्';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'नयाँ कोड पठाउनुहोस् ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'अर्को इमेल प्रयोग गर्नुहोस्';
 
   @override
   String get signInNamedNote =>

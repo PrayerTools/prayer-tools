@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/api/api_client.dart';
 import '../data/repositories.dart';
+import '../services/code_cooldown.dart';
 
 /// Who the app is to the server (decision D4).
 sealed class IdentityState {
@@ -65,6 +66,10 @@ class IdentityArea implements CredentialSource {
   /// The account signed in to, or null while the phone is anonymous.
   final ValueNotifier<SignedInAccount?> account = ValueNotifier(null);
 
+  /// When another emailed code may be asked for. Kept here rather than in the
+  /// sheet that asks, so closing the sheet doesn't reset it.
+  final codeCooldown = CodeCooldown();
+
   Future<Registered>? _registering;
 
   @override
@@ -117,6 +122,7 @@ class IdentityArea implements CredentialSource {
   }) async {
     await ensureRegistered();
     await _account.requestEmailCode({'email': email, 'language': language});
+    codeCooldown.sent(email);
   }
 
   /// Signs in with the [code] mailed to [email], as [signIn] does with a
@@ -126,13 +132,15 @@ class IdentityArea implements CredentialSource {
     String email,
     String code, {
     String? name,
-  }) async => _signedIn(
-    await _account.confirmEmailCode({
+  }) async {
+    final json = await _account.confirmEmailCode({
       'email': email,
       'code': code,
       if (name != null && name.isNotEmpty) 'name': name,
-    }),
-  );
+    });
+    codeCooldown.clear();
+    return _signedIn(json);
+  }
 
   /// Asks the server who the phone is signed in as, and whether that can be
   /// changed here. Keeps what is known when it can't be reached.
@@ -153,21 +161,28 @@ class IdentityArea implements CredentialSource {
   /// Has the server mail a code to the new address [email]. Throws an
   /// [ApiException] with message `reauth` when the phone signed in too long
   /// ago: [signInWithEmail] with the current address comes first.
-  Future<void> requestEmailChange(String email, {required String language}) =>
-      _account.requestEmailChange({'email': email, 'language': language});
+  Future<void> requestEmailChange(
+    String email, {
+    required String language,
+  }) async {
+    await _account.requestEmailChange({'email': email, 'language': language});
+    codeCooldown.sent(email);
+  }
 
   /// Moves the account to [email] with the [code] mailed there.
   Future<SignedInAccount> confirmEmailChange(
     String email,
     String code, {
     required String language,
-  }) async => _signedIn(
-    await _account.confirmEmailChange({
+  }) async {
+    final json = await _account.confirmEmailChange({
       'email': email,
       'code': code,
       'language': language,
-    }),
-  );
+    });
+    codeCooldown.clear();
+    return _signedIn(json);
+  }
 
   /// Keeps the account the server signed this phone in to.
   Future<SignedInAccount> _signedIn(Map<String, dynamic> json) async {
@@ -216,6 +231,7 @@ class IdentityArea implements CredentialSource {
     await _prefs.remove(_accountEmailKey);
     await _prefs.remove(_accountNameKey);
     await _prefs.remove(_accountCanEditKey);
+    codeCooldown.clear();
     state.value = const Unregistered();
     account.value = null;
   }

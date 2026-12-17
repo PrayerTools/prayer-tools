@@ -84,7 +84,20 @@ class AppStringsZh extends AppStrings {
   String get emailCodeTooMany => '尝试次数过多。请稍后再试。';
 
   @override
-  String get emailUseAnother => '重新发送验证码或使用其他邮箱';
+  String emailCodeTooManyWait(String wait) {
+    return '尝试次数过多。请在 $wait后再试。';
+  }
+
+  @override
+  String get emailResendCode => '重新发送验证码';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return '重新发送验证码 ($time)';
+  }
+
+  @override
+  String get emailUseAnother => '使用其他邮箱';
 
   @override
   String get signInNamedNote => '您关注的活动将能看到您的名字和电子邮箱。';
@@ -1596,7 +1609,20 @@ class AppStringsZhHant extends AppStringsZh {
   String get emailCodeTooMany => '嘗試次數過多。請稍後再試。';
 
   @override
-  String get emailUseAnother => '重新傳送驗證碼或使用其他電子郵件';
+  String emailCodeTooManyWait(String wait) {
+    return '嘗試次數過多。請在 $wait後再試。';
+  }
+
+  @override
+  String get emailResendCode => '重新傳送驗證碼';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return '重新傳送驗證碼 ($time)';
+  }
+
+  @override
+  String get emailUseAnother => '使用其他電子郵件';
 
   @override
   String get signInNamedNote => '您關注的禱告活動將能看到您的名字和電子郵件。';

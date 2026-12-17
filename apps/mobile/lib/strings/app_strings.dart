@@ -271,10 +271,28 @@ abstract class AppStrings {
   /// **'Too many tries. Please wait a while and try again.'**
   String get emailCodeTooMany;
 
+  /// [wait] is a length of time: "42 min".
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Try again in {wait}.'**
+  String emailCodeTooManyWait(String wait);
+
+  /// No description provided for @emailResendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get emailResendCode;
+
+  /// The resend button while it waits; [time] counts down: "0:30".
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code in {time}'**
+  String emailResendCodeIn(String time);
+
   /// No description provided for @emailUseAnother.
   ///
   /// In en, this message translates to:
-  /// **'Send a new code or use another email'**
+  /// **'Use another email'**
   String get emailUseAnother;
 
   /// No description provided for @signInNamedNote.

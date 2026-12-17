@@ -87,8 +87,20 @@ class AppStringsNl extends AppStrings {
       'Te veel pogingen. Wacht even en probeer het opnieuw.';
 
   @override
-  String get emailUseAnother =>
-      'Nieuwe code sturen of ander e-mailadres gebruiken';
+  String emailCodeTooManyWait(String wait) {
+    return 'Te veel pogingen. Probeer het over $wait opnieuw.';
+  }
+
+  @override
+  String get emailResendCode => 'Nieuwe code sturen';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Nieuwe code sturen ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Ander e-mailadres gebruiken';
 
   @override
   String get signInNamedNote =>

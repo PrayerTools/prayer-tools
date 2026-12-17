@@ -89,7 +89,20 @@ class AppStringsRu extends AppStrings {
       'Слишком много попыток. Подождите немного и попробуйте снова.';
 
   @override
-  String get emailUseAnother => 'Отправить новый код или указать другой адрес';
+  String emailCodeTooManyWait(String wait) {
+    return 'Слишком много попыток. Попробуйте снова через $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Отправить новый код';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Отправить новый код ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Указать другой адрес';
 
   @override
   String get signInNamedNote =>

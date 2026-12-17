@@ -40,22 +40,22 @@ export function setCache(event: H3Event, value: string): void {
   setResponseHeader(event, 'cache-control', value)
 }
 
+// A 429 that says in how many seconds to try again.
+export function tooMany(event: H3Event, retryAfter: number, statusMessage = 'Too many requests') {
+  setResponseHeader(event, 'retry-after', retryAfter)
+  return createError({ statusCode: 429, statusMessage })
+}
+
 // Throws 429 when the caller exceeded `limit` requests in the window.
 export function limit(event: H3Event, bucket: string, max: number, windowMs: number): void {
   const r = rateLimit(`${bucket}:${clientIp(event)}`, max, windowMs)
-  if (!r.ok) {
-    setResponseHeader(event, 'retry-after', r.retryAfter)
-    throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
-  }
+  if (!r.ok) throw tooMany(event, r.retryAfter)
 }
 
 // Like `limit`, for a caller known by a credential (a device) instead of its address.
 export function limitBy(event: H3Event, bucket: string, who: string, max: number, windowMs: number): void {
   const r = rateLimit(`${bucket}:${who}`, max, windowMs)
-  if (!r.ok) {
-    setResponseHeader(event, 'retry-after', r.retryAfter)
-    throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
-  }
+  if (!r.ok) throw tooMany(event, r.retryAfter)
 }
 
 export async function requireTurnstile(event: H3Event, token: unknown): Promise<void> {

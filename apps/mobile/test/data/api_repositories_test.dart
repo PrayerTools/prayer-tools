@@ -161,6 +161,25 @@ void main() {
     );
   });
 
+  test('a refusal carries how long to wait', () async {
+    final limited = ApiClient(
+      config: client.config,
+      httpClient: MockClient(
+        (_) async => http.Response('{}', 429, headers: {'retry-after': '90'}),
+      ),
+    );
+    await expectLater(
+      limited.get(limited.config.api('/v1/sites')),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.retryAfter,
+          'retryAfter',
+          const Duration(seconds: 90),
+        ),
+      ),
+    );
+  });
+
   test('an error carries the server\'s status message', () async {
     await expectLater(
       client.get(client.config.api('/v1/sites/nowhere')),

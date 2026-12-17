@@ -87,7 +87,20 @@ class AppStringsVi extends AppStrings {
       'Quá nhiều lần thử. Hãy đợi một lát rồi thử lại.';
 
   @override
-  String get emailUseAnother => 'Gửi mã mới hoặc dùng email khác';
+  String emailCodeTooManyWait(String wait) {
+    return 'Quá nhiều lần thử. Hãy thử lại sau $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Gửi mã mới';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Gửi mã mới ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Dùng email khác';
 
   @override
   String get signInNamedNote =>

@@ -88,7 +88,20 @@ class AppStringsRo extends AppStrings {
       'Prea multe încercări. Așteptați puțin și încercați din nou.';
 
   @override
-  String get emailUseAnother => 'Trimiteți alt cod sau folosiți alt e-mail';
+  String emailCodeTooManyWait(String wait) {
+    return 'Prea multe încercări. Încercați din nou peste $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Trimiteți alt cod';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Trimiteți alt cod ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Folosiți alt e-mail';
 
   @override
   String get signInNamedNote =>

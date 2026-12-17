@@ -87,7 +87,20 @@ class AppStringsTr extends AppStrings {
       'Çok fazla deneme. Biraz bekleyip yeniden deneyin.';
 
   @override
-  String get emailUseAnother => 'Yeni kod gönder veya başka e-posta kullan';
+  String emailCodeTooManyWait(String wait) {
+    return 'Çok fazla deneme. Yeniden denemek için kalan süre: $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Yeni kod gönder';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Yeni kod gönder ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Başka e-posta kullan';
 
   @override
   String get signInNamedNote =>
