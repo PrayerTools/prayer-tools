@@ -135,7 +135,8 @@ export async function championSeriesState(tx: Tx, userId: string, email: string 
 }
 
 // Turns the champion series on or off for an account; off also stops the
-// series running now. Runs inside the staff org.
+// series running now, and on picks up where the person stopped it (a past
+// year's Ramadan series stays stopped). Runs inside the staff org.
 export async function setChampionSeries(tx: Tx, userId: string, email: string | null, grant: boolean, capture: Omit<ConsentCapture, 'wording'>, now = new Date()): Promise<boolean> {
   const channels = await championSeriesChannels(tx, userId, email)
   for (const c of channels) await setConsent(tx, c.id, PURPOSE_CHAMPION_SERIES, grant, { ...capture, wording: { key: 'series.champion' } })
@@ -144,6 +145,14 @@ export async function setChampionSeries(tx: Tx, userId: string, email: string | 
       .set({ next_at: null, claimed_at: null, stopped_at: now, stop_reason: 'stopped_by_person' })
       .where('user_id', '=', userId)
       .where('next_at', 'is not', null)
+      .execute()
+  } else {
+    // Due now: the sweep works out which email is next and when.
+    await tx.updateTable('pt_series_enrollment')
+      .set({ next_at: now, claimed_at: null, stopped_at: null, stop_reason: null })
+      .where('user_id', '=', userId)
+      .where('stop_reason', '=', 'stopped_by_person')
+      .where(eb => eb.or([eb('period', '=', ''), eb('period', '>=', String(now.getUTCFullYear()))]))
       .execute()
   }
   return channels.length > 0

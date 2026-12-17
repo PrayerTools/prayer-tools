@@ -8,22 +8,14 @@ import { CHAMPION_TAG, normalizeEmail, PLATFORM_NEWS_WORDING_VERSION, PURPOSE_CH
 import { accountByEmail, linkContactToAccount, type Account } from '@prayertools/shared/accounts'
 import { GO_CRM_PURPOSE_LISTS, queueGoCrm } from '@prayertools/shared/go-crm'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
+import { ensureStaffOrg } from '@prayertools/shared/staff-org'
 import { useDb } from './db'
 
-export const STAFF_ORG_SLUG = 'staff'
 let staffId: string | null = null
 
 export async function staffOrgId(): Promise<string> {
-  if (staffId) return staffId
-  const db = useDb()
-  await db
-    .insertInto('orgs')
-    .values({ slug: STAFF_ORG_SLUG, name: 'Prayer.Tools', created_at: new Date(), updated_at: new Date() })
-    .onConflict(oc => oc.column('slug').doNothing())
-    .execute()
-  const row = await db.selectFrom('orgs').select('id').where('slug', '=', STAFF_ORG_SLUG).executeTakeFirstOrThrow()
-  staffId = row.id
-  return row.id
+  staffId ??= await ensureStaffOrg(useDb())
+  return staffId
 }
 
 export const NEWS_PURPOSES = [PURPOSE_PLATFORM_NEWS, PURPOSE_GO_NEWS] as const

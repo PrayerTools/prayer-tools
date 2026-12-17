@@ -63,6 +63,18 @@ describe('series timing', () => {
     ])
   })
 
+  it('drops a lead-up only email that catch-up would send on or after the start', () => {
+    expect(schedule(ramadan, dates('2027-02-07')).map(e => e.id)).toEqual(['ramadan-i.why', 'ramadan-i.expect', 'ramadan-i.invite', 'ramadan-i.together', 'ramadan-i.beyond'])
+  })
+
+  it('drops emails meant for before the end that catch-up would send after the campaign ended', () => {
+    expect(schedule(ramadan, dates('2027-03-07'))).toEqual([
+      { id: 'ramadan-i.why', on: '2027-03-08' },
+      { id: 'ramadan-i.expect', on: '2027-03-09' },
+      { id: 'ramadan-i.beyond', on: '2027-03-11' }
+    ])
+  })
+
   it('counts a general series from the joining day', () => {
     expect(schedule(general, { joinedOn: '2027-05-01', startDate: null, endDate: null }).map(s => s.on)).toEqual(['2027-05-02', '2027-05-04', '2027-05-08', '2027-05-13', '2027-05-22'])
   })
@@ -194,6 +206,10 @@ describe('series text', () => {
     const mail = renderSeriesEmail(ctx, 'en', 'ramadan-c.welcome', { name: null, site: 'S', campaign: 'Ramadan 2027' }, {})
     expect(mail.text).toContain('If you don\'t see this year\'s content yet, it is still being prepared.')
     expect(mail.text).not.toMatch(/\{\w+\}/)
+  })
+
+  it('signs with a site name that holds $ as written', () => {
+    expect(renderSeriesEmail({ ...ctx, siteName: 'Pray $& more' }, 'en', 'ramadan-i.why', { name: null, site: 'S', campaign: 'C' }, {}).text).toContain('— Pray $& more')
   })
 
   it('signs with the site\'s name, unless the site has its own signature', () => {

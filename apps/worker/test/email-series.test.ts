@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { parseLink } from '@prayertools/shared/links'
-import { startIntercessorSeries, stopIntercessorSeries } from '@prayertools/shared/email/series-enroll'
+import { setChampionSeries, startIntercessorSeries, stopIntercessorSeries } from '@prayertools/shared/email/series-enroll'
+import { MailNotSent } from '@prayertools/shared/email/mail'
 import { emailSeriesChampionJob, runEmailSeries } from '../src/series'
 import type { JobContext } from '../src/jobs/registry'
 import { addCommitment, cleanup, closeEnv, createCampaign, createSite, createSubscriber, mailsTo, testCtx, testEmail, testEnv, type TestCtx, type TestEnv } from './helpers'
@@ -106,6 +107,24 @@ describe('email series sweep', () => {
     expect((await enrollment(s.orgId, s.subscriptionId)).claimed_at).toBeNull()
   })
 
+  it('skips an email the mail system refuses for good, and goes on to the next', async () => {
+    const s = await intercessor({ joined: new Date('2027-02-12T15:00:00Z') })
+    const ctx = testCtx(env, { sendMail: async () => { throw new MailNotSent({ status: 'refused', guard: 'test', reason: 'blocked' }, false) } })
+    ctx.setNow(new Date('2027-02-13T14:05:00Z'))
+    expect(await runEmailSeries(ctx, ctx.log)).toMatchObject({ skipped: 1 })
+    expect((await enrollment(s.orgId, s.subscriptionId)).position).toBe(1)
+  })
+
+  it('stops the series of a campaign the person left, though they still pray in another on the site', async () => {
+    const s = await intercessor({ joined: new Date('2027-02-12T15:00:00Z') })
+    const other = await createCampaign(env, s.orgId, { name: 'All year', templateKey: 'generic', startDate: '2027-01-01', endDate: '2027-12-31' })
+    await addCommitment(env, s.orgId, s.subscriptionId, other, { startsOn: '2027-01-01' })
+    await withOrg(env.admin, s.orgId, tx => tx.updateTable('pt_commitment').set({ left_at: new Date() }).where('subscription_id', '=', s.subscriptionId).where('campaign_id', '=', s.campaignId).execute())
+    const ctx = testCtx(env)
+    expect(await days(ctx, s.email, ['2027-02-13'])).toEqual({ '2027-02-13': [] })
+    expect(await enrollment(s.orgId, s.subscriptionId)).toMatchObject({ next_at: null, stop_reason: 'left' })
+  })
+
   it('stops when the person uses the stop link', async () => {
     const s = await intercessor({ joined: new Date('2027-02-12T15:00:00Z') })
     await withOrg(env.app, s.orgId, tx => stopIntercessorSeries(tx, s.subscriptionId, { surface: 'test', source: 'test' }))
@@ -178,6 +197,18 @@ describe('email_series_champion job', () => {
     await runEmailSeries(champ.ctx, champ.ctx.log)
     expect(mailsTo(champ.ctx.mails, champ.email).map(m => m.subject)).toEqual(['Welcome, prayer champion'])
     expect(await champ.enrollment()).toMatchObject({ campaign_org_id: b.orgId, campaign_id: champ.campaigns[1], stopped_at: null })
+    await env.admin.deleteFrom('pt_series_enrollment').where('user_id', '=', champ.user.id).execute()
+  })
+
+  it('picks a champion\'s series up again when they turn it back on', async () => {
+    const a = await createSite(env)
+    const champ = await championOf([a.orgId], new Date('2027-04-01T12:00:00Z'))
+    const staff = await env.admin.selectFrom('orgs').select('id').where('slug', '=', 'staff').executeTakeFirstOrThrow()
+    const turn = (on: boolean) => withOrg(env.app, staff.id, tx => setChampionSeries(tx, champ.user.id, champ.email, on, { surface: 'test', source: 'test' }, new Date('2027-04-02T12:00:00Z')))
+    await turn(false)
+    expect(await champ.enrollment()).toMatchObject({ next_at: null, stop_reason: 'stopped_by_person' })
+    await turn(true)
+    expect(await champ.enrollment()).toMatchObject({ next_at: new Date('2027-04-02T12:00:00Z'), stop_reason: null, stopped_at: null })
     await env.admin.deleteFrom('pt_series_enrollment').where('user_id', '=', champ.user.id).execute()
   })
 

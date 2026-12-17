@@ -79,7 +79,8 @@ onMounted(() => {
   const code = route.query.invite
   if (typeof code === 'string' && /^[a-z0-9]{1,20}$/.test(code)) {
     referral.value = code
-    rememberReferral(site.value.orgId, code)
+    // A forwarded link doesn't replace the code this browser already keeps.
+    if (!storedReferral(site.value.orgId)) rememberReferral(site.value.orgId, code)
   }
   dropQueryParams('invite')
   if (showShare.value) setTimeout(() => (invitePrompt.value = true), 600)

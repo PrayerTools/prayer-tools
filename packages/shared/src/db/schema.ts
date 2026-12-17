@@ -710,7 +710,7 @@ export interface PtSeriesEnrollmentTable {
 export interface PtSeriesSentTable {
   id: Generated<string>
   org_id: Generated<string>
-  enrollment_id: string
+  enrollment_id: string | null
   user_id: string
   email_id: string
   period: Generated<string>

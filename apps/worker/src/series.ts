@@ -10,23 +10,24 @@ import { addDays, localDateOf, toIsoDate } from '@prayertools/shared/dates'
 import { accountById } from '@prayertools/shared/accounts'
 import { platformConfig } from '@prayertools/shared/config'
 import { linkContactToAccount } from '@prayertools/shared/accounts'
-import { normalizeEmail, primaryEmailOf, upsertContact } from '@prayertools/shared/crm'
+import { primaryEmailOf, upsertContact } from '@prayertools/shared/crm'
 import { campaignSegment, campaignUrl, loadCampaigns } from '@prayertools/shared/campaigns'
 import { pickCurrentCampaign } from '@prayertools/shared/setup'
 import { isSuppressed } from '@prayertools/shared/email/suppression'
-import { PT_STREAMS, type OutgoingMail } from '@prayertools/shared/email/mail'
+import { MailNotSent, PT_STREAMS, type OutgoingMail } from '@prayertools/shared/email/mail'
 import { loadOrgMailContext, loadSiteMailContext } from '@prayertools/shared/email/templates'
 import { logEmails } from '@prayertools/shared/email/log'
 import { championSeriesStopUrl, manageUrl, prayUrl, seriesStopUrl, unsubscribeUrl } from '@prayertools/shared/links'
 import { championAdminLinks, firstName, isSeriesKey, pickSeriesEmail, renderSeriesEmail, SERIES, seriesDateLabel, seriesPurpose, seriesSendAt, type SeriesDef, type SeriesVars } from '@prayertools/shared/email/series'
-import { seriesDates, seriesOfCampaign, seriesSchedule, startChampionSeries, type SeriesCampaign } from '@prayertools/shared/email/series-enroll'
-import { seriesCommon } from '@prayertools/shared/i18n/email-series'
+import { championSeriesState, seriesDates, seriesOfCampaign, seriesSchedule, startChampionSeries, type SeriesCampaign } from '@prayertools/shared/email/series-enroll'
+import { seriesCommon, seriesText } from '@prayertools/shared/i18n/email-series'
 import { siteUrlFor } from '@prayertools/shared/site'
 import { UI_LANGUAGES } from '@prayertools/shared/languages'
 import type { Goal } from '@prayertools/shared/db/schema'
 import type { WorkerContext } from './context'
 import type { Logger } from './log'
 import { personLanguage, siteMail, siteRow } from './mail'
+import { ensureStaffOrg } from '@prayertools/shared/staff-org'
 import { groupBy, HOUR } from './util'
 import { requireString, type JobContext } from './jobs/registry'
 
@@ -199,8 +200,8 @@ async function prepareIntercessor(ctx: WorkerContext, c: Claimed, def: SeriesDef
     const e = await loadEnrollment(tx, c)
     if (!e) return { outcome: 'changed' }
     const sub = e.subscription_id ? await tx.selectFrom('pt_subscription').selectAll().where('id', '=', e.subscription_id).executeTakeFirst() : null
-    if (!sub || sub.status !== 'active' || sub.delivery !== 'email' || !sub.verified_at || sub.anonymized_at) return { outcome: await stop(tx, e.id, 'unsubscribed', now) }
-    const praying = await tx.selectFrom('pt_commitment').select('id').where('subscription_id', '=', sub.id).where('left_at', 'is', null).executeTakeFirst()
+    if (!sub || (sub.status !== 'active' && sub.status !== 'completed') || sub.delivery !== 'email' || !sub.verified_at || sub.anonymized_at) return { outcome: await stop(tx, e.id, 'unsubscribed', now) }
+    const praying = await tx.selectFrom('pt_commitment').select('id').where('subscription_id', '=', sub.id).where('campaign_id', '=', e.campaign_id).where('left_at', 'is', null).executeTakeFirst()
     if (!praying) return { outcome: await stop(tx, e.id, 'left', now) }
     const campaigns = await loadCampaigns(tx)
     const campaign = campaigns.find(k => k.id === e.campaign_id)
@@ -211,9 +212,13 @@ async function prepareIntercessor(ctx: WorkerContext, c: Claimed, def: SeriesDef
     const email = sub.contact_id ? await primaryEmailOf(tx, sub.contact_id) : null
     if (!email) return { outcome: await stop(tx, e.id, 'no_email', now) }
     if (await optedOut(tx, [email.channelId], seriesPurpose('intercessor'))) return { outcome: await stop(tx, e.id, 'stopped_by_person', now) }
+    if (org.suspended_at) {
+      await reschedule(tx, e.id, e.position, seriesSendAt(addDays(localDateOf(now, e.timezone), 1), e.timezone), now)
+      return { outcome: 'deferred' }
+    }
 
     return await pickAndReserve(tx, e, def, campaign, now, ledger, sentThisRun, async (emailId) => {
-      if (org.suspended_at || await isSuppressed(tx, email.email, c.org_id)) return null
+      if (await isSuppressed(tx, email.email, c.org_id)) return null
       const mctx = await loadSiteMailContext(tx, c.org_id)
       const lang = personLanguage(sub.language, site)
       const current = pickCurrentCampaign(campaigns)?.campaign.id ?? null
@@ -224,7 +229,7 @@ async function prepareIntercessor(ctx: WorkerContext, c: Claimed, def: SeriesDef
         name: firstName(contact?.name),
         site: mctx.siteName,
         campaign: campaign.name,
-        starts_on: seriesDateLabel(campaign.start_date, lang),
+        starts_on: seriesDateLabel(campaign.start_date, seriesText(lang, emailId)?.lang ?? 'en'),
         pray_url: prayUrl(mctx.siteUrl, campaignSegment(campaign, current), null, lang === site.default_language ? null : lang, c.org_id, sub.id),
         share_url: `${campaignUrl(mctx.siteUrl, campaign, current)}?invite=${encodeURIComponent(sub.referral_code ?? '')}`,
         story_url: `${mctx.siteUrl}/story`,
@@ -299,8 +304,7 @@ async function prepareChampion(ctx: WorkerContext, c: Claimed, def: SeriesDef, n
     if (moveTo) await tx.updateTable('pt_series_enrollment').set({ campaign_org_id: moveTo.orgId, campaign_id: moveTo.campaignId }).where('id', '=', e.id).execute()
     const account = await accountById(tx, e.user_id)
     if (!account?.email) return { outcome: await stop(tx, e.id, 'no_email', now) }
-    const channels = await tx.selectFrom('crm_channels').select('id').where('channel_type', '=', 'email').where('normalized_value', '=', normalizeEmail(account.email).normalized).execute()
-    if (await optedOut(tx, channels.map(ch => ch.id), seriesPurpose('champion'))) return { outcome: await stop(tx, e.id, 'stopped_by_person', now) }
+    if (await championSeriesState(tx, e.user_id, account.email) === false) return { outcome: await stop(tx, e.id, 'stopped_by_person', now) }
 
     return await pickAndReserve(tx, e, def, site.campaign, now, ledger, sentThisRun, async (emailId) => {
       if (await isSuppressed(tx, account.email!, c.org_id)) return null
@@ -311,7 +315,7 @@ async function prepareChampion(ctx: WorkerContext, c: Claimed, def: SeriesDef, n
         name: firstName(account.display_name),
         site: site.name,
         campaign: site.campaign.name,
-        starts_on: seriesDateLabel(toIsoDate(site.campaign.start_date), lang),
+        starts_on: seriesDateLabel(toIsoDate(site.campaign.start_date), seriesText(lang, emailId)?.lang ?? 'en'),
         story_url: `${site.siteUrl}/story`,
         campaign_url: site.siteUrl,
         goal: site.campaign.goal,
@@ -358,11 +362,15 @@ async function handleOne(ctx: WorkerContext, c: Claimed, now: Date, sentThisRun:
       return 'skipped'
     }
   } catch (err) {
+    // A send that can't succeed later (refused by a guard, a permanent error)
+    // skips that email and uses up the day, so the next waits for tomorrow.
+    const permanent = err instanceof MailNotSent && !err.retryable
     await withOrg(ctx.app, c.org_id, async (tx) => {
       await tx.deleteFrom('pt_series_sent').where('id', '=', sentId).execute()
+      if (permanent) await advanceAfter(tx, c.id, def, campaign, index, today, now)
     })
-    log.error('series.send_failed', { site: c.org_id, enrollment: c.id, err })
-    return 'failed'
+    log.error('series.send_failed', { site: c.org_id, enrollment: c.id, permanent, err })
+    return permanent ? 'skipped' : 'failed'
   }
   await withOrg(ctx.app, c.org_id, async (tx) => {
     await advanceAfter(tx, c.id, def, campaign, index, today, now)
@@ -442,16 +450,15 @@ export async function emailSeriesChampionJob(ctx: JobContext, payload: Record<st
   const creatorId = typeof payload.creatorId === 'string' ? payload.creatorId : null
   const campaign = await withOrg(ctx.app, orgId, tx => tx.selectFrom('pt_campaign').select(['id', 'template_key', 'start_date', 'end_date', 'timezone']).where('id', '=', campaignId).executeTakeFirst())
   if (!campaign) return { outcome: 'no_campaign' }
-  const staff = await ctx.admin.selectFrom('orgs').select('id').where('slug', '=', 'staff').executeTakeFirst()
-  if (!staff) return { outcome: 'no_staff_org' }
+  const staffId = await ensureStaffOrg(ctx.admin)
   let started = 0
   for (const person of await championsOf(ctx, orgId, creatorId)) {
     const account = await accountById(ctx.admin, person.id)
     if (!account) continue
-    await withOrg(ctx.app, staff.id, async (tx) => {
-      const { contactId, channelId } = await upsertContact(tx, { email: person.email, name: person.display_name, source: 'campaign_created', actorLabel: 'prayer.tools' })
+    await withOrg(ctx.app, staffId, async (tx) => {
+      const { contactId } = await upsertContact(tx, { email: person.email, name: person.display_name, source: 'campaign_created', actorLabel: 'prayer.tools' })
       await linkContactToAccount(tx, contactId, account)
-      if (await optedOut(tx, [channelId], seriesPurpose('champion'))) return
+      if (await championSeriesState(tx, person.id, person.email) === false) return
       if (await startChampionSeries(tx, { userId: person.id, contactId, campaignOrgId: orgId, campaign }, ctx.now())) started++
     })
   }

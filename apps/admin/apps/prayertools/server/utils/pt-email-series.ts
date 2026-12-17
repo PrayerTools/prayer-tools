@@ -15,8 +15,9 @@ import { championAdminLinks, firstName, hasGoalBlocks, renderSeriesEmail, SERIES
 import { seriesOfCampaign } from '@prayertools/shared/email/series-enroll'
 import { seriesCommon, seriesText } from '@prayertools/shared/i18n/email-series'
 import type { CampaignRow } from '@prayertools/shared/subscriptions'
+import { STAFF_ORG_SLUG } from '@prayertools/shared/staff-org'
 
-export const PT_STAFF_ORG_SLUG = 'staff'
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 interface Scope {
   kind: 'site' | 'staff'
@@ -26,6 +27,7 @@ interface Scope {
 }
 
 async function scopeOf(tx: Transaction<Database>, ctx: TenantContext, campaignId: unknown): Promise<Scope | null> {
+  if (typeof campaignId === 'string' && campaignId && !UUID.test(campaignId)) ptBadRequest('That campaign link is not valid.')
   const site = await tx.selectFrom('pt_site').select(['languages', 'default_language']).executeTakeFirst()
   if (site) {
     const campaign = typeof campaignId === 'string' && campaignId
@@ -33,7 +35,7 @@ async function scopeOf(tx: Transaction<Database>, ctx: TenantContext, campaignId
       : pickCurrentCampaign(await loadCampaigns(ptTx(tx), { drafts: true }))?.campaign ?? null
     return { kind: 'site', campaign, languages: site.languages, defaultLanguage: site.default_language }
   }
-  if (ctx.orgSlug === PT_STAFF_ORG_SLUG) return { kind: 'staff', campaign: null, languages: [...UI_LANGUAGES], defaultLanguage: 'en' }
+  if (ctx.orgSlug === STAFF_ORG_SLUG) return { kind: 'staff', campaign: null, languages: [...UI_LANGUAGES], defaultLanguage: 'en' }
   return null
 }
 

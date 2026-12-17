@@ -154,6 +154,14 @@ function firstDay(def: SeriesDef, d: SeriesDates): string {
 
 const later = (a: string, b: string) => (a > b ? a : b)
 
+// An email catch-up would send too late to make sense: lead-up only on or
+// after the start, or one meant for before the end after the campaign ended.
+function tooLate(email: SeriesEmail, d: SeriesDates, on: string): boolean {
+  if (email.leadUpOnly && d.startDate && on >= d.startDate) return true
+  const beforeEnd = email.anchor === 'start' || (email.anchor === 'end' && email.days < 0)
+  return beforeEnd && !!d.endDate && on > d.endDate
+}
+
 // The next email from position `from` on and the local day it is due: its
 // planned day, or the day after the last one sent when the person is behind,
 // never more than one a day. Null when nothing is left.
@@ -163,6 +171,7 @@ export function nextSeriesEmail(def: SeriesDef, d: SeriesDates, from: number, la
     if (skippedFor(email, d)) continue
     let on = later(plannedOn(email, d)!, firstDay(def, d))
     if (lastSentOn) on = later(on, addDays(lastSentOn, 1))
+    if (tooLate(email, d, on)) continue
     return { index: i, on }
   }
   return null
@@ -395,7 +404,7 @@ export function renderSeriesEmail(ctx: SiteMailContext, lang: string, emailId: s
   const preheader = `<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(fill(t.preheader, vars))}</div>`
   // Signed with the sender's name, unless the site has its own email signature, which the layout adds.
   const signature = ctx.signature[t.lang] || ctx.signature[ctx.defaultLanguage]
-  const signOff = signature ? '' : common.sign_off.replace('{sender}', ctx.siteName)
+  const signOff = signature ? '' : common.sign_off.replace('{sender}', () => ctx.siteName)
   return {
     subject: fill(t.subject, vars),
     html: layout(ctx, t.lang, preheader + hero + paragraph(greeting) + body.html + (signOff ? paragraph(signOff) : ''), footer, opts),
