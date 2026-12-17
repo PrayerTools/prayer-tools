@@ -280,12 +280,12 @@ const shownFields = computed(() => {
 
 <template>
   <div
-    class="grid grid-cols-[minmax(0,1fr)_16rem] gap-4 items-start"
+    class="marketing-builder grid grid-cols-[minmax(0,1fr)_16rem] gap-4 items-start"
     :class="props.locked ? '' : 'xl:grid-cols-[10rem_minmax(0,1fr)_16rem]'"
   >
     <aside
       v-if="!props.locked"
-      class="col-span-2 flex flex-wrap gap-4 xl:col-span-1 xl:sticky xl:top-4 xl:block xl:space-y-4"
+      class="col-span-2 flex flex-wrap gap-4 xl:col-span-1 xl:sticky xl:top-[73px] xl:block xl:max-h-[calc(100vh-89px)] xl:space-y-4 xl:overflow-y-auto"
     >
       <div
         v-for="g in groups"
@@ -368,7 +368,7 @@ const shownFields = computed(() => {
       </div>
     </div>
 
-    <aside class="sticky top-4">
+    <aside class="sticky top-[65px] max-h-[calc(100vh-81px)] overflow-y-auto lg:top-[73px] lg:max-h-[calc(100vh-89px)]">
       <UCard v-if="selected && settingsKind">
         <template #header>
           <div class="flex items-center justify-between gap-2">

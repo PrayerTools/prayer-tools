@@ -281,7 +281,10 @@ const testersFn = async () => (await $fetch<{ testers: { id: string, name: strin
 </script>
 
 <template>
-  <div class="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+  <div
+    class="mx-auto p-4 sm:p-6 space-y-6"
+    :class="editable && editorKind === 'builder' && step === 'content' ? 'marketing-wide max-w-none' : 'max-w-5xl'"
+  >
     <div class="flex flex-wrap items-center gap-3">
       <UButton
         icon="i-lucide-arrow-left"
@@ -600,3 +603,18 @@ const testersFn = async () => (await $fetch<{ testers: { id: string, name: strin
     </template>
   </div>
 </template>
+
+<style>
+/* The builder's Write step spans the page; everything around the builder keeps the page's usual width. */
+.marketing-wide > *,
+.marketing-wide .marketing-composer > *,
+.marketing-wide .marketing-composer-edit > * {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+.marketing-wide > .marketing-composer,
+.marketing-wide .marketing-composer > .marketing-composer-edit,
+.marketing-wide .marketing-composer-edit > .marketing-builder {
+  max-width: none;
+}
+</style>

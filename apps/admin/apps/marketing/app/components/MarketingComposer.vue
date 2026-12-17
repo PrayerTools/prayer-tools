@@ -329,7 +329,7 @@ async function saveTemplate() {
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="marketing-composer space-y-4">
     <div
       v-if="!step || step === 'details'"
       class="flex flex-wrap items-end gap-3"
@@ -397,7 +397,7 @@ async function saveTemplate() {
     <div
       v-if="step !== 'review'"
       :key="shown"
-      class="space-y-3"
+      class="marketing-composer-edit space-y-3"
     >
       <div
         v-if="shown !== draft.source_language"
