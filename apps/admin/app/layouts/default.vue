@@ -104,7 +104,8 @@ import AdminLayout from '#core/app/layouts/default.vue'
   .admin-theme :deep(header.sticky > div:first-child > a) { width: 96px; }
 }
 .admin-theme :deep(header.sticky > div:first-child > button[aria-haspopup]) { min-width: 0; }
-.admin-theme :deep(aside) {
+/* Navigation sidebars only: outside the page content, or a SidebarPanel inside it. */
+.admin-theme :deep(:is(aside:not(main aside), main aside[class~='bg-(--chrome-bg)'])) {
   --chrome-bg: #202833;
   --ui-bg: #202833;
   --ui-bg-muted: #2b3745;
@@ -120,9 +121,9 @@ import AdminLayout from '#core/app/layouts/default.vue'
   background: #202833;
   color: #e2e8f0;
 }
-.admin-theme :deep(aside a:hover) { background-color: #354353; color: #ffffff; }
-.admin-theme :deep(aside a[aria-current='page']),
-.admin-theme :deep(aside a[data-active='true']) { background-color: #3f332d; color: #ffad66; }
+.admin-theme :deep(:is(aside:not(main aside), main aside[class~='bg-(--chrome-bg)']) a:hover) { background-color: #354353; color: #ffffff; }
+.admin-theme :deep(:is(aside:not(main aside), main aside[class~='bg-(--chrome-bg)']) a[aria-current='page']),
+.admin-theme :deep(:is(aside:not(main aside), main aside[class~='bg-(--chrome-bg)']) a[data-active='true']) { background-color: #3f332d; color: #ffad66; }
 .admin-theme :deep(label[data-slot='item']) { border-radius: 0.85rem; cursor: pointer; }
 .admin-theme :deep(label[data-slot='item']:has([disabled])),
 .admin-theme :deep(label[data-slot='item']:has([aria-disabled='true'])) { cursor: not-allowed; }
