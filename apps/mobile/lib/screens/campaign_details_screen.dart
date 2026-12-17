@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +28,7 @@ import '../components/nav/sheet_header.dart';
 import '../components/nav/sheet_page.dart';
 import '../components/prayer_content/prayer_doc_view.dart';
 import '../components/widgets/campaign_details_skeleton.dart';
+import '../data/memory_cache.dart';
 import '../layouts/page_scaffold.dart';
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
@@ -79,6 +82,17 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
   /// The pages come in the language the campaign is prayed in: the one the
   /// person picked for it, else the app's, else the site's default.
   String get _language => app.content.languageFor(widget.slug ?? '');
+
+  @override
+  void dispose() {
+    // Home hears that the campaign has ended once this page is closed, so
+    // its celebration doesn't open on top of the page.
+    final detail = peekCached<CampaignDetail>(
+      campaignDetailCacheKey(widget.slug ?? '', _language),
+    );
+    if (detail != null) unawaited(app.campaigns.noteEnded(detail.campaign));
+    super.dispose();
+  }
 
   Future<CampaignDetail> _load({bool forceRefresh = false}) {
     final slug = widget.slug;

@@ -448,6 +448,16 @@ class SubscribedCampaignsArea implements OutboxHandler {
     await _reload();
   }
 
+  /// Records that [campaign], as its own page was just loaded, has ended, so
+  /// Home doesn't still show it running. Nothing for one not followed, or
+  /// whose state is already something other than open.
+  Future<void> noteEnded(Campaign campaign) async {
+    final g = state.value.bySlug(campaign.slug);
+    if (g == null || !g.isOpen) return;
+    if (_stateOf(campaign) != CampaignServerState.ended) return;
+    await setServerState(g.slug, CampaignServerState.ended);
+  }
+
   /// Records what the server said about every campaign on [site], or with
   /// [onlyOpen] about those still running: an ended one stays ended.
   Future<void> setSiteState(

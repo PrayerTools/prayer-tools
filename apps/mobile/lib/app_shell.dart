@@ -110,6 +110,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     // asks what to do.
     if (payload == openHomePayload || payload.startsWith(renewPayloadPrefix)) {
       widget.navigationShell.goBranch(AppRoute.home.index);
+      // A campaign's thank-you push can be tapped with the app already open,
+      // when nothing has told Home yet that the campaign ended.
+      if (payload == openHomePayload) unawaited(app.sync.pull());
       return;
     }
     if (payload.startsWith(campaignPayloadPrefix)) {
