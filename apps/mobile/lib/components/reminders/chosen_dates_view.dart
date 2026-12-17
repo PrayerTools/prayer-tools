@@ -8,8 +8,10 @@ import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
+import 'add_to_calendar_button.dart';
 
-/// A 24/7 prayer time's chosen dates: each one still to come, in order. They can be removed but not changed, as on the website; the
+/// A 24/7 prayer time's chosen dates: each one still to come, to add to the
+/// calendar. They can be removed but not changed, as on the website; the
 /// person signs up for others instead.
 class ChosenDatesView extends StatelessWidget {
   const ChosenDatesView({
@@ -54,6 +56,12 @@ class ChosenDatesView extends StatelessWidget {
                   ].join(' · '),
                   style: AppTypography.bodyMedium,
                 ),
+              ),
+              AddToCalendarButton(
+                time: time,
+                campaignName: campaignName,
+                at: at,
+                iconOnly: true,
               ),
             ],
           ),

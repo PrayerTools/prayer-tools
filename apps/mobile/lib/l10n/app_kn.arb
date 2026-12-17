@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "ಚಂದಾದಾರಿಕೆ ರದ್ದಾಗಿದೆ",
   "rejoinCampaign": "ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ",
   "prayerTimePaused": "ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ",
+  "addToCalendar": "ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಿ",
+  "calendarUnavailable": "ನಿಮ್ಮ ಕ್ಯಾಲೆಂಡರ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ.",
   "nameSaved": "ನಿಮ್ಮ ಹೆಸರನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
   "changeEmail": "ಇಮೇಲ್ ಬದಲಾಯಿಸಿ",
   "newEmailAddress": "ಹೊಸ ಇಮೇಲ್ ವಿಳಾಸ",

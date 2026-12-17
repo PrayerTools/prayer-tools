@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "구독 취소됨",
   "rejoinCampaign": "다시 시작",
   "prayerTimePaused": "일시 중지됨",
+  "addToCalendar": "캘린더에 추가",
+  "calendarUnavailable": "캘린더를 열 수 없습니다.",
   "nameSaved": "이름이 저장되었습니다.",
   "changeEmail": "이메일 변경",
   "newEmailAddress": "새 이메일 주소",

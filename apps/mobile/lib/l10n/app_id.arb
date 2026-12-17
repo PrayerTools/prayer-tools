@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "Berhenti berlangganan",
   "rejoinCampaign": "Mulai lagi",
   "prayerTimePaused": "Dijeda",
+  "addToCalendar": "Tambahkan ke kalender",
+  "calendarUnavailable": "Kalender Anda tidak dapat dibuka.",
   "nameSaved": "Nama Anda telah disimpan.",
   "changeEmail": "Ubah email",
   "newEmailAddress": "Alamat email baru",

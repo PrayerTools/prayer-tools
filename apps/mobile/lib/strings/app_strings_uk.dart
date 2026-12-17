@@ -1544,6 +1544,12 @@ class AppStringsUk extends AppStrings {
   String get prayerTimePaused => 'Призупинено';
 
   @override
+  String get addToCalendar => 'Додати в календар';
+
+  @override
+  String get calendarUnavailable => 'Не вдалося відкрити календар.';
+
+  @override
   String get nameSaved => 'Ваше ім’я збережено.';
 
   @override

@@ -1534,6 +1534,12 @@ class AppStringsNe extends AppStrings {
   String get prayerTimePaused => 'रोकिएको';
 
   @override
+  String get addToCalendar => 'क्यालेन्डरमा थप्नुहोस्';
+
+  @override
+  String get calendarUnavailable => 'तपाईंको क्यालेन्डर खोल्न सकिएन।';
+
+  @override
   String get nameSaved => 'तपाईंको नाम सुरक्षित गरियो।';
 
   @override

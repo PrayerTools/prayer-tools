@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "సభ్యత్వం రద్దయింది",
   "rejoinCampaign": "మళ్లీ ప్రారంభించండి",
   "prayerTimePaused": "పాజ్ చేయబడింది",
+  "addToCalendar": "క్యాలెండర్‌కు జోడించండి",
+  "calendarUnavailable": "మీ క్యాలెండర్‌ను తెరవలేకపోయాము.",
   "nameSaved": "మీ పేరు సేవ్ అయింది.",
   "changeEmail": "ఇమెయిల్ మార్చండి",
   "newEmailAddress": "కొత్త ఇమెయిల్ చిరునామా",

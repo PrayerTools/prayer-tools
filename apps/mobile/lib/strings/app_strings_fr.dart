@@ -1543,6 +1543,12 @@ class AppStringsFr extends AppStrings {
   String get prayerTimePaused => 'En pause';
 
   @override
+  String get addToCalendar => 'Ajouter au calendrier';
+
+  @override
+  String get calendarUnavailable => 'Impossible d\'ouvrir votre calendrier.';
+
+  @override
   String get nameSaved => 'Votre nom a été enregistré.';
 
   @override

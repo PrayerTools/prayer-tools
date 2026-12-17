@@ -1533,6 +1533,12 @@ class AppStringsTr extends AppStrings {
   String get prayerTimePaused => 'Duraklatıldı';
 
   @override
+  String get addToCalendar => 'Takvime ekle';
+
+  @override
+  String get calendarUnavailable => 'Takviminiz açılamadı.';
+
+  @override
   String get nameSaved => 'Adınız kaydedildi.';
 
   @override

@@ -1543,6 +1543,12 @@ class AppStringsRu extends AppStrings {
   String get prayerTimePaused => 'Приостановлено';
 
   @override
+  String get addToCalendar => 'Добавить в календарь';
+
+  @override
+  String get calendarUnavailable => 'Не удалось открыть календарь.';
+
+  @override
   String get nameSaved => 'Ваше имя сохранено.';
 
   @override

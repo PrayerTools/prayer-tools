@@ -1533,6 +1533,12 @@ class AppStringsNl extends AppStrings {
   String get prayerTimePaused => 'Gepauzeerd';
 
   @override
+  String get addToCalendar => 'Aan agenda toevoegen';
+
+  @override
+  String get calendarUnavailable => 'Je agenda kon niet worden geopend.';
+
+  @override
   String get nameSaved => 'Je naam is opgeslagen.';
 
   @override

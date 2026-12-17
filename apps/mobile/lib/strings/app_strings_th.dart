@@ -1520,6 +1520,12 @@ class AppStringsTh extends AppStrings {
   String get prayerTimePaused => 'หยุดชั่วคราว';
 
   @override
+  String get addToCalendar => 'เพิ่มลงในปฏิทิน';
+
+  @override
+  String get calendarUnavailable => 'ไม่สามารถเปิดปฏิทินของคุณได้';
+
+  @override
   String get nameSaved => 'บันทึกชื่อของคุณแล้ว';
 
   @override

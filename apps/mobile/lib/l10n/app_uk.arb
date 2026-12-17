@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "Підписку скасовано",
   "rejoinCampaign": "Почати знову",
   "prayerTimePaused": "Призупинено",
+  "addToCalendar": "Додати в календар",
+  "calendarUnavailable": "Не вдалося відкрити календар.",
   "nameSaved": "Ваше ім’я збережено.",
   "changeEmail": "Змінити ел. пошту",
   "newEmailAddress": "Нова адреса ел. пошти",

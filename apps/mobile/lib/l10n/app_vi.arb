@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "Đã hủy đăng ký",
   "rejoinCampaign": "Bắt đầu lại",
   "prayerTimePaused": "Đã tạm dừng",
+  "addToCalendar": "Thêm vào lịch",
+  "calendarUnavailable": "Không thể mở lịch của bạn.",
   "nameSaved": "Đã lưu tên của bạn.",
   "changeEmail": "Đổi email",
   "newEmailAddress": "Địa chỉ email mới",

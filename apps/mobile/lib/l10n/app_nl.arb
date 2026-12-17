@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "Afgemeld",
   "rejoinCampaign": "Opnieuw beginnen",
   "prayerTimePaused": "Gepauzeerd",
+  "addToCalendar": "Aan agenda toevoegen",
+  "calendarUnavailable": "Je agenda kon niet worden geopend.",
   "nameSaved": "Je naam is opgeslagen.",
   "changeEmail": "E-mail wijzigen",
   "newEmailAddress": "Nieuw e-mailadres",

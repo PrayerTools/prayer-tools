@@ -2563,6 +2563,18 @@ abstract class AppStrings {
   /// **'Paused'**
   String get prayerTimePaused;
 
+  /// No description provided for @addToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get addToCalendar;
+
+  /// No description provided for @calendarUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your calendar.'**
+  String get calendarUnavailable;
+
   /// No description provided for @nameSaved.
   ///
   /// In en, this message translates to:

@@ -1480,6 +1480,12 @@ class AppStringsZh extends AppStrings {
   String get prayerTimePaused => '已暂停';
 
   @override
+  String get addToCalendar => '添加到日历';
+
+  @override
+  String get calendarUnavailable => '无法打开你的日历。';
+
+  @override
   String get nameSaved => '你的名字已保存。';
 
   @override
@@ -2985,6 +2991,12 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get prayerTimePaused => '已暫停';
+
+  @override
+  String get addToCalendar => '加入行事曆';
+
+  @override
+  String get calendarUnavailable => '無法開啟你的行事曆。';
 
   @override
   String get nameSaved => '你的名字已儲存。';

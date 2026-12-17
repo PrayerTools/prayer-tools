@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "Dezabonat",
   "rejoinCampaign": "Începe din nou",
   "prayerTimePaused": "În pauză",
+  "addToCalendar": "Adaugă în calendar",
+  "calendarUnavailable": "Calendarul tău nu a putut fi deschis.",
   "nameSaved": "Numele tău a fost salvat.",
   "changeEmail": "Schimbă e-mailul",
   "newEmailAddress": "Adresă de e-mail nouă",

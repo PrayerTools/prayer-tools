@@ -98,7 +98,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Unsubscribe from a site, resubscribe | `server/api/manage/status.post.ts` | leaving a site's last campaign deletes the subscription | 🟡 Different |
 | Time zone | per site on Manage and My prayer, and per time | per prayer time, the device's by default | 🟣 Planned (card): time-zone changes |
 | Language | per site | per campaign (D13) | 🟡 Different |
-| Add to calendar (.ics per time, calendar feed) | `CommitmentList.vue`, `server/routes/ics/[file].get.ts` | none; local notifications instead | 🔴 Missing in app |
+| Add to calendar (.ics per time, calendar feed) | `CommitmentList.vue`, `server/routes/ics/[file].get.ts` | the phone's own new-event screen, filled in (`services/device_calendar.dart`); no feed | 🟢 Same (one-off, not a feed) |
 | Stop all reminders or all emails, on every site | `server/api/my/stop-all.post.ts` | the phone's notification settings | 🟡 Different |
 | Changes made on the web to an app subscription (after sign-in) | My prayer can pause, unsubscribe, stop all | the pull follows them: "Unsubscribed" with Start again, and a paused time shows off until switched on | 🟢 Same |
 | Ongoing campaign: sign up for more or leave | — | `services/campaign_renewal.dart`, `screens/renew_campaign_screen.dart` | 🔵 App only: asks only once specific-date times have all passed. The app's own form makes recurring times with no end, so until the 24/7 sign-up (D29) adds specific dates, only date picks made on the website reach it |

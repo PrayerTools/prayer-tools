@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "Iscrizione annullata",
   "rejoinCampaign": "Ricomincia",
   "prayerTimePaused": "In pausa",
+  "addToCalendar": "Aggiungi al calendario",
+  "calendarUnavailable": "Impossibile aprire il calendario.",
   "nameSaved": "Il tuo nome è stato salvato.",
   "changeEmail": "Cambia email",
   "newEmailAddress": "Nuovo indirizzo email",

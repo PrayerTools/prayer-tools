@@ -1522,6 +1522,12 @@ class AppStringsWo extends AppStrings {
   String get prayerTimePaused => 'Taxaw na';
 
   @override
+  String get addToCalendar => 'Yokk ci arminaat bi';
+
+  @override
+  String get calendarUnavailable => 'Mënuñu ubbi sa arminaat.';
+
+  @override
   String get nameSaved => 'Denc nañu sa tur.';
 
   @override

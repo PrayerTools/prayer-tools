@@ -1141,6 +1141,8 @@
   "campaignUnsubscribed": "Unsubscribed",
   "rejoinCampaign": "Start again",
   "prayerTimePaused": "Paused",
+  "addToCalendar": "Add to calendar",
+  "calendarUnavailable": "Could not open your calendar.",
   "nameSaved": "Your name was saved.",
   "changeEmail": "Change email",
   "newEmailAddress": "New email address",

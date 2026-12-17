@@ -1537,6 +1537,12 @@ class AppStringsAz extends AppStrings {
   String get prayerTimePaused => 'Dayandırılıb';
 
   @override
+  String get addToCalendar => 'Təqvimə əlavə et';
+
+  @override
+  String get calendarUnavailable => 'Təqviminizi açmaq mümkün olmadı.';
+
+  @override
   String get nameSaved => 'Adınız yadda saxlanıldı.';
 
   @override

@@ -1549,6 +1549,12 @@ class AppStringsRo extends AppStrings {
   String get prayerTimePaused => 'În pauză';
 
   @override
+  String get addToCalendar => 'Adaugă în calendar';
+
+  @override
+  String get calendarUnavailable => 'Calendarul tău nu a putut fi deschis.';
+
+  @override
   String get nameSaved => 'Numele tău a fost salvat.';
 
   @override

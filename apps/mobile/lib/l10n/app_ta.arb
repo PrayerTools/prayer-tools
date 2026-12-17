@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "சந்தா நீக்கப்பட்டது",
   "rejoinCampaign": "மீண்டும் தொடங்கு",
   "prayerTimePaused": "இடைநிறுத்தப்பட்டது",
+  "addToCalendar": "நாட்காட்டியில் சேர்",
+  "calendarUnavailable": "உங்கள் நாட்காட்டியைத் திறக்க முடியவில்லை.",
   "nameSaved": "உங்கள் பெயர் சேமிக்கப்பட்டது.",
   "changeEmail": "மின்னஞ்சலை மாற்று",
   "newEmailAddress": "புதிய மின்னஞ்சல் முகவரி",

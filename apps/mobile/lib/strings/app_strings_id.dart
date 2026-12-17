@@ -1530,6 +1530,12 @@ class AppStringsId extends AppStrings {
   String get prayerTimePaused => 'Dijeda';
 
   @override
+  String get addToCalendar => 'Tambahkan ke kalender';
+
+  @override
+  String get calendarUnavailable => 'Kalender Anda tidak dapat dibuka.';
+
+  @override
   String get nameSaved => 'Nama Anda telah disimpan.';
 
   @override

@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "已取消訂閱",
   "rejoinCampaign": "重新開始",
   "prayerTimePaused": "已暫停",
+  "addToCalendar": "加入行事曆",
+  "calendarUnavailable": "無法開啟你的行事曆。",
   "nameSaved": "你的名字已儲存。",
   "changeEmail": "更改電子郵件",
   "newEmailAddress": "新的電子郵件地址",

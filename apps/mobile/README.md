@@ -225,6 +225,13 @@ to a week.
 iOS builds are signed by team `BU8VZ68HN6` (automatic signing); the App ID
 has the Associated Domains capability.
 
+## Calendar
+
+"Add to calendar" opens the system's own new-event screen through a small
+platform channel: `ios/Runner/CalendarChannel.swift` (EventKitUI, no
+permission from iOS 17; before it the system asks, with
+`NSCalendarsUsageDescription`) and `MainActivity.kt` (an insert intent).
+
 ## Releasing to Google Play
 
 `release.sh` wraps fastlane (in `android/`); it finds Ruby and installs the

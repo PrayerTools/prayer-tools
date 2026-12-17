@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "تم إلغاء الاشتراك",
   "rejoinCampaign": "البدء من جديد",
   "prayerTimePaused": "متوقف مؤقتاً",
+  "addToCalendar": "إضافة إلى التقويم",
+  "calendarUnavailable": "تعذّر فتح التقويم.",
   "nameSaved": "تم حفظ اسمك.",
   "changeEmail": "تغيير البريد الإلكتروني",
   "newEmailAddress": "عنوان البريد الإلكتروني الجديد",

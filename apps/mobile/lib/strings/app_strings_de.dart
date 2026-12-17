@@ -1541,6 +1541,13 @@ class AppStringsDe extends AppStrings {
   String get prayerTimePaused => 'Pausiert';
 
   @override
+  String get addToCalendar => 'Zum Kalender hinzufügen';
+
+  @override
+  String get calendarUnavailable =>
+      'Dein Kalender konnte nicht geöffnet werden.';
+
+  @override
   String get nameSaved => 'Dein Name wurde gespeichert.';
 
   @override

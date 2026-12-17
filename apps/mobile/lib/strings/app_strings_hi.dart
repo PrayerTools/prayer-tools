@@ -1531,6 +1531,12 @@ class AppStringsHi extends AppStrings {
   String get prayerTimePaused => 'रुका हुआ';
 
   @override
+  String get addToCalendar => 'कैलेंडर में जोड़ें';
+
+  @override
+  String get calendarUnavailable => 'आपका कैलेंडर नहीं खुल सका।';
+
+  @override
   String get nameSaved => 'आपका नाम सहेज लिया गया।';
 
   @override

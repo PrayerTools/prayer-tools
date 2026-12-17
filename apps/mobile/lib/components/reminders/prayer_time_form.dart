@@ -21,6 +21,7 @@ import '../inputs/toggle_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/plus_icon.dart';
 import '../misc/titles.dart';
+import 'add_to_calendar_button.dart';
 import 'weekday_selector.dart';
 
 /// The most prayer times one sign-up adds, as on the web.
@@ -310,6 +311,15 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
             onChanged: (v) => _change(() => _remind = v),
           ),
         ),
+        if (widget.initial case final saved?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AddToCalendarButton(
+              time: saved,
+              campaignName:
+                  app.campaigns.value.bySlug(saved.campaignKey)?.name ?? '',
+            ),
+          ),
         if (widget.onSaved != null) ...[
           const SizedBox(height: AppSpacing.xxl),
           _buildButtonRow(l),

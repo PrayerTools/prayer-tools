@@ -1532,6 +1532,12 @@ class AppStringsVi extends AppStrings {
   String get prayerTimePaused => 'Đã tạm dừng';
 
   @override
+  String get addToCalendar => 'Thêm vào lịch';
+
+  @override
+  String get calendarUnavailable => 'Không thể mở lịch của bạn.';
+
+  @override
   String get nameSaved => 'Đã lưu tên của bạn.';
 
   @override

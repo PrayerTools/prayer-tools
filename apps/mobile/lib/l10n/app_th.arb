@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "ยกเลิกการรับข่าวสารแล้ว",
   "rejoinCampaign": "เริ่มอีกครั้ง",
   "prayerTimePaused": "หยุดชั่วคราว",
+  "addToCalendar": "เพิ่มลงในปฏิทิน",
+  "calendarUnavailable": "ไม่สามารถเปิดปฏิทินของคุณได้",
   "nameSaved": "บันทึกชื่อของคุณแล้ว",
   "changeEmail": "เปลี่ยนอีเมล",
   "newEmailAddress": "ที่อยู่อีเมลใหม่",

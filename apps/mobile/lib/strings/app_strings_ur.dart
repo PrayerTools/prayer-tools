@@ -1530,6 +1530,12 @@ class AppStringsUr extends AppStrings {
   String get prayerTimePaused => 'موقوف';
 
   @override
+  String get addToCalendar => 'کیلنڈر میں شامل کریں';
+
+  @override
+  String get calendarUnavailable => 'آپ کا کیلنڈر نہیں کھل سکا۔';
+
+  @override
   String get nameSaved => 'آپ کا نام محفوظ ہو گیا۔';
 
   @override

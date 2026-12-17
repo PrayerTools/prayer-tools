@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "Подписка отменена",
   "rejoinCampaign": "Начать снова",
   "prayerTimePaused": "Приостановлено",
+  "addToCalendar": "Добавить в календарь",
+  "calendarUnavailable": "Не удалось открыть календарь.",
   "nameSaved": "Ваше имя сохранено.",
   "changeEmail": "Изменить эл. почту",
   "newEmailAddress": "Новый адрес эл. почты",

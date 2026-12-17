@@ -1547,6 +1547,12 @@ class AppStringsAr extends AppStrings {
   String get prayerTimePaused => 'متوقف مؤقتاً';
 
   @override
+  String get addToCalendar => 'إضافة إلى التقويم';
+
+  @override
+  String get calendarUnavailable => 'تعذّر فتح التقويم.';
+
+  @override
   String get nameSaved => 'تم حفظ اسمك.';
 
   @override

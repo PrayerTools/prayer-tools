@@ -1541,6 +1541,12 @@ class AppStringsTa extends AppStrings {
   String get prayerTimePaused => 'இடைநிறுத்தப்பட்டது';
 
   @override
+  String get addToCalendar => 'நாட்காட்டியில் சேர்';
+
+  @override
+  String get calendarUnavailable => 'உங்கள் நாட்காட்டியைத் திறக்க முடியவில்லை.';
+
+  @override
   String get nameSaved => 'உங்கள் பெயர் சேமிக்கப்பட்டது.';
 
   @override

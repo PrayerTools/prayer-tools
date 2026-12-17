@@ -1533,6 +1533,12 @@ class AppStringsTe extends AppStrings {
   String get prayerTimePaused => 'పాజ్ చేయబడింది';
 
   @override
+  String get addToCalendar => 'క్యాలెండర్‌కు జోడించండి';
+
+  @override
+  String get calendarUnavailable => 'మీ క్యాలెండర్‌ను తెరవలేకపోయాము.';
+
+  @override
   String get nameSaved => 'మీ పేరు సేవ్ అయింది.';
 
   @override

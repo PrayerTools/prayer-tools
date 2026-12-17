@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "رکنیت ختم",
   "rejoinCampaign": "دوبارہ شروع کریں",
   "prayerTimePaused": "موقوف",
+  "addToCalendar": "کیلنڈر میں شامل کریں",
+  "calendarUnavailable": "آپ کا کیلنڈر نہیں کھل سکا۔",
   "nameSaved": "آپ کا نام محفوظ ہو گیا۔",
   "changeEmail": "ای میل تبدیل کریں",
   "newEmailAddress": "نیا ای میل پتہ",

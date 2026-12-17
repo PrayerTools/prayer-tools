@@ -1493,6 +1493,12 @@ class AppStringsKo extends AppStrings {
   String get prayerTimePaused => '일시 중지됨';
 
   @override
+  String get addToCalendar => '캘린더에 추가';
+
+  @override
+  String get calendarUnavailable => '캘린더를 열 수 없습니다.';
+
+  @override
   String get nameSaved => '이름이 저장되었습니다.';
 
   @override

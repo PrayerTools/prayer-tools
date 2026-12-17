@@ -403,6 +403,8 @@
   "campaignUnsubscribed": "Abunəlik ləğv edilib",
   "rejoinCampaign": "Yenidən başla",
   "prayerTimePaused": "Dayandırılıb",
+  "addToCalendar": "Təqvimə əlavə et",
+  "calendarUnavailable": "Təqviminizi açmaq mümkün olmadı.",
   "nameSaved": "Adınız yadda saxlanıldı.",
   "changeEmail": "E-poçtu dəyiş",
   "newEmailAddress": "Yeni e-poçt ünvanı",

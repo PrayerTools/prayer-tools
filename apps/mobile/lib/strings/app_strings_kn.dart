@@ -1535,6 +1535,12 @@ class AppStringsKn extends AppStrings {
   String get prayerTimePaused => 'ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ';
 
   @override
+  String get addToCalendar => 'ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಿ';
+
+  @override
+  String get calendarUnavailable => 'ನಿಮ್ಮ ಕ್ಯಾಲೆಂಡರ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ.';
+
+  @override
   String get nameSaved => 'ನಿಮ್ಮ ಹೆಸರನ್ನು ಉಳಿಸಲಾಗಿದೆ.';
 
   @override

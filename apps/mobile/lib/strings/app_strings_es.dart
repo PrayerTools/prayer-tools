@@ -1534,6 +1534,12 @@ class AppStringsEs extends AppStrings {
   String get prayerTimePaused => 'En pausa';
 
   @override
+  String get addToCalendar => 'Añadir al calendario';
+
+  @override
+  String get calendarUnavailable => 'No se pudo abrir tu calendario.';
+
+  @override
   String get nameSaved => 'Tu nombre se guardó.';
 
   @override
