@@ -6,10 +6,11 @@
 // retried.
 import { sql, type Kysely } from 'kysely'
 import { collectRecipients, consentedFor } from './audiences'
-import { inOrg } from './db'
+import { resolveLists } from './lists'
+import { inOrg, jsonb } from './db'
 import { renderEmail } from './render'
 import { addressFingerprint, signToken, unsubscribeUrls } from './tokens'
-import type { AutoPauseReason, MarketingDb, MarketingHost, MarketingMail, MarketingTx } from './types'
+import type { AutoPauseReason, ListDefinition, MarketingDb, MarketingHost, MarketingMail, MarketingTx } from './types'
 
 export const COMPLAINT_PAUSE_RATE = 0.003
 // Complaints are measured against at least this many sends, so one complaint
@@ -183,7 +184,7 @@ async function startDue(admin: MarketingDb, app: MarketingDb, host: MarketingHos
           .set({ status: 'sending', started_at: now, updated_at: now })
           .where('id', '=', email.id)
           .where('status', '=', 'scheduled')
-          .returning(['id', 'org_id', 'parent_id', 'audiences'])
+          .returning(['id', 'org_id', 'parent_id', 'audiences', 'lists'])
           .executeTakeFirst()
         if (!row) return false
         await materialize(host, tx, row)
@@ -197,8 +198,12 @@ async function startDue(admin: MarketingDb, app: MarketingDb, host: MarketingHos
   return started
 }
 
-export async function materialize(host: MarketingHost, tx: MarketingTx, email: { id: string, org_id: string, parent_id: string | null, audiences: string[] }): Promise<void> {
-  const r = await collectRecipients(host, tx, email.org_id, email.audiences)
+// The email keeps a copy of the lists it used, as they were now.
+export async function materialize(host: MarketingHost, tx: MarketingTx, email: { id: string, org_id: string, parent_id: string | null, audiences: string[], lists?: ListDefinition[] }): Promise<void> {
+  const lists = email.lists ?? []
+  const snapshot = await resolveLists(tx, email.audiences, lists)
+  if (snapshot.length) await tx.updateTable('marketing_email').set({ list_snapshot: jsonb(snapshot) }).where('id', '=', email.id).execute()
+  const r = await collectRecipients(host, tx, email.org_id, email.audiences, lists)
   let chosen = r.eligible
   if (email.parent_id) {
     const byFp = new Map(r.eligible.map(c => [addressFingerprint(c.address), c]))

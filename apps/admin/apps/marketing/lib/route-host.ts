@@ -4,6 +4,7 @@
 // MCP body format) comes from `shared`.
 import type { AudienceMember, HostTx, MarketingHost } from './types'
 import { defaultFindChannel } from './audiences'
+import { defaultContactMembers } from './lists'
 
 export interface RouteHostOptions {
   shared: MarketingHost
@@ -37,6 +38,16 @@ export function routeMarketingHost({ shared, pick }: RouteHostOptions): Marketin
     throttlePerMinute: orgId => shared.throttlePerMinute(orgId),
 
     listAudiences: async (tx, orgId) => (await hostFor(tx, orgId)).listAudiences(tx, orgId),
+    async conditions(tx, orgId) {
+      const host = await hostFor(tx, orgId)
+      return host.conditions ? await host.conditions(tx, orgId) : []
+    },
+    async contactMembers(tx, orgId, contactIds) {
+      const host = await hostFor(tx, orgId)
+      if (host.contactMembers) return await host.contactMembers(tx, orgId, contactIds)
+      const { defaultLanguage } = await host.languages(tx, orgId)
+      return await defaultContactMembers(tx, contactIds, defaultLanguage)
+    },
     async* resolveAudience(tx, orgId, key) {
       const members = (await hostFor(tx, orgId)).resolveAudience(tx, orgId, key)
       if (Symbol.asyncIterator in (members as object)) yield* members as AsyncIterable<AudienceMember>

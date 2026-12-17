@@ -3,7 +3,8 @@
 // person's first name and the org's name. Sending, suppressions, consent
 // writes and turning the body into HTML are the install's services, passed in.
 import { sql } from 'kysely'
-import type { AudienceMember, HostTx, MarketingHost, MarketingLanguage, MarketingSender, MarketingVariable } from './types'
+import type { AudienceMember, HostTx, MarketingCondition, MarketingHost, MarketingLanguage, MarketingSender, MarketingVariable } from './types'
+import { defaultContactMembers } from './lists'
 import { escapeHtml } from './render'
 
 export interface GenericAudience {
@@ -33,6 +34,8 @@ export interface GenericHostOptions extends Services {
   accountLanguages?(tx: HostTx, userIds: string[]): Promise<Map<string, string>>
   sender?(tx: HostTx, orgId: string): Promise<MarketingSender>
   wrap?: MarketingHost['wrap']
+  // The org's own list conditions.
+  conditions?(tx: HostTx, orgId: string): Promise<MarketingCondition[]>
 }
 
 const ENGLISH = { languages: [{ code: 'en', label: 'English', dir: 'ltr' as const }], defaultLanguage: 'en' }
@@ -177,7 +180,7 @@ function plainWrap(orgName: string, body: { html: string, text: string }, opts: 
 }
 
 export function createGenericMarketingHost(opts: GenericHostOptions): MarketingHost {
-  const { audiences, languages = ENGLISH, accountLanguages, sender, wrap, ...services } = opts
+  const { audiences, languages = ENGLISH, accountLanguages, sender, wrap, conditions, ...services } = opts
   return {
     ...services,
 
@@ -194,6 +197,20 @@ export function createGenericMarketingHost(opts: GenericHostOptions): MarketingH
 
     async languages() {
       return languages
+    },
+
+    async conditions(tx, orgId) {
+      return conditions ? await conditions(tx, orgId) : []
+    },
+
+    // Each contact in their account's language when the org offers it.
+    async contactMembers(tx, _orgId, contactIds) {
+      const members = await defaultContactMembers(tx, contactIds, languages.defaultLanguage)
+      const linked: { contactId: string, userId: string | null }[] = contactIds.length
+        ? await tx.selectFrom('records_entries').select(['id as contactId', 'user_id as userId']).where('id', 'in', contactIds).execute()
+        : []
+      const byContact = await linkedLanguages(tx, linked, languages, accountLanguages)
+      return members.map(m => ({ ...m, language: (m.contactId && byContact.get(m.contactId)) || m.language }))
     },
 
     variableList: VARIABLES,

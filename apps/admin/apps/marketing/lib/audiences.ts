@@ -2,8 +2,9 @@
 // considered, then consent to the audience's purpose and global suppression
 // decide. One recipient per email channel.
 import { sql } from 'kysely'
-import type { AudienceMember, MarketingAudience, MarketingHost, MarketingTx } from './types'
+import type { AudienceMember, ListDefinition, MarketingAudience, MarketingHost, MarketingTx } from './types'
 import { uuidArray } from './db'
+import { listMembers, resolveLists } from './lists'
 
 export interface Candidate extends AudienceMember {
   purpose: string
@@ -77,22 +78,28 @@ export async function audiencesByKey(host: MarketingHost, tx: MarketingTx, orgId
   return new Map((await host.listAudiences(tx, orgId)).map(a => [a.key, a]))
 }
 
-export async function collectRecipients(host: MarketingHost, tx: MarketingTx, orgId: string, audienceKeys: string[]): Promise<Recipients> {
+// Audience keys may name saved lists (`list:<id>`); `lists` are the email's own.
+export async function collectRecipients(host: MarketingHost, tx: MarketingTx, orgId: string, audienceKeys: string[], lists: ListDefinition[] = []): Promise<Recipients> {
   const known = await audiencesByKey(host, tx, orgId)
   const byChannel = new Map<string, AudienceMember & { purposes: string[] }>()
-  for (const key of new Set(audienceKeys)) {
-    const audience = known.get(key)
-    if (!audience) continue
-    for (const m of await toArray(host.resolveAudience(tx, orgId, key))) {
+  const add = (members: AudienceMember[], purpose: string) => {
+    for (const m of members) {
       if (!m.channelId || !m.address) continue
       const seen = byChannel.get(m.channelId)
       if (!seen) {
-        byChannel.set(m.channelId, { ...m, purposes: [audience.purpose] })
+        byChannel.set(m.channelId, { ...m, purposes: [purpose] })
         continue
       }
-      if (!seen.purposes.includes(audience.purpose)) seen.purposes.push(audience.purpose)
+      if (!seen.purposes.includes(purpose)) seen.purposes.push(purpose)
       if (m.joinedAt > seen.joinedAt) seen.joinedAt = m.joinedAt
     }
+  }
+  for (const key of new Set(audienceKeys)) {
+    const audience = known.get(key)
+    if (audience) add(await toArray(host.resolveAudience(tx, orgId, key)), audience.purpose)
+  }
+  for (const list of await resolveLists(tx, audienceKeys, lists)) {
+    add(await listMembers(host, tx, orgId, list.rules), list.purpose)
   }
 
   const consented = new Map<string, Set<string>>()

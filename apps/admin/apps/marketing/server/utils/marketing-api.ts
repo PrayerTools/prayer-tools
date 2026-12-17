@@ -8,7 +8,8 @@ import { listUserOrgs, withOrgContext, withOrgScope, type TenantContext } from '
 import { getMarketingHost } from '../../lib/registry'
 import { parseVersions } from '../../lib/render'
 import { jsonb, textArray, uuidArray } from '../../lib/db'
-import type { EmailVersions, MarketingDb, MarketingHost, MarketingLanguage, MarketingTx } from '../../lib/types'
+import { listConditions, listPurposes, parseListDefinition } from '../../lib/lists'
+import type { EmailVersions, ListDefinition, MarketingDb, MarketingHost, MarketingLanguage, MarketingTx } from '../../lib/types'
 
 export type MarketingPerm = 'marketing.access' | 'marketing.send'
 
@@ -190,16 +191,31 @@ export async function marketingSitesLanguages(orgIds: string[]) {
 }
 
 // A new draft email for the active org.
+// An email's own lists from a request body: validated against the org's
+// conditions and purposes. Undefined when the body doesn't send them.
+export async function marketingParseLists(tx: Transaction<Database>, orgId: string, input: unknown): Promise<ListDefinition[] | undefined> {
+  if (input === undefined) return undefined
+  if (!Array.isArray(input)) marketingBadRequest('lists must be an array.')
+  if (input.length > 10) marketingBadRequest('An email can build 10 lists at most.')
+  const host = marketingHost()
+  const mtx = marketingTx(tx)
+  const conditions = await listConditions(host, mtx, orgId)
+  const purposes = (await listPurposes(host, mtx, orgId)).map(p => p.value)
+  return input.map(l => parseListDefinition(l, conditions, purposes))
+}
+
 export async function marketingCreateDraft(tx: Transaction<Database>, ctx: TenantContext, body: Record<string, unknown>) {
   const host = marketingHost()
   const { languages } = await host.languages(marketingTx(tx), ctx.orgId)
   const input = marketingDraftInput(body, languages.map(l => l.code))
+  const lists = await marketingParseLists(tx, ctx.orgId, body.lists) ?? []
   const row = await tx
     .insertInto('marketing_email')
     .values({
       versions: jsonb(input.versions),
       source_language: input.sourceLanguage,
       audiences: textArray(input.audiences),
+      lists: jsonb(lists),
       created_by: ctx.userId
     })
     .returning('id')
@@ -213,9 +229,10 @@ export async function marketingUpdateDraft(tx: Transaction<Database>, ctx: Tenan
   const host = marketingHost()
   const { languages } = await host.languages(marketingTx(tx), ctx.orgId)
   const input = marketingDraftInput(body, languages.map(l => l.code))
+  const lists = await marketingParseLists(tx, ctx.orgId, body.lists)
   const res = await tx
     .updateTable('marketing_email')
-    .set({ versions: jsonb(input.versions), source_language: input.sourceLanguage, audiences: textArray(input.audiences), updated_at: new Date() })
+    .set({ versions: jsonb(input.versions), source_language: input.sourceLanguage, audiences: textArray(input.audiences), ...(lists ? { lists: jsonb(lists) } : {}), updated_at: new Date() })
     .where('id', '=', id)
     .where('status', '=', 'draft')
     .executeTakeFirst()

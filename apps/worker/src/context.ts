@@ -1,6 +1,7 @@
 // Passed to every sweep, job and scheduled job. `admin` (BYPASSRLS) is for set-based
 // reads across sites and global tables; `app` (RLS) for every site write, inside `withOrg`.
 import { createDb } from '@prayertools/shared/db/connect'
+import { registerCrossSiteDb } from '@prayertools/shared/db/cross-site'
 import type { Db } from '@prayertools/shared/db/scope'
 import postgres from 'postgres'
 import { createPtMail, failure, providePtMail, type Mail, type OutgoingMail, type SendResult } from '@prayertools/shared/email/mail'
@@ -32,6 +33,7 @@ export function createContext(overrides: Partial<WorkerContext> = {}): WorkerCon
   // stale one after a schema change. The worker restarts after every migration.
   const prepare = process.env.DB_PREPARE === 'true'
   const admin = overrides.admin ?? createDb(adminUrl!, { max: Number(process.env.DB_POOL_ADMIN || 8), prepare })
+  registerCrossSiteDb(admin as never)
   const log = overrides.log ?? createLogger({ process: 'worker' })
   const mail = overrides.mail ?? workerMail(admin, log)
   providePtMail(async () => mail)

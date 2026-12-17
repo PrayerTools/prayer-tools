@@ -8,7 +8,7 @@ export default defineMarketingHandler('marketing.send', async (event, tx, ctx) =
   const email = await tx.selectFrom('marketing_email').selectAll().where('id', '=', id).executeTakeFirst()
   if (!email) marketingNotFound('Email not found.')
   if (email.status !== 'draft') throw createError({ statusCode: 409, statusMessage: 'This email has already been scheduled or sent.' })
-  const problems = sendProblems(email.versions, email.source_language, email.audiences)
+  const problems = sendProblems(email.versions, email.source_language, [...email.audiences, ...email.lists.map(() => 'list')])
   if (problems.length) marketingBadRequest(problems.join(' '))
   await marketingRequireNotBlocked(tx, ctx.orgId)
   const scheduledAt = marketingScheduleTime(b.scheduled_at)

@@ -45,6 +45,38 @@ export interface EmailVersion {
 
 export type EmailVersions = Record<string, EmailVersion>
 
+// ── Lists ───────────────────────────────────────────────────────────────────
+
+export interface ListCondition {
+  type: 'condition'
+  key: string
+  params: Record<string, unknown>
+  not?: boolean
+}
+
+export interface ListGroup {
+  type: 'group'
+  match: 'all' | 'any'
+  not?: boolean
+  rules: ListRule[]
+}
+
+export type ListRule = ListCondition | ListGroup
+
+// Who a list is: the people its rules match, emailed under `purpose`.
+export interface ListDefinition {
+  purpose: string
+  rules: ListGroup
+}
+
+// The lists an email used, as they were when it started sending.
+export interface ListSnapshot {
+  key: string
+  name: string | null
+  purpose: string
+  rules: ListGroup
+}
+
 // ── Tables ──────────────────────────────────────────────────────────────────
 
 export interface MarketingEmailTable {
@@ -56,6 +88,9 @@ export interface MarketingEmailTable {
   versions: Json<EmailVersions>
   source_language: string
   audiences: Generated<string[]>
+  // Lists built for this email alone.
+  lists: ColumnType<ListDefinition[], ListDefinition[] | string | undefined, ListDefinition[] | string>
+  list_snapshot: Json<ListSnapshot[]> | null
   status: Generated<EmailStatus>
   scheduled_at: NullableTimestamp
   started_at: NullableTimestamp
@@ -143,7 +178,19 @@ export interface MarketingTemplateShareTable {
   created_at: Generated<Date>
 }
 
+export interface MarketingListTable {
+  id: Generated<string>
+  org_id: Generated<string>
+  name: string
+  purpose: string
+  rules: Json<ListGroup>
+  created_by: string | null
+  created_at: Generated<Date>
+  updated_at: Generated<Date>
+}
+
 export interface MarketingTables {
+  marketing_list: MarketingListTable
   marketing_email: MarketingEmailTable
   marketing_delivery: MarketingDeliveryTable
   marketing_parent: MarketingParentTable
@@ -213,6 +260,28 @@ export interface AudienceMember {
   language: string
   joinedAt: Date
   firstName?: string | null
+}
+
+export interface ConditionParam {
+  key: string
+  label: string
+  type: 'number' | 'text' | 'date' | 'choice' | 'choices'
+  options?: { label: string, value: string }[]
+  min?: number
+  max?: number
+  default?: string | number
+}
+
+export interface MarketingCondition {
+  key: string
+  // Completes "People who …", with `{param}` where a parameter goes, e.g.
+  // "prayed in the last {days} days".
+  label: string
+  group?: string
+  params: ConditionParam[]
+  // Contact record ids, or user account ids matched to the org's contacts.
+  returns: 'contacts' | 'accounts'
+  resolve(tx: HostTx, orgId: string, params: Record<string, unknown>): Promise<string[]>
 }
 
 export interface MarketingRecipient {
@@ -286,6 +355,11 @@ export interface MarketingHost {
   unsubscribeBaseUrl(): string
 
   listAudiences(tx: HostTx, orgId: string): Promise<MarketingAudience[]>
+  // The org's own list conditions, beside the layer's.
+  conditions?(tx: HostTx, orgId: string): Promise<MarketingCondition[]>
+  // Recipients for contacts a list matched: each contact's verified email
+  // addresses in the language the host would mail them in.
+  contactMembers?(tx: HostTx, orgId: string, contactIds: string[]): Promise<AudienceMember[]>
   resolveAudience(tx: HostTx, orgId: string, key: string): Promise<AudienceMember[]> | AsyncIterable<AudienceMember>
 
   languages(tx: HostTx, orgId: string): Promise<{ languages: MarketingLanguage[], defaultLanguage: string }>
