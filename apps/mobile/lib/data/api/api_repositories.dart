@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
+import '../../models/campaign_stats.dart';
 import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
 import '../../services/app_log.dart';
@@ -101,22 +102,22 @@ class ApiCampaignRepository implements CampaignRepository {
     }
   }
 
-  /// A campaign's landing page, or its [about] page, as the site's own
+  /// A campaign's landing page, or its [page] (`/about`, `/stats`), as the site's own
   /// `/api/view` would give it, in [language] when the site offers it.
   Future<Map<String, dynamic>> _page(
     String site,
     String campaign,
     String language, {
-    bool about = false,
+    String page = '',
   }) async => asJsonObject(
     await _client.get(
       _client.config.api(
         '/v1/sites/$site/pages/${Uri.encodeComponent(campaign)}'
-        '${about ? '/about' : ''}',
+        '$page',
         {'language': language},
       ),
     ),
-    about ? 'about page' : 'campaign page',
+    'campaign page$page',
   );
 
   @override
@@ -127,11 +128,22 @@ class ApiCampaignRepository implements CampaignRepository {
     final landing = await _page(site, campaign, language);
     Map<String, dynamic>? about;
     try {
-      about = await _page(site, campaign, language, about: true);
+      about = await _page(site, campaign, language, page: '/about');
     } on ApiException catch (e) {
       if (e.statusCode != 404) rethrow;
     }
     return CampaignDetail.fromViews(landing, about);
+  }
+
+  @override
+  Future<CampaignStats> stats(String slug, {required String language}) async {
+    final (site, campaign) = parseCampaignKey(slug)!;
+    final view = await _page(site, campaign, language, page: '/stats');
+    final stats = CampaignStats.fromJson(
+      (view['page'] as Map<String, dynamic>)['stats'],
+    );
+    if (stats == null) throw const ApiException(404, 'No stats');
+    return stats;
   }
 
   @override

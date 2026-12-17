@@ -1069,19 +1069,6 @@ class AppStringsRu extends AppStrings {
   String get notifyFailed => 'Не удалось отправить запрос. Попробуйте позже.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Молились $count человека',
-      many: 'Молились $count человек',
-      few: 'Молились $count человека',
-      one: 'Молился $count человек',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Подробнее';
 
   @override
@@ -1329,8 +1316,41 @@ class AppStringsRu extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'Сколько мы уже помолились';
+
+  @override
+  String get statsPeople => 'Обязались молиться';
+
+  @override
+  String get statsSignedUpTotal => 'Записались с начала';
+
+  @override
+  String get statsCommitments => 'Времена молитвы';
+
+  @override
+  String get statsPrayers => 'Молитвы';
+
+  @override
+  String get statsMinutes => 'Время в молитве';
+
+  @override
+  String get statsTimeCommitted => 'Посвящённое время';
+
+  @override
+  String get statsGroupPrayers => 'Молились в группах';
+
+  @override
+  String get statsPrayingNow => 'Молятся сейчас';
+
+  @override
   String get requiredQuestions =>
       'Пожалуйста, ответьте на обязательные вопросы.';
+
+  @override
+  String get todayLabel => 'сегодня';
+
+  @override
+  String get statsTab => 'Статистика';
 
   @override
   String reportSignedInEmail(String email) {

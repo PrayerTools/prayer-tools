@@ -1,6 +1,7 @@
 import '../data/memory_cache.dart';
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
+import '../models/campaign_stats.dart';
 import '../models/platform_links.dart';
 import '../state/app_state.dart';
 import 'campaign_names.dart';
@@ -12,6 +13,9 @@ String campaignListCacheKey(String lang) => 'campaign-list-$lang';
 
 String campaignDetailCacheKey(String slug, String lang) =>
     'campaign-detail-$slug-$lang';
+
+String campaignStatsCacheKey(String slug, String lang) =>
+    'campaign-stats-$slug-$lang';
 
 /// When each language's campaign list was last loaded this session.
 final Map<String, DateTime> _campaignsLoadedAt = {};
@@ -61,6 +65,19 @@ Future<CampaignDetail> fetchCampaignDetail(
   return cachedValue(
     campaignDetailCacheKey(slug, lang),
     () => app.campaignRepository.detail(slug, language: lang),
+    forceRefresh: forceRefresh,
+  );
+}
+
+/// One campaign's stats page.
+Future<CampaignStats> fetchCampaignStats(
+  String slug, {
+  required String lang,
+  bool forceRefresh = false,
+}) {
+  return cachedValue(
+    campaignStatsCacheKey(slug, lang),
+    () => app.campaignRepository.stats(slug, language: lang),
     forceRefresh: forceRefresh,
   );
 }

@@ -1049,17 +1049,6 @@ class AppStringsWo extends AppStrings {
   String get notifyFailed => 'Mënuñu yónnee sa laaj. Jéemaatal ci kanam.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count nit ñaan nañu',
-      one: '1 nit ñaan na',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Xam lu ëpp';
 
   @override
@@ -1307,7 +1296,40 @@ class AppStringsWo extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'Ñaan yi ba leegi';
+
+  @override
+  String get statsPeople => 'Ñi dige ñaan';
+
+  @override
+  String get statsSignedUpTotal => 'Ñi bindu dale ko ca njàlbéen';
+
+  @override
+  String get statsCommitments => 'Waxtu ñaan';
+
+  @override
+  String get statsPrayers => 'Ñaan';
+
+  @override
+  String get statsMinutes => 'Diir ñaan';
+
+  @override
+  String get statsTimeCommitted => 'Diir bi ñu dige';
+
+  @override
+  String get statsGroupPrayers => 'Ñaan ci mbooloo';
+
+  @override
+  String get statsPrayingNow => 'Ñiy ñaan leegi';
+
+  @override
   String get requiredQuestions => 'Tontul laaj yi nga war a tontu.';
+
+  @override
+  String get todayLabel => 'tey';
+
+  @override
+  String get statsTab => 'Limat yi';
 
   @override
   String reportSignedInEmail(String email) {

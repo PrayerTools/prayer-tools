@@ -1063,17 +1063,6 @@ class AppStringsDe extends AppStrings {
       'Deine Anfrage konnte nicht gesendet werden. Versuche es später erneut.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Personen haben gebetet',
-      one: '1 Person hat gebetet',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Mehr erfahren';
 
   @override
@@ -1324,7 +1313,40 @@ class AppStringsDe extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'Bisheriges Gebet';
+
+  @override
+  String get statsPeople => 'Personen mit Gebetszusage';
+
+  @override
+  String get statsSignedUpTotal => 'Angemeldet seit Beginn';
+
+  @override
+  String get statsCommitments => 'Gebetszeiten';
+
+  @override
+  String get statsPrayers => 'Gebete';
+
+  @override
+  String get statsMinutes => 'Zeit im Gebet';
+
+  @override
+  String get statsTimeCommitted => 'Eingetragene Zeit';
+
+  @override
+  String get statsGroupPrayers => 'In Gruppen gebetet';
+
+  @override
+  String get statsPrayingNow => 'Beten gerade';
+
+  @override
   String get requiredQuestions => 'Bitte beantworte die Pflichtfragen.';
+
+  @override
+  String get todayLabel => 'heute';
+
+  @override
+  String get statsTab => 'Statistik';
 
   @override
   String reportSignedInEmail(String email) {

@@ -1054,17 +1054,6 @@ class AppStringsUr extends AppStrings {
       'آپ کی درخواست نہیں بھیجی جا سکی۔ براہ کرم بعد میں کوشش کریں۔';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count لوگوں نے دعا کی',
-      one: '1 شخص نے دعا کی',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'مزید جانیں';
 
   @override
@@ -1315,7 +1304,40 @@ class AppStringsUr extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'اب تک کی دعا';
+
+  @override
+  String get statsPeople => 'دعا کا عہد کرنے والے لوگ';
+
+  @override
+  String get statsSignedUpTotal => 'آغاز سے اب تک سائن اپ';
+
+  @override
+  String get statsCommitments => 'دعائیہ اوقات';
+
+  @override
+  String get statsPrayers => 'دعائیں';
+
+  @override
+  String get statsMinutes => 'دعا میں گزرا وقت';
+
+  @override
+  String get statsTimeCommitted => 'عہد کیا گیا وقت';
+
+  @override
+  String get statsGroupPrayers => 'گروہوں میں دعا';
+
+  @override
+  String get statsPrayingNow => 'اس وقت دعا کر رہے ہیں';
+
+  @override
   String get requiredQuestions => 'براہِ کرم لازمی سوالات کے جواب دیں۔';
+
+  @override
+  String get todayLabel => 'آج';
+
+  @override
+  String get statsTab => 'اعداد و شمار';
 
   @override
   String reportSignedInEmail(String email) {

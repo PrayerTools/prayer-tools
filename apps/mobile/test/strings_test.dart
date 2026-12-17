@@ -17,7 +17,6 @@ void main() {
           l.removeCampaignPrayerTimes(n),
           l.nSelected(n),
           if (n > 0) l.startsIn(n),
-          l.nCommitments(n),
           l.minutesLabel(n),
           l.signedUpSince(n, '6 Dec'),
           if (n > 0) l.campaignNotStarted('6 Dec', n),
@@ -56,9 +55,8 @@ void main() {
   });
 
   test('the language setting offers every language the app is in', () {
-    expect(
-      {for (final language in appLanguages) uiLocaleFor(language.code)},
-      AppStrings.supportedLocales.toSet(),
-    );
+    expect({
+      for (final language in appLanguages) uiLocaleFor(language.code),
+    }, AppStrings.supportedLocales.toSet());
   });
 }

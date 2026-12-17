@@ -1047,17 +1047,6 @@ class AppStringsTh extends AppStrings {
   String get notifyFailed => 'ส่งคำขอไม่ได้ โปรดลองใหม่ภายหลัง';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'อธิษฐานแล้ว $count คน',
-      one: 'อธิษฐานแล้ว 1 คน',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'ดูข้อมูลเพิ่มเติม';
 
   @override
@@ -1305,7 +1294,40 @@ class AppStringsTh extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'การอธิษฐานจนถึงตอนนี้';
+
+  @override
+  String get statsPeople => 'คนที่อุทิศตัวอธิษฐาน';
+
+  @override
+  String get statsSignedUpTotal => 'ลงทะเบียนตั้งแต่เริ่มต้น';
+
+  @override
+  String get statsCommitments => 'เวลาอธิษฐาน';
+
+  @override
+  String get statsPrayers => 'จำนวนครั้งที่อธิษฐาน';
+
+  @override
+  String get statsMinutes => 'เวลาที่อธิษฐาน';
+
+  @override
+  String get statsTimeCommitted => 'เวลาที่อุทิศไว้';
+
+  @override
+  String get statsGroupPrayers => 'อธิษฐานเป็นกลุ่ม';
+
+  @override
+  String get statsPrayingNow => 'กำลังอธิษฐานอยู่ตอนนี้';
+
+  @override
   String get requiredQuestions => 'กรุณาตอบคำถามที่จำเป็น';
+
+  @override
+  String get todayLabel => 'วันนี้';
+
+  @override
+  String get statsTab => 'สถิติ';
 
   @override
   String reportSignedInEmail(String email) {

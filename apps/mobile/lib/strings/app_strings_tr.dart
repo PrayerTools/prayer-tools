@@ -1055,17 +1055,6 @@ class AppStringsTr extends AppStrings {
       'İsteğiniz gönderilemedi. Lütfen daha sonra yeniden deneyin.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count kişi dua etti',
-      one: '1 kişi dua etti',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Daha fazla bilgi';
 
   @override
@@ -1317,7 +1306,40 @@ class AppStringsTr extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'Şimdiye kadarki dualar';
+
+  @override
+  String get statsPeople => 'Dua etmeyi taahhüt edenler';
+
+  @override
+  String get statsSignedUpTotal => 'Başlangıçtan beri kaydolanlar';
+
+  @override
+  String get statsCommitments => 'Dua zamanları';
+
+  @override
+  String get statsPrayers => 'Dualar';
+
+  @override
+  String get statsMinutes => 'Dua edilen süre';
+
+  @override
+  String get statsTimeCommitted => 'Taahhüt edilen süre';
+
+  @override
+  String get statsGroupPrayers => 'Grup halinde edilen dualar';
+
+  @override
+  String get statsPrayingNow => 'Şu anda dua edenler';
+
+  @override
   String get requiredQuestions => 'Lütfen zorunlu soruları yanıtlayın.';
+
+  @override
+  String get todayLabel => 'bugün';
+
+  @override
+  String get statsTab => 'İstatistikler';
 
   @override
   String reportSignedInEmail(String email) {

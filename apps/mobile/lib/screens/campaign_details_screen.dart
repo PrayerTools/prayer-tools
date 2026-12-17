@@ -6,6 +6,8 @@ import '../components/buttons/action_button.dart';
 import '../components/buttons/subscribe_campaign_button.dart';
 import '../components/cards/details_cards.dart';
 import '../components/cards/elevated_card.dart';
+import '../components/cards/goal_calendar.dart';
+import '../components/cards/stats_cards.dart';
 import '../components/feedback/report_campaign_sheet.dart';
 import '../components/misc/background_image_container.dart';
 import '../components/misc/cached_data_builder.dart';
@@ -25,6 +27,7 @@ import '../components/widgets/campaign_details_skeleton.dart';
 import '../layouts/page_scaffold.dart';
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
+import '../models/campaign_stats.dart';
 import '../models/prayer_content.dart';
 import '../services/campaign_format.dart';
 import '../services/campaign_names.dart';
@@ -132,7 +135,7 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
   }
 }
 
-enum _Tab { landing, about }
+enum _Tab { landing, about, stats }
 
 class _DetailBody extends StatefulWidget {
   const _DetailBody({required this.detail, required this.fromWizard});
@@ -177,6 +180,9 @@ class _DetailBodyState extends State<_DetailBody> {
             segments: [
               ButtonSegment(value: _Tab.landing, label: Text(l.landingTab)),
               ButtonSegment(value: _Tab.about, label: Text(l.aboutTab)),
+              // An ended campaign's own page is its final stats.
+              if (!ended)
+                ButtonSegment(value: _Tab.stats, label: Text(l.statsTab)),
             ],
             selected: {_tab},
             showSelectedIcon: false,
@@ -187,6 +193,7 @@ class _DetailBodyState extends State<_DetailBody> {
           _Tab.landing when ended => _betweenCards(context, l),
           _Tab.landing => _landingCards(context, l),
           _Tab.about => _aboutCards(l),
+          _Tab.stats => [_StatsCard(campaign: campaign)],
         },
         ReportCampaignButton(campaign: campaign),
       ],
@@ -305,11 +312,8 @@ class _DetailBodyState extends State<_DetailBody> {
         children: [
           if (GoalProgressSummary.hasContent(campaign))
             GoalProgressSummary(campaign: campaign),
-          HyphenatedText(
-            l.nCommitments(between.commitments),
-            style: AppTypography.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
+          if (between.stats case final stats?)
+            StatsGrid(campaign: campaign, stats: stats),
         ],
       ),
       if (next != null)
@@ -543,6 +547,11 @@ class _GoalCard extends StatelessWidget {
             style: AppTypography.bodySmall.copyWith(color: muted),
           ),
         if (detail.prayingNow > 0) _PrayingNow(count: detail.prayingNow),
+        if (detail.run case final run?)
+          if (run.calendar case final calendar?) ...[
+            const Divider(),
+            GoalCalendarView(calendar: calendar, today: run.today),
+          ],
       ],
     );
   }
@@ -750,6 +759,44 @@ class _ShareCard extends StatelessWidget {
             onPressed: () =>
                 shareCampaign(context, slug: detail.slug, name: detail.name),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The Stats tab, as the website's Stats page: how far the goal is, then the
+/// campaign's numbers.
+class _StatsCard extends StatelessWidget {
+  const _StatsCard({required this.campaign});
+
+  final Campaign campaign;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppStrings.of(context);
+    final lang = app.content.languageFor(campaign.slug);
+    return SectionCard.titled(
+      title: l.statsTitle,
+      children: [
+        if (GoalProgressSummary.hasContent(campaign))
+          GoalProgressSummary(campaign: campaign),
+        CachedDataBuilder<CampaignStats>(
+          cacheKey: campaignStatsCacheKey(campaign.slug, lang),
+          // Always the latest, with what was seen before shown meanwhile.
+          fetch: ({forceRefresh = false}) =>
+              fetchCampaignStats(campaign.slug, lang: lang, forceRefresh: true),
+          keepPreviousWhileLoading: true,
+          loading: (context) => const Padding(
+            padding: EdgeInsets.all(AppSpacing.xl),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (context, retry) => ErrorRetryView(
+            message: l.couldNotLoadCampaignDetailsMessage,
+            onRetry: retry,
+          ),
+          builder: (context, stats) =>
+              StatsGrid(campaign: campaign, stats: stats),
         ),
       ],
     );

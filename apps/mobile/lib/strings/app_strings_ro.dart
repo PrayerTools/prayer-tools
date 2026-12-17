@@ -1067,18 +1067,6 @@ class AppStringsRo extends AppStrings {
       'Cererea nu a putut fi trimisă. Încercați din nou mai târziu.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de persoane s-au rugat',
-      few: '$count persoane s-au rugat',
-      one: '$count persoană s-a rugat',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Aflați mai multe';
 
   @override
@@ -1331,8 +1319,41 @@ class AppStringsRo extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'Rugăciunea de până acum';
+
+  @override
+  String get statsPeople => 'Persoane angajate să se roage';
+
+  @override
+  String get statsSignedUpTotal => 'Înscriși de la început';
+
+  @override
+  String get statsCommitments => 'Ore de rugăciune';
+
+  @override
+  String get statsPrayers => 'Rugăciuni';
+
+  @override
+  String get statsMinutes => 'Timp în rugăciune';
+
+  @override
+  String get statsTimeCommitted => 'Timp angajat';
+
+  @override
+  String get statsGroupPrayers => 'Rugăciuni în grup';
+
+  @override
+  String get statsPrayingNow => 'Se roagă acum';
+
+  @override
   String get requiredQuestions =>
       'Vă rugăm să răspundeți la întrebările obligatorii.';
+
+  @override
+  String get todayLabel => 'astăzi';
+
+  @override
+  String get statsTab => 'Statistici';
 
   @override
   String reportSignedInEmail(String email) {

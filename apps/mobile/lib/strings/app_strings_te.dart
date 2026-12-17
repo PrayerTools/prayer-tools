@@ -1057,17 +1057,6 @@ class AppStringsTe extends AppStrings {
       'మీ అభ్యర్థనను పంపలేకపోయాము. దయచేసి తర్వాత మళ్ళీ ప్రయత్నించండి.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count మంది ప్రార్థించారు',
-      one: '1 వ్యక్తి ప్రార్థించారు',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'మరింత తెలుసుకోండి';
 
   @override
@@ -1318,7 +1307,40 @@ class AppStringsTe extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'ఇప్పటి వరకు ప్రార్థన';
+
+  @override
+  String get statsPeople => 'ప్రార్థించుటకు ఒప్పుకున్నవారు';
+
+  @override
+  String get statsSignedUpTotal => 'ప్రారంభం నుండి సైన్ అప్ చేసినవారు';
+
+  @override
+  String get statsCommitments => 'ప్రార్థనా సమయాలు';
+
+  @override
+  String get statsPrayers => 'ప్రార్థనలు';
+
+  @override
+  String get statsMinutes => 'ప్రార్థనలో గడిపిన సమయం';
+
+  @override
+  String get statsTimeCommitted => 'ఒప్పుకున్న సమయం';
+
+  @override
+  String get statsGroupPrayers => 'సమూహాలుగా చేసిన ప్రార్థనలు';
+
+  @override
+  String get statsPrayingNow => 'ఇప్పుడు ప్రార్థిస్తున్నవారు';
+
+  @override
   String get requiredQuestions => 'దయచేసి తప్పనిసరి ప్రశ్నలకు జవాబివ్వండి.';
+
+  @override
+  String get todayLabel => 'ఈరోజు';
+
+  @override
+  String get statsTab => 'గణాంకాలు';
 
   @override
   String reportSignedInEmail(String email) {

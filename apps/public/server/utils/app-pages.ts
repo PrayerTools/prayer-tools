@@ -21,7 +21,7 @@ export interface AppPageResponse extends SiteResponse {
   text: Record<string, string>
 }
 
-export async function appCampaignPage(event: H3Event, page: '' | 'about'): Promise<AppPageResponse> {
+export async function appCampaignPage(event: H3Event, page: '' | 'about' | 'stats'): Promise<AppPageResponse> {
   const site = await apiSite(getRouterParam(event, 'slug'))
   const campaignSlug = decodeURIComponent(getRouterParam(event, 'campaign') ?? '')
   const host = new URL(subdomainUrl(site.slug)).host

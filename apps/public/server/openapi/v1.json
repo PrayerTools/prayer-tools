@@ -907,6 +907,28 @@
         }
       }
     },
+    "/v1/sites/{slug}/pages/{campaign}/stats": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getCampaignStatsPage",
+        "summary": "A campaign's stats page",
+        "description": "The campaign's stats (`page.kind` `stats`), as its Stats page on the website shows them. Follow `site.settings.showPeopleCount` and `showPrayingNow`. Public and edge-cacheable.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Slug" },
+          { "$ref": "#/components/parameters/CampaignSlug" },
+          { "$ref": "#/components/parameters/PageLanguage" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page view.",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/CacheControl" } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageView" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/v1/sites/{slug}/leave": {
       "post": {
         "tags": ["Subscriptions"],

@@ -804,14 +804,6 @@
   },
   "notifyOffline": "Could not send your request. Check your connection and try again.",
   "notifyFailed": "Your request could not be sent. Please try again later.",
-  "nCommitments": "{count, plural, =1{1 person prayed} other{{count} people prayed}}",
-  "@nCommitments": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "openCampaign": "Find out more",
   "feedback": "Feedback",
   "sendFeedback": "Send feedback",
@@ -1028,7 +1020,18 @@
       }
     }
   },
+  "statsTitle": "Prayer so far",
+  "statsPeople": "People committed to pray",
+  "statsSignedUpTotal": "Signed up since the start",
+  "statsCommitments": "Prayer times",
+  "statsPrayers": "Prayers",
+  "statsMinutes": "Time in prayer",
+  "statsTimeCommitted": "Time committed",
+  "statsGroupPrayers": "Prayed in groups",
+  "statsPrayingNow": "Praying now",
   "requiredQuestions": "Please answer the required questions.",
+  "todayLabel": "today",
+  "statsTab": "Stats",
   "reportSignedInEmail": "If we need to reply, we'll write to {email}.",
   "@reportSignedInEmail": {
     "placeholders": {

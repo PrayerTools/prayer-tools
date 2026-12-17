@@ -1052,17 +1052,6 @@ class AppStringsEn extends AppStrings {
       'Your request could not be sent. Please try again later.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count people prayed',
-      one: '1 person prayed',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Find out more';
 
   @override
@@ -1312,7 +1301,40 @@ class AppStringsEn extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'Prayer so far';
+
+  @override
+  String get statsPeople => 'People committed to pray';
+
+  @override
+  String get statsSignedUpTotal => 'Signed up since the start';
+
+  @override
+  String get statsCommitments => 'Prayer times';
+
+  @override
+  String get statsPrayers => 'Prayers';
+
+  @override
+  String get statsMinutes => 'Time in prayer';
+
+  @override
+  String get statsTimeCommitted => 'Time committed';
+
+  @override
+  String get statsGroupPrayers => 'Prayed in groups';
+
+  @override
+  String get statsPrayingNow => 'Praying now';
+
+  @override
   String get requiredQuestions => 'Please answer the required questions.';
+
+  @override
+  String get todayLabel => 'today';
+
+  @override
+  String get statsTab => 'Stats';
 
   @override
   String reportSignedInEmail(String email) {

@@ -1729,12 +1729,6 @@ abstract class AppStrings {
   /// **'Your request could not be sent. Please try again later.'**
   String get notifyFailed;
 
-  /// No description provided for @nCommitments.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 person prayed} other{{count} people prayed}}'**
-  String nCommitments(num count);
-
   /// No description provided for @openCampaign.
   ///
   /// In en, this message translates to:
@@ -2155,11 +2149,77 @@ abstract class AppStrings {
   /// **'Thank you for praying for {name}. Who else could pray with you? Invite them to join.'**
   String sharePromptBody(String name);
 
+  /// No description provided for @statsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer so far'**
+  String get statsTitle;
+
+  /// No description provided for @statsPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People committed to pray'**
+  String get statsPeople;
+
+  /// No description provided for @statsSignedUpTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up since the start'**
+  String get statsSignedUpTotal;
+
+  /// No description provided for @statsCommitments.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times'**
+  String get statsCommitments;
+
+  /// No description provided for @statsPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayers'**
+  String get statsPrayers;
+
+  /// No description provided for @statsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in prayer'**
+  String get statsMinutes;
+
+  /// No description provided for @statsTimeCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Time committed'**
+  String get statsTimeCommitted;
+
+  /// No description provided for @statsGroupPrayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayed in groups'**
+  String get statsGroupPrayers;
+
+  /// No description provided for @statsPrayingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Praying now'**
+  String get statsPrayingNow;
+
   /// No description provided for @requiredQuestions.
   ///
   /// In en, this message translates to:
   /// **'Please answer the required questions.'**
   String get requiredQuestions;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get todayLabel;
+
+  /// No description provided for @statsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get statsTab;
 
   /// No description provided for @reportSignedInEmail.
   ///

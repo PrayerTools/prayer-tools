@@ -1030,17 +1030,6 @@ class AppStringsKo extends AppStrings {
   String get notifyFailed => '요청을 보낼 수 없습니다. 나중에 다시 시도하세요.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count명이 기도했습니다',
-      one: '1명이 기도했습니다',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => '자세히 보기';
 
   @override
@@ -1280,7 +1269,40 @@ class AppStringsKo extends AppStrings {
   }
 
   @override
+  String get statsTitle => '지금까지의 기도';
+
+  @override
+  String get statsPeople => '기도를 약속한 사람';
+
+  @override
+  String get statsSignedUpTotal => '시작 이후 신청한 사람';
+
+  @override
+  String get statsCommitments => '기도 시간';
+
+  @override
+  String get statsPrayers => '기도';
+
+  @override
+  String get statsMinutes => '기도한 시간';
+
+  @override
+  String get statsTimeCommitted => '약속된 시간';
+
+  @override
+  String get statsGroupPrayers => '단체 기도';
+
+  @override
+  String get statsPrayingNow => '지금 기도 중';
+
+  @override
   String get requiredQuestions => '필수 질문에 답해 주세요.';
+
+  @override
+  String get todayLabel => '오늘';
+
+  @override
+  String get statsTab => '통계';
 
   @override
   String reportSignedInEmail(String email) {

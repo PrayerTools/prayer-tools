@@ -1022,17 +1022,6 @@ class AppStringsZh extends AppStrings {
   String get notifyFailed => '无法发送您的请求。请稍后再试。';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 人参与了祷告',
-      one: '1 人参与了祷告',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => '了解更多';
 
   @override
@@ -1268,7 +1257,40 @@ class AppStringsZh extends AppStrings {
   }
 
   @override
+  String get statsTitle => '祷告进展';
+
+  @override
+  String get statsPeople => '承诺祷告的人数';
+
+  @override
+  String get statsSignedUpTotal => '开始以来的报名人数';
+
+  @override
+  String get statsCommitments => '祷告时间';
+
+  @override
+  String get statsPrayers => '祷告次数';
+
+  @override
+  String get statsMinutes => '祷告时长';
+
+  @override
+  String get statsTimeCommitted => '承诺时间';
+
+  @override
+  String get statsGroupPrayers => '小组祷告';
+
+  @override
+  String get statsPrayingNow => '正在祷告';
+
+  @override
   String get requiredQuestions => '请回答必填问题。';
+
+  @override
+  String get todayLabel => '今天';
+
+  @override
+  String get statsTab => '统计';
 
   @override
   String reportSignedInEmail(String email) {
@@ -2303,17 +2325,6 @@ class AppStringsZhHant extends AppStringsZh {
   String get notifyFailed => '無法送出您的請求。請稍後再試。';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 人參與禱告',
-      one: '1 人參與禱告',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => '了解更多';
 
   @override
@@ -2550,7 +2561,40 @@ class AppStringsZhHant extends AppStringsZh {
   }
 
   @override
+  String get statsTitle => '目前的禱告';
+
+  @override
+  String get statsPeople => '承諾禱告的人數';
+
+  @override
+  String get statsSignedUpTotal => '開始以來的報名人數';
+
+  @override
+  String get statsCommitments => '禱告時間';
+
+  @override
+  String get statsPrayers => '禱告次數';
+
+  @override
+  String get statsMinutes => '禱告時間總計';
+
+  @override
+  String get statsTimeCommitted => '承諾時間';
+
+  @override
+  String get statsGroupPrayers => '小組禱告';
+
+  @override
+  String get statsPrayingNow => '正在禱告';
+
+  @override
   String get requiredQuestions => '請回答必填問題。';
+
+  @override
+  String get todayLabel => '今天';
+
+  @override
+  String get statsTab => '統計';
 
   @override
   String reportSignedInEmail(String email) {

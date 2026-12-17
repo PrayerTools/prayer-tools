@@ -1057,17 +1057,6 @@ class AppStringsVi extends AppStrings {
       'Không thể gửi yêu cầu của bạn. Vui lòng thử lại sau.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count người đã cầu nguyện',
-      one: '1 người đã cầu nguyện',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Tìm hiểu thêm';
 
   @override
@@ -1316,7 +1305,40 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'Sự cầu nguyện cho đến nay';
+
+  @override
+  String get statsPeople => 'Số người cam kết cầu nguyện';
+
+  @override
+  String get statsSignedUpTotal => 'Đã đăng ký từ đầu';
+
+  @override
+  String get statsCommitments => 'Cam kết cầu nguyện';
+
+  @override
+  String get statsPrayers => 'Lượt cầu nguyện';
+
+  @override
+  String get statsMinutes => 'Thời gian đã cầu nguyện';
+
+  @override
+  String get statsTimeCommitted => 'Thời gian cam kết';
+
+  @override
+  String get statsGroupPrayers => 'Đã cầu nguyện theo nhóm';
+
+  @override
+  String get statsPrayingNow => 'Đang cầu nguyện';
+
+  @override
   String get requiredQuestions => 'Vui lòng trả lời các câu hỏi bắt buộc.';
+
+  @override
+  String get todayLabel => 'hôm nay';
+
+  @override
+  String get statsTab => 'Thống kê';
 
   @override
   String reportSignedInEmail(String email) {

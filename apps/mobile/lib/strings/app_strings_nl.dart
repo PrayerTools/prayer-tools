@@ -1057,17 +1057,6 @@ class AppStringsNl extends AppStrings {
       'Uw verzoek kon niet worden verzonden. Probeer het later opnieuw.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count mensen hebben gebeden',
-      one: '1 persoon heeft gebeden',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Meer informatie';
 
   @override
@@ -1317,7 +1306,40 @@ class AppStringsNl extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'Gebed tot nu toe';
+
+  @override
+  String get statsPeople => 'Mensen die toegezegd hebben te bidden';
+
+  @override
+  String get statsSignedUpTotal => 'Aangemeld sinds de start';
+
+  @override
+  String get statsCommitments => 'Gebedstijden';
+
+  @override
+  String get statsPrayers => 'Gebeden';
+
+  @override
+  String get statsMinutes => 'Tijd in gebed';
+
+  @override
+  String get statsTimeCommitted => 'Toegezegde tijd';
+
+  @override
+  String get statsGroupPrayers => 'In groepen gebeden';
+
+  @override
+  String get statsPrayingNow => 'Nu in gebed';
+
+  @override
   String get requiredQuestions => 'Beantwoord de verplichte vragen.';
+
+  @override
+  String get todayLabel => 'vandaag';
+
+  @override
+  String get statsTab => 'Statistieken';
 
   @override
   String reportSignedInEmail(String email) {

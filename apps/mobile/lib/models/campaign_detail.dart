@@ -1,4 +1,5 @@
 import 'campaign.dart';
+import 'campaign_stats.dart';
 
 /// A story someone shared about praying with the campaign.
 class CampaignStory {
@@ -124,6 +125,7 @@ class CampaignRun {
     required this.entry,
     this.end,
     this.length,
+    this.calendar,
   });
 
   final DateTime start;
@@ -138,6 +140,9 @@ class CampaignRun {
   /// How many of them there are; null for an ongoing campaign.
   final int? length;
 
+  /// The goal's calendar; null for an ongoing campaign.
+  final GoalCalendar? calendar;
+
   /// From the landing page's `run` and the view's `site.campaign`; null for
   /// a campaign each person starts on their own day.
   static CampaignRun? fromJson(Object? run, Map<String, dynamic> campaign) {
@@ -151,6 +156,35 @@ class CampaignRun {
       today: today,
       entry: (campaign['todayEntry'] as num?)?.toInt() ?? 1,
       length: (campaign['length'] as num?)?.toInt(),
+      calendar: GoalCalendar.fromJson(run['calendar']),
+    );
+  }
+}
+
+/// The days of a campaign with an end, up to two months of them, each with
+/// its share of a 24/7 or prayer-time goal.
+class GoalCalendar {
+  const GoalCalendar({required this.months, required this.days});
+
+  /// The first day of each month shown.
+  final List<DateTime> months;
+
+  /// The campaign's days by date (`YYYY-MM-DD`), with how much of the day's
+  /// goal is covered in percent; null for a goal that isn't counted by day.
+  final Map<String, int?> days;
+
+  static GoalCalendar? fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    return GoalCalendar(
+      months: [
+        for (final m in json['months'] as List<dynamic>? ?? const [])
+          ?Campaign.dateOf(m),
+      ],
+      days: {
+        for (final d in json['days'] as List<dynamic>? ?? const [])
+          if (d is Map<String, dynamic>)
+            d['date'] as String: (d['percent'] as num?)?.toInt(),
+      },
     );
   }
 }
@@ -162,8 +196,7 @@ class BetweenPage {
     this.endMessage,
     this.next,
     this.hasGuide = false,
-    this.commitments = 0,
-    this.minutesCommitted,
+    this.stats,
     this.againCampaign,
     this.againPath,
     this.notify = false,
@@ -176,8 +209,7 @@ class BetweenPage {
 
   /// Whether the campaign's prayers can still be read, from day 1.
   final bool hasGuide;
-  final int commitments;
-  final int? minutesCommitted;
+  final CampaignStats? stats;
 
   /// The campaign that runs next on this site, when there is one.
   final String? againCampaign;
@@ -285,14 +317,12 @@ class CampaignDetail {
     final campaign = Campaign.fromView(landing);
     BetweenPage? between;
     if (page['kind'] == 'between') {
-      final stats = page['stats'] as Map<String, dynamic>?;
       final again = page['again'] as Map<String, dynamic>?;
       between = BetweenPage(
         endMessage: page['endMessage'] as String?,
         next: NextStep.fromJson(page['next']),
         hasGuide: page['hasGuide'] == true,
-        commitments: (stats?['commitments'] as num?)?.toInt() ?? 0,
-        minutesCommitted: (stats?['minutesCommitted'] as num?)?.toInt(),
+        stats: CampaignStats.fromJson(page['stats']),
         againCampaign: again?['campaign'] as String?,
         againPath: again?['path'] as String?,
         notify: page['notify'] == true,

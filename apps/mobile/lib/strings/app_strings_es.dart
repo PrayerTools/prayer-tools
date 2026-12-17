@@ -1057,17 +1057,6 @@ class AppStringsEs extends AppStrings {
       'No se pudo enviar tu solicitud. Inténtalo de nuevo más tarde.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count personas oraron',
-      one: '1 persona oró',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Más información';
 
   @override
@@ -1318,7 +1307,40 @@ class AppStringsEs extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'La oración hasta ahora';
+
+  @override
+  String get statsPeople => 'Personas comprometidas a orar';
+
+  @override
+  String get statsSignedUpTotal => 'Inscritos desde el inicio';
+
+  @override
+  String get statsCommitments => 'Horarios de oración';
+
+  @override
+  String get statsPrayers => 'Oraciones';
+
+  @override
+  String get statsMinutes => 'Tiempo en oración';
+
+  @override
+  String get statsTimeCommitted => 'Tiempo comprometido';
+
+  @override
+  String get statsGroupPrayers => 'Oraron en grupo';
+
+  @override
+  String get statsPrayingNow => 'Orando ahora';
+
+  @override
   String get requiredQuestions => 'Responde las preguntas obligatorias.';
+
+  @override
+  String get todayLabel => 'hoy';
+
+  @override
+  String get statsTab => 'Estadísticas';
 
   @override
   String reportSignedInEmail(String email) {

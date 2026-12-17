@@ -86,7 +86,7 @@ String? campaignStartsLabel(AppStrings l, Campaign? c, DateTime now) {
 
 /// [n] with the app language's digit grouping ("1,500"). Always in the
 /// digits the app's other numbers use: Nepali's own would sit beside "Day 10".
-String _count(num n, AppStrings l) {
+String countLabel(num n, AppStrings l) {
   final name = l.localeName;
   final own = intl.NumberFormat.localeExists(name)
       ? intl.NumberFormat.decimalPattern(name)
@@ -99,7 +99,7 @@ String _count(num n, AppStrings l) {
 /// How many people pray, in the website's words: signed up before the
 /// campaign starts, committed while it runs, prayed once it has ended.
 String peopleProgressLabel(int people, CampaignState state, AppStrings l) {
-  final n = _count(people, l);
+  final n = countLabel(people, l);
   return switch (state) {
     CampaignState.upcoming => l.progressPeopleUpcoming(people, n),
     CampaignState.active => l.progressPeople(people, n),
@@ -111,7 +111,7 @@ String peopleProgressLabel(int people, CampaignState state, AppStrings l) {
 /// `GoalProgress`): "37 of 100 people committed to pray".
 String goalProgressLabel(GoalProgress p, CampaignState state, AppStrings l) {
   final target = p.target;
-  if (p.goal == 'coverage') return l.progressCoverage(_count(p.value, l));
+  if (p.goal == 'coverage') return l.progressCoverage(countLabel(p.value, l));
   if (p.goal == 'prayer_time' && target != null) {
     return l.progressPrayerTime(
       l.prayedTime(p.value.round()),
@@ -121,7 +121,7 @@ String goalProgressLabel(GoalProgress p, CampaignState state, AppStrings l) {
   if (p.goal != 'people' || target == null) {
     return peopleProgressLabel(p.people, state, l);
   }
-  final n = _count(p.people, l), of = _count(target, l);
+  final n = countLabel(p.people, l), of = countLabel(target, l);
   return switch (state) {
     CampaignState.upcoming => l.progressPeopleTargetUpcoming(n, of),
     CampaignState.active => l.progressPeopleTarget(n, of),
@@ -156,7 +156,7 @@ String goalProgressLabel(GoalProgress p, CampaignState state, AppStrings l) {
       dates: dates,
     );
   }
-  final n = _count(run.entry, l);
+  final n = countLabel(run.entry, l);
   final length = run.length;
   if (length == null) {
     return (
@@ -169,9 +169,9 @@ String goalProgressLabel(GoalProgress p, CampaignState state, AppStrings l) {
       dates: dates,
     );
   }
-  final total = _count(length, l);
+  final total = countLabel(length, l);
   final left = length - run.entry + 1;
-  final leftText = _count(left, l);
+  final leftText = countLabel(left, l);
   return (
     headline: switch (c.cadence) {
       'weekly' => l.weekOfTotal(n, total),

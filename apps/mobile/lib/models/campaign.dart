@@ -83,7 +83,7 @@ class Campaign {
     this.entries,
     this.sharePrompts = true,
     this.showPeopleCount = true,
-
+    this.showPrayingNow = true,
     this.shareMessage,
   });
 
@@ -156,6 +156,9 @@ class Campaign {
   /// setting). When off, the count is hidden, and so is the progress bar of a
   /// goal that counts people, as on the web.
   final bool showPeopleCount;
+
+  /// Whether the site shows how many are praying at the moment.
+  final bool showPrayingNow;
 
   /// What sharing the campaign says: the champion's message, else the
   /// website's. Null when the server sent neither.
@@ -272,6 +275,9 @@ class Campaign {
           (site['settings'] as Map<String, dynamic>?)?['sharePrompts'] != false,
       showPeopleCount:
           (site['settings'] as Map<String, dynamic>?)?['showPeopleCount'] !=
+          false,
+      showPrayingNow:
+          (site['settings'] as Map<String, dynamic>?)?['showPrayingNow'] !=
           false,
       shareMessage:
           (site['shareMessage'] ??

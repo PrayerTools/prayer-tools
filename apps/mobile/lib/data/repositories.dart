@@ -1,5 +1,6 @@
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
+import '../models/campaign_stats.dart';
 import '../models/platform_links.dart';
 
 /// Where campaigns come from: the server's `/v1/directory`,
@@ -11,6 +12,9 @@ abstract interface class CampaignRepository {
   /// One campaign's details: its landing and about pages, in [language] when
   /// the site offers it. [slug] is the campaign's key (`<site>~<campaign>`).
   Future<CampaignDetail> detail(String slug, {required String language});
+
+  /// Campaign [slug]'s stats page, in [language] when the site offers it.
+  Future<CampaignStats> stats(String slug, {required String language});
 
   /// Site [site]'s campaign slugs, and the one its address shows, when any.
   /// Throws an `ApiException` when there is no such site.

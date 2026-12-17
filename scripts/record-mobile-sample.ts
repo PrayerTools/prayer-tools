@@ -6,7 +6,7 @@
 //   GET /v1/sites/<slug>
 //   GET /v1/sites/<slug>/content/<day>?campaign=<campaign>   (day 1 on, until a 404:
 //       the server shows no day past today's)
-//   GET /v1/sites/<slug>/pages/<campaign> and /pages/<campaign>/about
+//   GET /v1/sites/<slug>/pages/<campaign> with /about and /stats
 // Only each site's default language is recorded.
 //
 // Writes apps/mobile/assets/sample/api/directory.json and one file per site,
@@ -64,7 +64,7 @@ for (const { slug } of sites) {
       responses[path] = body
       days++
     }
-    for (const path of [`${sitePath}/pages/${campaign.slug}`, `${sitePath}/pages/${campaign.slug}/about`]) {
+    for (const path of [`${sitePath}/pages/${campaign.slug}`, `${sitePath}/pages/${campaign.slug}/about`, `${sitePath}/pages/${campaign.slug}/stats`]) {
       responses[path] = await get(`${api}${path}`)
     }
     counts.push(`${campaign.slug}: ${days} days`)

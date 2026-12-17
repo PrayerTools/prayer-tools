@@ -1074,20 +1074,6 @@ class AppStringsAr extends AppStrings {
   String get notifyFailed => 'تعذّر إرسال طلبك. حاول مرة أخرى لاحقًا.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'صلّى $count شخص',
-      many: 'صلّى $count شخصًا',
-      few: 'صلّى $count أشخاص',
-      two: 'صلّى شخصان',
-      one: 'صلّى شخص واحد',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'اعرف المزيد';
 
   @override
@@ -1335,7 +1321,40 @@ class AppStringsAr extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'الصلاة حتى الآن';
+
+  @override
+  String get statsPeople => 'الملتزمون بالصلاة';
+
+  @override
+  String get statsSignedUpTotal => 'المسجّلون منذ البداية';
+
+  @override
+  String get statsCommitments => 'أوقات الصلاة';
+
+  @override
+  String get statsPrayers => 'الصلوات';
+
+  @override
+  String get statsMinutes => 'الوقت المقضي في الصلاة';
+
+  @override
+  String get statsTimeCommitted => 'الوقت الملتزم به';
+
+  @override
+  String get statsGroupPrayers => 'صلّوا في مجموعات';
+
+  @override
+  String get statsPrayingNow => 'يصلّون الآن';
+
+  @override
   String get requiredQuestions => 'يُرجى الإجابة عن الأسئلة المطلوبة.';
+
+  @override
+  String get todayLabel => 'اليوم';
+
+  @override
+  String get statsTab => 'الإحصاءات';
 
   @override
   String reportSignedInEmail(String email) {

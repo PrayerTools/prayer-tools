@@ -1061,17 +1061,6 @@ class AppStringsTa extends AppStrings {
       'உங்கள் கோரிக்கையை அனுப்ப முடியவில்லை. பின்னர் மீண்டும் முயலுங்கள்.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count பேர் ஜெபித்தனர்',
-      one: '1 நபர் ஜெபித்தார்',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'மேலும் அறிய';
 
   @override
@@ -1325,7 +1314,40 @@ class AppStringsTa extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'இதுவரையிலான ஜெபம்';
+
+  @override
+  String get statsPeople => 'ஜெபிக்க அர்ப்பணித்தவர்கள்';
+
+  @override
+  String get statsSignedUpTotal => 'தொடக்கம் முதல் சைன் அப் செய்தவர்கள்';
+
+  @override
+  String get statsCommitments => 'ஜெப நேரங்கள்';
+
+  @override
+  String get statsPrayers => 'ஜெபங்கள்';
+
+  @override
+  String get statsMinutes => 'ஜெபித்த நேரம்';
+
+  @override
+  String get statsTimeCommitted => 'அர்ப்பணித்த நேரம்';
+
+  @override
+  String get statsGroupPrayers => 'குழுக்களாக ஜெபித்தவை';
+
+  @override
+  String get statsPrayingNow => 'இப்போது ஜெபிப்பவர்கள்';
+
+  @override
   String get requiredQuestions => 'தேவையான கேள்விகளுக்குப் பதிலளிக்கவும்.';
+
+  @override
+  String get todayLabel => 'இன்று';
+
+  @override
+  String get statsTab => 'புள்ளிவிவரங்கள்';
 
   @override
   String reportSignedInEmail(String email) {

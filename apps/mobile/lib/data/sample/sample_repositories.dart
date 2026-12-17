@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
+import '../../models/campaign_stats.dart';
 import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
 import '../repositories.dart';
@@ -113,6 +114,23 @@ class SampleCampaignRepository implements CampaignRepository {
           (c as Map<String, dynamic>)['slug'] as String,
       ],
     );
+  }
+
+  /// The stats page when it was recorded, else what the campaign's own page
+  /// says of its progress.
+  @override
+  Future<CampaignStats> stats(String slug, {required String language}) async {
+    final rec = await _Recording.load();
+    await Future<void>.delayed(sampleLatency);
+    final (site, campaign) = parseCampaignKey(slug)!;
+    final recorded =
+        rec.sites[site]?['/v1/sites/$site/pages/$campaign/stats']
+            as Map<String, dynamic>?;
+    final page =
+        (recorded ?? rec.landing(site, campaign))?['page']
+            as Map<String, dynamic>?;
+    return CampaignStats.fromJson(page?['stats']) ??
+        CampaignStats.fromJson({'progress': page?['progress']})!;
   }
 
   /// The production links: the sample has no server to ask. No donation

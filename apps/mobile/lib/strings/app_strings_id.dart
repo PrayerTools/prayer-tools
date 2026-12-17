@@ -1054,17 +1054,6 @@ class AppStringsId extends AppStrings {
       'Permintaan Anda tidak dapat dikirim. Silakan coba lagi nanti.';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count orang telah berdoa',
-      one: '1 orang telah berdoa',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get openCampaign => 'Selengkapnya';
 
   @override
@@ -1314,7 +1303,40 @@ class AppStringsId extends AppStrings {
   }
 
   @override
+  String get statsTitle => 'Doa sejauh ini';
+
+  @override
+  String get statsPeople => 'Orang yang berkomitmen berdoa';
+
+  @override
+  String get statsSignedUpTotal => 'Mendaftar sejak awal';
+
+  @override
+  String get statsCommitments => 'Waktu doa';
+
+  @override
+  String get statsPrayers => 'Doa';
+
+  @override
+  String get statsMinutes => 'Waktu berdoa';
+
+  @override
+  String get statsTimeCommitted => 'Waktu yang dikomitmenkan';
+
+  @override
+  String get statsGroupPrayers => 'Berdoa dalam kelompok';
+
+  @override
+  String get statsPrayingNow => 'Sedang berdoa';
+
+  @override
   String get requiredQuestions => 'Silakan jawab pertanyaan yang wajib diisi.';
+
+  @override
+  String get todayLabel => 'hari ini';
+
+  @override
+  String get statsTab => 'Statistik';
 
   @override
   String reportSignedInEmail(String email) {

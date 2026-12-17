@@ -25,7 +25,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Brand colour and site logo | `SiteShell.vue` | `theme/campaign_theme.dart`, `components/misc/campaign_image.dart` | 🟢 Same |
 | Sections in the champion's order, hidden ones left out | `page.sections` (`shared/view.ts`) | `_landingCards` follows `sections` | 🟢 Same |
 | Why and About text | `LandingView.vue` | `_HtmlCard` | 🟢 Same |
-| Goal: progress, "Day 8 of 10", praying now, signed up since | `GoalProgress.vue`, `GoalCalendar.vue` | `_GoalCard`: the website's wording, order and rules (`campaignStanding`, `GoalProgressSummary`), following `show_people_count` | 🟡 Different: no per-day goal calendar (card) |
+| Goal: progress, "Day 8 of 10", praying now, signed up since | `GoalProgress.vue`, `GoalCalendar.vue` | `_GoalCard`: the website's wording, order and rules (`campaignStanding`, `GoalProgressSummary`), with its calendar (`components/cards/goal_calendar.dart`) | 🟢 Same |
 | Stories (read) | stories section | `_StoriesCard` | 🟢 Same |
 | Share a story | `StoryForm.vue`, `server/api/story.post.ts` | none | 🔴 Missing in app (Q9) |
 | How it works | `how` section | `_HowCard` | 🟢 Same |
@@ -36,7 +36,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | About page (about, praying together) | `AboutView.vue` | About tab, plus an "About Prayer.Tools" card | 🟢 Same |
 | Champion's own wording (renamed section titles, sign-up button text) | `st()` reads `site.strings` (`app/composables/useSite.ts`) | `text` in `/v1/sites/<slug>/pages/…`: the champion's wording, else the website's; the app's strings stand in offline | 🟢 Same |
 | Page language | `/<lang>/…` path, `LanguageSwitcher.vue` | `GET /v1/sites/<slug>/pages/<campaign>?language=` in the campaign's prayer language; the switcher lists the site's languages | 🟢 Same |
-| Stats page | `StatsView.vue`, `StatsGrid.vue` | none | 🔴 Missing in app |
+| Stats page | `StatsView.vue`, `StatsGrid.vue` | Stats tab beside About (`components/cards/stats_cards.dart`); an ended campaign's own page has its final results | 🟢 Same |
 | 24/7 coverage page | `CoverageView.vue` | none | 🟣 Planned (card): 24/7 sign-up (D29) |
 | The site's past campaigns (footer) | `SiteShell.vue` `footer.past` | Settings → Past campaigns lists only the person's own | 🟡 Different |
 | Browse campaigns across sites | no public directory page | Campaigns tab from `/v1/directory` | 🔵 App only |
