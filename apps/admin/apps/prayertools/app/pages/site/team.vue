@@ -164,13 +164,37 @@ async function remove(m: Member) {
       />
     </UCard>
 
-    <UAlert
-      v-if="site"
-      color="neutral"
-      variant="subtle"
-      icon="i-lucide-shield"
-      description="A site can have several owners; the last owner can't leave or be demoted. If an owner leaves, Prayer.Tools can make another member an owner."
-    />
+    <UCard>
+      <template #header>
+        <h2 class="font-semibold">
+          What each role can do
+        </h2>
+      </template>
+      <dl class="space-y-3">
+        <div
+          v-for="r in ROLE_ITEMS"
+          :key="r.value"
+          class="sm:grid sm:grid-cols-[8rem_1fr] sm:gap-4"
+        >
+          <dt class="font-medium">
+            {{ r.label }}
+          </dt>
+          <dd class="text-sm text-(--ui-text-muted)">
+            {{ r.description }}
+          </dd>
+        </div>
+      </dl>
+      <p
+        v-if="site"
+        class="mt-4 pt-4 border-t border-(--ui-border) text-sm text-(--ui-text-muted) flex gap-2"
+      >
+        <UIcon
+          name="i-lucide-shield"
+          class="size-4 shrink-0 mt-0.5"
+        />
+        A site can have several owners; the last owner can't leave or be demoted. If an owner leaves, Prayer.Tools can make another member an owner.
+      </p>
+    </UCard>
 
     <UModal
       v-model:open="inviteOpen"
