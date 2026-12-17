@@ -1332,13 +1332,61 @@ class AppStringsPt extends AppStrings {
   String get statsPrayingNow => 'Orando agora';
 
   @override
+  String get storyTitle => 'Compartilhe uma história ou sua opinião';
+
+  @override
+  String storyIntro(String site) {
+    return 'Deus respondeu a uma oração ou está acontecendo algo que você quer compartilhar? Conte para a equipe de $site.';
+  }
+
+  @override
+  String get storyLabel => 'Seu testemunho';
+
+  @override
+  String get storyPermissions => 'Como seu testemunho pode ser usado?';
+
+  @override
+  String get storyMayPublish => 'Esta campanha pode publicar este testemunho';
+
+  @override
+  String get storyMayPlatform =>
+      'O Prayer.Tools pode usar este testemunho em suas comunicações';
+
+  @override
+  String get storyNameChoice => 'Se for compartilhado';
+
+  @override
+  String get storyKeepAnonymous => 'Manter-me anônimo';
+
+  @override
+  String get storyUseName => 'Usar meu nome';
+
+  @override
+  String get storySend => 'Enviar testemunho';
+
+  @override
+  String get storyDone => 'Obrigado por compartilhar seu testemunho!';
+
+  @override
+  String get signupFirstName => 'Nome';
+
+  @override
   String get requiredQuestions => 'Responda às perguntas obrigatórias.';
+
+  @override
+  String get optionalHint => 'Opcional';
 
   @override
   String get todayLabel => 'hoje';
 
   @override
   String get statsTab => 'Estatísticas';
+
+  @override
+  String get seeTheStats => 'Ver as estatísticas';
+
+  @override
+  String get shareYourStory => 'Compartilhe sua história';
 
   @override
   String reportSignedInEmail(String email) {

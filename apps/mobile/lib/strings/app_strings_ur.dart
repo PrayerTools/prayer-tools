@@ -1331,13 +1331,61 @@ class AppStringsUr extends AppStrings {
   String get statsPrayingNow => 'اس وقت دعا کر رہے ہیں';
 
   @override
+  String get storyTitle => 'کوئی کہانی یا رائے شیئر کریں';
+
+  @override
+  String storyIntro(String site) {
+    return 'کیا خدا نے دعا کا جواب دیا ہے، یا کچھ ہو رہا ہے جو آپ بتانا چاہتے ہیں؟ $site کے پیچھے موجود ٹیم کو بتائیں۔';
+  }
+
+  @override
+  String get storyLabel => 'آپ کی کہانی';
+
+  @override
+  String get storyPermissions => 'آپ کی کہانی کیسے استعمال کی جا سکتی ہے؟';
+
+  @override
+  String get storyMayPublish => 'یہ مہم اس کہانی کو شائع کر سکتی ہے';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools اس کہانی کو اپنے پیغامات میں استعمال کر سکتا ہے';
+
+  @override
+  String get storyNameChoice => 'اگر یہ شیئر کی جائے';
+
+  @override
+  String get storyKeepAnonymous => 'میرا نام ظاہر نہ کریں';
+
+  @override
+  String get storyUseName => 'میرا نام استعمال کریں';
+
+  @override
+  String get storySend => 'کہانی بھیجیں';
+
+  @override
+  String get storyDone => 'اپنی کہانی شیئر کرنے کا شکریہ!';
+
+  @override
+  String get signupFirstName => 'پہلا نام';
+
+  @override
   String get requiredQuestions => 'براہِ کرم لازمی سوالات کے جواب دیں۔';
+
+  @override
+  String get optionalHint => 'اختیاری';
 
   @override
   String get todayLabel => 'آج';
 
   @override
   String get statsTab => 'اعداد و شمار';
+
+  @override
+  String get seeTheStats => 'اعداد و شمار دیکھیں';
+
+  @override
+  String get shareYourStory => 'اپنی کہانی شیئر کریں';
 
   @override
   String reportSignedInEmail(String email) {

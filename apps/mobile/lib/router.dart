@@ -256,6 +256,7 @@ final GoRouter appRouter = GoRouter(
       pageBuilder: (_, state) {
         final extra = state.extra;
         final fromWizard = extra is Map && extra['fromWizard'] == true;
+        final story = extra is Map && extra['story'] == true;
         return SheetPage<Object?>(
           key: state.pageKey,
           name: state.name,
@@ -266,6 +267,7 @@ final GoRouter appRouter = GoRouter(
               key: ValueKey(state.pathParameters['slug']),
               slug: state.pathParameters['slug'],
               fromWizard: fromWizard,
+              toStory: story,
             ),
           ),
         );

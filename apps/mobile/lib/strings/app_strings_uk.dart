@@ -1344,14 +1344,62 @@ class AppStringsUk extends AppStrings {
   String get statsPrayingNow => 'Моляться зараз';
 
   @override
+  String get storyTitle => 'Поділитися історією або відгуком';
+
+  @override
+  String storyIntro(String site) {
+    return 'Бог відповів на молитву або відбувається щось, чим ви хочете поділитися? Розкажіть команді $site.';
+  }
+
+  @override
+  String get storyLabel => 'Ваша історія';
+
+  @override
+  String get storyPermissions => 'Як можна використати вашу історію?';
+
+  @override
+  String get storyMayPublish => 'Цю історію може опублікувати ця кампанія';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools може використовувати цю історію у своїх матеріалах';
+
+  @override
+  String get storyNameChoice => 'Якщо нею поділяться';
+
+  @override
+  String get storyKeepAnonymous => 'Не вказувати моє ім\'я';
+
+  @override
+  String get storyUseName => 'Вказати моє ім\'я';
+
+  @override
+  String get storySend => 'Надіслати історію';
+
+  @override
+  String get storyDone => 'Дякуємо, що поділилися своєю історією!';
+
+  @override
+  String get signupFirstName => 'Ім\'я';
+
+  @override
   String get requiredQuestions =>
       'Будь ласка, дайте відповідь на обов\'язкові запитання.';
+
+  @override
+  String get optionalHint => 'Необов\'язково';
 
   @override
   String get todayLabel => 'сьогодні';
 
   @override
   String get statsTab => 'Статистика';
+
+  @override
+  String get seeTheStats => 'Переглянути статистику';
+
+  @override
+  String get shareYourStory => 'Поділіться своєю історією';
 
   @override
   String reportSignedInEmail(String email) {

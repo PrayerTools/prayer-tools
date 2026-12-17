@@ -1333,13 +1333,61 @@ class AppStringsNl extends AppStrings {
   String get statsPrayingNow => 'Nu in gebed';
 
   @override
+  String get storyTitle => 'Deel een verhaal of feedback';
+
+  @override
+  String storyIntro(String site) {
+    return 'Heeft God gebed verhoord, of gebeurt er iets wat u wilt delen? Vertel het aan het team achter $site.';
+  }
+
+  @override
+  String get storyLabel => 'Uw verhaal';
+
+  @override
+  String get storyPermissions => 'Hoe mag uw verhaal gebruikt worden?';
+
+  @override
+  String get storyMayPublish => 'Deze campagne mag dit verhaal publiceren';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools mag dit verhaal gebruiken in zijn communicatie';
+
+  @override
+  String get storyNameChoice => 'Als het gedeeld wordt';
+
+  @override
+  String get storyKeepAnonymous => 'Houd mij anoniem';
+
+  @override
+  String get storyUseName => 'Gebruik mijn naam';
+
+  @override
+  String get storySend => 'Verhaal versturen';
+
+  @override
+  String get storyDone => 'Bedankt voor het delen van uw verhaal!';
+
+  @override
+  String get signupFirstName => 'Voornaam';
+
+  @override
   String get requiredQuestions => 'Beantwoord de verplichte vragen.';
+
+  @override
+  String get optionalHint => 'Optioneel';
 
   @override
   String get todayLabel => 'vandaag';
 
   @override
   String get statsTab => 'Statistieken';
+
+  @override
+  String get seeTheStats => 'Bekijk de statistieken';
+
+  @override
+  String get shareYourStory => 'Deel je verhaal';
 
   @override
   String reportSignedInEmail(String email) {

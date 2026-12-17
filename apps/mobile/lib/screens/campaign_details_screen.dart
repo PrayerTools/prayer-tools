@@ -8,6 +8,7 @@ import '../components/cards/details_cards.dart';
 import '../components/cards/elevated_card.dart';
 import '../components/cards/goal_calendar.dart';
 import '../components/cards/stats_cards.dart';
+import '../components/forms/story_form.dart';
 import '../components/feedback/report_campaign_sheet.dart';
 import '../components/misc/background_image_container.dart';
 import '../components/misc/cached_data_builder.dart';
@@ -52,7 +53,12 @@ import '../state/subscribed_campaigns.dart';
 /// tabs, with the app's sign-up button in place of the website's form. An
 /// ended campaign shows its results and where to go next instead.
 class CampaignDetailsScreen extends StatefulWidget {
-  const CampaignDetailsScreen({super.key, this.slug, this.fromWizard = false});
+  const CampaignDetailsScreen({
+    super.key,
+    this.slug,
+    this.fromWizard = false,
+    this.toStory = false,
+  });
 
   final String? slug;
 
@@ -60,6 +66,9 @@ class CampaignDetailsScreen extends StatefulWidget {
   /// A successful selection via the "Select" button will pop with `true` so
   /// the wizard can advance past the confirm step.
   final bool fromWizard;
+
+  /// Opens an ended campaign's page at the form to share a story.
+  final bool toStory;
 
   @override
   State<CampaignDetailsScreen> createState() => _CampaignDetailsScreenState();
@@ -124,6 +133,7 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
                   builder: (context, detail) => _DetailBody(
                     detail: detail,
                     fromWizard: widget.fromWizard,
+                    toStory: widget.toStory,
                   ),
                 ),
               ),
@@ -138,10 +148,15 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
 enum _Tab { landing, about, stats }
 
 class _DetailBody extends StatefulWidget {
-  const _DetailBody({required this.detail, required this.fromWizard});
+  const _DetailBody({
+    required this.detail,
+    required this.fromWizard,
+    required this.toStory,
+  });
 
   final CampaignDetail detail;
   final bool fromWizard;
+  final bool toStory;
 
   @override
   State<_DetailBody> createState() => _DetailBodyState();
@@ -149,6 +164,23 @@ class _DetailBody extends StatefulWidget {
 
 class _DetailBodyState extends State<_DetailBody> {
   _Tab _tab = _Tab.landing;
+
+  final _storyKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.toStory) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final form = _storyKey.currentContext;
+      if (form == null) return;
+      Scrollable.ensureVisible(
+        form,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+    });
+  }
 
   CampaignDetail get detail => widget.detail;
   Campaign get campaign => widget.detail.campaign;
@@ -315,6 +347,10 @@ class _DetailBodyState extends State<_DetailBody> {
           if (between.stats case final stats?)
             StatsGrid(campaign: campaign, stats: stats),
         ],
+      ),
+      KeyedSubtree(
+        key: _storyKey,
+        child: StoryFormCard(campaign: campaign),
       ),
       if (next != null)
         SectionCard.titled(

@@ -9,6 +9,7 @@ import { campaignStatus, defaultDuration, durationOptions, durationRule, goalTar
 import { toIsoDate } from '@prayertools/shared/dates'
 import { nameAppSubscription } from '@prayertools/shared/app-sign-in'
 import { campaignEntries } from '@prayertools/shared/content'
+import { subdomainUrl } from '@prayertools/shared/site'
 import { useDb } from './db'
 
 export interface Device {
@@ -59,6 +60,12 @@ export async function apiSite(slug: string | undefined): Promise<ApiSite> {
   }
   if (!value) throw createError({ statusCode: 404, statusMessage: 'Site not found' })
   return value
+}
+
+// A site for a form sent from the app, with the host its analytics name.
+export async function appFormSite(slug: string | undefined): Promise<{ orgId: string, slug: string, host: string }> {
+  const site = await apiSite(slug)
+  return { orgId: site.orgId, slug: site.slug, host: new URL(subdomainUrl(site.slug)).host }
 }
 
 // The device's app subscription on the site.

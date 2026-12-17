@@ -1346,14 +1346,64 @@ class AppStringsRo extends AppStrings {
   String get statsPrayingNow => 'Se roagă acum';
 
   @override
+  String get storyTitle => 'Împărtășiți o poveste sau o părere';
+
+  @override
+  String storyIntro(String site) {
+    return 'Dumnezeu a răspuns la rugăciune sau se întâmplă ceva ce doriți să împărtășiți? Spuneți-i echipei $site.';
+  }
+
+  @override
+  String get storyLabel => 'Povestea dumneavoastră';
+
+  @override
+  String get storyPermissions =>
+      'Cum poate fi folosită povestea dumneavoastră?';
+
+  @override
+  String get storyMayPublish =>
+      'Această poveste poate fi publicată de această campanie';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools poate folosi această poveste în comunicările sale';
+
+  @override
+  String get storyNameChoice => 'Dacă este făcută publică';
+
+  @override
+  String get storyKeepAnonymous => 'Vreau să rămân anonim';
+
+  @override
+  String get storyUseName => 'Folosiți numele meu';
+
+  @override
+  String get storySend => 'Trimiteți povestea';
+
+  @override
+  String get storyDone => 'Vă mulțumim că ne-ați împărtășit povestea!';
+
+  @override
+  String get signupFirstName => 'Prenume';
+
+  @override
   String get requiredQuestions =>
       'Vă rugăm să răspundeți la întrebările obligatorii.';
+
+  @override
+  String get optionalHint => 'Opțional';
 
   @override
   String get todayLabel => 'astăzi';
 
   @override
   String get statsTab => 'Statistici';
+
+  @override
+  String get seeTheStats => 'Vezi statisticile';
+
+  @override
+  String get shareYourStory => 'Împărtășește povestea ta';
 
   @override
   String reportSignedInEmail(String email) {

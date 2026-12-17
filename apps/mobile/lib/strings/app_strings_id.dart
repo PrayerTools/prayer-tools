@@ -1330,13 +1330,62 @@ class AppStringsId extends AppStrings {
   String get statsPrayingNow => 'Sedang berdoa';
 
   @override
+  String get storyTitle => 'Bagikan cerita atau masukan';
+
+  @override
+  String storyIntro(String site) {
+    return 'Apakah Tuhan telah menjawab doa, atau ada sesuatu yang sedang terjadi yang ingin Anda bagikan? Ceritakan kepada tim di balik $site.';
+  }
+
+  @override
+  String get storyLabel => 'Cerita Anda';
+
+  @override
+  String get storyPermissions => 'Bagaimana cerita Anda boleh digunakan?';
+
+  @override
+  String get storyMayPublish =>
+      'Cerita ini boleh diterbitkan oleh kampanye ini';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools boleh menggunakan cerita ini dalam komunikasinya';
+
+  @override
+  String get storyNameChoice => 'Jika dibagikan';
+
+  @override
+  String get storyKeepAnonymous => 'Jangan cantumkan nama saya';
+
+  @override
+  String get storyUseName => 'Gunakan nama saya';
+
+  @override
+  String get storySend => 'Kirim cerita';
+
+  @override
+  String get storyDone => 'Terima kasih telah membagikan cerita Anda!';
+
+  @override
+  String get signupFirstName => 'Nama depan';
+
+  @override
   String get requiredQuestions => 'Silakan jawab pertanyaan yang wajib diisi.';
+
+  @override
+  String get optionalHint => 'Opsional';
 
   @override
   String get todayLabel => 'hari ini';
 
   @override
   String get statsTab => 'Statistik';
+
+  @override
+  String get seeTheStats => 'Lihat statistik';
+
+  @override
+  String get shareYourStory => 'Bagikan kisah Anda';
 
   @override
   String reportSignedInEmail(String email) {

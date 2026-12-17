@@ -1341,13 +1341,61 @@ class AppStringsTa extends AppStrings {
   String get statsPrayingNow => 'இப்போது ஜெபிப்பவர்கள்';
 
   @override
+  String get storyTitle => 'அனுபவம் அல்லது கருத்தைப் பகிருங்கள்';
+
+  @override
+  String storyIntro(String site) {
+    return 'தேவன் உங்கள் ஜெபத்திற்குப் பதில் அளித்திருக்கிறாரா, அல்லது நீங்கள் பகிர விரும்பும் ஏதாவது நடக்கிறதா? $site குழுவிடம் சொல்லுங்கள்.';
+  }
+
+  @override
+  String get storyLabel => 'உங்கள் அனுபவம்';
+
+  @override
+  String get storyPermissions => 'உங்கள் அனுபவத்தை எப்படிப் பயன்படுத்தலாம்?';
+
+  @override
+  String get storyMayPublish => 'இந்தச் செயல்பாடு இந்த அனுபவத்தை வெளியிடலாம்';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools இந்த அனுபவத்தைத் தன் தகவல்தொடர்புகளில் பயன்படுத்தலாம்';
+
+  @override
+  String get storyNameChoice => 'இது பகிரப்பட்டால்';
+
+  @override
+  String get storyKeepAnonymous => 'என் பெயரை வெளியிட வேண்டாம்';
+
+  @override
+  String get storyUseName => 'என் பெயரைப் பயன்படுத்தவும்';
+
+  @override
+  String get storySend => 'அனுபவத்தை அனுப்பு';
+
+  @override
+  String get storyDone => 'உங்கள் அனுபவத்தைப் பகிர்ந்ததற்கு நன்றி!';
+
+  @override
+  String get signupFirstName => 'முதல் பெயர்';
+
+  @override
   String get requiredQuestions => 'தேவையான கேள்விகளுக்குப் பதிலளிக்கவும்.';
+
+  @override
+  String get optionalHint => 'விருப்பத்தேர்வு';
 
   @override
   String get todayLabel => 'இன்று';
 
   @override
   String get statsTab => 'புள்ளிவிவரங்கள்';
+
+  @override
+  String get seeTheStats => 'புள்ளிவிவரங்களைப் பார்க்க';
+
+  @override
+  String get shareYourStory => 'உங்கள் கதையைப் பகிருங்கள்';
 
   @override
   String reportSignedInEmail(String email) {

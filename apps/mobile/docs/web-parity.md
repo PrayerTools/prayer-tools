@@ -27,7 +27,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Why and About text | `LandingView.vue` | `_HtmlCard` | 🟢 Same |
 | Goal: progress, "Day 8 of 10", praying now, signed up since | `GoalProgress.vue`, `GoalCalendar.vue` | `_GoalCard`: the website's wording, order and rules (`campaignStanding`, `GoalProgressSummary`), with its calendar (`components/cards/goal_calendar.dart`) | 🟢 Same |
 | Stories (read) | stories section | `_StoriesCard` | 🟢 Same |
-| Share a story | `StoryForm.vue`, `server/api/story.post.ts` | none | 🔴 Missing in app (Q9) |
+| Share a story | `StoryForm.vue`, `server/api/story.post.ts` | `components/forms/story_form.dart` on the ended campaign's page, where the website also has it | 🟢 Same |
 | How it works | `how` section | `_HowCard` | 🟢 Same |
 | Today's prayer preview | `today` section | `_TodayCard` | 🟢 Same |
 | Custom sections | image, video, button | `_CustomCard`: image, video (`components/misc/video_embed.dart`) and button | 🟢 Same |
@@ -328,7 +328,7 @@ Recommendation: b until push lands, then a.
 
 ### Q9. Should the app let people send a story?
 
-
+**Built 2026-12-17:** the form is in the app, on the ended campaign's page.
 
 The landing page shows published stories in both. Only the website has
 "Share a story" (`StoryForm.vue`), with its permission choices.

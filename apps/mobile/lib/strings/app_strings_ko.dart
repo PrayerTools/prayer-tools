@@ -1296,13 +1296,60 @@ class AppStringsKo extends AppStrings {
   String get statsPrayingNow => '지금 기도 중';
 
   @override
+  String get storyTitle => '이야기나 의견 나누기';
+
+  @override
+  String storyIntro(String site) {
+    return '하나님께서 기도에 응답하셨거나 나누고 싶은 일이 있으신가요? $site 운영팀에게 들려주세요.';
+  }
+
+  @override
+  String get storyLabel => '나의 이야기';
+
+  @override
+  String get storyPermissions => '이야기를 어떻게 사용해도 될까요?';
+
+  @override
+  String get storyMayPublish => '이 캠페인에서 이 이야기를 게시해도 됩니다';
+
+  @override
+  String get storyMayPlatform => 'Prayer.Tools가 소식을 전할 때 이 이야기를 사용해도 됩니다';
+
+  @override
+  String get storyNameChoice => '공유될 경우';
+
+  @override
+  String get storyKeepAnonymous => '익명으로 해 주세요';
+
+  @override
+  String get storyUseName => '내 이름을 사용해 주세요';
+
+  @override
+  String get storySend => '이야기 보내기';
+
+  @override
+  String get storyDone => '이야기를 나눠 주셔서 감사합니다!';
+
+  @override
+  String get signupFirstName => '이름';
+
+  @override
   String get requiredQuestions => '필수 질문에 답해 주세요.';
+
+  @override
+  String get optionalHint => '선택 사항';
 
   @override
   String get todayLabel => '오늘';
 
   @override
   String get statsTab => '통계';
+
+  @override
+  String get seeTheStats => '통계 보기';
+
+  @override
+  String get shareYourStory => '이야기 나누기';
 
   @override
   String reportSignedInEmail(String email) {

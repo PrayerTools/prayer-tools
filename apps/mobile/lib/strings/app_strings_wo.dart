@@ -1323,13 +1323,61 @@ class AppStringsWo extends AppStrings {
   String get statsPrayingNow => 'Ñiy ñaan leegi';
 
   @override
+  String get storyTitle => 'Wax ab seede walla sa xalaat';
+
+  @override
+  String storyIntro(String site) {
+    return 'Ndax Yàlla tontu na ab ñaan, walla am na lu xew loo bëgg a wax? Wax ko ekip bi yor $site.';
+  }
+
+  @override
+  String get storyLabel => 'Sa seede';
+
+  @override
+  String get storyPermissions => 'Naka lañu mën a jëfandikoo sa seede?';
+
+  @override
+  String get storyMayPublish => 'Kampaañ bii mën na siiwal seede bii';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools mën na jëfandikoo seede bii ci ay xibaaram';
+
+  @override
+  String get storyNameChoice => 'Bu ñu ko séddoo';
+
+  @override
+  String get storyKeepAnonymous => 'Bul wone sama tur';
+
+  @override
+  String get storyUseName => 'Jëfandikoo sama tur';
+
+  @override
+  String get storySend => 'Yónne seede bi';
+
+  @override
+  String get storyDone => 'Jërëjëf ci li nga séddoo sa seede!';
+
+  @override
+  String get signupFirstName => 'Tur';
+
+  @override
   String get requiredQuestions => 'Tontul laaj yi nga war a tontu.';
+
+  @override
+  String get optionalHint => 'Bu la neexee';
 
   @override
   String get todayLabel => 'tey';
 
   @override
   String get statsTab => 'Limat yi';
+
+  @override
+  String get seeTheStats => 'Gis limat yi';
+
+  @override
+  String get shareYourStory => 'Séddool sa jaar-jaar';
 
   @override
   String reportSignedInEmail(String email) {

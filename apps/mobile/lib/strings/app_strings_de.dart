@@ -1340,13 +1340,62 @@ class AppStringsDe extends AppStrings {
   String get statsPrayingNow => 'Beten gerade';
 
   @override
+  String get storyTitle => 'Erzähl eine Geschichte oder gib uns Feedback';
+
+  @override
+  String storyIntro(String site) {
+    return 'Hat Gott Gebet erhört, oder passiert gerade etwas, das du erzählen möchtest? Erzähl es dem Team hinter $site.';
+  }
+
+  @override
+  String get storyLabel => 'Deine Geschichte';
+
+  @override
+  String get storyPermissions => 'Wie darf deine Geschichte verwendet werden?';
+
+  @override
+  String get storyMayPublish =>
+      'Diese Kampagne darf die Geschichte veröffentlichen';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools darf die Geschichte in seinen Mitteilungen verwenden';
+
+  @override
+  String get storyNameChoice => 'Wenn sie geteilt wird';
+
+  @override
+  String get storyKeepAnonymous => 'Anonym bleiben';
+
+  @override
+  String get storyUseName => 'Meinen Namen nennen';
+
+  @override
+  String get storySend => 'Geschichte senden';
+
+  @override
+  String get storyDone => 'Danke, dass du deine Geschichte erzählt hast!';
+
+  @override
+  String get signupFirstName => 'Vorname';
+
+  @override
   String get requiredQuestions => 'Bitte beantworte die Pflichtfragen.';
+
+  @override
+  String get optionalHint => 'Optional';
 
   @override
   String get todayLabel => 'heute';
 
   @override
   String get statsTab => 'Statistik';
+
+  @override
+  String get seeTheStats => 'Statistik ansehen';
+
+  @override
+  String get shareYourStory => 'Teile deine Geschichte';
 
   @override
   String reportSignedInEmail(String email) {

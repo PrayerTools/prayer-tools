@@ -28,8 +28,8 @@ import '../theme/campaign_theme.dart';
 import 'renew_campaign_screen.dart';
 
 /// Celebrates a followed campaign that has ended: thanks the person, shows
-/// what they prayed, and offers the champion's way on (or the campaign's
-/// page), sharing, or clearing it from Home. Clearing
+/// what they prayed, and offers the champion's way on, the final stats,
+/// sharing a story or the campaign, or clearing it from Home. Clearing
 /// keeps it, with its prayers, among the past campaigns in Settings.
 ///
 /// Shown once by itself when Home first sees the campaign ended
@@ -155,10 +155,10 @@ class CampaignCelebrationScreen extends StatelessWidget {
   }
 }
 
-/// The main way on: the champion's own call to action or the campaign it
-/// hands on to, as the campaign's ended page gives them, else the
-/// campaign's page. "You're still praying with X" shows above it. The
-/// campaign's page until the ended page has loaded, or when it can't.
+/// The ways on: the champion's own call to action or the campaign it hands on
+/// to first, when the campaign's ended page gives one, then its final stats
+/// and the form to share a story, both on that page. "You're still praying
+/// with X" shows above them.
 class _WayOn extends StatefulWidget {
   const _WayOn({required this.slug});
 
@@ -193,11 +193,18 @@ class _WayOnState extends State<_WayOn> {
                 textAlign: TextAlign.center,
               ),
             if (next != null && site != null && NextStepButton.hasButton(next))
-              NextStepButton(step: next, siteSlug: site, fullWidth: true)
-            else
+              NextStepButton(step: next, siteSlug: site, fullWidth: true),
+            for (final (label, story) in [
+              (l.seeTheStats, false),
+              (l.shareYourStory, true),
+            ])
               ActionButton.fullWidth(
-                label: l.seeCampaignDetails,
-                onPressed: () => pushSheet<void>(context, '/campaigns/$slug'),
+                label: label,
+                onPressed: () => pushSheet<void>(
+                  context,
+                  '/campaigns/$slug',
+                  extra: {'story': story},
+                ),
               ),
           ],
         );

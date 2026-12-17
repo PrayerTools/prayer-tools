@@ -1029,9 +1029,31 @@
   "statsTimeCommitted": "Time committed",
   "statsGroupPrayers": "Prayed in groups",
   "statsPrayingNow": "Praying now",
+  "storyTitle": "Share a story or feedback",
+  "storyIntro": "Has God answered prayer, or is something happening you want to share? Tell the team behind {site}.",
+  "@storyIntro": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "storyLabel": "Your story",
+  "storyPermissions": "How may your story be used?",
+  "storyMayPublish": "This story may be published by this campaign",
+  "storyMayPlatform": "Prayer.Tools may use this story in its communications",
+  "storyNameChoice": "If it is shared",
+  "storyKeepAnonymous": "Keep me anonymous",
+  "storyUseName": "Use my name",
+  "storySend": "Send story",
+  "storyDone": "Thank you for sharing your story!",
+  "signupFirstName": "First name",
   "requiredQuestions": "Please answer the required questions.",
+  "optionalHint": "Optional",
   "todayLabel": "today",
   "statsTab": "Stats",
+  "seeTheStats": "See the stats",
+  "shareYourStory": "Share your story",
   "reportSignedInEmail": "If we need to reply, we'll write to {email}.",
   "@reportSignedInEmail": {
     "placeholders": {

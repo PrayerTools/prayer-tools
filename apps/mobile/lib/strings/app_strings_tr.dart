@@ -1333,13 +1333,62 @@ class AppStringsTr extends AppStrings {
   String get statsPrayingNow => 'Şu anda dua edenler';
 
   @override
+  String get storyTitle => 'Bir hikâye veya görüşünüzü paylaşın';
+
+  @override
+  String storyIntro(String site) {
+    return 'Tanrı bir duaya yanıt mı verdi, ya da paylaşmak istediğiniz bir şey mi oluyor? $site ekibine anlatın.';
+  }
+
+  @override
+  String get storyLabel => 'Hikâyeniz';
+
+  @override
+  String get storyPermissions => 'Hikâyeniz nasıl kullanılabilir?';
+
+  @override
+  String get storyMayPublish =>
+      'Bu hikâye bu kampanya tarafından yayımlanabilir';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools bu hikâyeyi kendi duyurularında kullanabilir';
+
+  @override
+  String get storyNameChoice => 'Paylaşılırsa';
+
+  @override
+  String get storyKeepAnonymous => 'Adım gizli kalsın';
+
+  @override
+  String get storyUseName => 'Adımı kullanın';
+
+  @override
+  String get storySend => 'Hikâyeyi gönder';
+
+  @override
+  String get storyDone => 'Hikâyenizi paylaştığınız için teşekkür ederiz!';
+
+  @override
+  String get signupFirstName => 'Adınız';
+
+  @override
   String get requiredQuestions => 'Lütfen zorunlu soruları yanıtlayın.';
+
+  @override
+  String get optionalHint => 'İsteğe bağlı';
 
   @override
   String get todayLabel => 'bugün';
 
   @override
   String get statsTab => 'İstatistikler';
+
+  @override
+  String get seeTheStats => 'İstatistikleri gör';
+
+  @override
+  String get shareYourStory => 'Hikâyeni paylaş';
 
   @override
   String reportSignedInEmail(String email) {

@@ -1334,13 +1334,61 @@ class AppStringsTe extends AppStrings {
   String get statsPrayingNow => 'ఇప్పుడు ప్రార్థిస్తున్నవారు';
 
   @override
+  String get storyTitle => 'సాక్ష్యం లేక అభిప్రాయం పంచుకోండి';
+
+  @override
+  String storyIntro(String site) {
+    return 'దేవుడు ప్రార్థనకు జవాబిచ్చాడా, లేక మీరు పంచుకోవాలనుకునేది ఏదైనా జరుగుతోందా? $site వెనుక ఉన్న బృందానికి చెప్పండి.';
+  }
+
+  @override
+  String get storyLabel => 'మీ సాక్ష్యం';
+
+  @override
+  String get storyPermissions => 'మీ సాక్ష్యాన్ని ఎలా ఉపయోగించవచ్చు?';
+
+  @override
+  String get storyMayPublish => 'ఈ క్యాంపెయిన్ ఈ సాక్ష్యాన్ని ప్రచురించవచ్చు';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools తన ప్రచురణలలో ఈ సాక్ష్యాన్ని ఉపయోగించవచ్చు';
+
+  @override
+  String get storyNameChoice => 'ఇది పంచుకోబడితే';
+
+  @override
+  String get storyKeepAnonymous => 'నా పేరు వెల్లడించవద్దు';
+
+  @override
+  String get storyUseName => 'నా పేరు ఉపయోగించండి';
+
+  @override
+  String get storySend => 'సాక్ష్యం పంపండి';
+
+  @override
+  String get storyDone => 'మీ సాక్ష్యాన్ని పంచుకున్నందుకు కృతజ్ఞతలు!';
+
+  @override
+  String get signupFirstName => 'మొదటి పేరు';
+
+  @override
   String get requiredQuestions => 'దయచేసి తప్పనిసరి ప్రశ్నలకు జవాబివ్వండి.';
+
+  @override
+  String get optionalHint => 'ఐచ్ఛికం';
 
   @override
   String get todayLabel => 'ఈరోజు';
 
   @override
   String get statsTab => 'గణాంకాలు';
+
+  @override
+  String get seeTheStats => 'గణాంకాలు చూడండి';
+
+  @override
+  String get shareYourStory => 'మీ కథను పంచుకోండి';
 
   @override
   String reportSignedInEmail(String email) {

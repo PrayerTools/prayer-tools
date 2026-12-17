@@ -315,4 +315,8 @@ class SampleAccountRepository implements AccountRepository {
   @override
   Future<void> report(String site, Map<String, dynamic> body) async =>
       _log('report of $site: ${body['reason']}');
+
+  @override
+  Future<void> sendStory(String site, Map<String, dynamic> body) async =>
+      _log('story for $site');
 }

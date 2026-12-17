@@ -2203,11 +2203,89 @@ abstract class AppStrings {
   /// **'Praying now'**
   String get statsPrayingNow;
 
+  /// No description provided for @storyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a story or feedback'**
+  String get storyTitle;
+
+  /// No description provided for @storyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Has God answered prayer, or is something happening you want to share? Tell the team behind {site}.'**
+  String storyIntro(String site);
+
+  /// No description provided for @storyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your story'**
+  String get storyLabel;
+
+  /// No description provided for @storyPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'How may your story be used?'**
+  String get storyPermissions;
+
+  /// No description provided for @storyMayPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'This story may be published by this campaign'**
+  String get storyMayPublish;
+
+  /// No description provided for @storyMayPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer.Tools may use this story in its communications'**
+  String get storyMayPlatform;
+
+  /// No description provided for @storyNameChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'If it is shared'**
+  String get storyNameChoice;
+
+  /// No description provided for @storyKeepAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep me anonymous'**
+  String get storyKeepAnonymous;
+
+  /// No description provided for @storyUseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my name'**
+  String get storyUseName;
+
+  /// No description provided for @storySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send story'**
+  String get storySend;
+
+  /// No description provided for @storyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for sharing your story!'**
+  String get storyDone;
+
+  /// No description provided for @signupFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get signupFirstName;
+
   /// No description provided for @requiredQuestions.
   ///
   /// In en, this message translates to:
   /// **'Please answer the required questions.'**
   String get requiredQuestions;
+
+  /// No description provided for @optionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optionalHint;
 
   /// No description provided for @todayLabel.
   ///
@@ -2220,6 +2298,18 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Stats'**
   String get statsTab;
+
+  /// No description provided for @seeTheStats.
+  ///
+  /// In en, this message translates to:
+  /// **'See the stats'**
+  String get seeTheStats;
+
+  /// No description provided for @shareYourStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your story'**
+  String get shareYourStory;
 
   /// No description provided for @reportSignedInEmail.
   ///

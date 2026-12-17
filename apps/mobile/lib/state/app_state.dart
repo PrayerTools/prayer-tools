@@ -320,6 +320,13 @@ class AppState {
     });
   }
 
+  /// Sends the champion of [site] a story, at once. Throws an
+  /// [ApiException] when it can't be sent.
+  Future<void> sendStory(String site, Map<String, dynamic> body) async {
+    await identity.ensureRegistered();
+    await account.sendStory(site, {...body, 'language': language.code.value});
+  }
+
   /// Onboarding just ended: register and send what was queued during it.
   Future<void> onboardingEnded() => outbox.flush();
 

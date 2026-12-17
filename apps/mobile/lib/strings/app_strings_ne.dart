@@ -1335,13 +1335,61 @@ class AppStringsNe extends AppStrings {
   String get statsPrayingNow => 'अहिले प्रार्थना गर्दै';
 
   @override
+  String get storyTitle => 'कथा वा प्रतिक्रिया साझा गर्नुहोस्';
+
+  @override
+  String storyIntro(String site) {
+    return 'के परमेश्वरले प्रार्थनाको जवाफ दिनुभएको छ, वा तपाईं साझा गर्न चाहनुहुने केही भइरहेको छ? $site चलाउने टोलीलाई बताउनुहोस्।';
+  }
+
+  @override
+  String get storyLabel => 'तपाईंको कथा';
+
+  @override
+  String get storyPermissions => 'तपाईंको कथा कसरी प्रयोग गर्न सकिन्छ?';
+
+  @override
+  String get storyMayPublish => 'यो अभियानले यो कथा प्रकाशित गर्न सक्छ';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools ले यो कथा आफ्ना सञ्चार सामग्रीमा प्रयोग गर्न सक्छ';
+
+  @override
+  String get storyNameChoice => 'साझा गरिएमा';
+
+  @override
+  String get storyKeepAnonymous => 'मेरो नाम गोप्य राख्नुहोस्';
+
+  @override
+  String get storyUseName => 'मेरो नाम प्रयोग गर्नुहोस्';
+
+  @override
+  String get storySend => 'कथा पठाउनुहोस्';
+
+  @override
+  String get storyDone => 'आफ्नो कथा साझा गर्नुभएकोमा धन्यवाद!';
+
+  @override
+  String get signupFirstName => 'पहिलो नाम';
+
+  @override
   String get requiredQuestions => 'कृपया अनिवार्य प्रश्नहरूको जवाफ दिनुहोस्।';
+
+  @override
+  String get optionalHint => 'ऐच्छिक';
 
   @override
   String get todayLabel => 'आज';
 
   @override
   String get statsTab => 'तथ्याङ्क';
+
+  @override
+  String get seeTheStats => 'तथ्याङ्क हेर्नुहोस्';
+
+  @override
+  String get shareYourStory => 'आफ्नो कथा साझा गर्नुहोस्';
 
   @override
   String reportSignedInEmail(String email) {

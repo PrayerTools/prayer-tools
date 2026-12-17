@@ -1343,14 +1343,62 @@ class AppStringsRu extends AppStrings {
   String get statsPrayingNow => 'Молятся сейчас';
 
   @override
+  String get storyTitle => 'Поделиться историей или отзывом';
+
+  @override
+  String storyIntro(String site) {
+    return 'Бог ответил на молитву, или происходит что-то, чем вы хотите поделиться? Расскажите команде $site.';
+  }
+
+  @override
+  String get storyLabel => 'Ваша история';
+
+  @override
+  String get storyPermissions => 'Как можно использовать вашу историю?';
+
+  @override
+  String get storyMayPublish => 'Эта кампания может опубликовать историю';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools может использовать эту историю в своих материалах';
+
+  @override
+  String get storyNameChoice => 'Если историей поделятся';
+
+  @override
+  String get storyKeepAnonymous => 'Не указывать моё имя';
+
+  @override
+  String get storyUseName => 'Указать моё имя';
+
+  @override
+  String get storySend => 'Отправить историю';
+
+  @override
+  String get storyDone => 'Спасибо, что поделились своей историей!';
+
+  @override
+  String get signupFirstName => 'Имя';
+
+  @override
   String get requiredQuestions =>
       'Пожалуйста, ответьте на обязательные вопросы.';
+
+  @override
+  String get optionalHint => 'Необязательно';
 
   @override
   String get todayLabel => 'сегодня';
 
   @override
   String get statsTab => 'Статистика';
+
+  @override
+  String get seeTheStats => 'Посмотреть статистику';
+
+  @override
+  String get shareYourStory => 'Поделитесь своей историей';
 
   @override
   String reportSignedInEmail(String email) {

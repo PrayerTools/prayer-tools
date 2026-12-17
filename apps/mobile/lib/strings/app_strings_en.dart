@@ -1328,13 +1328,61 @@ class AppStringsEn extends AppStrings {
   String get statsPrayingNow => 'Praying now';
 
   @override
+  String get storyTitle => 'Share a story or feedback';
+
+  @override
+  String storyIntro(String site) {
+    return 'Has God answered prayer, or is something happening you want to share? Tell the team behind $site.';
+  }
+
+  @override
+  String get storyLabel => 'Your story';
+
+  @override
+  String get storyPermissions => 'How may your story be used?';
+
+  @override
+  String get storyMayPublish => 'This story may be published by this campaign';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools may use this story in its communications';
+
+  @override
+  String get storyNameChoice => 'If it is shared';
+
+  @override
+  String get storyKeepAnonymous => 'Keep me anonymous';
+
+  @override
+  String get storyUseName => 'Use my name';
+
+  @override
+  String get storySend => 'Send story';
+
+  @override
+  String get storyDone => 'Thank you for sharing your story!';
+
+  @override
+  String get signupFirstName => 'First name';
+
+  @override
   String get requiredQuestions => 'Please answer the required questions.';
+
+  @override
+  String get optionalHint => 'Optional';
 
   @override
   String get todayLabel => 'today';
 
   @override
   String get statsTab => 'Stats';
+
+  @override
+  String get seeTheStats => 'See the stats';
+
+  @override
+  String get shareYourStory => 'Share your story';
 
   @override
   String reportSignedInEmail(String email) {

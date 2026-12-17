@@ -1284,13 +1284,60 @@ class AppStringsZh extends AppStrings {
   String get statsPrayingNow => '正在祷告';
 
   @override
+  String get storyTitle => '分享见证或反馈';
+
+  @override
+  String storyIntro(String site) {
+    return '神应允了您的祷告，或者有什么事想分享？请告诉 $site 背后的团队。';
+  }
+
+  @override
+  String get storyLabel => '您的见证';
+
+  @override
+  String get storyPermissions => '您的见证可以怎样使用？';
+
+  @override
+  String get storyMayPublish => '本活动可以发布这个见证';
+
+  @override
+  String get storyMayPlatform => 'Prayer.Tools 可以在宣传中使用这个见证';
+
+  @override
+  String get storyNameChoice => '如果分享出去';
+
+  @override
+  String get storyKeepAnonymous => '请匿名';
+
+  @override
+  String get storyUseName => '使用我的名字';
+
+  @override
+  String get storySend => '发送见证';
+
+  @override
+  String get storyDone => '感谢您分享见证！';
+
+  @override
+  String get signupFirstName => '名字';
+
+  @override
   String get requiredQuestions => '请回答必填问题。';
+
+  @override
+  String get optionalHint => '选填';
 
   @override
   String get todayLabel => '今天';
 
   @override
   String get statsTab => '统计';
+
+  @override
+  String get seeTheStats => '查看统计';
+
+  @override
+  String get shareYourStory => '分享你的故事';
 
   @override
   String reportSignedInEmail(String email) {
@@ -2588,13 +2635,60 @@ class AppStringsZhHant extends AppStringsZh {
   String get statsPrayingNow => '正在禱告';
 
   @override
+  String get storyTitle => '分享見證或回饋';
+
+  @override
+  String storyIntro(String site) {
+    return '神回應了禱告，或有什麼事想分享嗎？請告訴 $site 背後的團隊。';
+  }
+
+  @override
+  String get storyLabel => '您的見證';
+
+  @override
+  String get storyPermissions => '您的見證可以如何使用？';
+
+  @override
+  String get storyMayPublish => '此禱告活動可以公開這篇見證';
+
+  @override
+  String get storyMayPlatform => 'Prayer.Tools 可以在其對外分享中使用這篇見證';
+
+  @override
+  String get storyNameChoice => '如果分享出去';
+
+  @override
+  String get storyKeepAnonymous => '請匿名';
+
+  @override
+  String get storyUseName => '使用我的名字';
+
+  @override
+  String get storySend => '送出見證';
+
+  @override
+  String get storyDone => '感謝您分享見證！';
+
+  @override
+  String get signupFirstName => '名字';
+
+  @override
   String get requiredQuestions => '請回答必填問題。';
+
+  @override
+  String get optionalHint => '選填';
 
   @override
   String get todayLabel => '今天';
 
   @override
   String get statsTab => '統計';
+
+  @override
+  String get seeTheStats => '查看統計';
+
+  @override
+  String get shareYourStory => '分享你的故事';
 
   @override
   String reportSignedInEmail(String email) {

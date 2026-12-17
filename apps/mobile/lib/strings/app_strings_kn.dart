@@ -1335,13 +1335,61 @@ class AppStringsKn extends AppStrings {
   String get statsPrayingNow => 'ಈಗ ಪ್ರಾರ್ಥಿಸುತ್ತಿರುವವರು';
 
   @override
+  String get storyTitle => 'ಸಾಕ್ಷಿ ಅಥವಾ ಅಭಿಪ್ರಾಯವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String storyIntro(String site) {
+    return 'ದೇವರು ಪ್ರಾರ್ಥನೆಗೆ ಉತ್ತರ ನೀಡಿದ್ದಾರೆಯೇ, ಅಥವಾ ನೀವು ಹಂಚಿಕೊಳ್ಳಲು ಬಯಸುವ ಏನಾದರೂ ನಡೆಯುತ್ತಿದೆಯೇ? $site ತಂಡಕ್ಕೆ ತಿಳಿಸಿ.';
+  }
+
+  @override
+  String get storyLabel => 'ನಿಮ್ಮ ಸಾಕ್ಷಿ';
+
+  @override
+  String get storyPermissions => 'ನಿಮ್ಮ ಸಾಕ್ಷಿಯನ್ನು ಹೇಗೆ ಬಳಸಬಹುದು?';
+
+  @override
+  String get storyMayPublish => 'ಈ ಅಭಿಯಾನವು ಈ ಸಾಕ್ಷಿಯನ್ನು ಪ್ರಕಟಿಸಬಹುದು';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools ತನ್ನ ಸಂವಹನಗಳಲ್ಲಿ ಈ ಸಾಕ್ಷಿಯನ್ನು ಬಳಸಬಹುದು';
+
+  @override
+  String get storyNameChoice => 'ಇದನ್ನು ಹಂಚಿಕೊಂಡರೆ';
+
+  @override
+  String get storyKeepAnonymous => 'ನನ್ನ ಹೆಸರನ್ನು ಗೌಪ್ಯವಾಗಿಡಿ';
+
+  @override
+  String get storyUseName => 'ನನ್ನ ಹೆಸರನ್ನು ಬಳಸಿ';
+
+  @override
+  String get storySend => 'ಸಾಕ್ಷಿ ಕಳುಹಿಸಿ';
+
+  @override
+  String get storyDone => 'ನಿಮ್ಮ ಸಾಕ್ಷಿಯನ್ನು ಹಂಚಿಕೊಂಡಿದ್ದಕ್ಕಾಗಿ ಕೃತಜ್ಞತೆಗಳು!';
+
+  @override
+  String get signupFirstName => 'ಮೊದಲ ಹೆಸರು';
+
+  @override
   String get requiredQuestions => 'ದಯವಿಟ್ಟು ಅಗತ್ಯವಿರುವ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ.';
+
+  @override
+  String get optionalHint => 'ಐಚ್ಛಿಕ';
 
   @override
   String get todayLabel => 'ಇಂದು';
 
   @override
   String get statsTab => 'ಅಂಕಿಅಂಶಗಳು';
+
+  @override
+  String get seeTheStats => 'ಅಂಕಿಅಂಶಗಳನ್ನು ನೋಡಿ';
+
+  @override
+  String get shareYourStory => 'ನಿಮ್ಮ ಕಥೆಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ';
 
   @override
   String reportSignedInEmail(String email) {

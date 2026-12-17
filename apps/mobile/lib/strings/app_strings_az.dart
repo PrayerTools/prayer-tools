@@ -1337,14 +1337,62 @@ class AppStringsAz extends AppStrings {
   String get statsPrayingNow => 'Hazırda dua edənlər';
 
   @override
+  String get storyTitle => 'Şahidlik və ya rəy bölüşün';
+
+  @override
+  String storyIntro(String site) {
+    return 'Allah duaya cavab verib, yoxsa bölüşmək istədiyiniz nəsə baş verir? Bunu $site komandasına danışın.';
+  }
+
+  @override
+  String get storyLabel => 'Şahidliyiniz';
+
+  @override
+  String get storyPermissions => 'Şahidliyinizdən necə istifadə oluna bilər?';
+
+  @override
+  String get storyMayPublish => 'Bu kampaniya bu şahidliyi dərc edə bilər';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools bu şahidlikdən öz materiallarında istifadə edə bilər';
+
+  @override
+  String get storyNameChoice => 'Paylaşılarsa';
+
+  @override
+  String get storyKeepAnonymous => 'Adım gizli qalsın';
+
+  @override
+  String get storyUseName => 'Adımı göstərin';
+
+  @override
+  String get storySend => 'Şahidliyi göndərin';
+
+  @override
+  String get storyDone => 'Şahidliyinizi bölüşdüyünüz üçün təşəkkür edirik!';
+
+  @override
+  String get signupFirstName => 'Ad';
+
+  @override
   String get requiredQuestions =>
       'Zəhmət olmasa, məcburi suallara cavab verin.';
+
+  @override
+  String get optionalHint => 'İstəyə bağlı';
 
   @override
   String get todayLabel => 'bu gün';
 
   @override
   String get statsTab => 'Statistika';
+
+  @override
+  String get seeTheStats => 'Statistikaya bax';
+
+  @override
+  String get shareYourStory => 'Hekayəni paylaş';
 
   @override
   String reportSignedInEmail(String email) {

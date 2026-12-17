@@ -929,6 +929,44 @@
         }
       }
     },
+    "/v1/sites/{slug}/story": {
+      "post": {
+        "tags": ["Sites"],
+        "operationId": "sendStory",
+        "summary": "Share a story",
+        "description": "Sends a story to the site's inbox with how it may be used. At most 5 an hour per device.",
+        "security": [{ "device": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "story"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "name": { "type": "string" },
+                  "story": { "type": "string", "maxLength": 20000 },
+                  "campaign": { "type": "string", "description": "The campaign's id." },
+                  "language": { "type": "string" },
+                  "may_publish": { "type": "boolean" },
+                  "may_platform": { "type": "boolean" },
+                  "use_name": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/sites/{slug}/leave": {
       "post": {
         "tags": ["Subscriptions"],

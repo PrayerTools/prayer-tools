@@ -1348,13 +1348,61 @@ class AppStringsAr extends AppStrings {
   String get statsPrayingNow => 'يصلّون الآن';
 
   @override
+  String get storyTitle => 'شارك قصة أو ملاحظاتك';
+
+  @override
+  String storyIntro(String site) {
+    return 'هل استجاب الله لصلاة، أو يحدث أمر ما تودّ مشاركته؟ أخبر فريق $site.';
+  }
+
+  @override
+  String get storyLabel => 'شهادتك';
+
+  @override
+  String get storyPermissions => 'كيف يمكن استخدام شهادتك؟';
+
+  @override
+  String get storyMayPublish => 'يمكن لهذه الحملة نشر هذه الشهادة';
+
+  @override
+  String get storyMayPlatform =>
+      'يمكن لـ Prayer.Tools استخدام هذه الشهادة في منشوراتها';
+
+  @override
+  String get storyNameChoice => 'في حال مشاركتها';
+
+  @override
+  String get storyKeepAnonymous => 'أبقِ هويتي مجهولة';
+
+  @override
+  String get storyUseName => 'استخدم اسمي';
+
+  @override
+  String get storySend => 'إرسال الشهادة';
+
+  @override
+  String get storyDone => 'شكرًا لك على مشاركة شهادتك!';
+
+  @override
+  String get signupFirstName => 'الاسم الأول';
+
+  @override
   String get requiredQuestions => 'يُرجى الإجابة عن الأسئلة المطلوبة.';
+
+  @override
+  String get optionalHint => 'اختياري';
 
   @override
   String get todayLabel => 'اليوم';
 
   @override
   String get statsTab => 'الإحصاءات';
+
+  @override
+  String get seeTheStats => 'عرض الإحصاءات';
+
+  @override
+  String get shareYourStory => 'شارك قصتك';
 
   @override
   String reportSignedInEmail(String email) {

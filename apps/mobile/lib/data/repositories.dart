@@ -151,4 +151,7 @@ abstract interface class AccountRepository {
   /// site is inappropriate. `reason` is at most 60 characters; `email` is
   /// where they may reply, which a signed-in account's address stands in for.
   Future<void> report(String site, Map<String, dynamic> body);
+
+  /// `POST /v1/sites/<site>/story`: a story for the champion.
+  Future<void> sendStory(String site, Map<String, dynamic> body);
 }

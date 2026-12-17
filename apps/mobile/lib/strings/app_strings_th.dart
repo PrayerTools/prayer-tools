@@ -1321,13 +1321,61 @@ class AppStringsTh extends AppStrings {
   String get statsPrayingNow => 'กำลังอธิษฐานอยู่ตอนนี้';
 
   @override
+  String get storyTitle => 'แบ่งปันเรื่องราวหรือความคิดเห็น';
+
+  @override
+  String storyIntro(String site) {
+    return 'พระเจ้าทรงตอบคำอธิษฐาน หรือมีสิ่งใดเกิดขึ้นที่คุณอยากแบ่งปันไหม? เล่าให้ทีมงานของ $site ฟัง';
+  }
+
+  @override
+  String get storyLabel => 'เรื่องราวของคุณ';
+
+  @override
+  String get storyPermissions => 'เรื่องราวของคุณนำไปใช้ได้อย่างไรบ้าง?';
+
+  @override
+  String get storyMayPublish => 'แคมเปญนี้เผยแพร่เรื่องราวนี้ได้';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools นำเรื่องราวนี้ไปใช้ในการสื่อสารได้';
+
+  @override
+  String get storyNameChoice => 'หากมีการแบ่งปัน';
+
+  @override
+  String get storyKeepAnonymous => 'ไม่ระบุชื่อของฉัน';
+
+  @override
+  String get storyUseName => 'ใช้ชื่อของฉัน';
+
+  @override
+  String get storySend => 'ส่งเรื่องราว';
+
+  @override
+  String get storyDone => 'ขอบคุณที่แบ่งปันเรื่องราวของคุณ!';
+
+  @override
+  String get signupFirstName => 'ชื่อ';
+
+  @override
   String get requiredQuestions => 'กรุณาตอบคำถามที่จำเป็น';
+
+  @override
+  String get optionalHint => 'ไม่บังคับ';
 
   @override
   String get todayLabel => 'วันนี้';
 
   @override
   String get statsTab => 'สถิติ';
+
+  @override
+  String get seeTheStats => 'ดูสถิติ';
+
+  @override
+  String get shareYourStory => 'แบ่งปันเรื่องราวของคุณ';
 
   @override
   String reportSignedInEmail(String email) {

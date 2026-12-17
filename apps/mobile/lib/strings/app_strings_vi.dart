@@ -1332,13 +1332,62 @@ class AppStringsVi extends AppStrings {
   String get statsPrayingNow => 'Đang cầu nguyện';
 
   @override
+  String get storyTitle => 'Chia sẻ câu chuyện hoặc góp ý';
+
+  @override
+  String storyIntro(String site) {
+    return 'Chúa đã nhậm lời cầu nguyện, hay có điều gì đang xảy ra mà bạn muốn chia sẻ? Hãy kể cho đội ngũ phụ trách $site.';
+  }
+
+  @override
+  String get storyLabel => 'Câu chuyện của bạn';
+
+  @override
+  String get storyPermissions =>
+      'Câu chuyện của bạn có thể được dùng như thế nào?';
+
+  @override
+  String get storyMayPublish => 'Chiến dịch này có thể đăng câu chuyện này';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools có thể dùng câu chuyện này trong truyền thông của mình';
+
+  @override
+  String get storyNameChoice => 'Nếu được chia sẻ';
+
+  @override
+  String get storyKeepAnonymous => 'Giữ ẩn danh';
+
+  @override
+  String get storyUseName => 'Dùng tên của tôi';
+
+  @override
+  String get storySend => 'Gửi câu chuyện';
+
+  @override
+  String get storyDone => 'Cảm ơn bạn đã chia sẻ câu chuyện!';
+
+  @override
+  String get signupFirstName => 'Tên';
+
+  @override
   String get requiredQuestions => 'Vui lòng trả lời các câu hỏi bắt buộc.';
+
+  @override
+  String get optionalHint => 'Không bắt buộc';
 
   @override
   String get todayLabel => 'hôm nay';
 
   @override
   String get statsTab => 'Thống kê';
+
+  @override
+  String get seeTheStats => 'Xem thống kê';
+
+  @override
+  String get shareYourStory => 'Chia sẻ câu chuyện của bạn';
 
   @override
   String reportSignedInEmail(String email) {

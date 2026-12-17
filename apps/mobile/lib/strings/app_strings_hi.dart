@@ -1332,13 +1332,61 @@ class AppStringsHi extends AppStrings {
   String get statsPrayingNow => 'अभी प्रार्थना कर रहे हैं';
 
   @override
+  String get storyTitle => 'कोई कहानी या प्रतिक्रिया साझा करें';
+
+  @override
+  String storyIntro(String site) {
+    return 'क्या परमेश्वर ने प्रार्थना का उत्तर दिया है, या कुछ ऐसा हो रहा है जो आप बताना चाहते हैं? $site की टीम को बताएँ।';
+  }
+
+  @override
+  String get storyLabel => 'आपकी कहानी';
+
+  @override
+  String get storyPermissions => 'आपकी कहानी का उपयोग कैसे किया जा सकता है?';
+
+  @override
+  String get storyMayPublish => 'यह अभियान इस कहानी को प्रकाशित कर सकता है';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools इस कहानी का उपयोग अपने संचार में कर सकता है';
+
+  @override
+  String get storyNameChoice => 'यदि इसे साझा किया जाए';
+
+  @override
+  String get storyKeepAnonymous => 'मेरा नाम गुप्त रखें';
+
+  @override
+  String get storyUseName => 'मेरा नाम उपयोग करें';
+
+  @override
+  String get storySend => 'कहानी भेजें';
+
+  @override
+  String get storyDone => 'अपनी कहानी साझा करने के लिए धन्यवाद!';
+
+  @override
+  String get signupFirstName => 'पहला नाम';
+
+  @override
   String get requiredQuestions => 'कृपया आवश्यक प्रश्नों के उत्तर दें।';
+
+  @override
+  String get optionalHint => 'वैकल्पिक';
 
   @override
   String get todayLabel => 'आज';
 
   @override
   String get statsTab => 'आँकड़े';
+
+  @override
+  String get seeTheStats => 'आँकड़े देखें';
+
+  @override
+  String get shareYourStory => 'अपनी कहानी साझा करें';
 
   @override
   String reportSignedInEmail(String email) {

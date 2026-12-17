@@ -362,4 +362,8 @@ class ApiAccountRepository implements AccountRepository {
   @override
   Future<void> report(String site, Map<String, dynamic> body) =>
       _post('/v1/sites/$site/report', body);
+
+  @override
+  Future<void> sendStory(String site, Map<String, dynamic> body) =>
+      _post('/v1/sites/$site/story', body);
 }
