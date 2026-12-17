@@ -53,7 +53,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 ## Site address
 
-- Site settings → General shows the site address with a Change button for owners; it opens a modal with the live availability check from the new-site form. Once anyone has confirmed a signup (not since deleted) or confirmed a request to hear when the campaign runs again, the modal says how many and the address can't change, since emails link to it. The availability check treats the site's own sending address as free. A tester looked in Settings for a way to rename the site's link and didn't find one.
+- Site settings → General shows the site address with a Change button for owners; it opens a modal with the live availability check from the new-site form. Once anyone has signed up or asked to hear when the campaign runs again, confirmed or not, the modal says how many and the address can't change, since emails link to it. The availability check treats the site's own sending address as free. A tester looked in Settings for a way to rename the site's link and didn't find one.
 
 ## Colours
 
@@ -63,7 +63,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
-- 2026-12-17: The site address lock counts confirmed signups not since deleted and confirmed notify-me requests, so a champion's unconfirmed or deleted test signup doesn't lock it; the change-address modal's availability check treats the site's own sending address as free.
+- 2026-12-17: The site address locks on any signup or notify-me request, confirmed or not; the change-address modal's availability check treats the site's own sending address as free.
 - 2026-12-17: Owners change the site address from Site settings → General (Change, modal with the availability check), only until someone signs up; old links aren't redirected.
 - 2026-12-11: Email settings move to a Settings tab on the Email page with a live preview; site email headers default to the logo beside the name, with a layout, header name, logo and footer to choose; the colour stays the site's.
 - 2026-12-11: Draft sites can be deleted from their card on Your sites (owners, ⋯ menu, confirm dialog).

@@ -93,20 +93,13 @@ export async function ptSlugCheck(slug: string, exceptOrgId: string | null = nul
   return { slug, available: false, reason: 'taken' }
 }
 
-// People the site has emailed links to its address: confirmed signups not since deleted, and
-// confirmed "notify me when it runs again" requests. While there are any, the address can't change.
+// People the site has emailed links to its address: every signup and every "notify me when it
+// runs again" request, confirmed or not. While there are any, the address can't change.
 export async function ptAddressLock(tx: Transaction<Database>): Promise<{ signups: number, notifyRequests: number }> {
   const t = ptTx(tx)
   const [s, n] = await Promise.all([
-    t.selectFrom('pt_subscription')
-      .where('anonymized_at', 'is', null)
-      .where(eb => eb.or([eb('verified_at', 'is not', null), eb('delivery', '=', 'app')]))
-      .select(eb => eb.fn.countAll<string>().as('n'))
-      .executeTakeFirst(),
-    t.selectFrom('pt_notify_request')
-      .where('confirmed_at', 'is not', null)
-      .select(eb => eb.fn.countAll<string>().as('n'))
-      .executeTakeFirst()
+    t.selectFrom('pt_subscription').select(eb => eb.fn.countAll<string>().as('n')).executeTakeFirst(),
+    t.selectFrom('pt_notify_request').select(eb => eb.fn.countAll<string>().as('n')).executeTakeFirst()
   ])
   return { signups: Number(s?.n ?? 0), notifyRequests: Number(n?.n ?? 0) }
 }
