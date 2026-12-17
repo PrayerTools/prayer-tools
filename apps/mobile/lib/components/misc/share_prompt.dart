@@ -16,20 +16,22 @@ const _promptedKey = 'share_prompted';
 
 /// After an Amen: on the campaign's 3rd and 7th on this phone, asks the
 /// person to invite others to pray for it, unless the site has share
-/// prompts turned off. Each is asked at most once per campaign.
-Future<void> maybePromptShare(BuildContext context, String campaignKey) async {
+/// prompts turned off. Each is asked at most once per campaign. Returns
+/// whether it asked.
+Future<bool> maybePromptShare(BuildContext context, String campaignKey) async {
   final campaign = knownCampaign(campaignKey);
-  if (campaign == null || !campaign.sharePrompts) return;
+  if (campaign == null || !campaign.sharePrompts) return false;
   final count = await app.prayer.amenCount(campaignKey);
   final due = _milestones.lastWhere((m) => count >= m, orElse: () => 0);
-  if (due == 0) return;
+  if (due == 0) return false;
   final prefs = SharedPreferencesAsync();
   final prompted = (await prefs.getStringList(_promptedKey))?.toSet() ?? {};
   final key = '$campaignKey#$due';
-  if (prompted.contains(key)) return;
+  if (prompted.contains(key)) return false;
   await prefs.setStringList(_promptedKey, [...prompted, key]);
-  if (!context.mounted) return;
+  if (!context.mounted) return false;
   await showSharePrompt(context, slug: campaignKey, name: campaign.name);
+  return true;
 }
 
 /// Asks the person to invite others to pray for [name], and opens the

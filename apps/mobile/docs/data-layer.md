@@ -52,6 +52,7 @@ Started 2026-12-07. Paths are relative to the repo root.
 | D36 | A campaign's section titles, button labels and share message come from the server (`text` on its pages): the champion's wording, else the website's. The app's own strings stand in when there are none, and cover only its own screens. Reminders keep the app's text. | One place for a site's translations. Decided 2026-12-11 and 2026-12-17. |
 | D37 | 24/7 campaigns sign up with the website's slot picker. "Daily" makes one daily prayer time; chosen dates make one `dates` prayer time. Its dates can be removed but not edited. Coverage is never read from the stored copy, so the picker needs a connection. | Others are choosing slots too. Built 2026-12-17. |
 | D38 | "Add to calendar" opens the phone's own new-event screen, filled in (`lib/services/device_calendar.dart`). The app never writes to the calendar, so a later change doesn't update the event, and it sets no alert. | No calendar permission, and the person decides on alerts. Ruled out: events the app keeps in step. |
+| D39 | An app store review is asked for once, after the 10th Amen in all or when a campaign ends, whichever is first. | A campaign can be shorter than 10 prayers. |
 
 ## Sync assumptions
 

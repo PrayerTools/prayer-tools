@@ -16,6 +16,7 @@ import '../models/campaign_detail.dart';
 import '../services/campaign_renewal.dart';
 import '../services/campaign_subscription_flow.dart';
 import '../services/campaigns_service.dart';
+import '../services/review_prompt.dart';
 import '../state/app_state.dart';
 import '../state/past_campaigns.dart';
 import '../state/subscribed_campaigns.dart';
@@ -304,6 +305,7 @@ class _CelebrateEndedCampaignsState extends State<CelebrateEndedCampaigns> {
     _showing = true;
     if (next != null) {
       await showCampaignCelebration(context, next);
+      await maybeAskForReview(campaignEnded: true);
     } else if (renew != null) {
       await showRenewCampaign(context, renew);
     }

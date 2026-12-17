@@ -5,6 +5,7 @@ import 'package:mobile_prayer_tools/components/misc/triangle_icon.dart';
 import 'package:mobile_prayer_tools/theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../services/review_prompt.dart';
 import '../../services/locale_controller.dart';
 
 import 'package:flutter/semantics.dart';
@@ -624,7 +625,10 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     if (!mounted) return;
     await showPrayerThankYouModal(context, verse: verse);
     if (!mounted) return;
-    await maybePromptShare(context, widget.slug);
+    // One question at a time: a review can wait for the next Amen.
+    if (!await maybePromptShare(context, widget.slug)) {
+      await maybeAskForReview();
+    }
   }
 
   @override

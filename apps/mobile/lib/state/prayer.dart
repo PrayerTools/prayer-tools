@@ -202,6 +202,9 @@ class PrayerArea {
           .map((r) => r.read(_db.prayerRecords.id.count()) ?? 0)
           .getSingle();
 
+  /// How many prayers are on record on this phone, in every campaign.
+  Future<int> totalAmens() => _db.prayerRecords.count().getSingle();
+
   Future<void> _refreshPrayedToday() async {
     final start = dateOnly(_clock());
     final today = DateTime(start.year, start.month, start.day);
