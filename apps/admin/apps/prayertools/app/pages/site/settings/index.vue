@@ -305,7 +305,7 @@ watch(tab, (t) => {
             </UFormField>
             <UFormField>
               <template #label>
-                Site address <InfoTip text="Where people find your site. Change it only before anyone signs up: emails already sent link to the current address." />
+                Site address <InfoTip text="Where people find your site. It can change only until someone signs up, because emails link to it." />
               </template>
               <div class="flex items-center gap-3 flex-wrap">
                 <span class="font-mono text-sm">{{ site.subdomainUrl.replace(/^https?:\/\//, '') }}</span>

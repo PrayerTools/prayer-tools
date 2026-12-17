@@ -15,7 +15,7 @@ import { PREVIEW_COOKIE, previewCookieMatches, setPreviewCookie } from '../utils
 import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, restartPost, unsubscribePost, verifyLink } from '../utils/actions'
 import { isLegacyPath } from '../utils/legacy-paths'
 import { isHealthPath } from '../lib/health'
-import { formerSlugOrg, siteAliasTarget } from '../utils/site-alias'
+import { siteAliasTarget } from '../utils/site-alias'
 import { editorAccess } from '../utils/editor'
 import { setFrameHeaders } from '../utils/framing'
 import { claimHandoff, confirmEmailChange, confirmSocialSignIn, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
@@ -77,7 +77,6 @@ export default defineEventHandler(async (event) => {
     if (!segs.length) return sendRedirect(event, marketingUrl(), 302)
     const slug = segs[0]!.toLowerCase()
     const org = await useDb().selectFrom('orgs').select(['id', 'slug', 'suspended_at']).where('slug', '=', slug).executeTakeFirst()
-      ?? await formerSlugOrg(slug)
     if (!org || org.suspended_at) return notFound(event)
     const target = await withOrg(useDb(), org.id, async (tx) => {
       const site = await tx.selectFrom('pt_site').select('status').executeTakeFirst()
@@ -129,13 +128,12 @@ export default defineEventHandler(async (event) => {
 
   // Site subdomains and custom domains.
   const resolved = await resolveSiteCached(host)
-  // A site's former hostname redirects to the same path on its address. A
-  // former subdomain can become the address again, so its redirect is temporary.
-  if (!resolved) {
-    const target = await siteAliasTarget(kind.kind === 'custom' ? kind.hostname : host)
+  // A site's former hostname redirects to the same path on its address.
+  if (!resolved && kind.kind === 'custom') {
+    const target = await siteAliasTarget(kind.hostname)
     if (target) {
-      setCache(event, kind.kind === 'custom' ? 'public, max-age=3600, s-maxage=3600' : 'public, max-age=300, s-maxage=300')
-      return sendRedirect(event, `${target}${event.path}`, kind.kind === 'custom' ? 301 : 302)
+      setCache(event, 'public, max-age=3600, s-maxage=3600')
+      return sendRedirect(event, `${target}${event.path}`, 301)
     }
   }
   if (!resolved || resolved.suspended) return notFound(event)

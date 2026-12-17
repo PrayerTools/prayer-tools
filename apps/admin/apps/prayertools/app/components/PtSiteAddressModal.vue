@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Changes the site's address ({slug}.<base host>). Warns that links in emails
-// already sent use the old address; once people have signed up it asks for a tick first.
+// Changes the site's address ({slug}.<base host>), only while no one has signed up:
+// emails link to the address and old links aren't redirected.
 import { slugError as localSlugError } from '@prayertools/shared/config'
 
 const props = defineProps<{ slug: string }>()
@@ -11,11 +11,9 @@ const toast = usePtToast()
 const value = ref('')
 const saving = ref(false)
 const signups = ref<number | null>(null)
-const understood = ref(false)
 watch(open, async (o) => {
   if (!o) return
   value.value = props.slug
-  understood.value = false
   signups.value = null
   const res = await $fetch<{ signups: number }>('/api/pt/site/slug').catch(() => null)
   signups.value = res?.signups ?? null
@@ -47,8 +45,8 @@ const message = computed(() => {
   if (c.reason === 'blocked') return 'Please choose another address.'
   return 'Use 3–40 lowercase letters, digits and single hyphens.'
 })
-const hasSignups = computed(() => signups.value === null || signups.value > 0)
-const ok = computed(() => !!check.value?.available && check.value.slug === wanted.value && (!hasSignups.value || understood.value))
+const locked = computed(() => !!signups.value)
+const ok = computed(() => signups.value === 0 && !!check.value?.available && check.value.slug === wanted.value)
 
 async function save() {
   if (!ok.value) return
@@ -76,11 +74,12 @@ async function save() {
         @submit.prevent="save"
       >
         <UAlert
+          v-if="locked"
           color="warning"
           variant="subtle"
-          icon="i-lucide-triangle-alert"
-          :title="signups ? `${signups.toLocaleString()} ${signups === 1 ? 'person has' : 'people have'} signed up` : 'Only change it before anyone signs up'"
-          :description="`Emails already sent link to ${slug}.${meta?.siteBaseHost ?? ''}, and those links may stop working. Change the address only if no one has signed up yet.`"
+          icon="i-lucide-lock"
+          :title="`${signups!.toLocaleString()} ${signups === 1 ? 'person has' : 'people have'} signed up`"
+          :description="`The address can't change once people have signed up: their emails link to ${slug}.${meta?.siteBaseHost ?? ''}.`"
         />
         <UFormField :error="message">
           <template #label>
@@ -91,29 +90,26 @@ async function save() {
             v-model="value"
             class="w-full"
             autofocus
+            :disabled="locked"
           >
             <template #trailing>
               <span class="text-xs text-(--ui-text-muted)">.{{ meta?.siteBaseHost }}</span>
             </template>
           </UInput>
         </UFormField>
-        <UCheckbox
-          v-if="hasSignups"
-          v-model="understood"
-          label="I understand that links in emails already sent may stop working"
-        />
       </form>
     </template>
     <template #footer>
       <div class="flex justify-end gap-2 w-full">
         <UButton
-          label="Cancel"
+          :label="locked ? 'Close' : 'Cancel'"
           color="neutral"
           variant="ghost"
           :disabled="saving"
           @click="open = false"
         />
         <UButton
+          v-if="!locked"
           type="submit"
           form="pt-site-address"
           label="Change address"
