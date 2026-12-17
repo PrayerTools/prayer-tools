@@ -258,7 +258,8 @@
     "platform_news": "Nhận tin tức từ Prayer.Tools và thỉnh thoảng nhận thông tin từ GospelAmbition.org",
     "prayer_tools_news": "Tin tức từ Prayer.Tools",
     "go_news": "Thỉnh thoảng nhận thông tin từ GospelAmbition.org",
-    "champion_updates": "Gửi cho tôi tin cập nhật dành cho người lãnh đạo chiến dịch"
+    "champion_updates": "Gửi cho tôi tin cập nhật dành cho người lãnh đạo chiến dịch",
+    "champion_series": "Gửi cho tôi email giúp tôi thiết lập các chiến dịch của mình"
   },
   "stats": {
     "title": "Sự cầu nguyện cho đến nay",
@@ -398,6 +399,12 @@
     "body": "Ngừng cầu nguyện cùng {campaign} và ngừng lời nhắc của chiến dịch này? Các chiến dịch khác của bạn với {site} vẫn tiếp tục.",
     "confirm": "Ngừng lời nhắc cho {campaign}"
   },
+  "series_stop": {
+    "title": "Ngừng những email này",
+    "body": "Ngừng loạt email ngắn về việc cầu nguyện cùng {site}? Lời nhắc cầu nguyện của bạn vẫn tiếp tục.",
+    "champion_body": "Ngừng các email giúp bạn thiết lập chiến dịch cầu nguyện? Các tin tức khác từ Prayer.Tools không bị ảnh hưởng.",
+    "confirm": "Ngừng những email này"
+  },
   "restart": {
     "title": "Bật lại lời nhắc của bạn",
     "body": "Bật lại lời nhắc cầu nguyện từ {site}?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "Bạn đã hủy đăng ký khỏi tất cả chiến dịch Prayer.Tools. Bạn sẽ không nhận thêm lời nhắc cầu nguyện nào từ các chiến dịch này.",
     "unsubscribed_all_emails": "Bạn đã hủy đăng ký khỏi tất cả chiến dịch Prayer.Tools và email tiếp thị của các chiến dịch này. Bạn sẽ không nhận thêm lời nhắc hay email nào từ các chiến dịch này.",
     "left_campaign": "Bạn sẽ không còn nhận lời nhắc cho chiến dịch này. Các thời gian cầu nguyện khác của bạn với {site} vẫn tiếp tục.",
+    "series_stopped": "Bạn sẽ không nhận thêm những email này. Lời nhắc cầu nguyện của bạn vẫn tiếp tục.",
     "verify_invalid": "Liên kết xác nhận này không hợp lệ hoặc đã hết hạn. Vui lòng đăng ký lại.",
     "deleted": "Dữ liệu của bạn đã được xóa.",
     "not_found": "Chúng tôi không tìm thấy nội dung bạn đang tìm.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "Dữ liệu cầu nguyện của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì các hồ sơ bạn đã tạo trong đội ngũ của một chiến dịch vẫn liên kết đến tài khoản này.",
     "notice_stopped_reminders": "Mọi lời nhắc cầu nguyện của bạn đã dừng.",
     "notice_stopped_all": "Mọi lời nhắc cầu nguyện và email của bạn đã dừng.",
+    "notice_series_stopped": "Bạn sẽ không nhận thêm email nào về việc thiết lập chiến dịch của bạn.",
     "notice_link_sent": "Hãy kiểm tra email để nhận liên kết.",
     "notice_social_failed": "Đăng nhập không thành công. Hãy thử lại, hoặc nhận liên kết qua email.",
     "notice_identity_link_sent": "Hãy kiểm tra email để hoàn tất đăng nhập bằng {provider}",

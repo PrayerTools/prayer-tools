@@ -372,7 +372,7 @@ export function seriesBody(ctx: SiteMailContext, source: string, vars: SeriesVar
     } else if (lines.every(l => l.startsWith('> '))) {
       const q = lines.map(l => l.slice(2)).join(' ')
       html.push(`<blockquote style="margin:0 0 16px;padding:4px 16px;border-inline-start:4px solid ${ctx.color};font-size:16px;line-height:1.6;font-style:italic;">${inline(q, values)}</blockquote>`)
-      text.push(`"${plain(q, values)}"`)
+      text.push(plain(q, values))
     } else {
       const p = lines.join(' ')
       html.push(`<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${inline(p, values)}</p>`)

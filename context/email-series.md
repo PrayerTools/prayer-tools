@@ -1,6 +1,6 @@
 # Email series
 
-Short runs of teaching emails that Prayer.Tools sends on its own, in place of the Brevo drip campaigns. The series and their timing are in [series.ts](../packages/shared/src/email/series.ts), the text in [i18n/email-series.ts](../packages/shared/src/i18n/email-series.ts), and the sending in the worker's [series.ts](../apps/worker/src/series.ts). Admins see each series, when every email goes out and a preview under **Marketing › Email series**.
+Short runs of teaching emails that Prayer.Tools sends on its own, in place of the Brevo drip campaigns. The series and their timing are in [series.ts](../packages/shared/src/email/series.ts), the English text in [i18n/email-series.ts](../packages/shared/src/i18n/email-series.ts) and the other 25 languages in [i18n/series/](../packages/shared/src/i18n/series/), and the sending in the worker's [series.ts](../apps/worker/src/series.ts). Admins see each series, when every email goes out and a preview under **Marketing › Email series**.
 
 Why it works this way: [Prayer.Tools sends its own series](decisions/2026-12-11-email-series-replace-brevo-drips.md), [Ramadan champion emails timed from creation](decisions/2026-12-17-ramadan-champion-emails-timed-from-creation.md), [goal-only text](decisions/2026-12-17-goal-only-text-in-series-emails.md), [invite buttons open the share popup](decisions/2026-12-17-invite-links-open-the-share-popup.md).
 
@@ -46,6 +46,7 @@ A campaign is a Ramadan campaign when it uses the Ramadan template or its dates 
 - An image at the top of an email shows above the greeting.
 - Emails end with "— {sender}": the site's name, or Prayer.Tools for champions, unless the site has its own email signature.
 - A language without its own text for an email gets that whole email in English, so one email never mixes languages.
+- Translations keep the English email's fill-ins, links, photos, goal markers and blocks; a test checks each language. Names of admin pages (Content, Settings, Stats…) stay in English, because the admin is English only. Verses quote a real Bible word for word: the one set for the language in `LANGUAGES` (`packages/shared/src/languages.ts`), taken from bolls.life, with English from the BSB. Languages bolls.life doesn't have use Kàddug Yàlla (Wolof) and Müqəddəs Kitab 2008 (Azerbaijani) from eBible.org, Kutsal Kitap Yeni Çeviri (Turkish) from bibleserver.com, and the Revised Urdu Bible, the Telugu OV (Bible Society of India), THSV11 (Thai) and 새번역 (Korean, as bolls.life's copy is 개역한글) from Bible.com. A quote that is part of a verse is the same part in every language, marked with … where it starts or ends mid-sentence.
 
 ## Text markup
 

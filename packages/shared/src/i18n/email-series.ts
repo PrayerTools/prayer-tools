@@ -1,8 +1,36 @@
-// Text of the email series (email/series.ts), per language. A language
+// Text of the email series (email/series.ts): English here, other languages
+// in series/<lang>.ts. A language
 // without an email falls back to English for that whole email, so one email
 // never mixes languages. Bodies use the small markup `seriesBody` renders,
 // with `::: goal <goals>` … `:::` around blocks for some campaign goals only;
 // `{name}`-style fill-ins are listed in `SeriesVars`.
+import { LIST_OF_100_URL, PRAYER_CYCLE_URL } from './series/links'
+import es from './series/es'
+import fr from './series/fr'
+import pt from './series/pt'
+import de from './series/de'
+import it from './series/it'
+import nl from './series/nl'
+import ro from './series/ro'
+import ru from './series/ru'
+import uk from './series/uk'
+import tr from './series/tr'
+import ar from './series/ar'
+import ur from './series/ur'
+import hi from './series/hi'
+import ne from './series/ne'
+import ta from './series/ta'
+import te from './series/te'
+import kn from './series/kn'
+import id from './series/id'
+import wo from './series/wo'
+import zhHans from './series/zh-hans'
+import zhHant from './series/zh-hant'
+import ko from './series/ko'
+import vi from './series/vi'
+import az from './series/az'
+import th from './series/th'
+
 export interface SeriesEmailText {
   subject: string
   preheader: string
@@ -18,13 +46,11 @@ export interface SeriesCommonText {
   sign_off: string
 }
 
-interface SeriesLanguage {
+export interface SeriesLanguage {
   common: SeriesCommonText
   emails: Record<string, SeriesEmailText>
 }
 
-const PRAYER_CYCLE_URL = 'https://zume.training/how-to-spend-an-hour-in-prayer/'
-const LIST_OF_100_URL = 'https://zume.training/relational-stewardship-list-of-100'
 
 const en: SeriesLanguage = {
   common: {
@@ -249,7 +275,7 @@ Thank you for praying with {campaign}. God has heard every one of your prayers.
 
 Here's a way to keep growing in prayer: **the Prayer Cycle** guides you through 12 ways the Bible teaches us to pray, five minutes each. At the end, you'll have prayed for an hour. Use it on your own, and share it with someone you're helping to follow Jesus.
 
-> "Lord, teach us to pray." (Luke 11:1)
+> "Lord, teach us to pray, just as John taught his disciples." (Luke 11:1)
 
 [button: Try the Prayer Cycle](${PRAYER_CYCLE_URL})`
     },
@@ -272,7 +298,7 @@ Thank you for starting a Ramadan campaign on {site}! You've joined champions aro
 Thank you for starting a Ramadan campaign on {site}! You've joined champions around the world who gather people to pray 24/7 for Muslims during Ramadan.
 :::
 
-As a champion, you don't invite people to pray: you help others learn to pray. That's discipleship, and it's at the heart of Prayer.Tools.
+As a champion, you don't just invite people to pray: you help others learn to pray. That's discipleship, and it's at the heart of Prayer.Tools.
 
 ## Getting started
 
@@ -361,7 +387,7 @@ Do you know someone with a Muslim people or place on their heart? They could lea
 
 Tell them what leading yours has been like, and share Prayer.Tools with them today: [prayer.tools](https://prayer.tools)
 
-> "And the things you have heard me say in the presence of many witnesses, entrust to reliable men who will be qualified to teach others as well." (2 Timothy 2:2)`
+> "And the things that you have heard me say among many witnesses, entrust these to faithful men who will be qualified to teach others as well." (2 Timothy 2:2)`
     },
     'ramadan-c.gaps': {
       subject: 'One week to go',
@@ -442,7 +468,7 @@ Thank you for championing prayer this Ramadan with {site}. Only God knows everyt
 - **An ongoing campaign** where your intercessors keep their prayer time and you write prayer points for them.
 - **Someone else's campaign next Ramadan.** Share Prayer.Tools with someone who could lead one: [prayer.tools](https://prayer.tools)
 
-> "Declare His glory among the nations, His wonders among all peoples." (Psalm 96:3)
+> "Declare His glory among the nations, His wonderful deeds among all peoples." (Psalm 96:3)
 
 [button: Start a new campaign]({campaigns_url})`
     },
@@ -455,7 +481,7 @@ Thank you for championing prayer this Ramadan with {site}. Only God knows everyt
 
 Thank you for starting {campaign}! You've joined champions around the world who gather people to pray for people groups, places and events.
 
-As a champion, you don't invite people to pray: you help others learn to pray. That's discipleship, and it's at the heart of Prayer.Tools.
+As a champion, you don't just invite people to pray: you help others learn to pray. That's discipleship, and it's at the heart of Prayer.Tools.
 
 ## Getting started
 
@@ -555,12 +581,12 @@ Do you know someone with a people, place or event on their heart? They could lea
 
 **We'd love to hear your story.** Reply to this email and tell us how it went.
 
-> "And the things you have heard me say in the presence of many witnesses, entrust to reliable men who will be qualified to teach others as well." (2 Timothy 2:2)`
+> "And the things that you have heard me say among many witnesses, entrust these to faithful men who will be qualified to teach others as well." (2 Timothy 2:2)`
     }
   }
 }
 
-export const SERIES_STRINGS: Record<string, SeriesLanguage> = { en }
+export const SERIES_STRINGS: Record<string, SeriesLanguage> = { en, es, fr, pt, de, it, nl, ro, ru, uk, tr, ar, ur, hi, ne, ta, te, kn, id, wo, 'zh-hans': zhHans, 'zh-hant': zhHant, ko, vi, az, th }
 
 export function seriesText(lang: string, emailId: string): (SeriesEmailText & { lang: string }) | null {
   const own = SERIES_STRINGS[lang]?.emails[emailId]

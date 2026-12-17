@@ -255,7 +255,8 @@
     "platform_news": "Recevez des nouvelles de Prayer.Tools, ainsi que des communications occasionnelles de GospelAmbition.org",
     "prayer_tools_news": "Nouvelles de Prayer.Tools",
     "go_news": "Communications occasionnelles de GospelAmbition.org",
-    "champion_updates": "Recevoir les nouvelles pour les responsables de campagne"
+    "champion_updates": "Recevoir les nouvelles pour les responsables de campagne",
+    "champion_series": "Recevoir des e-mails pour m’aider à configurer mes campagnes"
   },
   "stats": {
     "title": "La prière jusqu'ici",
@@ -395,6 +396,12 @@
     "body": "Ne plus prier avec {campaign} et arrêter ses rappels ? Vos autres campagnes avec {site} continuent.",
     "confirm": "Arrêter les rappels pour {campaign}"
   },
+  "series_stop": {
+    "title": "Arrêter ces e-mails",
+    "body": "Arrêter la courte série d’e-mails sur la prière avec {site} ? Vos rappels de prière continuent.",
+    "champion_body": "Arrêter les e-mails qui vous aident à configurer vos campagnes de prière ? Les autres nouvelles de Prayer.Tools ne sont pas concernées.",
+    "confirm": "Arrêter ces e-mails"
+  },
   "restart": {
     "title": "Relancer vos rappels",
     "body": "Relancer vos rappels de prière de {site} ?",
@@ -414,6 +421,7 @@
     "unsubscribed_all": "Vous êtes désabonné de toutes les campagnes Prayer.Tools. Vous ne recevrez plus de rappels de prière de leur part.",
     "unsubscribed_all_emails": "Vous êtes désabonné de toutes les campagnes Prayer.Tools et de leurs e-mails marketing. Vous ne recevrez plus de rappels ni d’e-mails de leur part.",
     "left_campaign": "Vous ne recevrez plus de rappels pour cette campagne. Vos autres temps de prière avec {site} continuent.",
+    "series_stopped": "Vous ne recevrez plus ces e-mails. Vos rappels de prière continuent.",
     "verify_invalid": "Ce lien de confirmation n'est pas valide ou a expiré. Veuillez vous réinscrire.",
     "deleted": "Vos données ont été supprimées.",
     "not_found": "Nous n'avons pas trouvé ce que vous cherchiez.",
@@ -469,6 +477,7 @@
     "notice_deleted_kept_records": "Vos données de prière ont été supprimées. Votre compte est conservé, car des fiches que vous avez créées dans l’équipe d’une campagne y font encore référence.",
     "notice_stopped_reminders": "Tous vos rappels de prière sont arrêtés.",
     "notice_stopped_all": "Tous vos rappels et e-mails de prière sont arrêtés.",
+    "notice_series_stopped": "Vous ne recevrez plus d’e-mails sur la configuration de vos campagnes.",
     "notice_link_sent": "Consultez vos e-mails pour trouver votre lien.",
     "notice_social_failed": "La connexion n'a pas fonctionné. Réessayez ou recevez un lien par e-mail.",
     "notice_identity_link_sent": "Consultez vos e-mails pour terminer la connexion avec {provider}",

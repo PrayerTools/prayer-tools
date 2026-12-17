@@ -14,7 +14,7 @@ import type { SiteContext } from './site-context'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, SHARED_CACHE, setCache } from './request'
 import { championStopAccount } from './series-stop'
 
-const NOTICES = new Set(['link_invalid', 'link_sent', 'signed_out', 'deleted', 'deleted_kept_operator', 'deleted_kept_team', 'deleted_kept_app', 'deleted_kept_admin_sign_in', 'deleted_kept_records', 'stopped_reminders', 'stopped_all', 'email_changed', 'email_taken', 'email_kept', 'reauth', 'social_failed', 'identity_link_sent'])
+const NOTICES = new Set(['link_invalid', 'link_sent', 'signed_out', 'deleted', 'deleted_kept_operator', 'deleted_kept_team', 'deleted_kept_app', 'deleted_kept_admin_sign_in', 'deleted_kept_records', 'stopped_reminders', 'stopped_all', 'email_changed', 'email_taken', 'email_kept', 'reauth', 'social_failed', 'identity_link_sent', 'series_stopped'])
 
 function confirmSiteView(host: string, name: string, returnTo: string): MyConfirmSiteView {
   return { host, name, returnTo, siteUrl: `${platformConfig().siteScheme}://${host}${returnTo}` }

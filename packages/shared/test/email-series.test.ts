@@ -3,7 +3,8 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { goalBlocks, nextSeriesEmail, pickSeriesEmail, renderSeriesEmail, SERIES, SERIES_IMAGES, seriesBody, seriesSendAt, type SeriesDates } from '../src/email/series'
 import { seriesOfCampaign } from '../src/email/series-enroll'
-import { SERIES_STRINGS } from '../src/i18n/email-series'
+import { SERIES_STRINGS, type SeriesEmailText } from '../src/i18n/email-series'
+import { UI_LANGUAGES } from '../src/languages'
 import type { SiteMailContext } from '../src/email/templates'
 
 const ctx: SiteMailContext = {
@@ -204,11 +205,64 @@ describe('series text', () => {
   })
 
   it('greets by name, falls back to English and carries the stop link', () => {
-    const mail = renderSeriesEmail(ctx, 'fr', 'ramadan-i.invite', { name: 'Amina', site: 'Pray for Morocco', campaign: 'Ramadan 2027', share_url: 'https://x.test/share' }, { stopSeriesUrl: 'https://x.test/x/abc' })
+    const mail = renderSeriesEmail(ctx, 'sw', 'ramadan-i.invite', { name: 'Amina', site: 'Pray for Morocco', campaign: 'Ramadan 2027', share_url: 'https://x.test/share' }, { stopSeriesUrl: 'https://x.test/x/abc' })
     expect(mail.subject).toBe('Who could pray with you?')
     expect(mail.text.startsWith('Hi Amina,')).toBe(true)
     expect(mail.text).toContain('Thank you for praying with Pray for Morocco this Ramadan.')
     expect(mail.text).toContain('Stop these emails: https://x.test/x/abc')
     expect(mail.html).toContain('lang="en"')
+  })
+
+  it('sends a translated email in the person\'s language', () => {
+    const mail = renderSeriesEmail(ctx, 'fr', 'ramadan-i.invite', { name: 'Amina', site: 'Pray for Morocco', campaign: 'Ramadan 2027', share_url: 'https://x.test/share' }, {})
+    expect(mail.subject).toBe('Qui pourrait prier avec vous ?')
+    expect(mail.text).toContain('Amina')
+    expect(mail.text).toContain('https://x.test/share')
+    expect(mail.html).toContain('lang="fr"')
+  })
+})
+
+// What a translation keeps from the English: fill-ins, links, photos, goal
+// markers, and the kind of each block with its number of list items.
+function shapeOf(t: SeriesEmailText) {
+  const fills = (s: string) => [...s.matchAll(/\{\w+\}/g)].map(m => m[0]).sort()
+  const lines = t.body.split('\n').map(l => l.trim())
+  const blocks = lines.map(l => l.startsWith(':::') ? '' : l).join('\n').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map((b) => {
+    const ls = b.split('\n')
+    if (/^!\[/.test(b)) return 'image'
+    if (/^\[button: /.test(b)) return 'button'
+    if (b.startsWith('## ')) return 'heading'
+    if (ls.every(l => l.startsWith('- '))) return `list ${ls.length}`
+    if (ls.every(l => /^\d+\. /.test(l))) return `numbered ${ls.length}`
+    if (ls.every(l => l.startsWith('> '))) return 'quote'
+    return 'paragraph'
+  })
+  return {
+    subject: fills(t.subject),
+    preheader: fills(t.preheader),
+    body: fills(t.body),
+    links: [...t.body.matchAll(/\]\(([^)\s]*)\)/g)].map(m => m[1]),
+    goals: lines.filter(l => l.startsWith(':::')),
+    blocks
+  }
+}
+
+describe('series translations', () => {
+  const langs = UI_LANGUAGES.filter(l => l !== 'en')
+
+  it('has text for every email in every site language', () => {
+    for (const lang of langs) {
+      for (const id of Object.keys(SERIES_STRINGS.en!.emails)) expect(SERIES_STRINGS[lang]?.emails[id], `${lang} ${id}`).toBeTruthy()
+    }
+  })
+
+  it.each(langs)('translation %s keeps the English fill-ins, links, photos, goal markers and blocks', (lang) => {
+    const t = SERIES_STRINGS[lang]
+    if (!t) return
+    expect(Object.keys(t.emails).sort()).toEqual(Object.keys(SERIES_STRINGS.en!.emails).sort())
+    for (const [id, en] of Object.entries(SERIES_STRINGS.en!.emails)) expect(shapeOf(t.emails[id]!), id).toEqual(shapeOf(en))
+    expect(t.common.greeting).toContain('{name}')
+    expect(t.common.sign_off).toContain('{sender}')
+    expect(t.common.greeting_none && t.common.champion_reason).toBeTruthy()
   })
 })
