@@ -82,17 +82,10 @@ class _SignupDetailsStepState extends State<SignupDetailsStep>
     super.dispose();
   }
 
-  Future<void> _submit(SignupForm form) async {
+  Future<void> _submit() async {
     final l = AppStrings.of(context);
-    if (!requiredAnswered(form.questions, _answers)) {
-      setState(() => error = l.requiredQuestions);
-      return;
-    }
+    if (!checkForm()) return;
     if (app.identity.account.value == null) {
-      if (!looksLikeEmail(_who.email.text)) {
-        setState(() => error = l.feedbackInvalidEmail);
-        return;
-      }
       final signedIn = await showEmailSignInSheet(
         context,
         intro: l.signInIntro,
@@ -151,82 +144,88 @@ class _SignupDetailsStepState extends State<SignupDetailsStep>
   }) {
     final l = AppStrings.of(context);
     final picker = usesCoveragePicker(widget.campaign);
-    void changed() => setState(() => error = null);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.lg,
-      children: [
-        if (widget.onBack case final back?)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: busy ? null : back,
-              icon: const Icon(Icons.arrow_back, size: 18),
-              label: Text(l.back),
+    return Form(
+      key: formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.lg,
+        children: [
+          if (widget.onBack case final back?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: busy ? null : back,
+                icon: const Icon(Icons.arrow_back, size: 18),
+                label: Text(l.back),
+              ),
             ),
-          ),
-        // The last of the steps the 24/7 picker counts.
-        if (picker) const SignupSteps(step: 3, of: 3),
-        Center(child: H2(l.signupContactInfo, textAlign: TextAlign.center)),
-        if (picker) ScheduleSummary(times: widget.times),
-        if (account == null) ...[
-          HyphenatedText(
-            l.signupStepBody,
-            style: AppTypography.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
-          const SignInButtons(signUp: true),
-          ReplyFields(address: _who, onChanged: changed),
-          HyphenatedText(
-            l.signInNamedNote,
-            style: AppTypography.caption.copyWith(
-              color: context.palette.textMuted,
+          // The last of the steps the 24/7 picker counts.
+          if (picker) const SignupSteps(step: 3, of: 3),
+          Center(child: H2(l.signupContactInfo, textAlign: TextAlign.center)),
+          if (picker) ScheduleSummary(times: widget.times),
+          if (account == null) ...[
+            HyphenatedText(
+              l.signupStepBody,
+              style: AppTypography.bodyMedium,
+              textAlign: TextAlign.center,
             ),
+            const SignInButtons(signUp: true),
+            ReplyFields(address: _who, onChanged: changed),
+            HyphenatedText(
+              l.signInNamedNote,
+              style: AppTypography.caption.copyWith(
+                color: context.palette.textMuted,
+              ),
+            ),
+          ] else
+            SignedInPill(email: account.email),
+          if (waiting) const Center(child: CircularProgressIndicator()),
+          if (form.questions.isNotEmpty)
+            QuestionFields(
+              questions: form.questions,
+              answers: _answers,
+              onChanged: changed,
+            ),
+          HyphenatedText(
+            l.signupConsentTitle,
+            style: AppTypography.titleMedium,
           ),
-        ] else
-          SignedInPill(email: account.email),
-        if (waiting) const Center(child: CircularProgressIndicator()),
-        if (form.questions.isNotEmpty)
-          QuestionFields(
-            questions: form.questions,
-            answers: _answers,
-            onChanged: changed,
-          ),
-        HyphenatedText(l.signupConsentTitle, style: AppTypography.titleMedium),
-        CheckboxField(
-          label: l.consentSiteUpdates(widget.campaign.siteName),
-          value: _siteUpdates,
-          onChanged: (v) => setState(() => _siteUpdates = v),
-        ),
-        CheckboxField(
-          label: l.consentPlatformNews,
-          value: _platformNews,
-          onChanged: (v) => setState(() => _platformNews = v),
-        ),
-        for (final c in form.consents)
           CheckboxField(
-            label: c.label,
-            value: _custom.contains(c.key),
-            onChanged: (v) =>
-                setState(() => v ? _custom.add(c.key) : _custom.remove(c.key)),
+            label: l.consentSiteUpdates(widget.campaign.siteName),
+            value: _siteUpdates,
+            onChanged: (v) => setState(() => _siteUpdates = v),
           ),
-        if (error case final message?) FormErrorText(message),
-        ButtonBarWrap(
-          maxWidth: widget.maxWidth,
-          leading: ActionButton(
-            label: l.skip,
-            color: ActionButtonColor.white,
-            isOutlined: true,
-            onPressed: busy ? null : () => _finish(null),
+          CheckboxField(
+            label: l.consentPlatformNews,
+            value: _platformNews,
+            onChanged: (v) => setState(() => _platformNews = v),
           ),
-          trailing: ActionButton(
-            label: l.signUp,
-            color: ActionButtonColor.secondary,
-            onPressed: busy || waiting ? null : () => _submit(form),
+          for (final c in form.consents)
+            CheckboxField(
+              label: c.label,
+              value: _custom.contains(c.key),
+              onChanged: (v) => setState(
+                () => v ? _custom.add(c.key) : _custom.remove(c.key),
+              ),
+            ),
+          if (error case final message?) FormErrorText(message),
+          ButtonBarWrap(
+            maxWidth: widget.maxWidth,
+            leading: ActionButton(
+              label: l.skip,
+              color: ActionButtonColor.white,
+              isOutlined: true,
+              onPressed: busy ? null : () => _finish(null),
+            ),
+            trailing: ActionButton(
+              label: l.signUp,
+              color: ActionButtonColor.secondary,
+              onPressed: busy || waiting ? null : _submit,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

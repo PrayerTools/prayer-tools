@@ -1428,6 +1428,9 @@ class AppStringsAz extends AppStrings {
       'Zəhmət olmasa, məcburi suallara cavab verin.';
 
   @override
+  String get questionRequired => 'Mütləqdir';
+
+  @override
   String get chooseOption => 'Seçin…';
 
   @override

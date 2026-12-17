@@ -1425,6 +1425,9 @@ class AppStringsNe extends AppStrings {
   String get requiredQuestions => 'कृपया अनिवार्य प्रश्नहरूको जवाफ दिनुहोस्।';
 
   @override
+  String get questionRequired => 'अनिवार्य';
+
+  @override
   String get chooseOption => 'छान्नुहोस्…';
 
   @override

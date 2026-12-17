@@ -369,6 +369,7 @@
   "consentSiteUpdates": "{site}의 소식 받기",
   "consentPlatformNews": "Prayer.Tools의 소식과 GospelAmbition.org로부터 가끔 연락을 받습니다.",
   "requiredQuestions": "필수 질문에 답해 주세요.",
+  "questionRequired": "필수 항목",
   "chooseOption": "선택하세요…",
   "optionalHint": "선택 사항",
   "commitmentTitle": "기도 헌신",

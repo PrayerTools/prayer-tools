@@ -1423,6 +1423,9 @@ class AppStringsPt extends AppStrings {
   String get requiredQuestions => 'Responda às perguntas obrigatórias.';
 
   @override
+  String get questionRequired => 'Obrigatório';
+
+  @override
   String get chooseOption => 'Escolha…';
 
   @override

@@ -19,7 +19,9 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../buttons/button_bar_wrap.dart';
+import '../forms/checked_field.dart';
 import '../forms/form_sheet_body.dart';
+import '../inputs/field_error_text.dart';
 import '../inputs/select_field.dart';
 import '../inputs/timezone_field.dart';
 import '../inputs/toggle_field.dart';
@@ -75,6 +77,7 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
   final String _id = PrayerTimesArea.newId();
   int _step = 1;
   bool _busy = false;
+  final _formKey = GlobalKey<FormState>();
 
   late int? _duration = _campaign.durationRule == 'hidden'
       ? null
@@ -166,6 +169,7 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
   }
 
   Future<void> _submit() async {
+    if (checkFields(_formKey) != null) return;
     setState(() => _busy = true);
     try {
       await widget.onSubmit(_times());
@@ -185,37 +189,40 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
           ? null
           : _step == 1
           ? _toTimes
-          : _complete && _zone != null
+          : _coverage != null && _zone != null
           ? _submit
           : null,
     );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xl,
-      children: [
-        SignupSteps(step: _step, of: widget.steps),
-        Center(
-          child: H2(
-            _step == 1 ? l.commitmentTitle : l.whenWillYouPray,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        if (_step == 1) ..._commitment(l) else ..._slots(l),
-        if (canGoBack)
-          ButtonBarWrap(
-            maxWidth: widget.maxWidth,
-            leading: ActionButton(
-              label: l.back,
-              color: ActionButtonColor.white,
-              isOutlined: true,
-              onPressed: _busy ? null : _back,
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xl,
+        children: [
+          SignupSteps(step: _step, of: widget.steps),
+          Center(
+            child: H2(
+              _step == 1 ? l.commitmentTitle : l.whenWillYouPray,
+              textAlign: TextAlign.center,
             ),
-            trailing: next,
-          )
-        else
-          Align(alignment: AlignmentDirectional.centerEnd, child: next),
-      ],
+          ),
+          if (_step == 1) ..._commitment(l) else ..._slots(l),
+          if (canGoBack)
+            ButtonBarWrap(
+              maxWidth: widget.maxWidth,
+              leading: ActionButton(
+                label: l.back,
+                color: ActionButtonColor.white,
+                isOutlined: true,
+                onPressed: _busy ? null : _back,
+              ),
+              trailing: next,
+            )
+          else
+            Align(alignment: AlignmentDirectional.centerEnd, child: next),
+        ],
+      ),
     );
   }
 
@@ -296,9 +303,19 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
     final wanted = _part ?? DayPart.morning;
     final part = parts.contains(wanted) ? wanted : parts.firstOrNull;
     return [
-      HyphenatedText(
-        _daily ? l.pickTime : l.pickSlots,
-        style: AppTypography.titleMedium,
+      // Marked at the heading: the grid below it can be longer than the screen.
+      CheckedField(
+        problem: _complete ? null : l.questionRequired,
+        builder: (errorText) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HyphenatedText(
+              _daily ? l.pickTime : l.pickSlots,
+              style: AppTypography.titleMedium,
+            ),
+            if (errorText != null) FieldErrorText(errorText),
+          ],
+        ),
       ),
       HyphenatedText(
         l.timesShownIn(timezoneLabel(_zone!)),

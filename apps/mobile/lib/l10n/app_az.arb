@@ -369,6 +369,7 @@
   "consentSiteUpdates": "{site} saytının yeniliklərini mənə göndərin",
   "consentPlatformNews": "Prayer.Tools-dan xəbərlər və bəzən GospelAmbition.org-dan məlumatlar alın",
   "requiredQuestions": "Zəhmət olmasa, məcburi suallara cavab verin.",
+  "questionRequired": "Mütləqdir",
   "chooseOption": "Seçin…",
   "optionalHint": "İstəyə bağlı",
   "commitmentTitle": "Dua öhdəliyi",

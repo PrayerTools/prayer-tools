@@ -369,6 +369,7 @@
   "consentSiteUpdates": "أرسلوا إليّ آخر أخبار {site}",
   "consentPlatformNews": "تلق تحديثات Prayer.Tools والتواصل العرضي من GospelAmbition.org",
   "requiredQuestions": "يُرجى الإجابة عن الأسئلة المطلوبة.",
+  "questionRequired": "مطلوب",
   "chooseOption": "اختر…",
   "optionalHint": "اختياري",
   "commitmentTitle": "الالتزام بالصلاة",

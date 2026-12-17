@@ -1422,6 +1422,9 @@ class AppStringsUr extends AppStrings {
   String get requiredQuestions => 'براہِ کرم لازمی سوالات کے جواب دیں۔';
 
   @override
+  String get questionRequired => 'لازمی';
+
+  @override
   String get chooseOption => 'منتخب کریں…';
 
   @override

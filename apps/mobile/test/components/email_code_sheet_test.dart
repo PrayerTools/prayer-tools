@@ -100,6 +100,22 @@ void main() {
     expect(find.text('Too many tries. Try again in 42 min.'), findsOneWidget);
   });
 
+  testWidgets('Continue without the whole code marks the field', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Required'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '123');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('That code is wrong'), findsWidgets);
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pump();
+    expect(find.textContaining('That code is wrong'), findsNothing);
+  });
+
   testWidgets('only Cancel closes it', (tester) async {
     await open(tester);
     final sheet = find.byType(EmailCodeSheet);
@@ -122,7 +138,7 @@ void main() {
   ) async {
     confirming = Completer();
     await open(tester);
-    await tester.enterText(find.byKey(const ValueKey('code')), '123456');
+    await tester.enterText(find.byType(TextField), '123456');
     await tester.pump();
     await tester.tap(find.text('Continue'));
     await tester.pump();

@@ -369,6 +369,7 @@
   "consentSiteUpdates": "给我发送 {site} 的最新消息",
   "consentPlatformNews": "接收Prayer.Tools的最新消息，还有偶尔来自GospelAmbition.org的消息推送",
   "requiredQuestions": "请回答必填问题。",
+  "questionRequired": "必填",
   "chooseOption": "请选择…",
   "optionalHint": "选填",
   "commitmentTitle": "祷告承诺",

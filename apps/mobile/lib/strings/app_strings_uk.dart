@@ -1436,6 +1436,9 @@ class AppStringsUk extends AppStrings {
       'Будь ласка, дайте відповідь на обов\'язкові запитання.';
 
   @override
+  String get questionRequired => 'Обов\'язково';
+
+  @override
   String get chooseOption => 'Оберіть…';
 
   @override

@@ -7,9 +7,11 @@ import '../inputs/checkbox_field.dart';
 import '../inputs/select_field.dart';
 import '../inputs/text_field.dart';
 import '../misc/hyphenated_text.dart';
+import 'checked_field.dart';
 
 /// The questions a champion added to a form, as fields. [answers] is the
-/// caller's own map, changed in place before [onChanged].
+/// caller's own map, changed in place before [onChanged]. The [Form] around
+/// them marks the required ones left out when it is checked.
 class QuestionFields extends StatelessWidget {
   const QuestionFields({
     super.key,
@@ -36,21 +38,32 @@ class QuestionFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.lg,
-      children: [for (final q in questions) _field(context, q)],
+      children: [
+        for (final q in questions)
+          CheckedField(
+            key: ValueKey(q.key),
+            problem: q.missingFrom(answers)
+                ? AppStrings.of(context).questionRequired
+                : null,
+            builder: (errorText) => _field(context, q, errorText),
+          ),
+      ],
     );
   }
 
-  Widget _field(BuildContext context, FormQuestion q) {
+  Widget _field(BuildContext context, FormQuestion q, String? errorText) {
     final label = q.required ? '${q.label} *' : q.label;
     return switch (q.kind) {
       'checkbox' => CheckboxField(
         label: label,
         value: answers[q.key] == true,
+        errorText: errorText,
         onChanged: (v) => _set(q.key, v),
       ),
       'select' => SelectField<String>(
         label: label,
         hint: AppStrings.of(context).chooseOption,
+        errorText: errorText,
         value: answers[q.key] as String?,
         items: [
           for (final o in q.options)
@@ -58,7 +71,11 @@ class QuestionFields extends StatelessWidget {
         ],
         onChanged: (v) => _set(q.key, v),
       ),
-      _ => AppTextField(label: label, onChanged: (v) => _set(q.key, v)),
+      _ => AppTextField(
+        label: label,
+        errorText: errorText,
+        onChanged: (v) => _set(q.key, v),
+      ),
     };
   }
 }

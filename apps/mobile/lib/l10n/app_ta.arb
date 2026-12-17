@@ -369,6 +369,7 @@
   "consentSiteUpdates": "{site} இலிருந்து புதிய தகவல்களை எனக்கு அனுப்பவும்",
   "consentPlatformNews": "ப்ரேயர்.டூல்ஸ்-ன் செய்திகளையும் GospelAmbition.org -ன் அவ்வப்போதைய தகவல்களையும் பெற்றுக்கொள்ளுங்கள்",
   "requiredQuestions": "தேவையான கேள்விகளுக்குப் பதிலளிக்கவும்.",
+  "questionRequired": "தேவை",
   "chooseOption": "தெரிவு செய்க…",
   "optionalHint": "விருப்பத்தேர்வு",
   "commitmentTitle": "ஜெப அர்ப்பணிப்பு",

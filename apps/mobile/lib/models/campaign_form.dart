@@ -36,14 +36,14 @@ class FormQuestion {
     'checkbox' => answer == true,
     _ => answer is String && answer.trim().isNotEmpty,
   };
+
+  /// Whether it has to be answered and [answers] doesn't.
+  bool missingFrom(FormAnswers answers) =>
+      required && !answeredBy(answers[key]);
 }
 
 /// Answers by question key, in the shape the server takes.
 typedef FormAnswers = Map<String, Object>;
-
-/// Whether [answers] has one for every required question.
-bool requiredAnswered(List<FormQuestion> questions, FormAnswers answers) =>
-    questions.every((q) => !q.required || q.answeredBy(answers[q.key]));
 
 /// What the website's sign-up form asks besides the prayer times: the
 /// champion's questions, and the consents of their own.

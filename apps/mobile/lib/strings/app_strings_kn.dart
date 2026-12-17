@@ -1426,6 +1426,9 @@ class AppStringsKn extends AppStrings {
   String get requiredQuestions => 'ದಯವಿಟ್ಟು ಅಗತ್ಯವಿರುವ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ.';
 
   @override
+  String get questionRequired => 'ಅಗತ್ಯವಿದೆ';
+
+  @override
   String get chooseOption => 'ಆರಿಸಿ…';
 
   @override

@@ -369,6 +369,7 @@
   "consentSiteUpdates": "Kirimi saya kabar terbaru dari {site}",
   "consentPlatformNews": "Terima berita dari Prayer.Tools dan komunikasi sesekali dari GospelAmbition.org",
   "requiredQuestions": "Silakan jawab pertanyaan yang wajib diisi.",
+  "questionRequired": "Wajib diisi",
   "chooseOption": "Pilih…",
   "optionalHint": "Opsional",
   "commitmentTitle": "Komitmen doa",

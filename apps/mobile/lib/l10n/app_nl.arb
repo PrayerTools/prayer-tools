@@ -369,6 +369,7 @@
   "consentSiteUpdates": "Stuur mij nieuws van {site}",
   "consentPlatformNews": "Ontvang nieuws van Prayer.Tools en af en toe communicatie van GospelAmbition.org",
   "requiredQuestions": "Beantwoord de verplichte vragen.",
+  "questionRequired": "Verplicht",
   "chooseOption": "Kies…",
   "optionalHint": "Optioneel",
   "commitmentTitle": "Gebedstoezegging",

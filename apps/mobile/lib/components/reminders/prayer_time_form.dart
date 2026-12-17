@@ -14,6 +14,8 @@ import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../buttons/button_bar_wrap.dart';
 import '../cards/elevated_card.dart';
+import '../forms/checked_field.dart';
+import '../inputs/field_error_text.dart';
 import '../inputs/select_field.dart';
 import '../inputs/time_field.dart';
 import '../inputs/timezone_field.dart';
@@ -47,6 +49,7 @@ class PrayerTimeForm extends StatefulWidget {
     this.saveLabel,
     this.title,
     this.campaignField,
+    this.formKey,
   });
 
   final String campaignKey;
@@ -67,6 +70,9 @@ class PrayerTimeForm extends StatefulWidget {
   /// Shown under the title: the choice of campaign, when the caller offers
   /// one.
   final Widget? campaignField;
+
+  /// For a caller with its own buttons, to check the form with [checkFields].
+  final GlobalKey<FormState>? formKey;
 
   @override
   State<PrayerTimeForm> createState() => _PrayerTimeFormState();
@@ -105,6 +111,7 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
   late bool _remind;
   String? _timezone;
   bool _saving = false;
+  late final _formKey = widget.formKey ?? GlobalKey<FormState>();
 
   @override
   void initState() {
@@ -169,8 +176,6 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
       _campaign != null &&
       _campaign!.durationRule != 'hidden' &&
       _campaign!.durationOptions.isNotEmpty;
-
-  bool get _canSave => !_saving && _currentValid() != null;
 
   List<PrayerTime>? _currentValid() {
     final zone = _timezone;
@@ -241,6 +246,7 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
   }
 
   Future<void> _save() async {
+    if (checkFields(_formKey) != null) return;
     final onSaved = widget.onSaved;
     final next = _currentValid();
     if (_saving || onSaved == null || next == null) return;
@@ -258,73 +264,76 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
     final title =
         widget.title ??
         (widget.initial != null ? l.editPrayerTime : l.newPrayerTime);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (title.isNotEmpty) ...[
-          Center(child: H2(title)),
-          const SizedBox(height: AppSpacing.xxl),
-        ],
-        if (widget.campaignField case final field?) ...[
-          field,
-          const SizedBox(height: AppSpacing.xl),
-        ],
-        // Each time on its own card, as on the Prayer times screen, so
-        // several read as separate prayer times.
-        for (final (i, d) in _drafts.indexed) ...[
-          ElevatedAppCard(
-            key: d.cardKey,
-            padding: AppSpacing.xl,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_drafts.length > 1) _draftHeader(l, i, d),
-                ..._draftFields(context, l, d),
-              ],
+    return Form(
+      key: _formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title.isNotEmpty) ...[
+            Center(child: H2(title)),
+            const SizedBox(height: AppSpacing.xxl),
+          ],
+          if (widget.campaignField case final field?) ...[
+            field,
+            const SizedBox(height: AppSpacing.xl),
+          ],
+          // Each time on its own card, as on the Prayer times screen, so
+          // several read as separate prayer times.
+          for (final (i, d) in _drafts.indexed) ...[
+            ElevatedAppCard(
+              key: d.cardKey,
+              padding: AppSpacing.xl,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_drafts.length > 1) _draftHeader(l, i, d),
+                  ..._draftFields(context, l, d),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+          ],
+          if (_canAddAnother) ...[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: _addDraft,
+                icon: const PlusIcon(size: 16),
+                label: HyphenatedText(l.addAnotherTime),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+          ],
+          TimezoneField(
+            value: _timezone,
+            onChanged: (zone) => _change(() => _timezone = zone),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ValueListenableBuilder<bool>(
+            valueListenable: notificationsBlocked,
+            builder: (context, blocked, _) => ToggleField(
+              label: l.remindMeOnThisPhone,
+              subtitle: _remind && blocked ? l.notificationsAreOff : null,
+              value: _remind,
+              onChanged: (v) => _change(() => _remind = v),
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
-        ],
-        if (_canAddAnother) ...[
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: _addDraft,
-              icon: const PlusIcon(size: 16),
-              label: HyphenatedText(l.addAnotherTime),
+          if (widget.initial case final saved?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AddToCalendarButton(
+                time: saved,
+                campaignName:
+                    app.campaigns.value.bySlug(saved.campaignKey)?.name ?? '',
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
+          if (widget.onSaved != null) ...[
+            const SizedBox(height: AppSpacing.xxl),
+            _buildButtonRow(l),
+          ],
         ],
-        TimezoneField(
-          value: _timezone,
-          onChanged: (zone) => _change(() => _timezone = zone),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        ValueListenableBuilder<bool>(
-          valueListenable: notificationsBlocked,
-          builder: (context, blocked, _) => ToggleField(
-            label: l.remindMeOnThisPhone,
-            subtitle: _remind && blocked ? l.notificationsAreOff : null,
-            value: _remind,
-            onChanged: (v) => _change(() => _remind = v),
-          ),
-        ),
-        if (widget.initial case final saved?)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AddToCalendarButton(
-              time: saved,
-              campaignName:
-                  app.campaigns.value.bySlug(saved.campaignKey)?.name ?? '',
-            ),
-          ),
-        if (widget.onSaved != null) ...[
-          const SizedBox(height: AppSpacing.xxl),
-          _buildButtonRow(l),
-        ],
-      ],
+      ),
     );
   }
 
@@ -376,11 +385,20 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
           },
         )
       else ...[
-        HyphenatedText(l.daysOfWeek, style: AppTypography.titleMedium),
-        const SizedBox(height: AppSpacing.sm),
-        WeekdaySelector(
-          selected: d.weekdays,
-          onChanged: (s) => _change(() => d.weekdays = s),
+        CheckedField(
+          problem: d.weekdays.isEmpty ? l.questionRequired : null,
+          builder: (errorText) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: [
+              HyphenatedText(l.daysOfWeek, style: AppTypography.titleMedium),
+              WeekdaySelector(
+                selected: d.weekdays,
+                onChanged: (s) => _change(() => d.weekdays = s),
+              ),
+              if (errorText != null) FieldErrorText(errorText),
+            ],
+          ),
         ),
       ],
       if (_asksDuration && campaign != null) ...[
@@ -404,7 +422,7 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
   Widget _buildButtonRow(AppStrings l) {
     final saveButton = ActionButton(
       label: widget.saveLabel ?? l.save,
-      onPressed: _canSave ? _save : null,
+      onPressed: _saving || _timezone == null ? null : _save,
       color: ActionButtonColor.secondary,
     );
     if (widget.onDelete != null) {

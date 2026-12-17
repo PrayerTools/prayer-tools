@@ -5,6 +5,8 @@ import '../../strings/app_strings.dart';
 import '../../strings/composed_strings.dart';
 import '../../theme/app_spacing.dart';
 import '../inputs/text_field.dart';
+import 'checked_field.dart';
+import 'sends_form.dart';
 
 /// Who a message is from: a name and an email address, filled in from the
 /// account the person is signed in to.
@@ -27,6 +29,7 @@ class ReplyAddress {
   };
 }
 
+/// [address]'s fields, in a [Form] that needs the email.
 class ReplyFields extends StatelessWidget {
   const ReplyFields({
     super.key,
@@ -50,12 +53,16 @@ class ReplyFields extends StatelessWidget {
           autofillHints: const [AutofillHints.name],
           onChanged: (_) => onChanged(),
         ),
-        AppTextField(
-          label: l.emailAddress,
-          controller: address.email,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          onChanged: (_) => onChanged(),
+        CheckedField(
+          problem: emailProblem(l, address.email.text),
+          builder: (errorText) => AppTextField(
+            label: l.emailAddress,
+            errorText: errorText,
+            controller: address.email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            onChanged: (_) => onChanged(),
+          ),
         ),
       ],
     );

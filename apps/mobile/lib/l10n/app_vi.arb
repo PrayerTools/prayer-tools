@@ -369,6 +369,7 @@
   "consentSiteUpdates": "Gửi cho tôi tin tức cập nhật từ {site}",
   "consentPlatformNews": "Nhận tin tức từ Prayer.Tools và thỉnh thoảng nhận thông tin từ GospelAmbition.org",
   "requiredQuestions": "Vui lòng trả lời các câu hỏi bắt buộc.",
+  "questionRequired": "Bắt buộc",
   "chooseOption": "Chọn…",
   "optionalHint": "Không bắt buộc",
   "commitmentTitle": "Cam kết cầu nguyện",

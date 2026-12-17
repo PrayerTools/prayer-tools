@@ -369,6 +369,7 @@
   "consentSiteUpdates": "ส่งข่าวสารจาก {site} ให้ฉัน",
   "consentPlatformNews": "รับข่าวสารจาก Prayer.Tools และการสื่อสารเป็นครั้งคราวจาก GospelAmbition.org",
   "requiredQuestions": "กรุณาตอบคำถามที่จำเป็น",
+  "questionRequired": "จำเป็นต้องตอบ",
   "chooseOption": "เลือก…",
   "optionalHint": "ไม่บังคับ",
   "commitmentTitle": "คำมั่นในการอธิษฐาน",

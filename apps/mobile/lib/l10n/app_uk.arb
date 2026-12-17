@@ -369,6 +369,7 @@
   "consentSiteUpdates": "Надсилати мені новини від {site}",
   "consentPlatformNews": "Отримуйте новини від Prayer.Tools та періодичні повідомлення від GospelAmbition.org",
   "requiredQuestions": "Будь ласка, дайте відповідь на обов'язкові запитання.",
+  "questionRequired": "Обов'язково",
   "chooseOption": "Оберіть…",
   "optionalHint": "Необов'язково",
   "commitmentTitle": "Молитовне зобов'язання",

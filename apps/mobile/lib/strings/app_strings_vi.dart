@@ -1424,6 +1424,9 @@ class AppStringsVi extends AppStrings {
   String get requiredQuestions => 'Vui lòng trả lời các câu hỏi bắt buộc.';
 
   @override
+  String get questionRequired => 'Bắt buộc';
+
+  @override
   String get chooseOption => 'Chọn…';
 
   @override

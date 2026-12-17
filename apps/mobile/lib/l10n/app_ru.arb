@@ -369,6 +369,7 @@
   "consentSiteUpdates": "Присылать мне новости от {site}",
   "consentPlatformNews": "Получать новости от Prayer.Tools и периодические сообщения от GospelAmbition.org",
   "requiredQuestions": "Пожалуйста, ответьте на обязательные вопросы.",
+  "questionRequired": "Обязательно",
   "chooseOption": "Выберите…",
   "optionalHint": "Необязательно",
   "commitmentTitle": "Молитвенное обязательство",

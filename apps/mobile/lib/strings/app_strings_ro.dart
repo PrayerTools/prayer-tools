@@ -1440,6 +1440,9 @@ class AppStringsRo extends AppStrings {
       'Vă rugăm să răspundeți la întrebările obligatorii.';
 
   @override
+  String get questionRequired => 'Obligatoriu';
+
+  @override
   String get chooseOption => 'Alegeți…';
 
   @override

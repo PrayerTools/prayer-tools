@@ -10,6 +10,7 @@ import '../cards/section_card.dart';
 import '../inputs/checkbox_field.dart';
 import '../inputs/text_field.dart';
 import '../misc/hyphenated_text.dart';
+import 'checked_field.dart';
 import 'form_sheet_body.dart';
 import 'reply_fields.dart';
 import 'sends_form.dart';
@@ -41,12 +42,8 @@ class _StoryFormCardState extends State<StoryFormCard>
     super.dispose();
   }
 
-  bool get _canSend =>
-      !busy &&
-      _story.text.trim().isNotEmpty &&
-      looksLikeEmail(_from.email.text);
-
   Future<void> _send() async {
+    if (!checkForm()) return;
     final shared = _mayPublish || _mayPlatform;
     final sent = await sendForm(
       () => app.sendStory(widget.campaign.siteSlug, {
@@ -65,7 +62,6 @@ class _StoryFormCardState extends State<StoryFormCard>
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    void changed() => setState(() {});
     if (_sent) {
       return SectionCard.titled(
         title: l.storyTitle,
@@ -81,62 +77,69 @@ class _StoryFormCardState extends State<StoryFormCard>
         ],
       );
     }
-    return SectionCard.titled(
-      title: l.storyTitle,
-      children: [
-        HyphenatedText(
-          l.storyIntro(widget.campaign.siteName),
-          style: AppTypography.bodyMedium,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        AppTextField(
-          label: l.storyLabel,
-          controller: _story,
-          keyboardType: TextInputType.multiline,
-          minLines: 5,
-          maxLines: 12,
-          onChanged: (_) => changed(),
-        ),
-        ReplyFields(address: _from, onChanged: changed),
-        HyphenatedText(l.storyPermissions, style: AppTypography.titleMedium),
-        CheckboxField(
-          label: l.storyMayPublish,
-          value: _mayPublish,
-          onChanged: (v) => setState(() => _mayPublish = v),
-        ),
-        CheckboxField(
-          label: l.storyMayPlatform,
-          value: _mayPlatform,
-          onChanged: (v) => setState(() => _mayPlatform = v),
-        ),
-        if (_mayPublish || _mayPlatform) ...[
-          HyphenatedText(l.storyNameChoice, style: AppTypography.bodyMedium),
-          RadioGroup<bool>(
-            groupValue: _useName,
-            onChanged: (v) => setState(() => _useName = v ?? false),
-            child: Column(
-              children: [
-                for (final (value, label) in [
-                  (false, l.storyKeepAnonymous),
-                  (true, l.storyUseName),
-                ])
-                  RadioListTile<bool>(
-                    value: value,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(label, style: AppTypography.bodyMedium),
-                  ),
-              ],
+    return Form(
+      key: formKey,
+      child: SectionCard.titled(
+        title: l.storyTitle,
+        children: [
+          HyphenatedText(
+            l.storyIntro(widget.campaign.siteName),
+            style: AppTypography.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          CheckedField(
+            problem: blankProblem(l, _story.text),
+            builder: (errorText) => AppTextField(
+              errorText: errorText,
+              label: l.storyLabel,
+              controller: _story,
+              keyboardType: TextInputType.multiline,
+              minLines: 5,
+              maxLines: 12,
+              onChanged: (_) => changed(),
             ),
           ),
+          ReplyFields(address: _from, onChanged: changed),
+          HyphenatedText(l.storyPermissions, style: AppTypography.titleMedium),
+          CheckboxField(
+            label: l.storyMayPublish,
+            value: _mayPublish,
+            onChanged: (v) => setState(() => _mayPublish = v),
+          ),
+          CheckboxField(
+            label: l.storyMayPlatform,
+            value: _mayPlatform,
+            onChanged: (v) => setState(() => _mayPlatform = v),
+          ),
+          if (_mayPublish || _mayPlatform) ...[
+            HyphenatedText(l.storyNameChoice, style: AppTypography.bodyMedium),
+            RadioGroup<bool>(
+              groupValue: _useName,
+              onChanged: (v) => setState(() => _useName = v ?? false),
+              child: Column(
+                children: [
+                  for (final (value, label) in [
+                    (false, l.storyKeepAnonymous),
+                    (true, l.storyUseName),
+                  ])
+                    RadioListTile<bool>(
+                      value: value,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(label, style: AppTypography.bodyMedium),
+                    ),
+                ],
+              ),
+            ),
+          ],
+          if (error case final message?) FormErrorText(message),
+          ActionButton.fullWidth(
+            label: l.storySend,
+            color: ActionButtonColor.secondary,
+            onPressed: busy ? null : _send,
+          ),
         ],
-        if (error case final message?) FormErrorText(message),
-        ActionButton.fullWidth(
-          label: l.storySend,
-          color: ActionButtonColor.secondary,
-          onPressed: _canSend ? _send : null,
-        ),
-      ],
+      ),
     );
   }
 }

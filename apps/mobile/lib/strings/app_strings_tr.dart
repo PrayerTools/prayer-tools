@@ -1425,6 +1425,9 @@ class AppStringsTr extends AppStrings {
   String get requiredQuestions => 'Lütfen zorunlu soruları yanıtlayın.';
 
   @override
+  String get questionRequired => 'Zorunlu';
+
+  @override
   String get chooseOption => 'Seçin…';
 
   @override

@@ -369,6 +369,7 @@
   "consentSiteUpdates": "مجھے {site} کی خبریں بھیجیں",
   "consentPlatformNews": "Prayer.Tools سے خبریں اور GospelAmbition.org سے کبھی کبھار پیغامات حاصل کریں",
   "requiredQuestions": "براہِ کرم لازمی سوالات کے جواب دیں۔",
+  "questionRequired": "لازمی",
   "chooseOption": "منتخب کریں…",
   "optionalHint": "اختیاری",
   "commitmentTitle": "دعا کا عہد",

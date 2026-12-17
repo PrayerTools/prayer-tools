@@ -1092,6 +1092,7 @@
   },
   "consentPlatformNews": "Receive news from Prayer.Tools and occasional communication from GospelAmbition.org",
   "requiredQuestions": "Please answer the required questions.",
+  "questionRequired": "Required",
   "chooseOption": "Choose…",
   "optionalHint": "Optional",
   "commitmentTitle": "Prayer commitment",

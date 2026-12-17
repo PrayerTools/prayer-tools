@@ -1422,6 +1422,9 @@ class AppStringsId extends AppStrings {
   String get requiredQuestions => 'Silakan jawab pertanyaan yang wajib diisi.';
 
   @override
+  String get questionRequired => 'Wajib diisi';
+
+  @override
   String get chooseOption => 'Pilih…';
 
   @override

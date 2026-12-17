@@ -12,6 +12,7 @@ import '../../strings/composed_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
+import '../forms/checked_field.dart';
 import '../forms/form_sheet_body.dart';
 import '../forms/sends_form.dart';
 import '../inputs/text_field.dart';
@@ -194,6 +195,7 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
         ? widget.intro
         : widget.sentMessage?.call(sentTo) ?? l.emailCodeSent(sentTo);
     return FormSheetBody(
+      formKey: formKey,
       title: widget.title,
       children: [
         if (text != null)
@@ -209,43 +211,61 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
               controller: _name,
               autofillHints: const [AutofillHints.name],
             ),
-          AppTextField(
+          CheckedField(
             key: const ValueKey('email'),
-            label: widget.emailLabel ?? l.emailAddress,
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            autofocus: !widget.askName && widget.email == null,
-            onChanged: (_) => setState(() {}),
+            problem: emailProblem(l, _email.text),
+            builder: (errorText) => AppTextField(
+              errorText: errorText,
+              label: widget.emailLabel ?? l.emailAddress,
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              autofocus: !widget.askName && widget.email == null,
+              onChanged: (_) => changed(),
+            ),
           ),
         ] else
-          AppTextField(
+          CheckedField(
             key: const ValueKey('code'),
-            label: l.emailCodeLabel,
-            controller: _code,
-            keyboardType: TextInputType.number,
-            autofillHints: const [AutofillHints.oneTimeCode],
-            autofocus: true,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(_codeLength),
-            ],
-            onChanged: (_) => setState(() {}),
+            problem: _code.text.isEmpty
+                ? l.questionRequired
+                : _code.text.length < _codeLength
+                ? l.emailCodeWrong
+                : null,
+            builder: (errorText) => AppTextField(
+              errorText: errorText,
+              label: l.emailCodeLabel,
+              controller: _code,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              autofocus: true,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(_codeLength),
+              ],
+              onChanged: (_) => changed(),
+            ),
           ),
         if (error case final message?) FormErrorText(message),
         if (sentTo == null)
           ActionButton.fullWidth(
             label: l.emailSendCode,
             color: ActionButtonColor.secondary,
-            onPressed: busy || !looksLikeEmail(_email.text) ? null : _send,
+            onPressed: busy
+                ? null
+                : () {
+                    if (checkForm()) _send();
+                  },
           )
         else ...[
           ActionButton.fullWidth(
             label: l.continueLabel,
             color: ActionButtonColor.secondary,
-            onPressed: busy || _code.text.length < _codeLength
+            onPressed: busy
                 ? null
-                : _confirm,
+                : () {
+                    if (checkForm()) _confirm();
+                  },
           ),
           TextButton(
             onPressed: busy || wait > Duration.zero ? null : _send,

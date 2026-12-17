@@ -8,6 +8,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../buttons/button_bar_wrap.dart';
+import '../forms/checked_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
 import '../reminders/coverage_times_form.dart';
@@ -34,6 +35,13 @@ class WizardStepPrayerTime extends StatefulWidget {
 class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
   List<PrayerTime>? _current;
   bool _saving = false;
+  final _timesForm = GlobalKey<FormState>();
+
+  void _continue() {
+    if (checkFields(_timesForm) == null && _current != null) {
+      widget.controller.timesChosen();
+    }
+  }
 
   Future<void> _save(Map<String, dynamic>? details) async {
     final times = _current;
@@ -88,6 +96,7 @@ class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
                 )
               else
                 PrayerTimeForm(
+                  formKey: _timesForm,
                   campaignKey: campaign.slug,
                   campaign: campaign,
                   title: '',
@@ -117,9 +126,7 @@ class _WizardStepPrayerTimeState extends State<WizardStepPrayerTime> {
               trailing: ActionButton(
                 label: l.continueLabel,
                 color: ActionButtonColor.secondary,
-                onPressed: _current != null
-                    ? widget.controller.timesChosen
-                    : null,
+                onPressed: _continue,
               ),
             ),
     );

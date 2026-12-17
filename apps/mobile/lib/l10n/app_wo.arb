@@ -369,6 +369,7 @@
   "consentSiteUpdates": "Yónne ma xibaar yu {site}",
   "consentPlatformNews": "Jot xibaar yu Prayer.Tools, ak ay bataaxal yu GospelAmbition.org",
   "requiredQuestions": "Tontul laaj yi nga war a tontu.",
+  "questionRequired": "War nga ko tontu",
   "chooseOption": "Tànnal…",
   "optionalHint": "Bu la neexee",
   "commitmentTitle": "Dige ñaan",

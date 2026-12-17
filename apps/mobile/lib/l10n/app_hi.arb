@@ -369,6 +369,7 @@
   "consentSiteUpdates": "मुझे {site} से अपडेट भेजें",
   "consentPlatformNews": "Prayer.Tools से समाचार और GospelAmbition.org से समय-समय पर सूचनाएँ प्राप्त करें",
   "requiredQuestions": "कृपया आवश्यक प्रश्नों के उत्तर दें।",
+  "questionRequired": "आवश्यक",
   "chooseOption": "चुनें…",
   "optionalHint": "वैकल्पिक",
   "commitmentTitle": "प्रार्थना की प्रतिबद्धता",

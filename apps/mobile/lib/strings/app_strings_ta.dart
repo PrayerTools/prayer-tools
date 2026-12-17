@@ -1431,6 +1431,9 @@ class AppStringsTa extends AppStrings {
   String get requiredQuestions => 'தேவையான கேள்விகளுக்குப் பதிலளிக்கவும்.';
 
   @override
+  String get questionRequired => 'தேவை';
+
+  @override
   String get chooseOption => 'தெரிவு செய்க…';
 
   @override

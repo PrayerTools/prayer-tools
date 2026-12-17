@@ -369,6 +369,7 @@
   "consentSiteUpdates": "मलाई {site} बाट अपडेटहरू पठाउनुहोस्",
   "consentPlatformNews": "Prayer.Tools बाट समाचार र GospelAmbition.org बाट समय-समयमा सन्देशहरू प्राप्त गर्नुहोस्",
   "requiredQuestions": "कृपया अनिवार्य प्रश्नहरूको जवाफ दिनुहोस्।",
+  "questionRequired": "अनिवार्य",
   "chooseOption": "छान्नुहोस्…",
   "optionalHint": "ऐच्छिक",
   "commitmentTitle": "प्रार्थनाको प्रतिबद्धता",

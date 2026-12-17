@@ -15,6 +15,7 @@ import '../misc/action_modal.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/notice.dart';
 import '../misc/platform_link.dart';
+import '../forms/checked_field.dart';
 import '../forms/form_sheet_body.dart';
 import '../forms/sends_form.dart';
 import '../inputs/text_field.dart';
@@ -75,6 +76,7 @@ class _AccountSectionState extends State<AccountSection>
   }
 
   Future<void> _saveName() async {
+    if (!checkForm()) return;
     final messenger = ScaffoldMessenger.of(context);
     final l = AppStrings.of(context);
     final name = _name.text.trim();
@@ -146,12 +148,15 @@ class _AccountSectionState extends State<AccountSection>
     final l = AppStrings.of(context);
     return ValueListenableBuilder<SignedInAccount?>(
       valueListenable: app.identity.account,
-      builder: (context, account, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: account == null
-            ? _signedOut(context, l)
-            : _signedIn(context, l, account),
+      builder: (context, account, _) => Form(
+        key: formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.md,
+          children: account == null
+              ? _signedOut(context, l)
+              : _signedIn(context, l, account),
+        ),
       ),
     );
   }
@@ -162,11 +167,15 @@ class _AccountSectionState extends State<AccountSection>
     SignedInAccount a,
   ) => [
     HyphenatedText(l.signedInAs(a.email), style: AppTypography.bodyMedium),
-    AppTextField(
-      label: l.feedbackYourName,
-      controller: _name,
-      autofillHints: const [AutofillHints.name],
-      onChanged: (_) => setState(() {}),
+    CheckedField(
+      problem: blankProblem(l, _name.text),
+      builder: (errorText) => AppTextField(
+        label: l.feedbackYourName,
+        errorText: errorText,
+        controller: _name,
+        autofillHints: const [AutofillHints.name],
+        onChanged: (_) => changed(),
+      ),
     ),
     if (error case final message?) FormErrorText(message),
     Wrap(
@@ -176,10 +185,7 @@ class _AccountSectionState extends State<AccountSection>
         ActionButton(
           label: l.save,
           color: ActionButtonColor.secondary,
-          onPressed:
-              busy ||
-                  _name.text.trim().isEmpty ||
-                  _name.text.trim() == (a.name ?? '')
+          onPressed: busy || _name.text.trim() == (a.name ?? '')
               ? null
               : _saveName,
         ),

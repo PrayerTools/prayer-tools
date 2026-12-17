@@ -6,8 +6,10 @@ import '../../strings/app_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
+import '../forms/checked_field.dart';
 import '../forms/form_sheet_body.dart';
 import '../forms/sends_form.dart';
+import '../inputs/field_error_text.dart';
 import '../inputs/text_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/notice.dart';
@@ -96,14 +98,8 @@ class _ReportSheetState extends State<_ReportSheet>
   /// The signed-in account's address, which goes with the report by itself.
   String? get _accountEmail => app.identity.account.value?.email;
 
-  bool get _canSend {
-    final reason = _reason;
-    if (busy || reason == null) return false;
-    if (_accountEmail == null && !looksLikeEmail(_email.text)) return false;
-    return !reason.needsNote || _note.text.trim().isNotEmpty;
-  }
-
   Future<void> _send() async {
+    if (!checkForm()) return;
     final l = AppStrings.of(context);
     final note = _note.text.trim();
     final sent = await sendForm(
@@ -124,6 +120,7 @@ class _ReportSheetState extends State<_ReportSheet>
     final l = AppStrings.of(context);
     final accountEmail = _accountEmail;
     return FormSheetBody(
+      formKey: formKey,
       title: l.reportCampaign,
       children: [
         HyphenatedText(
@@ -131,38 +128,59 @@ class _ReportSheetState extends State<_ReportSheet>
           style: AppTypography.bodyMedium,
           textAlign: TextAlign.center,
         ),
-        RadioGroup<ReportReason>(
-          groupValue: _reason,
-          onChanged: (r) => setState(() => _reason = r),
-          child: Column(
-            children: [
-              for (final r in ReportReason.values)
-                RadioListTile<ReportReason>(
-                  value: r,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(r.label(l), style: AppTypography.bodyMedium),
-                ),
-            ],
+        CheckedField(
+          problem: _reason == null ? l.questionRequired : null,
+          builder: (errorText) => RadioGroup<ReportReason>(
+            groupValue: _reason,
+            onChanged: (r) {
+              _reason = r;
+              changed();
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (errorText != null) FieldErrorText(errorText),
+                for (final r in ReportReason.values)
+                  RadioListTile<ReportReason>(
+                    value: r,
+                    fillColor: errorText == null
+                        ? null
+                        : WidgetStatePropertyAll(context.palette.danger),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(r.label(l), style: AppTypography.bodyMedium),
+                  ),
+              ],
+            ),
           ),
         ),
-        AppTextField(
-          label: _reason?.needsNote == true
-              ? l.reportNoteRequired
-              : l.reportNote,
-          controller: _note,
-          keyboardType: TextInputType.multiline,
-          minLines: 3,
-          maxLines: 6,
-          onChanged: (_) => setState(() {}),
+        CheckedField(
+          problem: _reason?.needsNote == true
+              ? blankProblem(l, _note.text)
+              : null,
+          builder: (errorText) => AppTextField(
+            errorText: errorText,
+            label: _reason?.needsNote == true
+                ? l.reportNoteRequired
+                : l.reportNote,
+            controller: _note,
+            keyboardType: TextInputType.multiline,
+            minLines: 3,
+            maxLines: 6,
+            onChanged: (_) => changed(),
+          ),
         ),
         if (accountEmail == null)
-          AppTextField(
-            label: l.emailAddress,
-            hint: l.feedbackEmailHint,
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            onChanged: (_) => setState(() {}),
+          CheckedField(
+            problem: emailProblem(l, _email.text),
+            builder: (errorText) => AppTextField(
+              errorText: errorText,
+              label: l.emailAddress,
+              hint: l.feedbackEmailHint,
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              onChanged: (_) => changed(),
+            ),
           )
         else
           HyphenatedText(
@@ -180,7 +198,7 @@ class _ReportSheetState extends State<_ReportSheet>
           alignment: AlignmentDirectional.centerEnd,
           child: ActionButton(
             label: l.reportSend,
-            onPressed: _canSend ? _send : null,
+            onPressed: busy ? null : _send,
             color: ActionButtonColor.secondary,
           ),
         ),

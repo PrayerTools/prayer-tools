@@ -369,6 +369,7 @@
   "consentSiteUpdates": "Envíenme novedades de {site}",
   "consentPlatformNews": "Recibe novedades de Prayer.Tools y mensajes ocasionales de GospelAmbition.org",
   "requiredQuestions": "Responde las preguntas obligatorias.",
+  "questionRequired": "Obligatorio",
   "chooseOption": "Elige…",
   "optionalHint": "Opcional",
   "commitmentTitle": "Compromiso de oración",

@@ -1425,6 +1425,9 @@ class AppStringsTe extends AppStrings {
   String get requiredQuestions => 'దయచేసి తప్పనిసరి ప్రశ్నలకు జవాబివ్వండి.';
 
   @override
+  String get questionRequired => 'తప్పనిసరి';
+
+  @override
   String get chooseOption => 'ఎంచుకోండి…';
 
   @override

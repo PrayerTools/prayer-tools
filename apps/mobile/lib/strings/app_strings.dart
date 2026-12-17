@@ -2359,6 +2359,12 @@ abstract class AppStrings {
   /// **'Please answer the required questions.'**
   String get requiredQuestions;
 
+  /// No description provided for @questionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get questionRequired;
+
   /// No description provided for @chooseOption.
   ///
   /// In en, this message translates to:

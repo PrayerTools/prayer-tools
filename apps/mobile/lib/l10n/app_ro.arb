@@ -369,6 +369,7 @@
   "consentSiteUpdates": "Trimiteți-mi noutăți de la {site}",
   "consentPlatformNews": "Primiți știri de la Prayer.Tools și comunicări ocazionale de la GospelAmbition.org",
   "requiredQuestions": "Vă rugăm să răspundeți la întrebările obligatorii.",
+  "questionRequired": "Obligatoriu",
   "chooseOption": "Alegeți…",
   "optionalHint": "Opțional",
   "commitmentTitle": "Angajament de rugăciune",

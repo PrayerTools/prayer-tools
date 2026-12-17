@@ -1385,6 +1385,9 @@ class AppStringsKo extends AppStrings {
   String get requiredQuestions => '필수 질문에 답해 주세요.';
 
   @override
+  String get questionRequired => '필수 항목';
+
+  @override
   String get chooseOption => '선택하세요…';
 
   @override

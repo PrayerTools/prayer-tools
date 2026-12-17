@@ -38,6 +38,10 @@ Model what a class **can do** ("class A has ability X"), not what it **is a kind
 - **Use interfaces at the borders.** Data sources, platform services and anything a test swaps out sit behind an `abstract interface class`. Screens and widgets depend on the interface, never on the sample or API implementation.
 - **Use `implements` when you swap, `extends` when you plug in.** `implements` means "fills this role". `extends` means "is a framework hook". If you want `extends` only to reuse code, that's a sign to compose instead.
 
+## Forms
+
+Every form shows what is missing the same way. Keep its send button on (off only while something loads or sends), wrap each field that can be wrong in a `CheckedField` (`components/forms/checked_field.dart`) inside a `Form`, and check before sending: `checkForm()` from `SendsForm`, or `checkFields()` without it. That marks the fields in red and scrolls to the first. Don't grey the button out until the form is complete; it doesn't say what is left to do.
+
 ## Before you finish
 
 - `flutter analyze` reports no issues and `flutter test` passes. Run both from `apps/mobile`.

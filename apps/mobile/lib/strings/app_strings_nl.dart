@@ -1423,6 +1423,9 @@ class AppStringsNl extends AppStrings {
   String get requiredQuestions => 'Beantwoord de verplichte vragen.';
 
   @override
+  String get questionRequired => 'Verplicht';
+
+  @override
   String get chooseOption => 'Kies…';
 
   @override

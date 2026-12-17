@@ -369,6 +369,7 @@
   "consentSiteUpdates": "Bana {site} ile ilgili güncellemeler gönderin",
   "consentPlatformNews": "Prayer.Tools'dan haberler ve GospelAmbition.org'dan ara sıra iletişim alın",
   "requiredQuestions": "Lütfen zorunlu soruları yanıtlayın.",
+  "questionRequired": "Zorunlu",
   "chooseOption": "Seçin…",
   "optionalHint": "İsteğe bağlı",
   "commitmentTitle": "Dua taahhüdü",

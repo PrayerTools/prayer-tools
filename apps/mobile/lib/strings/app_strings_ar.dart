@@ -1439,6 +1439,9 @@ class AppStringsAr extends AppStrings {
   String get requiredQuestions => 'يُرجى الإجابة عن الأسئلة المطلوبة.';
 
   @override
+  String get questionRequired => 'مطلوب';
+
+  @override
   String get chooseOption => 'اختر…';
 
   @override

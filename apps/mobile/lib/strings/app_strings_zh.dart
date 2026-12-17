@@ -1373,6 +1373,9 @@ class AppStringsZh extends AppStrings {
   String get requiredQuestions => '请回答必填问题。';
 
   @override
+  String get questionRequired => '必填';
+
+  @override
   String get chooseOption => '请选择…';
 
   @override
@@ -2897,6 +2900,9 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get requiredQuestions => '請回答必填問題。';
+
+  @override
+  String get questionRequired => '必填';
 
   @override
   String get chooseOption => '請選擇…';

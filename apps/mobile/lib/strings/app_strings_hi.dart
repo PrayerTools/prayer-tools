@@ -1423,6 +1423,9 @@ class AppStringsHi extends AppStrings {
   String get requiredQuestions => 'कृपया आवश्यक प्रश्नों के उत्तर दें।';
 
   @override
+  String get questionRequired => 'आवश्यक';
+
+  @override
   String get chooseOption => 'चुनें…';
 
   @override

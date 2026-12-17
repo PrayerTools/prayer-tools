@@ -1413,6 +1413,9 @@ class AppStringsWo extends AppStrings {
   String get requiredQuestions => 'Tontul laaj yi nga war a tontu.';
 
   @override
+  String get questionRequired => 'War nga ko tontu';
+
+  @override
   String get chooseOption => 'Tànnal…';
 
   @override

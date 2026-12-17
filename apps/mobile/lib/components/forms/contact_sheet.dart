@@ -10,6 +10,7 @@ import '../inputs/text_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/notice.dart';
 import '../nav/form_sheet.dart';
+import 'checked_field.dart';
 import 'form_sheet_body.dart';
 import 'question_fields.dart';
 import 'reply_fields.dart';
@@ -72,14 +73,8 @@ class _ContactSheetState extends State<_ContactSheet>
     super.dispose();
   }
 
-  bool get _canSend =>
-      !busy &&
-      _questions != null &&
-      looksLikeEmail(_from.email.text) &&
-      _message.text.trim().isNotEmpty &&
-      requiredAnswered(_questions!, _answers);
-
   Future<void> _send() async {
+    if (!checkForm()) return;
     final sent = await sendForm(
       () => app.contactChampion(widget.campaign.siteSlug, {
         ..._from.toJson(),
@@ -94,8 +89,8 @@ class _ContactSheetState extends State<_ContactSheet>
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    void changed() => setState(() {});
     return FormSheetBody(
+      formKey: formKey,
       title: widget.title,
       children: [
         HyphenatedText(
@@ -104,13 +99,17 @@ class _ContactSheetState extends State<_ContactSheet>
           textAlign: TextAlign.center,
         ),
         ReplyFields(address: _from, onChanged: changed),
-        AppTextField(
-          label: l.contactMessage,
-          controller: _message,
-          keyboardType: TextInputType.multiline,
-          minLines: 4,
-          maxLines: 8,
-          onChanged: (_) => changed(),
+        CheckedField(
+          problem: blankProblem(l, _message.text),
+          builder: (errorText) => AppTextField(
+            errorText: errorText,
+            label: l.contactMessage,
+            controller: _message,
+            keyboardType: TextInputType.multiline,
+            minLines: 4,
+            maxLines: 8,
+            onChanged: (_) => changed(),
+          ),
         ),
         if (_questions case final questions? when questions.isNotEmpty)
           QuestionFields(
@@ -122,7 +121,7 @@ class _ContactSheetState extends State<_ContactSheet>
         ActionButton.fullWidth(
           label: l.contactSend,
           color: ActionButtonColor.secondary,
-          onPressed: _canSend ? _send : null,
+          onPressed: busy || _questions == null ? null : _send,
         ),
       ],
     );

@@ -1432,6 +1432,9 @@ class AppStringsFr extends AppStrings {
       'Veuillez répondre aux questions obligatoires.';
 
   @override
+  String get questionRequired => 'Obligatoire';
+
+  @override
   String get chooseOption => 'Choisir…';
 
   @override

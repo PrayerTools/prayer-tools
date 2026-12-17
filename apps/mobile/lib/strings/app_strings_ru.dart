@@ -1435,6 +1435,9 @@ class AppStringsRu extends AppStrings {
       'Пожалуйста, ответьте на обязательные вопросы.';
 
   @override
+  String get questionRequired => 'Обязательно';
+
+  @override
   String get chooseOption => 'Выберите…';
 
   @override

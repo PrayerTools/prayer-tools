@@ -1412,6 +1412,9 @@ class AppStringsTh extends AppStrings {
   String get requiredQuestions => 'กรุณาตอบคำถามที่จำเป็น';
 
   @override
+  String get questionRequired => 'จำเป็นต้องตอบ';
+
+  @override
   String get chooseOption => 'เลือก…';
 
   @override

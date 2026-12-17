@@ -15,6 +15,9 @@ import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
+import '../forms/checked_field.dart';
+import '../forms/form_sheet_body.dart';
+import '../forms/sends_form.dart';
 import '../inputs/segmented_field.dart';
 import '../inputs/text_field.dart';
 import '../inputs/toggle_field.dart';
@@ -64,7 +67,8 @@ class _FeedbackSheet extends StatefulWidget {
   State<_FeedbackSheet> createState() => _FeedbackSheetState();
 }
 
-class _FeedbackSheetState extends State<_FeedbackSheet> {
+class _FeedbackSheetState extends State<_FeedbackSheet>
+    with SendsForm<_FeedbackSheet> {
   /// The name and email typed last time, so the next send starts with them.
   static const _nameKey = 'feedback_name';
   static const _emailKey = 'feedback_email';
@@ -76,16 +80,11 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
 
   FeedbackKind _kind = FeedbackKind.problem;
   bool _includeScreenshot = true;
-  bool _sending = false;
-  String? _error;
 
   @override
   void initState() {
     super.initState();
     _loadContact();
-    for (final c in [_message, _name]) {
-      c.addListener(_onTextChanged);
-    }
   }
 
   @override
@@ -102,14 +101,8 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
     if (!mounted) return;
     if (_name.text.isEmpty && name != null) _name.text = name;
     if (_email.text.isEmpty && email != null) _email.text = email;
+    setState(() {});
   }
-
-  void _onTextChanged() => setState(() {});
-
-  bool get _canSend =>
-      !_sending &&
-      _message.text.trim().isNotEmpty &&
-      _name.text.trim().isNotEmpty;
 
   Future<Map<String, Object?>> _clientContext() async => {
     ...await deviceInfo(app.language.code.value),
@@ -125,12 +118,13 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
   };
 
   Future<void> _send() async {
+    if (!checkForm()) return;
     final l = AppStrings.of(context);
     final name = _name.text.trim();
     final email = _email.text.trim();
     setState(() {
-      _sending = true;
-      _error = null;
+      busy = true;
+      error = null;
     });
     try {
       await widget.sender.send(
@@ -150,8 +144,8 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
     } on FeedbackException catch (e) {
       if (!mounted) return;
       setState(() {
-        _sending = false;
-        _error = switch (e.failure) {
+        busy = false;
+        error = switch (e.failure) {
           FeedbackFailure.network => l.feedbackOffline,
           FeedbackFailure.tooMany => l.feedbackTooMany,
           FeedbackFailure.rejected
@@ -202,7 +196,6 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    final error = _error;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -214,89 +207,105 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
           AppSpacing.xxl,
           AppSpacing.xxl,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(child: H2(l.sendFeedback)),
-            const SizedBox(height: AppSpacing.md),
-            HyphenatedText(
-              l.feedbackIntro,
-              style: AppTypography.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xxl),
-            SegmentedField<FeedbackKind>(
-              options: [
-                SegmentedOption(
-                  value: FeedbackKind.problem,
-                  label: l.feedbackProblem,
-                  icon: Icons.bug_report_outlined,
-                ),
-                SegmentedOption(
-                  value: FeedbackKind.idea,
-                  label: l.feedbackIdea,
-                  icon: Icons.lightbulb_outline,
-                ),
-              ],
-              value: _kind,
-              onChanged: (k) => setState(() => _kind = k),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            AppTextField(
-              label: _kind == FeedbackKind.problem
-                  ? l.feedbackProblemLabel
-                  : l.feedbackIdeaLabel,
-              controller: _message,
-              keyboardType: TextInputType.multiline,
-              minLines: 4,
-              maxLines: 8,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            AppTextField(
-              label: l.feedbackYourName,
-              controller: _name,
-              keyboardType: TextInputType.name,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            AppTextField(
-              label: l.feedbackYourEmail,
-              hint: l.feedbackEmailHint,
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-            ),
-            if (widget.screenshot case final shot?) ...[
-              const SizedBox(height: AppSpacing.lg),
-              _screenshotRow(l, shot),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            HyphenatedText(
-              l.feedbackDetailsIncluded,
-              style: AppTypography.caption.copyWith(
-                color: context.palette.textMuted,
-              ),
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.lg),
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: H2(l.sendFeedback)),
+              const SizedBox(height: AppSpacing.md),
               HyphenatedText(
-                error,
-                style: AppTypography.bodySmall.copyWith(
-                  color: context.palette.danger,
+                l.feedbackIntro,
+                style: AppTypography.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              SegmentedField<FeedbackKind>(
+                options: [
+                  SegmentedOption(
+                    value: FeedbackKind.problem,
+                    label: l.feedbackProblem,
+                    icon: Icons.bug_report_outlined,
+                  ),
+                  SegmentedOption(
+                    value: FeedbackKind.idea,
+                    label: l.feedbackIdea,
+                    icon: Icons.lightbulb_outline,
+                  ),
+                ],
+                value: _kind,
+                onChanged: (k) => setState(() => _kind = k),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              CheckedField(
+                problem: blankProblem(l, _message.text),
+                builder: (errorText) => AppTextField(
+                  errorText: errorText,
+                  onChanged: (_) => changed(),
+                  label: _kind == FeedbackKind.problem
+                      ? l.feedbackProblemLabel
+                      : l.feedbackIdeaLabel,
+                  controller: _message,
+                  keyboardType: TextInputType.multiline,
+                  minLines: 4,
+                  maxLines: 8,
                 ),
               ),
-            ],
-            const SizedBox(height: AppSpacing.xxl),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                ActionButton(
-                  label: l.feedbackSend,
-                  onPressed: _canSend ? _send : null,
-                  color: ActionButtonColor.secondary,
+              const SizedBox(height: AppSpacing.xl),
+              CheckedField(
+                problem: blankProblem(l, _name.text),
+                builder: (errorText) => AppTextField(
+                  errorText: errorText,
+                  onChanged: (_) => changed(),
+                  label: l.feedbackYourName,
+                  controller: _name,
+                  keyboardType: TextInputType.name,
                 ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              CheckedField(
+                // The only optional address.
+                problem: _email.text.trim().isEmpty
+                    ? null
+                    : emailProblem(l, _email.text),
+                builder: (errorText) => AppTextField(
+                  errorText: errorText,
+                  onChanged: (_) => changed(),
+                  label: l.feedbackYourEmail,
+                  hint: l.feedbackEmailHint,
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                ),
+              ),
+              if (widget.screenshot case final shot?) ...[
+                const SizedBox(height: AppSpacing.lg),
+                _screenshotRow(l, shot),
               ],
-            ),
-          ],
+              const SizedBox(height: AppSpacing.md),
+              HyphenatedText(
+                l.feedbackDetailsIncluded,
+                style: AppTypography.caption.copyWith(
+                  color: context.palette.textMuted,
+                ),
+              ),
+              if (error case final message?) ...[
+                const SizedBox(height: AppSpacing.lg),
+                FormErrorText(message),
+              ],
+              const SizedBox(height: AppSpacing.xxl),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  ActionButton(
+                    label: l.feedbackSend,
+                    onPressed: busy ? null : _send,
+                    color: ActionButtonColor.secondary,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
