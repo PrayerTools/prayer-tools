@@ -511,7 +511,7 @@
         "tags": ["Sites"],
         "operationId": "getCampaignPage",
         "summary": "A campaign's landing page",
-        "description": "The campaign's landing page, or its between-campaigns page (`page.kind` `between`) once it has ended: the same view model the site's own `/api/view?path=/<campaign>` returns, with its `site` part, in the requested language. Unlike `/api/view` it answers for any site, custom domains included, without a redirect. Public and edge-cacheable.",
+        "description": "The campaign's landing page, or its between-campaigns page (`page.kind` `between`) once it has ended: the same view model the site's own `/api/view?path=/<campaign>` returns, with its `site` part, in the requested language. Unlike `/api/view` it answers for any site, custom domains included, without a redirect. Public and edge-cacheable. `text` holds the campaign's section titles, button labels and share message in this language: the champion's wording, else the website's.",
         "security": [],
         "parameters": [
           { "$ref": "#/components/parameters/Slug" },

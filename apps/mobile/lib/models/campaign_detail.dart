@@ -206,6 +206,9 @@ class CampaignDetail {
     this.prayingNow = 0,
     this.todayDay,
     this.between,
+
+    this.wording = const {},
+    this.ownWording = const {},
   });
 
   final Campaign campaign;
@@ -240,6 +243,18 @@ class CampaignDetail {
   /// Set when the campaign has ended.
   final BetweenPage? between;
 
+  /// The campaign's section titles and button labels by the website's keys
+  /// (`landing.goal.title`), in this language: the champion's wording, else
+  /// the website's own.
+  final Map<String, String> wording;
+
+  /// The champion's wording alone.
+  final Map<String, String> ownWording;
+
+  /// The server's wording for [key]; [fallback], the app's own, when it sent
+  /// none.
+  String text(String key, String fallback) => wording[key] ?? fallback;
+
   String get name => campaign.name;
   String get slug => campaign.slug;
   String? get imageUrl => campaign.imageUrl;
@@ -252,6 +267,12 @@ class CampaignDetail {
     }
     return null;
   }
+
+  static Map<String, String> _strings(Object? json) => {
+    if (json is Map<String, dynamic>)
+      for (final MapEntry(:key, :value) in json.entries)
+        if (value is String && value.trim().isNotEmpty) key: value,
+  };
 
   /// From the campaign's landing page view and its about page view.
   static CampaignDetail fromViews(
@@ -331,6 +352,10 @@ class CampaignDetail {
       aboutHtml: html(aboutPage?['about']) ?? '',
       togetherHtml: html(aboutPage?['together']) ?? '',
       between: between,
+      wording: _strings(landing['text']),
+      ownWording: _strings(
+        (landing['site'] as Map<String, dynamic>)['strings'],
+      ),
     );
   }
 }

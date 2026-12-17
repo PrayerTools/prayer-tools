@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../models/campaign.dart';
+import '../../services/campaign_names.dart';
 import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
 import '../../theme/app_palette.dart';
@@ -27,7 +28,11 @@ Future<void> shareCampaign(
 }) {
   final (site, campaign) = parseCampaignKey(slug)!;
   final url = app.config.site(site, '/$campaign').toString();
-  final text = '${AppStrings.of(context).shareMessage(name)} $url';
+  // The campaign's own message, in the words its website shares it with.
+  final message =
+      knownCampaign(slug)?.shareMessage ??
+      AppStrings.of(context).shareMessage(name);
+  final text = '$message $url';
   return showShareCampaignModal(
     context,
     url: url,

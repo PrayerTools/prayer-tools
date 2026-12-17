@@ -34,7 +34,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Contact the champion | `ContactView.vue`, `server/api/contact.post.ts` | `_LinkCard` opens `<site>/contact` in the browser | 🟡 Different: opens the website |
 | Side campaign cards | `page.side` | `_SideCampaignsCard` | 🟢 Same |
 | About page (about, praying together) | `AboutView.vue` | About tab, plus an "About Prayer.Tools" card | 🟢 Same |
-| Champion's own wording (renamed section titles, sign-up button text) | `st()` reads `site.strings` (`app/composables/useSite.ts`) | the app's own strings | 🟡 Different: the champion's wording is ignored (Q2) |
+| Champion's own wording (renamed section titles, sign-up button text) | `st()` reads `site.strings` (`app/composables/useSite.ts`) | `text` in `/v1/sites/<slug>/pages/…`: the champion's wording, else the website's; the app's strings stand in offline | 🟢 Same |
 | Page language | `/<lang>/…` path, `LanguageSwitcher.vue` | `GET /v1/sites/<slug>/pages/<campaign>?language=` in the campaign's prayer language; the switcher lists the site's languages | 🟢 Same |
 | Stats page | `StatsView.vue`, `StatsGrid.vue` | none | 🔴 Missing in app |
 | 24/7 coverage page | `CoverageView.vue` | none | 🟣 Planned (card): 24/7 sign-up (D29) |
@@ -130,7 +130,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | --- | --- | --- | --- |
 | Prayer reminder at the chosen time | `reminderEmail`, worker sweep | local notification (`services/reminders_notifications.dart`) | 🟡 Different: local, generic text |
 | Reminders for monthly and date-based times | email | none yet (D27) | 🟣 Planned (card) |
-| The champion's reminder text | `email_text.reminder` in every reminder email | not used | 🟡 Different (Q2) |
+| The champion's reminder text | `email_text.reminder` in every reminder email | emails only: phone reminders keep the app's short text (decided 2026-12-17) | ⚪ Decided |
 | Welcome with prayer times and manage link | `welcomeEmail` | none | 🟡 Different: no email |
 | Thank-you when a campaign ends | `thankYouEmail` with the end message and call to action | celebration screen (D19); push later | ⚪ Decided; push is Planned (card) |
 | "It runs again" | `runsAgainEmail` | push, and `runsAgainEmail` for a signed-in person who asked | 🟢 Same |
@@ -146,7 +146,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | --- | --- | --- | --- |
 | Share button | `ShareButton.vue`: native share or WhatsApp, copy link | `components/misc/share_campaign_modal.dart`: QR code and share sheet, on details and Home cards | 🟡 Different: QR in the app, no copy-link |
 | Link shared | the site's own URL with `?r=<referral>` (`useSite.ts` `shareUrl`) | the campaign's page on its site's Prayer.Tools address, no referral | ⚪ Decided: no referrals in the app |
-| Share message | the champion's per-language message (`site.shareMessage`) | the app's own text | 🟡 Different (Q2) |
+| Share message | the champion's per-language message (`site.shareMessage`) | `Campaign.shareMessage`: the champion's, else the website's | 🟢 Same |
 | Share prompts | after sign-up, 3rd and 7th Amen | none | 🟣 Planned (card) |
 | Give | `footer.give` → `site.donateUrl` | none | 🟣 Planned (card) |
 
@@ -166,7 +166,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Consent options | `form.consentOptions` | none | 🟣 Planned (card) |
 | Branding: colour, logo, hero image, credit | `SiteShell.vue`, `CampaignHero.vue` | `CampaignTheme`, `CampaignImage`, `CreditPopoverButton` | 🟢 Same |
 | Landing text, order, hidden and custom sections | `LandingView.vue` | `campaign_details_screen.dart` | 🟢 Same |
-| Champion's wording overrides, share messages, reminder text | `site.strings`, `campaign.share.messages`, `email_text` | not used | 🟡 Different (Q2) |
+| Champion's wording overrides, share messages, reminder text | `site.strings`, `campaign.share.messages`, `email_text` | `text` and `shareMessage`; reminder text stays in emails | 🟢 Same |
 | `show_people_count` | hides the people count | `Campaign.showPeopleCount` (`_GoalCard`, `campaign_list_card.dart`) | 🟢 Same |
 | `show_praying_now` | hides praying now | the `/v1` ping returns null | 🟢 Same |
 | `share_prompts` | `SharePrompt.vue` | none | 🟣 Planned (card) |
@@ -202,7 +202,7 @@ who turned a count off expects it off everywhere.
 
 ### Q2. Should the app use the champion's own wording?
 
-
+**Built 2026-12-17 (option a),** except the reminder text, which stays in emails.
 
 The website shows the champion's renamed section titles and button text
 (`site.strings`), their per-language share message (`site.shareMessage`), and

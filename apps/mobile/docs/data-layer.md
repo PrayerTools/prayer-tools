@@ -48,6 +48,8 @@ Started 2026-12-07. Paths are relative to the repo root.
 | D33 | Settings → Past campaigns lists the campaigns behind the person, from `past` in each site of `GET /v1/me/subscriptions` (the same list as My prayer's Past), with their prayer and minute totals. The last list pulled is kept on the phone. Each opens the campaign's details page. | Decided 2026-12-10: past campaigns come from the server, so history survives a reinstall and, later, sign-in. |
 | D34 | "Notify me when this campaign runs again" is sent at once (`RunNoticesArea.ask`), not through the outbox, and the phone keeps the list so the page says they asked. The pull's `waiting_to_hear` replaces it. | Someone told "we'll let you know" should be able to rely on it. The server's list drops requests once answered and brings in the account's other phones. |
 
+| D36 | A campaign's section titles, button labels and share message come from the server (`text` on its pages): the champion's wording, else the website's. The app's own strings stand in when there are none, and cover only its own screens. Reminders keep the app's text. | One place for a site's translations. Decided 2026-12-11 and 2026-12-17. |
+
 ## Sync assumptions
 
 These came from an audit of every server path that writes `pt_subscription`,

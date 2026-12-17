@@ -199,7 +199,7 @@ class _DetailBodyState extends State<_DetailBody> {
     for (final key in detail.sections) {
       final Widget? card = switch (key) {
         'why' when detail.why != null => _HtmlCard(
-          title: l.landingWhyTitle,
+          title: detail.text('landing.why.title', l.landingWhyTitle),
           html: detail.why!,
         ),
         'about' when detail.landingAbout != null => _HtmlCard(
@@ -208,28 +208,32 @@ class _DetailBodyState extends State<_DetailBody> {
         ),
         'goal' => _GoalCard(detail: detail),
         'stories' when detail.stories.isNotEmpty => _StoriesCard(
+          title: detail.text('landing.stories.title', l.landingStoriesTitle),
           stories: detail.stories,
         ),
-        'how' => const _HowCard(),
+        'how' => _HowCard(detail: detail),
         'signup' => SectionCard.titled(
-          title: l.landingSignupTitle,
+          title: detail.text('landing.signup.title', l.landingSignupTitle),
           children: [
             HyphenatedText(
               campaign.state == CampaignState.upcoming
                   ? campaignWhenLabel(campaign, l)
-                  : l.landingSignupIntro,
+                  // The website's own line promises email reminders; only the
+                  // champion's replaces the app's.
+                  : detail.ownWording['landing.signup.intro'] ??
+                        l.landingSignupIntro,
               style: AppTypography.bodyMedium,
               textAlign: TextAlign.center,
             ),
             _subscribeButton(context),
           ],
         ),
-        'today' when detail.todayDay != null => _TodayCard(campaign: campaign),
-        'share' => _ShareCard(campaign: campaign),
+        'today' when detail.todayDay != null => _TodayCard(detail: detail),
+        'share' => _ShareCard(detail: detail),
         'contact' when campaign.siteUrl != null => _LinkCard(
-          title: l.landingContactTitle,
-          body: l.landingContactBody,
-          label: l.landingContactTitle,
+          title: detail.text('landing.contact.title', l.landingContactTitle),
+          body: detail.text('landing.contact.body', l.landingContactBody),
+          label: detail.text('landing.contact.title', l.landingContactTitle),
           icon: Icons.mail_outline,
           url: '${campaign.siteUrl}/contact',
         ),
@@ -351,11 +355,17 @@ class _DetailBodyState extends State<_DetailBody> {
     if (detail.aboutHtml.isNotEmpty)
       _HtmlCard(title: _aboutTitle(l), html: detail.aboutHtml),
     if (detail.togetherHtml.isNotEmpty)
-      _HtmlCard(title: l.aboutTogetherTitle, html: detail.togetherHtml),
+      _HtmlCard(
+        title: detail.text('about.together_title', l.aboutTogetherTitle),
+        html: detail.togetherHtml,
+      ),
     SectionCard.titled(
-      title: l.aboutPrayerToolsTitle,
+      title: detail.text('about.prayertools_title', l.aboutPrayerToolsTitle),
       children: [
-        for (final p in l.aboutPrayerToolsBody.split('\n\n'))
+        for (final p
+            in detail
+                .text('about.prayertools_body', l.aboutPrayerToolsBody)
+                .split('\n\n'))
           HyphenatedText(p, style: AppTypography.bodyMedium),
         IfCanGive(
           child: Center(
@@ -370,12 +380,14 @@ class _DetailBodyState extends State<_DetailBody> {
     ),
   ];
 
-  /// The website's own title for the about section: "About Ramadan" for a
+  /// The champion's title for the about section, or the website's own: "About Ramadan" for a
   /// Ramadan campaign, otherwise "About this campaign".
-  String _aboutTitle(AppStrings l) =>
-      campaign.template == CampaignTemplate.ramadan
-      ? l.landingAboutTitleRamadan
-      : l.landingAboutTitle;
+  String _aboutTitle(AppStrings l) => detail.text(
+    'landing.about.title',
+    campaign.template == CampaignTemplate.ramadan
+        ? l.landingAboutTitleRamadan
+        : l.landingAboutTitle,
+  );
 }
 
 class _Hero extends StatelessWidget {
@@ -492,7 +504,7 @@ class _GoalCard extends StatelessWidget {
     final signedUp = signedUpSinceLabel(detail, l);
     final muted = context.palette.textMuted;
     return SectionCard.titled(
-      title: l.landingGoalTitle,
+      title: detail.text('landing.goal.title', l.landingGoalTitle),
       children: [
         if (standing != null)
           Column(
@@ -567,7 +579,9 @@ class _PrayingNow extends StatelessWidget {
 }
 
 class _StoriesCard extends StatelessWidget {
-  const _StoriesCard({required this.stories});
+  const _StoriesCard({required this.title, required this.stories});
+
+  final String title;
 
   final List<CampaignStory> stories;
 
@@ -575,7 +589,7 @@ class _StoriesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     return SectionCard.titled(
-      title: l.landingStoriesTitle,
+      title: title,
       children: [
         for (final story in stories)
           DecoratedBox(
@@ -604,7 +618,9 @@ class _StoriesCard extends StatelessWidget {
 }
 
 class _HowCard extends StatelessWidget {
-  const _HowCard();
+  const _HowCard({required this.detail});
+
+  final CampaignDetail detail;
 
   static const List<IconData> _icons = [
     Icons.edit_outlined,
@@ -617,7 +633,7 @@ class _HowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     return SectionCard.titled(
-      title: l.landingHowTitle,
+      title: detail.text('landing.how.title', l.landingHowTitle),
       children: [
         Wrap(
           alignment: WrapAlignment.center,
@@ -641,7 +657,7 @@ class _HowCard extends StatelessWidget {
                       ),
                     ),
                     HyphenatedText(
-                      step,
+                      detail.text('landing.how.step${i + 1}', step),
                       textAlign: TextAlign.center,
                       style: AppTypography.bodySmall.copyWith(
                         fontWeight: FontWeight.w600,
@@ -659,20 +675,20 @@ class _HowCard extends StatelessWidget {
 
 /// Today's prayer, cut short, with a button through to the whole of it.
 class _TodayCard extends StatelessWidget {
-  const _TodayCard({required this.campaign});
+  const _TodayCard({required this.detail});
 
-  final Campaign campaign;
+  final CampaignDetail detail;
 
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     return SectionCard.titled(
-      title: l.landingTodayTitle,
+      title: detail.text('landing.today.title', l.landingTodayTitle),
       children: [
         FutureBuilder<PrayerContentResponse>(
           future: fetchPrayerContent(
-            slug: campaign.slug,
-            day: app.content.currentDay(campaign.slug),
+            slug: detail.slug,
+            day: app.content.currentDay(detail.slug),
           ),
           builder: (context, snapshot) {
             final block = snapshot.data?.blocks.firstOrNull;
@@ -701,7 +717,7 @@ class _TodayCard extends StatelessWidget {
           child: ActionButton(
             label: l.continuePraying,
             color: ActionButtonColor.secondary,
-            onPressed: () => context.push('/campaigns/${campaign.slug}/pray'),
+            onPressed: () => context.push('/campaigns/${detail.slug}/pray'),
           ),
         ),
       ],
@@ -710,31 +726,29 @@ class _TodayCard extends StatelessWidget {
 }
 
 class _ShareCard extends StatelessWidget {
-  const _ShareCard({required this.campaign});
+  const _ShareCard({required this.detail});
 
-  final Campaign campaign;
+  final CampaignDetail detail;
 
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
+    final title = detail.text('landing.share.title', l.landingShareTitle);
     return SectionCard.titled(
-      title: l.landingShareTitle,
+      title: title,
       children: [
         HyphenatedText(
-          l.landingShareBody,
+          detail.text('landing.share.body', l.landingShareBody),
           textAlign: TextAlign.center,
           style: AppTypography.bodyMedium,
         ),
         Center(
           child: ActionButton(
-            label: l.landingShareTitle,
+            label: title,
             isOutlined: true,
             color: ActionButtonColor.white,
-            onPressed: () => shareCampaign(
-              context,
-              slug: campaign.slug,
-              name: campaign.name,
-            ),
+            onPressed: () =>
+                shareCampaign(context, slug: detail.slug, name: detail.name),
           ),
         ),
       ],

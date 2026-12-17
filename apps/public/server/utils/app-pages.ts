@@ -9,11 +9,19 @@ import { subdomainUrl } from '@prayertools/shared/site'
 import type { SiteResponse } from '../../shared/view'
 import { apiSite } from './app-api'
 import { useDb } from './db'
+import { editorDefaults } from './editor'
 import { applyViewHeaders } from './page-view'
 import { buildSiteContext, resolveSiteCached } from './site-context'
 import { buildSiteResponse } from './views'
 
-export async function appCampaignPage(event: H3Event, page: '' | 'about'): Promise<SiteResponse> {
+// `text`: the campaign's section titles, button labels and share message as
+// the website words them in this language, the champion's wording first, so
+// the app keeps no copy of them.
+export interface AppPageResponse extends SiteResponse {
+  text: Record<string, string>
+}
+
+export async function appCampaignPage(event: H3Event, page: '' | 'about'): Promise<AppPageResponse> {
   const site = await apiSite(getRouterParam(event, 'slug'))
   const campaignSlug = decodeURIComponent(getRouterParam(event, 'campaign') ?? '')
   const host = new URL(subdomainUrl(site.slug)).host
@@ -29,5 +37,6 @@ export async function appCampaignPage(event: H3Event, page: '' | 'about'): Promi
     throw createError({ statusCode: 404, statusMessage: 'Page not found' })
   }
   applyViewHeaders(event, view)
-  return view
+  const template = 'template' in view.page ? view.page.template ?? null : null
+  return { ...view, text: { ...editorDefaults(view.site.uiLang, template), ...view.site.strings } }
 }

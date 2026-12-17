@@ -83,6 +83,8 @@ class Campaign {
     this.entries,
     this.sharePrompts = true,
     this.showPeopleCount = true,
+
+    this.shareMessage,
   });
 
   final String siteSlug;
@@ -154,6 +156,10 @@ class Campaign {
   /// setting). When off, the count is hidden, and so is the progress bar of a
   /// goal that counts people, as on the web.
   final bool showPeopleCount;
+
+  /// What sharing the campaign says: the champion's message, else the
+  /// website's. Null when the server sent neither.
+  final String? shareMessage;
 
   /// The goal's percent for its progress bar; null when the goal has no
   /// target, or when the bar would give away a hidden people count.
@@ -267,6 +273,11 @@ class Campaign {
       showPeopleCount:
           (site['settings'] as Map<String, dynamic>?)?['showPeopleCount'] !=
           false,
+      shareMessage:
+          (site['shareMessage'] ??
+                  (view['text']
+                      as Map<String, dynamic>?)?['share.default_message'])
+              as String?,
     );
   }
 }
