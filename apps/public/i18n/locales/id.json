@@ -258,7 +258,8 @@
     "platform_news": "Terima berita dari Prayer.Tools dan komunikasi sesekali dari GospelAmbition.org",
     "prayer_tools_news": "Berita dari Prayer.Tools",
     "go_news": "Komunikasi sesekali dari GospelAmbition.org",
-    "champion_updates": "Kirimi saya kabar terbaru untuk pemimpin kampanye"
+    "champion_updates": "Kirimi saya kabar terbaru untuk pemimpin kampanye",
+    "champion_series": "Kirimi saya email yang membantu saya menyiapkan kampanye saya"
   },
   "stats": {
     "title": "Doa sejauh ini",
@@ -398,6 +399,12 @@
     "body": "Berhenti berdoa bersama {campaign} dan hentikan pengingatnya? Kampanye Anda yang lain bersama {site} tetap berlanjut.",
     "confirm": "Hentikan pengingat untuk {campaign}"
   },
+  "series_stop": {
+    "title": "Hentikan email ini",
+    "body": "Hentikan rangkaian singkat email tentang berdoa bersama {site}? Pengingat doa Anda tetap berlanjut.",
+    "champion_body": "Hentikan email yang membantu Anda menyiapkan kampanye doa Anda? Berita lain dari Prayer.Tools tidak terpengaruh.",
+    "confirm": "Hentikan email ini"
+  },
   "restart": {
     "title": "Aktifkan lagi pengingat Anda",
     "body": "Aktifkan lagi pengingat doa Anda dari {site}?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "Anda telah berhenti berlangganan dari semua kampanye Prayer.Tools. Anda tidak akan menerima pengingat doa lagi dari kampanye-kampanye tersebut.",
     "unsubscribed_all_emails": "Anda telah berhenti berlangganan dari semua kampanye Prayer.Tools dan email pemasarannya. Anda tidak akan menerima pengingat atau email lagi dari kampanye-kampanye tersebut.",
     "left_campaign": "Anda tidak akan lagi menerima pengingat untuk kampanye ini. Waktu doa Anda yang lain bersama {site} tetap berlanjut.",
+    "series_stopped": "Anda tidak akan menerima email ini lagi. Pengingat doa Anda tetap berlanjut.",
     "verify_invalid": "Tautan konfirmasi ini tidak valid atau sudah kedaluwarsa. Silakan mendaftar lagi.",
     "deleted": "Data Anda telah dihapus.",
     "not_found": "Kami tidak dapat menemukan yang Anda cari.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "Data doa Anda telah dihapus. Akun Anda tetap ada karena catatan yang Anda buat di tim sebuah kampanye masih merujuk ke akun tersebut.",
     "notice_stopped_reminders": "Semua pengingat doa Anda telah dihentikan.",
     "notice_stopped_all": "Semua pengingat doa dan email Anda telah dihentikan.",
+    "notice_series_stopped": "Anda tidak akan menerima email lagi tentang menyiapkan kampanye Anda.",
     "notice_link_sent": "Periksa email Anda untuk tautan Anda.",
     "notice_social_failed": "Gagal masuk. Coba lagi, atau minta tautan dikirim ke email Anda.",
     "notice_identity_link_sent": "Periksa email Anda untuk menyelesaikan masuk dengan {provider}",

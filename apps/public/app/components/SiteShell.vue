@@ -71,6 +71,21 @@ onMounted(() => {
 })
 onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 
+// `?invite=<referral code>`, from the invite button in emails, opens the share popup with that code on the shared link.
+const invitePrompt = ref(false)
+const referral = useReferral()
+onMounted(() => {
+  if (!('invite' in route.query)) return
+  const code = route.query.invite
+  if (typeof code === 'string' && /^[a-z0-9]{1,20}$/.test(code)) {
+    referral.value = code
+    // A forwarded link doesn't replace the code this browser already keeps.
+    if (!storedReferral(site.value.orgId)) rememberReferral(site.value.orgId, code)
+  }
+  dropQueryParams('invite')
+  if (showShare.value) setTimeout(() => (invitePrompt.value = true), 600)
+})
+
 async function signOut() {
   await $fetch('/api/account/sign-out', { method: 'POST' }).catch(() => null)
   window.location.reload()
@@ -131,6 +146,7 @@ async function signOut() {
         </div>
       </div>
     </footer>
+    <SharePrompt v-model:open="invitePrompt" :title="t('share.prompt_title')" :description="t('share.prompt_body')" />
     <ClientOnly>
       <FeedbackWidget v-if="showFeedback" :feedback="site.feedback!" :context="feedbackContext" />
     </ClientOnly>

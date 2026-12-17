@@ -258,7 +258,8 @@
     "platform_news": "接收Prayer.Tools的最新消息，還有偶爾來自GospelAmbition.org的消息推送",
     "prayer_tools_news": "Prayer.Tools 的最新消息",
     "go_news": "偶爾來自 GospelAmbition.org 的消息",
-    "champion_updates": "寄給我給活動負責人的更新"
+    "champion_updates": "寄給我給活動負責人的更新",
+    "champion_series": "寄給我幫助我設定禱告活動的郵件"
   },
   "stats": {
     "title": "目前的禱告",
@@ -398,6 +399,12 @@
     "body": "要停止與 {campaign} 一起禱告並停止相關提醒嗎？您在 {site} 的其他禱告活動會繼續。",
     "confirm": "停止 {campaign} 的提醒"
   },
+  "series_stop": {
+    "title": "停止這些郵件",
+    "body": "要停止接收關於與 {site} 一起禱告的簡短系列郵件嗎？您的禱告提醒會繼續。",
+    "champion_body": "要停止接收幫助您設定禱告活動的郵件嗎？Prayer.Tools 的其他消息不受影響。",
+    "confirm": "停止這些郵件"
+  },
   "restart": {
     "title": "重新開始您的提醒",
     "body": "要重新開始 {site} 的禱告提醒嗎？",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "您已取消訂閱所有 Prayer.Tools 禱告活動，將不會再收到它們的任何禱告提醒。",
     "unsubscribed_all_emails": "您已取消訂閱所有 Prayer.Tools 禱告活動及其行銷郵件，將不會再收到它們的任何提醒或郵件。",
     "left_campaign": "您將不會再收到此禱告活動的提醒。您在 {site} 的其他禱告時間會繼續。",
+    "series_stopped": "您將不再收到這些郵件。您的禱告提醒會繼續。",
     "verify_invalid": "此確認連結無效或已過期，請重新報名。",
     "deleted": "您的資料已刪除。",
     "not_found": "找不到您要找的內容。",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "您的禱告資料已刪除。由於您在禱告活動團隊中建立的紀錄仍與此帳號相關，您的帳號會保留。",
     "notice_stopped_reminders": "您所有的禱告提醒都已停止。",
     "notice_stopped_all": "您所有的禱告提醒和郵件都已停止。",
+    "notice_series_stopped": "您將不再收到有關設定禱告活動的郵件。",
     "notice_link_sent": "請查看電子郵件以取得您的連結。",
     "notice_social_failed": "登入失敗。請再試一次，或讓我們用電子郵件寄連結給您。",
     "notice_identity_link_sent": "請查看電子郵件，完成使用 {provider} 登入",

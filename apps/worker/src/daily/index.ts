@@ -15,6 +15,7 @@ import { checkDomains } from './domains'
 import { runRetention } from './retention'
 import { syncLinkedContacts } from './accounts'
 import { announceRunsAgain } from './runs-again'
+import { runEmailSeries } from '../series'
 
 export interface ScheduledJob {
   name: string
@@ -27,6 +28,7 @@ export const SCHEDULED_JOBS: readonly ScheduledJob[] = [
   { name: 'personal_completion', cron: '10 * * * *', run: completePersonalStart },
   { name: 'checkins', cron: '20 * * * *', run: runCheckins },
   { name: 'runs_again', cron: '25 * * * *', run: announceRunsAgain },
+  { name: 'email_series', cron: '*/10 * * * *', run: runEmailSeries },
   { name: 'unverified_cleanup', cron: '30 2 * * *', run: deleteUnverified },
   { name: 'app_inactivity', cron: '40 2 * * *', run: appInactivity },
   { name: 'stats_refresh', cron: '0 3 * * *', run: refreshStats },

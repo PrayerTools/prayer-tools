@@ -45,6 +45,7 @@ export default definePtHandler('pt.email.send', async (event, tx, ctx) => {
         minutes: 180,
         message: textIn(campaignRow?.end_message as TranslatableText | null, lang, site.default_language) || null,
         next: campaignRow ? nextStep(campaignRow, main, { lang, defaultLang: site.default_language, praying: false }) : null,
+        pageUrl: dead,
         manageUrl: dead,
         unsubscribeUrl: dead
       }, opts)
