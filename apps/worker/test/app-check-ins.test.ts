@@ -4,6 +4,8 @@ import { addDays, todayIn } from '@prayertools/shared/dates'
 import { endCampaign } from '@prayertools/shared/campaign-end'
 import { createAnonymousAccount } from '@prayertools/shared/accounts'
 import { hashToken, randomToken } from '@prayertools/shared/tokens'
+import { runCheckins } from '../src/daily/checkins'
+import { appInactivity } from '../src/daily/subscriptions'
 import { drainJobs } from '../src/jobs/processor'
 import type { PushMessage } from '../src/push'
 import { DAY } from '../src/util'
@@ -37,6 +39,63 @@ async function phone(o: { quietDays?: number, email?: string, push?: boolean, ca
   await addCommitment(env, site.orgId, sub.id, campaignId, { startsOn: addDays(today, -200) })
   return { ...site, userId, pushId, campaignId, subscriptionId: sub.id }
 }
+
+async function status(orgId: string, id: string) {
+  return (await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_subscription').select('status').where('id', '=', id).executeTakeFirstOrThrow())).status
+}
+
+async function sweep(ctx: ReturnType<typeof testCtx>) {
+  await runCheckins(ctx, ctx.log)
+  await drainJobs(ctx, ctx.log)
+}
+
+describe('"Are you still praying?" for app users', () => {
+  it('pushes to an anonymous phone after 30 quiet days, again a week later, then goes inactive', async () => {
+    const p = await phone()
+    const { ctx, pushes } = pushCtx()
+    const t0 = Date.now()
+    await sweep(ctx)
+    expect(pushes.filter(m => m.pushIds.includes(p.pushId))).toMatchObject([{ heading: 'Are you still praying?', data: { kind: 'checkin', site_slug: p.slug } }])
+    expect(ctx.mails).toHaveLength(0)
+    await appInactivity(ctx, ctx.log)
+    expect(await status(p.orgId, p.subscriptionId)).toBe('active')
+    ctx.setNow(new Date(t0 + 8 * DAY))
+    await sweep(ctx)
+    expect(pushes.filter(m => m.pushIds.includes(p.pushId))).toHaveLength(2)
+    ctx.setNow(new Date(t0 + 16 * DAY))
+    await sweep(ctx)
+    expect(await status(p.orgId, p.subscriptionId)).toBe('inactive')
+  })
+
+  it('emails and pushes a signed-in phone', async () => {
+    const email = testEmail(env)
+    const p = await phone({ email })
+    const { ctx, pushes } = pushCtx()
+    await sweep(ctx)
+    expect(mailsTo(ctx.mails, email)).toHaveLength(1)
+    expect(pushes.filter(m => m.pushIds.includes(p.pushId))).toHaveLength(1)
+  })
+
+  it('keeps the plain 30-day rule for a phone nothing can reach, and for a site with check-ins off', async () => {
+    const silent = await phone({ push: false })
+    const off = await phone({ settings: { checkins_enabled: false } })
+    const { ctx, pushes } = pushCtx()
+    await sweep(ctx)
+    await appInactivity(ctx, ctx.log)
+    expect(pushes.filter(m => m.pushIds.includes(off.pushId))).toHaveLength(0)
+    expect(await status(silent.orgId, silent.subscriptionId)).toBe('inactive')
+    expect(await status(off.orgId, off.subscriptionId)).toBe('inactive')
+  })
+
+  it('waits 100 days with a monthly campaign', async () => {
+    const early = await phone({ quietDays: 60, cadence: 'monthly' })
+    const late = await phone({ quietDays: 101, cadence: 'monthly' })
+    const { ctx, pushes } = pushCtx()
+    await sweep(ctx)
+    expect(pushes.filter(m => m.pushIds.includes(early.pushId))).toHaveLength(0)
+    expect(pushes.filter(m => m.pushIds.includes(late.pushId))).toHaveLength(1)
+  })
+})
 
 describe('the end-of-campaign thank-you for app users', () => {
   it('emails a signed-in app user once, also when they signed up on the web too', async () => {

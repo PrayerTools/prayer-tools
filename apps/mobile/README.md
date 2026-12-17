@@ -168,10 +168,11 @@ so stack traces stay readable.
 
 Prayer reminders are local notifications. The server's own pushes (a
 campaign's thank-you when it ends, the notice that one runs again,
-champions' announcements) come through
+champions' announcements, "Are you still praying?") come through
 OneSignal (`lib/services/push_registration.dart`): the app sends its push
 subscription id to the server (`PATCH /v1/devices/me`, `push_id`) and again
-whenever it changes, and a tap opens Home, or the campaign that runs again. It asks for no permission of its
+whenever it changes, and a tap opens Home, the campaign that runs again, or the prayer of
+the one they went quiet in. It asks for no permission of its
 own: the reminders' permission prompt covers it.
 
 The OneSignal app ids are in a git-ignored file, picked up by every build:

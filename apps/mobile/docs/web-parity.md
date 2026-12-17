@@ -122,7 +122,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Sites I manage, start a campaign | `MyView.vue` "managing" | none | 🔴 Missing in app |
 | Theme | toggle on platform pages (`ThemeToggle.vue`) | System / Light / Dark in Settings | 🟡 Different |
 | Feedback | `FeedbackWidget.vue` | `components/feedback/feedback_sheet.dart` | 🟢 Same |
-| "Are you still praying?" | check-in emails (`apps/worker/src/jobs/checkin.ts`) | none; quiet 30 days (100 on monthly) → inactive, the next prayer reactivates (A4) | 🟡 Different |
+| "Are you still praying?" | check-in emails (`apps/worker/src/jobs/checkin.ts`) | a push, and the same email once signed in | 🟢 Same |
 
 ## Emails and reminders
 
@@ -170,7 +170,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | `show_people_count` | hides the people count | `Campaign.showPeopleCount` (`_GoalCard`, `campaign_list_card.dart`) | 🟢 Same |
 | `show_praying_now` | hides praying now | the `/v1` ping returns null | 🟢 Same |
 | `share_prompts` | `SharePrompt.vue` | none | 🟣 Planned (card) |
-| `checkins_enabled` | check-in emails | not applicable: app inactivity instead | 🟡 Different |
+| `checkins_enabled` | check-in emails | followed by the app's check-ins | 🟢 Same |
 | End message | `BetweenView.vue`, thank-you email | between card | 🟢 Same |
 | Call to action / hand-on campaign (`cta`, `next-step.ts`) | `BetweenView.vue`, thank-you email | ended page and celebration screen; thank-you push later | 🟢 Same |
 | Ending a campaign by hand | `ended_at`, `endCampaign` | pull marks it ended; celebrated, cleared from Home (D19) | ⚪ Decided |

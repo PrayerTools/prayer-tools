@@ -33,7 +33,8 @@ Future<String> _appId() async {
 /// champion's announcements); prayer
 /// reminders stay local notifications. The phone's push subscription id goes
 /// to the server ([AppState.setPushId]) now and whenever it changes. A tap on
-/// one of these pushes opens Home, or the campaign that runs again. Nothing happens in a build without an app
+/// one of these pushes opens Home, the campaign that runs again, or the
+/// prayer of one the person has gone quiet in. Nothing happens in a build without an app
 /// id.
 Future<void> startPushNotifications() async {
   if (_started) return;
@@ -67,6 +68,14 @@ String pushTapPayload(Map<String, dynamic>? data) {
     'campaign_slug': final String campaign,
   }) {
     return '$campaignPayloadPrefix${campaignKey(site, campaign)}';
+  }
+  // "Are you still praying?" opens the campaign's prayer, as a reminder does.
+  if (data case {
+    'kind': 'checkin',
+    'site_slug': final String site,
+    'campaign_slug': final String campaign,
+  }) {
+    return campaignKey(site, campaign);
   }
   return openHomePayload;
 }
