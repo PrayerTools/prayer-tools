@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import type { MarketingDraft, MarketingLanguage, MarketingStep, MarketingVariable, MarketingVersions } from '../../utils/marketing-ui'
-import { MARKETING_FAILED_REASONS, MARKETING_PAUSE_REASONS, MARKETING_SKIP_REASONS, MARKETING_STATUS, marketingDate, marketingErrorMessage, marketingHasText } from '../../utils/marketing-ui'
+import type { ListDefinition, ListGroup } from '../../../lib/types'
+import type { MarketingConditionDef, MarketingDraft, MarketingLanguage, MarketingPurpose, MarketingStep, MarketingVariable, MarketingVersions } from '../../utils/marketing-ui'
+import { MARKETING_FAILED_REASONS, MARKETING_PAUSE_REASONS, MARKETING_SKIP_REASONS, MARKETING_STATUS, marketingDate, marketingDescribeList, marketingErrorMessage, marketingHasText } from '../../utils/marketing-ui'
 
 definePageMeta({ middleware: 'auth' })
 
@@ -12,6 +13,7 @@ interface Email {
   versions: MarketingVersions
   source_language: string
   audiences: string[]
+  lists: ListDefinition[]
   scheduled_at: string | null
   started_at: string | null
   finished_at: string | null
@@ -24,6 +26,7 @@ interface Email {
   unsubscribes: number
 }
 interface Audience { key: string, label: string, description?: string, count: number, notConsented: number }
+interface SavedList { key: string, id: string, name: string, purpose: string, rules: ListGroup, count: number, notConsented: number }
 
 const route = useRoute()
 const toast = useToast()
@@ -32,7 +35,40 @@ const meta = ref<Meta | null>(null)
 const email = ref<Email | null>(null)
 const pending = ref(0)
 const skipReasons = ref<Record<string, number>>({})
-const draft = ref<MarketingDraft>({ versions: {}, source_language: 'en', audiences: [] })
+const draft = ref<MarketingDraft>({ versions: {}, source_language: 'en', audiences: [], lists: [] })
+const savedLists = ref<SavedList[]>([])
+const conditionDefs = ref<MarketingConditionDef[]>([])
+const purposes = ref<MarketingPurpose[]>([])
+const listModalOpen = ref(false)
+const editingList = ref<number | null>(null)
+const ownLists = computed(() => draft.value.lists ?? [])
+
+function describe(def: ListDefinition): string {
+  return marketingDescribeList(def, conditionDefs.value, purposes.value)
+}
+
+function openListModal(index: number | null) {
+  editingList.value = index
+  listModalOpen.value = true
+}
+
+function useList(def: ListDefinition) {
+  const lists = [...ownLists.value]
+  if (editingList.value === null) lists.push(def)
+  else lists[editingList.value] = def
+  draft.value.lists = lists
+}
+
+function removeList(index: number) {
+  draft.value.lists = ownLists.value.filter((_, i) => i !== index)
+}
+
+// A list just saved from the modal joins the email as a saved list.
+async function useSavedList(key: string) {
+  if (editingList.value !== null) removeList(editingList.value)
+  draft.value.audiences = [...new Set([...draft.value.audiences, key])]
+  await loadAudiences()
+}
 const audiences = ref<Audience[]>([])
 const combined = ref(0)
 const audienceLanguages = ref<Record<string, number>>({})
@@ -53,14 +89,15 @@ async function loadEmail() {
   pending.value = res.pending
   skipReasons.value = res.skipReasons
   if (res.email.status === 'draft' || firstLoad) {
-    draft.value = { versions: res.email.versions, source_language: res.email.source_language, audiences: res.email.audiences }
+    draft.value = { versions: res.email.versions, source_language: res.email.source_language, audiences: res.email.audiences, lists: res.email.lists ?? [] }
   }
 }
 
 async function loadAudiences() {
   try {
-    const res = await $fetch<{ audiences: Audience[], combined: number, languages: Record<string, number> }>('/api/marketing/audiences', { query: { selected: draft.value.audiences.join(',') } })
+    const res = await $fetch<{ audiences: Audience[], combined: number, languages: Record<string, number>, lists: SavedList[] }>('/api/marketing/audiences', { method: 'POST', body: { selected: draft.value.audiences, lists: ownLists.value } })
     audiences.value = res.audiences
+    savedLists.value = res.lists
     combined.value = res.combined
     audienceLanguages.value = res.languages
   } catch (err) {
@@ -73,6 +110,9 @@ onMounted(async () => {
     meta.value = await $fetch<Meta>('/api/marketing/meta')
     draft.value.source_language = meta.value.defaultLanguage
     await loadEmail()
+    const conditions = await $fetch<{ conditions: MarketingConditionDef[], purposes: MarketingPurpose[] }>('/api/marketing/conditions')
+    conditionDefs.value = conditions.conditions
+    purposes.value = conditions.purposes
     await loadAudiences()
   } catch (err) {
     error.value = marketingErrorMessage(err)
@@ -80,7 +120,7 @@ onMounted(async () => {
 })
 
 let timer: ReturnType<typeof setTimeout> | null = null
-watch(() => [...draft.value.audiences], () => {
+watch(() => JSON.stringify([draft.value.audiences, draft.value.lists]), () => {
   if (timer) clearTimeout(timer)
   timer = setTimeout(loadAudiences, 300)
 })
@@ -111,7 +151,7 @@ const step = computed<MarketingStep>(() => STEPS.find(s => s === route.query.ste
 const stepProblems = computed<Record<MarketingStep, string[]>>(() => {
   const src = draft.value.versions[draft.value.source_language]
   return {
-    details: [...(src?.subject.trim() ? [] : ['Add a subject.']), ...(draft.value.audiences.length ? [] : ['Choose at least one audience.'])],
+    details: [...(src?.subject.trim() ? [] : ['Add a subject.']), ...(draft.value.audiences.length || ownLists.value.length ? [] : ['Choose at least one audience or list.'])],
     content: marketingHasText(src?.content) ? [] : ['Write the email.'],
     review: []
   }
@@ -127,7 +167,12 @@ const stepTabs = computed(() => {
   ]
 })
 
-const chosenAudiences = computed(() => audiences.value.filter(a => draft.value.audiences.includes(a.key)).map(a => a.label).join(', '))
+const chosenAudiences = computed(() => [
+  ...audiences.value.filter(a => draft.value.audiences.includes(a.key)).map(a => a.label),
+  ...savedLists.value.filter(l => draft.value.audiences.includes(l.key)).map(l => l.name),
+  ...(ownLists.value.length ? [ownLists.value.length === 1 ? 'a list built for this email' : `${ownLists.value.length} lists built for this email`] : [])
+].join(', '))
+const hasRecipients = computed(() => draft.value.audiences.length > 0 || ownLists.value.length > 0)
 
 function setStep(to: MarketingStep) {
   return navigateTo({ query: { ...route.query, step: to } }, { replace: true })
@@ -142,7 +187,7 @@ async function saveAndContinue() {
 async function save(quiet = false, openStep: MarketingStep = step.value): Promise<boolean> {
   saving.value = true
   try {
-    const body = { versions: draft.value.versions, source_language: draft.value.source_language, audiences: draft.value.audiences }
+    const body = { versions: draft.value.versions, source_language: draft.value.source_language, audiences: draft.value.audiences, lists: ownLists.value }
     if (id.value === 'new') {
       const res = await $fetch<{ id: string }>('/api/marketing/emails', { method: 'POST', body })
       id.value = res.id
@@ -405,8 +450,71 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
               @update:model-value="v => toggleAudience(a.key, v)"
             />
           </div>
+          <template v-if="savedLists.length">
+            <USeparator label="Saved lists" />
+            <div class="grid sm:grid-cols-2 gap-2">
+              <UCheckbox
+                v-for="l in savedLists"
+                :key="l.key"
+                variant="card"
+                class="p-3"
+                :class="{ 'cursor-pointer': editable }"
+                :model-value="draft.audiences.includes(l.key)"
+                :label="`${l.name} · ${l.count.toLocaleString()}`"
+                :description="describe({ purpose: l.purpose, rules: l.rules })"
+                :disabled="!editable"
+                @update:model-value="v => toggleAudience(l.key, v)"
+              />
+            </div>
+          </template>
+          <template v-if="ownLists.length">
+            <USeparator label="Lists built for this email" />
+            <div
+              v-for="(l, i) in ownLists"
+              :key="i"
+              class="flex items-start justify-between gap-3 rounded-md border border-(--ui-border) p-3 text-sm"
+            >
+              <span>{{ describe(l) }}</span>
+              <div
+                v-if="editable"
+                class="flex shrink-0 gap-1"
+              >
+                <UButton
+                  label="Change"
+                  color="neutral"
+                  variant="link"
+                  size="sm"
+                  @click="openListModal(i)"
+                />
+                <UButton
+                  icon="i-lucide-x"
+                  color="neutral"
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Remove this list"
+                  @click="removeList(i)"
+                />
+              </div>
+            </div>
+          </template>
+          <UButton
+            v-if="editable && conditionDefs.length"
+            label="Build a list"
+            icon="i-lucide-list-filter"
+            color="neutral"
+            variant="outline"
+            @click="openListModal(null)"
+          />
+          <MarketingListModal
+            v-model:open="listModalOpen"
+            :defs="conditionDefs"
+            :purposes="purposes"
+            :initial="editingList === null ? null : ownLists[editingList] ?? null"
+            @use="useList"
+            @saved="useSavedList"
+          />
           <p
-            v-if="draft.audiences.length"
+            v-if="hasRecipients"
             class="text-sm font-medium"
           >
             {{ combined.toLocaleString() }} {{ combined === 1 ? 'person' : 'people' }} will get this email.
@@ -419,7 +527,7 @@ const testFn = async (lang: string) => (await $fetch<{ to: string }>('/api/marke
         >
           <template v-if="step === 'review'">
             <p
-              v-if="draft.audiences.length"
+              v-if="hasRecipients"
               class="text-sm"
             >
               <span class="font-medium">{{ combined.toLocaleString() }} {{ combined === 1 ? 'person' : 'people' }} will get this email.</span>

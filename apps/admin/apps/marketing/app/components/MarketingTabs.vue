@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tabs of the site email section: the email list, plus pages the host adds
+// Tabs of the site email section: the email list and saved lists, plus pages the host adds
 // through app config `marketing.tabs: [{ label, to, icon?, permission? }]`
 // (paths without the site prefix; a tab with a permission shows only to those
 // who hold it).
@@ -12,6 +12,7 @@ const { hasPermission } = usePermissions()
 
 const links = computed(() => [
   { label: 'Emails', to: '/marketing', icon: 'i-lucide-mails' },
+  { label: 'Lists', to: '/marketing/lists', icon: 'i-lucide-list-filter' },
   ...(appConfig.marketing?.tabs ?? []).filter(t => !t.permission || hasPermission(t.permission))
 ].map((t) => {
   const path = slug.value ? `/@${slug.value}${t.to}` : t.to

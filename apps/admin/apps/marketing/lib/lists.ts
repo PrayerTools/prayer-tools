@@ -15,7 +15,8 @@ async function purposeOptions(host: MarketingHost, tx: HostTx, orgId: string) {
   const seen = new Map<string, string>()
   for (const a of await host.listAudiences(tx, orgId)) {
     if (seen.has(a.purpose)) continue
-    seen.set(a.purpose, (host.listName ? await host.listName(tx, orgId, a.purpose) : null) ?? a.purpose)
+    const name = (host.listName ? await host.listName(tx, orgId, a.purpose) : null) ?? a.purpose
+    seen.set(a.purpose, name.charAt(0).toUpperCase() + name.slice(1))
   }
   return [...seen].map(([value, label]) => ({ value, label }))
 }
@@ -207,7 +208,7 @@ async function contactsOfAccounts(tx: HostTx, userIds: string[]): Promise<string
   return out
 }
 
-// The contact ids a list's rules match.
+// The contact ids a list's rules match; a group without rules matches everyone.
 export async function evaluateRules(host: MarketingHost, tx: MarketingTx, orgId: string, rules: ListGroup): Promise<Set<string>> {
   const conditions = new Map((await listConditions(host, tx, orgId)).map(c => [c.key, c]))
   const everyone = await universe(tx)
@@ -218,7 +219,7 @@ export async function evaluateRules(host: MarketingHost, tx: MarketingTx, orgId:
       const ids = def ? await def.resolve(tx, orgId, r.params) : []
       set = new Set((def?.returns === 'accounts' ? await contactsOfAccounts(tx, ids) : ids).filter(id => everyone.has(id)))
     } else if (!r.rules.length) {
-      set = new Set()
+      set = new Set(everyone)
     } else {
       const parts = []
       for (const child of r.rules) parts.push(await evaluate(child))

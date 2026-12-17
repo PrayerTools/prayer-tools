@@ -132,13 +132,25 @@ function languageCounts(recipients: { language: string }[]): Record<string, numb
 
 // Eligible recipient counts per audience of the site, plus the combined count
 // and its languages for a selection (people in several audiences count once).
-export async function audienceCounts(host: MarketingHost, tx: MarketingTx, orgId: string, selected: string[] = []) {
+// The selection may name saved lists and add the email's own `lists`.
+export async function audienceCounts(host: MarketingHost, tx: MarketingTx, orgId: string, selected: string[] = [], lists: ListDefinition[] = []) {
   const audiences = await host.listAudiences(tx, orgId)
   const rows = []
   for (const a of audiences) {
     const r = await collectRecipients(host, tx, orgId, [a.key])
     rows.push({ ...a, count: r.eligible.length, notConsented: r.noConsent.length })
   }
-  const eligible = selected.length ? (await collectRecipients(host, tx, orgId, selected)).eligible : []
+  const eligible = selected.length || lists.length ? (await collectRecipients(host, tx, orgId, selected, lists)).eligible : []
   return { audiences: rows, combined: eligible.length, languages: languageCounts(eligible) }
+}
+
+// The org's saved lists, each with its count of eligible recipients.
+export async function savedListCounts(host: MarketingHost, tx: MarketingTx, orgId: string) {
+  const lists = await tx.selectFrom('marketing_list').select(['id', 'name', 'purpose', 'rules']).orderBy('name').execute()
+  const out = []
+  for (const l of lists) {
+    const r = await collectRecipients(host, tx, orgId, [`list:${l.id}`])
+    out.push({ key: `list:${l.id}`, id: l.id, name: l.name, purpose: l.purpose, rules: l.rules, count: r.eligible.length, notConsented: r.noConsent.length })
+  }
+  return out
 }
