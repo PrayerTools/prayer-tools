@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_spacing.dart';
 import '../inputs/text_field.dart';
 
@@ -44,7 +45,7 @@ class ReplyFields extends StatelessWidget {
       spacing: AppSpacing.lg,
       children: [
         AppTextField(
-          label: '${l.signupFirstName} (${l.optionalHint})',
+          label: l.firstNameOptional,
           controller: address.name,
           autofillHints: const [AutofillHints.name],
           onChanged: (_) => onChanged(),

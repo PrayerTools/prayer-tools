@@ -5,6 +5,7 @@ import '../../data/api/api_client.dart';
 import '../../services/app_log.dart';
 import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
@@ -161,7 +162,7 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
         if (sentTo == null) ...[
           if (widget.askName)
             AppTextField(
-              label: l.signupFirstName,
+              label: l.firstNameOptional,
               controller: _name,
               autofillHints: const [AutofillHints.name],
             ),

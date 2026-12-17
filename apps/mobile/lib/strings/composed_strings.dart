@@ -2,6 +2,9 @@ import 'app_strings.dart';
 
 /// Wording built from more than one translated message.
 extension AppStringsExtras on AppStrings {
+  /// The name field's label wherever a name may be left out.
+  String get firstNameOptional => '$signupFirstName ($optionalHint)';
+
   /// Time spent praying: "45 min", "3 h 20 min", "2 h".
   String prayedTime(int minutes) {
     final h = minutes ~/ 60;
