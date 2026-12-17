@@ -625,10 +625,10 @@ class _PrayerSessionViewState extends State<PrayerSessionView>
     if (!mounted) return;
     await showPrayerThankYouModal(context, verse: verse);
     if (!mounted) return;
-    // One question at a time: a review can wait for the next Amen.
-    if (!await maybePromptShare(context, widget.slug)) {
-      await maybeAskForReview();
-    }
+    // One question at a time: sharing can wait for the next Amen.
+    final asked = await maybeAskForReview(amens: await app.prayer.totalAmens());
+    if (asked || !mounted) return;
+    await maybePromptShare(context, widget.slug);
   }
 
   @override

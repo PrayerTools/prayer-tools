@@ -23,6 +23,7 @@ import '../services/device_reset.dart';
 import '../services/referral_controller.dart';
 import '../services/reminder_schedule.dart' show maxPendingNotifications;
 import '../services/reminders_notifications.dart';
+import '../services/review_prompt.dart';
 import '../state/app_state.dart';
 import '../state/identity.dart';
 import '../state/sync.dart';
@@ -58,6 +59,7 @@ class DebugScreen extends StatelessWidget {
                   const _ServerSection(),
                   _prefsSection(context),
                   _notificationsSection(context),
+                  _reviewSection(context),
                   const _SimulateReferralCard(),
                 ],
               ),
@@ -180,6 +182,43 @@ class DebugScreen extends StatelessWidget {
       ],
     ),
   );
+
+  Widget _reviewSection(BuildContext context) => Section(
+    title: 'App store review',
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        _clearRow(
+          context,
+          label: 'Review asked',
+          description:
+              'The app asks once, after $reviewAfterAmens Amens or when a '
+              'campaign ends. Clear this and the next of those asks again.',
+          onClear: clearReviewAsked,
+        ),
+        ActionButton.fullWidth(
+          label: 'Ask for a review now',
+          onPressed: () => _askForReview(context),
+        ),
+      ],
+    ),
+  );
+
+  /// Only says what went wrong: when asking works, the popup is the answer,
+  /// except in TestFlight, where Apple never shows it.
+  Future<void> _askForReview(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    String? problem;
+    try {
+      if (!await askForReview()) problem = 'No review popup on this phone.';
+    } catch (e) {
+      problem = 'Asking for a review failed: $e';
+    }
+    if (problem != null) {
+      showNotice(messenger, problem, kind: NoticeKind.error);
+    }
+  }
 
   Widget _clearRow(
     BuildContext context, {
