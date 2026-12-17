@@ -2,7 +2,7 @@
 // joining the campaign chosen in the switcher, or, in the staff org, what
 // champions get after creating a campaign. Read-only, with previews and test
 // sends that carry sample details and no live personal links.
-import type { Transaction } from 'kysely'
+import { sql, type Transaction } from 'kysely'
 import type { Database } from '#core/server/database/schema'
 import type { TenantContext } from '#tenant/server'
 import { platformConfig } from '@prayertools/shared/config'
@@ -49,15 +49,26 @@ export async function ptSeriesOverview(tx: Transaction<Database>, ctx: TenantCon
   if (!scope) return { kind: 'none' as const, series: [] }
   const shown = seriesShown(scope)
   const keys = shown.map(d => d.key)
-  let enrolled = tx.selectFrom('pt_series_enrollment')
-    .select(['id', 'series', 'next_at', 'stopped_at'])
-    .where('series', 'in', keys.length ? keys : [''])
-  if (scope.campaign) enrolled = enrolled.where('campaign_id', '=', scope.campaign.id)
-  const rows = await enrolled.execute()
-  const ids = rows.map(r => r.id)
-  const sent = ids.length
-    ? await tx.selectFrom('pt_series_sent').select(['email_id', eb => eb.fn.countAll<string>().as('n')]).where('enrollment_id', 'in', ids).groupBy('email_id').execute()
-    : []
+  const series = keys.length ? keys : ['']
+  let counted = tx.selectFrom('pt_series_enrollment')
+    .select([
+      'series',
+      sql<string>`count(*) filter (where next_at is not null)`.as('running'),
+      sql<string>`count(*) filter (where stopped_at is not null)`.as('stopped'),
+      sql<string>`count(*) filter (where next_at is null and stopped_at is null)`.as('done')
+    ])
+    .where('series', 'in', series)
+    .groupBy('series')
+  if (scope.campaign) counted = counted.where('campaign_id', '=', scope.campaign.id)
+  let sentQuery = tx.selectFrom('pt_series_sent as s')
+    .innerJoin('pt_series_enrollment as e', 'e.id', 's.enrollment_id')
+    .select(['s.email_id', eb => eb.fn.countAll<string>().as('n')])
+    .where('e.series', 'in', series)
+    .groupBy('s.email_id')
+  if (scope.campaign) sentQuery = sentQuery.where('e.campaign_id', '=', scope.campaign.id)
+  const counts = await counted.execute()
+  const sent = await sentQuery.execute()
+  const countsBy = new Map(counts.map(c => [c.series, c]))
   const sentBy = new Map(sent.map(s => [s.email_id, Number(s.n)]))
   return {
     kind: scope.kind,
@@ -65,14 +76,14 @@ export async function ptSeriesOverview(tx: Transaction<Database>, ctx: TenantCon
     languages: scope.languages,
     defaultLanguage: scope.defaultLanguage,
     series: shown.map((def) => {
-      const mine = rows.filter(r => r.series === def.key)
+      const c = countsBy.get(def.key)
       return {
         key: def.key,
         audience: def.audience,
         ramadan: def.ramadan,
-        running: mine.filter(r => r.next_at).length,
-        stopped: mine.filter(r => r.stopped_at).length,
-        done: mine.filter(r => !r.next_at && !r.stopped_at).length,
+        running: Number(c?.running ?? 0),
+        stopped: Number(c?.stopped ?? 0),
+        done: Number(c?.done ?? 0),
         emails: def.emails.map(e => ({
           id: e.id,
           subject: seriesText('en', e.id)?.subject ?? e.id,
