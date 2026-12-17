@@ -2,6 +2,8 @@
 
 Short runs of teaching emails that Prayer.Tools sends on its own, in place of the Brevo drip campaigns. The series and their timing are in [series.ts](../packages/shared/src/email/series.ts), the text in [i18n/email-series.ts](../packages/shared/src/i18n/email-series.ts), and the sending in the worker's [series.ts](../apps/worker/src/series.ts). Admins see each series, when every email goes out and a preview under **Marketing › Email series**.
 
+Why it works this way: [Prayer.Tools sends its own series](decisions/2026-12-11-email-series-replace-brevo-drips.md), [Ramadan champion emails timed from creation](decisions/2026-12-17-ramadan-champion-emails-timed-from-creation.md), [goal-only text](decisions/2026-12-17-goal-only-text-in-series-emails.md), [invite buttons open the share popup](decisions/2026-12-17-invite-links-open-the-share-popup.md).
+
 ## The four series
 
 | Series | Who gets it | Sent from | Starts when |
@@ -39,6 +41,8 @@ A campaign is a Ramadan campaign when it uses the Ramadan template or its dates 
 - Don't repeat the site or campaign name in the text. Ramadan emails name the site ("with Pray for Damascus this Ramadan"), never the campaign ("Ramadan 2027").
 - Champions don't just invite people to pray: they help others learn to pray. That is discipleship, the heart of Prayer.Tools.
 - Only say what is true. Prayer.Tools doesn't pray for each intercessor, so the emails don't say "we're praying for you".
+- Write text that stays true as things change, so it never needs an edit: "If you don't see this year's content yet, it is still being prepared", not a line that names what's ready.
+- Intercessor and champion series don't mention Prayer.Global or Gospel Ambition; a separate Prayer.Tools series will, for people who opt in to News from Prayer.Tools.
 - An image at the top of an email shows above the greeting.
 - Emails end with "— {sender}": the site's name, or Prayer.Tools for champions, unless the site has its own email signature.
 - A language without its own text for an email gets that whole email in English, so one email never mixes languages.
