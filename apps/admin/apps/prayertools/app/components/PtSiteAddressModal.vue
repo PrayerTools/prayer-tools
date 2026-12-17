@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Changes the site's address ({slug}.<base host>). Links to the old address
-// redirect to the new one, and the admin pages reload under the new /@slug.
+// Changes the site's address ({slug}.<base host>). Warns that links in emails
+// already sent use the old address; once people have signed up it asks for a tick first.
 import { slugError as localSlugError } from '@prayertools/shared/config'
 
 const props = defineProps<{ slug: string }>()
@@ -10,8 +10,15 @@ const { data: meta } = usePtMeta()
 const toast = usePtToast()
 const value = ref('')
 const saving = ref(false)
-watch(open, (o) => {
-  if (o) value.value = props.slug
+const signups = ref<number | null>(null)
+const understood = ref(false)
+watch(open, async (o) => {
+  if (!o) return
+  value.value = props.slug
+  understood.value = false
+  signups.value = null
+  const res = await $fetch<{ signups: number }>('/api/pt/site/slug').catch(() => null)
+  signups.value = res?.signups ?? null
 })
 
 type SlugCheck = { slug: string, available: boolean, reason?: string, suggestion?: string }
@@ -40,7 +47,8 @@ const message = computed(() => {
   if (c.reason === 'blocked') return 'Please choose another address.'
   return 'Use 3–40 lowercase letters, digits and single hyphens.'
 })
-const ok = computed(() => !!check.value?.available && check.value.slug === wanted.value)
+const hasSignups = computed(() => signups.value === null || signups.value > 0)
+const ok = computed(() => !!check.value?.available && check.value.slug === wanted.value && (!hasSignups.value || understood.value))
 
 async function save() {
   if (!ok.value) return
@@ -67,13 +75,17 @@ async function save() {
         class="space-y-5"
         @submit.prevent="save"
       >
+        <UAlert
+          color="warning"
+          variant="subtle"
+          icon="i-lucide-triangle-alert"
+          :title="signups ? `${signups.toLocaleString()} ${signups === 1 ? 'person has' : 'people have'} signed up` : 'Only change it before anyone signs up'"
+          :description="`Emails already sent link to ${slug}.${meta?.siteBaseHost ?? ''}, and those links may stop working. Change the address only if no one has signed up yet.`"
+        />
         <UFormField :error="message">
           <template #label>
             New address
-            <InfoTip>
-              <p>Links to {{ slug }}.{{ meta?.siteBaseHost }} keep working: they go to the new address.</p>
-              <p>Emails use the new address too, unless you set a sending address on the Email page.</p>
-            </InfoTip>
+            <InfoTip text="Emails use the new address too, unless you set a sending address on the Email page." />
           </template>
           <UInput
             v-model="value"
@@ -85,6 +97,11 @@ async function save() {
             </template>
           </UInput>
         </UFormField>
+        <UCheckbox
+          v-if="hasSignups"
+          v-model="understood"
+          label="I understand that links in emails already sent may stop working"
+        />
       </form>
     </template>
     <template #footer>

@@ -165,7 +165,7 @@ async function create() {
       </UFormField>
       <UFormField
         label="Address"
-        help="You can change it later in Settings. Old links then go to the new address."
+        help="Changing it later breaks links people already have."
         :error="slugMessage"
         required
       >
