@@ -16,7 +16,7 @@ Future<bool> showChangeEmailSheet(BuildContext context) async {
   final language = app.language.code.value;
   final current = app.identity.account.value!.email;
   String? pending;
-  final changed = await showFormSheet<bool>(
+  final changed = await showEmailCodeSheet(
     context,
     builder: (sheetContext) => EmailCodeSheet(
       title: l.changeEmail,
@@ -27,7 +27,7 @@ Future<bool> showChangeEmailSheet(BuildContext context) async {
         } on ApiException catch (e) {
           if (e.message != 'reauth') rethrow;
           pending = email;
-          if (sheetContext.mounted) Navigator.of(sheetContext).pop(false);
+          if (sheetContext.mounted) closeFormSheet(sheetContext, false);
         }
       },
       confirm: (email, code, _) =>
@@ -37,7 +37,7 @@ Future<bool> showChangeEmailSheet(BuildContext context) async {
   final email = pending;
   if (email == null || !context.mounted) return changed ?? false;
 
-  final proved = await showFormSheet<bool>(
+  final proved = await showEmailCodeSheet(
     context,
     builder: (_) => EmailCodeSheet(
       title: l.changeEmail,
@@ -48,7 +48,7 @@ Future<bool> showChangeEmailSheet(BuildContext context) async {
     ),
   );
   if (proved != true || !context.mounted) return false;
-  return await showFormSheet<bool>(
+  return await showEmailCodeSheet(
         context,
         builder: (_) => EmailCodeSheet(
           title: l.changeEmail,

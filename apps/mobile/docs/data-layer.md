@@ -54,6 +54,7 @@ Started 2026-12-07. Paths are relative to the repo root.
 | D38 | "Add to calendar" opens the phone's own new-event screen, filled in (`lib/services/device_calendar.dart`). The app never writes to the calendar, so a later change doesn't update the event, and it sets no alert. | No calendar permission, and the person decides on alerts. Ruled out: events the app keeps in step. |
 | D39 | An app store review is asked for once, after the 10th Amen in all or when a campaign ends, whichever is first. | A campaign can be shorter than 10 prayers. |
 | D40 | A code can be resent once straight away; after that, each resend waits 30 seconds (`lib/services/code_cooldown.dart`), counted per address and kept while the app runs, so reopening the sheet doesn't reset it. The server's own limits (5 an hour, 10 a day) stay, and its `Retry-After` is shown as how long to wait. | Nath, 2026-12-17, after running into the limit by tapping resend. |
+| D41 | The emailed-code sheet closes only by its Cancel button (`showEmailCodeSheet`): a tap outside, a swipe down and Android's back do nothing. Other form sheets still swipe away. | Nath, 2026-12-17: a stray tap lost the sheet, and the sign-up had to start again with a new code. |
 
 ## Sync assumptions
 

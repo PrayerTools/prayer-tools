@@ -31,7 +31,7 @@ Future<bool> showEmailSignInSheet(
   String? name,
 }) async {
   final l = AppStrings.of(context);
-  return await showFormSheet<bool>(
+  return await showEmailCodeSheet(
         context,
         builder: (_) => EmailCodeSheet(
           title: askName ? l.signUpWithEmail : l.signInWithEmail,
@@ -47,9 +47,17 @@ Future<bool> showEmailSignInSheet(
       false;
 }
 
+/// Opens an [EmailCodeSheet]. Only its own buttons close it: losing it to a
+/// stray tap would mean asking for another code.
+Future<bool?> showEmailCodeSheet(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) => showFormSheet<bool>(context, dismissible: false, builder: builder);
+
 /// A sheet that proves an address: it is typed, or given as [email], [send]
 /// mails it a six-digit code, and [confirm] takes the code. Pops with true
-/// once [confirm] succeeds.
+/// once [confirm] succeeds, or false on Cancel. Open it with
+/// [showEmailCodeSheet].
 class EmailCodeSheet extends StatefulWidget {
   const EmailCodeSheet({
     super.key,
@@ -174,7 +182,7 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
     final done = await _run(
       () => widget.confirm(_sentTo!, _code.text, name.isEmpty ? null : name),
     );
-    if (done && mounted) Navigator.of(context).pop(true);
+    if (done && mounted) closeFormSheet(context, true);
   }
 
   @override
@@ -258,6 +266,10 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
             child: Text(l.emailUseAnother),
           ),
         ],
+        TextButton(
+          onPressed: () => closeFormSheet(context, false),
+          child: Text(l.cancel),
+        ),
         if (widget.note case final note?)
           HyphenatedText(
             note,
