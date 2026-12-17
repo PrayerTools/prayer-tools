@@ -334,5 +334,10 @@
   "renewNotificationBody": "I tuoi orari di preghiera sono terminati. Iscriviti ad altri, oppure lascia la campagna.",
   "leftCampaign": "Hai lasciato {name}.",
   "switchCampaign": "Scegli una campagna per cui pregare",
-  "sharePromptBody": "Grazie per pregare per {name}. Chi altro potrebbe pregare con te? Invitali a unirsi."
+  "sharePromptBody": "Grazie per pregare per {name}. Chi altro potrebbe pregare con te? Invitali a unirsi.",
+  "requiredQuestions": "Rispondi alle domande obbligatorie.",
+  "reportSignedInEmail": "Se dobbiamo rispondere, scriveremo a {email}.",
+  "reportConfidential": "Solo il team di Prayer.Tools vede la tua segnalazione e il tuo indirizzo email. Gli organizzatori della campagna non li vedono. Se usiamo le segnalazioni per altro, prima rimuoviamo i tuoi dati.",
+  "couldNotSend": "Invio non riuscito. Riprova più tardi.",
+  "couldNotSendOffline": "Invio non riuscito. Controlla la connessione e riprova."
 }

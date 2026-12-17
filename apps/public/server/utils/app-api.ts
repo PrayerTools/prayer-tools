@@ -28,6 +28,11 @@ export async function requireDevice(event: H3Event): Promise<Device> {
   return { deviceId: row.id, userId: row.user_id }
 }
 
+// The device when the request carries a credential, else null.
+export async function optionalDevice(event: H3Event): Promise<Device | null> {
+  return getRequestHeader(event, 'authorization') ? await requireDevice(event) : null
+}
+
 export interface ApiSite {
   orgId: string
   slug: string
@@ -56,6 +61,7 @@ export async function apiSite(slug: string | undefined): Promise<ApiSite> {
   return value
 }
 
+// The device's app subscription on the site.
 export async function appSubscription(tx: Tx, userId: string): Promise<SubscriptionRow | null> {
   return await tx.selectFrom('pt_subscription').selectAll().where('user_id', '=', userId).where('delivery', '=', 'app').executeTakeFirst() ?? null
 }

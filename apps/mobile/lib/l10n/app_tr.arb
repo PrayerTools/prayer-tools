@@ -334,5 +334,10 @@
   "renewNotificationBody": "Dua zamanlarınız sona erdi. Yenilerine kaydolun ya da kampanyadan ayrılın.",
   "leftCampaign": "{name} kampanyasından ayrıldınız.",
   "switchCampaign": "Dua edeceğiniz kampanyayı seçin",
-  "sharePromptBody": "{name} için dua ettiğiniz için teşekkür ederiz. Sizinle başka kim dua edebilir? Onları da katılmaya davet edin."
+  "sharePromptBody": "{name} için dua ettiğiniz için teşekkür ederiz. Sizinle başka kim dua edebilir? Onları da katılmaya davet edin.",
+  "requiredQuestions": "Lütfen zorunlu soruları yanıtlayın.",
+  "reportSignedInEmail": "Yanıt vermemiz gerekirse {email} adresine yazarız.",
+  "reportConfidential": "Bildiriminizi ve e-posta adresinizi yalnızca Prayer.Tools ekibi görür, kampanyanın düzenleyicileri görmez. Bildirimleri başka bir amaçla kullanırsak önce bilgilerinizi kaldırırız.",
+  "couldNotSend": "Gönderilemedi. Lütfen daha sonra tekrar deneyin.",
+  "couldNotSendOffline": "Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin."
 }

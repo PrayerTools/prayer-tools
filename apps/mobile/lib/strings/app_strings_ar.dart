@@ -1333,4 +1333,23 @@ class AppStringsAr extends AppStrings {
   String sharePromptBody(String name) {
     return 'شكرًا لك على الصلاة من أجل $name. من غيرك يمكنه أن يصلي معك؟ ادعُهم للانضمام.';
   }
+
+  @override
+  String get requiredQuestions => 'يُرجى الإجابة عن الأسئلة المطلوبة.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'إذا احتجنا إلى الرد، فسنكتب إلى $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'لا يرى بلاغك وبريدك الإلكتروني سوى فريق Prayer.Tools، ولا يراهما منظمو الحملة. وإذا استخدمنا البلاغات لأي غرض آخر، فسنزيل بياناتك أولاً.';
+
+  @override
+  String get couldNotSend => 'تعذّر الإرسال. يرجى المحاولة لاحقاً.';
+
+  @override
+  String get couldNotSendOffline =>
+      'تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.';
 }

@@ -1027,5 +1027,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "requiredQuestions": "Please answer the required questions.",
+  "reportSignedInEmail": "If we need to reply, we'll write to {email}.",
+  "@reportSignedInEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "reportConfidential": "Only the Prayer.Tools team sees your report and email address. The campaign's organisers don't. If we use reports for anything else, we remove your details first.",
+  "couldNotSend": "Could not send it. Please try again later.",
+  "couldNotSendOffline": "Could not send it. Check your connection and try again."
 }

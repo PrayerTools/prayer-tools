@@ -44,7 +44,7 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | Ended campaign: champion's call to action, "keep praying in X", read the prayer guide | `page.next`, `page.hasGuide` | `BetweenPage.next`/`hasGuide`, `NextStepButton` on the ended page and the celebration screen | 🟢 Same |
 | Ended campaign: next run of the series | `page.again` | `_againCampaign` card | 🟢 Same |
 | Notify me when it runs again | `NotifyForm.vue`, `server/api/notify.post.ts` (email) | `components/cards/notify_card.dart`: one tap for a push, and by email too once signed in | 🟢 Same (the app adds the push) |
-| Report a campaign | no web page; `/v1/sites/<slug>/report` exists for the app | none | 🟣 Planned (card) |
+| Report a campaign | no web page; `/v1/sites/<slug>/report` exists for the app | `components/feedback/report_campaign_sheet.dart`; the reporter's email is required or taken from their account | 🔵 App only |
 
 ## Sign-up
 
@@ -202,6 +202,8 @@ who turned a count off expects it off everywhere.
 
 ### Q2. Should the app use the champion's own wording?
 
+
+
 The website shows the champion's renamed section titles and button text
 (`site.strings`), their per-language share message (`site.shareMessage`), and
 their reminder text in every reminder email. The app uses its own fixed text
@@ -252,6 +254,8 @@ Recommendation: a. Handing people on to the next campaign is how side
 campaigns grow the main one.
 
 ### Q5. What should the app do when a signed-in person changes an app subscription on the web?
+
+
 
 After sign-in, My prayer lists the account's app subscriptions (A1) and can
 pause a time, unsubscribe from a site, or stop everything. The app's pull
@@ -323,6 +327,8 @@ app, and the notice comes by email, not in the app.
 Recommendation: b until push lands, then a.
 
 ### Q9. Should the app let people send a story?
+
+
 
 The landing page shows published stories in both. Only the website has
 "Share a story" (`StoryForm.vue`), with its permission choices.

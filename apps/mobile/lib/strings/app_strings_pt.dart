@@ -1314,4 +1314,24 @@ class AppStringsPt extends AppStrings {
   String sharePromptBody(String name) {
     return 'Obrigado por orar por $name. Quem mais poderia orar com você? Convide essas pessoas para participar.';
   }
+
+  @override
+  String get requiredQuestions => 'Responda às perguntas obrigatórias.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Se precisarmos responder, escreveremos para $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Somente a equipe do Prayer.Tools vê sua denúncia e seu e-mail. Os organizadores da campanha não os veem. Se usarmos as denúncias para outra finalidade, removeremos seus dados antes.';
+
+  @override
+  String get couldNotSend =>
+      'Não foi possível enviar. Tente novamente mais tarde.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Não foi possível enviar. Verifique sua conexão e tente novamente.';
 }

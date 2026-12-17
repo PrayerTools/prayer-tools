@@ -295,9 +295,6 @@ class SampleAccountRepository implements AccountRepository {
       throw UnsupportedError('No server');
 
   @override
-  Future<void> report(
-    String site, {
-    required String reason,
-    String? details,
-  }) async => _log('report of $site: $reason');
+  Future<void> report(String site, Map<String, dynamic> body) async =>
+      _log('report of $site: ${body['reason']}');
 }

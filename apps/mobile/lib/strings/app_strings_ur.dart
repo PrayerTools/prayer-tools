@@ -1313,4 +1313,24 @@ class AppStringsUr extends AppStrings {
   String sharePromptBody(String name) {
     return '$name کے لیے دعا کرنے کا شکریہ۔ اور کون آپ کے ساتھ دعا کر سکتا ہے؟ انہیں شامل ہونے کی دعوت دیں۔';
   }
+
+  @override
+  String get requiredQuestions => 'براہِ کرم لازمی سوالات کے جواب دیں۔';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'اگر ہمیں جواب دینا ہوا تو ہم $email پر لکھیں گے۔';
+  }
+
+  @override
+  String get reportConfidential =>
+      'آپ کی رپورٹ اور ای میل پتہ صرف Prayer.Tools ٹیم دیکھتی ہے، مہم کے منتظمین نہیں۔ اگر ہم رپورٹس کسی اور کام کے لیے استعمال کریں تو پہلے آپ کی تفصیلات ہٹا دیتے ہیں۔';
+
+  @override
+  String get couldNotSend =>
+      'نہیں بھیجا جا سکا۔ براہ کرم بعد میں دوبارہ کوشش کریں۔';
+
+  @override
+  String get couldNotSendOffline =>
+      'نہیں بھیجا جا سکا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
 }

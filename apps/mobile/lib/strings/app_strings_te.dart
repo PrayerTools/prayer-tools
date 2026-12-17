@@ -1316,4 +1316,23 @@ class AppStringsTe extends AppStrings {
   String sharePromptBody(String name) {
     return '$name కోసం ప్రార్థించినందుకు కృతజ్ఞతలు. మీతో ఇంకా ఎవరు ప్రార్థించగలరు? చేరమని వారిని ఆహ్వానించండి.';
   }
+
+  @override
+  String get requiredQuestions => 'దయచేసి తప్పనిసరి ప్రశ్నలకు జవాబివ్వండి.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'మేము సమాధానం ఇవ్వాల్సి వస్తే, $email కు రాస్తాము.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'మీ ఫిర్యాదును, ఇమెయిల్ చిరునామాను Prayer.Tools బృందం మాత్రమే చూస్తుంది. ప్రచార నిర్వాహకులు చూడరు. ఫిర్యాదులను మరే ఇతర పనికైనా ఉపయోగిస్తే, ముందుగా మీ వివరాలను తొలగిస్తాము.';
+
+  @override
+  String get couldNotSend => 'పంపలేకపోయాము. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get couldNotSendOffline =>
+      'పంపలేకపోయాము. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.';
 }

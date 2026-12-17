@@ -334,5 +334,10 @@
   "renewNotificationBody": "Vos moments de prière sont terminés. Inscrivez-vous à d'autres, ou quittez la campagne.",
   "leftCampaign": "Vous avez quitté {name}.",
   "switchCampaign": "Choisissez une campagne pour laquelle prier",
-  "sharePromptBody": "Merci de prier pour {name}. Qui d'autre pourrait prier avec vous ? Invitez-les à vous rejoindre."
+  "sharePromptBody": "Merci de prier pour {name}. Qui d'autre pourrait prier avec vous ? Invitez-les à vous rejoindre.",
+  "requiredQuestions": "Veuillez répondre aux questions obligatoires.",
+  "reportSignedInEmail": "Si nous devons répondre, nous écrirons à {email}.",
+  "reportConfidential": "Seule l'équipe de Prayer.Tools voit votre signalement et votre adresse e-mail. Les organisateurs de la campagne ne les voient pas. Si nous utilisons les signalements à d'autres fins, nous retirons d'abord vos informations.",
+  "couldNotSend": "Envoi impossible. Veuillez réessayer plus tard.",
+  "couldNotSendOffline": "Envoi impossible. Vérifiez votre connexion et réessayez."
 }

@@ -1322,4 +1322,24 @@ class AppStringsDe extends AppStrings {
   String sharePromptBody(String name) {
     return 'Danke, dass du für $name betest. Wer könnte noch mit dir beten? Lade sie ein, mitzumachen.';
   }
+
+  @override
+  String get requiredQuestions => 'Bitte beantworte die Pflichtfragen.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Falls wir antworten müssen, schreiben wir an $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Nur das Team von Prayer.Tools sieht deine Meldung und deine E-Mail-Adresse, nicht die Organisatoren der Kampagne. Wenn wir Meldungen für etwas anderes verwenden, entfernen wir vorher deine Daten.';
+
+  @override
+  String get couldNotSend =>
+      'Konnte nicht gesendet werden. Bitte versuche es später erneut.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.';
 }

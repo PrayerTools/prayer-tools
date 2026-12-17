@@ -1329,4 +1329,25 @@ class AppStringsRo extends AppStrings {
   String sharePromptBody(String name) {
     return 'Vă mulțumim că vă rugați pentru $name. Cine altcineva s-ar putea ruga împreună cu dumneavoastră? Invitați-i să se alăture.';
   }
+
+  @override
+  String get requiredQuestions =>
+      'Vă rugăm să răspundeți la întrebările obligatorii.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Dacă trebuie să răspundem, îți vom scrie la $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Doar echipa Prayer.Tools vede raportarea și adresa ta de e-mail. Organizatorii campaniei nu le văd. Dacă folosim raportările în alt scop, îți eliminăm mai întâi datele.';
+
+  @override
+  String get couldNotSend =>
+      'Nu s-a putut trimite. Încearcă din nou mai târziu.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Nu s-a putut trimite. Verifică-ți conexiunea și încearcă din nou.';
 }

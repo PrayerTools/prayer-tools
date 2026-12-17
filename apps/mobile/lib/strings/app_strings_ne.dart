@@ -1317,4 +1317,23 @@ class AppStringsNe extends AppStrings {
   String sharePromptBody(String name) {
     return '$name का लागि प्रार्थना गर्नुभएकोमा धन्यवाद। तपाईंसँग अरू को प्रार्थना गर्न सक्छ? उहाँहरूलाई सामेल हुन निम्तो दिनुहोस्।';
   }
+
+  @override
+  String get requiredQuestions => 'कृपया अनिवार्य प्रश्नहरूको जवाफ दिनुहोस्।';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'जवाफ दिनुपर्‍यो भने हामी $email मा लेख्नेछौं।';
+  }
+
+  @override
+  String get reportConfidential =>
+      'तपाईंको रिपोर्ट र इमेल ठेगाना Prayer.Tools टोलीले मात्र देख्छ, अभियानका आयोजकहरूले देख्दैनन्। रिपोर्ट अरू कामका लागि प्रयोग गरेमा हामी पहिले तपाईंको विवरण हटाउँछौं।';
+
+  @override
+  String get couldNotSend => 'पठाउन सकिएन। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get couldNotSendOffline =>
+      'पठाउन सकिएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।';
 }

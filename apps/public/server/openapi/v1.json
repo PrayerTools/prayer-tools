@@ -704,7 +704,7 @@
         "tags": ["Sites"],
         "operationId": "reportSite",
         "summary": "Report a site",
-        "description": "Reports a site to Prayer.Tools operators, who can unlist it. No credential required. Rate limited to 5 requests per hour per IP.",
+        "description": "Reports a site to Prayer.Tools operators, who can unlist it. A signed-in device's address goes with the report; otherwise send `email`, so operators can reply. The credential is optional. Rate limited to 5 requests per hour per IP and per device.",
         "security": [],
         "parameters": [{ "$ref": "#/components/parameters/Slug" }],
         "requestBody": {
@@ -715,6 +715,7 @@
                 "type": "object",
                 "required": ["reason"],
                 "properties": {
+                  "email": { "type": "string", "maxLength": 254, "description": "Where operators may reply." },
                   "reason": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Short reason key or text." },
                   "details": { "type": "string", "maxLength": 4000 }
                 }

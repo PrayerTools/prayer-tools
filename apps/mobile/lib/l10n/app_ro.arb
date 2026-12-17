@@ -334,5 +334,10 @@
   "renewNotificationBody": "Orele dumneavoastră de rugăciune s-au încheiat. Înscrieți-vă la altele sau părăsiți campania.",
   "leftCampaign": "Ați părăsit {name}.",
   "switchCampaign": "Alegeți o campanie pentru care să vă rugați",
-  "sharePromptBody": "Vă mulțumim că vă rugați pentru {name}. Cine altcineva s-ar putea ruga împreună cu dumneavoastră? Invitați-i să se alăture."
+  "sharePromptBody": "Vă mulțumim că vă rugați pentru {name}. Cine altcineva s-ar putea ruga împreună cu dumneavoastră? Invitați-i să se alăture.",
+  "requiredQuestions": "Vă rugăm să răspundeți la întrebările obligatorii.",
+  "reportSignedInEmail": "Dacă trebuie să răspundem, îți vom scrie la {email}.",
+  "reportConfidential": "Doar echipa Prayer.Tools vede raportarea și adresa ta de e-mail. Organizatorii campaniei nu le văd. Dacă folosim raportările în alt scop, îți eliminăm mai întâi datele.",
+  "couldNotSend": "Nu s-a putut trimite. Încearcă din nou mai târziu.",
+  "couldNotSendOffline": "Nu s-a putut trimite. Verifică-ți conexiunea și încearcă din nou."
 }

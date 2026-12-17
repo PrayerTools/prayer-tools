@@ -1310,4 +1310,23 @@ class AppStringsEn extends AppStrings {
   String sharePromptBody(String name) {
     return 'Thank you for praying for $name. Who else could pray with you? Invite them to join.';
   }
+
+  @override
+  String get requiredQuestions => 'Please answer the required questions.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'If we need to reply, we\'ll write to $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Only the Prayer.Tools team sees your report and email address. The campaign\'s organisers don\'t. If we use reports for anything else, we remove your details first.';
+
+  @override
+  String get couldNotSend => 'Could not send it. Please try again later.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Could not send it. Check your connection and try again.';
 }

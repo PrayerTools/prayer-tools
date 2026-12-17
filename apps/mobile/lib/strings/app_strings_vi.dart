@@ -1314,4 +1314,23 @@ class AppStringsVi extends AppStrings {
   String sharePromptBody(String name) {
     return 'Cảm ơn bạn đã cầu nguyện cho $name. Còn ai có thể cầu nguyện cùng bạn? Hãy mời họ tham gia.';
   }
+
+  @override
+  String get requiredQuestions => 'Vui lòng trả lời các câu hỏi bắt buộc.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Nếu cần trả lời, chúng tôi sẽ viết tới $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Chỉ đội ngũ Prayer.Tools thấy báo cáo và địa chỉ email của bạn. Ban tổ chức chiến dịch không thấy. Nếu dùng báo cáo cho việc khác, chúng tôi sẽ xóa thông tin của bạn trước.';
+
+  @override
+  String get couldNotSend => 'Không thể gửi. Vui lòng thử lại sau.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Không thể gửi. Hãy kiểm tra kết nối và thử lại.';
 }

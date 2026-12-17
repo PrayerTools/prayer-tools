@@ -1312,4 +1312,23 @@ class AppStringsId extends AppStrings {
   String sharePromptBody(String name) {
     return 'Terima kasih telah berdoa untuk $name. Siapa lagi yang bisa berdoa bersama Anda? Ajak mereka bergabung.';
   }
+
+  @override
+  String get requiredQuestions => 'Silakan jawab pertanyaan yang wajib diisi.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Jika kami perlu membalas, kami akan menulis ke $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Hanya tim Prayer.Tools yang melihat laporan dan alamat email Anda. Penyelenggara kampanye tidak melihatnya. Jika kami memakai laporan untuk hal lain, data Anda kami hapus terlebih dahulu.';
+
+  @override
+  String get couldNotSend => 'Tidak dapat dikirim. Silakan coba lagi nanti.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.';
 }

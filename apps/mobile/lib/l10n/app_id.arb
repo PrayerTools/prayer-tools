@@ -334,5 +334,10 @@
   "renewNotificationBody": "Waktu doa Anda telah berakhir. Daftar lagi, atau tinggalkan kampanye ini.",
   "leftCampaign": "Anda telah meninggalkan {name}.",
   "switchCampaign": "Pilih kampanye untuk didoakan",
-  "sharePromptBody": "Terima kasih telah berdoa untuk {name}. Siapa lagi yang bisa berdoa bersama Anda? Ajak mereka bergabung."
+  "sharePromptBody": "Terima kasih telah berdoa untuk {name}. Siapa lagi yang bisa berdoa bersama Anda? Ajak mereka bergabung.",
+  "requiredQuestions": "Silakan jawab pertanyaan yang wajib diisi.",
+  "reportSignedInEmail": "Jika kami perlu membalas, kami akan menulis ke {email}.",
+  "reportConfidential": "Hanya tim Prayer.Tools yang melihat laporan dan alamat email Anda. Penyelenggara kampanye tidak melihatnya. Jika kami memakai laporan untuk hal lain, data Anda kami hapus terlebih dahulu.",
+  "couldNotSend": "Tidak dapat dikirim. Silakan coba lagi nanti.",
+  "couldNotSendOffline": "Tidak dapat dikirim. Periksa koneksi Anda dan coba lagi."
 }

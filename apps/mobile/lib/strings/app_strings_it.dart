@@ -1319,4 +1319,23 @@ class AppStringsIt extends AppStrings {
   String sharePromptBody(String name) {
     return 'Grazie per pregare per $name. Chi altro potrebbe pregare con te? Invitali a unirsi.';
   }
+
+  @override
+  String get requiredQuestions => 'Rispondi alle domande obbligatorie.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Se dobbiamo rispondere, scriveremo a $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Solo il team di Prayer.Tools vede la tua segnalazione e il tuo indirizzo email. Gli organizzatori della campagna non li vedono. Se usiamo le segnalazioni per altro, prima rimuoviamo i tuoi dati.';
+
+  @override
+  String get couldNotSend => 'Invio non riuscito. Riprova più tardi.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Invio non riuscito. Controlla la connessione e riprova.';
 }

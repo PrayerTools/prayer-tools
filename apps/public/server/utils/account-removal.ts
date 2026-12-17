@@ -27,7 +27,13 @@ export async function accountExport(userId: string) {
       .where('a.user_id', '=', userId)
       .execute()))
   }
-  return { email: person?.email ?? null, name: person?.display_name || null, since: person?.created ?? null, sites, notify_when_runs_again: notify }
+  const reports = await useDb()
+    .selectFrom('pt_site_report as r')
+    .innerJoin('orgs as o', 'o.id', 'r.org_id')
+    .select(['o.name as site', 'r.reason', 'r.details', 'r.reporter_email as email', 'r.created_at as sent'])
+    .where('r.user_id', '=', userId)
+    .execute()
+  return { email: person?.email ?? null, name: person?.display_name || null, since: person?.created ?? null, sites, notify_when_runs_again: notify, reports }
 }
 
 // The names of the sites the person is on the team of (a champion's).
@@ -70,6 +76,8 @@ export async function deleteAccountData(userId: string, surface: string, beforeA
   for (const orgId of notifySites) {
     await withOrg(useDb(), orgId, tx => tx.deleteFrom('pt_app_notify_request').where('user_id', '=', userId).execute())
   }
+  // What was reported stays for operators, without the reporter.
+  await useDb().updateTable('pt_site_report').set({ user_id: null, reporter_email: null }).where('user_id', '=', userId).execute()
   // Contacts without a subscription here (the staff org's News from Prayer.Tools).
   for (const orgId of orgIds) {
     await withOrg(useDb(), orgId, async (tx) => {

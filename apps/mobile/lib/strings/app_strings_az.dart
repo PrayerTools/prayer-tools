@@ -1319,4 +1319,25 @@ class AppStringsAz extends AppStrings {
   String sharePromptBody(String name) {
     return '$name üçün dua etdiyiniz üçün təşəkkür edirik. Sizinlə daha kim dua edə bilər? Onları qoşulmağa dəvət edin.';
   }
+
+  @override
+  String get requiredQuestions =>
+      'Zəhmət olmasa, məcburi suallara cavab verin.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Cavab verməli olsaq, $email ünvanına yazacağıq.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Bildirişinizi və e-poçt ünvanınızı yalnız Prayer.Tools komandası görür. Kampaniyanın təşkilatçıları görmür. Bildirişlərdən başqa məqsədlə istifadə etsək, əvvəlcə məlumatlarınızı silirik.';
+
+  @override
+  String get couldNotSend =>
+      'Göndərmək mümkün olmadı. Zəhmət olmasa, sonra yenidən cəhd edin.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Göndərmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.';
 }

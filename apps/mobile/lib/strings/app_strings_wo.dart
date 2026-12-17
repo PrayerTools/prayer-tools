@@ -1305,4 +1305,23 @@ class AppStringsWo extends AppStrings {
   String sharePromptBody(String name) {
     return 'Jërëjëf ci sa ñaan ngir $name. Kan moo mën a ñaan ak yow? Woo leen ñu ànd ak yow.';
   }
+
+  @override
+  String get requiredQuestions => 'Tontul laaj yi nga war a tontu.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Su nu waree tontu, dinanu bind $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Ekib Prayer.Tools rekk mooy gis sa kàddu ak sa adresu email. Ñi taxawal kàmpaañ bi duñu ko gis. Su nu jëfandikoo kàddu yi ci leneen, dinanu jëkk dindi say leeral.';
+
+  @override
+  String get couldNotSend => 'Mënuñu ko yónnee. Jéemaatal ci kanam.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Mënuñu ko yónnee. Seetal sa lëkkaloo te jéemaat.';
 }

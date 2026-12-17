@@ -93,6 +93,7 @@ export async function joinAppAccount(db: Db, fromUserId: string, account: Accoun
   if (!from || from.email) return
   await moveAppSubscriptions(db, fromUserId, account)
   await moveNotifyRequests(db, fromUserId, account.id)
+  await db.updateTable('pt_site_report').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
   await db.updateTable('pt_user_device').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
   // A site the phone joined while the first pass ran, before the device
   // acted for the account.

@@ -334,5 +334,10 @@
   "renewNotificationBody": "您的祷告时间已结束。报名更多，或离开此活动。",
   "leftCampaign": "您已离开 {name}。",
   "switchCampaign": "选择要为哪个活动祷告",
-  "sharePromptBody": "感谢您为 {name} 祷告。还有谁可以和您一起祷告？邀请他们加入吧。"
+  "sharePromptBody": "感谢您为 {name} 祷告。还有谁可以和您一起祷告？邀请他们加入吧。",
+  "requiredQuestions": "请回答必填问题。",
+  "reportSignedInEmail": "如需回复，我们会写信到 {email}。",
+  "reportConfidential": "只有 Prayer.Tools 团队能看到你的举报和邮箱地址，活动组织者看不到。如果我们将举报用于其他用途，会先移除你的个人信息。",
+  "couldNotSend": "无法发送。请稍后再试。",
+  "couldNotSendOffline": "无法发送。请检查网络连接后重试。"
 }

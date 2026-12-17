@@ -1303,4 +1303,23 @@ class AppStringsTh extends AppStrings {
   String sharePromptBody(String name) {
     return 'ขอบคุณที่อธิษฐานเผื่อ $name ใครอีกบ้างที่อธิษฐานกับคุณได้? ชวนเขามาร่วมด้วย';
   }
+
+  @override
+  String get requiredQuestions => 'กรุณาตอบคำถามที่จำเป็น';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'หากเราต้องตอบกลับ เราจะเขียนถึง $email';
+  }
+
+  @override
+  String get reportConfidential =>
+      'มีเพียงทีม Prayer.Tools เท่านั้นที่เห็นรายงานและอีเมลของคุณ ผู้จัดแคมเปญจะไม่เห็น หากเราใช้รายงานเพื่อจุดประสงค์อื่น เราจะลบข้อมูลของคุณออกก่อน';
+
+  @override
+  String get couldNotSend => 'ส่งไม่ได้ โปรดลองอีกครั้งในภายหลัง';
+
+  @override
+  String get couldNotSendOffline =>
+      'ส่งไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง';
 }

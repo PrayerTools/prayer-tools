@@ -334,5 +334,10 @@
   "renewNotificationBody": "Tus horarios de oración terminaron. Inscríbete en más, o deja la campaña.",
   "leftCampaign": "Dejaste {name}.",
   "switchCampaign": "Elige una campaña por la cual orar",
-  "sharePromptBody": "Gracias por orar por {name}. ¿Quién más podría orar contigo? Invítalos a unirse."
+  "sharePromptBody": "Gracias por orar por {name}. ¿Quién más podría orar contigo? Invítalos a unirse.",
+  "requiredQuestions": "Responde las preguntas obligatorias.",
+  "reportSignedInEmail": "Si necesitamos responder, escribiremos a {email}.",
+  "reportConfidential": "Solo el equipo de Prayer.Tools ve tu denuncia y tu correo. Los organizadores de la campaña no los ven. Si usamos las denuncias para otra cosa, antes quitamos tus datos.",
+  "couldNotSend": "No se pudo enviar. Inténtalo de nuevo más tarde.",
+  "couldNotSendOffline": "No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo."
 }

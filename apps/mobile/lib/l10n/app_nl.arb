@@ -334,5 +334,10 @@
   "renewNotificationBody": "Uw gebedstijden zijn afgelopen. Meld u aan voor meer, of verlaat de campagne.",
   "leftCampaign": "U hebt {name} verlaten.",
   "switchCampaign": "Kies een campagne om voor te bidden",
-  "sharePromptBody": "Bedankt dat u bidt voor {name}. Wie zou er nog met u mee kunnen bidden? Nodig hen uit om mee te doen."
+  "sharePromptBody": "Bedankt dat u bidt voor {name}. Wie zou er nog met u mee kunnen bidden? Nodig hen uit om mee te doen.",
+  "requiredQuestions": "Beantwoord de verplichte vragen.",
+  "reportSignedInEmail": "Als we moeten antwoorden, schrijven we naar {email}.",
+  "reportConfidential": "Alleen het team van Prayer.Tools ziet je melding en e-mailadres. De organisatoren van de campagne zien ze niet. Als we meldingen voor iets anders gebruiken, verwijderen we eerst je gegevens.",
+  "couldNotSend": "Kon niet worden verzonden. Probeer het later opnieuw.",
+  "couldNotSendOffline": "Kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw."
 }

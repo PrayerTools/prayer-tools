@@ -2154,6 +2154,36 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Thank you for praying for {name}. Who else could pray with you? Invite them to join.'**
   String sharePromptBody(String name);
+
+  /// No description provided for @requiredQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Please answer the required questions.'**
+  String get requiredQuestions;
+
+  /// No description provided for @reportSignedInEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'If we need to reply, we\'ll write to {email}.'**
+  String reportSignedInEmail(String email);
+
+  /// No description provided for @reportConfidential.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the Prayer.Tools team sees your report and email address. The campaign\'s organisers don\'t. If we use reports for anything else, we remove your details first.'**
+  String get reportConfidential;
+
+  /// No description provided for @couldNotSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send it. Please try again later.'**
+  String get couldNotSend;
+
+  /// No description provided for @couldNotSendOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send it. Check your connection and try again.'**
+  String get couldNotSendOffline;
 }
 
 class _AppStringsDelegate extends LocalizationsDelegate<AppStrings> {

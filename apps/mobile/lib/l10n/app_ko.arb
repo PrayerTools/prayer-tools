@@ -334,5 +334,10 @@
   "renewNotificationBody": "기도 시간이 모두 끝났습니다. 더 신청하거나 캠페인에서 나가세요.",
   "leftCampaign": "{name}에서 나갔습니다.",
   "switchCampaign": "기도할 캠페인 선택",
-  "sharePromptBody": "{name}을(를) 위해 기도해 주셔서 감사합니다. 함께 기도할 사람이 또 있을까요? 함께하도록 초대해 보세요."
+  "sharePromptBody": "{name}을(를) 위해 기도해 주셔서 감사합니다. 함께 기도할 사람이 또 있을까요? 함께하도록 초대해 보세요.",
+  "requiredQuestions": "필수 질문에 답해 주세요.",
+  "reportSignedInEmail": "답장이 필요하면 {email}(으)로 연락드리겠습니다.",
+  "reportConfidential": "신고 내용과 이메일 주소는 Prayer.Tools 팀만 볼 수 있으며 캠페인 주최자는 볼 수 없습니다. 신고를 다른 용도로 사용할 경우 먼저 회원님의 정보를 삭제합니다.",
+  "couldNotSend": "보낼 수 없습니다. 나중에 다시 시도해 주세요.",
+  "couldNotSendOffline": "보낼 수 없습니다. 연결을 확인하고 다시 시도해 주세요."
 }

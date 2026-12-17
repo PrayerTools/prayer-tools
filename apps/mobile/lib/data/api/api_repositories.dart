@@ -344,12 +344,10 @@ class ApiAccountRepository implements AccountRepository {
   Future<Map<String, dynamic>> deleteAccount() async =>
       asJsonObject(await _client.send('POST', _api('/v1/me/delete')), 'delete');
 
+  Future<void> _post(String path, Map<String, dynamic> body) =>
+      _client.send('POST', _api(path), body: body);
+
   @override
-  Future<void> report(String site, {required String reason, String? details}) =>
-      _client.send(
-        'POST',
-        _api('/v1/sites/$site/report'),
-        body: {'reason': reason, 'details': ?details},
-        authed: false,
-      );
+  Future<void> report(String site, Map<String, dynamic> body) =>
+      _post('/v1/sites/$site/report', body);
 }

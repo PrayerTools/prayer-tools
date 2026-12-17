@@ -334,5 +334,10 @@
   "renewNotificationBody": "Deine Gebetszeiten sind vorbei. Melde dich für weitere an oder verlasse die Kampagne.",
   "leftCampaign": "Du hast {name} verlassen.",
   "switchCampaign": "Wähle eine Kampagne, für die du beten möchtest",
-  "sharePromptBody": "Danke, dass du für {name} betest. Wer könnte noch mit dir beten? Lade sie ein, mitzumachen."
+  "sharePromptBody": "Danke, dass du für {name} betest. Wer könnte noch mit dir beten? Lade sie ein, mitzumachen.",
+  "requiredQuestions": "Bitte beantworte die Pflichtfragen.",
+  "reportSignedInEmail": "Falls wir antworten müssen, schreiben wir an {email}.",
+  "reportConfidential": "Nur das Team von Prayer.Tools sieht deine Meldung und deine E-Mail-Adresse, nicht die Organisatoren der Kampagne. Wenn wir Meldungen für etwas anderes verwenden, entfernen wir vorher deine Daten.",
+  "couldNotSend": "Konnte nicht gesendet werden. Bitte versuche es später erneut.",
+  "couldNotSendOffline": "Konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut."
 }

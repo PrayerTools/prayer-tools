@@ -1315,4 +1315,24 @@ class AppStringsNl extends AppStrings {
   String sharePromptBody(String name) {
     return 'Bedankt dat u bidt voor $name. Wie zou er nog met u mee kunnen bidden? Nodig hen uit om mee te doen.';
   }
+
+  @override
+  String get requiredQuestions => 'Beantwoord de verplichte vragen.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Als we moeten antwoorden, schrijven we naar $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Alleen het team van Prayer.Tools ziet je melding en e-mailadres. De organisatoren van de campagne zien ze niet. Als we meldingen voor iets anders gebruiken, verwijderen we eerst je gegevens.';
+
+  @override
+  String get couldNotSend =>
+      'Kon niet worden verzonden. Probeer het later opnieuw.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.';
 }

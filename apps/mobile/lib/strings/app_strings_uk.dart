@@ -1328,4 +1328,24 @@ class AppStringsUk extends AppStrings {
   String sharePromptBody(String name) {
     return 'Дякуємо, що молитеся в кампанії «$name». Хто ще міг би молитися разом із вами? Запросіть їх приєднатися.';
   }
+
+  @override
+  String get requiredQuestions =>
+      'Будь ласка, дайте відповідь на обов\'язкові запитання.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Якщо потрібно буде відповісти, ми напишемо на $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Вашу скаргу й адресу електронної пошти бачить лише команда Prayer.Tools, а не організатори кампанії. Якщо ми використаємо скарги для чогось іншого, спершу вилучимо ваші дані.';
+
+  @override
+  String get couldNotSend => 'Не вдалося надіслати. Спробуйте пізніше.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Не вдалося надіслати. Перевірте з’єднання та спробуйте ще раз.';
 }

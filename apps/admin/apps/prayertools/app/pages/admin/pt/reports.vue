@@ -29,6 +29,21 @@ async function handle(id: string, unlist: boolean) {
             {{ r.site_name }} <span class="text-(--ui-text-muted)">({{ r.site_slug }})</span>
           </p>
           <p>{{ r.reason }}<span v-if="r.details"> — {{ r.details }}</span></p>
+          <p>
+            <template v-if="r.reporter_email">
+              From <a
+                class="underline"
+                :href="`mailto:${r.reporter_email}`"
+              >{{ r.reporter_email }}</a>
+            </template>
+            <template v-else>
+              No email given
+            </template>
+            <span
+              v-if="r.reports_by_sender > 1"
+              class="text-(--ui-text-muted)"
+            > · {{ r.reports_by_sender }} reports from this sender</span>
+          </p>
           <p class="text-xs text-(--ui-text-muted)">
             {{ ptFormatDate(r.created_at) }} via {{ r.source ?? 'unknown' }}<span v-if="r.handled_at"> · handled {{ ptFormatDate(r.handled_at) }}</span>
           </p>

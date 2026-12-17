@@ -1315,4 +1315,23 @@ class AppStringsTr extends AppStrings {
   String sharePromptBody(String name) {
     return '$name için dua ettiğiniz için teşekkür ederiz. Sizinle başka kim dua edebilir? Onları da katılmaya davet edin.';
   }
+
+  @override
+  String get requiredQuestions => 'Lütfen zorunlu soruları yanıtlayın.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Yanıt vermemiz gerekirse $email adresine yazarız.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Bildiriminizi ve e-posta adresinizi yalnızca Prayer.Tools ekibi görür, kampanyanın düzenleyicileri görmez. Bildirimleri başka bir amaçla kullanırsak önce bilgilerinizi kaldırırız.';
+
+  @override
+  String get couldNotSend => 'Gönderilemedi. Lütfen daha sonra tekrar deneyin.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.';
 }

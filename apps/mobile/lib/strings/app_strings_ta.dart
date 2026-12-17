@@ -1323,4 +1323,24 @@ class AppStringsTa extends AppStrings {
   String sharePromptBody(String name) {
     return '$name-க்காக ஜெபித்ததற்கு நன்றி. உங்களோடு வேறு யார் ஜெபிக்கலாம்? அவர்களையும் இணைய அழையுங்கள்.';
   }
+
+  @override
+  String get requiredQuestions => 'தேவையான கேள்விகளுக்குப் பதிலளிக்கவும்.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'நாங்கள் பதிலளிக்க வேண்டியிருந்தால், $email க்கு எழுதுவோம்.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'உங்கள் புகாரையும் மின்னஞ்சல் முகவரியையும் Prayer.Tools குழு மட்டுமே பார்க்கும்; இயக்கத்தின் அமைப்பாளர்கள் பார்க்க மாட்டார்கள். புகார்களை வேறு எதற்காவது பயன்படுத்தினால், முதலில் உங்கள் விவரங்களை நீக்குவோம்.';
+
+  @override
+  String get couldNotSend =>
+      'அனுப்ப முடியவில்லை. பிறகு மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get couldNotSendOffline =>
+      'அனுப்ப முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.';
 }

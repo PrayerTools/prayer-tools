@@ -303,13 +303,22 @@ class AppState {
   /// Everything the account holds on the server, across sites, as JSON.
   Future<Map<String, dynamic>> exportMyData() => account.exportMyData();
 
-  /// Reports campaign site [site] to Prayer.Tools operators, at once.
+  /// Reports campaign site [site] to Prayer.Tools operators, at once, with
+  /// the address they may reply to: [email], or the signed-in account's.
   /// Throws an [ApiException] when it can't be sent.
   Future<void> reportCampaign(
     String site, {
     required String reason,
     String? details,
-  }) => account.report(site, reason: reason, details: details);
+    String? email,
+  }) async {
+    await identity.ensureRegistered();
+    await account.report(site, {
+      'reason': reason,
+      'details': ?details,
+      'email': ?email,
+    });
+  }
 
   /// Onboarding just ended: register and send what was queued during it.
   Future<void> onboardingEnded() => outbox.flush();

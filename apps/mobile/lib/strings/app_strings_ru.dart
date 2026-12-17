@@ -1327,4 +1327,24 @@ class AppStringsRu extends AppStrings {
   String sharePromptBody(String name) {
     return 'Спасибо, что молитесь в кампании «$name». Кто ещё мог бы молиться вместе с вами? Пригласите их присоединиться.';
   }
+
+  @override
+  String get requiredQuestions =>
+      'Пожалуйста, ответьте на обязательные вопросы.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Если нужно будет ответить, мы напишем на $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Вашу жалобу и адрес электронной почты видит только команда Prayer.Tools, но не организаторы кампании. Если мы используем жалобы для чего-то ещё, сначала удалим ваши данные.';
+
+  @override
+  String get couldNotSend => 'Не удалось отправить. Попробуйте позже.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Не удалось отправить. Проверьте подключение и попробуйте снова.';
 }

@@ -56,8 +56,8 @@ class DeviceRegistration {
 }
 
 /// Everything the app sends on the person's behalf, through `/v1` with the
-/// device credential. The outbox calls these; screens never do, except
-/// [report], which is sent at once and needs no credential.
+/// device credential. The outbox and the areas call these; screens go
+/// through them or `AppState`.
 abstract interface class AccountRepository {
   /// `POST /v1/devices`: an anonymous account for this install.
   Future<DeviceRegistration> registerDevice(Map<String, dynamic> body);
@@ -144,6 +144,7 @@ abstract interface class AccountRepository {
   Future<Map<String, dynamic>> deleteAccount();
 
   /// `POST /v1/sites/<site>/report`: tells Prayer.Tools operators that a
-  /// site is inappropriate. [reason] is at most 60 characters.
-  Future<void> report(String site, {required String reason, String? details});
+  /// site is inappropriate. `reason` is at most 60 characters; `email` is
+  /// where they may reply, which a signed-in account's address stands in for.
+  Future<void> report(String site, Map<String, dynamic> body);
 }

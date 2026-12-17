@@ -334,5 +334,10 @@
   "renewNotificationBody": "Thời gian cầu nguyện của bạn đã kết thúc. Hãy đăng ký thêm, hoặc rời khỏi chiến dịch.",
   "leftCampaign": "Bạn đã rời khỏi {name}.",
   "switchCampaign": "Chọn một chiến dịch để cầu nguyện",
-  "sharePromptBody": "Cảm ơn bạn đã cầu nguyện cho {name}. Còn ai có thể cầu nguyện cùng bạn? Hãy mời họ tham gia."
+  "sharePromptBody": "Cảm ơn bạn đã cầu nguyện cho {name}. Còn ai có thể cầu nguyện cùng bạn? Hãy mời họ tham gia.",
+  "requiredQuestions": "Vui lòng trả lời các câu hỏi bắt buộc.",
+  "reportSignedInEmail": "Nếu cần trả lời, chúng tôi sẽ viết tới {email}.",
+  "reportConfidential": "Chỉ đội ngũ Prayer.Tools thấy báo cáo và địa chỉ email của bạn. Ban tổ chức chiến dịch không thấy. Nếu dùng báo cáo cho việc khác, chúng tôi sẽ xóa thông tin của bạn trước.",
+  "couldNotSend": "Không thể gửi. Vui lòng thử lại sau.",
+  "couldNotSendOffline": "Không thể gửi. Hãy kiểm tra kết nối và thử lại."
 }

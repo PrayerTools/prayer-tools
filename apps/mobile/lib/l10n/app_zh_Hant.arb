@@ -334,5 +334,10 @@
   "renewNotificationBody": "您的禱告時間已結束。報名更多，或離開此禱告活動。",
   "leftCampaign": "您已離開 {name}。",
   "switchCampaign": "選擇要為哪個禱告活動禱告",
-  "sharePromptBody": "感謝您為 {name} 禱告。還有誰可以和您一起禱告？邀請他們加入吧。"
+  "sharePromptBody": "感謝您為 {name} 禱告。還有誰可以和您一起禱告？邀請他們加入吧。",
+  "requiredQuestions": "請回答必填問題。",
+  "reportSignedInEmail": "如需回覆，我們會寫信到 {email}。",
+  "reportConfidential": "只有 Prayer.Tools 團隊能看到你的檢舉和電子郵件地址，活動主辦者看不到。如果我們將檢舉用於其他用途，會先移除你的個人資料。",
+  "couldNotSend": "無法傳送。請稍後再試。",
+  "couldNotSendOffline": "無法傳送。請檢查網路連線後重試。"
 }

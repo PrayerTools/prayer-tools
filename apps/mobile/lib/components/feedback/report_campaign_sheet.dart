@@ -1,17 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/api/api_client.dart';
 import '../../models/campaign.dart';
 import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
 import '../../theme/app_palette.dart';
-import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
+import '../forms/form_sheet_body.dart';
+import '../forms/sends_form.dart';
 import '../inputs/text_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/notice.dart';
-import '../misc/titles.dart';
 import '../nav/form_sheet.dart';
 
 /// Why someone reports a campaign. [code] is what operators read, in
@@ -81,131 +80,111 @@ class _ReportSheet extends StatefulWidget {
   State<_ReportSheet> createState() => _ReportSheetState();
 }
 
-class _ReportSheetState extends State<_ReportSheet> {
+class _ReportSheetState extends State<_ReportSheet>
+    with SendsForm<_ReportSheet> {
   final _note = TextEditingController();
+  final _email = TextEditingController();
   ReportReason? _reason;
-  bool _sending = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _note.addListener(() => setState(() {}));
-  }
 
   @override
   void dispose() {
     _note.dispose();
+    _email.dispose();
     super.dispose();
   }
 
+  /// The signed-in account's address, which goes with the report by itself.
+  String? get _accountEmail => app.identity.account.value?.email;
+
   bool get _canSend {
     final reason = _reason;
-    if (_sending || reason == null) return false;
+    if (busy || reason == null) return false;
+    if (_accountEmail == null && !looksLikeEmail(_email.text)) return false;
     return !reason.needsNote || _note.text.trim().isNotEmpty;
   }
 
   Future<void> _send() async {
     final l = AppStrings.of(context);
     final note = _note.text.trim();
-    setState(() {
-      _sending = true;
-      _error = null;
-    });
-    try {
-      await app.reportCampaign(
+    final sent = await sendForm(
+      () => app.reportCampaign(
         widget.campaign.siteSlug,
         reason: _reason!.code,
         details: note.isEmpty ? null : note,
-      );
-      if (mounted) Navigator.of(context).pop(true);
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _sending = false;
-        _error = e.isNetwork
-            ? l.reportOffline
-            : e.statusCode == 429
-            ? l.feedbackTooMany
-            : l.reportFailed;
-      });
-    }
+        email: _accountEmail == null ? _email.text.trim() : null,
+      ),
+      what: 'report',
+      messageOf: (e) => e.isNetwork ? l.reportOffline : null,
+    );
+    if (sent && mounted) Navigator.of(context).pop(true);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    final error = _error;
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xxl,
-          AppSpacing.xl,
-          AppSpacing.xxl,
-          AppSpacing.xxl,
+    final accountEmail = _accountEmail;
+    return FormSheetBody(
+      title: l.reportCampaign,
+      children: [
+        HyphenatedText(
+          l.reportIntro(widget.campaign.name),
+          style: AppTypography.bodyMedium,
+          textAlign: TextAlign.center,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(child: H2(l.reportCampaign)),
-            const SizedBox(height: AppSpacing.md),
-            HyphenatedText(
-              l.reportIntro(widget.campaign.name),
-              style: AppTypography.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            RadioGroup<ReportReason>(
-              groupValue: _reason,
-              onChanged: (r) => setState(() => _reason = r),
-              child: Column(
-                children: [
-                  for (final r in ReportReason.values)
-                    RadioListTile<ReportReason>(
-                      value: r,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(r.label(l), style: AppTypography.bodyMedium),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppTextField(
-              label: _reason?.needsNote == true
-                  ? l.reportNoteRequired
-                  : l.reportNote,
-              controller: _note,
-              keyboardType: TextInputType.multiline,
-              minLines: 3,
-              maxLines: 6,
-            ),
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              HyphenatedText(
-                error,
-                style: AppTypography.bodySmall.copyWith(
-                  color: context.palette.danger,
+        RadioGroup<ReportReason>(
+          groupValue: _reason,
+          onChanged: (r) => setState(() => _reason = r),
+          child: Column(
+            children: [
+              for (final r in ReportReason.values)
+                RadioListTile<ReportReason>(
+                  value: r,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(r.label(l), style: AppTypography.bodyMedium),
                 ),
-              ),
             ],
-            const SizedBox(height: AppSpacing.xxl),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                ActionButton(
-                  label: l.reportSend,
-                  onPressed: _canSend ? _send : null,
-                  color: ActionButtonColor.secondary,
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
-      ),
+        AppTextField(
+          label: _reason?.needsNote == true
+              ? l.reportNoteRequired
+              : l.reportNote,
+          controller: _note,
+          keyboardType: TextInputType.multiline,
+          minLines: 3,
+          maxLines: 6,
+          onChanged: (_) => setState(() {}),
+        ),
+        if (accountEmail == null)
+          AppTextField(
+            label: l.emailAddress,
+            hint: l.feedbackEmailHint,
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            onChanged: (_) => setState(() {}),
+          )
+        else
+          HyphenatedText(
+            l.reportSignedInEmail(accountEmail),
+            style: AppTypography.bodyMedium,
+          ),
+        HyphenatedText(
+          l.reportConfidential,
+          style: AppTypography.caption.copyWith(
+            color: context.palette.textMuted,
+          ),
+        ),
+        if (error case final message?) FormErrorText(message),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: ActionButton(
+            label: l.reportSend,
+            onPressed: _canSend ? _send : null,
+            color: ActionButtonColor.secondary,
+          ),
+        ),
+      ],
     );
   }
 }

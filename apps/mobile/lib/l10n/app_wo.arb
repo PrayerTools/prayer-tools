@@ -334,5 +334,10 @@
   "renewNotificationBody": "Sa waxtu ñaan yi jeex nañu. Bindu ci yeneen, walla bàyyi kampaañ bi.",
   "leftCampaign": "Bàyyi nga {name}.",
   "switchCampaign": "Tànnal ab kampaañ boo ñaanal",
-  "sharePromptBody": "Jërëjëf ci sa ñaan ngir {name}. Kan moo mën a ñaan ak yow? Woo leen ñu ànd ak yow."
+  "sharePromptBody": "Jërëjëf ci sa ñaan ngir {name}. Kan moo mën a ñaan ak yow? Woo leen ñu ànd ak yow.",
+  "requiredQuestions": "Tontul laaj yi nga war a tontu.",
+  "reportSignedInEmail": "Su nu waree tontu, dinanu bind {email}.",
+  "reportConfidential": "Ekib Prayer.Tools rekk mooy gis sa kàddu ak sa adresu email. Ñi taxawal kàmpaañ bi duñu ko gis. Su nu jëfandikoo kàddu yi ci leneen, dinanu jëkk dindi say leeral.",
+  "couldNotSend": "Mënuñu ko yónnee. Jéemaatal ci kanam.",
+  "couldNotSendOffline": "Mënuñu ko yónnee. Seetal sa lëkkaloo te jéemaat."
 }

@@ -1317,4 +1317,23 @@ class AppStringsKn extends AppStrings {
   String sharePromptBody(String name) {
     return '$name ಗಾಗಿ ಪ್ರಾರ್ಥಿಸಿದ್ದಕ್ಕಾಗಿ ಕೃತಜ್ಞತೆಗಳು. ನಿಮ್ಮೊಂದಿಗೆ ಬೇರೆ ಯಾರು ಪ್ರಾರ್ಥಿಸಬಹುದು? ಸೇರಲು ಅವರನ್ನು ಆಹ್ವಾನಿಸಿ.';
   }
+
+  @override
+  String get requiredQuestions => 'ದಯವಿಟ್ಟು ಅಗತ್ಯವಿರುವ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿ.';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'ನಾವು ಉತ್ತರಿಸಬೇಕಾದರೆ, $email ಗೆ ಬರೆಯುತ್ತೇವೆ.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'ನಿಮ್ಮ ವರದಿ ಮತ್ತು ಇಮೇಲ್ ವಿಳಾಸವನ್ನು Prayer.Tools ತಂಡ ಮಾತ್ರ ನೋಡುತ್ತದೆ. ಅಭಿಯಾನದ ಆಯೋಜಕರು ನೋಡುವುದಿಲ್ಲ. ವರದಿಗಳನ್ನು ಬೇರೆ ಯಾವುದಕ್ಕಾದರೂ ಬಳಸಿದರೆ, ಮೊದಲು ನಿಮ್ಮ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕುತ್ತೇವೆ.';
+
+  @override
+  String get couldNotSend => 'ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get couldNotSendOffline =>
+      'ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 }

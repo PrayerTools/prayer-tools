@@ -75,6 +75,8 @@ export interface PtUserDeviceTable {
   language: string | null
   created_at: Timestamp
   last_seen_at: Timestamp
+  // When the phone last signed in to its account (null while anonymous).
+  signed_in_at: NullableTimestamp
 }
 
 export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo' | 'identity_link' | 'feedback' | 'app_email'
@@ -180,6 +182,9 @@ export interface PtSiteReportTable {
   reason: string
   details: string | null
   source: string | null
+  // The account (a phone's anonymous one too) it came from in the app, and the address to reply to.
+  user_id: string | null
+  reporter_email: string | null
   created_at: Timestamp
   handled_at: NullableTimestamp
   handled_by: string | null

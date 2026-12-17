@@ -1266,6 +1266,24 @@ class AppStringsZh extends AppStrings {
   String sharePromptBody(String name) {
     return '感谢您为 $name 祷告。还有谁可以和您一起祷告？邀请他们加入吧。';
   }
+
+  @override
+  String get requiredQuestions => '请回答必填问题。';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return '如需回复，我们会写信到 $email。';
+  }
+
+  @override
+  String get reportConfidential =>
+      '只有 Prayer.Tools 团队能看到你的举报和邮箱地址，活动组织者看不到。如果我们将举报用于其他用途，会先移除你的个人信息。';
+
+  @override
+  String get couldNotSend => '无法发送。请稍后再试。';
+
+  @override
+  String get couldNotSendOffline => '无法发送。请检查网络连接后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2530,4 +2548,22 @@ class AppStringsZhHant extends AppStringsZh {
   String sharePromptBody(String name) {
     return '感謝您為 $name 禱告。還有誰可以和您一起禱告？邀請他們加入吧。';
   }
+
+  @override
+  String get requiredQuestions => '請回答必填問題。';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return '如需回覆，我們會寫信到 $email。';
+  }
+
+  @override
+  String get reportConfidential =>
+      '只有 Prayer.Tools 團隊能看到你的檢舉和電子郵件地址，活動主辦者看不到。如果我們將檢舉用於其他用途，會先移除你的個人資料。';
+
+  @override
+  String get couldNotSend => '無法傳送。請稍後再試。';
+
+  @override
+  String get couldNotSendOffline => '無法傳送。請檢查網路連線後重試。';
 }

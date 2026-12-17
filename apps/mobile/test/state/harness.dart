@@ -209,12 +209,8 @@ class FakeAccount implements AccountRepository {
   ) as Map<String, dynamic>;
 
   @override
-  Future<void> report(
-    String site, {
-    required String reason,
-    String? details,
-  }) async =>
-      _run('report', site, {'reason': reason, 'details': ?details}, () => null);
+  Future<void> report(String site, Map<String, dynamic> body) async =>
+      _run('report', site, body, () => null);
 }
 
 /// The data layer wired together over an in-memory database and [account].
