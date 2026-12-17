@@ -21,6 +21,7 @@ interface Row {
   sent: number
   unsubscribes: number
   email_paused_at: string | null
+  email_builder_at: string | null
 }
 
 const toast = useToast()
@@ -61,6 +62,22 @@ async function show(_e: Event, row: TableRow<Row>) {
 }
 
 const sitePaused = computed(() => !!current.value?.email_paused_at)
+const siteBuilder = computed(() => !!current.value?.email_builder_at)
+const switching = ref(false)
+
+async function setBuilder(builder: boolean) {
+  if (!current.value) return
+  switching.value = true
+  try {
+    await $fetch(`/api/pt/admin/email/sites/${current.value.org_id}`, { method: 'POST', body: { builder } })
+    await refresh()
+    current.value = data.value?.emails.find(e => e.id === current.value!.id) ?? current.value
+  } catch (err) {
+    toast.add({ title: 'That didn\'t work.', description: err instanceof Error ? err.message : undefined, color: 'error' })
+  } finally {
+    switching.value = false
+  }
+}
 
 async function setPaused(paused: boolean) {
   if (!current.value) return
@@ -165,6 +182,18 @@ async function setPaused(paused: boolean) {
               :variant="sitePaused ? 'outline' : 'solid'"
               :loading="pausing"
               @click="setPaused(!sitePaused)"
+            />
+          </div>
+
+          <div class="flex items-center justify-between gap-4">
+            <p class="text-sm">
+              Full email builder <InfoTip text="Campaign sites write email in the template editor, so it always carries the site's look. Turn this on for a site trusted with drag-and-drop designs. Emails already written keep their editor." />
+            </p>
+            <USwitch
+              :model-value="siteBuilder"
+              :loading="switching"
+              aria-label="Full email builder"
+              @update:model-value="setBuilder"
             />
           </div>
 

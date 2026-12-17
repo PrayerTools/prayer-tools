@@ -13,7 +13,7 @@ export default defineEventHandler(async (event) => {
     .innerJoin('pt_site as s', 's.org_id', 'e.org_id')
     .select([
       'e.id', 'e.org_id', 'e.status', 'e.paused_reason', 'e.failed_reason', 'e.scheduled_at', 'e.started_at', 'e.finished_at',
-      'e.recipients', 'e.sent', 'e.unsubscribes', 'e.parent_id', 'o.name as site_name', 'o.slug as site_slug', 's.email_paused_at',
+      'e.recipients', 'e.sent', 'e.unsubscribes', 'e.parent_id', 'o.name as site_name', 'o.slug as site_slug', 's.email_paused_at', 's.email_builder_at',
       sql<string>`coalesce(e.versions -> e.source_language ->> 'subject', '')`.as('subject')
     ])
     .where('e.status', '<>', 'draft')

@@ -1,18 +1,21 @@
 <script setup lang="ts">
 // The drag-and-drop email builder: a palette of blocks, the email canvas with
-// drag handles, and the selected block's settings.
+// drag handles, and the selected block's settings. `locked` is a translation:
+// the layout stays as it is and only the words change.
 import type { Editor, JSONContent } from '@tiptap/vue-3'
 import type { EditorView } from '@tiptap/pm/view'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import TextAlign from '@tiptap/extension-text-align'
 import type { EditorToolbarItem } from '@nuxt/ui'
-import type { MarketingDoc } from '../utils/marketing-ui'
+import type { MarketingDoc, MarketingVariable } from '../utils/marketing-ui'
+import { marketingBlockIds, MarketingStructureLock } from '../utils/marketing-builder-extensions'
 import { getMarketingExtensions, getMarketingInserters, type MarketingInserter } from '../utils/marketing-inserters'
 import { marketingBlockExtensions } from '../utils/marketing-blocks-tiptap'
 import { blockDefaults, emailBlock, emailBlocks } from '../../lib/blocks'
 import MarketingBlockFields from './MarketingBlockFields.vue'
 import MarketingCoreSettings from './MarketingCoreSettings.vue'
 
+const props = withDefaults(defineProps<{ locked?: boolean, variables?: MarketingVariable[], dir?: 'ltr' | 'rtl' }>(), { locked: false, variables: () => [], dir: 'ltr' })
 const model = defineModel<MarketingDoc>({ required: true })
 
 const doc = computed({
@@ -63,8 +66,14 @@ const groups = computed(() => (['Text', 'Layout', 'Content'] as const).map(g => 
 const extensions = [
   TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
   ...getMarketingExtensions().filter(e => e.name !== 'textAlign'),
-  ...marketingBlockExtensions()
+  ...marketingBlockExtensions(),
+  marketingBlockIds(),
+  ...(props.locked ? [MarketingStructureLock] : [])
 ]
+
+function insertVariable(key: string) {
+  editor.value?.chain().focus().insertContent(`{${key}}`).run()
+}
 
 const bubbleItems: EditorToolbarItem[][] = [[
   { 'kind': 'mark', 'mark': 'bold', 'icon': 'i-lucide-bold', 'aria-label': 'Bold' },
@@ -258,13 +267,26 @@ const editorProps = {
 const settingsKind = computed(() => {
   const s = selected.value
   if (!s) return null
+  if (props.locked) return emailBlock(s.type) ? 'fields' : null
   return s.type === 'image' || s.type === 'columns' ? 'core' : 'fields'
+})
+
+// A translation changes a block's words only.
+const shownFields = computed(() => {
+  const fields = selected.value ? emailBlock(selected.value.type)?.fields ?? {} : {}
+  return props.locked ? Object.fromEntries(Object.entries(fields).filter(([, f]) => f.type === 'text' || f.type === 'textarea')) : fields
 })
 </script>
 
 <template>
-  <div class="grid grid-cols-[minmax(0,1fr)_16rem] gap-4 items-start xl:grid-cols-[10rem_minmax(0,1fr)_16rem]">
-    <aside class="col-span-2 flex flex-wrap gap-4 xl:col-span-1 xl:sticky xl:top-4 xl:block xl:space-y-4">
+  <div
+    class="grid grid-cols-[minmax(0,1fr)_16rem] gap-4 items-start"
+    :class="props.locked ? '' : 'xl:grid-cols-[10rem_minmax(0,1fr)_16rem]'"
+  >
+    <aside
+      v-if="!props.locked"
+      class="col-span-2 flex flex-wrap gap-4 xl:col-span-1 xl:sticky xl:top-4 xl:block xl:space-y-4"
+    >
       <div
         v-for="g in groups"
         :key="g.name"
@@ -291,6 +313,23 @@ const settingsKind = computed(() => {
           </button>
         </div>
       </div>
+      <div v-if="props.variables.length">
+        <p class="mb-1.5 text-xs font-medium uppercase tracking-wide text-(--ui-text-dimmed)">
+          Placeholders
+        </p>
+        <div class="flex flex-wrap gap-1">
+          <UButton
+            v-for="v in props.variables"
+            :key="v.key"
+            :label="v.label"
+            color="neutral"
+            variant="outline"
+            size="xs"
+            :title="`Insert {${v.key}} where the cursor is`"
+            @click="insertVariable(v.key)"
+          />
+        </div>
+      </div>
     </aside>
 
     <div
@@ -308,13 +347,15 @@ const settingsKind = computed(() => {
           v-slot="{ editor: e }"
           v-model="doc"
           content-type="json"
-          placeholder="Drag blocks here from the left, or start typing…"
+          :placeholder="props.locked ? '' : 'Drag blocks here from the left, or start typing…'"
+          :text-direction="props.dir"
           :extensions="extensions"
           :image="image"
           :editor-props="editorProps"
           :ui="{ base: 'px-7 py-6 min-h-96 focus:outline-none text-[16px] leading-relaxed' }"
         >
           <UEditorDragHandle
+            v-if="!props.locked"
             :editor="e"
             nested
           />
@@ -328,11 +369,14 @@ const settingsKind = computed(() => {
     </div>
 
     <aside class="sticky top-4">
-      <UCard v-if="selected">
+      <UCard v-if="selected && settingsKind">
         <template #header>
           <div class="flex items-center justify-between gap-2">
             <span class="font-medium">{{ labelOf(selected.type) }}</span>
-            <div class="flex gap-1">
+            <div
+              v-if="!props.locked"
+              class="flex gap-1"
+            >
               <UButton
                 icon="i-lucide-copy"
                 color="neutral"
@@ -360,7 +404,7 @@ const settingsKind = computed(() => {
         />
         <MarketingBlockFields
           v-else-if="settingsKind === 'fields'"
-          :fields="emailBlock(selected.type)!.fields"
+          :fields="shownFields"
           :values="selected.attrs"
           @update="(key, value) => updateAttrs({ [key]: value })"
         />
@@ -369,7 +413,7 @@ const settingsKind = computed(() => {
         v-else
         class="px-1 text-sm text-(--ui-text-muted)"
       >
-        Select a block to change it.
+        {{ props.locked ? 'Click text to translate it. Select a button or card to translate its words.' : 'Select a block to change it.' }}
       </p>
     </aside>
 

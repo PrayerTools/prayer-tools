@@ -410,6 +410,12 @@ export const ptMarketingHost = {
     return site?.email_paused_at ? 'Prayer.Tools has paused email from this site while it takes a look, and will be in touch.' : null
   },
 
+  // Campaign sites write in the template editor unless an operator gave them the builder.
+  async editorFor(tx: Tx, orgId: string): Promise<'template' | 'builder'> {
+    const site = await tx.selectFrom('pt_site').select('email_builder_at').where('org_id', '=', orgId).executeTakeFirst()
+    return site?.email_builder_at ? 'builder' : 'template'
+  },
+
   async onAutoPause(tx: Tx, orgId: string, info: { reason: string, rate: number, emails: number }): Promise<void> {
     await enqueue(tx, 'marketing_pause_alert', { reason: info.reason, rate: info.rate, emails: info.emails }, { orgId })
   }
@@ -436,6 +442,9 @@ export const ptOrgMarketingOptions = {
   sendingBlocked: ptMarketingHost.sendingBlocked,
   onAutoPause: ptMarketingHost.onAutoPause,
   conditions: staffConditions,
+  async editorFor() {
+    return 'builder' as const
+  },
   async builtinTemplates() {
     return STAFF_TEMPLATES
   },

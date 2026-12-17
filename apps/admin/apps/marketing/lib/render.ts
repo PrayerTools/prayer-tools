@@ -2,6 +2,8 @@
 // recipient's language, and rendering it through the host.
 import type { EmailVersion, EmailVersions, MarketingHost, MarketingRecipient, MarketingTx, TiptapDoc } from './types'
 import { renderWithBlocks } from './blocks-render'
+import { emailBlock } from './blocks'
+import { untranslatedCount } from './builder-content'
 
 export const SUBJECT_MAX = 200
 export const PREHEADER_MAX = 200
@@ -20,7 +22,7 @@ function isDoc(v: unknown): v is TiptapDoc {
 
 function hasText(doc: TiptapDoc | undefined): boolean {
   const walk = (nodes: TiptapDoc['content']): boolean => (nodes ?? []).some(n =>
-    (n.type === 'text' && !!n.text?.trim()) || n.type === 'image' || walk(n.content))
+    (n.type === 'text' && !!n.text?.trim()) || n.type === 'image' || !!emailBlock(n.type) || walk(n.content))
   return !!doc && walk(doc.content)
 }
 
@@ -40,7 +42,8 @@ export function parseVersions(input: unknown, languages?: string[]): EmailVersio
     const subject = String(r.subject ?? '').trim().slice(0, SUBJECT_MAX)
     const preheader = String(r.preheader ?? '').trim().slice(0, PREHEADER_MAX)
     const content = isDoc(r.content) ? r.content : { type: 'doc' as const, content: [] }
-    out[lang] = { subject, ...(preheader ? { preheader } : {}), content }
+    const texts = r.texts && typeof r.texts === 'object' && !Array.isArray(r.texts) ? r.texts as EmailVersion['texts'] : undefined
+    out[lang] = { subject, ...(preheader ? { preheader } : {}), content, ...(texts ? { texts } : {}) }
   }
   if (JSON.stringify(out).length > 500_000) throw badRequest('The email is too large.')
   return out
@@ -61,8 +64,13 @@ export function sendProblems(versions: EmailVersions, sourceLanguage: string, au
   return problems
 }
 
+// A builder email's translation with words still untranslated isn't used, so
+// one email never mixes languages.
 export function pickLanguage(versions: EmailVersions, sourceLanguage: string, wanted: string): string {
-  return isVersionComplete(versions[wanted]) ? wanted : sourceLanguage
+  const v = versions[wanted]
+  if (!isVersionComplete(v)) return sourceLanguage
+  if (wanted !== sourceLanguage && v!.texts && untranslatedCount(versions[sourceLanguage]?.content, v!.texts) > 0) return sourceLanguage
+  return wanted
 }
 
 function preheaderHtml(text: string): string {

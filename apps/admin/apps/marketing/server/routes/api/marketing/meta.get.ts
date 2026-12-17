@@ -18,6 +18,7 @@ export default defineMarketingHandler('marketing.access', async (_event, tx, ctx
     },
     canSend: ctx.perms.has('marketing.send' as never),
     blocked: host.sendingBlocked ? await host.sendingBlocked(mtx, ctx.orgId) : null,
+    editor: host.editorFor ? await host.editorFor(mtx, ctx.orgId) : 'builder',
     multiOrg: host.multiOrgSends ? await host.multiOrgSends(mtx, ctx.orgId) : true
   }
 })

@@ -8,7 +8,7 @@ export default defineMarketingHandler('marketing.send', async (event, tx, ctx) =
   const { languages } = await marketingHost().languages(marketingTx(tx), ctx.orgId)
   const input = marketingDraftInput(b, languages.map(l => l.code))
   const row = await tx.insertInto('marketing_template')
-    .values({ name, versions: jsonb(input.versions), source_language: input.sourceLanguage, created_by: ctx.userId })
+    .values({ name, versions: jsonb(input.versions), source_language: input.sourceLanguage, editor: b.editor === 'builder' ? 'builder' : null, created_by: ctx.userId })
     .returning('id').executeTakeFirstOrThrow()
   return { id: row.id }
 })

@@ -1,9 +1,10 @@
 import type { ConditionParam, ListCondition, ListDefinition, ListGroup, ListRule } from '../../lib/types'
+import { emailBlock } from '../../lib/blocks'
 
 export interface MarketingLanguage { code: string, label: string, dir: 'ltr' | 'rtl', icon?: string }
 export interface MarketingVariable { key: string, label: string }
 export interface MarketingDoc { type: 'doc', content?: unknown[] }
-export interface MarketingVersion { subject: string, preheader?: string, content: MarketingDoc }
+export interface MarketingVersion { subject: string, preheader?: string, content: MarketingDoc, texts?: Record<string, unknown> }
 export type MarketingVersions = Record<string, MarketingVersion>
 export interface MarketingDraft { versions: MarketingVersions, source_language: string, audiences: string[], lists?: ListDefinition[] }
 // The steps a draft is written in: subject and audience, the email itself, then preview and send.
@@ -58,7 +59,7 @@ export function marketingDate(d: string | Date | null | undefined): string {
 export function marketingHasText(doc: MarketingDoc | undefined): boolean {
   const walk = (nodes: unknown[] | undefined): boolean => (nodes ?? []).some((n) => {
     const node = n as { type?: string, text?: string, content?: unknown[] }
-    return (node.type === 'text' && !!node.text?.trim()) || node.type === 'image' || walk(node.content)
+    return (node.type === 'text' && !!node.text?.trim()) || node.type === 'image' || !!emailBlock(node.type) || walk(node.content)
   })
   return !!doc && walk(doc.content)
 }

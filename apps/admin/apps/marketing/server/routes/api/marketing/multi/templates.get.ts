@@ -7,7 +7,7 @@ export default defineMarketingUserHandler(async (event, _tx, userId) => {
   const builtin = sites[0] ? await marketingInOrg(sites[0].id, tx => host.builtinTemplates ? host.builtinTemplates(tx, sites[0]!.id) : Promise.resolve([])) : []
   const templates = []
   for (const site of sites) {
-    const rows = await marketingInOrg(site.id, tx => tx.selectFrom('marketing_template').select(['id', 'name', 'versions', 'source_language', 'updated_at']).orderBy('name').execute())
+    const rows = await marketingInOrg(site.id, tx => tx.selectFrom('marketing_template').select(['id', 'name', 'versions', 'source_language', 'editor', 'updated_at']).orderBy('name').execute())
     templates.push(...rows.map(r => ({ ...r, name: `${r.name} · ${site.name}` })))
   }
   return { builtin, templates }

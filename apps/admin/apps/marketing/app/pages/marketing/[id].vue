@@ -5,7 +5,7 @@ import { MARKETING_FAILED_REASONS, MARKETING_PAUSE_REASONS, MARKETING_SKIP_REASO
 
 definePageMeta({ middleware: 'auth' })
 
-interface Meta { site: { id: string, slug: string, name: string }, languages: MarketingLanguage[], defaultLanguage: string, variables: MarketingVariable[], copy: { audienceNote: string }, canSend: boolean, blocked: string | null }
+interface Meta { site: { id: string, slug: string, name: string }, languages: MarketingLanguage[], defaultLanguage: string, variables: MarketingVariable[], copy: { audienceNote: string }, canSend: boolean, blocked: string | null, editor: 'template' | 'builder' }
 interface Email {
   id: string
   parent_id: string | null
@@ -14,6 +14,7 @@ interface Email {
   source_language: string
   audiences: string[]
   lists: ListDefinition[]
+  editor: string | null
   scheduled_at: string | null
   started_at: string | null
   finished_at: string | null
@@ -172,6 +173,8 @@ const chosenAudiences = computed(() => [
   ...savedLists.value.filter(l => draft.value.audiences.includes(l.key)).map(l => l.name),
   ...(ownLists.value.length ? [ownLists.value.length === 1 ? 'a list built for this email' : `${ownLists.value.length} lists built for this email`] : [])
 ].join(', '))
+// An email keeps the editor it was written in; a new one uses the org's.
+const editorKind = computed<'template' | 'builder'>(() => email.value ? (email.value.editor === 'builder' ? 'builder' : 'template') : (meta.value?.editor ?? 'template'))
 const hasRecipients = computed(() => draft.value.audiences.length > 0 || ownLists.value.length > 0)
 
 function setStep(to: MarketingStep) {
@@ -423,6 +426,7 @@ const testersFn = async () => (await $fetch<{ testers: { id: string, name: strin
         :preview="previewFn"
         :send-test="testFn"
         :testers="testersFn"
+        :editor="editorKind"
         :disabled="!editable"
         :step="editable ? step : undefined"
       />

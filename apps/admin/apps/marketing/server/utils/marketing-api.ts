@@ -9,6 +9,7 @@ import { getMarketingHost } from '../../lib/registry'
 import { parseVersions } from '../../lib/render'
 import { jsonb, textArray, uuidArray } from '../../lib/db'
 import { listConditions, listPurposes, parseListDefinition } from '../../lib/lists'
+import { deriveTranslations } from '../../lib/builder-content'
 import type { EmailVersions, ListDefinition, MarketingDb, MarketingHost, MarketingLanguage, MarketingTx } from '../../lib/types'
 
 export type MarketingPerm = 'marketing.access' | 'marketing.send'
@@ -209,10 +210,12 @@ export async function marketingCreateDraft(tx: Transaction<Database>, ctx: Tenan
   const { languages } = await host.languages(marketingTx(tx), ctx.orgId)
   const input = marketingDraftInput(body, languages.map(l => l.code))
   const lists = await marketingParseLists(tx, ctx.orgId, body.lists) ?? []
+  const editor = (host.editorFor ? await host.editorFor(marketingTx(tx), ctx.orgId) : 'builder') === 'builder' ? 'builder' : null
   const row = await tx
     .insertInto('marketing_email')
     .values({
-      versions: jsonb(input.versions),
+      editor,
+      versions: jsonb(editor ? deriveTranslations(input.versions, input.sourceLanguage) : input.versions),
       source_language: input.sourceLanguage,
       audiences: textArray(input.audiences),
       lists: jsonb(lists),
@@ -230,9 +233,11 @@ export async function marketingUpdateDraft(tx: Transaction<Database>, ctx: Tenan
   const { languages } = await host.languages(marketingTx(tx), ctx.orgId)
   const input = marketingDraftInput(body, languages.map(l => l.code))
   const lists = await marketingParseLists(tx, ctx.orgId, body.lists)
+  const current = await tx.selectFrom('marketing_email').select('editor').where('id', '=', id).executeTakeFirst()
+  const versions = current?.editor === 'builder' ? deriveTranslations(input.versions, input.sourceLanguage) : input.versions
   const res = await tx
     .updateTable('marketing_email')
-    .set({ versions: jsonb(input.versions), source_language: input.sourceLanguage, audiences: textArray(input.audiences), ...(lists ? { lists: jsonb(lists) } : {}), updated_at: new Date() })
+    .set({ versions: jsonb(versions), source_language: input.sourceLanguage, audiences: textArray(input.audiences), ...(lists ? { lists: jsonb(lists) } : {}), updated_at: new Date() })
     .where('id', '=', id)
     .where('status', '=', 'draft')
     .executeTakeFirst()

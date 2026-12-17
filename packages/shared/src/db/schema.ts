@@ -436,6 +436,8 @@ export interface PtSiteTable {
   // Set while an operator has paused the site's marketing email.
   email_paused_at: NullableTimestamp
   email_paused_by: string | null
+  // Set while an operator has given the site the full email builder.
+  email_builder_at: NullableTimestamp
   created_at: Timestamp
   updated_at: Timestamp
 }

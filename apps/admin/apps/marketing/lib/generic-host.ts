@@ -24,7 +24,7 @@ export interface GenericAudience {
 type Services = Pick<MarketingHost,
   'personalAppId' | 'secret' | 'unsubscribeBaseUrl' | 'renderContent' | 'suppressedAmong'
   | 'withdrawConsent' | 'send' | 'complaintCount' | 'throttlePerMinute'
-> & Partial<Pick<MarketingHost, 'consentedAmong' | 'optOutPurposes' | 'findChannel' | 'complaintPauseRate' | 'mcpContent' | 'copy' | 'listName' | 'sendingBlocked' | 'onAutoPause' | 'builtinTemplates'>>
+> & Partial<Pick<MarketingHost, 'consentedAmong' | 'optOutPurposes' | 'findChannel' | 'complaintPauseRate' | 'mcpContent' | 'copy' | 'listName' | 'sendingBlocked' | 'onAutoPause' | 'builtinTemplates' | 'editorFor'>>
 
 export interface GenericHostOptions extends Services {
   audiences(tx: HostTx, orgId: string): Promise<GenericAudience[]> | GenericAudience[]

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { MarketingDraft, MarketingLanguage, MarketingStep, MarketingVariable, MarketingVersion, MarketingVersions } from '../utils/marketing-ui'
 import { marketingEmptyVersion, marketingErrorMessage, marketingHasText } from '../utils/marketing-ui'
+import { applyTexts, extractTexts, untranslatedCount, type TextPieces } from '../../lib/builder-content'
+import type { TiptapDoc } from '../../lib/types'
 
 interface MarketingPreview { subject: string, preheader?: string, html: string, lang: string }
 
@@ -19,9 +21,11 @@ const props = withDefaults(defineProps<{
   // How many of the chosen audience's people read each language.
   audienceLanguages?: Record<string, number>
   disabled?: boolean
+  // 'builder' writes in the drag-and-drop builder: one design, translated words.
+  editor?: 'template' | 'builder'
   // Shows one step of a stepped draft; without it the whole composer shows at once.
   step?: MarketingStep
-}>(), { translateHeaders: () => ({}), audienceLanguages: () => ({}), disabled: false, canSaveTemplate: true })
+}>(), { translateHeaders: () => ({}), audienceLanguages: () => ({}), disabled: false, canSaveTemplate: true, editor: 'template' })
 
 const draft = defineModel<MarketingDraft>({ required: true })
 const toast = useToast()
@@ -43,8 +47,53 @@ watch([() => draft.value.source_language, () => draft.value.versions], ([lang]) 
 
 function complete(lang: string): boolean {
   const v = draft.value.versions[lang]
-  return !!v && !!v.subject.trim() && marketingHasText(v.content)
+  if (!v || !v.subject.trim() || !marketingHasText(v.content)) return false
+  return !isBuilder.value || lang === draft.value.source_language || toTranslate(lang) === 0
 }
+
+// ── Builder: one design, translated words ───────────────────────────────────
+const isBuilder = computed(() => props.editor === 'builder')
+const design = computed(() => draft.value.versions[draft.value.source_language]?.content as unknown as TiptapDoc | undefined)
+
+// Words of the design a translation hasn't changed yet.
+function toTranslate(lang: string): number {
+  return untranslatedCount(design.value, draft.value.versions[lang]?.texts as TextPieces | undefined)
+}
+
+// A translation's document: the design with its words in.
+function translationOf(lang: string): MarketingVersion['content'] {
+  return applyTexts(design.value ?? { type: 'doc', content: [] }, (draft.value.versions[lang]?.texts ?? {}) as TextPieces) as unknown as MarketingVersion['content']
+}
+
+// Keeps the words the translator changed (and any changed before), and the
+// document they make.
+function setTranslation(lang: string, doc: MarketingVersion['content']) {
+  const v = draft.value.versions[lang]
+  if (!v || !design.value) return
+  const source = extractTexts(design.value)
+  const edited = extractTexts(doc as unknown as TiptapDoc)
+  const before = (v.texts ?? {}) as TextPieces
+  const texts: TextPieces = {}
+  for (const [k, piece] of Object.entries(edited)) {
+    if (k in source && (k in before || JSON.stringify(piece) !== JSON.stringify(source[k]))) texts[k] = piece
+  }
+  draft.value.versions = { ...draft.value.versions, [lang]: { ...v, texts, content: applyTexts(design.value, texts) as unknown as MarketingVersion['content'] } }
+}
+
+// Changing the design rebuilds every translation from it.
+watch(design, (d) => {
+  if (!isBuilder.value || !d) return
+  const versions = { ...draft.value.versions }
+  let changed = false
+  for (const [lang, v] of Object.entries(versions)) {
+    if (lang === draft.value.source_language || !v.texts) continue
+    versions[lang] = { ...v, content: applyTexts(d, v.texts as TextPieces) as unknown as MarketingVersion['content'] }
+    changed = true
+  }
+  if (changed) draft.value.versions = versions
+}, { deep: true })
+
+const translationDoc = ref<MarketingVersion['content']>({ type: 'doc', content: [] })
 
 function started(lang: string): boolean {
   const v = draft.value.versions[lang]
@@ -59,7 +108,9 @@ const tabs = computed(() => tabLanguages.value.map(l => ({
   label: l.code === draft.value.source_language ? `${l.label} (source)` : l.label,
   value: l.code,
   icon: l.icon ?? 'i-lucide-languages',
-  badge: l.code === draft.value.source_language || complete(l.code) ? undefined : { label: 'Not finished', color: 'neutral' as const, variant: 'subtle' as const }
+  badge: l.code === draft.value.source_language || complete(l.code)
+    ? undefined
+    : { label: isBuilder.value && toTranslate(l.code) ? `${toTranslate(l.code)} to translate` : 'Not finished', color: 'neutral' as const, variant: 'subtle' as const }
 })))
 
 function people(n: number) {
@@ -81,7 +132,10 @@ const addItems = computed(() => {
 })
 
 function addLanguage(code: string) {
-  if (!draft.value.versions[code]) draft.value.versions = { ...draft.value.versions, [code]: marketingEmptyVersion() }
+  if (!draft.value.versions[code]) {
+    const version = isBuilder.value ? { subject: '', preheader: '', texts: {}, content: translationOf(code) } : marketingEmptyVersion()
+    draft.value.versions = { ...draft.value.versions, [code]: version }
+  }
   if (!added.value.includes(code)) added.value = [...added.value, code]
   active.value = code
 }
@@ -105,6 +159,14 @@ watch(() => props.languages, (langs) => {
 const shown = computed(() => props.step === 'details' ? draft.value.source_language : active.value)
 const current = computed(() => draft.value.versions[shown.value] ?? marketingEmptyVersion())
 const currentDir = computed(() => props.languages.find(l => l.code === shown.value)?.dir ?? 'ltr')
+
+// The translation tab edits its own copy of the document; edits flow back as words.
+watch([shown, isBuilder], ([lang]) => {
+  if (isBuilder.value && lang !== draft.value.source_language) translationDoc.value = translationOf(lang)
+}, { immediate: true })
+watch(translationDoc, (doc) => {
+  if (isBuilder.value && shown.value !== draft.value.source_language) setTranslation(shown.value, doc)
+}, { deep: true })
 const sourceLabel = computed(() => props.languages.find(l => l.code === draft.value.source_language)?.label ?? draft.value.source_language)
 
 // ── AI translate ────────────────────────────────────────────────────────────
@@ -124,6 +186,10 @@ async function translate() {
   if (!src || !appConfig.marketing?.translateEndpoint) return
   translating.value = true
   try {
+    if (isBuilder.value && design.value) {
+      await translateWords(src)
+      return
+    }
     const endpoint = appConfig.marketing.translateEndpoint
     const base = { from: draft.value.source_language, to: active.value }
     const [doc, texts] = await Promise.all([
@@ -140,6 +206,32 @@ async function translate() {
   } finally {
     translating.value = false
   }
+}
+
+// A builder email's translation: the design's text blocks through the document
+// translator (which keeps every block and its id), its blocks' text fields as
+// plain texts.
+async function translateWords(src: MarketingVersion) {
+  const endpoint = appConfig.marketing!.translateEndpoint!
+  const base = { from: draft.value.source_language, to: active.value }
+  const pieces = extractTexts(design.value)
+  const fieldKeys = Object.keys(pieces).filter(k => k.includes('.'))
+  const [doc, texts] = await Promise.all([
+    $fetch<{ doc: TiptapDoc }>(endpoint, { method: 'POST', body: { ...base, doc: design.value }, headers: props.translateHeaders }),
+    $fetch<{ texts: string[] }>(endpoint, { method: 'POST', body: { ...base, texts: [src.subject || ' ', src.preheader || ' ', ...fieldKeys.map(k => String(pieces[k]))] }, headers: props.translateHeaders })
+  ])
+  const translated: TextPieces = {}
+  for (const [k, piece] of Object.entries(extractTexts(doc.doc))) if (!k.includes('.') && k in pieces) translated[k] = piece
+  fieldKeys.forEach((k, i) => {
+    const t = (texts.texts[i + 2] ?? '').trim()
+    if (t) translated[k] = t
+  })
+  draft.value.versions = {
+    ...draft.value.versions,
+    [active.value]: { subject: (texts.texts[0] ?? '').trim(), preheader: (texts.texts[1] ?? '').trim(), texts: translated, content: applyTexts(design.value!, translated) as unknown as MarketingVersion['content'] }
+  }
+  translationDoc.value = translationOf(active.value)
+  toast.add({ title: 'Translated. Please read it through before sending.', icon: 'i-lucide-languages', color: 'success' })
 }
 
 // ── Preview and test ────────────────────────────────────────────────────────
@@ -189,7 +281,7 @@ async function test() {
 }
 
 // ── Templates ───────────────────────────────────────────────────────────────
-interface MarketingTemplate { id?: string, key?: string, name: string, description?: string, versions: MarketingVersions, source_language: string }
+interface MarketingTemplate { id?: string, key?: string, name: string, description?: string, versions: MarketingVersions, source_language: string, editor?: string | null }
 const templatesOpen = ref(false)
 const builtinTemplates = ref<MarketingTemplate[]>([])
 const templates = ref<MarketingTemplate[]>([])
@@ -203,7 +295,7 @@ async function openTemplates() {
       ? await props.loadTemplates()
       : await $fetch<{ builtin: MarketingTemplate[], templates: MarketingTemplate[] }>('/api/marketing/templates')
     builtinTemplates.value = res.builtin
-    templates.value = res.templates
+    templates.value = isBuilder.value ? res.templates : res.templates.filter(t => t.editor !== 'builder')
     templatesOpen.value = true
   } catch (err) {
     toast.add({ title: 'Could not load templates', description: marketingErrorMessage(err), color: 'error' })
@@ -225,7 +317,7 @@ function useTemplate(t: MarketingTemplate) {
 async function saveTemplate() {
   savingTemplate.value = true
   try {
-    await $fetch('/api/marketing/templates', { method: 'POST', body: { name: templateName.value, versions: draft.value.versions, source_language: draft.value.source_language } })
+    await $fetch('/api/marketing/templates', { method: 'POST', body: { name: templateName.value, versions: draft.value.versions, source_language: draft.value.source_language, editor: props.editor } })
     saveOpen.value = false
     toast.add({ title: 'Saved to the templates', icon: 'i-lucide-bookmark', color: 'success' })
   } catch (err) {
@@ -356,8 +448,30 @@ async function saveTemplate() {
           />
         </UFormField>
       </template>
+      <template v-if="step !== 'details' && isBuilder">
+        <MarketingBuilder
+          v-if="shown === draft.source_language"
+          v-model="current.content"
+          :variables="variables"
+          :dir="currentDir"
+          :class="disabled ? 'pointer-events-none opacity-70' : ''"
+        />
+        <template v-else>
+          <p class="text-sm text-(--ui-text-muted)">
+            The layout follows the {{ sourceLabel }} version: change the words here.
+            <span v-if="toTranslate(shown)">{{ toTranslate(shown) }} still in {{ sourceLabel }}; until they're done, readers get the {{ sourceLabel }} version.</span>
+          </p>
+          <MarketingBuilder
+            :key="`translate-${shown}`"
+            v-model="translationDoc"
+            locked
+            :dir="currentDir"
+            :class="disabled ? 'pointer-events-none opacity-70' : ''"
+          />
+        </template>
+      </template>
       <MarketingEditor
-        v-if="step !== 'details'"
+        v-else-if="step !== 'details'"
         v-model="current.content"
         :variables="variables"
         :dir="currentDir"

@@ -41,7 +41,13 @@ export interface EmailVersion {
   subject: string
   preheader?: string
   content: TiptapDoc
+  // A builder email's translation: its words by block id (see builder-content).
+  texts?: Record<string, TiptapNode[] | string>
 }
+
+// The editor an email is written in: one document per language, or the
+// drag-and-drop builder with one design and translated words.
+export type MarketingEditorKind = 'template' | 'builder'
 
 export type EmailVersions = Record<string, EmailVersion>
 
@@ -88,6 +94,8 @@ export interface MarketingEmailTable {
   versions: Json<EmailVersions>
   source_language: string
   audiences: Generated<string[]>
+  // 'builder' for an email written in the drag-and-drop builder.
+  editor: string | null
   // Lists built for this email alone.
   lists: ColumnType<ListDefinition[], ListDefinition[] | string | undefined, ListDefinition[] | string>
   list_snapshot: Json<ListSnapshot[]> | null
@@ -160,6 +168,7 @@ export interface MarketingTemplateTable {
   id: Generated<string>
   org_id: Generated<string>
   name: string
+  editor: string | null
   versions: Json<EmailVersions>
   source_language: string
   created_by: string | null
@@ -352,6 +361,8 @@ export interface MarketingHost {
   unsubscribeBaseUrl(): string
 
   listAudiences(tx: HostTx, orgId: string): Promise<MarketingAudience[]>
+  // The editor the org writes new emails in (default 'builder').
+  editorFor?(tx: HostTx, orgId: string): Promise<MarketingEditorKind>
   // Templates shipped in code for the org, shown above the org's own.
   builtinTemplates?(tx: HostTx, orgId: string): Promise<MarketingBuiltinTemplate[]>
   // The org's own list conditions, beside the layer's.
