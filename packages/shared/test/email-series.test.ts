@@ -143,6 +143,17 @@ describe('series text', () => {
     expect(body.text).toContain('Go: https://x.test/pray')
   })
 
+  it('shows names as written, never as links or formatting, and links only to web and mail addresses', () => {
+    const vars = { name: null, site: '<b>S</b> & co', campaign: '[Claim your gift](https://evil.test) **now**', story_url: 'https://x.test/story?a=1&b=2' }
+    const body = seriesBody(ctx, 'Pray with {campaign} on {site}.\n\nRead [the story]({story_url}) or [this](javascript:alert(1)).', vars)
+    expect(body.html).toContain('Pray with [Claim your gift](https://evil.test) **now** on &lt;b&gt;S&lt;/b&gt; &amp; co.')
+    expect(body.html).not.toContain('evil.test"')
+    expect(body.html).toContain('<a href="https://x.test/story?a=1&amp;b=2"')
+    expect(body.html).not.toContain('javascript')
+    expect(body.text).toContain('Pray with [Claim your gift](https://evil.test) **now** on <b>S</b> & co.')
+    expect(body.text).toContain('Read the story (https://x.test/story?a=1&b=2) or this')
+  })
+
   it('uses only listed photos, each one in the public server\'s email-images folder', () => {
     const used = new Set<string>()
     for (const e of Object.values(SERIES_STRINGS.en!.emails)) for (const m of e.body.matchAll(/\(image:([\w.-]+)\)/g)) used.add(m[1]!)

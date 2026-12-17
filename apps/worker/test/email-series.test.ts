@@ -83,6 +83,29 @@ describe('email series sweep', () => {
     expect([a.orgId, b.orgId]).toContain(sites[0])
   })
 
+  it('tries a failed send once per run, and again once the claim lease runs out', async () => {
+    const s = await intercessor({ joined: new Date('2027-02-12T15:00:00Z') })
+    let failing = true
+    let attempts = 0
+    const ctx = testCtx(env, {
+      sendMail: async () => {
+        attempts++
+        if (failing) throw new Error('provider down')
+        return { status: 'queued' as const, outboxId: 'test' }
+      }
+    })
+    ctx.setNow(new Date('2027-02-13T14:05:00Z'))
+    expect(await runEmailSeries(ctx, ctx.log)).toMatchObject({ failed: 1 })
+    ctx.setNow(new Date('2027-02-13T14:10:00Z'))
+    await runEmailSeries(ctx, ctx.log)
+    expect(attempts).toBe(1)
+    failing = false
+    ctx.setNow(new Date('2027-02-13T14:16:00Z'))
+    expect(await runEmailSeries(ctx, ctx.log)).toMatchObject({ sent: 1 })
+    expect(attempts).toBe(2)
+    expect((await enrollment(s.orgId, s.subscriptionId)).claimed_at).toBeNull()
+  })
+
   it('stops when the person uses the stop link', async () => {
     const s = await intercessor({ joined: new Date('2027-02-12T15:00:00Z') })
     await withOrg(env.app, s.orgId, tx => stopIntercessorSeries(tx, s.subscriptionId, { surface: 'test', source: 'test' }))

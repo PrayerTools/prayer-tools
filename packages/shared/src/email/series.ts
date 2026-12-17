@@ -269,16 +269,37 @@ function fill(s: string, vars: SeriesVars): string {
 }
 
 const UNFILLED = /\{\w+\}/
+const SLOT = /\uE000(\d+)\uE001/g
+const SAFE_HREF = /^(https?:|mailto:)/i
 
-// A link whose address wasn't filled in shows as plain text.
-function inline(s: string): string {
-  return escapeHtml(s)
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text: string, href: string) => UNFILLED.test(href) ? text : `<a href="${href}" style="color:inherit;">${text}</a>`)
+// Fill-ins go into the body as placeholders, put back after the markup is
+// read, so a name's characters never become links or formatting.
+function fillSlots(s: string, vars: SeriesVars, values: string[]): string {
+  return s.replace(/\{(\w+)\}/g, (m, k: string) => {
+    const v = (vars as unknown as Record<string, unknown>)[k]
+    if (v === null || v === undefined) return m
+    values.push(String(v))
+    return `\uE000${values.length - 1}\uE001`
+  })
 }
 
-function plain(s: string): string {
-  return s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text: string, href: string) => UNFILLED.test(href) ? text : `${text} (${href})`)
+function unslot(s: string, values: string[], html: boolean): string {
+  return s.replace(SLOT, (_m, i: string) => html ? escapeHtml(values[Number(i)] ?? '') : values[Number(i)] ?? '')
+}
+
+// A link whose address wasn't filled in, or isn't http(s) or mailto, shows as plain text.
+function linkable(href: string, values: string[]): boolean {
+  return !UNFILLED.test(href) && SAFE_HREF.test(unslot(href, values, false))
+}
+
+function inline(s: string, values: string[]): string {
+  return unslot(escapeHtml(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text: string, href: string) => linkable(href, values) ? `<a href="${href}" style="color:inherit;">${text}</a>` : text), values, true)
+}
+
+function plain(s: string, values: string[]): string {
+  return unslot(s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, text: string, href: string) => linkable(href, values) ? `${text} (${href})` : text), values, false)
 }
 
 const GOAL_START = /^:::\s*goal\s+([\w ,]+)$/
@@ -320,7 +341,8 @@ const IMAGE = /^!\[([^\]]*)\]\(image:([\w.-]+)\)$/
 export function seriesBody(ctx: SiteMailContext, source: string, vars: SeriesVars): { html: string, text: string } {
   const html: string[] = []
   const text: string[] = []
-  for (const raw of fill(source, vars).split(/\n\s*\n/)) {
+  const values: string[] = []
+  for (const raw of fillSlots(source, vars, values).split(/\n\s*\n/)) {
     const block = raw.trim()
     if (!block) continue
     const lines = block.split('\n').map(l => l.trim())
@@ -330,29 +352,31 @@ export function seriesBody(ctx: SiteMailContext, source: string, vars: SeriesVar
       const [, alt, file] = img
       const known = SERIES_IMAGES[file!]
       if (!known) continue
-      html.push(`<p style="margin:0 0 20px;text-align:center;"><img src="${escapeHtml(seriesImageUrl(file!))}" alt="${escapeHtml(alt!)}" width="${known.width}" style="display:inline-block;width:100%;max-width:${known.width}px;height:auto;border:0;border-radius:10px;" /></p>`)
+      html.push(`<p style="margin:0 0 20px;text-align:center;"><img src="${escapeHtml(seriesImageUrl(file!))}" alt="${escapeHtml(unslot(alt!, values, false))}" width="${known.width}" style="display:inline-block;width:100%;max-width:${known.width}px;height:auto;border:0;border-radius:10px;" /></p>`)
     } else if (btn) {
       const [, label, href] = btn
-      if (!href || UNFILLED.test(href)) continue
-      html.push(button(ctx, href, label!, { center: true }))
-      text.push(`${label}: ${href}`)
+      if (!href || !linkable(href, values)) continue
+      const url = unslot(href, values, false)
+      const name = unslot(label!, values, false)
+      html.push(button(ctx, url, name, { center: true }))
+      text.push(`${name}: ${url}`)
     } else if (block.startsWith('## ')) {
-      html.push(`<h2 style="margin:24px 0 8px;font-size:18px;line-height:1.3;">${inline(block.slice(3))}</h2>`)
-      text.push(plain(block.slice(3)).toUpperCase())
+      html.push(`<h2 style="margin:24px 0 8px;font-size:18px;line-height:1.3;">${inline(block.slice(3), values)}</h2>`)
+      text.push(plain(block.slice(3), values).toUpperCase())
     } else if (lines.every(l => l.startsWith('- '))) {
-      html.push(`<ul style="margin:0 0 16px;padding-inline-start:22px;font-size:16px;line-height:1.6;">${lines.map(l => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`)
-      text.push(lines.map(l => `- ${plain(l.slice(2))}`).join('\n'))
+      html.push(`<ul style="margin:0 0 16px;padding-inline-start:22px;font-size:16px;line-height:1.6;">${lines.map(l => `<li>${inline(l.slice(2), values)}</li>`).join('')}</ul>`)
+      text.push(lines.map(l => `- ${plain(l.slice(2), values)}`).join('\n'))
     } else if (lines.every(l => /^\d+\. /.test(l))) {
-      html.push(`<ol style="margin:0 0 16px;padding-inline-start:22px;font-size:16px;line-height:1.6;">${lines.map(l => `<li>${inline(l.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`)
-      text.push(lines.map(l => plain(l)).join('\n'))
+      html.push(`<ol style="margin:0 0 16px;padding-inline-start:22px;font-size:16px;line-height:1.6;">${lines.map(l => `<li>${inline(l.replace(/^\d+\. /, ''), values)}</li>`).join('')}</ol>`)
+      text.push(lines.map(l => plain(l, values)).join('\n'))
     } else if (lines.every(l => l.startsWith('> '))) {
       const q = lines.map(l => l.slice(2)).join(' ')
-      html.push(`<blockquote style="margin:0 0 16px;padding:4px 16px;border-inline-start:4px solid ${ctx.color};font-size:16px;line-height:1.6;font-style:italic;">${inline(q)}</blockquote>`)
-      text.push(`"${plain(q)}"`)
+      html.push(`<blockquote style="margin:0 0 16px;padding:4px 16px;border-inline-start:4px solid ${ctx.color};font-size:16px;line-height:1.6;font-style:italic;">${inline(q, values)}</blockquote>`)
+      text.push(`"${plain(q, values)}"`)
     } else {
       const p = lines.join(' ')
-      html.push(`<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${inline(p)}</p>`)
-      text.push(plain(p))
+      html.push(`<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${inline(p, values)}</p>`)
+      text.push(plain(p, values))
     }
   }
   return { html: html.join(''), text: text.join('\n\n') }

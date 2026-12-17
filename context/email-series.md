@@ -50,8 +50,8 @@ Blocks are separated by blank lines.
 - `## ` starts a heading, `- ` or `1. ` lines make a list, `> ` lines make a quote.
 - `[button: Label]({url})` makes a centered button; a button whose link isn't available for that person is left out.
 - `![Description](image:file.jpg)` shows a photo listed in `SERIES_IMAGES`, served from `apps/public/public/email-images/`.
-- `**bold**` and `[links](url)` work inside text.
-- Fill-ins such as `{name}`, `{site}` and `{manage_url}` are listed in `SeriesVars`.
+- `**bold**` and `[links](url)` work inside text. Links go only to `http`, `https` and `mailto` addresses.
+- Fill-ins such as `{name}`, `{site}` and `{manage_url}` are listed in `SeriesVars`. A filled-in name shows as written: its characters never become links or formatting.
 - Blocks between a `::: goal coverage` line and a `:::` line show only to campaigns with that goal (`people`, `prayer_time` or `coverage`; list several with commas). Use them for text that only fits some goals, such as how many people 24/7 prayer takes. Champions previewing in the staff org pick the goal in the preview.
 
 ## To do

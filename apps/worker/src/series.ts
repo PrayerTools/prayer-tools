@@ -170,9 +170,11 @@ async function pickAndReserve(
     .onConflict(oc => oc.doNothing())
     .returning('id')
     .executeTakeFirst()
-  const built = reserved ? await build(emailId) : null
-  if (!reserved || !built) {
-    if (reserved) await tx.deleteFrom('pt_series_sent').where('id', '=', reserved.id).execute()
+  // Another sweep is sending this email: leave the enrollment claimed for it.
+  if (!reserved) return { outcome: 'changed' }
+  const built = await build(emailId)
+  if (!built) {
+    await tx.deleteFrom('pt_series_sent').where('id', '=', reserved.id).execute()
     const next = seriesSchedule(def, dates, pick.index + 1, lastSentOn, e.timezone)
     await reschedule(tx, e.id, next.position, next.nextAt, now)
     return { outcome: 'skipped' }
@@ -319,7 +321,6 @@ async function handleOne(ctx: WorkerContext, c: Claimed, now: Date, sentThisRun:
   } catch (err) {
     await withOrg(ctx.app, c.org_id, async (tx) => {
       await tx.deleteFrom('pt_series_sent').where('id', '=', sentId).execute()
-      await tx.updateTable('pt_series_enrollment').set({ claimed_at: null }).where('id', '=', c.id).execute()
     })
     log.error('series.send_failed', { site: c.org_id, enrollment: c.id, err })
     return 'failed'
@@ -347,7 +348,8 @@ export interface SeriesSweepResult {
 }
 
 // Claims and handles due enrollments, one person at a time so nobody gets two
-// series emails in one run.
+// series emails in one run. A failed one stays claimed, so it is tried again
+// once the claim lease runs out.
 export async function runEmailSeries(ctx: WorkerContext, log: Logger, opts: { batchSize?: number, maxBatches?: number } = {}): Promise<Record<string, number>> {
   const { batchSize = 200, maxBatches = 50 } = opts
   const now = ctx.now()
@@ -365,7 +367,6 @@ export async function runEmailSeries(ctx: WorkerContext, log: Logger, opts: { ba
         outcome = await handleOne(ctx, c, now, sentTo.has(c.user_id), log)
       } catch (err) {
         log.error('series.handle_failed', { site: c.org_id, enrollment: c.id, err })
-        await withOrg(ctx.app, c.org_id, tx => tx.updateTable('pt_series_enrollment').set({ claimed_at: null }).where('id', '=', c.id).execute()).catch(() => {})
         outcome = 'failed'
       }
       if (outcome === 'sent') sentTo.add(c.user_id)
