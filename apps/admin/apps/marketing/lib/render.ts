@@ -1,6 +1,7 @@
 // Email content: validating what the composer sends, picking the version for a
 // recipient's language, and rendering it through the host.
 import type { EmailVersion, EmailVersions, MarketingHost, MarketingRecipient, MarketingTx, TiptapDoc } from './types'
+import { renderWithBlocks } from './blocks-render'
 
 export const SUBJECT_MAX = 200
 export const PREHEADER_MAX = 200
@@ -91,7 +92,7 @@ export async function renderEmail(
   const vars = { ...(await host.variables(tx, orgId, lang, recipient)), ...(opts.vars ?? {}) }
   const subject = fillVars(v.subject, vars)
   const preheader = fillVars(v.preheader ?? '', vars)
-  const body = await host.renderContent(tx, orgId, v.content, { lang, vars })
+  const body = await renderWithBlocks(v.content, vars, doc => host.renderContent(tx, orgId, doc, { lang, vars }))
   const wrapped = await host.wrap(tx, orgId, lang, { html: preheaderHtml(preheader) + body.html, text: body.text }, { unsubscribeUrl: opts.unsubscribeUrl, test: opts.test, purpose: opts.purpose ?? null })
   return { lang, subject, preheader, html: wrapped.html, text: wrapped.text }
 }

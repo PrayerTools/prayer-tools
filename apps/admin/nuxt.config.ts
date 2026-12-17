@@ -136,7 +136,7 @@ export default defineNuxtConfig({
         '@tiptap/pm/dropcursor', '@tiptap/pm/gapcursor', '@tiptap/pm/schema-list', '@tiptap/extension-code', '@tiptap/extension-horizontal-rule', '@tiptap/extension-image',
         '@tiptap/extension-mention', '@tiptap/extension-placeholder', '@tiptap/extension-drag-handle-vue-3',
         '@tiptap/extension-table', '@tiptap/pm/tables', '@tiptap/extension-text-style', '@tiptap/extension-highlight',
-        '@tiptap/extension-superscript', '@tiptap/extension-subscript',
+        '@tiptap/extension-superscript', '@tiptap/extension-subscript', '@tiptap/extension-text-align',
         '@tiptap/markdown', '@tiptap/suggestion', 'dompurify', 'date-fns-tz', 'qrcode'
       ]
     },
