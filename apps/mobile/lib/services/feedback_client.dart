@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show MediaType;
 
-/// Where the app's feedback goes: the "Prayer.Tools Mobile app" project on
+/// Where the app's feedback goes: the "Prayer.Tools App" project on
 /// the go-apps Feedback board, through the same public endpoint the
 /// `<feedback-web-component>` widget posts to (`POST /api/v1/feedback`).
 /// `--dart-define=PT_FEEDBACK_HOST=…` / `PT_FEEDBACK_PROJECT=…` point a build
@@ -21,7 +21,7 @@ class FeedbackConfig {
 
   static const String projectId = String.fromEnvironment(
     'PT_FEEDBACK_PROJECT',
-    defaultValue: '73f39528-499e-4500-8390-a097398d2411',
+    defaultValue: '115023ec-2e25-4c0d-b50a-05c2bc618faf',
   );
 }
 
