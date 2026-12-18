@@ -156,16 +156,32 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
             // the choice of campaign.
             : CampaignTheme(
                 brand: widget.follow?.brandColor ?? campaignBrandFor(key),
-                child: SignupFlow(
-                  times: _times(l, key),
-                  details: _chosen == null
-                      ? null
-                      : SignupDetailsStep(
-                          campaign: widget.follow!,
-                          times: _chosen!,
-                          onDone: _signUp,
-                          onBack: () => setState(() => _chosen = null),
-                        ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.lg,
+                  children: [
+                    SignupFlow(
+                      times: _times(l, key),
+                      details: _chosen == null
+                          ? null
+                          : SignupDetailsStep(
+                              campaign: widget.follow!,
+                              times: _chosen!,
+                              onDone: _signUp,
+                              onBack: () => setState(() => _chosen = null),
+                            ),
+                    ),
+                    // Cancel as well as a swipe: once the form is taller
+                    // than the screen (the keyboard up, or its errors
+                    // showing), a swipe down scrolls it instead of closing
+                    // the sheet. Below every step, so the steps, shared
+                    // with the wizard, keep their own buttons.
+                    TextButton(
+                      onPressed: () => closeFormSheet<bool?>(context, null),
+                      child: Text(l.cancel),
+                    ),
+                  ],
                 ),
               ),
       ),

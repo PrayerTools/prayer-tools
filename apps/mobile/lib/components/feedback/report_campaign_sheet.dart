@@ -199,13 +199,22 @@ class _ReportSheetState extends State<_ReportSheet>
           ),
         ),
         if (error case final message?) FormErrorText(message),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: ActionButton(
-            label: l.reportSend,
-            onPressed: busy ? null : _send,
-            color: ActionButtonColor.secondary,
-          ),
+        // Cancel as well as a swipe: once the form is taller than the
+        // screen (the keyboard up, or its errors showing), a swipe down
+        // scrolls it instead of closing the sheet.
+        Row(
+          children: [
+            TextButton(
+              onPressed: () => closeFormSheet(context, false),
+              child: Text(l.cancel),
+            ),
+            const Spacer(),
+            ActionButton(
+              label: l.reportSend,
+              onPressed: busy ? null : _send,
+              color: ActionButtonColor.secondary,
+            ),
+          ],
         ),
       ],
     );

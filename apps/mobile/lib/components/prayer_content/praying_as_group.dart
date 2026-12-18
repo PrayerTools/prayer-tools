@@ -88,7 +88,8 @@ class _PrayingAsGroupState extends State<PrayingAsGroup> {
           onPressed: () => setState(() => _open = !_open),
           icon: const Icon(Icons.groups_outlined),
           label: l.groupQuestion,
-          color: ActionButtonColor.secondary,
+          color: ActionButtonColor.white,
+          isOutlined: true,
         ),
         if (_open) ...[
           Text(

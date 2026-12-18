@@ -269,9 +269,16 @@ class _FeedbackSheetState extends State<_FeedbackSheet>
           ),
         ),
         if (error case final message?) ...[FormErrorText(message)],
+        // Cancel as well as a swipe: once the form is taller than the
+        // screen (the keyboard up, or its errors showing), a swipe down
+        // scrolls it instead of closing the sheet.
         Row(
-          mainAxisAlignment: MainAxisAlignment.end,
           children: [
+            TextButton(
+              onPressed: () => closeFormSheet(context, false),
+              child: Text(l.cancel),
+            ),
+            const Spacer(),
             ActionButton(
               label: l.feedbackSend,
               onPressed: busy ? null : _send,

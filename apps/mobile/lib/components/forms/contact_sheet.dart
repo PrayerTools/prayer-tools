@@ -124,6 +124,13 @@ class _ContactSheetState extends State<_ContactSheet>
           color: ActionButtonColor.secondary,
           onPressed: busy || _questions == null ? null : _send,
         ),
+        // Cancel as well as a swipe: once the form is taller than the
+        // screen (the keyboard up, or its errors showing), a swipe down
+        // scrolls it instead of closing the sheet.
+        TextButton(
+          onPressed: () => closeFormSheet(context, false),
+          child: Text(l.cancel),
+        ),
       ],
     );
   }
