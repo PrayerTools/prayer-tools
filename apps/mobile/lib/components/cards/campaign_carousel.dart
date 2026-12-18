@@ -7,9 +7,9 @@ import '../../layouts/design_scale.dart';
 import '../../theme/app_spacing.dart';
 import 'add_campaign_card.dart';
 import 'campaign_card.dart';
+import 'campaign_card_state.dart';
 import 'todays_entry.dart';
 import '../misc/campaign_image.dart';
-import '../../services/campaign_format.dart';
 import '../../strings/app_strings.dart';
 
 /// The campaigns the user prays for, as a menu with one card always in
@@ -29,16 +29,8 @@ class CampaignCarousel extends StatefulWidget {
     super.key,
     required this.groups,
     required this.activeSlug,
-    this.onPray,
-    this.onRemove,
-    this.onCelebrate,
-    this.onRejoin,
-    this.ranOut = const {},
+    this.actions = const FollowedCampaignActions(),
     this.showToday = false,
-    this.onSignUpMore,
-    this.onLeave,
-    this.onDetails,
-    this.onShare,
     this.onAdd,
     this.onFocus,
   });
@@ -46,31 +38,14 @@ class CampaignCarousel extends StatefulWidget {
   final List<SubscribedCampaign> groups;
   final String? activeSlug;
 
-  /// The card's buttons. Each left null drops its button; with all of them
-  /// null — as on the Pray tab, where the cards only choose the group — each
-  /// card is the group's name and photo alone.
-  final ValueChanged<SubscribedCampaign>? onPray;
-
-  /// Offered on a campaign that no longer runs for this person.
-  final ValueChanged<SubscribedCampaign>? onRemove;
-
-  /// Opens an ended campaign's celebration, offered on its card.
-  final ValueChanged<SubscribedCampaign>? onCelebrate;
-
-  /// Starts a campaign again after the person unsubscribed from its site.
-  final ValueChanged<SubscribedCampaign>? onRejoin;
-
-  /// The ongoing campaigns whose prayer times have all passed: their cards
-  /// offer [onSignUpMore] and [onLeave] in place of Pray.
-  final Set<String> ranOut;
+  /// What each card offers. With no actions, as on the Pray tab, where the
+  /// cards only choose the group, each card is the group's name and photo
+  /// alone.
+  final FollowedCampaignActions actions;
 
   /// Shows what each campaign's prayer today is about, as on Home; the Pray
   /// tab leaves it out, with the prayer itself right below.
   final bool showToday;
-  final ValueChanged<SubscribedCampaign>? onSignUpMore;
-  final ValueChanged<SubscribedCampaign>? onLeave;
-  final ValueChanged<SubscribedCampaign>? onDetails;
-  final ValueChanged<SubscribedCampaign>? onShare;
 
   /// The "add another" card at the end; none when null.
   final VoidCallback? onAdd;
@@ -217,11 +192,6 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
     return false;
   }
 
-  static VoidCallback? _bind(
-    ValueChanged<SubscribedCampaign>? action,
-    SubscribedCampaign group,
-  ) => action == null ? null : () => action(group);
-
   /// Draws card [index] by how far it is from the centre: full size in focus,
   /// smaller and fainter as it moves away. A card out of focus takes a tap as
   /// "bring me into focus" rather than passing it to its buttons.
@@ -295,7 +265,6 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
 
         final l = AppStrings.of(context);
         final now = DateTime.now();
-        labels(SubscribedCampaign g) => followedCampaignLabels(l, g, now);
 
         return ValueListenableBuilder<Set<String>>(
           valueListenable: app.prayer.prayedToday,
@@ -341,23 +310,7 @@ class _CampaignCarouselState extends State<CampaignCarousel> {
                               today: widget.showToday
                                   ? TodaysEntry(slug: group.slug)
                                   : null,
-                              closedLabel: labels(group).closed,
-                              startsLabel: labels(group).starts,
-                              ranOutLabel: widget.ranOut.contains(group.slug)
-                                  ? l.prayerTimesEnded
-                                  : null,
-                              onSignUpMore: _bind(widget.onSignUpMore, group),
-                              onLeave: _bind(widget.onLeave, group),
-                              onPray: _bind(widget.onPray, group),
-                              onRemove: _bind(widget.onRemove, group),
-                              onCelebrate: group.hasEnded
-                                  ? _bind(widget.onCelebrate, group)
-                                  : null,
-                              onRejoin: group.isUnsubscribed
-                                  ? _bind(widget.onRejoin, group)
-                                  : null,
-                              onDetails: _bind(widget.onDetails, group),
-                              onShare: _bind(widget.onShare, group),
+                              state: widget.actions.stateOf(group, l, now),
                             ),
                           ),
                         ),

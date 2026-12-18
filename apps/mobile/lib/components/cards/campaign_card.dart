@@ -9,6 +9,7 @@ import '../../theme/app_typography.dart';
 import '../../theme/campaign_theme.dart';
 import '../buttons/action_button.dart';
 import '../misc/campaign_image.dart';
+import 'campaign_card_state.dart';
 import 'elevated_card.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/check_icon.dart';
@@ -20,17 +21,7 @@ class CampaignCard extends StatelessWidget {
     required this.look,
     this.prayedToday = false,
     this.today,
-    this.closedLabel,
-    this.startsLabel,
-    this.ranOutLabel,
-    this.onSignUpMore,
-    this.onLeave,
-    this.onPray,
-    this.onRemove,
-    this.onCelebrate,
-    this.onRejoin,
-    this.onShare,
-    this.onDetails,
+    this.state = const CampaignCardState(),
   });
 
   /// The campaign's name and picture. The card is themed in its brand
@@ -46,35 +37,8 @@ class CampaignCard extends StatelessWidget {
   /// campaign can be prayed.
   final Widget? today;
 
-  /// Why the campaign no longer runs for this person ("Ended", "Finished",
-  /// "No longer available"), or null while it does (decision D19). The card
-  /// then says so and offers [onRemove] in place of Pray.
-  final String? closedLabel;
-
-  /// When the campaign starts ("Starts in 5 days"), or null once it has.
-  /// The card then says so in place of Pray: there is nothing to pray yet.
-  final String? startsLabel;
-
-  /// Set when the person's prayer times in this ongoing campaign have all
-  /// passed: the card says so and offers [onSignUpMore] and [onLeave] in
-  /// place of Pray.
-  final String? ranOutLabel;
-  final VoidCallback? onSignUpMore;
-  final VoidCallback? onLeave;
-  final VoidCallback? onPray;
-  final VoidCallback? onRemove;
-
-  /// Offered, in place of [onRemove], on a campaign that has ended: opens its
-  /// celebration, which can clear it from Home.
-  final VoidCallback? onCelebrate;
-
-  /// Offered on a campaign the person unsubscribed from: starts it again.
-  final VoidCallback? onRejoin;
-
-  /// Opens the share modal, which carries both the QR code and the
-  /// device's share sheet.
-  final VoidCallback? onShare;
-  final VoidCallback? onDetails;
+  /// Where the campaign stands, and what the card offers there.
+  final CampaignCardState state;
 
   @override
   Widget build(BuildContext context) {
@@ -93,58 +57,57 @@ class CampaignCard extends StatelessWidget {
         children: [
           HyphenatedText(look.name, style: AppTypography.h2),
           CampaignImage(look: look, size: 169.0),
-          if (closedLabel == null && startsLabel == null && ranOutLabel == null)
-            ?today,
-          if (closedLabel case final label?) ...[
+          if (state.canPray) ?today,
+          if (state.closedLabel case final label?) ...[
             CampaignStatePill.closed(label),
-            if (onRejoin != null)
+            if (state.onRejoin != null)
               ActionButton(
                 label: l.rejoinCampaign,
-                onPressed: onRejoin,
+                onPressed: state.onRejoin,
                 color: ActionButtonColor.secondary,
               ),
-            if (onCelebrate != null)
+            if (state.onCelebrate != null)
               ActionButton(
                 label: l.seeHowItWent,
-                onPressed: onCelebrate,
+                onPressed: state.onCelebrate,
                 color: ActionButtonColor.secondary,
               )
-            else if (onRemove != null)
+            else if (state.onRemove != null)
               ActionButton(
                 label: l.removeCampaign,
-                onPressed: onRemove,
+                onPressed: state.onRemove,
                 color: ActionButtonColor.white,
                 isOutlined: true,
               ),
-          ] else if (ranOutLabel case final label?) ...[
+          ] else if (state.ranOutLabel case final label?) ...[
             CampaignStatePill.ranOut(label),
-            if (onSignUpMore != null)
+            if (state.onSignUpMore != null)
               ActionButton(
                 label: l.signUpForMore,
-                onPressed: onSignUpMore,
+                onPressed: state.onSignUpMore,
                 color: ActionButtonColor.secondary,
               ),
-            if (onLeave != null)
+            if (state.onLeave != null)
               ActionButton(
                 label: l.leaveThisCampaign,
-                onPressed: onLeave,
+                onPressed: state.onLeave,
                 color: ActionButtonColor.white,
                 isOutlined: true,
               ),
-          ] else if (startsLabel case final label?)
+          ] else if (state.startsLabel case final label?)
             CampaignStatePill.starts(label)
-          else if (onPray != null)
+          else if (state.onPray != null)
             prayedToday
                 // Muted, with a check: today's prayer is done.
                 ? ActionButton.iconLabel(
                     label: l.prayedToday,
                     icon: CheckIcon(size: 16, color: context.palette.white),
-                    onPressed: onPray,
+                    onPressed: state.onPray,
                     color: ActionButtonColor.secondaryLight,
                   )
                 : ActionButton(
                     label: l.pray,
-                    onPressed: onPray,
+                    onPressed: state.onPray,
                     color: ActionButtonColor.secondary,
                   ),
           // A Wrap (rather than a Row) so the action buttons reflow onto a
@@ -159,17 +122,17 @@ class CampaignCard extends StatelessWidget {
               spacing: AppSpacing.md,
               runSpacing: AppSpacing.md,
               children: [
-                if (onDetails != null)
+                if (state.onDetails != null)
                   IconLabelButton(
                     icon: const AppIcon(AppIconName.person),
                     label: l.details,
-                    onPressed: onDetails,
+                    onPressed: state.onDetails,
                   ),
-                if (onShare != null)
+                if (state.onShare != null)
                   IconLabelButton(
                     icon: const AppIcon(AppIconName.share),
                     label: l.share,
-                    onPressed: onShare,
+                    onPressed: state.onShare,
                   ),
               ],
             ),

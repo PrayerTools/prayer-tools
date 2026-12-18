@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../services/campaign_format.dart';
 import '../../state/app_state.dart';
 import '../../state/subscribed_campaigns.dart';
 import '../../strings/app_strings.dart';
 import '../../theme/app_spacing.dart';
 import '../misc/campaign_image.dart';
 import 'add_campaign_card.dart';
+import 'campaign_card_state.dart';
 import 'campaign_tile.dart';
 import 'todays_entry.dart';
 
@@ -20,44 +20,20 @@ class CampaignGrid extends StatelessWidget {
   const CampaignGrid({
     super.key,
     required this.groups,
-    this.onPray,
-    this.onRemove,
-    this.onCelebrate,
-    this.onRejoin,
-    this.ranOut = const {},
-    this.onSignUpMore,
-    this.onLeave,
-    this.onDetails,
-    this.onShare,
+    this.actions = const FollowedCampaignActions(),
     this.onAdd,
   });
 
   final List<SubscribedCampaign> groups;
-  final ValueChanged<SubscribedCampaign>? onPray;
-  final ValueChanged<SubscribedCampaign>? onRemove;
 
-  /// Opens an ended campaign's celebration, offered on its card.
-  final ValueChanged<SubscribedCampaign>? onCelebrate;
+  /// What each tile offers.
+  final FollowedCampaignActions actions;
 
-  /// Starts a campaign again after the person unsubscribed from its site.
-  final ValueChanged<SubscribedCampaign>? onRejoin;
-
-  /// The ongoing campaigns whose prayer times have all passed: their cards
-  /// offer [onSignUpMore] and [onLeave] in place of Pray.
-  final Set<String> ranOut;
-  final ValueChanged<SubscribedCampaign>? onSignUpMore;
-  final ValueChanged<SubscribedCampaign>? onLeave;
-  final ValueChanged<SubscribedCampaign>? onDetails;
-  final ValueChanged<SubscribedCampaign>? onShare;
+  /// The "add another" tile at the end; none when null.
   final VoidCallback? onAdd;
 
   static const int _columns = 2;
   static const double _gap = AppSpacing.lg;
-
-  static VoidCallback? _bind(
-    ValueChanged<SubscribedCampaign>? action,
-    SubscribedCampaign group,
-  ) => action == null ? null : () => action(group);
 
   @override
   Widget build(BuildContext context) {
@@ -73,12 +49,19 @@ class CampaignGrid extends StatelessWidget {
           builder: (context, prayedSlugs, _) {
             final tiles = <Widget>[
               for (final group in groups)
-                _tile(
-                  group,
-                  followedCampaignLabels(l, group, now),
-                  ranOut.contains(group.slug) ? l.prayerTimesEnded : null,
-                  prayedSlugs,
-                  imageSize,
+                CampaignTile(
+                  imageSize: imageSize,
+                  look: CampaignLook.known(
+                    group.slug,
+                    name: group.name,
+                    imageUrl: group.imageUrl,
+                  ),
+                  prayedToday: prayedSlugs.contains(group.slug),
+                  today: TodaysEntry(
+                    slug: group.slug,
+                    textAlign: TextAlign.start,
+                  ),
+                  state: actions.stateOf(group, l, now),
                 ),
               if (onAdd != null) AddCampaignCard(onTap: onAdd!),
             ];
@@ -107,32 +90,4 @@ class CampaignGrid extends StatelessWidget {
       },
     );
   }
-
-  Widget _tile(
-    SubscribedCampaign group,
-    ({String? closed, String? starts}) labels,
-    String? ranOutLabel,
-    Set<String> prayedSlugs,
-    double imageSize,
-  ) => CampaignTile(
-    imageSize: imageSize,
-    look: CampaignLook.known(
-      group.slug,
-      name: group.name,
-      imageUrl: group.imageUrl,
-    ),
-    prayedToday: prayedSlugs.contains(group.slug),
-    today: TodaysEntry(slug: group.slug, textAlign: TextAlign.start),
-    closedLabel: labels.closed,
-    startsLabel: labels.starts,
-    ranOutLabel: ranOutLabel,
-    onSignUpMore: _bind(onSignUpMore, group),
-    onLeave: _bind(onLeave, group),
-    onPray: _bind(onPray, group),
-    onRemove: _bind(onRemove, group),
-    onCelebrate: group.hasEnded ? _bind(onCelebrate, group) : null,
-    onRejoin: group.isUnsubscribed ? _bind(onRejoin, group) : null,
-    onDetails: _bind(onDetails, group),
-    onShare: _bind(onShare, group),
-  );
 }

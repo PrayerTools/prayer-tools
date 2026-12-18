@@ -13,6 +13,7 @@ import '../components/buttons/icon_label_button.dart';
 import '../components/cards/elevated_card.dart';
 import '../components/cards/flat_card.dart';
 import '../components/cards/campaign_card.dart';
+import '../components/cards/campaign_card_state.dart';
 import '../components/cards/campaign_list_card_skeleton.dart';
 import '../components/cards/reminder_card.dart';
 import '../components/inputs/checkbox_field.dart';
@@ -595,14 +596,15 @@ class _GalleryBodyState extends State<_GalleryBody> {
         ),
         CampaignCard(
           look: const CampaignLook(name: 'The Avar'),
-          onPray: () {},
-          onDetails: () {},
+          state: CampaignCardState(onPray: () {}, onDetails: () {}),
         ),
         CampaignCard(
           look: const CampaignLook(name: 'Ramadan 2027'),
-          startsLabel: 'Starts in 5 days',
-          onPray: () {},
-          onDetails: () {},
+          state: CampaignCardState(
+            startsLabel: 'Starts in 5 days',
+            onPray: () {},
+            onDetails: () {},
+          ),
         ),
       ],
     ),
