@@ -1,6 +1,7 @@
 import 'package:timezone/timezone.dart' as tz;
 
 import '../models/coverage.dart';
+import '../models/prayer_time.dart';
 import 'campaign_days.dart';
 
 /// Part of the day a slot starts in: overnight (from midnight), morning,
@@ -87,9 +88,7 @@ List<SlotChoice> slotsByTimeOfDay(Coverage c, tz.Location zone, DateTime now) {
   return [
     for (final m in minutes)
       SlotChoice(
-        key:
-            '${(m ~/ 60).toString().padLeft(2, '0')}:'
-            '${(m % 60).toString().padLeft(2, '0')}',
+        key: clockTime(m ~/ 60, m % 60),
         hour: m ~/ 60,
         minute: m % 60,
         minPeople: rows[m]!.reduce((a, b) => a < b ? a : b),
