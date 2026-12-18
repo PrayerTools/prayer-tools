@@ -220,8 +220,10 @@ class AppStringsFr extends AppStrings {
   String get timerNotificationBody => 'Votre temps de prière est écoulé.';
 
   @override
-  String get groupQuestion =>
-      'Vous priez en groupe ? Dites-nous combien vous êtes';
+  String get groupQuestion => 'Vous priez en groupe ?';
+
+  @override
+  String get groupTellUs => 'Dites-nous combien vous êtes';
 
   @override
   String get groupCount =>

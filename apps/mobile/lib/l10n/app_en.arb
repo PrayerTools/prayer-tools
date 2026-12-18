@@ -136,9 +136,13 @@
   "@timerNotificationBody": {
     "description": "The notification when the prayer timer ends; its title is the campaign's name."
   },
-  "groupQuestion": "Praying as a group? Tell us how many",
+  "groupQuestion": "Praying as a group?",
   "@groupQuestion": {
-    "description": "Under the Amen button: opens a field for how many prayed together."
+    "description": "Under the Amen button, beside the button that opens a field for how many prayed together."
+  },
+  "groupTellUs": "Tell us how many",
+  "@groupTellUs": {
+    "description": "Button after \"Praying as a group?\": opens a field for how many prayed together."
   },
   "groupCount": "How many people prayed together (including you)?",
   "@groupCount": {

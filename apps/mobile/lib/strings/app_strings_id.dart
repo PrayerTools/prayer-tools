@@ -219,8 +219,10 @@ class AppStringsId extends AppStrings {
   String get timerNotificationBody => 'Waktu doamu sudah selesai.';
 
   @override
-  String get groupQuestion =>
-      'Berdoa secara kelompok? Beri tahu kami berapa orang';
+  String get groupQuestion => 'Berdoa secara kelompok?';
+
+  @override
+  String get groupTellUs => 'Beri tahu kami berapa orang';
 
   @override
   String get groupCount => 'Berapa orang yang berdoa bersama (termasuk Anda)?';

@@ -219,8 +219,10 @@ class AppStringsVi extends AppStrings {
   String get timerNotificationBody => 'Thời gian cầu nguyện của bạn đã hết.';
 
   @override
-  String get groupQuestion =>
-      'Cầu nguyện theo nhóm? Hãy cho chúng tôi biết số người';
+  String get groupQuestion => 'Cầu nguyện theo nhóm?';
+
+  @override
+  String get groupTellUs => 'Hãy cho chúng tôi biết số người';
 
   @override
   String get groupCount =>

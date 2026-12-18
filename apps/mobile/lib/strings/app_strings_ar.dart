@@ -221,7 +221,10 @@ class AppStringsAr extends AppStrings {
   String get timerNotificationBody => 'انتهى وقت صلاتك.';
 
   @override
-  String get groupQuestion => 'هل تصلون كمجموعة؟ أخبرنا بعددكم';
+  String get groupQuestion => 'هل تصلون كمجموعة؟';
+
+  @override
+  String get groupTellUs => 'أخبرنا بعددكم';
 
   @override
   String get groupCount => 'كم عدد الأشخاص الذين صلّوا معًا (بمن فيهم أنت)؟';

@@ -221,7 +221,10 @@ class AppStringsRo extends AppStrings {
   String get timerNotificationBody => 'Timpul tău de rugăciune s-a încheiat.';
 
   @override
-  String get groupQuestion => 'Vă rugați în grup? Spuneți-ne câți sunteți';
+  String get groupQuestion => 'Vă rugați în grup?';
+
+  @override
+  String get groupTellUs => 'Spuneți-ne câți sunteți';
 
   @override
   String get groupCount =>

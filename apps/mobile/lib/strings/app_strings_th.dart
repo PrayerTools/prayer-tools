@@ -216,7 +216,10 @@ class AppStringsTh extends AppStrings {
   String get timerNotificationBody => 'หมดเวลาอธิษฐานของคุณแล้ว';
 
   @override
-  String get groupQuestion => 'อธิษฐานเป็นกลุ่มหรือ? บอกเราว่ากี่คน';
+  String get groupQuestion => 'อธิษฐานเป็นกลุ่มหรือ?';
+
+  @override
+  String get groupTellUs => 'บอกเราว่ากี่คน';
 
   @override
   String get groupCount => 'มีกี่คนที่อธิษฐานด้วยกัน (รวมตัวคุณเอง)?';

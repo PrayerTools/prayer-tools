@@ -220,7 +220,10 @@ class AppStringsUr extends AppStrings {
   String get timerNotificationBody => 'آپ کی دعا کا وقت پورا ہو گیا۔';
 
   @override
-  String get groupQuestion => 'گروہ کے ساتھ دعا کر رہے ہیں؟ ہمیں تعداد بتائیں';
+  String get groupQuestion => 'گروہ کے ساتھ دعا کر رہے ہیں؟';
+
+  @override
+  String get groupTellUs => 'ہمیں تعداد بتائیں';
 
   @override
   String get groupCount => 'کتنے لوگوں نے مل کر دعا کی (آپ سمیت)؟';

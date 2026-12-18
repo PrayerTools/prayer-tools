@@ -220,7 +220,10 @@ class AppStringsEs extends AppStrings {
   String get timerNotificationBody => 'Tu tiempo de oración ha terminado.';
 
   @override
-  String get groupQuestion => '¿Oran en grupo? Dinos cuántos son';
+  String get groupQuestion => '¿Oran en grupo?';
+
+  @override
+  String get groupTellUs => 'Dinos cuántos son';
 
   @override
   String get groupCount =>

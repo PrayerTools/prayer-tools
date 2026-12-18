@@ -221,7 +221,10 @@ class AppStringsUk extends AppStrings {
   String get timerNotificationBody => 'Ваш час молитви закінчився.';
 
   @override
-  String get groupQuestion => 'Молитеся групою? Скажіть, скільки вас';
+  String get groupQuestion => 'Молитеся групою?';
+
+  @override
+  String get groupTellUs => 'Скажіть, скільки вас';
 
   @override
   String get groupCount => 'Скільки людей молилося разом (включно з вами)?';

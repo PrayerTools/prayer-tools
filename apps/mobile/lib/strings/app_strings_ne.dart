@@ -219,8 +219,10 @@ class AppStringsNe extends AppStrings {
   String get timerNotificationBody => 'तपाईंको प्रार्थनाको समय सकियो।';
 
   @override
-  String get groupQuestion =>
-      'समूहमा प्रार्थना गर्दै हुनुहुन्छ? कति जना हुनुहुन्छ, बताउनुहोस्';
+  String get groupQuestion => 'समूहमा प्रार्थना गर्दै हुनुहुन्छ?';
+
+  @override
+  String get groupTellUs => 'कति जना हुनुहुन्छ, बताउनुहोस्';
 
   @override
   String get groupCount =>

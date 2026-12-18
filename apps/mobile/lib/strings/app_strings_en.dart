@@ -219,7 +219,10 @@ class AppStringsEn extends AppStrings {
   String get timerNotificationBody => 'Your time of prayer is up.';
 
   @override
-  String get groupQuestion => 'Praying as a group? Tell us how many';
+  String get groupQuestion => 'Praying as a group?';
+
+  @override
+  String get groupTellUs => 'Tell us how many';
 
   @override
   String get groupCount => 'How many people prayed together (including you)?';

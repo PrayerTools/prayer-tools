@@ -219,8 +219,10 @@ class AppStringsKn extends AppStrings {
   String get timerNotificationBody => 'ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆಯ ಸಮಯ ಮುಗಿದಿದೆ.';
 
   @override
-  String get groupQuestion =>
-      'ಗುಂಪಾಗಿ ಪ್ರಾರ್ಥಿಸುತ್ತಿದ್ದೀರಾ? ಎಷ್ಟು ಜನ ಎಂದು ತಿಳಿಸಿ';
+  String get groupQuestion => 'ಗುಂಪಾಗಿ ಪ್ರಾರ್ಥಿಸುತ್ತಿದ್ದೀರಾ?';
+
+  @override
+  String get groupTellUs => 'ಎಷ್ಟು ಜನ ಎಂದು ತಿಳಿಸಿ';
 
   @override
   String get groupCount =>

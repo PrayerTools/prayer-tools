@@ -219,8 +219,10 @@ class AppStringsTa extends AppStrings {
   String get timerNotificationBody => 'உங்கள் ஜெப நேரம் முடிந்தது.';
 
   @override
-  String get groupQuestion =>
-      'குழுவாக ஜெபிக்கிறீர்களா? எத்தனை பேர் என்று சொல்லுங்கள்';
+  String get groupQuestion => 'குழுவாக ஜெபிக்கிறீர்களா?';
+
+  @override
+  String get groupTellUs => 'எத்தனை பேர் என்று சொல்லுங்கள்';
 
   @override
   String get groupCount =>

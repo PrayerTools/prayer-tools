@@ -221,7 +221,10 @@ class AppStringsRu extends AppStrings {
   String get timerNotificationBody => 'Ваше время молитвы закончилось.';
 
   @override
-  String get groupQuestion => 'Молитесь вместе с группой? Скажите, сколько вас';
+  String get groupQuestion => 'Молитесь вместе с группой?';
+
+  @override
+  String get groupTellUs => 'Скажите, сколько вас';
 
   @override
   String get groupCount => 'Сколько человек молилось вместе (включая вас)?';

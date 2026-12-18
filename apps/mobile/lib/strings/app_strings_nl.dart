@@ -219,7 +219,10 @@ class AppStringsNl extends AppStrings {
   String get timerNotificationBody => 'Je gebedstijd is voorbij.';
 
   @override
-  String get groupQuestion => 'Bidt u als groep? Laat ons weten met hoeveel';
+  String get groupQuestion => 'Bidt u als groep?';
+
+  @override
+  String get groupTellUs => 'Laat ons weten met hoeveel';
 
   @override
   String get groupCount =>

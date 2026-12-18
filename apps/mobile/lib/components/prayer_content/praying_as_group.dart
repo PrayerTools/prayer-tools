@@ -9,8 +9,8 @@ import '../buttons/action_button.dart';
 import '../forms/checked_field.dart';
 import '../inputs/field_error_text.dart';
 
-/// "Praying as a group? Tell us how many", under the Amen, as on the
-/// website: opens a count of how many prayed together, the person included
+/// "Praying as a group?" and a "Tell us how many" button, under the Amen:
+/// the button opens a count of how many prayed together, the person included
 /// (2 to 10,000), and thanks them once it is sent. A new prayer session
 /// starts it afresh (give it a key per session).
 class PrayingAsGroup extends StatefulWidget {
@@ -84,10 +84,23 @@ class _PrayingAsGroupState extends State<PrayingAsGroup> {
     return Column(
       spacing: AppSpacing.sm,
       children: [
-        ActionButton.iconLabel(
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.xs,
+          children: [
+            Icon(Icons.groups_outlined, color: muted, size: 20),
+            Flexible(
+              child: Text(
+                l.groupQuestion,
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySmall.copyWith(color: muted),
+              ),
+            ),
+          ],
+        ),
+        ActionButton(
           onPressed: () => setState(() => _open = !_open),
-          icon: const Icon(Icons.groups_outlined),
-          label: l.groupQuestion,
+          label: l.groupTellUs,
           color: ActionButtonColor.white,
           isOutlined: true,
         ),

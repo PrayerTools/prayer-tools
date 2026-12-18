@@ -221,8 +221,10 @@ class AppStringsAz extends AppStrings {
   String get timerNotificationBody => 'Dua vaxtınız başa çatdı.';
 
   @override
-  String get groupQuestion =>
-      'Qrup şəklində dua edirsiniz? Neçə nəfər olduğunuzu bildirin';
+  String get groupQuestion => 'Qrup şəklində dua edirsiniz?';
+
+  @override
+  String get groupTellUs => 'Neçə nəfər olduğunuzu bildirin';
 
   @override
   String get groupCount =>

@@ -220,8 +220,10 @@ class AppStringsTe extends AppStrings {
   String get timerNotificationBody => 'మీ ప్రార్థన సమయం ముగిసింది.';
 
   @override
-  String get groupQuestion =>
-      'సమూహముగా ప్రార్థిస్తున్నారా? ఎంతమందో మాకు తెలియజేయండి';
+  String get groupQuestion => 'సమూహముగా ప్రార్థిస్తున్నారా?';
+
+  @override
+  String get groupTellUs => 'ఎంతమందో మాకు తెలియజేయండి';
 
   @override
   String get groupCount => 'ఎంతమంది కలిసి ప్రార్థించారు (మీతో కలిపి)?';

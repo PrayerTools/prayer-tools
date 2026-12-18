@@ -220,7 +220,10 @@ class AppStringsPt extends AppStrings {
   String get timerNotificationBody => 'O seu tempo de oração terminou.';
 
   @override
-  String get groupQuestion => 'Orando em grupo? Conte quantas pessoas são';
+  String get groupQuestion => 'Orando em grupo?';
+
+  @override
+  String get groupTellUs => 'Conte quantas pessoas são';
 
   @override
   String get groupCount => 'Quantas pessoas oraram juntas (incluindo você)?';

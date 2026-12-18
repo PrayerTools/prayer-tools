@@ -217,8 +217,10 @@ class AppStringsWo extends AppStrings {
   String get timerNotificationBody => 'Sa waxtu ñaan jeex na.';
 
   @override
-  String get groupQuestion =>
-      'Ndax ngeen di ñaan ci mbooloo? Wax nu ñaata ngeen';
+  String get groupQuestion => 'Ndax ngeen di ñaan ci mbooloo?';
+
+  @override
+  String get groupTellUs => 'Wax nu ñaata ngeen';
 
   @override
   String get groupCount => 'Ñaata nit ñoo ñaanandoo (yow itam ci biir)?';

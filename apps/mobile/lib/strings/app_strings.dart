@@ -511,11 +511,17 @@ abstract class AppStrings {
   /// **'Your time of prayer is up.'**
   String get timerNotificationBody;
 
-  /// Under the Amen button: opens a field for how many prayed together.
+  /// Under the Amen button, beside the button that opens a field for how many prayed together.
   ///
   /// In en, this message translates to:
-  /// **'Praying as a group? Tell us how many'**
+  /// **'Praying as a group?'**
   String get groupQuestion;
+
+  /// Button after "Praying as a group?": opens a field for how many prayed together.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us how many'**
+  String get groupTellUs;
 
   /// Label of the number field for a group prayer.
   ///

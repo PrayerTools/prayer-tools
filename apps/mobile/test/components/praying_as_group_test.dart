@@ -20,7 +20,7 @@ void main() {
       ),
     );
     final l = lookupAppStrings(const Locale('en'));
-    await tester.tap(find.text(l.groupQuestion));
+    await tester.tap(find.text(l.groupTellUs));
     await tester.pump();
 
     await tester.enterText(find.byType(TextField), '1');

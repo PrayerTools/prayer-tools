@@ -219,8 +219,10 @@ class AppStringsTr extends AppStrings {
   String get timerNotificationBody => 'Dua süreniz doldu.';
 
   @override
-  String get groupQuestion =>
-      'Grup olarak mı dua ediyorsunuz? Kaç kişi olduğunuzu bize bildirin';
+  String get groupQuestion => 'Grup olarak mı dua ediyorsunuz?';
+
+  @override
+  String get groupTellUs => 'Kaç kişi olduğunuzu bize bildirin';
 
   @override
   String get groupCount => 'Kaç kişi birlikte dua etti (siz dahil)?';

@@ -214,7 +214,10 @@ class AppStringsKo extends AppStrings {
   String get timerNotificationBody => '기도 시간이 끝났습니다.';
 
   @override
-  String get groupQuestion => '단체로 기도하시나요? 몇 명인지 알려 주세요';
+  String get groupQuestion => '단체로 기도하시나요?';
+
+  @override
+  String get groupTellUs => '몇 명인지 알려 주세요';
 
   @override
   String get groupCount => '함께 기도한 사람은 몇 명인가요(본인 포함)?';

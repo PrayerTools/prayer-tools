@@ -219,8 +219,10 @@ class AppStringsHi extends AppStrings {
   String get timerNotificationBody => 'आपका प्रार्थना का समय पूरा हुआ।';
 
   @override
-  String get groupQuestion =>
-      'क्या आप समूह में प्रार्थना कर रहे हैं? हमें बताएँ कितने लोग हैं';
+  String get groupQuestion => 'क्या आप समूह में प्रार्थना कर रहे हैं?';
+
+  @override
+  String get groupTellUs => 'हमें बताएँ कितने लोग हैं';
 
   @override
   String get groupCount => 'कितने लोगों ने एक साथ प्रार्थना की (आप सहित)?';

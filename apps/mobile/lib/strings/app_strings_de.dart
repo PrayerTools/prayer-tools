@@ -221,8 +221,10 @@ class AppStringsDe extends AppStrings {
   String get timerNotificationBody => 'Deine Gebetszeit ist um.';
 
   @override
-  String get groupQuestion =>
-      'Betet ihr als Gruppe? Sag uns, wie viele ihr seid';
+  String get groupQuestion => 'Betet ihr als Gruppe?';
+
+  @override
+  String get groupTellUs => 'Sag uns, wie viele ihr seid';
 
   @override
   String get groupCount =>

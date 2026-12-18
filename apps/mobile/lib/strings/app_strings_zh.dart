@@ -213,7 +213,10 @@ class AppStringsZh extends AppStrings {
   String get timerNotificationBody => '你的祷告时间到了。';
 
   @override
-  String get groupQuestion => '和小组一起祷告？告诉我们有几个人';
+  String get groupQuestion => '和小组一起祷告？';
+
+  @override
+  String get groupTellUs => '告诉我们有几个人';
 
   @override
   String get groupCount => '一起祷告的有多少人（包括您自己）？';
@@ -1769,7 +1772,10 @@ class AppStringsZhHant extends AppStringsZh {
   String get timerNotificationBody => '你的禱告時間到了。';
 
   @override
-  String get groupQuestion => '和小組一起禱告嗎？請告訴我們有多少人';
+  String get groupQuestion => '和小組一起禱告嗎？';
+
+  @override
+  String get groupTellUs => '請告訴我們有多少人';
 
   @override
   String get groupCount => '有多少人一起禱告（包括您自己）？';
