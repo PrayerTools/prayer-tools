@@ -52,6 +52,10 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - A site whose team you aren't on says so on its dashboard, not "isn't a prayer campaign site". Host admins get "Open for support" there (joins the team as an owner, logged), the same support access as Admin → Sites.
 - An owner can delete a draft site from its card's ⋯ menu, after a confirm dialog; published and archived sites are deleted only from Settings → Status, where the site address must be typed. A tester looked for delete on the list and didn't find the Settings row.
 
+## Team
+
+- The Team page lists every role with what it can do, under the members, so people can choose a role without opening the invite dialog. The wording comes from the role descriptions the invite dialog shows. A tester asked for the roles to be defined.
+
 ## Site address
 
 - Site settings → General shows the site address with a Change button for owners; it opens a modal with the live availability check from the new-site form. Once anyone has signed up or asked to hear when the campaign runs again, confirmed or not, the modal says how many and the address can't change, since emails link to it. The availability check treats the site's own sending address as free. A tester looked in Settings for a way to rename the site's link and didn't find one.
@@ -64,6 +68,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-17: The Team page explains each role (name and what it can do) in a card under the members, with the owner rule beneath.
 - 2026-12-17: Host admins see a Sites panel on staff org contacts: each site whose team the person is on, with role, status and campaigns, linking to its dashboard.
 - 2026-12-17: Opening a site you aren't on says so, and offers host admins "Open for support" on the dashboard.
 - 2026-12-17: The site address locks on any signup or notify-me request, confirmed or not; the change-address modal's availability check treats the site's own sending address as free.
