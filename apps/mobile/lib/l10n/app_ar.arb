@@ -420,5 +420,6 @@
   "couldNotLoadTimes": "تعذّر تحميل أوقات الصلاة. تحقق من اتصالك وحاول مرة أخرى.",
   "signedUpTitle": "تم تسجيلك",
   "signedUpThanks": "شكرًا لانضمامك إلينا في الصلاة!",
-  "calendarFromPrayerTimes": "لإضافة تاريخ إلى تقويمك، افتحه من «{screen}»."
+  "calendarFromPrayerTimes": "لإضافة تاريخ إلى تقويمك، افتحه من «{screen}».",
+  "groupCountRange": "أدخل رقمًا من {min} إلى {max}."
 }

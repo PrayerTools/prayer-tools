@@ -235,6 +235,20 @@ class AppStringsRo extends AppStrings {
       'Mulțumim! Rugăciunile grupului dumneavoastră au fost numărate.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Introdu un număr de la $minString la $maxString.';
+  }
+
+  @override
   String get noCampaignSelected =>
       'Alegeți o campanie pentru a începe să vă rugați.';
 

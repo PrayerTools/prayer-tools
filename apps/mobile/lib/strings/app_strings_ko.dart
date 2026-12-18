@@ -226,6 +226,20 @@ class AppStringsKo extends AppStrings {
   String get groupThanks => '감사합니다! 여러분 모임의 기도가 집계되었습니다.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '$minString에서 $maxString 사이의 숫자를 입력하세요.';
+  }
+
+  @override
   String get noCampaignSelected => '캠페인을 선택하고 기도를 시작하세요.';
 
   @override

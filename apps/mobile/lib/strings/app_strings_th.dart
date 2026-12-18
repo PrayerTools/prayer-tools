@@ -228,6 +228,20 @@ class AppStringsTh extends AppStrings {
   String get groupThanks => 'ขอบคุณ! เรานับการอธิษฐานของกลุ่มคุณแล้ว';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'กรอกตัวเลขตั้งแต่ $minString ถึง $maxString';
+  }
+
+  @override
   String get noCampaignSelected => 'เลือกแคมเปญเพื่อเริ่มอธิษฐาน';
 
   @override

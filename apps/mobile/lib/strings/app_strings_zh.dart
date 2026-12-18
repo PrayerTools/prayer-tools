@@ -225,6 +225,20 @@ class AppStringsZh extends AppStrings {
   String get groupThanks => '谢谢！您小组的祷告已记录。';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '请输入 $minString 到 $maxString 之间的数字。';
+  }
+
+  @override
   String get noCampaignSelected => '选择一个活动，开始祷告。';
 
   @override
@@ -1762,6 +1776,20 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get groupThanks => '謝謝！您小組的禱告已記錄。';
+
+  @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '請輸入 $minString 到 $maxString 之間的數字。';
+  }
 
   @override
   String get noCampaignSelected => '選擇一個禱告活動，開始禱告。';

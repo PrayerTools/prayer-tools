@@ -236,6 +236,20 @@ class AppStringsDe extends AppStrings {
       'Danke! Die Gebete deiner Gruppe werden mitgezählt.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Gib eine Zahl von $minString bis $maxString ein.';
+  }
+
+  @override
   String get noCampaignSelected =>
       'Wähle eine Kampagne, um mit dem Beten zu beginnen.';
 

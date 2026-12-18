@@ -420,5 +420,6 @@
   "couldNotLoadTimes": "Die Gebetszeiten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
   "signedUpTitle": "Du bist angemeldet",
   "signedUpThanks": "Danke, dass du mit uns betest!",
-  "calendarFromPrayerTimes": "Um einen Termin zu deinem Kalender hinzuzufügen, öffne ihn unter „{screen}“."
+  "calendarFromPrayerTimes": "Um einen Termin zu deinem Kalender hinzuzufügen, öffne ihn unter „{screen}“.",
+  "groupCountRange": "Gib eine Zahl von {min} bis {max} ein."
 }

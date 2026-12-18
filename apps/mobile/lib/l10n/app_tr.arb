@@ -420,5 +420,6 @@
   "couldNotLoadTimes": "Dua saatleri yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "signedUpTitle": "Kaydoldunuz",
   "signedUpThanks": "Bizimle birlikte dua etmeye katıldığınız için teşekkür ederiz!",
-  "calendarFromPrayerTimes": "Bir tarihi takviminize eklemek için onu “{screen}” bölümünde açın."
+  "calendarFromPrayerTimes": "Bir tarihi takviminize eklemek için onu “{screen}” bölümünde açın.",
+  "groupCountRange": "{min} ile {max} arasında bir sayı girin."
 }

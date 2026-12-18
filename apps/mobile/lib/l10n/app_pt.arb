@@ -420,5 +420,6 @@
   "couldNotLoadTimes": "Não foi possível carregar os horários de oração. Verifique sua conexão e tente novamente.",
   "signedUpTitle": "Sua inscrição foi feita",
   "signedUpThanks": "Obrigado por se juntar a nós em oração!",
-  "calendarFromPrayerTimes": "Para adicionar uma data ao seu calendário, abra-a em “{screen}”."
+  "calendarFromPrayerTimes": "Para adicionar uma data ao seu calendário, abra-a em “{screen}”.",
+  "groupCountRange": "Digite um número de {min} a {max}."
 }

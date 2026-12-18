@@ -152,6 +152,20 @@
   "@groupThanks": {
     "description": "After sending how many prayed together."
   },
+  "groupCountRange": "Enter a number from {min} to {max}.",
+  "@groupCountRange": {
+    "description": "Under the group count when it is outside the range that can be sent.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "noCampaignSelected": "Choose a campaign to start praying.",
   "couldNotLoadPrayerContent": "Could not load prayer content.",
   "noPrayerContentAvailable": "There is no prayer for this day.",

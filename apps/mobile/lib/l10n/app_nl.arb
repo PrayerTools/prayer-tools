@@ -420,5 +420,6 @@
   "couldNotLoadTimes": "De gebedstijden konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.",
   "signedUpTitle": "U bent aangemeld",
   "signedUpThanks": "Bedankt dat u met ons meebidt!",
-  "calendarFromPrayerTimes": "Open een datum in ‘{screen}’ om die aan uw agenda toe te voegen."
+  "calendarFromPrayerTimes": "Open een datum in ‘{screen}’ om die aan uw agenda toe te voegen.",
+  "groupCountRange": "Vul een getal in van {min} tot {max}."
 }

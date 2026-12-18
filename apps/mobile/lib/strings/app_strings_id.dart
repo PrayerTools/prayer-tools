@@ -232,6 +232,20 @@ class AppStringsId extends AppStrings {
   String get groupThanks => 'Terima kasih! Doa kelompok Anda sudah dihitung.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Masukkan angka dari $minString sampai $maxString.';
+  }
+
+  @override
   String get noCampaignSelected => 'Pilih kampanye untuk mulai berdoa.';
 
   @override

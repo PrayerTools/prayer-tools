@@ -233,6 +233,20 @@ class AppStringsAr extends AppStrings {
   String get groupThanks => 'شكرًا! تم احتساب صلوات مجموعتك.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'أدخل رقمًا من $minString إلى $maxString.';
+  }
+
+  @override
   String get noCampaignSelected => 'اختر حملة لتبدأ الصلاة.';
 
   @override

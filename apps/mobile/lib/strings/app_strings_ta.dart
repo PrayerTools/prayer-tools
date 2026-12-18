@@ -234,6 +234,20 @@ class AppStringsTa extends AppStrings {
       'நன்றி! உங்கள் குழுவின் ஜெபங்கள் கணக்கில் சேர்க்கப்பட்டன.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '$minString முதல் $maxString வரை ஒரு எண்ணை உள்ளிடவும்.';
+  }
+
+  @override
   String get noCampaignSelected =>
       'ஜெபிக்கத் தொடங்க ஒரு செயல்பாட்டைத் தெரிவு செய்யுங்கள்.';
 

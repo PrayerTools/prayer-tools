@@ -535,6 +535,12 @@ abstract class AppStrings {
   /// **'Thank you! Your group\'s prayers are counted.'**
   String get groupThanks;
 
+  /// Under the group count when it is outside the range that can be sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {min} to {max}.'**
+  String groupCountRange(int min, int max);
+
   /// No description provided for @noCampaignSelected.
   ///
   /// In en, this message translates to:

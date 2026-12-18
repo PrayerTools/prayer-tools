@@ -6,6 +6,8 @@ import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
+import '../forms/checked_field.dart';
+import '../inputs/field_error_text.dart';
 
 /// "Praying as a group? Tell us how many", under the Amen, as on the
 /// website: opens a count of how many prayed together, the person included
@@ -28,6 +30,7 @@ class _PrayingAsGroupState extends State<PrayingAsGroup> {
   final TextEditingController _count = TextEditingController(
     text: '${PrayingAsGroup.min}',
   );
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
   bool _open = false;
   bool _sent = false;
   bool _sending = false;
@@ -53,8 +56,8 @@ class _PrayingAsGroupState extends State<PrayingAsGroup> {
   }
 
   Future<void> _send() async {
-    final n = _value;
-    if (n == null || _sending) return;
+    if (_sending || checkFields(_form) != null) return;
+    final n = _value!;
     setState(() => _sending = true);
     try {
       await widget.onSend(n);
@@ -96,41 +99,65 @@ class _PrayingAsGroupState extends State<PrayingAsGroup> {
             textAlign: TextAlign.center,
             style: AppTypography.bodySmall,
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: AppSpacing.xs,
-            children: [
-              IconButton(
-                onPressed: () => _step(-1),
-                icon: const Icon(Icons.remove),
-                tooltip: '−1',
-              ),
-              SizedBox(
-                width: 80,
-                child: Semantics(
-                  label: l.groupCount,
-                  child: TextField(
-                    controller: _count,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    textAlign: TextAlign.center,
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _send(),
+          Form(
+            key: _form,
+            child: CheckedField(
+              problem: _value == null
+                  ? l.groupCountRange(PrayingAsGroup.min, PrayingAsGroup.max)
+                  : null,
+              builder: (error) => Column(
+                spacing: AppSpacing.xs,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      IconButton(
+                        onPressed: () => _step(-1),
+                        icon: const Icon(Icons.remove),
+                        tooltip: '−1',
+                      ),
+                      SizedBox(
+                        width: 80,
+                        child: Semantics(
+                          label: l.groupCount,
+                          child: TextField(
+                            controller: _count,
+                            // Red edge only: the message goes under the row,
+                            // which has room for it.
+                            decoration: InputDecoration(
+                              error: error == null
+                                  ? null
+                                  : const SizedBox.shrink(),
+                            ),
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            textAlign: TextAlign.center,
+                            onChanged: (_) => setState(() {}),
+                            onSubmitted: (_) => _send(),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => _step(1),
+                        icon: const Icon(Icons.add),
+                        tooltip: '+1',
+                      ),
+                      ActionButton(
+                        label: l.groupSubmit,
+                        isOutlined: true,
+                        color: ActionButtonColor.secondary,
+                        onPressed: _sending ? null : _send,
+                      ),
+                    ],
                   ),
-                ),
+                  if (error != null)
+                    Semantics(liveRegion: true, child: FieldErrorText(error)),
+                ],
               ),
-              IconButton(
-                onPressed: () => _step(1),
-                icon: const Icon(Icons.add),
-                tooltip: '+1',
-              ),
-              ActionButton(
-                label: l.groupSubmit,
-                isOutlined: true,
-                color: ActionButtonColor.secondary,
-                onPressed: _value == null || _sending ? null : _send,
-              ),
-            ],
+            ),
           ),
         ],
       ],

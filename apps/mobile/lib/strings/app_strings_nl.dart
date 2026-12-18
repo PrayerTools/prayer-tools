@@ -232,6 +232,20 @@ class AppStringsNl extends AppStrings {
   String get groupThanks => 'Dank u! De gebeden van uw groep zijn meegeteld.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Vul een getal in van $minString tot $maxString.';
+  }
+
+  @override
   String get noCampaignSelected =>
       'Kies een campagne om te beginnen met bidden.';
 

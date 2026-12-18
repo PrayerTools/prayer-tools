@@ -230,6 +230,20 @@ class AppStringsWo extends AppStrings {
   String get groupThanks => 'Jërëjëf! Ñaanu sa mbooloo lim nañu ko.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Bindal ab limu ci diggante $minString ak $maxString.';
+  }
+
+  @override
   String get noCampaignSelected => 'Tànnal ab kampaañ ngir tàmbali ñaan.';
 
   @override

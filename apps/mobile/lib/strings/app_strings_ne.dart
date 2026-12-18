@@ -233,6 +233,20 @@ class AppStringsNe extends AppStrings {
   String get groupThanks => 'धन्यवाद! तपाईंको समूहका प्रार्थनाहरू गनिएका छन्।';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '$minString देखि $maxString सम्मको संख्या लेख्नुहोस्।';
+  }
+
+  @override
   String get noCampaignSelected =>
       'प्रार्थना सुरु गर्न एउटा अभियान छान्नुहोस्।';
 

@@ -234,6 +234,20 @@ class AppStringsVi extends AppStrings {
       'Cảm ơn bạn! Sự cầu nguyện của nhóm bạn đã được ghi nhận.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Nhập một số từ $minString đến $maxString.';
+  }
+
+  @override
   String get noCampaignSelected =>
       'Hãy chọn một chiến dịch để bắt đầu cầu nguyện.';
 

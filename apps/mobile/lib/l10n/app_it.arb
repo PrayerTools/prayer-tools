@@ -420,5 +420,6 @@
   "couldNotLoadTimes": "Impossibile caricare gli orari di preghiera. Controlla la connessione e riprova.",
   "signedUpTitle": "La tua iscrizione è completa",
   "signedUpThanks": "Grazie per unirti a noi in preghiera!",
-  "calendarFromPrayerTimes": "Per aggiungere una data al tuo calendario, aprila in «{screen}»."
+  "calendarFromPrayerTimes": "Per aggiungere una data al tuo calendario, aprila in «{screen}».",
+  "groupCountRange": "Inserisci un numero da {min} a {max}."
 }

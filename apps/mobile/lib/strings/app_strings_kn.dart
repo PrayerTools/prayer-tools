@@ -234,6 +234,20 @@ class AppStringsKn extends AppStrings {
       'ಕೃತಜ್ಞತೆಗಳು! ನಿಮ್ಮ ಗುಂಪಿನ ಪ್ರಾರ್ಥನೆಗಳನ್ನು ಎಣಿಸಲಾಗಿದೆ.';
 
   @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '$minString ರಿಂದ $maxString ವರೆಗಿನ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.';
+  }
+
+  @override
   String get noCampaignSelected =>
       'ಪ್ರಾರ್ಥಿಸಲು ಪ್ರಾರಂಭಿಸಲು ಒಂದು ಅಭಿಯಾನವನ್ನು ಆರಿಸಿ.';
 
