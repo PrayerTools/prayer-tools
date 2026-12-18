@@ -216,7 +216,7 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
             problem: emailProblem(l, _email.text),
             builder: (errorText) => AppTextField(
               errorText: errorText,
-              label: widget.emailLabel ?? l.emailAddress,
+              label: requiredLabel(widget.emailLabel ?? l.emailAddress),
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
@@ -234,7 +234,7 @@ class _EmailCodeSheetState extends State<EmailCodeSheet>
                 : null,
             builder: (errorText) => AppTextField(
               errorText: errorText,
-              label: l.emailCodeLabel,
+              label: requiredLabel(l.emailCodeLabel),
               controller: _code,
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.oneTimeCode],

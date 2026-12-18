@@ -9,6 +9,7 @@ import '../../services/reminders_notifications.dart';
 import '../../state/app_state.dart';
 import '../../state/prayer_times.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
@@ -391,7 +392,10 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.sm,
             children: [
-              HyphenatedText(l.daysOfWeek, style: AppTypography.titleMedium),
+              HyphenatedText(
+                requiredLabel(l.daysOfWeek),
+                style: AppTypography.titleMedium,
+              ),
               WeekdaySelector(
                 selected: d.weekdays,
                 onChanged: (s) => _change(() => d.weekdays = s),

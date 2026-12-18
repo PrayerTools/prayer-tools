@@ -1,5 +1,8 @@
 import 'app_strings.dart';
 
+/// [label] marked as one that has to be filled in.
+String requiredLabel(String label) => '$label *';
+
 /// Wording built from more than one translated message.
 extension AppStringsExtras on AppStrings {
   /// The name field's label wherever a name may be left out.

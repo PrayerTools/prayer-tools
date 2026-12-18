@@ -14,6 +14,7 @@ import '../../services/reminders_notifications.dart';
 import '../../state/app_state.dart';
 import '../../state/prayer_times.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -304,7 +305,7 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
     final part = parts.contains(wanted) ? wanted : parts.firstOrNull;
     return [
       HyphenatedText(
-        _daily ? l.pickTime : l.pickSlots,
+        requiredLabel(_daily ? l.pickTime : l.pickSlots),
         style: AppTypography.titleMedium,
       ),
       HyphenatedText(

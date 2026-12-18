@@ -4,6 +4,7 @@ import '../../models/campaign.dart';
 import '../../models/campaign_form.dart';
 import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
 import '../inputs/text_field.dart';
@@ -103,7 +104,7 @@ class _ContactSheetState extends State<_ContactSheet>
           problem: blankProblem(l, _message.text),
           builder: (errorText) => AppTextField(
             errorText: errorText,
-            label: l.contactMessage,
+            label: requiredLabel(l.contactMessage),
             controller: _message,
             keyboardType: TextInputType.multiline,
             minLines: 4,

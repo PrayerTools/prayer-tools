@@ -11,6 +11,7 @@ import '../../services/feedback_client.dart';
 import '../../state/app_state.dart';
 import '../../state/identity.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -243,9 +244,11 @@ class _FeedbackSheetState extends State<_FeedbackSheet>
                 builder: (errorText) => AppTextField(
                   errorText: errorText,
                   onChanged: (_) => changed(),
-                  label: _kind == FeedbackKind.problem
-                      ? l.feedbackProblemLabel
-                      : l.feedbackIdeaLabel,
+                  label: requiredLabel(
+                    _kind == FeedbackKind.problem
+                        ? l.feedbackProblemLabel
+                        : l.feedbackIdeaLabel,
+                  ),
                   controller: _message,
                   keyboardType: TextInputType.multiline,
                   minLines: 4,
@@ -258,7 +261,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet>
                 builder: (errorText) => AppTextField(
                   errorText: errorText,
                   onChanged: (_) => changed(),
-                  label: l.feedbackYourName,
+                  label: requiredLabel(l.feedbackYourName),
                   controller: _name,
                   keyboardType: TextInputType.name,
                 ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/campaign_form.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_spacing.dart';
 import '../inputs/checkbox_field.dart';
 import '../inputs/select_field.dart';
@@ -52,7 +53,7 @@ class QuestionFields extends StatelessWidget {
   }
 
   Widget _field(BuildContext context, FormQuestion q, String? errorText) {
-    final label = q.required ? '${q.label} *' : q.label;
+    final label = q.required ? requiredLabel(q.label) : q.label;
     return switch (q.kind) {
       'checkbox' => CheckboxField(
         label: label,

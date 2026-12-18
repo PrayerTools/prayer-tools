@@ -7,6 +7,7 @@ import '../../services/device_reset.dart';
 import '../../state/app_state.dart';
 import '../../state/identity.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
@@ -170,7 +171,7 @@ class _AccountSectionState extends State<AccountSection>
     CheckedField(
       problem: blankProblem(l, _name.text),
       builder: (errorText) => AppTextField(
-        label: l.feedbackYourName,
+        label: requiredLabel(l.feedbackYourName),
         errorText: errorText,
         controller: _name,
         autofillHints: const [AutofillHints.name],

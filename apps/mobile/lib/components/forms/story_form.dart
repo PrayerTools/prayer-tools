@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/campaign.dart';
 import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
@@ -92,7 +93,7 @@ class _StoryFormCardState extends State<StoryFormCard>
             problem: blankProblem(l, _story.text),
             builder: (errorText) => AppTextField(
               errorText: errorText,
-              label: l.storyLabel,
+              label: requiredLabel(l.storyLabel),
               controller: _story,
               keyboardType: TextInputType.multiline,
               minLines: 5,

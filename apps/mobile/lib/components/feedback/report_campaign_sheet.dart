@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/campaign.dart';
 import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
+import '../../strings/composed_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_typography.dart';
 import '../buttons/action_button.dart';
@@ -160,7 +161,7 @@ class _ReportSheetState extends State<_ReportSheet>
           builder: (errorText) => AppTextField(
             errorText: errorText,
             label: _reason?.needsNote == true
-                ? l.reportNoteRequired
+                ? requiredLabel(l.reportNoteRequired)
                 : l.reportNote,
             controller: _note,
             keyboardType: TextInputType.multiline,
@@ -174,7 +175,7 @@ class _ReportSheetState extends State<_ReportSheet>
             problem: emailProblem(l, _email.text),
             builder: (errorText) => AppTextField(
               errorText: errorText,
-              label: l.emailAddress,
+              label: requiredLabel(l.emailAddress),
               hint: l.feedbackEmailHint,
               controller: _email,
               keyboardType: TextInputType.emailAddress,

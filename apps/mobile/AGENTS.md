@@ -40,7 +40,7 @@ Model what a class **can do** ("class A has ability X"), not what it **is a kind
 
 ## Forms
 
-Every form shows what is missing the same way. Keep its send button on (off only while something loads or sends), wrap each field that can be wrong in a `CheckedField` (`components/forms/checked_field.dart`) inside a `Form`, and check before sending: `checkForm()` from `SendsForm`, or `checkFields()` without it. That marks the fields in red and scrolls to the first. Don't grey the button out until the form is complete; it doesn't say what is left to do.
+Every form shows what is missing the same way. Keep its send button on (off only while something loads or sends), wrap each field that can be wrong in a `CheckedField` (`components/forms/checked_field.dart`) inside a `Form`, and check before sending: `checkForm()` from `SendsForm`, or `checkFields()` without it. That marks the fields in red and scrolls to the first. Don't grey the button out until the form is complete; it doesn't say what is left to do. Label every required field with `requiredLabel()` (`strings/composed_strings.dart`), which adds a *; optional ones carry no mark.
 
 ## Before you finish
 

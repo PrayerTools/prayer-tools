@@ -56,7 +56,7 @@ class ReplyFields extends StatelessWidget {
         CheckedField(
           problem: emailProblem(l, address.email.text),
           builder: (errorText) => AppTextField(
-            label: l.emailAddress,
+            label: requiredLabel(l.emailAddress),
             errorText: errorText,
             controller: address.email,
             keyboardType: TextInputType.emailAddress,
