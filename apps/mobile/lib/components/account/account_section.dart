@@ -81,6 +81,11 @@ class _AccountSectionState extends State<AccountSection>
     final messenger = ScaffoldMessenger.of(context);
     final l = AppStrings.of(context);
     final name = _name.text.trim();
+    // Already the account's name: nothing to send.
+    if (name == app.identity.account.value?.name) {
+      showNotice(messenger, l.nameSaved, kind: NoticeKind.success);
+      return;
+    }
     final saved = await sendForm(
       () => app.identity.rename(name),
       what: 'name change',
@@ -186,9 +191,7 @@ class _AccountSectionState extends State<AccountSection>
         ActionButton(
           label: l.save,
           color: ActionButtonColor.secondary,
-          onPressed: busy || _name.text.trim() == (a.name ?? '')
-              ? null
-              : _saveName,
+          onPressed: busy ? null : _saveName,
         ),
         // A platform admin's address changes in the admin app, so theirs
         // opens its account page in the browser.
