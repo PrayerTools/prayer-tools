@@ -8,7 +8,7 @@ Every rule, value and widget lives in one place.
 
 - **Search before you write.** Look in `components/`, `services/`, `models/` and `theme/` for an existing widget, helper or model before adding a new one. If what you need is close, extend what's there. Don't add a near copy.
 - **Share at the second copy, not the third.** When you write something a second time, pull it out. This applies to a widget, a parsing step, a formatting rule or a magic number. Put shared widgets in `components/misc/` (or the matching `components/` folder), pure helpers in `services/`, and colours and spacing in `theme/`.
-- **Give a variant a parameter, not a copy.** When two widgets differ only in size, layout or wording, make one widget with a parameter. `GoalProgressBar(compact: true)` serves both the list card and the details page.
+- **Give a variant a parameter, not a copy.** When two widgets differ only in size, layout or wording, make one widget with a parameter. `GoalProgressSummary(compact: true)` serves both the list card and the details page.
 - **Parse each piece of JSON once.** A field from the API is read in one model constructor, and every screen reads that model. Don't parse the same object into two fields.
 - **Keep one source for each domain rule.** If several screens depend on a rule, such as when a campaign's day 1 is or how its run is labelled, the rule lives in one function, and every screen calls it. `campaignWhenLabel` and `campaignRunLabel` are an example.
 - **Wrap each risky call in one helper.** Platform calls that can throw or fail, such as opening a URL, go through one guarded helper (`openExternal`). Don't repeat `launchUrl(Uri.parse(...))` at each call site.
@@ -27,7 +27,7 @@ Model what a class **can do** ("class A has ability X"), not what it **is a kind
 | A role several classes fill, with different implementations | `abstract interface class` + `implements` | `CampaignRepository`, `PrayerContentRepository` and `AccountRepository` (`data/repositories.dart`), implemented by the API repositories and the sample ones. `SheetDrag` (`components/nav/sheet_page.dart`) |
 | One piece of behaviour added to classes that already have a parent | `mixin`, restricted with `on` | `SheetPullPhysics on ScrollPhysics`, added with `with` in `SheetScrollPhysics` |
 | A convenience on a type you don't own | `extension` | `AppPaletteContext on BuildContext` → `context.palette` |
-| Shared look or behaviour between widgets | A small widget that the others use | `StatusPill`, `ErrorRetryView`, `GoalProgressBar` |
+| Shared look or behaviour between widgets | A small widget that the others use | `StatusPill`, `ErrorRetryView`, `GoalProgressSummary` |
 | A pure calculation | A top-level function in `services/` | `campaignRunLabel`, `onColorFor` |
 
 **Rules for inheritance:**
