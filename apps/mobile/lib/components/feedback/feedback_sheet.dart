@@ -24,7 +24,6 @@ import '../inputs/text_field.dart';
 import '../inputs/toggle_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/screen_capture.dart';
-import '../misc/titles.dart';
 import '../misc/notice.dart';
 
 /// Opens the feedback sheet, which sends a problem or an idea to the app's
@@ -197,120 +196,90 @@ class _FeedbackSheetState extends State<_FeedbackSheet>
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xxl,
-          AppSpacing.xl,
-          AppSpacing.xxl,
-          AppSpacing.xxl,
+    return FormSheetBody(
+      formKey: formKey,
+      title: l.sendFeedback,
+      children: [
+        HyphenatedText(
+          l.feedbackIntro,
+          style: AppTypography.bodyMedium,
+          textAlign: TextAlign.center,
         ),
-        child: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(child: H2(l.sendFeedback)),
-              const SizedBox(height: AppSpacing.md),
-              HyphenatedText(
-                l.feedbackIntro,
-                style: AppTypography.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSpacing.xxl),
-              SegmentedField<FeedbackKind>(
-                options: [
-                  SegmentedOption(
-                    value: FeedbackKind.problem,
-                    label: l.feedbackProblem,
-                    icon: Icons.bug_report_outlined,
-                  ),
-                  SegmentedOption(
-                    value: FeedbackKind.idea,
-                    label: l.feedbackIdea,
-                    icon: Icons.lightbulb_outline,
-                  ),
-                ],
-                value: _kind,
-                onChanged: (k) => setState(() => _kind = k),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              CheckedField(
-                problem: blankProblem(l, _message.text),
-                builder: (errorText) => AppTextField(
-                  errorText: errorText,
-                  onChanged: (_) => changed(),
-                  label: requiredLabel(
-                    _kind == FeedbackKind.problem
-                        ? l.feedbackProblemLabel
-                        : l.feedbackIdeaLabel,
-                  ),
-                  controller: _message,
-                  keyboardType: TextInputType.multiline,
-                  minLines: 4,
-                  maxLines: 8,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              CheckedField(
-                problem: blankProblem(l, _name.text),
-                builder: (errorText) => AppTextField(
-                  errorText: errorText,
-                  onChanged: (_) => changed(),
-                  label: requiredLabel(l.feedbackYourName),
-                  controller: _name,
-                  keyboardType: TextInputType.name,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              CheckedField(
-                // The only optional address.
-                problem: _email.text.trim().isEmpty
-                    ? null
-                    : emailProblem(l, _email.text),
-                builder: (errorText) => AppTextField(
-                  errorText: errorText,
-                  onChanged: (_) => changed(),
-                  label: l.feedbackYourEmail,
-                  hint: l.feedbackEmailHint,
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                ),
-              ),
-              if (widget.screenshot case final shot?) ...[
-                const SizedBox(height: AppSpacing.lg),
-                _screenshotRow(l, shot),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              HyphenatedText(
-                l.feedbackDetailsIncluded,
-                style: AppTypography.caption.copyWith(
-                  color: context.palette.textMuted,
-                ),
-              ),
-              if (error case final message?) ...[
-                const SizedBox(height: AppSpacing.lg),
-                FormErrorText(message),
-              ],
-              const SizedBox(height: AppSpacing.xxl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  ActionButton(
-                    label: l.feedbackSend,
-                    onPressed: busy ? null : _send,
-                    color: ActionButtonColor.secondary,
-                  ),
-                ],
-              ),
-            ],
+        SegmentedField<FeedbackKind>(
+          options: [
+            SegmentedOption(
+              value: FeedbackKind.problem,
+              label: l.feedbackProblem,
+              icon: Icons.bug_report_outlined,
+            ),
+            SegmentedOption(
+              value: FeedbackKind.idea,
+              label: l.feedbackIdea,
+              icon: Icons.lightbulb_outline,
+            ),
+          ],
+          value: _kind,
+          onChanged: (k) => setState(() => _kind = k),
+        ),
+        CheckedField(
+          problem: blankProblem(l, _message.text),
+          builder: (errorText) => AppTextField(
+            errorText: errorText,
+            onChanged: (_) => changed(),
+            label: requiredLabel(
+              _kind == FeedbackKind.problem
+                  ? l.feedbackProblemLabel
+                  : l.feedbackIdeaLabel,
+            ),
+            controller: _message,
+            keyboardType: TextInputType.multiline,
+            minLines: 4,
+            maxLines: 8,
           ),
         ),
-      ),
+        CheckedField(
+          problem: blankProblem(l, _name.text),
+          builder: (errorText) => AppTextField(
+            errorText: errorText,
+            onChanged: (_) => changed(),
+            label: requiredLabel(l.feedbackYourName),
+            controller: _name,
+            keyboardType: TextInputType.name,
+          ),
+        ),
+        CheckedField(
+          // The only optional address.
+          problem: _email.text.trim().isEmpty
+              ? null
+              : emailProblem(l, _email.text),
+          builder: (errorText) => AppTextField(
+            errorText: errorText,
+            onChanged: (_) => changed(),
+            label: l.feedbackYourEmail,
+            hint: l.feedbackEmailHint,
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+          ),
+        ),
+        if (widget.screenshot case final shot?) ...[_screenshotRow(l, shot)],
+        HyphenatedText(
+          l.feedbackDetailsIncluded,
+          style: AppTypography.caption.copyWith(
+            color: context.palette.textMuted,
+          ),
+        ),
+        if (error case final message?) ...[FormErrorText(message)],
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            ActionButton(
+              label: l.feedbackSend,
+              onPressed: busy ? null : _send,
+              color: ActionButtonColor.secondary,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
