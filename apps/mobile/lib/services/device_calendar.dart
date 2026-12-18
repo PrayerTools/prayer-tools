@@ -54,7 +54,9 @@ Future<bool> addToCalendar(
 }) async {
   final start = at ?? nextOccurrence(t, DateTime.now());
   if (start == null) return false;
-  final end = start.add(Duration(minutes: t.durationMin ?? 15));
+  final end = start.add(
+    Duration(minutes: t.durationMin ?? defaultPrayerMinutes),
+  );
   try {
     return await _channel.invokeMethod<bool>('newEvent', {
           'title': title,

@@ -102,7 +102,10 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
 
   /// How long each prayer covers, for showing the slots it fills.
   int get _minutes =>
-      _duration ?? _campaign.defaultDuration ?? _coverage?.slotMinutes ?? 15;
+      _duration ??
+      _campaign.defaultDuration ??
+      _coverage?.slotMinutes ??
+      defaultPrayerMinutes;
 
   @override
   void initState() {

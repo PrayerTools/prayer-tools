@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../models/prayer_time.dart';
 import '../../services/reminders_notifications.dart';
 import '../../strings/app_strings.dart';
 import '../../theme/app_palette.dart';
@@ -40,7 +41,6 @@ class PrayerTimer extends StatefulWidget {
   /// The lengths the campaign offers; the website's own list when none.
   final List<int> lengths;
 
-  static const int defaultMinutes = 15;
   static const List<int> fallbackLengths = [5, 10, 15, 20, 30, 45, 60];
 
   @override
@@ -61,7 +61,7 @@ class _PrayerTimerState extends State<PrayerTimer> {
   String get _lengthKey => 'prayer_timer_length:${widget.siteSlug}';
   String get _soundKey => 'prayer_timer_sound:${widget.siteSlug}';
 
-  int get _length => _picked ?? widget.minutes ?? PrayerTimer.defaultMinutes;
+  int get _length => _picked ?? widget.minutes ?? defaultPrayerMinutes;
   Duration get _total => Duration(minutes: _length);
   bool get _running => _endsAt != null;
   bool get _done => _remaining == Duration.zero;

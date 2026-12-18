@@ -210,6 +210,10 @@ class PrayerTime {
   );
 }
 
+/// How long a prayer lasts, in minutes, when neither the person nor the
+/// campaign set a length.
+const int defaultPrayerMinutes = 15;
+
 /// The server's weekday (0 = Sunday … 6 = Saturday) as a Dart weekday
 /// (Monday = 1 … Sunday = 7).
 int dartWeekdayOf(int serverDay) =>
