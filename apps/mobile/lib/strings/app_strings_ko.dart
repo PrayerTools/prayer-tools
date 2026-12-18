@@ -1156,6 +1156,9 @@ class AppStringsKo extends AppStrings {
   }
 
   @override
+  String get reportReason => '신고하는 이유가 무엇인가요?';
+
+  @override
   String get reportNotPrayer => '실제 기도 캠페인이 아님';
 
   @override

@@ -421,5 +421,6 @@
   "signedUpTitle": "Bindu nga",
   "signedUpThanks": "Jërëjëf ci li nga ñaanandoo ak nun!",
   "calendarFromPrayerTimes": "Ngir yokk bis ci sa arminaat, ubbil ko ci “{screen}”.",
-  "groupCountRange": "Bindal ab limu ci diggante {min} ak {max}."
+  "groupCountRange": "Bindal ab limu ci diggante {min} ak {max}.",
+  "reportReason": "Lu tax nga koy yëgle?"
 }

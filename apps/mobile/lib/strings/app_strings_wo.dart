@@ -1177,6 +1177,9 @@ class AppStringsWo extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Lu tax nga koy yëgle?';
+
+  @override
   String get reportNotPrayer => 'Du ab kampaañu ñaan bu dëgg';
 
   @override

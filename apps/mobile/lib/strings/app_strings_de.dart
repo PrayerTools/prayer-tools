@@ -1192,6 +1192,9 @@ class AppStringsDe extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Warum meldest du sie?';
+
+  @override
   String get reportNotPrayer => 'Keine echte Gebetskampagne';
 
   @override

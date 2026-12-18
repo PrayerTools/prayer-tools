@@ -421,5 +421,6 @@
   "signedUpTitle": "Bạn đã đăng ký thành công",
   "signedUpThanks": "Cảm ơn bạn đã cùng chúng tôi cầu nguyện!",
   "calendarFromPrayerTimes": "Để thêm một ngày vào lịch, hãy mở ngày đó trong “{screen}”.",
-  "groupCountRange": "Nhập một số từ {min} đến {max}."
+  "groupCountRange": "Nhập một số từ {min} đến {max}.",
+  "reportReason": "Vì sao bạn báo cáo?"
 }

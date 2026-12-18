@@ -421,5 +421,6 @@
   "signedUpTitle": "Du bist angemeldet",
   "signedUpThanks": "Danke, dass du mit uns betest!",
   "calendarFromPrayerTimes": "Um einen Termin zu deinem Kalender hinzuzufügen, öffne ihn unter „{screen}“.",
-  "groupCountRange": "Gib eine Zahl von {min} bis {max} ein."
+  "groupCountRange": "Gib eine Zahl von {min} bis {max} ein.",
+  "reportReason": "Warum meldest du sie?"
 }

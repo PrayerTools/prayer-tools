@@ -421,5 +421,6 @@
   "signedUpTitle": "تم تسجيلك",
   "signedUpThanks": "شكرًا لانضمامك إلينا في الصلاة!",
   "calendarFromPrayerTimes": "لإضافة تاريخ إلى تقويمك، افتحه من «{screen}».",
-  "groupCountRange": "أدخل رقمًا من {min} إلى {max}."
+  "groupCountRange": "أدخل رقمًا من {min} إلى {max}.",
+  "reportReason": "لماذا تبلّغ عنها؟"
 }

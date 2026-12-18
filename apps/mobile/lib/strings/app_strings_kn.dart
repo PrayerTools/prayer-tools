@@ -1188,6 +1188,9 @@ class AppStringsKn extends AppStrings {
   }
 
   @override
+  String get reportReason => 'ನೀವು ಇದನ್ನು ಏಕೆ ವರದಿ ಮಾಡುತ್ತಿದ್ದೀರಿ?';
+
+  @override
   String get reportNotPrayer => 'ಇದು ನಿಜವಾದ ಪ್ರಾರ್ಥನಾ ಅಭಿಯಾನವಲ್ಲ';
 
   @override

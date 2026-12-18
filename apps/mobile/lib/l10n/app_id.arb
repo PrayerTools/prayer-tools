@@ -421,5 +421,6 @@
   "signedUpTitle": "Anda sudah terdaftar",
   "signedUpThanks": "Terima kasih telah bergabung bersama kami dalam doa!",
   "calendarFromPrayerTimes": "Untuk menambahkan tanggal ke kalender Anda, buka di “{screen}”.",
-  "groupCountRange": "Masukkan angka dari {min} sampai {max}."
+  "groupCountRange": "Masukkan angka dari {min} sampai {max}.",
+  "reportReason": "Mengapa Anda melaporkannya?"
 }

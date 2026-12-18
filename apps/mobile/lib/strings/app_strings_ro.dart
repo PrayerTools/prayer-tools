@@ -1198,6 +1198,9 @@ class AppStringsRo extends AppStrings {
   }
 
   @override
+  String get reportReason => 'De ce o raportezi?';
+
+  @override
   String get reportNotPrayer => 'Nu este o campanie de rugăciune reală';
 
   @override

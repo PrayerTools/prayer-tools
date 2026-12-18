@@ -1199,6 +1199,9 @@ class AppStringsUk extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Чому ви скаржитеся?';
+
+  @override
   String get reportNotPrayer => 'Це не справжня молитовна кампанія';
 
   @override

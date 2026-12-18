@@ -421,5 +421,6 @@
   "signedUpTitle": "신청이 완료되었습니다",
   "signedUpThanks": "함께 기도해 주셔서 감사합니다!",
   "calendarFromPrayerTimes": "날짜를 캘린더에 추가하려면 ‘{screen}’에서 여세요.",
-  "groupCountRange": "{min}에서 {max} 사이의 숫자를 입력하세요."
+  "groupCountRange": "{min}에서 {max} 사이의 숫자를 입력하세요.",
+  "reportReason": "신고하는 이유가 무엇인가요?"
 }

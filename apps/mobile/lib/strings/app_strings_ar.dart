@@ -1203,6 +1203,9 @@ class AppStringsAr extends AppStrings {
   }
 
   @override
+  String get reportReason => 'لماذا تبلّغ عنها؟';
+
+  @override
   String get reportNotPrayer => 'ليست حملة صلاة حقيقية';
 
   @override

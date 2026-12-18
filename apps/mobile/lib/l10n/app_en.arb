@@ -916,6 +916,10 @@
       }
     }
   },
+  "reportReason": "Why are you reporting it?",
+  "@reportReason": {
+    "description": "Heading above the reasons to choose from when reporting a campaign."
+  },
   "reportNotPrayer": "Not a real prayer campaign",
   "reportHarmful": "Offensive or harmful content",
   "reportSpam": "Spam or scam",

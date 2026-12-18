@@ -421,5 +421,6 @@
   "signedUpTitle": "ลงทะเบียนเรียบร้อยแล้ว",
   "signedUpThanks": "ขอบคุณที่ร่วมอธิษฐานกับเรา!",
   "calendarFromPrayerTimes": "หากต้องการเพิ่มวันที่ลงในปฏิทิน ให้เปิดวันที่นั้นใน “{screen}”",
-  "groupCountRange": "กรอกตัวเลขตั้งแต่ {min} ถึง {max}"
+  "groupCountRange": "กรอกตัวเลขตั้งแต่ {min} ถึง {max}",
+  "reportReason": "ทำไมคุณจึงรายงาน"
 }

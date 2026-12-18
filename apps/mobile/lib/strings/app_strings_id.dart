@@ -1184,6 +1184,9 @@ class AppStringsId extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Mengapa Anda melaporkannya?';
+
+  @override
   String get reportNotPrayer => 'Bukan kampanye doa yang sebenarnya';
 
   @override

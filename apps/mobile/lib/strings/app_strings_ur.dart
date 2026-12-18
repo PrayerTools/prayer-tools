@@ -1184,6 +1184,9 @@ class AppStringsUr extends AppStrings {
   }
 
   @override
+  String get reportReason => 'آپ اس کی رپورٹ کیوں کر رہے ہیں؟';
+
+  @override
   String get reportNotPrayer => 'یہ حقیقی دعائیہ مہم نہیں ہے';
 
   @override

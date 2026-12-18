@@ -421,5 +421,6 @@
   "signedUpTitle": "報名成功！",
   "signedUpThanks": "感謝您和我們一起禱告！",
   "calendarFromPrayerTimes": "若要將日期加入行事曆，請在「{screen}」中開啟。",
-  "groupCountRange": "請輸入 {min} 到 {max} 之間的數字。"
+  "groupCountRange": "請輸入 {min} 到 {max} 之間的數字。",
+  "reportReason": "你為什麼檢舉它？"
 }

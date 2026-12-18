@@ -421,5 +421,6 @@
   "signedUpTitle": "Ви записалися",
   "signedUpThanks": "Дякуємо, що приєдналися до молитви!",
   "calendarFromPrayerTimes": "Щоб додати дату в календар, відкрийте її в розділі «{screen}».",
-  "groupCountRange": "Введіть число від {min} до {max}."
+  "groupCountRange": "Введіть число від {min} до {max}.",
+  "reportReason": "Чому ви скаржитеся?"
 }

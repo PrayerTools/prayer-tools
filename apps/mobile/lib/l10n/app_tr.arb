@@ -421,5 +421,6 @@
   "signedUpTitle": "Kaydoldunuz",
   "signedUpThanks": "Bizimle birlikte dua etmeye katıldığınız için teşekkür ederiz!",
   "calendarFromPrayerTimes": "Bir tarihi takviminize eklemek için onu “{screen}” bölümünde açın.",
-  "groupCountRange": "{min} ile {max} arasında bir sayı girin."
+  "groupCountRange": "{min} ile {max} arasında bir sayı girin.",
+  "reportReason": "Neden bildiriyorsunuz?"
 }

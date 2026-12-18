@@ -1198,6 +1198,9 @@ class AppStringsRu extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Почему вы жалуетесь?';
+
+  @override
   String get reportNotPrayer => 'Это не настоящая молитвенная кампания';
 
   @override

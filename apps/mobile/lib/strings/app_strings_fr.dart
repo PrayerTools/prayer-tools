@@ -1192,6 +1192,9 @@ class AppStringsFr extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Pourquoi la signalez-vous ?';
+
+  @override
   String get reportNotPrayer => 'Pas une vraie campagne de prière';
 
   @override

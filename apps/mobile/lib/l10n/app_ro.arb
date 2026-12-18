@@ -421,5 +421,6 @@
   "signedUpTitle": "V-ați înscris",
   "signedUpThanks": "Vă mulțumim că ni vă alăturați în rugăciune!",
   "calendarFromPrayerTimes": "Pentru a adăuga o dată în calendar, deschideți-o în „{screen}”.",
-  "groupCountRange": "Introdu un număr de la {min} la {max}."
+  "groupCountRange": "Introdu un număr de la {min} la {max}.",
+  "reportReason": "De ce o raportezi?"
 }

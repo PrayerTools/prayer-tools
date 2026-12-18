@@ -1176,6 +1176,9 @@ class AppStringsTh extends AppStrings {
   }
 
   @override
+  String get reportReason => 'ทำไมคุณจึงรายงาน';
+
+  @override
   String get reportNotPrayer => 'ไม่ใช่แคมเปญอธิษฐานจริง';
 
   @override

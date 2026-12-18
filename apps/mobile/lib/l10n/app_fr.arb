@@ -421,5 +421,6 @@
   "signedUpTitle": "Vous êtes inscrit",
   "signedUpThanks": "Merci de vous joindre à nous dans la prière !",
   "calendarFromPrayerTimes": "Pour ajouter une date à votre calendrier, ouvrez-la dans « {screen} ».",
-  "groupCountRange": "Saisissez un nombre entre {min} et {max}."
+  "groupCountRange": "Saisissez un nombre entre {min} et {max}.",
+  "reportReason": "Pourquoi la signalez-vous ?"
 }

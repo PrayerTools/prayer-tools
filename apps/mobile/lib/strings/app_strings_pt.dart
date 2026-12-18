@@ -1185,6 +1185,9 @@ class AppStringsPt extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Por que você está denunciando?';
+
+  @override
   String get reportNotPrayer => 'Não é uma campanha de oração real';
 
   @override

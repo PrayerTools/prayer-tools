@@ -1186,6 +1186,9 @@ class AppStringsVi extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Vì sao bạn báo cáo?';
+
+  @override
   String get reportNotPrayer => 'Không phải chiến dịch cầu nguyện thật';
 
   @override

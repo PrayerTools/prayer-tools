@@ -421,5 +421,6 @@
   "signedUpTitle": "Sua inscrição foi feita",
   "signedUpThanks": "Obrigado por se juntar a nós em oração!",
   "calendarFromPrayerTimes": "Para adicionar uma data ao seu calendário, abra-a em “{screen}”.",
-  "groupCountRange": "Digite um número de {min} a {max}."
+  "groupCountRange": "Digite um número de {min} a {max}.",
+  "reportReason": "Por que você está denunciando?"
 }

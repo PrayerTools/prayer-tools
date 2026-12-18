@@ -1147,6 +1147,9 @@ class AppStringsZh extends AppStrings {
   }
 
   @override
+  String get reportReason => '你为什么举报它？';
+
+  @override
   String get reportNotPrayer => '不是真正的祷告活动';
 
   @override
@@ -2698,6 +2701,9 @@ class AppStringsZhHant extends AppStringsZh {
   String reportIntro(String name) {
     return '告訴 Prayer.Tools 團隊 $name 有什麼問題。他們會進行了解。';
   }
+
+  @override
+  String get reportReason => '你為什麼檢舉它？';
 
   @override
   String get reportNotPrayer => '不是真正的禱告活動';

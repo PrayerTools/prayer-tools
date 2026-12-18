@@ -421,5 +421,6 @@
   "signedUpTitle": "आपने साइन अप कर लिया है",
   "signedUpThanks": "प्रार्थना में हमारे साथ जुड़ने के लिए धन्यवाद!",
   "calendarFromPrayerTimes": "किसी तारीख को अपने कैलेंडर में जोड़ने के लिए, उसे “{screen}” में खोलें।",
-  "groupCountRange": "{min} से {max} तक की कोई संख्या दर्ज करें।"
+  "groupCountRange": "{min} से {max} तक की कोई संख्या दर्ज करें।",
+  "reportReason": "आप इसकी रिपोर्ट क्यों कर रहे हैं?"
 }

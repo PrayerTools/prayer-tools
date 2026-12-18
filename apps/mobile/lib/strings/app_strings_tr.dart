@@ -1185,6 +1185,9 @@ class AppStringsTr extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Neden bildiriyorsunuz?';
+
+  @override
   String get reportNotPrayer => 'Gerçek bir dua kampanyası değil';
 
   @override

@@ -140,6 +140,10 @@ class _ReportSheetState extends State<_ReportSheet>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                HyphenatedText(
+                  requiredLabel(l.reportReason),
+                  style: AppTypography.titleMedium,
+                ),
                 if (errorText != null) FieldErrorText(errorText),
                 for (final r in ReportReason.values)
                   RadioListTile<ReportReason>(

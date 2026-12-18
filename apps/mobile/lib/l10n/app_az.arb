@@ -421,5 +421,6 @@
   "signedUpTitle": "Qeydiyyatdan keçdiniz",
   "signedUpThanks": "Duada bizə qoşulduğunuz üçün təşəkkür edirik!",
   "calendarFromPrayerTimes": "Tarixi təqviminizə əlavə etmək üçün onu “{screen}” bölməsində açın.",
-  "groupCountRange": "{min} ilə {max} arasında bir rəqəm daxil edin."
+  "groupCountRange": "{min} ilə {max} arasında bir rəqəm daxil edin.",
+  "reportReason": "Niyə şikayət edirsiniz?"
 }

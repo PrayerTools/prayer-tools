@@ -1187,6 +1187,9 @@ class AppStringsTe extends AppStrings {
   }
 
   @override
+  String get reportReason => 'మీరు దీన్ని ఎందుకు నివేదిస్తున్నారు?';
+
+  @override
   String get reportNotPrayer => 'ఇది నిజమైన ప్రార్థనా క్యాంపెయిన్ కాదు';
 
   @override

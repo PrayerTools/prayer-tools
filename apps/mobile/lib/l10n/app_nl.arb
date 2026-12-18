@@ -421,5 +421,6 @@
   "signedUpTitle": "U bent aangemeld",
   "signedUpThanks": "Bedankt dat u met ons meebidt!",
   "calendarFromPrayerTimes": "Open een datum in ‘{screen}’ om die aan uw agenda toe te voegen.",
-  "groupCountRange": "Vul een getal in van {min} tot {max}."
+  "groupCountRange": "Vul een getal in van {min} tot {max}.",
+  "reportReason": "Waarom meld je deze?"
 }

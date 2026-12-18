@@ -421,5 +421,6 @@
   "signedUpTitle": "آپ کا سائن اپ ہو گیا ہے",
   "signedUpThanks": "دعا میں ہمارے ساتھ شامل ہونے کا شکریہ!",
   "calendarFromPrayerTimes": "کسی تاریخ کو اپنے کیلنڈر میں شامل کرنے کے لیے اسے ”{screen}“ میں کھولیں۔",
-  "groupCountRange": "{min} سے {max} تک کوئی عدد درج کریں۔"
+  "groupCountRange": "{min} سے {max} تک کوئی عدد درج کریں۔",
+  "reportReason": "آپ اس کی رپورٹ کیوں کر رہے ہیں؟"
 }

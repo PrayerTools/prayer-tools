@@ -1933,6 +1933,12 @@ abstract class AppStrings {
   /// **'Tell the Prayer.Tools team what\'s wrong with {name}. They will look into it.'**
   String reportIntro(String name);
 
+  /// Heading above the reasons to choose from when reporting a campaign.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting it?'**
+  String get reportReason;
+
   /// No description provided for @reportNotPrayer.
   ///
   /// In en, this message translates to:

@@ -1188,6 +1188,9 @@ class AppStringsAz extends AppStrings {
   }
 
   @override
+  String get reportReason => 'Niyə şikayət edirsiniz?';
+
+  @override
   String get reportNotPrayer => 'Həqiqi dua kampaniyası deyil';
 
   @override
