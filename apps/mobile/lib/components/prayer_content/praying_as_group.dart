@@ -84,14 +84,11 @@ class _PrayingAsGroupState extends State<PrayingAsGroup> {
     return Column(
       spacing: AppSpacing.sm,
       children: [
-        TextButton.icon(
+        ActionButton.iconLabel(
           onPressed: () => setState(() => _open = !_open),
-          icon: Icon(Icons.groups_outlined, color: muted),
-          label: Text(
-            l.groupQuestion,
-            textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(color: muted),
-          ),
+          icon: const Icon(Icons.groups_outlined),
+          label: l.groupQuestion,
+          color: ActionButtonColor.secondary,
         ),
         if (_open) ...[
           Text(
