@@ -40,6 +40,23 @@ void main() {
     );
   });
 
+  test(
+    'a monthly prayer time repeats on the first of every weekday it lists',
+    () {
+      expect(
+        recurrenceRuleOf(_time(frequency: 'monthly', days: [1, 3])),
+        'FREQ=MONTHLY;BYDAY=1MO,1WE',
+      );
+    },
+  );
+
+  test('a prayer time with no day to fall on doesn\'t repeat', () {
+    expect(recurrenceRuleOf(_time(frequency: 'weekly')), isNull);
+    expect(recurrenceRuleOf(_time(frequency: 'monthly')), isNull);
+    expect(recurrenceRuleOf(_time(frequency: null)), isNull);
+    expect(recurrenceRuleOf(_time(frequency: 'yearly')), isNull);
+  });
+
   test('it ends with the prayer time\'s last moment', () {
     expect(
       recurrenceRuleOf(_time(endsOn: '2026-12-31')),

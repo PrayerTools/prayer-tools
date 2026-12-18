@@ -9,18 +9,27 @@ import 'reminder_schedule.dart';
 const _channel = MethodChannel('tools.prayer.app/calendar');
 
 /// The iCalendar rule [t] repeats by, or null for one that doesn't (chosen
-/// dates). It ends with the prayer time, when that has an end.
+/// dates) or has no day to fall on. Its days are the ones reminders use
+/// (`_fallsOn` in reminder_schedule.dart): a monthly prayer time without a
+/// day of the month falls on the first of each weekday it lists. It ends with
+/// the prayer time, when that has an end.
 String? recurrenceRuleOf(PrayerTime t) {
   if (t.kind == 'dates') return null;
-  const days = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const names = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+  final byDay = [
+    for (final w in t.daysOfWeek.map(dartWeekdayOf).toSet())
+      if (w >= DateTime.monday && w <= DateTime.sunday) names[w - 1],
+  ];
   final rule = switch (t.frequency) {
-    'weekly' =>
-      'FREQ=WEEKLY;BYDAY=${t.daysOfWeek.map((d) => days[d]).join(',')}',
+    'daily' => 'FREQ=DAILY',
+    'weekly' when byDay.isNotEmpty => 'FREQ=WEEKLY;BYDAY=${byDay.join(',')}',
     'monthly' when t.dayOfMonth != null =>
       'FREQ=MONTHLY;BYMONTHDAY=${t.dayOfMonth}',
-    'monthly' => 'FREQ=MONTHLY;BYDAY=1${days[t.daysOfWeek.first]}',
-    _ => 'FREQ=DAILY',
+    'monthly' when byDay.isNotEmpty =>
+      'FREQ=MONTHLY;BYDAY=${byDay.map((d) => '1$d').join(',')}',
+    _ => null,
   };
+  if (rule == null) return null;
   final last = lastOccurrence(t);
   if (last == null) return rule;
   final until = last.toUtc().toIso8601String().replaceAll(
