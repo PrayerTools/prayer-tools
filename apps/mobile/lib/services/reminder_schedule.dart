@@ -1,6 +1,7 @@
 import 'package:timezone/timezone.dart' as tz;
 
 import '../models/prayer_time.dart';
+import 'campaign_days.dart';
 
 /// The most notifications iOS keeps waiting for one app; past it, the
 /// soonest 64 are kept and the rest silently dropped. Android allows more,
@@ -65,7 +66,7 @@ Iterable<DateTime> _occurrences(
     // Noon, so adding days never lands on the wrong date across a clock
     // change.
     final day = tz.TZDateTime(zone, start.year, start.month, start.day + i, 12);
-    final date = _isoDate(day);
+    final date = isoDate(day);
     if (t.startsOn case final s? when date.compareTo(s) < 0) continue;
     if (t.endsOn case final e? when date.compareTo(e) > 0) return;
     if (!_fallsOn(t, day)) continue;
@@ -103,7 +104,7 @@ DateTime? lastOccurrence(PrayerTime t) {
   // Back from the end date: five weeks hold every monthly pattern.
   for (var i = 0; i < 37; i++) {
     final day = tz.TZDateTime(zone, end.year, end.month, end.day - i, 12);
-    if (t.startsOn case final s? when _isoDate(day).compareTo(s) < 0) {
+    if (t.startsOn case final s? when isoDate(day).compareTo(s) < 0) {
       return null;
     }
     if (!_fallsOn(t, day)) continue;
@@ -146,8 +147,3 @@ bool _fallsOn(PrayerTime t, DateTime day) => switch (t.frequency) {
   },
   _ => false,
 };
-
-String _isoDate(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-'
-    '${d.month.toString().padLeft(2, '0')}-'
-    '${d.day.toString().padLeft(2, '0')}';
