@@ -91,8 +91,10 @@ class ActionButton extends StatelessWidget {
         return FilledButton.styleFrom(
           backgroundColor: context.palette.white,
           foregroundColor: context.palette.primary,
+          // In the brand colour, so the button keeps its edge on the white
+          // cards and sheets it usually sits on.
           side: isOutlined
-              ? BorderSide(color: context.palette.onPrimary, width: borderWidth)
+              ? BorderSide(color: context.palette.primary, width: borderWidth)
               : null,
         );
     }
