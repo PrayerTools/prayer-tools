@@ -28,7 +28,6 @@ const reminder: ReminderDetails = {
   prayUrl: 'https://beirut.prayer.tools/pray/3#p=x',
   manageUrl: 'https://beirut.prayer.tools/m/x',
   unsubscribeUrl: 'https://beirut.prayer.tools/u/x',
-  leaveUrl: 'https://beirut.prayer.tools/l/x',
   emailText: null
 }
 

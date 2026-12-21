@@ -152,6 +152,9 @@ async function deleteData() {
             </template>
           </CommitmentList>
         </SectionCard>
+        <p class="px-1 text-sm text-stone-600">
+          {{ t('manage.all_campaigns') }} <a :href="site.myUrl" class="font-medium underline underline-offset-4">{{ t('footer.my') }}</a>
+        </p>
       </section>
 
       <aside class="space-y-6">
@@ -195,10 +198,6 @@ async function deleteData() {
             <UButton variant="ghost" color="error" icon="i-lucide-trash-2" class="-ms-2.5" :label="t('manage.delete')" @click="confirmDelete = true" />
           </div>
         </SectionCard>
-
-        <p class="px-1 text-sm text-stone-600">
-          {{ t('manage.all_campaigns') }} <a :href="site.myUrl" class="font-medium underline underline-offset-4">{{ t('footer.my') }}</a>
-        </p>
       </aside>
 
       <UModal v-model:open="leaveOpen" :title="t('manage.leave_confirm_title', { campaign: leaving?.name ?? '' })" :description="t('manage.leave_confirm_body', { campaign: leaving?.name ?? '', site: site.name })">

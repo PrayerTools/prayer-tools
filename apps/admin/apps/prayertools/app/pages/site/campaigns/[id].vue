@@ -322,7 +322,7 @@ async function remove() {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex gap-2">
             <UButton
-              v-if="data.campaign.commitments === 0"
+              v-if="!data.campaign.joined"
               color="error"
               variant="ghost"
               icon="i-lucide-trash-2"

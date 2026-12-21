@@ -589,7 +589,8 @@
       "delete": {
         "tags": ["Subscriptions"],
         "operationId": "deleteCommitment",
-        "summary": "Remove a commitment",
+        "summary": "Stop a commitment",
+        "description": "Ends the commitment today and stops its reminders. It is no longer listed, and the prayers already counted stay counted.",
         "security": [{ "device": [] }],
         "parameters": [
           { "$ref": "#/components/parameters/Slug" },

@@ -47,6 +47,7 @@ export async function statsFor(tx: Tx, c: CampaignRow, defaultMinutes: number): 
       .select(eb => eb.fn.countAll<string>().as('n'))
       .where('cm.campaign_id', '=', c.id)
       .where('cm.paused', '=', false)
+      .where('cm.left_at', 'is', null)
       .where('s.status', 'in', ['active', 'completed'])
       .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
       .executeTakeFirst()

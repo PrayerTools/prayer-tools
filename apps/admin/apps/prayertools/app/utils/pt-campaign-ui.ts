@@ -73,7 +73,10 @@ export interface PtCampaign extends SetupState {
   cta: { url?: string, label?: TranslatableText, mode?: 'none' } | null
   landing: CampaignLanding | null
   email_text: CampaignEmailText | null
+  // Prayer times still running.
   commitments: number
+  // Anyone has had a prayer time in it, so it can be ended but not deleted.
+  joined: boolean
   // People with a confirmed "notify me" request on this campaign, not yet told.
   waiting: number
   progress: PtGoalProgress
