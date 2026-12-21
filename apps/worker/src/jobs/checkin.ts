@@ -1,9 +1,8 @@
 // Records a check-in (token stored hashed) and sends it in one org transaction, so a failed send leaves no row.
-// Web sign-ups get an email. App users get a push, and the email too once signed in, unless their web
-// subscription on the site gets one.
+// By email when the subscription's email is on and confirmed, and by push when the app has synced it
+// and a phone takes notifications: both when both.
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
-import { sql } from 'kysely'
-import { appReachedByEmail } from '@prayertools/shared/campaign-end'
+import { emailsOn, pushIdsOf } from '@prayertools/shared/reach'
 import { emailT } from '@prayertools/shared/i18n/email'
 import { isSuppressed } from '@prayertools/shared/email/suppression'
 import { logEmails } from '@prayertools/shared/email/log'
@@ -48,18 +47,14 @@ export async function checkinEmailJob(ctx: JobContext, payload: Record<string, u
 
   return await withOrg(ctx.app, orgId, async (tx) => {
     const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', subscriptionId).executeTakeFirst()
-    if (!sub || sub.anonymized_at || (sub.delivery === 'email' && !sub.verified_at)) return { skipped: 'not_eligible' }
+    if (!sub || sub.anonymized_at) return { skipped: 'not_eligible' }
     // Automatic check-ins go only to active people; a manual one may reach
     // an inactive person, never an unsubscribed one.
     if (kind === 'manual' ? sub.status === 'unsubscribed' : sub.status !== 'active') return { skipped: 'status' }
-    const app = sub.delivery === 'app'
-    const byEmail = !app || !!(await tx.selectFrom('pt_subscription as s').select('s.id').where('s.id', '=', sub.id).where(appReachedByEmail(sql.ref('s'))).executeTakeFirst())
-    const address = byEmail ? await mailAddressOf(tx, sub) : null
+    const address = emailsOn(sub) ? await mailAddressOf(tx, sub) : null
     const email = address && !(await isSuppressed(tx, address, orgId)) ? address : null
-    const pushIds = app && ctx.push && sub.user_id
-      ? (await tx.selectFrom('pt_user_device').select('push_id').where('user_id', '=', sub.user_id).where('push_id', 'is not', null).execute()).map(d => d.push_id!)
-      : []
-    if (!email && !pushIds.length) return { skipped: address ? 'suppressed' : 'no_email' }
+    const pushIds = ctx.push ? await pushIdsOf(tx, sub) : []
+    if (!email && !pushIds.length) return { skipped: address ? 'suppressed' : 'unreachable' }
     const site = await siteRow(tx)
     if (!site) return { skipped: 'no_site' }
 

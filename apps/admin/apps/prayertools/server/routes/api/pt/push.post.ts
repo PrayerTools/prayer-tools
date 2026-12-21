@@ -8,7 +8,7 @@ export default definePtHandler('pt.email.send', async (event, tx, ctx) => {
   const heading = parseText(b.heading)
   const body = parseText(b.body)
   if (!heading || !body || !textIn(heading, site.default_language).trim() || !textIn(body, site.default_language).trim()) ptBadRequest('Write a title and a message.')
-  const count = await tx.selectFrom('pt_subscription').select(eb => eb.fn.countAll<string>().as('n')).where('delivery', '=', 'app').where('status', '=', 'active').where('anonymized_at', 'is', null).executeTakeFirst()
+  const count = await tx.selectFrom('pt_subscription').select(eb => eb.fn.countAll<string>().as('n')).where('app_synced_at', 'is not', null).where('status', '=', 'active').where('anonymized_at', 'is', null).executeTakeFirst()
   await enqueue(ptTx(tx), 'push_announcement', { orgId: ctx.orgId, heading, body }, { orgId: ctx.orgId })
   return { recipients: Number(count?.n ?? 0) }
 })

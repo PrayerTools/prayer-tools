@@ -44,7 +44,7 @@ export async function claimDue(ctx: WorkerContext, now: Date, limit: number): Pr
         AND c.next_reminder_utc <= ${now}::timestamptz
         AND NOT c.paused
         AND (c.claimed_at IS NULL OR c.claimed_at < ${now}::timestamptz - make_interval(mins => ${CLAIM_LEASE_MINUTES}))
-        AND s.status = 'active' AND s.delivery = 'email' AND s.verified_at IS NOT NULL
+        AND s.status = 'active' AND s.email AND s.verified_at IS NOT NULL
       ORDER BY c.next_reminder_utc
       LIMIT ${limit}
       FOR UPDATE OF c SKIP LOCKED
@@ -57,7 +57,7 @@ export async function claimDue(ctx: WorkerContext, now: Date, limit: number): Pr
 }
 
 // Due commitments whose subscription can no longer get reminders (inactive,
-// unsubscribed, app delivery) stop being due. Found across sites, cleared
+// unsubscribed, email off) stop being due. Found across sites, cleared
 // inside each org.
 export async function clearIneligible(ctx: WorkerContext, now: Date, log: Logger): Promise<number> {
   const res = await sql<{ id: string, org_id: string }>`
@@ -65,7 +65,7 @@ export async function clearIneligible(ctx: WorkerContext, now: Date, log: Logger
     FROM pt_commitment c
     JOIN pt_subscription s ON s.id = c.subscription_id
     WHERE c.next_reminder_utc IS NOT NULL AND c.next_reminder_utc <= ${now}::timestamptz AND NOT c.paused
-      AND NOT (s.status = 'active' AND s.delivery = 'email' AND s.verified_at IS NOT NULL)
+      AND NOT (s.status = 'active' AND s.email AND s.verified_at IS NOT NULL)
     LIMIT 1000
   `.execute(ctx.admin)
   let n = 0
@@ -91,7 +91,7 @@ export async function oldestDueAgeMs(ctx: WorkerContext, now: Date): Promise<num
     JOIN pt_subscription s ON s.id = c.subscription_id
     WHERE c.next_reminder_utc IS NOT NULL AND c.next_reminder_utc <= ${now}::timestamptz AND NOT c.paused
       AND c.next_reminder_utc > ${now}::timestamptz - make_interval(secs => ${MAX_LATE_MS / 1000})
-      AND s.status = 'active' AND s.delivery = 'email' AND s.verified_at IS NOT NULL
+      AND s.status = 'active' AND s.email AND s.verified_at IS NOT NULL
   `.execute(ctx.admin)
   const oldest = res.rows[0]?.oldest
   return oldest ? Math.max(0, now.getTime() - new Date(oldest).getTime()) : 0
@@ -138,7 +138,7 @@ async function prepare(tx: Tx, claimed: Claimed, now: Date, mailCtx: Map<string,
   const site = await siteRow(tx)
   const org = await tx.selectFrom('orgs').select('suspended_at').where('id', '=', claimed.org_id).executeTakeFirst()
   const eligible = sub && campaign && site
-    && sub.status === 'active' && sub.delivery === 'email' && !!sub.verified_at && !sub.anonymized_at
+    && sub.status === 'active' && sub.email && !!sub.verified_at && !sub.anonymized_at
     && !campaign.ended_at && site.status !== 'archived'
   if (!eligible) {
     await advance(tx, c.id, occurrence, null)

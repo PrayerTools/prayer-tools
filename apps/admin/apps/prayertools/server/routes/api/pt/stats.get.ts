@@ -46,7 +46,7 @@ export default definePtHandler('pt.stats.read', async (event, tx) => {
     }
   }
   const anon = await tx.selectFrom('pt_subscription as s').select(eb => eb.fn.countAll<string>().as('n'))
-    .where('s.contact_id', 'is', null).where('s.delivery', '=', 'app').where('s.status', '=', 'active').where('s.anonymized_at', 'is', null)
+    .where('s.contact_id', 'is', null).where('s.app_synced_at', 'is not', null).where('s.status', '=', 'active').where('s.anonymized_at', 'is', null)
     .$if(!!campaign, qb => qb.where(eb => eb.exists(eb.selectFrom('pt_commitment as c').select('c.id').whereRef('c.subscription_id', '=', 's.id').where('c.campaign_id', '=', campaign!.id))))
     .executeTakeFirst()
   return {

@@ -24,7 +24,7 @@ function pushCtx() {
 }
 
 // A phone following an ongoing campaign, last active `quietDays` ago.
-async function phone(o: { quietDays?: number, email?: string, push?: boolean, cadence?: 'daily' | 'monthly', site?: { orgId: string, slug: string }, campaignId?: string, settings?: Record<string, unknown> } = {}) {
+async function phone(o: { quietDays?: number, email?: string, emailOn?: boolean, push?: boolean, cadence?: 'daily' | 'monthly', site?: { orgId: string, slug: string }, campaignId?: string, settings?: Record<string, unknown> } = {}) {
   const userId = await createAnonymousAccount(env.admin)
   env.users.push(userId)
   if (o.email) await env.admin.updateTable('users').set({ email: o.email, verified: true }).where('id', '=', userId).execute()
@@ -34,7 +34,7 @@ async function phone(o: { quietDays?: number, email?: string, push?: boolean, ca
   const campaignId = o.campaignId ?? await createCampaign(env, site.orgId, { startDate: addDays(today, -200), endMode: 'none', cadence: o.cadence })
   const since = new Date(Date.now() - (o.quietDays ?? 31) * DAY)
   const sub = await withOrg(env.admin, site.orgId, tx => tx.insertInto('pt_subscription').values({
-    user_id: userId, delivery: 'app', language: 'en', timezone: 'UTC', referral_code: uid(), created_at: since, last_activity_at: since, checkin_cycle_started_at: since
+    user_id: userId, email: !!o.emailOn, verified_at: o.emailOn ? since : null, app_synced_at: since, language: 'en', timezone: 'UTC', referral_code: uid(), created_at: since, last_activity_at: since, checkin_cycle_started_at: since
   }).returning('id').executeTakeFirstOrThrow())
   await addCommitment(env, site.orgId, sub.id, campaignId, { startsOn: addDays(today, -200) })
   return { ...site, userId, pushId, campaignId, subscriptionId: sub.id }
@@ -67,13 +67,32 @@ describe('"Are you still praying?" for app users', () => {
     expect(await status(p.orgId, p.subscriptionId)).toBe('inactive')
   })
 
-  it('emails and pushes a signed-in phone', async () => {
+  it('emails and pushes a signed-in phone with email on', async () => {
     const email = testEmail(env)
-    const p = await phone({ email })
+    const p = await phone({ email, emailOn: true })
     const { ctx, pushes } = pushCtx()
     await sweep(ctx)
     expect(mailsTo(ctx.mails, email)).toHaveLength(1)
     expect(pushes.filter(m => m.pushIds.includes(p.pushId))).toHaveLength(1)
+  })
+
+  it('only pushes a signed-in phone with email off', async () => {
+    const email = testEmail(env)
+    const p = await phone({ email })
+    const { ctx, pushes } = pushCtx()
+    await sweep(ctx)
+    expect(mailsTo(ctx.mails, email)).toHaveLength(0)
+    expect(pushes.filter(m => m.pushIds.includes(p.pushId))).toHaveLength(1)
+  })
+
+  it('does not push a phone with notifications turned off in the app', async () => {
+    const p = await phone({ quietDays: 31 })
+    await env.admin.updateTable('pt_user_device').set({ notifications: false }).where('user_id', '=', p.userId).execute()
+    const { ctx, pushes } = pushCtx()
+    await sweep(ctx)
+    await appInactivity(ctx, ctx.log)
+    expect(pushes.filter(m => m.pushIds.includes(p.pushId))).toHaveLength(0)
+    expect(await status(p.orgId, p.subscriptionId)).toBe('inactive')
   })
 
   it('keeps the plain 30-day rule for a phone nothing can reach, and for a site with check-ins off', async () => {
@@ -98,24 +117,25 @@ describe('"Are you still praying?" for app users', () => {
 })
 
 describe('the end-of-campaign thank-you for app users', () => {
-  it('emails a signed-in app user once, also when they signed up on the web too', async () => {
+  it('emails the people with email on and pushes the phones that synced', async () => {
     const site = await createSite(env)
     const campaignId = await createCampaign(env, site.orgId, { startDate: addDays(today, -200), endMode: 'none' })
-    const appOnly = testEmail(env)
-    const p = await phone({ email: appOnly, site, campaignId })
+    const emailOff = testEmail(env)
+    const emailOn = testEmail(env)
+    const off = await phone({ email: emailOff, site, campaignId })
+    const on = await phone({ email: emailOn, emailOn: true, site, campaignId })
     const anonymous = await phone({ site, campaignId })
-    const both = await createSubscriber(env, site.orgId, campaignId)
-    await addCommitment(env, site.orgId, both.subscriptionId, campaignId, { startsOn: addDays(today, -200) })
-    const account = await env.admin.selectFrom('users').select('id').where('email', '=', both.email).executeTakeFirstOrThrow()
-    const second = await withOrg(env.admin, site.orgId, tx => tx.insertInto('pt_subscription').values({ user_id: account.id, delivery: 'app', language: 'en', timezone: 'UTC', referral_code: uid() }).returning('id').executeTakeFirstOrThrow())
-    await addCommitment(env, site.orgId, second.id, campaignId, { startsOn: addDays(today, -200) })
+    const web = await createSubscriber(env, site.orgId, campaignId)
+    await addCommitment(env, site.orgId, web.subscriptionId, campaignId, { startsOn: addDays(today, -200) })
     await withOrg(env.app, site.orgId, tx => endCampaign(tx, campaignId))
     const { ctx, pushes } = pushCtx()
     await drainJobs(ctx, ctx.log)
-    expect(mailsTo(ctx.mails, appOnly)).toHaveLength(1)
-    expect(mailsTo(ctx.mails, both.email)).toHaveLength(1)
+    expect(mailsTo(ctx.mails, emailOff)).toHaveLength(0)
+    expect(mailsTo(ctx.mails, emailOn)).toHaveLength(1)
+    expect(mailsTo(ctx.mails, web.email)).toHaveLength(1)
     const pushed = pushes.flatMap(m => m.pushIds)
-    expect(pushed).toContain(p.pushId)
+    expect(pushed).toContain(off.pushId)
+    expect(pushed).toContain(on.pushId)
     expect(pushed).toContain(anonymous.pushId)
   })
 })

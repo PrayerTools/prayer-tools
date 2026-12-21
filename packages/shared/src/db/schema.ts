@@ -24,7 +24,6 @@ export type CampaignKind = 'side'
 export type SubscriptionStatus = 'active' | 'inactive' | 'completed' | 'unsubscribed'
 // Who set a subscription to unsubscribed.
 export type UnsubscribedBy = 'person' | 'staff'
-export type Delivery = 'email' | 'app'
 export type CommitmentKind = 'recurring' | 'dates'
 export type Frequency = 'daily' | 'weekly' | 'monthly'
 export type DomainStatus = 'pending' | 'active' | 'failing'
@@ -71,6 +70,8 @@ export interface PtUserDeviceTable {
   platform: string | null
   app_version: string | null
   push_id: string | null
+  // The phone's app-wide notifications switch: off, no pushes go to it.
+  notifications: Generated<boolean>
   timezone: string | null
   language: string | null
   created_at: Timestamp
@@ -549,7 +550,10 @@ export interface PtSubscriptionTable {
   contact_id: string | null
   user_id: string | null
   status: Generated<SubscriptionStatus>
-  delivery: Generated<Delivery>
+  // Whether the subscription's emails go out (once verified). Independent of the app.
+  email: Generated<boolean>
+  // When the app first pulled the subscription; null if it never has.
+  app_synced_at: NullableTimestamp
   language: string
   timezone: string
   verified_at: NullableTimestamp

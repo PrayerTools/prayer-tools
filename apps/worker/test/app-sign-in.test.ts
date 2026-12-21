@@ -24,7 +24,7 @@ async function joinSite(userId: string): Promise<{ orgId: string, subscriptionId
   const { orgId } = await createSite(env)
   const campaignId = await createCampaign(env, orgId, { endMode: 'none' })
   const sub = await withOrg(env.admin, orgId, tx => tx.insertInto('pt_subscription').values({
-    user_id: userId, delivery: 'app', language: 'en', timezone: 'UTC', referral_code: uid()
+    user_id: userId, email: false, app_synced_at: new Date(), language: 'en', timezone: 'UTC', referral_code: uid()
   }).returning('id').executeTakeFirstOrThrow())
   await addCommitment(env, orgId, sub.id, campaignId, { startsOn: '2026-01-01' })
   return { orgId, subscriptionId: sub.id }

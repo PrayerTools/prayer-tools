@@ -30,10 +30,10 @@ while (!stop) {
   const { rows: [r] } = await sql<Row>`
     SELECT
       (SELECT count(*)::int FROM pt_commitment c JOIN pt_subscription s ON s.id = c.subscription_id
-        WHERE c.next_reminder_utc <= now() AND NOT c.paused AND s.status = 'active' AND s.delivery = 'email' AND s.verified_at IS NOT NULL) AS due,
+        WHERE c.next_reminder_utc <= now() AND NOT c.paused AND s.status = 'active' AND s.email AND s.verified_at IS NOT NULL) AS due,
       (SELECT extract(epoch FROM now() - min(c.next_reminder_utc))::int FROM pt_commitment c JOIN pt_subscription s ON s.id = c.subscription_id
         WHERE c.next_reminder_utc <= now() AND c.next_reminder_utc > now() - interval '6 hours' AND NOT c.paused
-          AND s.status = 'active' AND s.delivery = 'email' AND s.verified_at IS NOT NULL) AS oldest_s,
+          AND s.status = 'active' AND s.email AND s.verified_at IS NOT NULL) AS oldest_s,
       (SELECT count(*)::int FROM pt_reminder_sent WHERE sent_at > now() - interval '1 minute') AS reminders_1m,
       (SELECT count(*)::int FROM pt_prayer_session WHERE last_ping_at > now() - interval '1 minute') AS pings_1m,
       (SELECT count(*)::int FROM pt_subscription WHERE created_at > now() - interval '1 minute') AS signups_1m,

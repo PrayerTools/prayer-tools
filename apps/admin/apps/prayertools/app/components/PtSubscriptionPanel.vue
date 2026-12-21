@@ -24,11 +24,11 @@ const byPerson = computed(() => data.value?.subscription?.status === 'unsubscrib
 const statusItems = computed(() => Object.entries(PT_LABELS.subscriptionStatus)
   .filter(([value]) => !byPerson.value || value === 'unsubscribed')
   .map(([value, label]) => ({ value, label })))
-const canRestart = computed(() => byPerson.value && !!data.value?.subscription?.verified_at && data.value.subscription.delivery === 'email')
+const canRestart = computed(() => byPerson.value && !!data.value?.subscription?.verified_at)
 // The subscription, or a "notify me" request, still waits for the contact's address to confirm.
 const unconfirmed = computed(() => {
   const sub = data.value?.subscription
-  return (!!sub && !sub.verified_at && sub.delivery === 'email') || Number(data.value?.notifyUnconfirmed) > 0
+  return (!!sub && !sub.verified_at && sub.email && !sub.app_synced_at) || Number(data.value?.notifyUnconfirmed) > 0
 })
 
 async function patch(body: Record<string, unknown>, message = 'Saved') {
@@ -165,7 +165,7 @@ async function remove() {
       <div class="px-4 py-3 space-y-3">
         <p class="text-sm text-(--ui-text-muted)">
           Signed up {{ ptFormatDate(data.subscription.created_at) }}
-          · reminders by {{ data.subscription.delivery === 'app' ? 'app' : 'email' }}
+          · {{ data.subscription.email ? 'emails on' : 'emails off' }}<span v-if="data.subscription.app_synced_at"> · uses the app</span>
           <span v-if="data.subscription.last_activity_at"> · last prayed {{ ptFormatDate(data.subscription.last_activity_at) }}</span>
           <span v-if="data.subscription.referred_by"> · joined through a share link</span>
         </p>
@@ -325,14 +325,14 @@ async function remove() {
             @click="sendConfirmation"
           />
           <UButton
-            v-if="data.subscription.verified_at && data.subscription.status !== 'unsubscribed' && data.subscription.delivery === 'email'"
+            v-if="((data.subscription.email && data.subscription.verified_at) || data.subscription.app_synced_at) && data.subscription.status !== 'unsubscribed'"
             size="sm"
             variant="soft"
             label="Send a check-in now"
             @click="sendCheckin"
           />
           <UButton
-            v-if="data.subscription.user_id && data.subscription.delivery === 'email'"
+            v-if="data.subscription.user_id"
             size="sm"
             variant="soft"
             icon="i-lucide-key-round"

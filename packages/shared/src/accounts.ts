@@ -10,6 +10,7 @@ import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, takeAuth
 import { CHAMPION_TAG, normalizeEmail, primaryEmailOf, PURPOSE_CHAMPION_UPDATES, replaceContactEmail, setConsent, setContactName, upsertContact } from './crm'
 import { jsonb } from './db/json'
 import { isLanguage } from './languages'
+import { accountSubscriptionId, mergeSubscriptionInto } from './subscription-merge'
 
 export interface Account {
   id: string
@@ -211,10 +212,13 @@ export async function syncContactFromAccount(tx: Tx, contactId: string, account:
 
 // Links a verified subscription, and its contact, to the account. A
 // subscription linked to another account stays there: false, nothing changes.
+// The account's other subscription on the site (from the app) joins this one.
 export async function linkSubscriptionToAccount(tx: Tx, subscriptionId: string, account: Account): Promise<boolean> {
   const sub = await tx.selectFrom('pt_subscription').select(['id', 'user_id', 'contact_id']).where('id', '=', subscriptionId).executeTakeFirst()
   if (!sub || (sub.user_id && sub.user_id !== account.id)) return false
   if (!sub.user_id) {
+    const other = await accountSubscriptionId(tx, account.id, sub.id)
+    if (other) await mergeSubscriptionInto(tx, sub.id, other)
     await tx.updateTable('pt_subscription').set({ user_id: account.id, updated_at: new Date() }).where('id', '=', sub.id).where('user_id', 'is', null).execute()
   }
   if (sub.contact_id) await linkContactToAccount(tx, sub.contact_id, account)

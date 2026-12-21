@@ -10,6 +10,7 @@ import { withOrg, withPerson } from './db/scope'
 import type { Account, IdentityProfile } from './accounts'
 import { accountByEmail, accountById, accountForIdentity, ensureAccount, linkContactToAccount, markAccountVerified } from './accounts'
 import { appNotifySites } from './notify-requests'
+import { accountSubscriptionId, mergeSubscriptionInto } from './subscription-merge'
 import { normalizeEmail, upsertContact } from './crm'
 
 // Why a sign-in was turned down, as `POST /v1/devices/me/identity` says it:
@@ -76,9 +77,9 @@ async function identityOwner(db: Db, provider: 'google' | 'apple', profile: Iden
 
 // Moves the phone's anonymous account `fromUserId` into `account`: its app
 // subscriptions with their prayer times, prayers and totals, its requests to
-// hear when a campaign runs again, and its devices. Where `account` already has an app subscription on a site (from
-// another phone), the phone's prayer times and totals join that one. The
-// account's own web subscriptions stay as they are. The anonymous account is
+// hear when a campaign runs again, and its devices. Where `account` already
+// has a subscription on a site (from the web or another phone), the phone's
+// prayer times and totals join that one. The anonymous account is
 // then deleted. Does nothing when the phone already acts for `account`, or
 // when `fromUserId` has an email (it isn't a phone's anonymous account).
 //
@@ -135,43 +136,21 @@ async function moveAppSubscriptions(db: Db, fromUserId: string, account: Account
 }
 
 // Inside the site's org: subscription `subId` of `fromUserId` becomes the
-// account's, or joins the account's own app subscription on the site.
+// account's, or joins the account's own subscription on the site (web or
+// another phone's), which keeps its email setting, links and contact.
 async function moveAppSubscription(tx: Tx, subId: string, fromUserId: string, account: Account): Promise<void> {
-  const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', subId).executeTakeFirst()
+  const sub = await tx.selectFrom('pt_subscription').select('id').where('id', '=', subId).executeTakeFirst()
   if (!sub) return
-  const target = await tx
-    .selectFrom('pt_subscription')
-    .selectAll()
-    .where('user_id', '=', account.id)
-    .where('delivery', '=', 'app')
-    .executeTakeFirst()
-  if (!target || sub.delivery !== 'app') {
+  const target = await accountSubscriptionId(tx, account.id, sub.id)
+  if (!target) {
     await tx.updateTable('pt_subscription').set({ user_id: account.id, updated_at: new Date() }).where('id', '=', sub.id).execute()
     await tx.updateTable('pt_prayer_session').set({ user_id: account.id }).where('subscription_id', '=', sub.id).execute()
     await nameOnSite(tx, sub.id, account)
     return
   }
-  await tx.updateTable('pt_commitment').set({ subscription_id: target.id, updated_at: new Date() }).where('subscription_id', '=', sub.id).execute()
-  await sql`
-    INSERT INTO pt_person_total (campaign_id, subscription_id, prayers, seconds, last_prayed_at)
-    SELECT campaign_id, ${target.id}::uuid, prayers, seconds, last_prayed_at
-      FROM pt_person_total WHERE subscription_id = ${sub.id}
-    ON CONFLICT (campaign_id, subscription_id) DO UPDATE
-      SET prayers = pt_person_total.prayers + EXCLUDED.prayers,
-          seconds = pt_person_total.seconds + EXCLUDED.seconds,
-          last_prayed_at = GREATEST(pt_person_total.last_prayed_at, EXCLUDED.last_prayed_at)
-  `.execute(tx)
-  await tx.updateTable('pt_prayer_session').set({ subscription_id: target.id, user_id: account.id }).where('subscription_id', '=', sub.id).execute()
-  // Still praying here from this phone: the account's subscription is too.
-  if (sub.status === 'active' && target.status !== 'active') {
-    await tx.updateTable('pt_subscription')
-      .set({ status: 'active', unsubscribed_at: null, unsubscribed_by: null, inactive_at: null, completed_at: null, updated_at: new Date() })
-      .where('id', '=', target.id)
-      .execute()
-  }
-  await tx.deleteFrom('pt_subscription').where('id', '=', sub.id).execute()
+  await mergeSubscriptionInto(tx, target, sub.id)
   await tx.updateTable('pt_prayer_session').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
-  await nameOnSite(tx, target.id, account)
+  await nameOnSite(tx, target, account)
 }
 
 // Names a signed-in account's app subscription `subId` on its site, as

@@ -82,7 +82,7 @@ export async function peopleCount(tx: Tx, c: CampaignForCount, now: Date = new D
     .innerJoin('pt_subscription as s', 's.id', 'cm.subscription_id')
     .select(eb => eb.fn.count<string>('s.id').distinct().as('n'))
     .where('cm.campaign_id', '=', c.id)
-    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
+    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.app_synced_at', 'is not', null)]))
   if (!fixed) {
     q = q
       .where('s.status', 'in', countedStatuses(ended))
@@ -116,7 +116,7 @@ export async function signupsCount(tx: Tx, campaignId: string): Promise<number> 
     .innerJoin('pt_subscription as s', 's.id', 'cm.subscription_id')
     .select(eb => eb.fn.count<string>('s.id').distinct().as('n'))
     .where('cm.campaign_id', '=', campaignId)
-    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
+    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.app_synced_at', 'is not', null)]))
     .executeTakeFirst()
   return Number(row?.n ?? 0)
 }
@@ -134,7 +134,7 @@ export async function activeRules(tx: Tx, campaignId: string, opts: { ended?: bo
     .select(['cm.subscription_id', 'cm.kind', 'cm.frequency', 'cm.days_of_week', 'cm.day_of_month', 'cm.time', 'cm.timezone', 'cm.duration_min', 'cm.dates', 'cm.starts_on', 'cm.ends_on', 'cm.paused'])
     .where('cm.campaign_id', '=', campaignId)
     .where('s.status', 'in', countedStatuses(!!opts.ended))
-    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
+    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.app_synced_at', 'is not', null)]))
     .execute()
   return rows.map(r => ({
     ...r,

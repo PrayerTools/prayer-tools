@@ -96,7 +96,7 @@ describe('deleting my data', () => {
     const { orgId } = await createSite(env)
     const campaignId = await createCampaign(env, orgId, { startDate: addDays(today, -60), endDate: addDays(today, 10) })
     const s = await createSubscriber(env, orgId, campaignId)
-    await withOrg(env.admin, orgId, tx => tx.updateTable('pt_subscription').set({ delivery: 'app', last_activity_at: new Date(Date.now() - 200 * DAY) }).where('id', '=', s.subscriptionId).execute())
+    await withOrg(env.admin, orgId, tx => tx.updateTable('pt_subscription').set({ email: false, app_synced_at: new Date(), last_activity_at: new Date(Date.now() - 200 * DAY) }).where('id', '=', s.subscriptionId).execute())
     await withOrg(env.app, orgId, tx => detachSubscription(tx, s.subscriptionId))
     const ctx = testCtx(env)
     await appInactivity(ctx, ctx.log)

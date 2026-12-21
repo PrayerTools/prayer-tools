@@ -87,9 +87,10 @@ export function validateRuleForCampaign(input: RuleInput, campaign: CampaignRow)
   return errors
 }
 
-// Reminders go out only for active, verified, email-delivered subscriptions.
-function remindersOn(sub: Pick<SubscriptionRow, 'status' | 'delivery' | 'verified_at'>): boolean {
-  return sub.status === 'active' && sub.delivery === 'email' && !!sub.verified_at
+// Reminder emails go out only for active, verified subscriptions with email
+// on. The app reminds on the phone by itself.
+function remindersOn(sub: Pick<SubscriptionRow, 'status' | 'email' | 'verified_at'>): boolean {
+  return sub.status === 'active' && sub.email && !!sub.verified_at
 }
 
 // The most prayer times one person holds in one campaign. Coverage and people
@@ -362,6 +363,8 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
         timezone: input.timezone,
         ...(sub.status === 'unsubscribed' || sub.status === 'inactive' || sub.status === 'completed' ? { status: 'active', unsubscribed_at: null, unsubscribed_by: null, restart_token_hash: null, inactive_at: null, completed_at: null } : {}),
         ...(verified && !sub.verified_at ? { verified_at: new Date() } : {}),
+        // Signing up on the web asks for email, also on a subscription made in the app.
+        email: true,
         last_activity_at: new Date(),
         updated_at: new Date()
       })
@@ -525,7 +528,7 @@ export async function restartSubscription(tx: Tx, token: string, now: Date = new
 // subscription is confirmed or has no address to confirm.
 export async function reissueVerifyToken(tx: Tx, subscriptionId: string, now: Date = new Date()): Promise<{ token: string, email: string, subscription: SubscriptionRow } | null> {
   const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', subscriptionId).executeTakeFirst()
-  if (!sub || sub.verified_at || sub.anonymized_at || sub.delivery !== 'email' || !sub.contact_id) return null
+  if (!sub || sub.verified_at || sub.anonymized_at || !sub.email || !sub.contact_id) return null
   const email = await primaryEmailOf(tx, sub.contact_id)
   if (!email) return null
   const token = randomToken(24)
@@ -604,9 +607,9 @@ export async function deleteSubscriptionData(tx: Tx, subscriptionId: string): Pr
 // with nothing is removed by the worker's retention sweep, which can see
 // every site.
 export async function detachSubscription(tx: Tx, subscriptionId: string, now: Date = new Date()): Promise<void> {
-  const sub = await tx.selectFrom('pt_subscription').select(['contact_id', 'user_id', 'delivery', 'verified_at', 'anonymized_at']).where('id', '=', subscriptionId).executeTakeFirst()
+  const sub = await tx.selectFrom('pt_subscription').select(['contact_id', 'user_id', 'email', 'app_synced_at', 'verified_at', 'anonymized_at']).where('id', '=', subscriptionId).executeTakeFirst()
   if (!sub || sub.anonymized_at) return
-  if (sub.delivery === 'email' && !sub.verified_at) return await deleteSubscriptionData(tx, subscriptionId)
+  if (sub.email && !sub.verified_at && !sub.app_synced_at) return await deleteSubscriptionData(tx, subscriptionId)
   const running = await tx
     .selectFrom('pt_commitment as c')
     .innerJoin('pt_campaign as k', 'k.id', 'c.campaign_id')

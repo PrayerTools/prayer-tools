@@ -46,9 +46,9 @@ export function siteMail(ctx: SiteMailContext, to: string, rendered: Rendered, u
   }
 }
 
-// The address a subscription's mail goes to: its contact's, or for an app
-// subscription the account's it is signed in to.
-export async function mailAddressOf(tx: Tx, sub: { delivery: string, user_id: string | null, contact_id: string | null, verified_at: Date | string | null }): Promise<string | null> {
-  if (sub.delivery === 'app') return await subscriptionEmail(tx, sub as Parameters<typeof subscriptionEmail>[1])
+// The address a subscription's mail goes to: its account's, or without one
+// its contact's.
+export async function mailAddressOf(tx: Tx, sub: { user_id: string | null, contact_id: string | null, verified_at: Date | string | null }): Promise<string | null> {
+  if (sub.user_id) return await subscriptionEmail(tx, sub as Parameters<typeof subscriptionEmail>[1])
   return sub.contact_id ? (await primaryEmailOf(tx, sub.contact_id))?.email ?? null : null
 }

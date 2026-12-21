@@ -1,5 +1,5 @@
 // Helpers for the mobile app API: device credentials (Bearer, stored hashed),
-// sites by slug, and the device's app subscription on a site.
+// sites by slug, and the account's subscription on a site.
 import type { H3Event } from 'h3'
 import { sql } from 'kysely'
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
@@ -113,12 +113,14 @@ export async function appFormSite(slug: string | undefined): Promise<{ orgId: st
   return { orgId: site.orgId, slug: site.slug, host: new URL(subdomainUrl(site.slug)).host }
 }
 
-// The device's app subscription on the site.
+// The account's subscription on the site, made on the web or in the app.
 export async function appSubscription(tx: Tx, userId: string): Promise<SubscriptionRow | null> {
-  return await tx.selectFrom('pt_subscription').selectAll().where('user_id', '=', userId).where('delivery', '=', 'app').executeTakeFirst() ?? null
+  return await tx.selectFrom('pt_subscription').selectAll().where('user_id', '=', userId).executeTakeFirst() ?? null
 }
 
-// Creates the device's app subscription on the site on first use.
+// The account's subscription on the site, made on first use in the app. A
+// new one has email off: the app reminds on the phone, and the person turns
+// email on themselves. Marked as synced to the app either way.
 export async function ensureAppSubscription(tx: Tx, userId: string, opts: { language?: string | null, timezone?: string | null, referral?: string | null }): Promise<SubscriptionRow> {
   let sub = await appSubscription(tx, userId)
   if (!sub) {
@@ -129,18 +131,35 @@ export async function ensureAppSubscription(tx: Tx, userId: string, opts: { lang
       referredBy = ref?.referral_code ?? null
     }
     await sql`
-      INSERT INTO pt_subscription (user_id, delivery, language, timezone, referral_code, referred_by, last_activity_at, checkin_cycle_started_at)
-      VALUES (${userId}, 'app', ${opts.language && site.languages.includes(opts.language) ? opts.language : site.default_language},
+      INSERT INTO pt_subscription (user_id, email, app_synced_at, language, timezone, referral_code, referred_by, last_activity_at, checkin_cycle_started_at)
+      VALUES (${userId}, false, now(), ${opts.language && site.languages.includes(opts.language) ? opts.language : site.default_language},
               ${opts.timezone || site.timezone}, ${shortCode(6)}, ${referredBy}, now(), now())
-      ON CONFLICT (org_id, user_id) WHERE delivery = 'app' DO NOTHING
+      ON CONFLICT (org_id, user_id) WHERE user_id IS NOT NULL DO NOTHING
     `.execute(tx)
     sub = (await appSubscription(tx, userId))!
+  }
+  if (!sub.app_synced_at) {
+    sub = await tx.updateTable('pt_subscription').set({ app_synced_at: new Date() }).where('id', '=', sub.id).returningAll().executeTakeFirstOrThrow()
   }
   // A signed-in account joining a site gets its contact there, as signing in
   // gives one to the sites the phone joined before (also mends subscriptions
   // made before this did).
   if (!sub.contact_id && await nameAppSubscription(tx, sub.id, userId)) sub = (await appSubscription(tx, userId))!
   return sub
+}
+
+// A subscription as the app sees it. `email`: whether its emails are on
+// (they go out once the address is confirmed, `email_confirmed`).
+export function subscriptionJson(sub: SubscriptionRow) {
+  return {
+    id: sub.id,
+    status: sub.status,
+    language: sub.language,
+    timezone: sub.timezone,
+    referral_code: sub.referral_code,
+    email: sub.email,
+    email_confirmed: !!sub.verified_at
+  }
 }
 
 export function commitmentJson(c: CommitmentRow) {

@@ -56,7 +56,7 @@ export async function findPending(db: Db, now: Date, slugs: string[] | null): Pr
     .innerJoin('orgs as o', 'o.id', 's.org_id')
     .select(['s.id', 's.org_id', 'o.slug', 's.created_at'])
     .where('s.verified_at', 'is', null)
-    .where('s.delivery', '=', 'email')
+    .where('s.email', '=', true)
     .where('s.status', '=', 'active')
     .where('s.verify_token_hash', 'is', null)
     .where('s.created_at', '>=', windowStart(now))

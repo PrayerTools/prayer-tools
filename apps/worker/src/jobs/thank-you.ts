@@ -9,10 +9,11 @@ import { textIn } from '@prayertools/shared/translatable'
 import { campaignSegment, loadCampaigns } from '@prayertools/shared/campaigns'
 import { pickCurrentCampaign } from '@prayertools/shared/setup'
 import { sitePath } from '@prayertools/shared/paths'
-import { appReachedByEmail, thankYouAudience } from '@prayertools/shared/campaign-end'
+import { thankYouAudience } from '@prayertools/shared/campaign-end'
+import { emailsOn, pushIdsOf } from '@prayertools/shared/reach'
 import { nextStep, nextStepCampaign, prayingIn, type NextCampaign } from '@prayertools/shared/next-step'
 import type { PtCampaignTable, PtSubscriptionTable } from '@prayertools/shared/db/schema'
-import { sql, type Selectable } from 'kysely'
+import type { Selectable } from 'kysely'
 import { mailAddressOf, personLanguage, personLinks, siteMail, siteRow, type SiteRow } from '../mail'
 import { mapPool } from '../util'
 import { JobDeferred, JobError, requireString, type JobContext } from './registry'
@@ -167,9 +168,10 @@ async function pushCampaign(ctx: JobContext, orgId: string, campaignId: string, 
         .selectFrom('pt_subscription as s')
         .innerJoin('pt_user_device as d', 'd.user_id', 's.user_id')
         .select(['s.id', 's.language', 'd.push_id'])
-        .where('s.delivery', '=', 'app')
+        .where('s.app_synced_at', 'is not', null)
         .where('s.status', '<>', 'unsubscribed')
         .where('d.push_id', 'is not', null)
+        .where('d.notifications', '=', true)
         .where(eb => eb.exists(eb.selectFrom('pt_commitment as c').select('c.id').whereRef('c.subscription_id', '=', 's.id').where('c.campaign_id', '=', campaignId).where('c.left_at', 'is', null).where('c.finished_at', 'is', null)))
         .orderBy('s.id')
         .limit(500)
@@ -205,16 +207,9 @@ async function thankYouPerson(ctx: JobContext, payload: Record<string, unknown>)
     const kept = await tx.selectFrom('pt_commitment').select('id').where('subscription_id', '=', sub.id).where('campaign_id', '=', campaignId).where('left_at', 'is', null).executeTakeFirst()
     if (!kept) return null
     const totals = await totalsFor(tx, campaignId, [sub.id])
-    const byEmail = sub.delivery === 'email'
-      ? !!sub.verified_at
-      : !!(await tx.selectFrom('pt_subscription as s').select('s.id').where('s.id', '=', sub.id).where(appReachedByEmail(sql.ref('s'), sql`AND EXISTS (
-          SELECT 1 FROM pt_commitment wc WHERE wc.subscription_id = w.id AND wc.campaign_id = ${campaignId} AND wc.left_at IS NULL
-        )`)).executeTakeFirst())
-    const email = byEmail ? await mailAddressOf(tx, sub) : null
+    const email = emailsOn(sub) ? await mailAddressOf(tx, sub) : null
     const suppressed = email ? await isSuppressed(tx, email, orgId) : false
-    const pushIds = sub.delivery === 'app' && sub.user_id
-      ? (await tx.selectFrom('pt_user_device').select('push_id').where('user_id', '=', sub.user_id).where('push_id', 'is not', null).execute()).map(d => d.push_id!)
-      : []
+    const pushIds = await pushIdsOf(tx, sub)
     const praying = base.main ? (await prayingIn(tx, base.main.id, [sub.id])).has(sub.id) : false
     return { ...base, sub, totals, praying, email: suppressed ? null : email, pushIds }
   })

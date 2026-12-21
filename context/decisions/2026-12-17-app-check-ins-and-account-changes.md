@@ -1,7 +1,7 @@
 # App users get check-ins, and change their address with codes
 
 **Date:** 2026-12-17
-**Status:** accepted
+**Status:** accepted; the email parts are superseded by [One subscription for the web and the app](2026-12-21-one-subscription-for-web-and-app.md)
 
 ## Decision
 

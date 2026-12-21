@@ -142,7 +142,7 @@ async function pushRunsAgain(ctx: WorkerContext, log: Logger, now: Date): Promis
   let failed = 0
   const due = await dueSites(ctx, sql`
     SELECT org_id, campaign_id FROM pt_app_notify_request a WHERE notified_at IS NULL
-      AND EXISTS (SELECT 1 FROM pt_user_device d WHERE d.user_id = a.user_id AND d.push_id IS NOT NULL)
+      AND EXISTS (SELECT 1 FROM pt_user_device d WHERE d.user_id = a.user_id AND d.push_id IS NOT NULL AND d.notifications)
   `)
   const claimed = await forEachOrg(ctx.app, due, async (tx, orgId) => {
     const site = await siteRow(tx)
@@ -153,6 +153,7 @@ async function pushRunsAgain(ctx: WorkerContext, log: Logger, now: Date): Promis
       .select(['a.id', 'a.campaign_id', 'a.language', 'd.push_id'])
       .where('a.notified_at', 'is', null)
       .where('d.push_id', 'is not', null)
+      .where('d.notifications', '=', true)
       .execute()
     const next = await nextRuns(tx, rows.map(r => r.campaign_id), now)
     const org = await tx.selectFrom('orgs').select(['slug', 'name']).where('id', '=', orgId).executeTakeFirstOrThrow()

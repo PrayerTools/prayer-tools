@@ -33,7 +33,7 @@ for (const c of campaigns) {
   const subs = (await sql<{ id: string, user_id: string | null, timezone: string }>`
     SELECT DISTINCT s.id, s.user_id, s.timezone FROM pt_subscription s
     JOIN pt_commitment k ON k.subscription_id = s.id AND k.campaign_id = ${c.id} AND k.left_at IS NULL
-    WHERE s.org_id = ${c.org_id} AND s.status = 'active' AND s.delivery = 'email'
+    WHERE s.org_id = ${c.org_id} AND s.status = 'active' AND s.email
       AND s.verified_at IS NOT NULL AND s.anonymized_at IS NULL AND s.user_id IS NOT NULL
   `.execute(db)).rows
   intercessors += subs.length

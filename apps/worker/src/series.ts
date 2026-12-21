@@ -200,7 +200,7 @@ async function prepareIntercessor(ctx: WorkerContext, c: Claimed, def: SeriesDef
     const e = await loadEnrollment(tx, c)
     if (!e) return { outcome: 'changed' }
     const sub = e.subscription_id ? await tx.selectFrom('pt_subscription').selectAll().where('id', '=', e.subscription_id).executeTakeFirst() : null
-    if (!sub || (sub.status !== 'active' && sub.status !== 'completed') || sub.delivery !== 'email' || !sub.verified_at || sub.anonymized_at) return { outcome: await stop(tx, e.id, 'unsubscribed', now) }
+    if (!sub || (sub.status !== 'active' && sub.status !== 'completed') || !sub.email || !sub.verified_at || sub.anonymized_at) return { outcome: await stop(tx, e.id, 'unsubscribed', now) }
     const praying = await tx.selectFrom('pt_commitment').select('id').where('subscription_id', '=', sub.id).where('campaign_id', '=', e.campaign_id).where('left_at', 'is', null).executeTakeFirst()
     if (!praying) return { outcome: await stop(tx, e.id, 'left', now) }
     const campaigns = await loadCampaigns(tx)

@@ -1,9 +1,9 @@
 // Check-ins ("Are you still praying?"), found with one set-based query (rules in context/plans/README.md "Email check-ins").
-// Web sign-ups get an email; app users a push, and an email once signed in (`src/jobs/checkin.ts`).
+// By email when email is on and confirmed, by push when the app synced the subscription (`src/jobs/checkin.ts`).
 // Anchor = latest of signup, activity, cycle start, last answer; an unanswered check-in after it is open.
 import { sql } from 'kysely'
 import { forEachOrg } from '@prayertools/shared/db/scope'
-import { appReachedByEmail } from '@prayertools/shared/campaign-end'
+import { reachedByEmail, reachedByPush } from '@prayertools/shared/reach'
 import { enqueue } from '@prayertools/shared/jobs'
 import { FIXED_MAX_DAYS } from '@prayertools/shared/setup'
 import { SITE_SETTING_DEFAULTS } from '@prayertools/shared/site'
@@ -17,12 +17,12 @@ export const LATER_CHECKIN_DAYS = 90
 export const CHECKIN_WAIT_DAYS = 7
 
 // About three monthly reminders: a monthly app user is quiet for a month at a
-// time. The web waits FIRST_CHECKIN_DAYS for everyone.
+// time. Subscriptions the app never synced wait FIRST_CHECKIN_DAYS.
 export const APP_MONTHLY_CHECKIN_DAYS = 100
 
 // Whether check-ins cover subscription `s` on site `st`: the site has them
 // on, and the person has a current prayer time in an open campaign that isn't
-// a short fixed one. `appInactivity` leaves app users they cover to them.
+// a short fixed one. `appInactivity` leaves the people they cover to them.
 export function checkinsCover(now: Date) {
   return sql<boolean>`(
     st.status = 'published'
@@ -41,12 +41,12 @@ export function checkinsCover(now: Date) {
   )`
 }
 
-// Whether a check-in can reach app subscription `s`: a phone with
-// notifications on (when pushes are set up), or an account's email.
-export function appReachable(push: boolean) {
+// Whether a check-in can reach subscription `s`: by email, or by push to a
+// phone with notifications on (when pushes are set up).
+export function reachable(push: boolean) {
   return sql<boolean>`(
-    (${push}::boolean AND EXISTS (SELECT 1 FROM pt_user_device d WHERE d.user_id = s.user_id AND d.push_id IS NOT NULL))
-    OR ${appReachedByEmail(sql.ref('s'))}
+    ${reachedByEmail(sql.ref('s'))}
+    OR (${push}::boolean AND ${reachedByPush(sql.ref('s'))})
   )`
 }
 
@@ -62,7 +62,7 @@ export async function findCheckinWork(ctx: WorkerContext, now: Date): Promise<Ch
   const res = await sql<CheckinRow>`
     WITH cand AS (
       SELECT s.id, s.org_id, s.checkin_cycle_started_at,
-        CASE WHEN s.delivery = 'app' AND EXISTS (
+        CASE WHEN s.app_synced_at IS NOT NULL AND EXISTS (
           SELECT 1 FROM pt_commitment c JOIN pt_campaign k ON k.id = c.campaign_id
           WHERE c.subscription_id = s.id AND c.left_at IS NULL AND k.cadence = 'monthly'
         ) THEN ${APP_MONTHLY_CHECKIN_DAYS}::int ELSE ${FIRST_CHECKIN_DAYS}::int END AS first_days,
@@ -75,7 +75,7 @@ export async function findCheckinWork(ctx: WorkerContext, now: Date): Promise<Ch
       FROM pt_subscription s
       JOIN pt_site st ON st.org_id = s.org_id
       WHERE s.status = 'active' AND s.anonymized_at IS NULL
-        AND ((s.delivery = 'email' AND s.verified_at IS NOT NULL) OR (s.delivery = 'app' AND ${appReachable(!!ctx.push)}))
+        AND ${reachable(!!ctx.push)}
         AND ${checkinsCover(now)}
     ),
     state AS (

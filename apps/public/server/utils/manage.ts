@@ -15,7 +15,7 @@ import { useDb } from './db'
 import { sessionUserId } from './account-session'
 import type { SiteContext } from './site-context'
 
-// The signed-in person's email subscription on this site; without a
+// The signed-in person's subscription on this site; without a
 // sign-in, the subscription the manage cookie names, if its version is
 // still current. A sign-in wins so the page never edits someone else's
 // prayer times under the signed-in name. `userId` comes from sessionUserId,
@@ -26,7 +26,6 @@ export async function managedSubscription(tx: Tx, event: H3Event, orgId: string,
       .selectFrom('pt_subscription')
       .selectAll()
       .where('user_id', '=', userId)
-      .where('delivery', '=', 'email')
       .where('anonymized_at', 'is', null)
       .executeTakeFirst() ?? null
   }

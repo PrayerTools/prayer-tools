@@ -97,7 +97,7 @@
         "tags": ["Devices"],
         "operationId": "deleteDevice",
         "summary": "Remove this device's credential",
-        "description": "Deletes the device and its credential (sign out / uninstall clean-up). The credential stops working immediately.",
+        "description": "Deletes the device and its credential (sign out / uninstall clean-up). The credential stops working immediately. A device of an account with an address leaves an `app.signed_out` line in the account's activity log.",
         "security": [{ "device": [] }],
         "responses": {
           "200": { "$ref": "#/components/responses/Ok" },
@@ -340,8 +340,8 @@
       "get": {
         "tags": ["Subscriptions"],
         "operationId": "listMySubscriptions",
-        "summary": "The device's subscriptions and commitments",
-        "description": "Every app subscription of this device across sites (sites of suspended organizations are omitted), with the campaigns the device has commitments in and those commitments. Use `reminders` and each campaign's `status` to decide which local reminders to keep: stop reminders when `reminders` is false or the campaign has ended.",
+        "summary": "The account's subscriptions and commitments",
+        "description": "Every subscription of the device's account across sites, made on the web or in the app (sites of suspended organizations are omitted), with the campaigns it has commitments in and those commitments. Listing a subscription marks it as synced to the app. A paused commitment gets no reminders, by email or on the phone. Use `reminders` and each campaign's `status` to decide which local reminders to keep: stop reminders when `reminders` is false or the campaign has ended.",
         "security": [{ "device": [] }],
         "responses": {
           "200": {
@@ -738,7 +738,7 @@
         "tags": ["Subscriptions"],
         "operationId": "putSubscription",
         "summary": "Join a site or update the subscription",
-        "description": "Creates the device's app subscription on the site on first use, or updates its language / timezone. An unsubscribed subscription stays unsubscribed unless `resubscribe` is true. App subscriptions never receive email reminders.",
+        "description": "Creates the account's subscription on the site on first use, or updates its language / timezone / email. An account has one subscription per site, shared with the web, and this marks it as synced to the app. An unsubscribed subscription stays unsubscribed unless `resubscribe` is true.",
         "security": [{ "device": [] }],
         "parameters": [{ "$ref": "#/components/parameters/Slug" }],
         "requestBody": {
@@ -751,7 +751,8 @@
                   "language": { "type": "string", "maxLength": 10, "description": "Ignored unless one of the site's languages. New subscriptions default to the site's default language." },
                   "timezone": { "type": "string", "maxLength": 64, "description": "IANA timezone, e.g. `Europe/Paris`. New subscriptions default to the site's timezone." },
                   "referral": { "type": "string", "maxLength": 20, "description": "Referral code of the person who shared the site; only used when the subscription is created." },
-                  "resubscribe": { "type": "boolean", "description": "True reactivates an unsubscribed subscription." }
+                  "resubscribe": { "type": "boolean", "description": "True reactivates an unsubscribed subscription." },
+                  "email": { "type": "boolean", "description": "Turns the subscription's emails on or off. On needs an account with a confirmed address (409 `no_email` otherwise). The first time, that address confirms the subscription and the welcome email goes out." }
                 }
               }
             }
@@ -763,6 +764,7 @@
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Subscription" } } }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "409": { "description": "`statusMessage` `no_email`: `email: true` for an account with no confirmed address.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" },
           "413": { "$ref": "#/components/responses/PayloadTooLarge" }
@@ -1384,7 +1386,8 @@
           "app_version": { "type": "string", "maxLength": 40 },
           "push_id": { "type": "string", "maxLength": 400, "description": "Push notification token." },
           "timezone": { "type": "string", "maxLength": 64, "description": "IANA timezone. On registration an invalid value is ignored; on update it returns 400 `timezone`." },
-          "language": { "type": "string", "maxLength": 10 }
+          "language": { "type": "string", "maxLength": 10 },
+          "notifications": { "type": "boolean", "description": "The app's notifications switch. False: the server sends this device no pushes (check-ins, thank-yous, announcements, runs again). Update only." }
         }
       },
       "CommitmentInput": {
@@ -1605,13 +1608,15 @@
       },
       "Subscription": {
         "type": "object",
-        "required": ["id", "status", "language", "timezone", "referral_code"],
+        "required": ["id", "status", "language", "timezone", "referral_code", "email", "email_confirmed"],
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "status": { "type": "string", "enum": ["active", "inactive", "completed", "unsubscribed"] },
           "language": { "type": "string" },
           "timezone": { "type": "string" },
-          "referral_code": { "type": "string", "description": "Code others can pass as `referral` when joining through this person's share." }
+          "referral_code": { "type": "string", "description": "Code others can pass as `referral` when joining through this person's share." },
+          "email": { "type": "boolean", "description": "Whether the subscription's emails (reminders, welcome, check-ins, thank-you) are on. A web sign-up turns them on; a subscription made in the app starts with them off." },
+          "email_confirmed": { "type": "boolean", "description": "Whether its address is confirmed. Emails go out only once it is." }
         }
       },
       "SiteSubscription": {
