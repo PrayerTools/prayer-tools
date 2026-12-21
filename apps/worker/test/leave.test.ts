@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
-import { addDays, todayIn, toIsoDate } from '@prayertools/shared/dates'
+import { addDays, todayIn, toIsoDate, zonedInstant } from '@prayertools/shared/dates'
 import { enqueue } from '@prayertools/shared/jobs'
 import { parseLink } from '@prayertools/shared/links'
 import { insertCommitment, leaveCampaign, setSubscriptionStatus, stopCommitment } from '@prayertools/shared/subscriptions'
@@ -33,7 +33,7 @@ describe('leaving one campaign', () => {
     const left = await addCommitment(env, orgId, subscriptionId, main, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), next: soon })
     const kept = await addCommitment(env, orgId, subscriptionId, side, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), next: soon })
 
-    const ended = await withOrg(env.app, orgId, tx => leaveCampaign(tx, subscriptionId, main))
+    const ended = await withOrg(env.app, orgId, tx => leaveCampaign(tx, subscriptionId, main, zonedInstant(today, '12:00', TZ)))
     expect(ended).toBe(1)
     const l = await commitmentRow(orgId, left)
     expect(toIsoDate(l.ends_on)).toBe(today)
@@ -161,7 +161,7 @@ describe('leaving one campaign', () => {
 })
 
 describe('stopping one prayer time', () => {
-  it('ends only that prayer time today and keeps it, and refuses another person\'s', async () => {
+  it('ends only that prayer time and keeps it, and refuses another person\'s', async () => {
     const { orgId } = await createSite(env)
     const today = todayIn(TZ)
     const campaignId = await createCampaign(env, orgId, { startDate: addDays(today, -5), endDate: addDays(today, 20) })
@@ -172,7 +172,7 @@ describe('stopping one prayer time', () => {
     const kept = await addCommitment(env, orgId, subscriptionId, campaignId, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), next: soon })
     const theirs = await addCommitment(env, orgId, other.subscriptionId, campaignId, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), next: soon })
 
-    expect(await withOrg(env.app, orgId, tx => stopCommitment(tx, subscriptionId, stopped))).toBe(true)
+    expect(await withOrg(env.app, orgId, tx => stopCommitment(tx, subscriptionId, stopped, zonedInstant(today, '12:00', TZ)))).toBe(true)
     const s = await commitmentRow(orgId, stopped)
     expect(toIsoDate(s.ends_on)).toBe(today)
     expect(s.left_at).not.toBeNull()
@@ -183,5 +183,21 @@ describe('stopping one prayer time', () => {
     expect(await withOrg(env.app, orgId, tx => stopCommitment(tx, subscriptionId, stopped))).toBe(false)
     expect(await withOrg(env.app, orgId, tx => stopCommitment(tx, subscriptionId, 'not-a-uuid'))).toBe(false)
     expect((await commitmentRow(orgId, theirs)).left_at).toBeNull()
+  })
+
+  it('frees today\'s slot when today\'s prayer time is still ahead, and keeps it once prayed', async () => {
+    const { orgId } = await createSite(env)
+    const today = todayIn(TZ)
+    const campaignId = await createCampaign(env, orgId, { goal: 'coverage', startDate: addDays(today, -5), endDate: addDays(today, 20) })
+    const { subscriptionId } = await createSubscriber(env, orgId, campaignId)
+    const noon = zonedInstant(today, '12:00', TZ)
+    const morning = await addCommitment(env, orgId, subscriptionId, campaignId, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), time: '07:00' })
+    const evening = await addCommitment(env, orgId, subscriptionId, campaignId, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), time: '20:00' })
+    await withOrg(env.app, orgId, async (tx) => {
+      await stopCommitment(tx, subscriptionId, morning, noon)
+      await stopCommitment(tx, subscriptionId, evening, noon)
+    })
+    expect(toIsoDate((await commitmentRow(orgId, morning)).ends_on)).toBe(today)
+    expect(toIsoDate((await commitmentRow(orgId, evening)).ends_on)).toBe(addDays(today, -1))
   })
 })

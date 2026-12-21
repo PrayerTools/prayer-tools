@@ -4,7 +4,7 @@
 import { sql, type Selectable } from 'kysely'
 import type { Tx } from './db/scope'
 import type { PtCampaignTable, PtCommitmentTable, PtSubscriptionTable, UnsubscribedBy } from './db/schema'
-import { todayIn, toIsoDate } from './dates'
+import { addDays, todayIn, toIsoDate, zonedInstant } from './dates'
 import { nextReminderUtc, reminderLeadMs, usesWeekdays, validateRule, type CommitmentRule } from './schedule'
 import { campaignEntries } from './content'
 import { hashToken, randomToken, shortCode } from './tokens'
@@ -222,13 +222,13 @@ export async function refreshReminders(tx: Tx, subscriptionId: string): Promise<
   }
 }
 
-// Leaving a campaign ends the person's commitments in it today and stops
-// their reminders. The rows stay, so a fixed campaign keeps counting them;
-// date picks still ahead are dropped. Returns how many commitments it ended.
+// Leaving a campaign ends the person's commitments in it and stops their
+// reminders. The rows stay, so a fixed campaign keeps counting them; prayer
+// times still ahead, today's included, are dropped. Returns how many commitments it ended.
 export async function leaveCampaign(tx: Tx, subscriptionId: string, campaignId: string, now: Date = new Date()): Promise<number> {
   const rows = await tx
     .selectFrom('pt_commitment')
-    .select(['id', 'kind', 'timezone', 'dates'])
+    .select(['id', 'kind', 'time', 'timezone', 'dates'])
     .where('subscription_id', '=', subscriptionId)
     .where('campaign_id', '=', campaignId)
     .where('left_at', 'is', null)
@@ -243,7 +243,7 @@ export async function stopCommitment(tx: Tx, subscriptionId: string, commitmentI
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(commitmentId)) return false
   const rows = await tx
     .selectFrom('pt_commitment')
-    .select(['id', 'kind', 'timezone', 'dates'])
+    .select(['id', 'kind', 'time', 'timezone', 'dates'])
     .where('id', '=', commitmentId)
     .where('subscription_id', '=', subscriptionId)
     .where('left_at', 'is', null)
@@ -252,13 +252,17 @@ export async function stopCommitment(tx: Tx, subscriptionId: string, commitmentI
   return rows.length > 0
 }
 
-async function endCommitments(tx: Tx, rows: Pick<CommitmentRow, 'id' | 'kind' | 'timezone' | 'dates'>[], now: Date): Promise<void> {
+// The last day is today once today's prayer time has begun, otherwise yesterday,
+// so a time still ahead today no longer fills its slot.
+async function endCommitments(tx: Tx, rows: Pick<CommitmentRow, 'id' | 'kind' | 'time' | 'timezone' | 'dates'>[], now: Date): Promise<void> {
   for (const c of rows) {
+    const today = todayIn(c.timezone, now)
+    const ahead = c.kind === 'recurring' && zonedInstant(today, c.time, c.timezone) > now
     const past = c.kind === 'dates' ? (c.dates ?? []).map(d => new Date(d)).filter(d => d <= now) : []
     await tx
       .updateTable('pt_commitment')
       .set({
-        ends_on: todayIn(c.timezone, now),
+        ends_on: ahead ? addDays(today, -1) : today,
         ...(c.kind === 'dates' ? { dates: sql`${past}::timestamptz[]` } : {}),
         left_at: now,
         next_reminder_utc: null,
