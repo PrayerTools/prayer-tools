@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'kysely'
 import { withOrg } from '@prayertools/shared/db/scope'
-import { accountByEmail, accountForIdentity, confirmIdentityLink, issueIdentityLink, resetAdminAccess, revokeOAuthConsents, type Account } from '@prayertools/shared/accounts'
+import { accountByEmail, accountForIdentity, confirmIdentityLink, issueIdentityLink, resetAdminAccess, type Account } from '@prayertools/shared/accounts'
 import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, peekAuthCode, takeAuthCode } from '@prayertools/shared/auth-codes'
 import { hashToken } from '@prayertools/shared/tokens'
 import { DAY } from '../src/util'
@@ -14,7 +14,6 @@ afterEach(async () => {
   await cleanup(env)
   if (clients.length) await sql`DELETE FROM oauth_clients WHERE client_id IN (${sql.join(clients)})`.execute(env.admin)
   clients = []
-  await env.admin.deleteFrom('pt_job').where('type', '=', 'revoke_oauth_consents').execute()
 })
 afterAll(async () => { await closeEnv(env) })
 
@@ -152,9 +151,9 @@ describe('Google / Apple sign-in on the public server', () => {
   })
 })
 
-// A connected app of the oauth layer: a client the account consented to in a
-// site, with a token family holding an access and a refresh token.
-async function connectApp(userId: string, orgId: string) {
+// A connected app of the oauth layer: a client the account consented to, with
+// a token family holding an access and a refresh token.
+async function connectApp(userId: string) {
   const clientId = `client-${uid()}`
   clients.push(clientId)
   const later = new Date(Date.now() + DAY)
@@ -162,7 +161,7 @@ async function connectApp(userId: string, orgId: string) {
   const family = (await sql<{ family_id: string }>`INSERT INTO oauth_token_families (family_id, user_id, client_id) VALUES (gen_random_uuid(), ${userId}, ${clientId}) RETURNING family_id`.execute(env.admin)).rows[0]!.family_id
   await sql`INSERT INTO oauth_access_tokens (token_hash, client_id, user_id, scope, resource, family_id, expires) VALUES (${uid() + uid()}, ${clientId}, ${userId}, 'x', 'https://r.example', ${family}, ${later})`.execute(env.admin)
   await sql`INSERT INTO oauth_refresh_tokens (token_hash, client_id, user_id, scope, resource, family_id, expires) VALUES (${uid() + uid()}, ${clientId}, ${userId}, 'x', 'https://r.example', ${family}, ${later})`.execute(env.admin)
-  await sql`INSERT INTO oauth_consents (client_id, user_id, resource, scope, org_id) VALUES (${clientId}, ${userId}, 'https://r.example', 'x', ${orgId})`.execute(env.admin)
+  await sql`INSERT INTO oauth_consents (client_id, user_id, resource, scope) VALUES (${clientId}, ${userId}, 'https://r.example', 'x')`.execute(env.admin)
   return { clientId, family }
 }
 
@@ -187,12 +186,11 @@ describe('resetAdminAccess', () => {
   })
 
   it('revokes every token of the account\'s connected apps on the plain request connection, and nobody else\'s', async () => {
-    const { orgId } = await createSite(env)
     const account = await createAccount({ password: 'hash' })
     const bystander = await createAccount({ password: 'hash' })
-    await connectApp(account.id, orgId)
-    await connectApp(account.id, orgId)
-    await connectApp(bystander.id, orgId)
+    await connectApp(account.id)
+    await connectApp(account.id)
+    await connectApp(bystander.id)
     await resetAdminAccess(env.app, account.id)
     expect(await appState(account.id)).toMatchObject({ families: 0, access: 0, refresh: 0 })
     expect(await appState(bystander.id)).toEqual({ families: 1, access: 1, refresh: 1, consents: 1 })
@@ -200,38 +198,12 @@ describe('resetAdminAccess', () => {
     expect(reasons.rows.map(r => r.revoked_reason)).toEqual(['access_reset', 'access_reset'])
   })
 
-  it('revokes them inside a site\'s transaction too, with the consent given in that site', async () => {
+  it('revokes them inside a site\'s transaction too, consents included', async () => {
     const { orgId } = await createSite(env)
     const account = await createAccount({ password: 'hash' })
-    await connectApp(account.id, orgId)
+    await connectApp(account.id)
+    await connectApp(account.id)
     await withOrg(env.app, orgId, tx => resetAdminAccess(tx, account.id))
     expect(await appState(account.id)).toEqual({ families: 0, access: 0, refresh: 0, consents: 0 })
-  })
-
-  it('leaves the worker no job for an account that never had a connected app', async () => {
-    const account = await createAccount({ password: 'hash' })
-    await resetAdminAccess(env.app, account.id)
-    expect(await env.admin.selectFrom('pt_job').select('id').where('type', '=', 'revoke_oauth_consents').where(sql<boolean>`payload->>'userId' = ${account.id}`).execute()).toEqual([])
-  })
-
-  it('leaves the worker a job that revokes the consents given in other sites, but not one given since', async () => {
-    const here = await createSite(env)
-    const elsewhere = await createSite(env)
-    const account = await createAccount({ password: 'hash' })
-    await connectApp(account.id, here.orgId)
-    const other = await connectApp(account.id, elsewhere.orgId)
-    await withOrg(env.app, here.orgId, tx => resetAdminAccess(tx, account.id))
-    expect(await appState(account.id)).toMatchObject({ families: 0, consents: 1 })
-
-    const job = await env.admin.selectFrom('pt_job').select(['payload', 'status']).where('type', '=', 'revoke_oauth_consents').where(sql<boolean>`payload->>'userId' = ${account.id}`).executeTakeFirstOrThrow()
-    expect(job.status).toBe('pending')
-    const before = new Date((job.payload as { before: string }).before)
-    const later = await connectApp(account.id, elsewhere.orgId)
-    await sql`UPDATE oauth_consents SET updated = ${new Date(before.getTime() + 1000)} WHERE client_id = ${later.clientId}`.execute(env.admin)
-
-    expect(await revokeOAuthConsents(env.admin, env.app, account.id, before)).toBe(1)
-    const live = await sql<{ client_id: string }>`SELECT client_id FROM oauth_consents WHERE user_id = ${account.id} AND NOT revoked`.execute(env.admin)
-    expect(live.rows.map(r => r.client_id)).toEqual([later.clientId])
-    expect(other.clientId).not.toBe(later.clientId)
   })
 })

@@ -23,7 +23,23 @@ const campaignUrl = computed(() => {
   return campaignUrlOf(site.value.url, c, site.value.currentCampaign?.id)
 })
 const setupUrl = computed(() => status.value === 'draft' || !campaign.value ? '/site/setup' : `/site/campaigns/setup/${campaign.value.id}`)
-const notASite = computed(() => (error.value as { statusCode?: number } | null)?.statusCode === 404)
+// A 404 is either an org without a site or one whose team the person isn't on.
+const notFound = computed(() => (error.value as { statusCode?: number } | null)?.statusCode === 404)
+const notASite = computed(() => notFound.value && (error.value as { data?: { data?: { reason?: string } } } | null)?.data?.data?.reason === 'not_a_site')
+const noAccess = computed(() => notFound.value && !notASite.value)
+const { isHostAdmin } = usePermissions()
+const openingSupport = ref(false)
+// The empty X-Active-Org keeps the request out of this org, whose team the operator isn't on yet.
+async function openForSupport() {
+  openingSupport.value = true
+  try {
+    await $fetch(`/api/pt/admin/sites/by-slug/${encodeURIComponent(slug.value)}/support`, { method: 'POST', headers: { 'x-active-org': '' } })
+    reloadNuxtApp({ path: `/@${slug.value}/site` })
+  } catch (err) {
+    toast.fail(err)
+    openingSupport.value = false
+  }
+}
 const status = computed(() => site.value?.site.status ?? 'draft')
 const hasCustomDomain = computed(() => !!site.value?.domains.some(d => d.status === 'active'))
 const checklist = ref<{ refresh: () => Promise<void>, data: PtChecklist | null } | null>(null)
@@ -125,6 +141,30 @@ const linkSections = computed(() => [
         class="mt-3"
         :to="`/@${slug}/crm`"
         label="Open the CRM"
+      />
+    </UCard>
+
+    <UCard v-else-if="noAccess">
+      <p class="text-sm">
+        You're not on this site's team, or the site doesn't exist.
+      </p>
+      <template v-if="isHostAdmin">
+        <p class="mt-2 text-sm text-(--ui-text-muted)">
+          As a host admin you can open it for support. You join its team as an owner, and this is logged.
+        </p>
+        <UButton
+          class="mt-3"
+          icon="i-lucide-life-buoy"
+          label="Open for support"
+          :loading="openingSupport"
+          @click="openForSupport"
+        />
+      </template>
+      <UButton
+        v-else
+        class="mt-3"
+        to="/orgs"
+        label="Your sites"
       />
     </UCard>
 

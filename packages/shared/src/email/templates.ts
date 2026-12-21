@@ -124,12 +124,14 @@ export interface FooterLinks {
   hideMy?: boolean
   // Stops one campaign's reminders; shown next to the whole-site unsubscribe.
   leaveUrl?: string | null
+  // Stops an email series; shown in place of the whole-site unsubscribe on series emails.
+  stopSeriesUrl?: string | null
   unsubscribeUrl?: string | null
   reason?: string
 }
 
-export function button(ctx: SiteMailContext, href: string, label: string): string {
-  return `<p style="margin:24px 0;"><a href="${escapeHtml(href)}" style="display:inline-block;background:${ctx.color};color:${ctx.textOnColor};padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:16px;">${escapeHtml(label)}</a></p>`
+export function button(ctx: SiteMailContext, href: string, label: string, opts: { center?: boolean } = {}): string {
+  return `<p style="margin:24px 0;${opts.center ? 'text-align:center;' : ''}"><a href="${escapeHtml(href)}" style="display:inline-block;background:${ctx.color};color:${ctx.textOnColor};padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;font-size:16px;">${escapeHtml(label)}</a></p>`
 }
 
 export function paragraph(text: string): string {
@@ -167,6 +169,7 @@ export function layout(ctx: SiteMailContext, lang: string, bodyHtml: string, foo
   if (footer.manageUrl) links.push(`<a href="${escapeHtml(footer.manageUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.manage'))}</a>`)
   if (!footer.hideMy) links.push(`<a href="${escapeHtml(`${platformOrigin()}/my`)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.my'))}</a>`)
   if (footer.leaveUrl) links.push(`<a href="${escapeHtml(footer.leaveUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.leave_campaign'))}</a>`)
+  if (footer.stopSeriesUrl) links.push(`<a href="${escapeHtml(footer.stopSeriesUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.stop_series'))}</a>`)
   if (footer.unsubscribeUrl) links.push(`<a href="${escapeHtml(footer.unsubscribeUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.unsubscribe'))}</a>`)
   const testBanner = opts.test
     ? `<div style="background:#fef3c7;color:#78350f;padding:10px 16px;font-size:13px;">${escapeHtml(emailT(lang, 'test.banner'))}</div>`
@@ -194,12 +197,13 @@ function footerIn(ctx: SiteMailContext, lang: string): string {
   return ctx.footer?.[lang] || ctx.footer?.[ctx.defaultLanguage] || ''
 }
 
-function footerText(ctx: SiteMailContext, lang: string, footer: FooterLinks): string {
+export function footerText(ctx: SiteMailContext, lang: string, footer: FooterLinks): string {
   const smallPrint = footerIn(ctx, lang)
   const lines = ['', '—', ...(smallPrint ? [smallPrint] : []), footer.reason ?? emailT(lang, 'footer.why', { site: ctx.siteName })]
   if (footer.manageUrl) lines.push(`${emailT(lang, 'footer.manage')}: ${footer.manageUrl}`)
   if (!footer.hideMy) lines.push(`${emailT(lang, 'footer.my')}: ${platformOrigin()}/my`)
   if (footer.leaveUrl) lines.push(`${emailT(lang, 'footer.leave_campaign')}: ${footer.leaveUrl}`)
+  if (footer.stopSeriesUrl) lines.push(`${emailT(lang, 'footer.stop_series')}: ${footer.stopSeriesUrl}`)
   if (footer.unsubscribeUrl) lines.push(`${emailT(lang, 'footer.unsubscribe')}: ${footer.unsubscribeUrl}`)
   return lines.join('\n')
 }
@@ -415,6 +419,8 @@ export interface ThanksDetails {
   minutes: number
   message: string | null
   next: NextStep | null
+  // The campaign's page, with everyone's totals and the form to share a story.
+  pageUrl: string | null
   manageUrl: string | null
   unsubscribeUrl: string | null
 }
@@ -430,13 +436,14 @@ export function thankYouEmail(ctx: SiteMailContext, lang: string, d: ThanksDetai
   const body = heading(emailT(lang, 'thanks.heading'))
     + paragraph(emailT(lang, bodyKey, vars))
     + (stats ? paragraph(stats) : '')
+    + (d.pageUrl ? `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;">${escapeHtml(emailT(lang, 'thanks.page'))} <a href="${escapeHtml(d.pageUrl)}" style="color:inherit;">${escapeHtml(emailT(lang, 'thanks.page_link'))}</a></p>` : '')
     + (d.message ? `<div style="margin:0 0 16px;font-size:16px;line-height:1.6;white-space:pre-line;">${escapeHtml(d.message)}</div>` : '')
     + (cta ? button(ctx, cta.url, cta.label) : '')
     + (note ? paragraph(note) : '')
   return {
     subject: emailT(lang, 'thanks.subject', vars),
     html: layout(ctx, lang, body, { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl }, opts),
-    text: [emailT(lang, 'thanks.heading'), '', emailT(lang, bodyKey, vars), stats ?? '', d.message ?? '', cta ? `${cta.label}: ${cta.url}` : '', note ?? ''].filter(Boolean).join('\n\n')
+    text: [emailT(lang, 'thanks.heading'), '', emailT(lang, bodyKey, vars), stats ?? '', d.pageUrl ? `${emailT(lang, 'thanks.page')} ${emailT(lang, 'thanks.page_link')}: ${d.pageUrl}` : '', d.message ?? '', cta ? `${cta.label}: ${cta.url}` : '', note ?? ''].filter(Boolean).join('\n\n')
       + footerText(ctx, lang, { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl })
   }
 }

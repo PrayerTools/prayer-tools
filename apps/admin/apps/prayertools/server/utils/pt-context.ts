@@ -30,7 +30,7 @@ export function ptNotFound(message = 'Not found'): never {
 
 export async function ptSite(tx: Transaction<Database>) {
   const site = await tx.selectFrom('pt_site').selectAll().executeTakeFirst()
-  if (!site) ptNotFound('This organization is not a site.')
+  if (!site) throw createError({ statusCode: 404, statusMessage: 'This organization is not a site.', data: { reason: 'not_a_site' } })
   return { ...site, settings_merged: siteSettings(site.settings as Record<string, unknown>) }
 }
 

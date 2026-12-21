@@ -258,7 +258,8 @@
     "platform_news": "Primiți știri de la Prayer.Tools și comunicări ocazionale de la GospelAmbition.org",
     "prayer_tools_news": "Știri de la Prayer.Tools",
     "go_news": "Comunicări ocazionale de la GospelAmbition.org",
-    "champion_updates": "Trimiteți-mi noutăți pentru liderii de campanie"
+    "champion_updates": "Trimiteți-mi noutăți pentru liderii de campanie",
+    "champion_series": "Trimiteți-mi e-mailuri care să mă ajute să-mi configurez campaniile"
   },
   "stats": {
     "title": "Rugăciunea de până acum",
@@ -398,6 +399,12 @@
     "body": "Opriți rugăciunea cu {campaign} și mementourile ei? Celelalte campanii ale dumneavoastră cu {site} continuă.",
     "confirm": "Opriți mementourile pentru {campaign}"
   },
+  "series_stop": {
+    "title": "Opriți aceste e-mailuri",
+    "body": "Opriți scurta serie de e-mailuri despre rugăciunea cu {site}? Mementourile de rugăciune continuă.",
+    "champion_body": "Opriți e-mailurile care vă ajută să vă configurați campaniile de rugăciune? Celelalte știri de la Prayer.Tools nu sunt afectate.",
+    "confirm": "Opriți aceste e-mailuri"
+  },
   "restart": {
     "title": "Reporniți mementourile",
     "body": "Reporniți mementourile de rugăciune de la {site}?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "V-ați dezabonat de la toate campaniile Prayer.Tools. Nu veți mai primi de la ele mementouri de rugăciune.",
     "unsubscribed_all_emails": "V-ați dezabonat de la toate campaniile Prayer.Tools și de la e-mailurile lor de marketing. Nu veți mai primi de la ele mementouri sau e-mailuri.",
     "left_campaign": "Nu veți mai primi mementouri pentru această campanie. Celelalte ore de rugăciune cu {site} continuă.",
+    "series_stopped": "Nu veți mai primi aceste e-mailuri. Mementourile de rugăciune continuă.",
     "verify_invalid": "Acest link de confirmare nu este valid sau a expirat. Vă rugăm să vă înscrieți din nou.",
     "deleted": "Datele dumneavoastră au fost șterse.",
     "not_found": "Nu am găsit ceea ce căutați.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "Datele dumneavoastră au fost șterse. Contul rămâne, pentru că înregistrările create de dumneavoastră în echipa unei campanii fac încă referire la el.",
     "notice_stopped_reminders": "Toate mementourile de rugăciune au fost oprite.",
     "notice_stopped_all": "Toate mementourile de rugăciune și e-mailurile au fost oprite.",
+    "notice_series_stopped": "Nu veți mai primi e-mailuri despre configurarea campaniilor dumneavoastră.",
     "notice_link_sent": "Verificați e-mailul pentru a găsi linkul.",
     "notice_social_failed": "Autentificarea nu a funcționat. Încercați din nou sau cereți un link prin e-mail.",
     "notice_identity_link_sent": "Verificați e-mailul pentru a finaliza autentificarea cu {provider}",

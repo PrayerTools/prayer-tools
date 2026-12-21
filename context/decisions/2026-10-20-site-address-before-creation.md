@@ -1,7 +1,7 @@
 # A site's address is chosen before it is created
 
 **Date:** 2026-10-20
-**Status:** accepted; where email identity lives superseded by [2026-12-11-site-email-settings-on-the-email-page.md](2026-12-11-site-email-settings-on-the-email-page.md)
+**Status:** accepted; where email identity lives superseded by [2026-12-11-site-email-settings-on-the-email-page.md](2026-12-11-site-email-settings-on-the-email-page.md); that the address never changes superseded (until someone signs up) by [2026-12-17-site-address-can-change.md](2026-12-17-site-address-can-change.md)
 
 ## Decision
 

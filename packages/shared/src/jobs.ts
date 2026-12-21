@@ -16,7 +16,7 @@ export type JobType =
   | 'push_announcement'
   | 'help_request_alert'
   | 'go_crm'
-  | 'revoke_oauth_consents'
+  | 'email_series_champion'
 
 export interface EnqueueOptions {
   orgId?: string | null

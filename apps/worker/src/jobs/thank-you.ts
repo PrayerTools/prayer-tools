@@ -6,7 +6,9 @@ import { logEmails, type EmailLogEntry } from '@prayertools/shared/email/log'
 import { loadSiteMailContext, thankYouEmail, type SiteMailContext } from '@prayertools/shared/email/templates'
 import { emailT } from '@prayertools/shared/i18n/email'
 import { textIn } from '@prayertools/shared/translatable'
-import { loadCampaigns } from '@prayertools/shared/campaigns'
+import { campaignSegment, loadCampaigns } from '@prayertools/shared/campaigns'
+import { pickCurrentCampaign } from '@prayertools/shared/setup'
+import { sitePath } from '@prayertools/shared/paths'
 import { appReachedByEmail, thankYouAudience } from '@prayertools/shared/campaign-end'
 import { nextStep, nextStepCampaign, prayingIn, type NextCampaign } from '@prayertools/shared/next-step'
 import type { PtCampaignTable, PtSubscriptionTable } from '@prayertools/shared/db/schema'
@@ -34,7 +36,7 @@ async function totalsFor(tx: Tx, campaignId: string, subIds: string[]): Promise<
   return new Map(rows.map(r => [r.subscription_id, { prayers: Number(r.prayers), seconds: Number(r.seconds) }]))
 }
 
-function renderFor(mctx: SiteMailContext, site: SiteRow, campaign: Campaign, main: NextCampaign | null, sub: Sub, totals: Totals | undefined, personal: boolean, praying: boolean) {
+function renderFor(mctx: SiteMailContext, site: SiteRow, campaign: Campaign, main: NextCampaign | null, sub: Sub, totals: Totals | undefined, personal: boolean, praying: boolean, segment: string | null) {
   const lang = personLanguage(sub.language, site)
   const links = personLinks(mctx, sub)
   const message = textIn(campaign.end_message, lang, site.default_language) || null
@@ -45,6 +47,7 @@ function renderFor(mctx: SiteMailContext, site: SiteRow, campaign: Campaign, mai
     minutes: Math.round((totals?.seconds ?? 0) / 60),
     message,
     next: nextStep(campaign, main, { lang, defaultLang: site.default_language, praying }),
+    pageUrl: `${mctx.siteUrl}${sitePath({ lang, defaultLang: site.default_language, campaignSlug: segment })}`,
     manageUrl: links.manageUrl,
     unsubscribeUrl: links.unsubscribeUrl
   })
@@ -60,13 +63,16 @@ function pushText(campaign: Campaign, site: SiteRow, lang: string, siteName: str
 }
 
 // `main` is the campaign the thank-you invites people to, if any.
-async function loadCampaign(tx: Tx, campaignId: string): Promise<{ campaign: Campaign, main: NextCampaign | null, site: SiteRow, mctx: SiteMailContext, orgId: string }> {
+async function loadCampaign(tx: Tx, campaignId: string): Promise<{ campaign: Campaign, main: NextCampaign | null, site: SiteRow, mctx: SiteMailContext, orgId: string, segment: string | null }> {
   const campaign = await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirst()
   if (!campaign) throw new JobError(`Campaign ${campaignId} not found`, false)
   const site = await siteRow(tx)
   if (!site) throw new JobError('Site not found', false)
-  const main = nextStepCampaign(campaign, await loadCampaigns(tx))
-  return { campaign, main, site, mctx: await loadSiteMailContext(tx, campaign.org_id), orgId: campaign.org_id }
+  const campaigns = await loadCampaigns(tx)
+  const main = nextStepCampaign(campaign, campaigns)
+  // The campaign's own page path: none for the campaign on the site's root address.
+  const segment = campaignSegment(campaign, pickCurrentCampaign(campaigns)?.campaign.id)
+  return { campaign, main, site, mctx: await loadSiteMailContext(tx, campaign.org_id), orgId: campaign.org_id, segment }
 }
 
 interface Progress extends Record<string, unknown> {
@@ -123,7 +129,7 @@ async function thankYou(ctx: JobContext, payload: Record<string, unknown>) {
       if (done.has(sub.id)) return 'already'
       const to = batch.emails.get(sub.id)
       if (!to || batch.suppressed.has(to.trim().toLowerCase())) return 'skipped'
-      const { rendered, links } = renderFor(batch.mctx, batch.site, batch.campaign, batch.main, sub, batch.totals.get(sub.id), false, batch.praying.has(sub.id))
+      const { rendered, links } = renderFor(batch.mctx, batch.site, batch.campaign, batch.main, sub, batch.totals.get(sub.id), false, batch.praying.has(sub.id), batch.segment)
       await ctx.sendMail(siteMail(batch.mctx, to, rendered, links.unsubscribeUrl))
       done.add(sub.id)
       sentLog.push({ subscriptionId: sub.id, kind: 'thank_you', subject: rendered.subject, campaignId })
@@ -216,7 +222,7 @@ async function thankYouPerson(ctx: JobContext, payload: Record<string, unknown>)
   let sent = 0
   let pushed = 0
   if (work.email && !done.email_done) {
-    const { rendered, links } = renderFor(work.mctx, work.site, work.campaign, work.main, work.sub, work.totals.get(work.sub.id), true, work.praying)
+    const { rendered, links } = renderFor(work.mctx, work.site, work.campaign, work.main, work.sub, work.totals.get(work.sub.id), true, work.praying, work.segment)
     await ctx.sendMail(siteMail(work.mctx, work.email, rendered, links.unsubscribeUrl))
     await ctx.saveProgress({ ...done, email_done: true })
     await withOrg(ctx.app, orgId, tx => logEmails(tx, [{ subscriptionId: work.sub.id, kind: 'thank_you', subject: rendered.subject, campaignId }]))

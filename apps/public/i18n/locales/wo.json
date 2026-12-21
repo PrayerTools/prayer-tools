@@ -258,7 +258,8 @@
     "platform_news": "Jot xibaar yu Prayer.Tools, ak ay bataaxal yu GospelAmbition.org",
     "prayer_tools_news": "Xibaar yu Prayer.Tools",
     "go_news": "Ay bataaxal yu GospelAmbition.org",
-    "champion_updates": "Yónne ma xibaar yu ñiy jiite kampaañ yi"
+    "champion_updates": "Yónne ma xibaar yu ñiy jiite kampaañ yi",
+    "champion_series": "Yónne ma ay email yu may dimbali ci taxawal sama kampaañ yi"
   },
   "stats": {
     "title": "Ñaan yi ba leegi",
@@ -398,6 +399,12 @@
     "body": "Dakkal ñaan ak {campaign} ak fàttali yi mu am? Say yeneen kampaañ ak {site} dinañu wéy.",
     "confirm": "Dakkal fàttali yu {campaign}"
   },
+  "series_stop": {
+    "title": "Dakkal email yii",
+    "body": "Dakkal email yu tuuti yi jëm ci ñaan ak {site}? Say fàttali ñaan dinañu wéy.",
+    "champion_body": "Dakkal email yi lay dimbali ci taxawal say kampaañu ñaan? Yeneen xibaar yu Prayer.Tools du ci soppiku.",
+    "confirm": "Dakkal email yii"
+  },
   "restart": {
     "title": "Tàmbaliwaat say fàttali",
     "body": "Tàmbaliwaat say fàttali ñaan yu {site}?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "Dindi nañu sa bindu ci kampaañ yépp yu Prayer.Tools. Dootoo jot beneen fàttali ñaan ci ñoom.",
     "unsubscribed_all_emails": "Dindi nañu sa bindu ci kampaañ yépp yu Prayer.Tools ak seeni email yu xibaar. Dootoo jot beneen fàttali walla email ci ñoom.",
     "left_campaign": "Dootoo jot fàttali ngir kampaañ bii. Say yeneen waxtu ñaan ak {site} dinañu wéy.",
+    "series_stopped": "Dootoo jot email yii. Say fàttali ñaan dinañu wéy.",
     "verify_invalid": "Lien bii ngir dëggal baaxul walla jeex na. Binduwaatal.",
     "deleted": "Say xibaar far nañu leen.",
     "not_found": "Gisunu li ngay wut.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "Say xibaar far nañu leen. Sa kont des na ndax ay mbind yoo def ci ekipu ab kampaañ ñoo ngi koy jëfandikoo ba tey.",
     "notice_stopped_reminders": "Say fàttali ñaan yépp taxaw nañu.",
     "notice_stopped_all": "Say fàttali ñaan ak say email yépp taxaw nañu.",
+    "notice_series_stopped": "Dootoo jot email yu jëm ci taxawal say kampaañ.",
     "notice_link_sent": "Xoolal sa email ngir sa lien.",
     "notice_social_failed": "Dugg gi doxul. Jéemaatal, walla nañu la yónne ab lien ci email.",
     "notice_identity_link_sent": "Xoolal sa email ngir mottali dugg gi ak {provider}",

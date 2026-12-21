@@ -258,7 +258,8 @@
     "platform_news": "Prayer.Tools'dan haberler ve GospelAmbition.org'dan ara sıra iletişim alın",
     "prayer_tools_news": "Prayer.Tools'dan haberler",
     "go_news": "GospelAmbition.org'dan ara sıra iletişim",
-    "champion_updates": "Kampanya liderleri için güncellemeleri bana gönderin"
+    "champion_updates": "Kampanya liderleri için güncellemeleri bana gönderin",
+    "champion_series": "Kampanyalarımı kurmama yardımcı olan e-postaları bana gönderin"
   },
   "stats": {
     "title": "Şimdiye kadarki dualar",
@@ -398,6 +399,12 @@
     "body": "{campaign} ile dua etmeyi bırakıp hatırlatmalarını durdurmak istiyor musunuz? {site} ile diğer kampanyalarınız devam eder.",
     "confirm": "{campaign} hatırlatmalarını durdur"
   },
+  "series_stop": {
+    "title": "Bu e-postaları durdur",
+    "body": "{site} ile dua etme hakkındaki kısa e-posta serisini durdurmak istiyor musunuz? Dua hatırlatmalarınız devam eder.",
+    "champion_body": "Dua kampanyalarınızı kurmanıza yardımcı olan e-postaları durdurmak istiyor musunuz? Prayer.Tools'dan gelen diğer haberler etkilenmez.",
+    "confirm": "Bu e-postaları durdur"
+  },
   "restart": {
     "title": "Hatırlatmalarınızı yeniden başlatın",
     "body": "{site} dua hatırlatmalarınız yeniden başlatılsın mı?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "Tüm Prayer.Tools kampanyalarından çıktınız. Artık bu kampanyalardan dua hatırlatması almayacaksınız.",
     "unsubscribed_all_emails": "Tüm Prayer.Tools kampanyalarından ve pazarlama e-postalarından çıktınız. Artık bu kampanyalardan hatırlatma veya e-posta almayacaksınız.",
     "left_campaign": "Artık bu kampanya için hatırlatma almayacaksınız. {site} ile diğer dua zamanlarınız devam ediyor.",
+    "series_stopped": "Artık bu e-postaları almayacaksınız. Dua hatırlatmalarınız devam eder.",
     "verify_invalid": "Bu onay bağlantısı geçerli değil veya süresi dolmuş. Lütfen yeniden kaydolun.",
     "deleted": "Verileriniz silindi.",
     "not_found": "Aradığınızı bulamadık.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "Verileriniz silindi. Bir kampanya ekibinde oluşturduğunuz kayıtlar hâlâ hesabınıza bağlı olduğu için hesabınız duruyor.",
     "notice_stopped_reminders": "Tüm dua hatırlatmalarınız durduruldu.",
     "notice_stopped_all": "Tüm dua hatırlatmalarınız ve e-postalarınız durduruldu.",
+    "notice_series_stopped": "Artık kampanyalarınızı kurmayla ilgili e-postalar almayacaksınız.",
     "notice_link_sent": "Bağlantınız için e-postanızı kontrol edin.",
     "notice_social_failed": "Giriş yapılamadı. Tekrar deneyin ya da size e-postayla bir bağlantı gönderilmesini isteyin.",
     "notice_identity_link_sent": "{provider} ile girişi tamamlamak için e-postanızı kontrol edin",

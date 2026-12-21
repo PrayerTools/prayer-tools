@@ -1,6 +1,7 @@
-// Adds the prayer.tools panel to CRM contact pages.
+// Adds the prayer.tools panels to CRM contact pages.
 import { registerRecordsDetailPanel } from '#records'
 import PtSubscriptionPanel from '../components/PtSubscriptionPanel.vue'
+import PtContactSitesPanel from '../components/PtContactSitesPanel.vue'
 
 export default defineNuxtPlugin(() => {
   registerRecordsDetailPanel({
@@ -8,5 +9,11 @@ export default defineNuxtPlugin(() => {
     recordTypes: ['contacts'],
     component: PtSubscriptionPanel,
     order: 10
+  })
+  registerRecordsDetailPanel({
+    id: 'pt-contact-sites',
+    recordTypes: ['contacts'],
+    component: PtContactSitesPanel,
+    order: 20
   })
 })

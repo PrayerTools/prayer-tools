@@ -258,7 +258,8 @@
     "platform_news": "Ontvang nieuws van Prayer.Tools en af en toe communicatie van GospelAmbition.org",
     "prayer_tools_news": "Nieuws van Prayer.Tools",
     "go_news": "Af en toe communicatie van GospelAmbition.org",
-    "champion_updates": "Stuur mij updates voor campagneleiders"
+    "champion_updates": "Stuur mij updates voor campagneleiders",
+    "champion_series": "Stuur mij e-mails die mij helpen mijn campagnes op te zetten"
   },
   "stats": {
     "title": "Gebed tot nu toe",
@@ -398,6 +399,12 @@
     "body": "Stoppen met bidden voor {campaign} en de herinneringen stopzetten? Uw andere campagnes bij {site} gaan gewoon door.",
     "confirm": "Herinneringen voor {campaign} stoppen"
   },
+  "series_stop": {
+    "title": "Deze e-mails stoppen",
+    "body": "De korte reeks e-mails over bidden met {site} stoppen? Uw gebedsherinneringen gaan gewoon door.",
+    "champion_body": "De e-mails stoppen die u helpen uw gebedscampagnes op te zetten? Dit heeft geen invloed op ander nieuws van Prayer.Tools.",
+    "confirm": "Deze e-mails stoppen"
+  },
   "restart": {
     "title": "Uw herinneringen weer aanzetten",
     "body": "Uw gebedsherinneringen van {site} weer aanzetten?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "U bent afgemeld voor alle campagnes van Prayer.Tools. U ontvangt van hen geen gebedsherinneringen meer.",
     "unsubscribed_all_emails": "U bent afgemeld voor alle campagnes van Prayer.Tools en hun marketingmails. U ontvangt van hen geen herinneringen of e-mails meer.",
     "left_campaign": "U ontvangt geen herinneringen meer voor deze campagne. Uw andere gebedstijden bij {site} gaan gewoon door.",
+    "series_stopped": "U ontvangt deze e-mails niet meer. Uw gebedsherinneringen gaan gewoon door.",
     "verify_invalid": "Deze bevestigingslink is ongeldig of verlopen. Meld u opnieuw aan.",
     "deleted": "Uw gegevens zijn verwijderd.",
     "not_found": "We konden niet vinden wat u zocht.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "Uw gegevens zijn verwijderd. Uw account blijft bestaan omdat gegevens die u in het team van een campagne hebt aangemaakt er nog naar verwijzen.",
     "notice_stopped_reminders": "Al uw gebedsherinneringen zijn gestopt.",
     "notice_stopped_all": "Al uw gebedsherinneringen en e-mails zijn gestopt.",
+    "notice_series_stopped": "U ontvangt geen e-mails meer over het opzetten van uw campagnes.",
     "notice_link_sent": "Kijk in uw e-mail voor uw link.",
     "notice_social_failed": "Inloggen is niet gelukt. Probeer het opnieuw, of laat u een link mailen.",
     "notice_identity_link_sent": "Kijk in uw e-mail om het inloggen met {provider} af te ronden",

@@ -39,7 +39,7 @@ export default defineEventHandler(async (event) => {
   if (!Array.isArray(verses) || !verses.length || (verses.length > 1 && verses.every(v => v.text === verses[0]!.text))) ptNotFound(unavailable)
   const picked = verses.filter(v => parsed.from === null || (v.verse >= parsed.from && v.verse <= (parsed.to ?? parsed.from)))
   if (!picked.length) ptNotFound('Those verses were not found in this translation.')
-  const text = picked.map(v => v.text.replace(/<S>\d+<\/S>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()).join(' ')
+  const text = picked.map(v => v.text.replace(/<S>\d+<\/S>/g, '').replace(/<sup>.*?<\/sup>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()).join(' ')
   const title = parsed.name.replace(/\b\w/g, c => c.toUpperCase())
   const reference = `${title} ${parsed.chapter}${parsed.from ? `:${parsed.from}${parsed.to && parsed.to !== parsed.from ? `-${parsed.to}` : ''}` : ''}`
   return { text, reference, translation }

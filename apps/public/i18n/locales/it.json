@@ -258,7 +258,8 @@
     "platform_news": "Ricevi notizie da Prayer.Tools e comunicazioni occasionali da GospelAmbition.org",
     "prayer_tools_news": "Notizie da Prayer.Tools",
     "go_news": "Comunicazioni occasionali da GospelAmbition.org",
-    "champion_updates": "Inviami gli aggiornamenti per i responsabili di campagna"
+    "champion_updates": "Inviami gli aggiornamenti per i responsabili di campagna",
+    "champion_series": "Inviami email che mi aiutino a impostare le mie campagne"
   },
   "stats": {
     "title": "La preghiera finora",
@@ -398,6 +399,12 @@
     "body": "Smettere di pregare con {campaign} e interromperne i promemoria? Le tue altre campagne con {site} continuano.",
     "confirm": "Interrompi i promemoria per {campaign}"
   },
+  "series_stop": {
+    "title": "Interrompi queste email",
+    "body": "Interrompere la breve serie di email sulla preghiera con {site}? I tuoi promemoria di preghiera continuano.",
+    "champion_body": "Interrompere le email che ti aiutano a impostare le tue campagne di preghiera? Le altre notizie da Prayer.Tools non cambiano.",
+    "confirm": "Interrompi queste email"
+  },
   "restart": {
     "title": "Riattiva i tuoi promemoria",
     "body": "Riattivare i tuoi promemoria di preghiera da {site}?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "Hai annullato l'iscrizione a tutte le campagne di Prayer.Tools. Non riceverai più promemoria di preghiera da loro.",
     "unsubscribed_all_emails": "Hai annullato l'iscrizione a tutte le campagne di Prayer.Tools e alle loro email promozionali. Non riceverai più promemoria né email da loro.",
     "left_campaign": "Non riceverai più promemoria per questa campagna. I tuoi altri intervalli di preghiera con {site} continuano.",
+    "series_stopped": "Non riceverai più queste email. I tuoi promemoria di preghiera continuano.",
     "verify_invalid": "Questo link di conferma non è valido o è scaduto. Iscriviti di nuovo.",
     "deleted": "I tuoi dati sono stati eliminati.",
     "not_found": "Non abbiamo trovato quello che cercavi.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "I tuoi dati sono stati eliminati. Il tuo account resta perché i record che hai creato nel team di una campagna fanno ancora riferimento a esso.",
     "notice_stopped_reminders": "Tutti i tuoi promemoria di preghiera sono stati interrotti.",
     "notice_stopped_all": "Tutti i tuoi promemoria di preghiera e le tue email sono stati interrotti.",
+    "notice_series_stopped": "Non riceverai più email sull'impostazione delle tue campagne.",
     "notice_link_sent": "Controlla la tua email: ti abbiamo inviato il link.",
     "notice_social_failed": "L'accesso non è riuscito. Riprova, oppure fatti inviare un link via email.",
     "notice_identity_link_sent": "Controlla la tua email per completare l'accesso con {provider}",

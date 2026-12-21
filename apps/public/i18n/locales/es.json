@@ -255,7 +255,8 @@
     "platform_news": "Recibe novedades de Prayer.Tools y mensajes ocasionales de GospelAmbition.org",
     "prayer_tools_news": "Novedades de Prayer.Tools",
     "go_news": "Mensajes ocasionales de GospelAmbition.org",
-    "champion_updates": "Envíenme novedades para líderes de campaña"
+    "champion_updates": "Envíenme novedades para líderes de campaña",
+    "champion_series": "Envíenme correos que me ayuden a configurar mis campañas"
   },
   "stats": {
     "title": "La oración hasta ahora",
@@ -395,6 +396,12 @@
     "body": "¿Dejar de orar con {campaign} y detener sus recordatorios? Tus otras campañas con {site} continúan.",
     "confirm": "Detener recordatorios de {campaign}"
   },
+  "series_stop": {
+    "title": "Detener estos correos",
+    "body": "¿Detener la breve serie de correos sobre orar con {site}? Tus recordatorios de oración continúan.",
+    "champion_body": "¿Detener los correos que te ayudan a configurar tus campañas de oración? Las demás novedades de Prayer.Tools no se ven afectadas.",
+    "confirm": "Detener estos correos"
+  },
   "restart": {
     "title": "Reactiva tus recordatorios",
     "body": "¿Reactivar tus recordatorios de oración de {site}?",
@@ -414,6 +421,7 @@
     "unsubscribed_all": "Cancelaste tu suscripción a todas las campañas de Prayer.Tools. No recibirás más recordatorios de oración de ellas.",
     "unsubscribed_all_emails": "Cancelaste tu suscripción a todas las campañas de Prayer.Tools y a sus correos de marketing. No recibirás más recordatorios ni correos de ellas.",
     "left_campaign": "Ya no recibirás recordatorios de esta campaña. Tus otros horarios de oración con {site} continúan.",
+    "series_stopped": "Ya no recibirás estos correos. Tus recordatorios de oración continúan.",
     "verify_invalid": "Este enlace de confirmación no es válido o ha caducado. Vuelve a inscribirte.",
     "deleted": "Tus datos han sido eliminados.",
     "not_found": "No pudimos encontrar lo que buscabas.",
@@ -469,6 +477,7 @@
     "notice_deleted_kept_records": "Tus datos han sido eliminados. Tu cuenta se mantiene porque los registros que creaste en el equipo de una campaña todavía hacen referencia a ella.",
     "notice_stopped_reminders": "Se detuvieron todos tus recordatorios de oración.",
     "notice_stopped_all": "Se detuvieron todos tus recordatorios y correos de oración.",
+    "notice_series_stopped": "Ya no recibirás correos sobre cómo configurar tus campañas.",
     "notice_link_sent": "Revisa tu correo para encontrar tu enlace.",
     "notice_social_failed": "No se pudo iniciar sesión. Inténtalo de nuevo o pide que te enviemos un enlace por correo.",
     "notice_identity_link_sent": "Revisa tu correo para terminar de iniciar sesión con {provider}",

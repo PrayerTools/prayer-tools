@@ -4,14 +4,14 @@
 // operators can't read one; bumping the subscription's `manage_version`
 // rotates every manage link at once. Manage tokens expire, with a "send me a
 // fresh link" fallback on the page.
-import { platformConfig } from './config'
+import { platformConfig, platformOrigin } from './config'
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { signJson, verifySignedJson } from './tokens'
 
 export const MANAGE_TOKEN_DAYS = 400
 
 interface LinkPayload {
-  t: 'm' | 'u' | 'c' | 'l'
+  t: 'm' | 'u' | 'c' | 'l' | 'x' | 'y'
   s: string
   o: string
   k?: string
@@ -38,6 +38,16 @@ export function unsubscribeToken(orgId: string, subscriptionId: string): string 
 // Leaves one campaign of the subscription: the link in reminder emails.
 export function leaveToken(orgId: string, subscriptionId: string, campaignId: string): string {
   return signJson({ t: 'l', s: subscriptionId, o: orgId, k: campaignId } satisfies LinkPayload, secret())
+}
+
+// Stops the email series of a subscription: the link in intercessor series emails.
+export function seriesStopToken(orgId: string, subscriptionId: string): string {
+  return signJson({ t: 'x', s: subscriptionId, o: orgId } satisfies LinkPayload, secret())
+}
+
+// Stops a champion's email series, held in the staff org; `s` is the account.
+export function championSeriesStopToken(staffOrgId: string, userId: string): string {
+  return signJson({ t: 'y', s: userId, o: staffOrgId } satisfies LinkPayload, secret())
 }
 
 // Identifies the person on prayer-content pages opened from a reminder, so
@@ -99,6 +109,14 @@ export function unsubscribeUrl(siteUrl: string, orgId: string, subscriptionId: s
 
 export function leaveUrl(siteUrl: string, orgId: string, subscriptionId: string, campaignId: string): string {
   return `${siteUrl}/l/${leaveToken(orgId, subscriptionId, campaignId)}`
+}
+
+export function seriesStopUrl(siteUrl: string, orgId: string, subscriptionId: string): string {
+  return `${siteUrl}/x/${seriesStopToken(orgId, subscriptionId)}`
+}
+
+export function championSeriesStopUrl(staffOrgId: string, userId: string): string {
+  return `${platformOrigin()}/my/series/${championSeriesStopToken(staffOrgId, userId)}`
 }
 
 export function prayUrl(siteUrl: string, campaignSlug: string | null, day: number | null, lang: string | null, orgId?: string, subscriptionId?: string): string {

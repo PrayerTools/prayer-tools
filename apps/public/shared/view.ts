@@ -262,6 +262,8 @@ export interface MyView {
   news: { platform_news: boolean, go_news: boolean }
   // Updates for champions; null when the account hasn't created a site.
   championUpdates: boolean | null
+  // The champion email series; null when the account never started one.
+  championSeries: boolean | null
   sites: MySiteView[]
   managing: MyManagedSiteView[]
   createUrl: string | null
@@ -289,6 +291,8 @@ export type PageView =
   | { kind: 'unsubscribe', token: string, valid: boolean, account: boolean }
   // `campaign` is null when the link is not valid.
   | { kind: 'leave', token: string, campaign: string | null }
+  // The stop link in email series emails.
+  | { kind: 'series_stop', token: string, valid: boolean }
   // The page of a restart link: one button that restarts the person's reminders.
   | { kind: 'restart', token: string, valid: boolean }
   | { kind: 'notice', key: string }
@@ -310,7 +314,7 @@ export interface PlatformResponse {
   host: 'platform'
   lang: string
   donateUrl: string
-  page: { kind: 'my', my: MyView, notice: string | null, noticeProvider: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, feedback: FeedbackView | null } | { kind: 'home', adminUrl: string, feedback: FeedbackView | null, account: string | null } | { kind: 'legal', doc: 'privacy' | 'terms' } | { kind: 'confirm_identity', code: string, provider: string | null } | { kind: 'not_found' }
+  page: { kind: 'my', my: MyView, notice: string | null, noticeProvider: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, feedback: FeedbackView | null } | { kind: 'home', adminUrl: string, feedback: FeedbackView | null, account: string | null } | { kind: 'legal', doc: 'privacy' | 'terms' } | { kind: 'confirm_identity', code: string, provider: string | null } | { kind: 'series_stop', token: string, valid: boolean } | { kind: 'not_found' }
   status: number
   cache: 'private'
   title: string

@@ -258,7 +258,8 @@
     "platform_news": "Erhalte Neuigkeiten von Prayer.Tools sowie gelegentliche Mitteilungen von GospelAmbition.org",
     "prayer_tools_news": "Neuigkeiten von Prayer.Tools",
     "go_news": "Gelegentliche Mitteilungen von GospelAmbition.org",
-    "champion_updates": "Ich möchte Neuigkeiten für Kampagnenleiter erhalten"
+    "champion_updates": "Ich möchte Neuigkeiten für Kampagnenleiter erhalten",
+    "champion_series": "Ich möchte E-Mails erhalten, die mir beim Einrichten meiner Kampagnen helfen"
   },
   "stats": {
     "title": "Bisheriges Gebet",
@@ -398,6 +399,12 @@
     "body": "Nicht mehr mit {campaign} beten und die Erinnerungen beenden? Deine anderen Kampagnen bei {site} laufen weiter.",
     "confirm": "Erinnerungen für {campaign} beenden"
   },
+  "series_stop": {
+    "title": "Diese E-Mails beenden",
+    "body": "Die kurze E-Mail-Reihe über das Beten mit {site} beenden? Deine Gebetserinnerungen laufen weiter.",
+    "champion_body": "Die E-Mails beenden, die dir beim Einrichten deiner Gebetskampagnen helfen? Andere Neuigkeiten von Prayer.Tools sind davon nicht betroffen.",
+    "confirm": "Diese E-Mails beenden"
+  },
   "restart": {
     "title": "Erinnerungen wieder starten",
     "body": "Deine Gebetserinnerungen von {site} wieder starten?",
@@ -417,6 +424,7 @@
     "unsubscribed_all": "Du bist von allen Prayer.Tools-Kampagnen abgemeldet. Du erhältst von ihnen keine weiteren Gebetserinnerungen.",
     "unsubscribed_all_emails": "Du bist von allen Prayer.Tools-Kampagnen und ihren Newslettern abgemeldet. Du erhältst von ihnen keine weiteren Erinnerungen oder E-Mails.",
     "left_campaign": "Du erhältst keine Erinnerungen mehr für diese Kampagne. Deine anderen Gebetszeiten bei {site} laufen weiter.",
+    "series_stopped": "Du erhältst diese E-Mails nicht mehr. Deine Gebetserinnerungen laufen weiter.",
     "verify_invalid": "Dieser Bestätigungslink ist ungültig oder abgelaufen. Bitte melde dich erneut an.",
     "deleted": "Deine Daten wurden gelöscht.",
     "not_found": "Wir konnten nicht finden, wonach du gesucht hast.",
@@ -472,6 +480,7 @@
     "notice_deleted_kept_records": "Deine Daten wurden gelöscht. Dein Konto bleibt bestehen, weil Einträge, die du im Team einer Kampagne erstellt hast, noch darauf verweisen.",
     "notice_stopped_reminders": "Alle deine Gebetserinnerungen wurden beendet.",
     "notice_stopped_all": "Alle deine Gebetserinnerungen und E-Mails wurden beendet.",
+    "notice_series_stopped": "Du erhältst keine E-Mails mehr zum Einrichten deiner Kampagnen.",
     "notice_link_sent": "Schau in deine E-Mails, dort findest du deinen Link.",
     "notice_social_failed": "Das Einloggen hat nicht geklappt. Versuche es noch einmal oder lass dir einen Link per E-Mail schicken.",
     "notice_identity_link_sent": "Schau in deine E-Mails, um die Anmeldung mit {provider} abzuschließen",
