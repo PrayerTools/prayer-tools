@@ -31,6 +31,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - **My Libraries** lists only the champion's own and shared libraries, with one line under the heading saying what they are for. This departs on purpose from core's no-intro rule: the tab had no explanation and was confused with the catalog.
 - **Add to a campaign** on a library's page picks a site (starting on the header's site) and a campaign; campaigns that have ended or already show the library are left out. Hints say when the campaign's rhythm or length differs from the library, and a warning shows when nothing in it is published.
 - **One word:** the admin says "library", never "prayer guide" or "section".
+- **Images in the editor** resize by dragging a corner, as in the email editor; the width shows on the public site and in emails. To put text beside an image, select it and choose Columns: it moves into the first column with the cursor in the next one.
 - **Scripture lookup** defaults to BSB. Empty or identical-verse replies (translations Biblica withdrew) show a polite message suggesting BSB or pasting the text. The translation field stays free text, so custom labels and pasted NIV keep working.
 
 ## Email
@@ -68,6 +69,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-21: Images in the prayer content editor resize by their corners, and a selected image moves into new columns instead of being replaced by them.
 - 2026-12-17: The Team page explains each role (name and what it can do) in a card under the members, with the owner rule beneath.
 - 2026-12-17: Host admins see a Sites panel on staff org contacts: each site whose team the person is on, with role, status and campaigns, linking to its dashboard.
 - 2026-12-17: Opening a site you aren't on says so, and offers host admins "Open for support" on the dashboard.

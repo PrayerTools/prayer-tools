@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/vue-3'
 import type { Editor as CoreEditor } from '@tiptap/core'
 import type { EditorToolbarItem } from '@nuxt/ui'
 import { ptContentExtensions } from '../utils/pt-content-extensions'
-import { COLUMN_LAYOUTS, columnsAt, columnsContent, isColumnLayout, removeColumns, selectFirstColumn, setColumnLayout } from '../utils/pt-columns'
+import { COLUMN_LAYOUTS, columnsAt, columnsContent, isColumnLayout, removeColumns, selectColumn, selectedImage, setColumnLayout } from '../utils/pt-columns'
 
 const props = withDefaults(defineProps<{
   placeholder?: string
@@ -41,6 +41,9 @@ const PLACEHOLDERS = [
 ]
 
 const TABLE_COMMANDS = ['addRowBefore', 'addRowAfter', 'toggleHeaderRow', 'deleteRow', 'addColumnBefore', 'addColumnAfter', 'deleteColumn', 'mergeCells', 'splitCell', 'deleteTable'] as const
+
+// Images get corner handles to drag them smaller or larger; the chosen width shows on the public site and in emails.
+const image = { resize: { enabled: true, alwaysPreserveAspectRatio: true, minWidth: 48 } }
 
 const handlers = {
   ptVerse: {
@@ -88,7 +91,11 @@ const handlers = {
   },
   ...Object.fromEntries([2, 3].map(count => [`ptColumns${count}`, {
     canExecute: () => true,
-    execute: (editor: Editor) => editor.chain().focus().insertContent(columnsContent(count)).command(({ tr }) => selectFirstColumn(tr)),
+    // A selected image moves into the first column, with the cursor beside it.
+    execute: (editor: Editor) => {
+      const selected = selectedImage(editor.state)
+      return editor.chain().focus().insertContent(columnsContent(count, selected)).command(({ tr }) => selectColumn(tr, selected ? 1 : 0))
+    },
     isActive: () => false,
     isDisabled: (editor: Editor) => editor.isActive('columns')
   }])),
@@ -302,6 +309,7 @@ function saveAudio() {
       content-type="json"
       :extensions="ptContentExtensions"
       :handlers="handlers"
+      :image="image"
       :placeholder="{ placeholder, mode: 'firstLine' }"
       :editable="!disabled"
       :text-direction="dir"
