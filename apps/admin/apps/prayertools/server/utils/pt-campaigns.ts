@@ -208,20 +208,32 @@ export async function ptCreateCampaign(tx: Transaction<Database>, ctx: TenantCon
   return { campaign }
 }
 
+// The prayer times still running in each campaign, or in one. A campaign whose
+// prayer times were all stopped is listed with 0; one nobody joined isn't listed.
+async function commitmentCounts(tx: Transaction<Database>, campaignId?: string): Promise<Map<string, number>> {
+  const rows = await tx.selectFrom('pt_commitment')
+    .select(['campaign_id', eb => eb.fn.countAll<string>().filterWhere('left_at', 'is', null).as('running')])
+    .$if(!!campaignId, qb => qb.where('campaign_id', '=', campaignId!))
+    .groupBy('campaign_id')
+    .execute()
+  return new Map(rows.map(r => [r.campaign_id, Number(r.running)]))
+}
+
 // One campaign with its status, length, entries, commitments, goal progress
 // and stacked libraries.
 export async function ptCampaignDetail(tx: Transaction<Database>, id: string) {
   const site = await ptSite(tx)
   const c = await campaignById(ptTx(tx), id, { drafts: true })
   if (!c) ptNotFound('Campaign not found.')
-  const commitments = await tx.selectFrom('pt_commitment').select(eb => eb.fn.countAll<string>().as('n')).where('campaign_id', '=', c.id).executeTakeFirst()
+  const commitments = (await commitmentCounts(tx, c.id)).get(c.id)
   return {
     campaign: {
       ...c,
       status: campaignStatus(c),
       length: displayLength(c),
       entries: await campaignEntries(ptTx(tx), c),
-      commitments: Number(commitments?.n ?? 0),
+      commitments: commitments ?? 0,
+      joined: commitments !== undefined,
       contentEntries: await contentLength(ptTx(tx), c.id),
       progress: await goalProgress(ptTx(tx), c, site.settings_merged.default_duration_min),
       // The place wording matters only when the campaign's content names the place.
@@ -327,8 +339,7 @@ export async function ptEndCampaign(tx: Transaction<Database>, ctx: TenantContex
 export async function ptListCampaigns(tx: Transaction<Database>) {
   const site = await ptSite(tx)
   const rows = (await tx.selectFrom('pt_campaign').selectAll().orderBy('start_date', 'desc').orderBy('created_at', 'desc').execute()).map(normalizeCampaign)
-  const counts = await tx.selectFrom('pt_commitment').select(['campaign_id', eb => eb.fn.countAll<string>().as('n')]).groupBy('campaign_id').execute()
-  const commitments = new Map(counts.map(r => [r.campaign_id, Number(r.n)]))
+  const commitments = await commitmentCounts(tx)
   const waiting = await waitingCounts(ptTx(tx))
   const campaigns = []
   for (const c of rows) {
@@ -336,6 +347,7 @@ export async function ptListCampaigns(tx: Transaction<Database>) {
       ...c,
       status: campaignStatus(c),
       commitments: commitments.get(c.id) ?? 0,
+      joined: commitments.has(c.id),
       waiting: waiting.get(c.id) ?? 0,
       length: displayLength(c),
       progress: await goalProgress(ptTx(tx), c, site.settings_merged.default_duration_min)

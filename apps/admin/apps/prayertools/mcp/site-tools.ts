@@ -186,7 +186,7 @@ const statsTool = defineMcpTool({
     const { totals } = await liveStatTotals(t, campaign ?? null)
     const stats: Record<string, unknown> = { totals, prayingNow: await prayingNow(t) }
     if (campaign) {
-      const n = await tx.selectFrom('pt_commitment').select(eb => eb.fn.countAll<string>().as('n')).where('campaign_id', '=', campaign.id).executeTakeFirst()
+      const n = await tx.selectFrom('pt_commitment').select(eb => eb.fn.countAll<string>().as('n')).where('campaign_id', '=', campaign.id).where('left_at', 'is', null).executeTakeFirst()
       Object.assign(stats, {
         campaign: { id: campaign.id, name: campaign.name, status: campaignStatus(campaign), goal: campaign.goal },
         progress: await goalProgress(t, campaign, site.settings_merged.default_duration_min),
