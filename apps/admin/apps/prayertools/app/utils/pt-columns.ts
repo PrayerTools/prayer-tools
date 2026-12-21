@@ -2,7 +2,7 @@
 // by side, with each column's share of the row in `widths` (e.g. [33, 67]; no
 // widths means equal shares). The helpers change the columns around the
 // selection inside a command chain.
-import { Node, mergeAttributes } from '@tiptap/core'
+import { Node, mergeAttributes, type JSONContent } from '@tiptap/core'
 import { Fragment, type Node as PmNode } from '@tiptap/pm/model'
 import { NodeSelection, TextSelection, type Transaction } from '@tiptap/pm/state'
 import { columnWidths } from '@prayertools/shared/tiptap'
@@ -84,14 +84,23 @@ export function isColumnLayout(node: PmNode, layout: ColumnLayout): boolean {
   return equal(layout.widths) ? equal(current) : current.join() === layout.widths.join()
 }
 
-export function columnsContent(count: number) {
-  return { type: 'columns', content: Array.from({ length: count }, () => ({ type: 'column', content: [{ type: 'paragraph' }] })) }
+// Empty columns, or with `first` in the first one.
+export function columnsContent(count: number, first?: JSONContent) {
+  return { type: 'columns', content: Array.from({ length: count }, (_, i) => ({ type: 'column', content: [i === 0 && first ? first : { type: 'paragraph' }] })) }
 }
 
-// Puts the cursor at the start of the first column around the selection.
-export function selectFirstColumn(tr: Transaction): boolean {
+// The selected image as content, so new columns can hold it instead of replacing it.
+export function selectedImage({ selection }: Pick<Transaction, 'selection'>): JSONContent | undefined {
+  return selection instanceof NodeSelection && selection.node.type.name === 'image' ? selection.node.toJSON() : undefined
+}
+
+// Puts the cursor at the start of a column (0 is the first) of those around the selection.
+export function selectColumn(tr: Transaction, index: number): boolean {
   const found = columnsAt(tr)
-  if (found) tr.setSelection(TextSelection.near(tr.doc.resolve(found.pos + 2)))
+  if (!found) return true
+  let pos = found.pos + 1
+  for (let i = 0; i < index; i++) pos += found.node.child(i).nodeSize
+  tr.setSelection(TextSelection.near(tr.doc.resolve(pos + 1)))
   return true
 }
 
