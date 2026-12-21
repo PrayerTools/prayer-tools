@@ -4,6 +4,8 @@ import { withOrg } from '@prayertools/shared/db/scope'
 import { addDays, todayIn, toIsoDate, zonedInstant } from '@prayertools/shared/dates'
 import { enqueue } from '@prayertools/shared/jobs'
 import { parseLink } from '@prayertools/shared/links'
+import { prayingIn } from '@prayertools/shared/next-step'
+import { goalProgress, minutesCommitted } from '@prayertools/shared/stats'
 import { insertCommitment, leaveCampaign, setSubscriptionStatus, stopCommitment } from '@prayertools/shared/subscriptions'
 import { ptMarketingHost, CAMPAIGN_AUDIENCE_PREFIX } from '@prayertools/shared/marketing-host'
 import { closeEndedCampaigns, completePersonalStart } from '../src/daily/campaigns'
@@ -199,5 +201,29 @@ describe('stopping one prayer time', () => {
     })
     expect(toIsoDate((await commitmentRow(orgId, morning)).ends_on)).toBe(today)
     expect(toIsoDate((await commitmentRow(orgId, evening)).ends_on)).toBe(addDays(today, -1))
+  })
+
+  it('leaves the daily goal and the still-praying check at once, and keeps the time already committed', async () => {
+    const { orgId } = await createSite(env)
+    const today = todayIn(TZ)
+    const campaignId = await createCampaign(env, orgId, { goal: 'prayer_time', startDate: addDays(today, -5), endDate: addDays(today, 20) })
+    const { subscriptionId } = await createSubscriber(env, orgId, campaignId)
+    const noon = zonedInstant(today, '12:00', TZ)
+    const old = await addCommitment(env, orgId, subscriptionId, campaignId, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), durationMin: 15 })
+    const numbers = async () => await withOrg(env.app, orgId, async (tx) => {
+      const c = await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow()
+      return {
+        perDay: (await goalProgress(tx, c, 15, noon)).value,
+        committed: await minutesCommitted(tx, c, 15, noon),
+        praying: (await prayingIn(tx, campaignId, [subscriptionId], noon)).has(subscriptionId)
+      }
+    })
+    expect(await numbers()).toEqual({ perDay: 15, committed: 90, praying: true })
+
+    await withOrg(env.app, orgId, tx => stopCommitment(tx, subscriptionId, old, noon))
+    expect(await numbers()).toEqual({ perDay: 0, committed: 90, praying: false })
+
+    await addCommitment(env, orgId, subscriptionId, campaignId, { startsOn: addDays(today, 1), endsOn: addDays(today, 20), durationMin: 15 })
+    expect(await numbers()).toEqual({ perDay: 15, committed: 90, praying: true })
   })
 })

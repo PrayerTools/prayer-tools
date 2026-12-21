@@ -127,11 +127,11 @@ function countedStatuses(ended: boolean): SubscriptionStatus[] {
   return ended ? ['active', 'completed'] : ['active']
 }
 
-export async function activeRules(tx: Tx, campaignId: string, opts: { ended?: boolean } = {}): Promise<(CommitmentRule & { subscription_id: string })[]> {
+export async function activeRules(tx: Tx, campaignId: string, opts: { ended?: boolean } = {}): Promise<(CommitmentRule & { subscription_id: string, left_at: Date | null })[]> {
   const rows = await tx
     .selectFrom('pt_commitment as cm')
     .innerJoin('pt_subscription as s', 's.id', 'cm.subscription_id')
-    .select(['cm.subscription_id', 'cm.kind', 'cm.frequency', 'cm.days_of_week', 'cm.day_of_month', 'cm.time', 'cm.timezone', 'cm.duration_min', 'cm.dates', 'cm.starts_on', 'cm.ends_on', 'cm.paused'])
+    .select(['cm.subscription_id', 'cm.kind', 'cm.frequency', 'cm.days_of_week', 'cm.day_of_month', 'cm.time', 'cm.timezone', 'cm.duration_min', 'cm.dates', 'cm.starts_on', 'cm.ends_on', 'cm.paused', 'cm.left_at'])
     .where('cm.campaign_id', '=', campaignId)
     .where('s.status', 'in', countedStatuses(!!opts.ended))
     .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
@@ -163,7 +163,7 @@ export async function goalProgress(tx: Tx, c: CampaignForCount, defaultMinutes =
   if (c.goal === 'prayer_time') {
     let perDay = 0
     for (const r of rules) {
-      if (r.paused) continue
+      if (r.paused || r.left_at) continue
       const minutes = r.duration_min ?? defaultMinutes
       perDay += r.kind === 'dates' ? 0 : r.frequency === 'daily' ? minutes : r.frequency === 'monthly' ? minutes * 12 / 365 : minutes * r.days_of_week.length / 7
     }
