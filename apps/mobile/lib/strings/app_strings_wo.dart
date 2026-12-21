@@ -308,16 +308,7 @@ class AppStringsWo extends AppStrings {
   String get timezone => 'Waxtu bérab';
 
   @override
-  String get remindMeOnThisPhone => 'Fàttali ma ci telefon bii';
-
-  @override
-  String get notificationsAreOff => 'Yëgle yi fey nañu, kon fàttali du feeñ.';
-
-  @override
   String get save => 'Denc';
-
-  @override
-  String get delete => 'Far';
 
   @override
   String get time => 'Waxtu';
@@ -384,10 +375,6 @@ class AppStringsWo extends AppStrings {
 
   @override
   String get notifications => 'Yëgle yi';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Yëgle yi taal nañu. Sa fàttaliy ñaan dinañu la agsi.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -495,12 +482,6 @@ class AppStringsWo extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Bësaatal dellu ngir génn';
-
-  @override
-  String get notificationsEnabled => 'Yëgle yi taal nañu';
-
-  @override
-  String get notificationsDisabled => 'Yëgle yi fey nañu';
 
   @override
   String get cancel => 'Neenal';
@@ -1554,6 +1535,65 @@ class AppStringsWo extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Taxaw na';
+
+  @override
+  String get pausePrayerTime => 'Taxawal waxtu ñaan bii';
+
+  @override
+  String get resumePrayerTime => 'Delloo waxtu ñaan bii';
+
+  @override
+  String get stopPrayerTime => 'Dakkal waxtu ñaan bii';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Taxaw na: dootoo am fàttali ci telefon bii walla ci imeel ba ngay ko delloo.';
+
+  @override
+  String get phoneRemindersOn => 'Fàttali ci telefon bii: taal na';
+
+  @override
+  String get phoneRemindersOff => 'Fàttali ci telefon bii: fey na';
+
+  @override
+  String get emailRemindersOn => 'Fàttali ci imeel: taal na';
+
+  @override
+  String get emailRemindersOff => 'Fàttali ci imeel: fey na';
+
+  @override
+  String get changeNotifications => 'Soppi yëgle yi';
+
+  @override
+  String get appNotificationsOff =>
+      'Yëgle yi fey nañu ci aplikasioŋ bii, kon sa fàttaliy ñaan duñu feeñ.';
+
+  @override
+  String get turnOn => 'Taal';
+
+  @override
+  String get notificationsOnThisPhone => 'Yëgle yi ci telefon bii';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Fàttaliy ñaan ak bataaxal';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Fàttali ci sa waxtuy ñaan, ak bataaxal yu kampaañ yi ngay topp. Ngir dakkal fàttaliy benn waxtu ñaan, taxawal ko.';
+
+  @override
+  String get campaignEmailsHeading => 'Ban kampaañ ñoo lay yónnee imeel';
+
+  @override
+  String get campaignEmailsAll => 'Kampaañ yépp';
+
+  @override
+  String get campaignEmailsNone =>
+      'Bu nga toppee benn kampaañ, man ngaa tànn fii ndax dina la yónnee imeel.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Duggal ak sa adrees imeel ngir jot fàttaliy ñaan ci imeel itam.';
 
   @override
   String get addToCalendar => 'Yokk ci arminaat bi';

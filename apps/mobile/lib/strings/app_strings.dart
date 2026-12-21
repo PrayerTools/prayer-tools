@@ -649,29 +649,11 @@ abstract class AppStrings {
   /// **'Time zone'**
   String get timezone;
 
-  /// No description provided for @remindMeOnThisPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Remind me on this phone'**
-  String get remindMeOnThisPhone;
-
-  /// No description provided for @notificationsAreOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications are off, so no reminder will appear.'**
-  String get notificationsAreOff;
-
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
-
-  /// No description provided for @delete.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get delete;
 
   /// No description provided for @time.
   ///
@@ -762,12 +744,6 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Notifications'**
   String get notifications;
-
-  /// No description provided for @notificationsEnabledStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications are on. Your prayer reminders will be delivered.'**
-  String get notificationsEnabledStatus;
 
   /// No description provided for @notificationsDisabledStatus.
   ///
@@ -948,18 +924,6 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Press back again to exit'**
   String get pressBackAgainToExit;
-
-  /// No description provided for @notificationsEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications enabled'**
-  String get notificationsEnabled;
-
-  /// No description provided for @notificationsDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications disabled'**
-  String get notificationsDisabled;
 
   /// No description provided for @cancel.
   ///
@@ -2604,6 +2568,114 @@ abstract class AppStrings {
   /// In en, this message translates to:
   /// **'Paused'**
   String get prayerTimePaused;
+
+  /// No description provided for @pausePrayerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause this prayer time'**
+  String get pausePrayerTime;
+
+  /// No description provided for @resumePrayerTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume this prayer time'**
+  String get resumePrayerTime;
+
+  /// Button in a prayer time's editor: ends the time today; what was prayed stays counted.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this prayer time'**
+  String get stopPrayerTime;
+
+  /// No description provided for @prayerTimePausedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: no reminders on this phone or by email until you resume it.'**
+  String get prayerTimePausedNote;
+
+  /// No description provided for @phoneRemindersOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on this phone: on'**
+  String get phoneRemindersOn;
+
+  /// No description provided for @phoneRemindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on this phone: off'**
+  String get phoneRemindersOff;
+
+  /// No description provided for @emailRemindersOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders by email: on'**
+  String get emailRemindersOn;
+
+  /// No description provided for @emailRemindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders by email: off'**
+  String get emailRemindersOff;
+
+  /// No description provided for @changeNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Change notifications'**
+  String get changeNotifications;
+
+  /// No description provided for @appNotificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are switched off in this app, so your prayer reminders won\'t appear.'**
+  String get appNotificationsOff;
+
+  /// Banner button that turns the app's notifications back on.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get turnOn;
+
+  /// No description provided for @notificationsOnThisPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications on this phone'**
+  String get notificationsOnThisPhone;
+
+  /// The app-wide switch for this phone's notifications: local prayer reminders and pushes.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer reminders and messages'**
+  String get prayerRemindersOnThisPhone;
+
+  /// No description provided for @prayerRemindersOnThisPhoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders at your prayer times, and messages from the campaigns you follow. To stop one prayer time\'s reminders, pause it.'**
+  String get prayerRemindersOnThisPhoneHelp;
+
+  /// Heading over one switch per followed campaign site, deciding whether it sends the person emails.
+  ///
+  /// In en, this message translates to:
+  /// **'Which campaigns email you'**
+  String get campaignEmailsHeading;
+
+  /// No description provided for @campaignEmailsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All campaigns'**
+  String get campaignEmailsAll;
+
+  /// No description provided for @campaignEmailsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you follow a campaign, you can choose here whether it emails you.'**
+  String get campaignEmailsNone;
+
+  /// No description provided for @campaignEmailsAddEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your email address to get prayer reminders by email too.'**
+  String get campaignEmailsAddEmail;
 
   /// No description provided for @addToCalendar.
   ///

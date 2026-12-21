@@ -312,17 +312,7 @@ class AppStringsPt extends AppStrings {
   String get timezone => 'Fuso horário';
 
   @override
-  String get remindMeOnThisPhone => 'Lembrar-me neste celular';
-
-  @override
-  String get notificationsAreOff =>
-      'As notificações estão desativadas, então nenhum lembrete vai aparecer.';
-
-  @override
   String get save => 'Salvar';
-
-  @override
-  String get delete => 'Excluir';
 
   @override
   String get time => 'Horário';
@@ -389,10 +379,6 @@ class AppStringsPt extends AppStrings {
 
   @override
   String get notifications => 'Notificações';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'As notificações estão ativadas. Seus lembretes de oração serão entregues.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -500,12 +486,6 @@ class AppStringsPt extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Toque em voltar de novo para sair';
-
-  @override
-  String get notificationsEnabled => 'Notificações ativadas';
-
-  @override
-  String get notificationsDisabled => 'Notificações desativadas';
 
   @override
   String get cancel => 'Cancelar';
@@ -1566,6 +1546,66 @@ class AppStringsPt extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Pausado';
+
+  @override
+  String get pausePrayerTime => 'Pausar este horário de oração';
+
+  @override
+  String get resumePrayerTime => 'Retomar este horário de oração';
+
+  @override
+  String get stopPrayerTime => 'Encerrar este horário de oração';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Pausado: sem lembretes neste celular nem por e-mail até você retomá-lo.';
+
+  @override
+  String get phoneRemindersOn => 'Lembretes neste celular: ativados';
+
+  @override
+  String get phoneRemindersOff => 'Lembretes neste celular: desativados';
+
+  @override
+  String get emailRemindersOn => 'Lembretes por e-mail: ativados';
+
+  @override
+  String get emailRemindersOff => 'Lembretes por e-mail: desativados';
+
+  @override
+  String get changeNotifications => 'Alterar notificações';
+
+  @override
+  String get appNotificationsOff =>
+      'As notificações estão desativadas neste app, então seus lembretes de oração não vão aparecer.';
+
+  @override
+  String get turnOn => 'Ativar';
+
+  @override
+  String get notificationsOnThisPhone => 'Notificações neste celular';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Lembretes de oração e mensagens';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Lembretes nos seus horários de oração e mensagens das campanhas que você segue. Para parar os lembretes de um horário, pause-o.';
+
+  @override
+  String get campaignEmailsHeading =>
+      'Quais campanhas enviam e-mails para você';
+
+  @override
+  String get campaignEmailsAll => 'Todas as campanhas';
+
+  @override
+  String get campaignEmailsNone =>
+      'Quando você seguir uma campanha, poderá escolher aqui se ela envia e-mails para você.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Entre com seu endereço de e-mail para receber lembretes de oração também por e-mail.';
 
   @override
   String get addToCalendar => 'Adicionar ao calendário';

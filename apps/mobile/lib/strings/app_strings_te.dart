@@ -313,17 +313,7 @@ class AppStringsTe extends AppStrings {
   String get timezone => 'టైం జోన్';
 
   @override
-  String get remindMeOnThisPhone => 'ఈ ఫోన్‌లో నాకు గుర్తు చేయండి';
-
-  @override
-  String get notificationsAreOff =>
-      'నోటిఫికేషన్లు ఆఫ్‌లో ఉన్నాయి, కాబట్టి రిమైండర్ కనిపించదు.';
-
-  @override
   String get save => 'సేవ్ చేయండి';
-
-  @override
-  String get delete => 'తొలగించండి';
 
   @override
   String get time => 'సమయం';
@@ -390,10 +380,6 @@ class AppStringsTe extends AppStrings {
 
   @override
   String get notifications => 'నోటిఫికేషన్లు';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'నోటిఫికేషన్లు ఆన్‌లో ఉన్నాయి. మీ ప్రార్థనా రిమైండర్లు మీకు అందుతాయి.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -501,12 +487,6 @@ class AppStringsTe extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'బయటకు వెళ్లడానికి మళ్ళీ వెనుకకు నొక్కండి';
-
-  @override
-  String get notificationsEnabled => 'నోటిఫికేషన్లు ఆన్ అయ్యాయి';
-
-  @override
-  String get notificationsDisabled => 'నోటిఫికేషన్లు ఆఫ్ అయ్యాయి';
 
   @override
   String get cancel => 'రద్దు చేయండి';
@@ -1566,6 +1546,66 @@ class AppStringsTe extends AppStrings {
 
   @override
   String get prayerTimePaused => 'పాజ్ చేయబడింది';
+
+  @override
+  String get pausePrayerTime => 'ఈ ప్రార్థనా సమయాన్ని పాజ్ చేయండి';
+
+  @override
+  String get resumePrayerTime => 'ఈ ప్రార్థనా సమయాన్ని కొనసాగించండి';
+
+  @override
+  String get stopPrayerTime => 'ఈ ప్రార్థనా సమయాన్ని ఆపండి';
+
+  @override
+  String get prayerTimePausedNote =>
+      'పాజ్ చేయబడింది: మీరు కొనసాగించే వరకు ఈ ఫోన్‌లో లేదా ఈమెయిల్ ద్వారా రిమైండర్లు రావు.';
+
+  @override
+  String get phoneRemindersOn => 'ఈ ఫోన్‌లో రిమైండర్లు: ఆన్';
+
+  @override
+  String get phoneRemindersOff => 'ఈ ఫోన్‌లో రిమైండర్లు: ఆఫ్';
+
+  @override
+  String get emailRemindersOn => 'ఈమెయిల్ రిమైండర్లు: ఆన్';
+
+  @override
+  String get emailRemindersOff => 'ఈమెయిల్ రిమైండర్లు: ఆఫ్';
+
+  @override
+  String get changeNotifications => 'నోటిఫికేషన్లను మార్చండి';
+
+  @override
+  String get appNotificationsOff =>
+      'ఈ యాప్‌లో నోటిఫికేషన్లు ఆఫ్ చేయబడ్డాయి, కాబట్టి మీ ప్రార్థనా రిమైండర్లు కనిపించవు.';
+
+  @override
+  String get turnOn => 'ఆన్ చేయండి';
+
+  @override
+  String get notificationsOnThisPhone => 'ఈ ఫోన్‌లో నోటిఫికేషన్లు';
+
+  @override
+  String get prayerRemindersOnThisPhone =>
+      'ప్రార్థనా రిమైండర్లు మరియు సందేశాలు';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'మీ ప్రార్థనా సమయాల్లో రిమైండర్లు, మీరు అనుసరించే ప్రచారాల నుండి సందేశాలు. ఒక ప్రార్థనా సమయం రిమైండర్లను ఆపడానికి, దాన్ని పాజ్ చేయండి.';
+
+  @override
+  String get campaignEmailsHeading => 'ఏ ప్రచారాలు మీకు ఈమెయిల్ పంపుతాయి';
+
+  @override
+  String get campaignEmailsAll => 'అన్ని ప్రచారాలు';
+
+  @override
+  String get campaignEmailsNone =>
+      'మీరు ఒక ప్రచారాన్ని అనుసరించిన తర్వాత, అది మీకు ఈమెయిల్ పంపాలో లేదో ఇక్కడ ఎంచుకోవచ్చు.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'ఈమెయిల్ ద్వారా కూడా ప్రార్థనా రిమైండర్లు పొందడానికి మీ ఈమెయిల్ చిరునామాతో సైన్ ఇన్ చేయండి.';
 
   @override
   String get addToCalendar => 'క్యాలెండర్‌కు జోడించండి';

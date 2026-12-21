@@ -20,7 +20,6 @@ class PrayerTime {
     this.dates = const [],
     this.durationMin,
     this.paused = false,
-    this.remind = true,
     this.startsOn,
     this.endsOn,
     this.progress,
@@ -57,14 +56,9 @@ class PrayerTime {
   final String timezone;
   final int? durationMin;
 
-  /// Paused on the server, from My prayer on the web, which takes it out of
-  /// the campaign's coverage and stats. The app never pauses a time, but
-  /// turning its reminder on starts it again.
+  /// Paused, in the app or on the web: no reminders, on the phone or by
+  /// email, and out of the campaign's coverage and stats until resumed.
   final bool paused;
-
-  /// Whether this phone sends a reminder at this time. Device only: the
-  /// server never hears of it.
-  final bool remind;
 
   /// `YYYY-MM-DD`, from the server.
   final String? startsOn;
@@ -74,8 +68,8 @@ class PrayerTime {
   /// last said.
   final EntryProgress? progress;
 
-  /// Whether this phone reminds the person: not while paused on the server.
-  bool get reminds => remind && !paused;
+  /// Whether the person is reminded at this time: not while paused.
+  bool get reminds => !paused;
 
   int get hour => int.parse(time.split(':')[0]);
   int get minute => int.parse(time.split(':')[1]);
@@ -156,8 +150,7 @@ class PrayerTime {
     progress: server.progress,
   );
 
-  /// Whether [other] says the same thing as this prayer time, ignoring ids
-  /// and the device's own [remind].
+  /// Whether [other] says the same thing as this prayer time, ignoring ids.
   bool sameRuleAs(PrayerTime other) =>
       campaignKey == other.campaignKey &&
       kind == other.kind &&
@@ -186,7 +179,6 @@ class PrayerTime {
     String? timezone,
     int? durationMin,
     bool? paused,
-    bool? remind,
     String? startsOn,
     String? endsOn,
     EntryProgress? progress,
@@ -203,7 +195,6 @@ class PrayerTime {
     timezone: timezone ?? this.timezone,
     durationMin: durationMin ?? this.durationMin,
     paused: paused ?? this.paused,
-    remind: remind ?? this.remind,
     startsOn: startsOn ?? this.startsOn,
     endsOn: endsOn ?? this.endsOn,
     progress: progress ?? this.progress,

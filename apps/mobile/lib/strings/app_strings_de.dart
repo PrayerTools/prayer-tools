@@ -317,17 +317,7 @@ class AppStringsDe extends AppStrings {
   String get timezone => 'Zeitzone';
 
   @override
-  String get remindMeOnThisPhone => 'Auf diesem Handy erinnern';
-
-  @override
-  String get notificationsAreOff =>
-      'Mitteilungen sind ausgeschaltet, deshalb erscheint keine Erinnerung.';
-
-  @override
   String get save => 'Speichern';
-
-  @override
-  String get delete => 'Löschen';
 
   @override
   String get time => 'Uhrzeit';
@@ -394,10 +384,6 @@ class AppStringsDe extends AppStrings {
 
   @override
   String get notifications => 'Mitteilungen';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Mitteilungen sind eingeschaltet. Deine Gebetserinnerungen kommen an.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -505,12 +491,6 @@ class AppStringsDe extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Zum Beenden erneut auf Zurück tippen';
-
-  @override
-  String get notificationsEnabled => 'Mitteilungen eingeschaltet';
-
-  @override
-  String get notificationsDisabled => 'Mitteilungen ausgeschaltet';
 
   @override
   String get cancel => 'Abbrechen';
@@ -1573,6 +1553,65 @@ class AppStringsDe extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Pausiert';
+
+  @override
+  String get pausePrayerTime => 'Diese Gebetszeit pausieren';
+
+  @override
+  String get resumePrayerTime => 'Diese Gebetszeit fortsetzen';
+
+  @override
+  String get stopPrayerTime => 'Diese Gebetszeit beenden';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Pausiert: keine Erinnerungen auf diesem Handy oder per E-Mail, bis du sie fortsetzt.';
+
+  @override
+  String get phoneRemindersOn => 'Erinnerungen auf diesem Handy: an';
+
+  @override
+  String get phoneRemindersOff => 'Erinnerungen auf diesem Handy: aus';
+
+  @override
+  String get emailRemindersOn => 'Erinnerungen per E-Mail: an';
+
+  @override
+  String get emailRemindersOff => 'Erinnerungen per E-Mail: aus';
+
+  @override
+  String get changeNotifications => 'Mitteilungen ändern';
+
+  @override
+  String get appNotificationsOff =>
+      'Mitteilungen sind in dieser App ausgeschaltet, deshalb erscheinen deine Gebetserinnerungen nicht.';
+
+  @override
+  String get turnOn => 'Einschalten';
+
+  @override
+  String get notificationsOnThisPhone => 'Mitteilungen auf diesem Handy';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Gebetserinnerungen und Nachrichten';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Erinnerungen zu deinen Gebetszeiten und Nachrichten der Kampagnen, denen du folgst. Um die Erinnerungen einer Gebetszeit zu stoppen, pausiere sie.';
+
+  @override
+  String get campaignEmailsHeading => 'Welche Kampagnen dir E-Mails schicken';
+
+  @override
+  String get campaignEmailsAll => 'Alle Kampagnen';
+
+  @override
+  String get campaignEmailsNone =>
+      'Sobald du einer Kampagne folgst, kannst du hier wählen, ob sie dir E-Mails schickt.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Melde dich mit deiner E-Mail-Adresse an, um Gebetserinnerungen auch per E-Mail zu bekommen.';
 
   @override
   String get addToCalendar => 'Zum Kalender hinzufügen';

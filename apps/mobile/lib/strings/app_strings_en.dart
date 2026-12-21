@@ -310,17 +310,7 @@ class AppStringsEn extends AppStrings {
   String get timezone => 'Time zone';
 
   @override
-  String get remindMeOnThisPhone => 'Remind me on this phone';
-
-  @override
-  String get notificationsAreOff =>
-      'Notifications are off, so no reminder will appear.';
-
-  @override
   String get save => 'Save';
-
-  @override
-  String get delete => 'Delete';
 
   @override
   String get time => 'Time';
@@ -387,10 +377,6 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get notifications => 'Notifications';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Notifications are on. Your prayer reminders will be delivered.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -498,12 +484,6 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Press back again to exit';
-
-  @override
-  String get notificationsEnabled => 'Notifications enabled';
-
-  @override
-  String get notificationsDisabled => 'Notifications disabled';
 
   @override
   String get cancel => 'Cancel';
@@ -1561,6 +1541,65 @@ class AppStringsEn extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Paused';
+
+  @override
+  String get pausePrayerTime => 'Pause this prayer time';
+
+  @override
+  String get resumePrayerTime => 'Resume this prayer time';
+
+  @override
+  String get stopPrayerTime => 'Stop this prayer time';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Paused: no reminders on this phone or by email until you resume it.';
+
+  @override
+  String get phoneRemindersOn => 'Reminders on this phone: on';
+
+  @override
+  String get phoneRemindersOff => 'Reminders on this phone: off';
+
+  @override
+  String get emailRemindersOn => 'Reminders by email: on';
+
+  @override
+  String get emailRemindersOff => 'Reminders by email: off';
+
+  @override
+  String get changeNotifications => 'Change notifications';
+
+  @override
+  String get appNotificationsOff =>
+      'Notifications are switched off in this app, so your prayer reminders won\'t appear.';
+
+  @override
+  String get turnOn => 'Turn on';
+
+  @override
+  String get notificationsOnThisPhone => 'Notifications on this phone';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Prayer reminders and messages';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Reminders at your prayer times, and messages from the campaigns you follow. To stop one prayer time\'s reminders, pause it.';
+
+  @override
+  String get campaignEmailsHeading => 'Which campaigns email you';
+
+  @override
+  String get campaignEmailsAll => 'All campaigns';
+
+  @override
+  String get campaignEmailsNone =>
+      'Once you follow a campaign, you can choose here whether it emails you.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Sign in with your email address to get prayer reminders by email too.';
 
   @override
   String get addToCalendar => 'Add to calendar';

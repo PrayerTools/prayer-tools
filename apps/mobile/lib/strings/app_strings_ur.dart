@@ -312,17 +312,7 @@ class AppStringsUr extends AppStrings {
   String get timezone => 'ٹائم زون';
 
   @override
-  String get remindMeOnThisPhone => 'اس فون پر مجھے یاد دلائیں';
-
-  @override
-  String get notificationsAreOff =>
-      'نوٹیفکیشنز بند ہیں، اس لیے کوئی یاد دہانی نظر نہیں آئے گی۔';
-
-  @override
   String get save => 'محفوظ کریں';
-
-  @override
-  String get delete => 'حذف کریں';
 
   @override
   String get time => 'وقت';
@@ -389,10 +379,6 @@ class AppStringsUr extends AppStrings {
 
   @override
   String get notifications => 'نوٹیفکیشنز';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'نوٹیفکیشنز آن ہیں۔ آپ کی دعائیہ یاد دہانیاں آپ تک پہنچیں گی۔';
 
   @override
   String get notificationsDisabledStatus =>
@@ -500,12 +486,6 @@ class AppStringsUr extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'باہر نکلنے کے لیے دوبارہ واپس دبائیں';
-
-  @override
-  String get notificationsEnabled => 'نوٹیفکیشنز آن ہو گئے';
-
-  @override
-  String get notificationsDisabled => 'نوٹیفکیشنز بند ہو گئے';
 
   @override
   String get cancel => 'منسوخ کریں';
@@ -1564,6 +1544,65 @@ class AppStringsUr extends AppStrings {
 
   @override
   String get prayerTimePaused => 'موقوف';
+
+  @override
+  String get pausePrayerTime => 'یہ دعائیہ وقت موقوف کریں';
+
+  @override
+  String get resumePrayerTime => 'یہ دعائیہ وقت دوبارہ شروع کریں';
+
+  @override
+  String get stopPrayerTime => 'یہ دعائیہ وقت ختم کریں';
+
+  @override
+  String get prayerTimePausedNote =>
+      'موقوف: جب تک آپ اسے دوبارہ شروع نہ کریں، اس فون پر یا ای میل سے کوئی یاد دہانی نہیں آئے گی۔';
+
+  @override
+  String get phoneRemindersOn => 'اس فون پر یاد دہانیاں: آن';
+
+  @override
+  String get phoneRemindersOff => 'اس فون پر یاد دہانیاں: آف';
+
+  @override
+  String get emailRemindersOn => 'ای میل سے یاد دہانیاں: آن';
+
+  @override
+  String get emailRemindersOff => 'ای میل سے یاد دہانیاں: آف';
+
+  @override
+  String get changeNotifications => 'نوٹیفکیشنز بدلیں';
+
+  @override
+  String get appNotificationsOff =>
+      'اس ایپ میں نوٹیفکیشنز بند ہیں، اس لیے آپ کی دعائیہ یاد دہانیاں نظر نہیں آئیں گی۔';
+
+  @override
+  String get turnOn => 'آن کریں';
+
+  @override
+  String get notificationsOnThisPhone => 'اس فون پر نوٹیفکیشنز';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'دعائیہ یاد دہانیاں اور پیغامات';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'آپ کے دعائیہ اوقات پر یاد دہانیاں، اور ان مہمات کے پیغامات جنہیں آپ فالو کرتے ہیں۔ کسی ایک دعائیہ وقت کی یاد دہانیاں روکنے کے لیے اسے موقوف کریں۔';
+
+  @override
+  String get campaignEmailsHeading => 'کون سی مہمات آپ کو ای میل بھیجتی ہیں';
+
+  @override
+  String get campaignEmailsAll => 'تمام مہمات';
+
+  @override
+  String get campaignEmailsNone =>
+      'کسی مہم کو فالو کرنے کے بعد آپ یہاں چن سکتے ہیں کہ وہ آپ کو ای میل بھیجے یا نہیں۔';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'ای میل سے بھی دعائیہ یاد دہانیاں پانے کے لیے اپنے ای میل پتے سے سائن ان کریں۔';
 
   @override
   String get addToCalendar => 'کیلنڈر میں شامل کریں';

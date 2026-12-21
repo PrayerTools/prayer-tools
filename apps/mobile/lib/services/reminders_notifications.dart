@@ -252,6 +252,7 @@ Future<void> initRemindersNotifications() async {
   localeController.addListener(_rescheduleFromState);
   app.prayerTimes.state.addListener(_rescheduleFromState);
   app.campaigns.state.addListener(_rescheduleFromState);
+  app.notifications.on.addListener(_rescheduleFromState);
 
   _initialized = true;
 }
@@ -474,6 +475,9 @@ Future<void> _rescheduleAllReminders(List<PrayerTime> all) async {
   } else {
     _timerEnd = null;
   }
+  // The app's notifications switch is off: no reminders or renewal notices.
+  // The prayer timer the person just started still ends with its sound.
+  if (!app.notifications.on.value) return;
   final renewals = _renewalNotices(all, now);
   final upcoming = upcomingReminders(
     all,

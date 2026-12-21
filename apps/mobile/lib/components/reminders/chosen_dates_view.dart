@@ -9,10 +9,11 @@ import '../buttons/action_button.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
 import 'add_to_calendar_button.dart';
+import 'reminder_status.dart';
 
 /// A 24/7 prayer time's chosen dates: each one still to come, to add to the
-/// calendar. They can be removed but not changed, as on the website; the
-/// person signs up for others instead.
+/// calendar, and how they remind the person. They can be stopped but not
+/// changed, as on the website; the person signs up for others instead.
 class ChosenDatesView extends StatelessWidget {
   const ChosenDatesView({
     super.key,
@@ -62,8 +63,10 @@ class ChosenDatesView extends StatelessWidget {
             ],
           ),
         const SizedBox(height: AppSpacing.sm),
+        ReminderStatus(campaignKey: time.campaignKey, paused: time.paused),
+        const SizedBox(height: AppSpacing.sm),
         ActionButton.fullWidth(
-          label: l.delete,
+          label: l.stopPrayerTime,
           color: ActionButtonColor.white,
           isOutlined: true,
           onPressed: onDelete,

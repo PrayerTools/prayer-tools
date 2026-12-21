@@ -94,14 +94,14 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 | --- | --- | --- | --- |
 | List of prayer times | `ManageView.vue`, `MyView.vue` with `CommitmentList.vue` | Prayer times screen (`screens/prayer_times_screen.dart`, D31) | 🟢 Same |
 | Add, change, remove a time | `server/api/manage/commitments/*`, `server/api/my/[org]/[sub]/commitments/*` | `/v1/sites/<slug>/commitments` | 🟢 Same |
-| Pause and resume | `manage.pause` | none; the reminder switch is phone-only (D30) | ⚪ Decided |
+| Pause and resume | `manage.pause` | pause/play on each prayer-time card, sent as `paused` (D43) | 🟢 Same |
 | Leave a campaign, keeping its history | `manage.leave` | Clear from Home (D19), Remove | 🟢 Same |
 | Unsubscribe from a site, resubscribe | `server/api/manage/status.post.ts` | leaving a site's last campaign deletes the subscription | 🟡 Different |
 | Time zone | per site on Manage and My prayer, and per time | per prayer time, the device's by default | 🟣 Planned (card): time-zone changes |
 | Language | per site | per campaign (D13) | 🟡 Different |
 | Add to calendar (.ics per time, calendar feed) | `CommitmentList.vue`, `server/routes/ics/[file].get.ts` | the phone's own new-event screen, filled in (`services/device_calendar.dart`); no feed | 🟢 Same (one-off, not a feed) |
 | Stop all reminders or all emails, on every site | `server/api/my/stop-all.post.ts` | the phone's notification settings | 🟡 Different |
-| Changes made on the web to an app subscription (after sign-in) | My prayer can pause, unsubscribe, stop all | the pull follows them: "Unsubscribed" with Start again, and a paused time shows off until switched on | 🟢 Same |
+| One subscription per site, web and app (after sign-in) | web sign-ups show in the app; My prayer can pause, unsubscribe, stop all | the pull brings the account's web sign-ups and follows changes: "Unsubscribed" with Start again, and a paused time shows paused (D43) | 🟢 Same |
 | Ongoing campaign: sign up for more or leave | — | `services/campaign_renewal.dart`, `screens/renew_campaign_screen.dart` | 🔵 App only: asks only once specific-date times have all passed. The app's own form makes recurring times with no end, so until the 24/7 sign-up (D29) adds specific dates, only date picks made on the website reach it |
 
 ## Account and My prayer
@@ -129,10 +129,11 @@ Gaps that are neither planned nor decided are listed under "Questions to work th
 
 | Feature | Web | App | Status |
 | --- | --- | --- | --- |
-| Prayer reminder at the chosen time | `reminderEmail`, worker sweep | local notification (`services/reminders_notifications.dart`) | 🟡 Different: local, generic text |
-| Reminders for monthly and date-based times | email | none yet (D27) | 🟣 Planned (card) |
+| Prayer reminder at the chosen time | `reminderEmail`, worker sweep | local notification (`services/reminders_notifications.dart`), and the email too when the site's emails are on (Settings → Notifications, D43) | 🟡 Different: local, generic text |
+| Emails on or off for a site | unsubscribe and restart links | one switch per site and one for all, in Settings → Notifications (D43) | 🟡 Different: the web has no switch, only stop and start again |
+| Reminders for monthly and date-based times | email | local notifications (D27) | 🟢 Same |
 | The champion's reminder text | `email_text.reminder` in every reminder email | emails only: phone reminders keep the app's short text (decided 2026-12-17) | ⚪ Decided |
-| Welcome with prayer times and manage link | `welcomeEmail` | none | 🟡 Different: no email |
+| Welcome with prayer times and manage link | `welcomeEmail` | sent the first time the person turns a site's emails on (D43) | 🟢 Same |
 | Thank-you when a campaign ends | `thankYouEmail` with the end message and call to action | celebration screen (D19); push later | ⚪ Decided; push is Planned (card) |
 | "It runs again" | `runsAgainEmail` | push, and `runsAgainEmail` for a signed-in person who asked | 🟢 Same |
 | Restart reminders after going inactive | `restartEmail`, `RestartView.vue` | the next prayer reactivates | 🟡 Different |

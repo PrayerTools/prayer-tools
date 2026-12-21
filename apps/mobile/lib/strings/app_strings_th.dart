@@ -307,17 +307,7 @@ class AppStringsTh extends AppStrings {
   String get timezone => 'เขตเวลา';
 
   @override
-  String get remindMeOnThisPhone => 'เตือนฉันบนโทรศัพท์เครื่องนี้';
-
-  @override
-  String get notificationsAreOff =>
-      'การแจ้งเตือนปิดอยู่ จึงจะไม่มีการแจ้งเตือนปรากฏ';
-
-  @override
   String get save => 'บันทึก';
-
-  @override
-  String get delete => 'ลบ';
 
   @override
   String get time => 'เวลา';
@@ -384,10 +374,6 @@ class AppStringsTh extends AppStrings {
 
   @override
   String get notifications => 'การแจ้งเตือน';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'การแจ้งเตือนเปิดอยู่ คุณจะได้รับการเตือนให้อธิษฐาน';
 
   @override
   String get notificationsDisabledStatus =>
@@ -495,12 +481,6 @@ class AppStringsTh extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'กดย้อนกลับอีกครั้งเพื่อออก';
-
-  @override
-  String get notificationsEnabled => 'เปิดการแจ้งเตือนแล้ว';
-
-  @override
-  String get notificationsDisabled => 'ปิดการแจ้งเตือนแล้ว';
 
   @override
   String get cancel => 'ยกเลิก';
@@ -1554,6 +1534,65 @@ class AppStringsTh extends AppStrings {
 
   @override
   String get prayerTimePaused => 'หยุดชั่วคราว';
+
+  @override
+  String get pausePrayerTime => 'หยุดเวลาอธิษฐานนี้ชั่วคราว';
+
+  @override
+  String get resumePrayerTime => 'กลับมาใช้เวลาอธิษฐานนี้';
+
+  @override
+  String get stopPrayerTime => 'ยุติเวลาอธิษฐานนี้';
+
+  @override
+  String get prayerTimePausedNote =>
+      'หยุดชั่วคราว: จะไม่มีการเตือนบนโทรศัพท์นี้หรือทางอีเมลจนกว่าคุณจะกลับมาใช้';
+
+  @override
+  String get phoneRemindersOn => 'การเตือนบนโทรศัพท์นี้: เปิด';
+
+  @override
+  String get phoneRemindersOff => 'การเตือนบนโทรศัพท์นี้: ปิด';
+
+  @override
+  String get emailRemindersOn => 'การเตือนทางอีเมล: เปิด';
+
+  @override
+  String get emailRemindersOff => 'การเตือนทางอีเมล: ปิด';
+
+  @override
+  String get changeNotifications => 'เปลี่ยนการแจ้งเตือน';
+
+  @override
+  String get appNotificationsOff =>
+      'การแจ้งเตือนปิดอยู่ในแอปนี้ การเตือนให้อธิษฐานของคุณจึงจะไม่ปรากฏ';
+
+  @override
+  String get turnOn => 'เปิด';
+
+  @override
+  String get notificationsOnThisPhone => 'การแจ้งเตือนบนโทรศัพท์นี้';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'การเตือนให้อธิษฐานและข้อความ';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'การเตือนตามเวลาอธิษฐานของคุณ และข้อความจากแคมเปญที่คุณติดตาม หากต้องการหยุดการเตือนของเวลาอธิษฐานใดเวลาหนึ่ง ให้หยุดเวลานั้นชั่วคราว';
+
+  @override
+  String get campaignEmailsHeading => 'แคมเปญที่ส่งอีเมลถึงคุณ';
+
+  @override
+  String get campaignEmailsAll => 'ทุกแคมเปญ';
+
+  @override
+  String get campaignEmailsNone =>
+      'เมื่อคุณติดตามแคมเปญแล้ว คุณเลือกได้ที่นี่ว่าจะให้แคมเปญนั้นส่งอีเมลถึงคุณหรือไม่';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'ลงชื่อเข้าใช้ด้วยอีเมลของคุณเพื่อรับการเตือนให้อธิษฐานทางอีเมลด้วย';
 
   @override
   String get addToCalendar => 'เพิ่มลงในปฏิทิน';

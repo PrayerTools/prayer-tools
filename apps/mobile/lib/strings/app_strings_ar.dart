@@ -316,16 +316,7 @@ class AppStringsAr extends AppStrings {
   String get timezone => 'المنطقة الزمنية';
 
   @override
-  String get remindMeOnThisPhone => 'ذكّرني على هذا الهاتف';
-
-  @override
-  String get notificationsAreOff => 'الإشعارات متوقفة، لذا لن يظهر أي تذكير.';
-
-  @override
   String get save => 'حفظ';
-
-  @override
-  String get delete => 'حذف';
 
   @override
   String get time => 'الوقت';
@@ -394,10 +385,6 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get notifications => 'الإشعارات';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'الإشعارات مفعّلة. ستصلك تذكيرات الصلاة.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -505,12 +492,6 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'اضغط رجوع مرة أخرى للخروج';
-
-  @override
-  String get notificationsEnabled => 'تم تفعيل الإشعارات';
-
-  @override
-  String get notificationsDisabled => 'تم إيقاف الإشعارات';
 
   @override
   String get cancel => 'إلغاء';
@@ -1581,6 +1562,65 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get prayerTimePaused => 'متوقف مؤقتاً';
+
+  @override
+  String get pausePrayerTime => 'إيقاف وقت الصلاة هذا مؤقتاً';
+
+  @override
+  String get resumePrayerTime => 'استئناف وقت الصلاة هذا';
+
+  @override
+  String get stopPrayerTime => 'إنهاء وقت الصلاة هذا';
+
+  @override
+  String get prayerTimePausedNote =>
+      'متوقف مؤقتاً: لا تذكيرات على هذا الهاتف ولا بالبريد الإلكتروني حتى تستأنفه.';
+
+  @override
+  String get phoneRemindersOn => 'التذكيرات على هذا الهاتف: مفعّلة';
+
+  @override
+  String get phoneRemindersOff => 'التذكيرات على هذا الهاتف: متوقفة';
+
+  @override
+  String get emailRemindersOn => 'التذكيرات بالبريد الإلكتروني: مفعّلة';
+
+  @override
+  String get emailRemindersOff => 'التذكيرات بالبريد الإلكتروني: متوقفة';
+
+  @override
+  String get changeNotifications => 'تغيير الإشعارات';
+
+  @override
+  String get appNotificationsOff =>
+      'الإشعارات متوقفة في هذا التطبيق، لذا لن تظهر تذكيرات الصلاة.';
+
+  @override
+  String get turnOn => 'تفعيل';
+
+  @override
+  String get notificationsOnThisPhone => 'الإشعارات على هذا الهاتف';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'تذكيرات الصلاة والرسائل';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'تذكيرات في أوقات صلاتك، ورسائل من الحملات التي تتابعها. لإيقاف تذكيرات وقت صلاة واحد، أوقفه مؤقتاً.';
+
+  @override
+  String get campaignEmailsHeading => 'الحملات التي تراسلك بالبريد الإلكتروني';
+
+  @override
+  String get campaignEmailsAll => 'كل الحملات';
+
+  @override
+  String get campaignEmailsNone =>
+      'عندما تتابع حملة، يمكنك أن تختار هنا إن كانت تراسلك بالبريد الإلكتروني.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'سجّل الدخول ببريدك الإلكتروني لتصلك تذكيرات الصلاة بالبريد أيضاً.';
 
   @override
   String get addToCalendar => 'إضافة إلى التقويم';

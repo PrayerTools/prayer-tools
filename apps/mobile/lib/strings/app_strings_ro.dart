@@ -318,17 +318,7 @@ class AppStringsRo extends AppStrings {
   String get timezone => 'Fus orar';
 
   @override
-  String get remindMeOnThisPhone => 'Amintiți-mi pe acest telefon';
-
-  @override
-  String get notificationsAreOff =>
-      'Notificările sunt dezactivate, așa că nu va apărea niciun memento.';
-
-  @override
   String get save => 'Salvați';
-
-  @override
-  String get delete => 'Ștergeți';
 
   @override
   String get time => 'Ora';
@@ -396,10 +386,6 @@ class AppStringsRo extends AppStrings {
 
   @override
   String get notifications => 'Notificări';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Notificările sunt activate. Mementourile de rugăciune vă vor fi livrate.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -507,12 +493,6 @@ class AppStringsRo extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Apăsați din nou Înapoi pentru a ieși';
-
-  @override
-  String get notificationsEnabled => 'Notificări activate';
-
-  @override
-  String get notificationsDisabled => 'Notificări dezactivate';
 
   @override
   String get cancel => 'Anulați';
@@ -1583,6 +1563,65 @@ class AppStringsRo extends AppStrings {
 
   @override
   String get prayerTimePaused => 'În pauză';
+
+  @override
+  String get pausePrayerTime => 'Puneți pe pauză această oră de rugăciune';
+
+  @override
+  String get resumePrayerTime => 'Reluați această oră de rugăciune';
+
+  @override
+  String get stopPrayerTime => 'Opriți această oră de rugăciune';
+
+  @override
+  String get prayerTimePausedNote =>
+      'În pauză: niciun memento pe acest telefon sau prin e-mail până când o reluați.';
+
+  @override
+  String get phoneRemindersOn => 'Mementouri pe acest telefon: activate';
+
+  @override
+  String get phoneRemindersOff => 'Mementouri pe acest telefon: dezactivate';
+
+  @override
+  String get emailRemindersOn => 'Mementouri prin e-mail: activate';
+
+  @override
+  String get emailRemindersOff => 'Mementouri prin e-mail: dezactivate';
+
+  @override
+  String get changeNotifications => 'Schimbați notificările';
+
+  @override
+  String get appNotificationsOff =>
+      'Notificările sunt dezactivate în această aplicație, așa că mementourile de rugăciune nu vor apărea.';
+
+  @override
+  String get turnOn => 'Activați';
+
+  @override
+  String get notificationsOnThisPhone => 'Notificări pe acest telefon';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Mementouri de rugăciune și mesaje';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Mementouri la orele de rugăciune și mesaje de la campaniile pe care le urmăriți. Pentru a opri mementourile unei singure ore, puneți-o pe pauză.';
+
+  @override
+  String get campaignEmailsHeading => 'Ce campanii vă trimit e-mailuri';
+
+  @override
+  String get campaignEmailsAll => 'Toate campaniile';
+
+  @override
+  String get campaignEmailsNone =>
+      'După ce urmăriți o campanie, puteți alege aici dacă vă trimite e-mailuri.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Conectați-vă cu adresa de e-mail ca să primiți mementouri de rugăciune și prin e-mail.';
 
   @override
   String get addToCalendar => 'Adaugă în calendar';

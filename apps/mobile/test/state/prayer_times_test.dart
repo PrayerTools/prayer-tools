@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile_prayer_tools/data/db/app_database.dart';
 import 'package:mobile_prayer_tools/models/prayer_time.dart';
 
 import 'harness.dart';
@@ -59,14 +61,17 @@ void main() {
     );
   });
 
-  test('the reminder switch stays on the device', () async {
+  test('pausing sends the pause, and the time stops reminding', () async {
     await h.campaigns.follow(campaign());
     await h.prayerTimes.add(_time('t1'));
     await h.send();
-    await h.prayerTimes.setRemind('t1', false);
+    await h.prayerTimes.setPaused('t1', true);
+    expect(h.prayerTimes.value.single.reminds, isFalse);
     await h.send();
-    expect(h.prayerTimes.value.single.remind, isFalse);
-    expect(h.account.callsOf('patchCommitment'), isEmpty);
+    expect(
+      (h.account.callsOf('patchCommitment').single.body as Map)['paused'],
+      isTrue,
+    );
   });
 
   test('a change sends the rule and its time zone, never a pause', () async {
@@ -77,7 +82,6 @@ void main() {
       h.prayerTimes.value.single.copyWith(
         time: '06:15',
         timezone: 'America/New_York',
-        remind: false,
       ),
     );
     await h.send();
@@ -85,29 +89,23 @@ void main() {
     expect(body['time'], '06:15');
     expect(body['timezone'], 'America/New_York');
     expect(body.containsKey('paused'), isFalse);
-    expect(h.prayerTimes.value.single.remind, isFalse);
   });
 
-  test("the server's changes keep the device's reminder switch", () async {
-    await h.campaigns.follow(campaign());
-    await h.prayerTimes.add(_time('t1'));
-    await h.send();
-    await h.prayerTimes.setRemind('t1', false);
-    final t = h.prayerTimes.value.single;
-    await h.prayerTimes.merge('pray-paris~2027', [
-      {
-        'id': t.serverId,
-        'kind': 'recurring',
-        'frequency': 'daily',
-        'days_of_week': <int>[],
-        'time': '21:00',
-        'timezone': 'Europe/Paris',
-      },
-    ]);
-    final merged = h.prayerTimes.value.single;
-    expect(merged.time, '21:00');
-    expect(merged.remind, isFalse);
-  });
+  test(
+    'a time whose reminder was switched off on the phone is paused once',
+    () async {
+      await h.campaigns.follow(campaign());
+      await h.prayerTimes.add(_time('t1'));
+      await h.send();
+      await (h.db.update(h.db.commitments)..where((c) => c.id.equals('t1')))
+          .write(const CommitmentsCompanion(remind: Value(false)));
+      await h.prayerTimes.pauseSwitchedOff();
+      await h.prayerTimes.pauseSwitchedOff();
+      await h.send();
+      expect(h.prayerTimes.value.single.paused, isTrue);
+      expect(h.account.callsOf('patchCommitment'), hasLength(1));
+    },
+  );
 
   test('leaving a campaign removes its prayer times, and leaving the last '
       'campaign of a site leaves the site', () async {

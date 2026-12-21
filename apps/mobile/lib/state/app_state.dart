@@ -16,6 +16,7 @@ import '../models/campaign.dart';
 import '../services/campaign_names.dart';
 import '../services/device_timezone.dart';
 import 'identity.dart';
+import 'notifications_setting.dart';
 import 'outbox.dart';
 import 'past_campaigns.dart';
 import 'prayer.dart';
@@ -46,6 +47,7 @@ class AppState {
     required this.sync,
     required this.past,
     required this.runNotices,
+    required this.notifications,
     required this.onboarded,
   });
 
@@ -67,6 +69,9 @@ class AppState {
   final SyncArea sync;
   final PastCampaignsArea past;
   final RunNoticesArea runNotices;
+
+  /// The app's one notifications switch.
+  final NotificationsSetting notifications;
 
   /// Whether onboarding has ended (finished or skipped): until then nothing
   /// is sent and the device doesn't register (decision D4).
@@ -143,6 +148,7 @@ class AppState {
     );
     final past = PastCampaignsArea();
     final runNotices = RunNoticesArea(account: account, identity: identity);
+    final notifications = NotificationsSetting(outbox: outbox);
     final sync = SyncArea(
       db: database,
       account: account,
@@ -160,7 +166,9 @@ class AppState {
       prayer.load(),
       past.load(),
       runNotices.load(),
+      notifications.load(),
     ]);
+    await prayerTimes.pauseSwitchedOff();
     return AppState._(
       config: config,
       db: database,
@@ -177,6 +185,7 @@ class AppState {
       sync: sync,
       past: past,
       runNotices: runNotices,
+      notifications: notifications,
       onboarded: onboarded,
     );
   }
@@ -380,6 +389,7 @@ class AppState {
       prayer.load(),
       past.load(),
       runNotices.load(),
+      notifications.load(),
     ]);
   }
 }

@@ -313,17 +313,7 @@ class AppStringsNl extends AppStrings {
   String get timezone => 'Tijdzone';
 
   @override
-  String get remindMeOnThisPhone => 'Herinner mij op deze telefoon';
-
-  @override
-  String get notificationsAreOff =>
-      'Meldingen staan uit, dus er verschijnt geen herinnering.';
-
-  @override
   String get save => 'Opslaan';
-
-  @override
-  String get delete => 'Verwijderen';
 
   @override
   String get time => 'Tijd';
@@ -390,10 +380,6 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get notifications => 'Meldingen';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Meldingen staan aan. Uw gebedsherinneringen worden bezorgd.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -501,12 +487,6 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Druk nogmaals op terug om af te sluiten';
-
-  @override
-  String get notificationsEnabled => 'Meldingen ingeschakeld';
-
-  @override
-  String get notificationsDisabled => 'Meldingen uitgeschakeld';
 
   @override
   String get cancel => 'Annuleren';
@@ -1566,6 +1546,65 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Gepauzeerd';
+
+  @override
+  String get pausePrayerTime => 'Deze gebedstijd pauzeren';
+
+  @override
+  String get resumePrayerTime => 'Deze gebedstijd hervatten';
+
+  @override
+  String get stopPrayerTime => 'Deze gebedstijd stoppen';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Gepauzeerd: geen herinneringen op deze telefoon of per e-mail totdat u hem hervat.';
+
+  @override
+  String get phoneRemindersOn => 'Herinneringen op deze telefoon: aan';
+
+  @override
+  String get phoneRemindersOff => 'Herinneringen op deze telefoon: uit';
+
+  @override
+  String get emailRemindersOn => 'Herinneringen per e-mail: aan';
+
+  @override
+  String get emailRemindersOff => 'Herinneringen per e-mail: uit';
+
+  @override
+  String get changeNotifications => 'Meldingen wijzigen';
+
+  @override
+  String get appNotificationsOff =>
+      'Meldingen staan uit in deze app, dus uw gebedsherinneringen verschijnen niet.';
+
+  @override
+  String get turnOn => 'Aanzetten';
+
+  @override
+  String get notificationsOnThisPhone => 'Meldingen op deze telefoon';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Gebedsherinneringen en berichten';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Herinneringen op uw gebedstijden en berichten van de campagnes die u volgt. Pauzeer een gebedstijd om alleen de herinneringen daarvan te stoppen.';
+
+  @override
+  String get campaignEmailsHeading => 'Welke campagnes u e-mailen';
+
+  @override
+  String get campaignEmailsAll => 'Alle campagnes';
+
+  @override
+  String get campaignEmailsNone =>
+      'Zodra u een campagne volgt, kunt u hier kiezen of die u e-mailt.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Log in met uw e-mailadres om gebedsherinneringen ook per e-mail te krijgen.';
 
   @override
   String get addToCalendar => 'Aan agenda toevoegen';

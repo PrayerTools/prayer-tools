@@ -314,17 +314,7 @@ class AppStringsAz extends AppStrings {
   String get timezone => 'Saat qurşağı';
 
   @override
-  String get remindMeOnThisPhone => 'Bu telefonda mənə xatırladın';
-
-  @override
-  String get notificationsAreOff =>
-      'Bildirişlər söndürülüb, ona görə xatırlatma görünməyəcək.';
-
-  @override
   String get save => 'Yadda saxlayın';
-
-  @override
-  String get delete => 'Silin';
 
   @override
   String get time => 'Saat';
@@ -391,10 +381,6 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get notifications => 'Bildirişlər';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Bildirişlər aktivdir. Dua xatırlatmalarınız çatdırılacaq.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -502,12 +488,6 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Çıxmaq üçün geri düyməsini yenidən basın';
-
-  @override
-  String get notificationsEnabled => 'Bildirişlər aktiv edildi';
-
-  @override
-  String get notificationsDisabled => 'Bildirişlər söndürüldü';
 
   @override
   String get cancel => 'Ləğv edin';
@@ -1569,6 +1549,65 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Dayandırılıb';
+
+  @override
+  String get pausePrayerTime => 'Bu dua vaxtını dayandır';
+
+  @override
+  String get resumePrayerTime => 'Bu dua vaxtını davam etdir';
+
+  @override
+  String get stopPrayerTime => 'Bu dua vaxtını bitir';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Dayandırılıb: davam etdirənə qədər bu telefonda və e-poçtla xatırlatma olmayacaq.';
+
+  @override
+  String get phoneRemindersOn => 'Bu telefonda xatırlatmalar: açıq';
+
+  @override
+  String get phoneRemindersOff => 'Bu telefonda xatırlatmalar: bağlı';
+
+  @override
+  String get emailRemindersOn => 'E-poçtla xatırlatmalar: açıq';
+
+  @override
+  String get emailRemindersOff => 'E-poçtla xatırlatmalar: bağlı';
+
+  @override
+  String get changeNotifications => 'Bildirişləri dəyiş';
+
+  @override
+  String get appNotificationsOff =>
+      'Bu tətbiqdə bildirişlər söndürülüb, ona görə dua xatırlatmalarınız görünməyəcək.';
+
+  @override
+  String get turnOn => 'Aç';
+
+  @override
+  String get notificationsOnThisPhone => 'Bu telefonda bildirişlər';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Dua xatırlatmaları və mesajlar';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Dua vaxtlarınızda xatırlatmalar və izlədiyiniz kampaniyalardan mesajlar. Bir dua vaxtının xatırlatmalarını dayandırmaq üçün onu dayandırın.';
+
+  @override
+  String get campaignEmailsHeading => 'Hansı kampaniyalar sizə e-poçt göndərir';
+
+  @override
+  String get campaignEmailsAll => 'Bütün kampaniyalar';
+
+  @override
+  String get campaignEmailsNone =>
+      'Bir kampaniyanı izlədikdən sonra onun sizə e-poçt göndərib-göndərməyəcəyini burada seçə bilərsiniz.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Dua xatırlatmalarını e-poçtla da almaq üçün e-poçt ünvanınızla daxil olun.';
 
   @override
   String get addToCalendar => 'Təqvimə əlavə et';

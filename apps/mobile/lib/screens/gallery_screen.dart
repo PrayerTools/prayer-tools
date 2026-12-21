@@ -591,8 +591,8 @@ class _GalleryBodyState extends State<_GalleryBody> {
         ReminderCard(
           time: '07:30 AM',
           daysSummary: 'Mon, Wed, Fri',
-          enabled: _reminderOn,
-          onToggle: (v) => setState(() => _reminderOn = v),
+          paused: !_reminderOn,
+          onPausedChanged: (p) => setState(() => _reminderOn = !p),
         ),
         CampaignCard(
           look: const CampaignLook(name: 'The Avar'),

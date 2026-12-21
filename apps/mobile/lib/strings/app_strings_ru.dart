@@ -315,17 +315,7 @@ class AppStringsRu extends AppStrings {
   String get timezone => 'Часовой пояс';
 
   @override
-  String get remindMeOnThisPhone => 'Напоминать на этом телефоне';
-
-  @override
-  String get notificationsAreOff =>
-      'Уведомления выключены, поэтому напоминание не появится.';
-
-  @override
   String get save => 'Сохранить';
-
-  @override
-  String get delete => 'Удалить';
 
   @override
   String get time => 'Время';
@@ -394,10 +384,6 @@ class AppStringsRu extends AppStrings {
 
   @override
   String get notifications => 'Уведомления';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Уведомления включены. Напоминания о молитве будут приходить.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -505,12 +491,6 @@ class AppStringsRu extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Нажмите «Назад» ещё раз, чтобы выйти';
-
-  @override
-  String get notificationsEnabled => 'Уведомления включены';
-
-  @override
-  String get notificationsDisabled => 'Уведомления выключены';
 
   @override
   String get cancel => 'Отмена';
@@ -1577,6 +1557,65 @@ class AppStringsRu extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Приостановлено';
+
+  @override
+  String get pausePrayerTime => 'Приостановить это время молитвы';
+
+  @override
+  String get resumePrayerTime => 'Возобновить это время молитвы';
+
+  @override
+  String get stopPrayerTime => 'Завершить это время молитвы';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Приостановлено: напоминаний на этом телефоне и по эл. почте не будет, пока вы его не возобновите.';
+
+  @override
+  String get phoneRemindersOn => 'Напоминания на этом телефоне: вкл.';
+
+  @override
+  String get phoneRemindersOff => 'Напоминания на этом телефоне: выкл.';
+
+  @override
+  String get emailRemindersOn => 'Напоминания по эл. почте: вкл.';
+
+  @override
+  String get emailRemindersOff => 'Напоминания по эл. почте: выкл.';
+
+  @override
+  String get changeNotifications => 'Изменить уведомления';
+
+  @override
+  String get appNotificationsOff =>
+      'Уведомления выключены в этом приложении, поэтому напоминания о молитве не будут появляться.';
+
+  @override
+  String get turnOn => 'Включить';
+
+  @override
+  String get notificationsOnThisPhone => 'Уведомления на этом телефоне';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Напоминания о молитве и сообщения';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Напоминания в ваше время молитвы и сообщения от кампаний, за которыми вы следите. Чтобы остановить напоминания одного времени молитвы, приостановите его.';
+
+  @override
+  String get campaignEmailsHeading => 'Какие кампании пишут вам на почту';
+
+  @override
+  String get campaignEmailsAll => 'Все кампании';
+
+  @override
+  String get campaignEmailsNone =>
+      'Когда вы подпишетесь на кампанию, здесь можно будет выбрать, будет ли она писать вам на почту.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Войдите с адресом эл. почты, чтобы получать напоминания о молитве и по почте.';
 
   @override
   String get addToCalendar => 'Добавить в календарь';

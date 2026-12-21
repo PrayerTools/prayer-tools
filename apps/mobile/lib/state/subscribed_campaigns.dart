@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -87,7 +89,11 @@ class SubscribedCampaign {
 /// opens on.
 @immutable
 class SubscribedCampaigns {
-  const SubscribedCampaigns({required this.list, this.activeSlug});
+  const SubscribedCampaigns({
+    required this.list,
+    this.activeSlug,
+    this.emails = const {},
+  });
 
   /// In the order they were added, oldest first: the order the home carousel
   /// renders, so a card never moves once it is on screen.
@@ -97,7 +103,20 @@ class SubscribedCampaigns {
   /// for, by any route. Null falls back to the first.
   final String? activeSlug;
 
+  /// Whether each site's subscription has its emails on, by site slug.
+  final Map<String, bool> emails;
+
   static const empty = SubscribedCampaigns(list: <SubscribedCampaign>[]);
+
+  /// Whether [site] emails the person (once their address is confirmed).
+  bool emailOn(String site) => emails[site] ?? false;
+
+  /// The sites of the followed campaigns, in the order first followed.
+  List<String> get sites => {for (final g in list) g.siteSlug}.toList();
+
+  /// Whether the person stopped [site] (unsubscribed): its email can't be
+  /// turned on until they start it again.
+  bool isStopped(String site) => onSite(site).any((g) => g.isUnsubscribed);
 
   bool get isEmpty => list.isEmpty;
   bool contains(String slug) => list.any((g) => g.slug == slug);
@@ -170,9 +189,11 @@ class SubscribedCampaignsArea implements OutboxHandler {
     final rows = await (_db.select(
       _db.followedCampaigns,
     )..orderBy([(c) => OrderingTerm.asc(c.followedAt)])).get();
+    final subs = await _db.select(_db.siteSubscriptions).get();
     state.value = SubscribedCampaigns(
       list: [for (final r in rows) SubscribedCampaign._fromRow(r)],
       activeSlug: await _prefs.getString(_activeKey),
+      emails: {for (final s in subs) s.siteSlug: s.email},
     );
   }
 
@@ -314,7 +335,11 @@ class SubscribedCampaignsArea implements OutboxHandler {
     final current = state.value;
     if (current.activeSlug == slug || !current.contains(slug)) return;
     await _prefs.setString(_activeKey, slug);
-    state.value = SubscribedCampaigns(list: current.list, activeSlug: slug);
+    state.value = SubscribedCampaigns(
+      list: current.list,
+      activeSlug: slug,
+      emails: current.emails,
+    );
   }
 
   /// Picks [code] as [slug]'s language, or null to follow the app's.
@@ -486,6 +511,38 @@ class SubscribedCampaignsArea implements OutboxHandler {
       ? CampaignServerState.ended
       : CampaignServerState.open;
 
+  /// Turns [site]'s emails on or off: its prayer reminders, welcome and
+  /// check-ins by email, as on the web. On needs a signed-in account with a
+  /// confirmed address; the server refuses it otherwise, and it goes back
+  /// off ([rejected]).
+  Future<void> setEmail(String site, bool on) async {
+    if (state.value.emailOn(site) == on) return;
+    await _db.transaction(() async {
+      await _writeEmail(site, on);
+      await _outbox.add(site, OutboxKind.putSubscription, {
+        'body': {'email': on},
+      }, subject: site);
+    });
+    await _reload();
+  }
+
+  /// Turns the emails of every followed site on or off, except the ones the
+  /// person stopped.
+  Future<void> setAllEmails(bool on) async {
+    for (final site in state.value.sites) {
+      if (!state.value.isStopped(site)) await setEmail(site, on);
+    }
+  }
+
+  Future<void> _writeEmail(String site, bool on) => _db
+      .into(_db.siteSubscriptions)
+      .insert(
+        SiteSubscriptionsCompanion.insert(siteSlug: site, email: Value(on)),
+        onConflict: DoUpdate(
+          (_) => SiteSubscriptionsCompanion(email: Value(on)),
+        ),
+      );
+
   /// Applies the site's subscription as the server returned it.
   Future<void> applySubscription(String site, Map<String, dynamic> json) async {
     final status = json['status'] as String?;
@@ -496,6 +553,12 @@ class SubscribedCampaignsArea implements OutboxHandler {
             siteSlug: site,
             serverId: Value(json['id']?.toString()),
             status: Value(status),
+            email: json['email'] is bool
+                ? Value(json['email'] as bool)
+                : const Value.absent(),
+            emailConfirmed: json['email_confirmed'] is bool
+                ? Value(json['email_confirmed'] as bool)
+                : const Value.absent(),
           ),
         );
     switch (status) {
@@ -510,6 +573,9 @@ class SubscribedCampaignsArea implements OutboxHandler {
       case 'active' || 'inactive':
         // Started again on the web.
         await _reopen(site);
+        await _reload();
+      default:
+        // The email setting may have changed.
         await _reload();
     }
   }
@@ -528,10 +594,18 @@ class SubscribedCampaignsArea implements OutboxHandler {
     }
   }
 
-  /// A refused subscription change has nothing on the device to undo: the
-  /// campaign stays followed, and the next pull shows the server's view.
+  /// A refused subscription change leaves the campaign followed, and the
+  /// next pull shows the server's view. A refused email switch goes back at
+  /// once.
   @override
-  Future<void> rejected(OutboxEntry entry, ApiException error) async {}
+  Future<void> rejected(OutboxEntry entry, ApiException error) async {
+    if (entry.kind != OutboxKind.putSubscription) return;
+    final body = (jsonDecode(entry.payload) as Map<String, dynamic>)['body'];
+    if (body is Map<String, dynamic> && body['email'] is bool) {
+      await _writeEmail(entry.queue, !(body['email'] as bool));
+      await _reload();
+    }
+  }
 
   void dispose() => _language.code.removeListener(_onAppLanguageChanged);
 }

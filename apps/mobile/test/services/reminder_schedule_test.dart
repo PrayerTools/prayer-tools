@@ -17,7 +17,6 @@ PrayerTime _time({
   List<String> dates = const [],
   String? startsOn,
   String? endsOn,
-  bool remind = true,
   bool paused = false,
 }) => PrayerTime(
   id: id,
@@ -31,7 +30,6 @@ PrayerTime _time({
   dates: dates,
   startsOn: startsOn,
   endsOn: endsOn,
-  remind: remind,
   paused: paused,
 );
 
@@ -52,8 +50,7 @@ void main() {
     limit: limit,
   );
 
-  test('a prayer time with its reminder off, paused or closed gets none', () {
-    expect(upcoming([_time(remind: false)]), isEmpty);
+  test('a paused or closed prayer time gets none', () {
     expect(upcoming([_time(paused: true)]), isEmpty);
     expect(upcoming([_time(campaign: 'closed~1')]), isEmpty);
     expect(upcoming([_time()]), isNotEmpty);
@@ -96,10 +93,7 @@ void main() {
     final list = upcoming([
       _time(frequency: 'monthly', days: const [1]),
     ]);
-    expect(
-      list.map((r) => (r.at.month, r.at.day)),
-      [(2, 1), (3, 1)],
-    );
+    expect(list.map((r) => (r.at.month, r.at.day)), [(2, 1), (3, 1)]);
   });
 
   test('a list of dates reminds on each date still to come', () {
@@ -115,11 +109,7 @@ void main() {
 
   test('reminders stay between the prayer time\'s start and end', () {
     final list = upcoming([
-      _time(
-        frequency: 'daily',
-        startsOn: '2027-01-08',
-        endsOn: '2027-01-10',
-      ),
+      _time(frequency: 'daily', startsOn: '2027-01-08', endsOn: '2027-01-10'),
     ]);
     expect(list.map((r) => r.at.day), [8, 9, 10]);
   });

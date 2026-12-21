@@ -305,16 +305,7 @@ class AppStringsKo extends AppStrings {
   String get timezone => '시간대';
 
   @override
-  String get remindMeOnThisPhone => '이 휴대폰으로 알림 받기';
-
-  @override
-  String get notificationsAreOff => '알림이 꺼져 있어 알림이 표시되지 않습니다.';
-
-  @override
   String get save => '저장';
-
-  @override
-  String get delete => '삭제';
 
   @override
   String get time => '시간';
@@ -378,9 +369,6 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get notifications => '알림';
-
-  @override
-  String get notificationsEnabledStatus => '알림이 켜져 있습니다. 기도 알림이 전달됩니다.';
 
   @override
   String get notificationsDisabledStatus => '알림이 꺼져 있어 기도 알림이 표시되지 않습니다.';
@@ -486,12 +474,6 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get pressBackAgainToExit => '한 번 더 누르면 종료됩니다';
-
-  @override
-  String get notificationsEnabled => '알림이 켜졌습니다';
-
-  @override
-  String get notificationsDisabled => '알림이 꺼졌습니다';
 
   @override
   String get cancel => '취소';
@@ -1527,6 +1509,63 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get prayerTimePaused => '일시 중지됨';
+
+  @override
+  String get pausePrayerTime => '이 기도 시간 일시 중지';
+
+  @override
+  String get resumePrayerTime => '이 기도 시간 다시 시작';
+
+  @override
+  String get stopPrayerTime => '이 기도 시간 끝내기';
+
+  @override
+  String get prayerTimePausedNote =>
+      '일시 중지됨: 다시 시작할 때까지 이 휴대폰과 이메일로 알림이 오지 않습니다.';
+
+  @override
+  String get phoneRemindersOn => '이 휴대폰 알림: 켜짐';
+
+  @override
+  String get phoneRemindersOff => '이 휴대폰 알림: 꺼짐';
+
+  @override
+  String get emailRemindersOn => '이메일 알림: 켜짐';
+
+  @override
+  String get emailRemindersOff => '이메일 알림: 꺼짐';
+
+  @override
+  String get changeNotifications => '알림 변경';
+
+  @override
+  String get appNotificationsOff => '이 앱에서 알림이 꺼져 있어 기도 알림이 표시되지 않습니다.';
+
+  @override
+  String get turnOn => '켜기';
+
+  @override
+  String get notificationsOnThisPhone => '이 휴대폰의 알림';
+
+  @override
+  String get prayerRemindersOnThisPhone => '기도 알림과 메시지';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      '기도 시간에 맞춘 알림과 팔로우하는 캠페인의 메시지입니다. 기도 시간 하나의 알림만 멈추려면 그 시간을 일시 중지하세요.';
+
+  @override
+  String get campaignEmailsHeading => '이메일을 보내는 캠페인';
+
+  @override
+  String get campaignEmailsAll => '모든 캠페인';
+
+  @override
+  String get campaignEmailsNone =>
+      '캠페인을 팔로우하면 여기에서 그 캠페인이 이메일을 보낼지 선택할 수 있습니다.';
+
+  @override
+  String get campaignEmailsAddEmail => '이메일로도 기도 알림을 받으려면 이메일 주소로 로그인하세요.';
 
   @override
   String get addToCalendar => '캘린더에 추가';

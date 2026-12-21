@@ -315,17 +315,7 @@ class AppStringsIt extends AppStrings {
   String get timezone => 'Fuso orario';
 
   @override
-  String get remindMeOnThisPhone => 'Ricordamelo su questo telefono';
-
-  @override
-  String get notificationsAreOff =>
-      'Le notifiche sono disattivate, quindi non apparirà nessun promemoria.';
-
-  @override
   String get save => 'Salva';
-
-  @override
-  String get delete => 'Elimina';
 
   @override
   String get time => 'Orario';
@@ -396,10 +386,6 @@ class AppStringsIt extends AppStrings {
 
   @override
   String get notifications => 'Notifiche';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Le notifiche sono attive. Riceverai i tuoi promemoria di preghiera.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -507,12 +493,6 @@ class AppStringsIt extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Premi di nuovo indietro per uscire';
-
-  @override
-  String get notificationsEnabled => 'Notifiche attivate';
-
-  @override
-  String get notificationsDisabled => 'Notifiche disattivate';
 
   @override
   String get cancel => 'Annulla';
@@ -1572,6 +1552,65 @@ class AppStringsIt extends AppStrings {
 
   @override
   String get prayerTimePaused => 'In pausa';
+
+  @override
+  String get pausePrayerTime => 'Metti in pausa questo orario di preghiera';
+
+  @override
+  String get resumePrayerTime => 'Riprendi questo orario di preghiera';
+
+  @override
+  String get stopPrayerTime => 'Termina questo orario di preghiera';
+
+  @override
+  String get prayerTimePausedNote =>
+      'In pausa: nessun promemoria su questo telefono o via email finché non lo riprendi.';
+
+  @override
+  String get phoneRemindersOn => 'Promemoria su questo telefono: attivi';
+
+  @override
+  String get phoneRemindersOff => 'Promemoria su questo telefono: disattivati';
+
+  @override
+  String get emailRemindersOn => 'Promemoria via email: attivi';
+
+  @override
+  String get emailRemindersOff => 'Promemoria via email: disattivati';
+
+  @override
+  String get changeNotifications => 'Modifica le notifiche';
+
+  @override
+  String get appNotificationsOff =>
+      'Le notifiche sono disattivate in questa app, quindi i tuoi promemoria di preghiera non appariranno.';
+
+  @override
+  String get turnOn => 'Attiva';
+
+  @override
+  String get notificationsOnThisPhone => 'Notifiche su questo telefono';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Promemoria di preghiera e messaggi';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Promemoria ai tuoi orari di preghiera e messaggi dalle campagne che segui. Per fermare i promemoria di un orario, mettilo in pausa.';
+
+  @override
+  String get campaignEmailsHeading => 'Quali campagne ti scrivono via email';
+
+  @override
+  String get campaignEmailsAll => 'Tutte le campagne';
+
+  @override
+  String get campaignEmailsNone =>
+      'Quando segui una campagna, qui puoi scegliere se ti scrive via email.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Accedi con il tuo indirizzo email per ricevere i promemoria di preghiera anche via email.';
 
   @override
   String get addToCalendar => 'Aggiungi al calendario';

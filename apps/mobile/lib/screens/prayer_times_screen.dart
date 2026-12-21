@@ -27,7 +27,7 @@ import '../theme/app_typography.dart';
 import '../components/misc/warning_banner.dart';
 
 /// The person's prayer times: what they signed up to pray, each on a card in
-/// its campaign's colours with a switch for this phone's reminder. Sorted by
+/// its campaign's colours with a button that pauses it. Sorted by
 /// time of day or by campaign. Tapping a time edits it; the add button asks
 /// which campaign, then shows that campaign's sign-up form.
 class PrayerTimesScreen extends StatelessWidget {
@@ -87,13 +87,19 @@ class PrayerTimesScreen extends StatelessWidget {
 
   /// The warning banner scrolls with the content (rather than sitting in a
   /// fixed slot above it) so that at large font scales it cannot swallow the
-  /// whole viewport. When notifications are off nothing fires at all, so show
-  /// that banner alone; otherwise surface the exact-alarm warning (which
-  /// self-hides when exact alarms are permitted).
+  /// whole viewport. When notifications are switched off in the app or not
+  /// allowed by the phone nothing fires at all, so show that banner alone;
+  /// otherwise surface the exact-alarm warning (which self-hides when exact
+  /// alarms are permitted).
   Widget _buildBanner() {
-    return ValueListenableBuilder<bool>(
-      valueListenable: notificationsBlocked,
-      builder: (context, blocked, _) => blocked
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        app.notifications.on,
+        notificationsBlocked,
+      ]),
+      builder: (context, _) => !app.notifications.on.value
+          ? const _NotificationsSwitchedOffBanner()
+          : notificationsBlocked.value
           ? const _NotificationsBlockedBanner()
           : const ExactAlarmWarningBanner(),
     );
@@ -178,18 +184,30 @@ class PrayerTimesScreen extends StatelessWidget {
               campaignName: groups.bySlug(t.campaignKey)?.name,
               brand: campaignBrandFor(t.campaignKey),
               time: formatReminderTimeWithLocal(context, t),
-              // Paused on the website: the switch starts it again.
               daysSummary: t.paused
                   ? '${formatReminderDays(context, t)} · ${l.prayerTimePaused}'
                   : formatReminderDays(context, t),
-              enabled: t.reminds,
-              onToggle: (v) => v && t.paused
-                  ? app.prayerTimes.resume(t.id)
-                  : app.prayerTimes.setRemind(t.id, v),
+              paused: t.paused,
+              onPausedChanged: (p) => app.prayerTimes.setPaused(t.id, p),
               onTap: () => showPrayerTimeSheet(context, existing: t),
             ),
           ),
       ],
+    );
+  }
+}
+
+class _NotificationsSwitchedOffBanner extends StatelessWidget {
+  const _NotificationsSwitchedOffBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppStrings.of(context);
+    return WarningBanner(
+      icon: Icons.notifications_off,
+      message: l.appNotificationsOff,
+      actionLabel: l.turnOn,
+      onAction: () => app.notifications.set(true),
     );
   }
 }

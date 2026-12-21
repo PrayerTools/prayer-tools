@@ -313,17 +313,7 @@ class AppStringsNe extends AppStrings {
   String get timezone => 'समय क्षेत्र';
 
   @override
-  String get remindMeOnThisPhone => 'यो फोनमा मलाई सम्झाउनुहोस्';
-
-  @override
-  String get notificationsAreOff =>
-      'सूचनाहरू बन्द छन्, त्यसैले कुनै रिमाइन्डर देखिने छैन।';
-
-  @override
   String get save => 'सेभ गर्नुहोस्';
-
-  @override
-  String get delete => 'मेटाउनुहोस्';
 
   @override
   String get time => 'समय';
@@ -390,10 +380,6 @@ class AppStringsNe extends AppStrings {
 
   @override
   String get notifications => 'सूचनाहरू';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'सूचनाहरू खुला छन्। तपाईंका प्रार्थना रिमाइन्डरहरू आइपुग्नेछन्।';
 
   @override
   String get notificationsDisabledStatus =>
@@ -501,12 +487,6 @@ class AppStringsNe extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'बाहिर निस्कन फेरि ब्याक थिच्नुहोस्';
-
-  @override
-  String get notificationsEnabled => 'सूचनाहरू खोलियो';
-
-  @override
-  String get notificationsDisabled => 'सूचनाहरू बन्द गरियो';
 
   @override
   String get cancel => 'रद्द गर्नुहोस्';
@@ -1566,6 +1546,65 @@ class AppStringsNe extends AppStrings {
 
   @override
   String get prayerTimePaused => 'रोकिएको';
+
+  @override
+  String get pausePrayerTime => 'यो प्रार्थना समय रोक्नुहोस्';
+
+  @override
+  String get resumePrayerTime => 'यो प्रार्थना समय फेरि सुरु गर्नुहोस्';
+
+  @override
+  String get stopPrayerTime => 'यो प्रार्थना समय अन्त्य गर्नुहोस्';
+
+  @override
+  String get prayerTimePausedNote =>
+      'रोकिएको: तपाईंले फेरि सुरु नगरेसम्म यो फोनमा वा इमेलबाट कुनै रिमाइन्डर आउने छैन।';
+
+  @override
+  String get phoneRemindersOn => 'यो फोनमा रिमाइन्डर: खुला';
+
+  @override
+  String get phoneRemindersOff => 'यो फोनमा रिमाइन्डर: बन्द';
+
+  @override
+  String get emailRemindersOn => 'इमेलबाट रिमाइन्डर: खुला';
+
+  @override
+  String get emailRemindersOff => 'इमेलबाट रिमाइन्डर: बन्द';
+
+  @override
+  String get changeNotifications => 'सूचनाहरू बदल्नुहोस्';
+
+  @override
+  String get appNotificationsOff =>
+      'यस एपमा सूचनाहरू बन्द छन्, त्यसैले तपाईंका प्रार्थना रिमाइन्डरहरू देखिने छैनन्।';
+
+  @override
+  String get turnOn => 'खोल्नुहोस्';
+
+  @override
+  String get notificationsOnThisPhone => 'यो फोनमा सूचनाहरू';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'प्रार्थना रिमाइन्डर र सन्देशहरू';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'तपाईंका प्रार्थना समयमा रिमाइन्डर, र तपाईंले पछ्याउनुभएका अभियानहरूबाट सन्देशहरू। एउटा प्रार्थना समयका रिमाइन्डर रोक्न त्यसलाई रोक्नुहोस्।';
+
+  @override
+  String get campaignEmailsHeading => 'कुन अभियानहरूले तपाईंलाई इमेल पठाउँछन्';
+
+  @override
+  String get campaignEmailsAll => 'सबै अभियानहरू';
+
+  @override
+  String get campaignEmailsNone =>
+      'अभियान पछ्याएपछि, त्यसले तपाईंलाई इमेल पठाउने कि नपठाउने यहाँ छान्न सक्नुहुन्छ।';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'इमेलबाट पनि प्रार्थना रिमाइन्डर पाउन आफ्नो इमेल ठेगानाबाट साइन इन गर्नुहोस्।';
 
   @override
   String get addToCalendar => 'क्यालेन्डरमा थप्नुहोस्';

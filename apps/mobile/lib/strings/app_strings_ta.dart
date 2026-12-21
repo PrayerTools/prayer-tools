@@ -313,17 +313,7 @@ class AppStringsTa extends AppStrings {
   String get timezone => 'நேர மண்டலம்';
 
   @override
-  String get remindMeOnThisPhone => 'இந்த போனில் எனக்கு நினைவூட்டவும்';
-
-  @override
-  String get notificationsAreOff =>
-      'அறிவிப்புகள் அணைக்கப்பட்டுள்ளன, எனவே நினைவூட்டல் தோன்றாது.';
-
-  @override
   String get save => 'சேமி';
-
-  @override
-  String get delete => 'நீக்கு';
 
   @override
   String get time => 'நேரம்';
@@ -390,10 +380,6 @@ class AppStringsTa extends AppStrings {
 
   @override
   String get notifications => 'அறிவிப்புகள்';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'அறிவிப்புகள் இயக்கத்தில் உள்ளன. உங்கள் ஜெப நினைவூட்டல்கள் வந்து சேரும்.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -504,12 +490,6 @@ class AppStringsTa extends AppStrings {
   @override
   String get pressBackAgainToExit =>
       'வெளியேற மீண்டும் பின் பொத்தானை அழுத்துங்கள்';
-
-  @override
-  String get notificationsEnabled => 'அறிவிப்புகள் இயக்கப்பட்டன';
-
-  @override
-  String get notificationsDisabled => 'அறிவிப்புகள் அணைக்கப்பட்டன';
 
   @override
   String get cancel => 'ரத்து செய்';
@@ -1573,6 +1553,68 @@ class AppStringsTa extends AppStrings {
 
   @override
   String get prayerTimePaused => 'இடைநிறுத்தப்பட்டது';
+
+  @override
+  String get pausePrayerTime => 'இந்த ஜெப நேரத்தை இடைநிறுத்து';
+
+  @override
+  String get resumePrayerTime => 'இந்த ஜெப நேரத்தைத் தொடர்';
+
+  @override
+  String get stopPrayerTime => 'இந்த ஜெப நேரத்தை நிறுத்து';
+
+  @override
+  String get prayerTimePausedNote =>
+      'இடைநிறுத்தப்பட்டது: நீங்கள் தொடரும் வரை இந்தத் தொலைபேசியிலோ மின்னஞ்சலிலோ நினைவூட்டல்கள் வராது.';
+
+  @override
+  String get phoneRemindersOn =>
+      'இந்தத் தொலைபேசியில் நினைவூட்டல்கள்: இயக்கத்தில்';
+
+  @override
+  String get phoneRemindersOff =>
+      'இந்தத் தொலைபேசியில் நினைவூட்டல்கள்: அணைக்கப்பட்டது';
+
+  @override
+  String get emailRemindersOn => 'மின்னஞ்சல் நினைவூட்டல்கள்: இயக்கத்தில்';
+
+  @override
+  String get emailRemindersOff => 'மின்னஞ்சல் நினைவூட்டல்கள்: அணைக்கப்பட்டது';
+
+  @override
+  String get changeNotifications => 'அறிவிப்புகளை மாற்று';
+
+  @override
+  String get appNotificationsOff =>
+      'இந்த ஆப்பில் அறிவிப்புகள் அணைக்கப்பட்டுள்ளன, எனவே உங்கள் ஜெப நினைவூட்டல்கள் தோன்றாது.';
+
+  @override
+  String get turnOn => 'இயக்கு';
+
+  @override
+  String get notificationsOnThisPhone => 'இந்தத் தொலைபேசியில் அறிவிப்புகள்';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'ஜெப நினைவூட்டல்களும் செய்திகளும்';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'உங்கள் ஜெப நேரங்களில் நினைவூட்டல்கள், நீங்கள் பின்தொடரும் பிரச்சாரங்களிலிருந்து செய்திகள். ஒரு ஜெப நேரத்தின் நினைவூட்டல்களை நிறுத்த, அதை இடைநிறுத்துங்கள்.';
+
+  @override
+  String get campaignEmailsHeading =>
+      'எந்தப் பிரச்சாரங்கள் உங்களுக்கு மின்னஞ்சல் அனுப்புகின்றன';
+
+  @override
+  String get campaignEmailsAll => 'எல்லா பிரச்சாரங்களும்';
+
+  @override
+  String get campaignEmailsNone =>
+      'ஒரு பிரச்சாரத்தைப் பின்தொடர்ந்ததும், அது உங்களுக்கு மின்னஞ்சல் அனுப்ப வேண்டுமா என்பதை இங்கே தேர்வு செய்யலாம்.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'மின்னஞ்சல் மூலமும் ஜெப நினைவூட்டல்களைப் பெற உங்கள் மின்னஞ்சல் முகவரியுடன் உள்நுழையுங்கள்.';
 
   @override
   String get addToCalendar => 'நாட்காட்டியில் சேர்';

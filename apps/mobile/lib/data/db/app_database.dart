@@ -80,6 +80,15 @@ class SiteSubscriptions extends Table {
   /// `active`, `inactive`, `completed` or `unsubscribed`.
   TextColumn get status => text().nullable()();
 
+  /// Whether the subscription's emails are on. One subscription per site,
+  /// shared with the web: a web sign-up turns them on, the app's own start
+  /// with them off.
+  BoolColumn get email => boolean().withDefault(const Constant(false))();
+
+  /// Whether its address is confirmed: emails go out only once it is.
+  BoolColumn get emailConfirmed =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {siteSlug};
 }
@@ -110,12 +119,13 @@ class Commitments extends Table {
   TextColumn get timezone => text()();
   IntColumn get durationMin => integer().nullable()();
 
-  /// Paused on the server (My prayer on the web does it): out of coverage
-  /// and stats. The app never pauses; its switch can start the time again.
+  /// Paused, in the app or on the web: no reminders, on the phone or by
+  /// email, and out of coverage and stats.
   BoolColumn get paused => boolean().withDefault(const Constant(false))();
 
-  /// Whether this phone reminds the person at this time. Device only: the
-  /// prayer time stays active on the server either way.
+  /// Schema 3 only: the phone's own reminder switch for this time, before
+  /// pausing replaced it. A time switched off there is paused once, on the
+  /// next launch (`PrayerTimesArea.load`), and this goes back to true.
   BoolColumn get remind => boolean().withDefault(const Constant(true))();
   TextColumn get startsOn => text().nullable()();
   TextColumn get endsOn => text().nullable()();
@@ -195,7 +205,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'prayer_tools'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -206,6 +216,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(commitments, commitments.advancedOn);
       }
       if (from < 3) await m.addColumn(commitments, commitments.remind);
+      if (from < 4) {
+        await m.addColumn(siteSubscriptions, siteSubscriptions.email);
+        await m.addColumn(siteSubscriptions, siteSubscriptions.emailConfirmed);
+      }
     },
   );
 

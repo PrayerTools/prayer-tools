@@ -315,17 +315,7 @@ class AppStringsUk extends AppStrings {
   String get timezone => 'Часовий пояс';
 
   @override
-  String get remindMeOnThisPhone => 'Нагадувати на цьому телефоні';
-
-  @override
-  String get notificationsAreOff =>
-      'Сповіщення вимкнено, тому нагадування не з\'явиться.';
-
-  @override
   String get save => 'Зберегти';
-
-  @override
-  String get delete => 'Видалити';
 
   @override
   String get time => 'Час';
@@ -394,10 +384,6 @@ class AppStringsUk extends AppStrings {
 
   @override
   String get notifications => 'Сповіщення';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Сповіщення увімкнено. Нагадування про молитву надходитимуть.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -505,12 +491,6 @@ class AppStringsUk extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Натисніть «Назад» ще раз, щоб вийти';
-
-  @override
-  String get notificationsEnabled => 'Сповіщення увімкнено';
-
-  @override
-  String get notificationsDisabled => 'Сповіщення вимкнено';
 
   @override
   String get cancel => 'Скасувати';
@@ -1578,6 +1558,66 @@ class AppStringsUk extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Призупинено';
+
+  @override
+  String get pausePrayerTime => 'Призупинити цей час молитви';
+
+  @override
+  String get resumePrayerTime => 'Відновити цей час молитви';
+
+  @override
+  String get stopPrayerTime => 'Завершити цей час молитви';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Призупинено: нагадувань на цьому телефоні й електронною поштою не буде, доки ви його не відновите.';
+
+  @override
+  String get phoneRemindersOn => 'Нагадування на цьому телефоні: увімк.';
+
+  @override
+  String get phoneRemindersOff => 'Нагадування на цьому телефоні: вимк.';
+
+  @override
+  String get emailRemindersOn => 'Нагадування електронною поштою: увімк.';
+
+  @override
+  String get emailRemindersOff => 'Нагадування електронною поштою: вимк.';
+
+  @override
+  String get changeNotifications => 'Змінити сповіщення';
+
+  @override
+  String get appNotificationsOff =>
+      'Сповіщення вимкнено в цьому застосунку, тому нагадування про молитву не з\'являтимуться.';
+
+  @override
+  String get turnOn => 'Увімкнути';
+
+  @override
+  String get notificationsOnThisPhone => 'Сповіщення на цьому телефоні';
+
+  @override
+  String get prayerRemindersOnThisPhone =>
+      'Нагадування про молитву й повідомлення';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Нагадування у ваш час молитви та повідомлення від кампаній, за якими ви стежите. Щоб зупинити нагадування одного часу молитви, призупиніть його.';
+
+  @override
+  String get campaignEmailsHeading => 'Які кампанії пишуть вам на пошту';
+
+  @override
+  String get campaignEmailsAll => 'Усі кампанії';
+
+  @override
+  String get campaignEmailsNone =>
+      'Коли ви стежитимете за кампанією, тут можна буде вибрати, чи писатиме вона вам на пошту.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Увійдіть зі своєю адресою електронної пошти, щоб отримувати нагадування про молитву й поштою.';
 
   @override
   String get addToCalendar => 'Додати в календар';

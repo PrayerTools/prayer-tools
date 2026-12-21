@@ -75,7 +75,7 @@ class SignedUpView extends StatelessWidget {
                       )
                     : null,
         ),
-        if (times.any((t) => t.remind))
+        if (times.any((t) => t.reminds))
           ValueListenableBuilder<bool>(
             valueListenable: notificationsBlocked,
             builder: (context, blocked, _) => blocked

@@ -314,17 +314,7 @@ class AppStringsKn extends AppStrings {
   String get timezone => 'ಸಮಯ ವಲಯ';
 
   @override
-  String get remindMeOnThisPhone => 'ಈ ಫೋನಿನಲ್ಲಿ ನನಗೆ ನೆನಪಿಸಿ';
-
-  @override
-  String get notificationsAreOff =>
-      'ಅಧಿಸೂಚನೆಗಳು ಆಫ್ ಆಗಿವೆ, ಆದ್ದರಿಂದ ಜ್ಞಾಪನೆ ಕಾಣಿಸುವುದಿಲ್ಲ.';
-
-  @override
   String get save => 'ಉಳಿಸಿ';
-
-  @override
-  String get delete => 'ಅಳಿಸಿ';
 
   @override
   String get time => 'ಸಮಯ';
@@ -391,10 +381,6 @@ class AppStringsKn extends AppStrings {
 
   @override
   String get notifications => 'ಅಧಿಸೂಚನೆಗಳು';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'ಅಧಿಸೂಚನೆಗಳು ಆನ್ ಆಗಿವೆ. ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆ ಜ್ಞಾಪನೆಗಳು ನಿಮಗೆ ತಲುಪುತ್ತವೆ.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -502,12 +488,6 @@ class AppStringsKn extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'ನಿರ್ಗಮಿಸಲು ಮತ್ತೆ ಹಿಂದೆ ಒತ್ತಿ';
-
-  @override
-  String get notificationsEnabled => 'ಅಧಿಸೂಚನೆಗಳು ಆನ್ ಆಗಿವೆ';
-
-  @override
-  String get notificationsDisabled => 'ಅಧಿಸೂಚನೆಗಳು ಆಫ್ ಆಗಿವೆ';
 
   @override
   String get cancel => 'ರದ್ದುಮಾಡಿ';
@@ -1568,6 +1548,66 @@ class AppStringsKn extends AppStrings {
 
   @override
   String get prayerTimePaused => 'ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ';
+
+  @override
+  String get pausePrayerTime => 'ಈ ಪ್ರಾರ್ಥನೆ ಸಮಯವನ್ನು ವಿರಾಮಗೊಳಿಸಿ';
+
+  @override
+  String get resumePrayerTime => 'ಈ ಪ್ರಾರ್ಥನೆ ಸಮಯವನ್ನು ಮುಂದುವರಿಸಿ';
+
+  @override
+  String get stopPrayerTime => 'ಈ ಪ್ರಾರ್ಥನೆ ಸಮಯವನ್ನು ನಿಲ್ಲಿಸಿ';
+
+  @override
+  String get prayerTimePausedNote =>
+      'ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ: ನೀವು ಮುಂದುವರಿಸುವವರೆಗೆ ಈ ಫೋನ್‌ನಲ್ಲಿ ಅಥವಾ ಇಮೇಲ್ ಮೂಲಕ ಜ್ಞಾಪನೆಗಳಿಲ್ಲ.';
+
+  @override
+  String get phoneRemindersOn => 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಜ್ಞಾಪನೆಗಳು: ಆನ್';
+
+  @override
+  String get phoneRemindersOff => 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಜ್ಞಾಪನೆಗಳು: ಆಫ್';
+
+  @override
+  String get emailRemindersOn => 'ಇಮೇಲ್ ಮೂಲಕ ಜ್ಞಾಪನೆಗಳು: ಆನ್';
+
+  @override
+  String get emailRemindersOff => 'ಇಮೇಲ್ ಮೂಲಕ ಜ್ಞಾಪನೆಗಳು: ಆಫ್';
+
+  @override
+  String get changeNotifications => 'ಅಧಿಸೂಚನೆಗಳನ್ನು ಬದಲಿಸಿ';
+
+  @override
+  String get appNotificationsOff =>
+      'ಈ ಆ್ಯಪ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳು ಆಫ್ ಆಗಿವೆ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆ ಜ್ಞಾಪನೆಗಳು ಕಾಣಿಸುವುದಿಲ್ಲ.';
+
+  @override
+  String get turnOn => 'ಆನ್ ಮಾಡಿ';
+
+  @override
+  String get notificationsOnThisPhone => 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳು';
+
+  @override
+  String get prayerRemindersOnThisPhone =>
+      'ಪ್ರಾರ್ಥನೆ ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಸಂದೇಶಗಳು';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'ನಿಮ್ಮ ಪ್ರಾರ್ಥನೆ ಸಮಯಗಳಲ್ಲಿ ಜ್ಞಾಪನೆಗಳು, ಮತ್ತು ನೀವು ಅನುಸರಿಸುವ ಅಭಿಯಾನಗಳಿಂದ ಸಂದೇಶಗಳು. ಒಂದು ಪ್ರಾರ್ಥನೆ ಸಮಯದ ಜ್ಞಾಪನೆಗಳನ್ನು ನಿಲ್ಲಿಸಲು ಅದನ್ನು ವಿರಾಮಗೊಳಿಸಿ.';
+
+  @override
+  String get campaignEmailsHeading => 'ಯಾವ ಅಭಿಯಾನಗಳು ನಿಮಗೆ ಇಮೇಲ್ ಕಳುಹಿಸುತ್ತವೆ';
+
+  @override
+  String get campaignEmailsAll => 'ಎಲ್ಲಾ ಅಭಿಯಾನಗಳು';
+
+  @override
+  String get campaignEmailsNone =>
+      'ನೀವು ಒಂದು ಅಭಿಯಾನವನ್ನು ಅನುಸರಿಸಿದ ನಂತರ, ಅದು ನಿಮಗೆ ಇಮೇಲ್ ಕಳುಹಿಸಬೇಕೇ ಎಂದು ಇಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಬಹುದು.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'ಇಮೇಲ್ ಮೂಲಕವೂ ಪ್ರಾರ್ಥನೆ ಜ್ಞಾಪನೆಗಳನ್ನು ಪಡೆಯಲು ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸದಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.';
 
   @override
   String get addToCalendar => 'ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಿ';

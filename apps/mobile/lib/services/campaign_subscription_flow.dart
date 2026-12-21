@@ -57,9 +57,10 @@ Future<bool> savePrayerTimes(
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final l = AppStrings.of(context);
-  final reminds = times.any((t) => t.remind);
+  // Not with the app's notifications switched off: nothing would appear.
+  final reminds = app.notifications.on.value && times.any((t) => t.reminds);
   // Before saving: is this the person's very first reminder?
-  final wasFirstReminder = !app.prayerTimes.value.any((t) => t.remind);
+  final wasFirstReminder = !app.prayerTimes.value.any((t) => t.reminds);
   final granted = !reminds || await ensureNotificationPermission();
   if (reminds) notificationsBlocked.value = !granted;
   if (follow != null && await app.campaigns.follow(follow)) {

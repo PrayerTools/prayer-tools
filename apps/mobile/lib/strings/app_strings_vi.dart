@@ -314,17 +314,7 @@ class AppStringsVi extends AppStrings {
   String get timezone => 'Múi giờ';
 
   @override
-  String get remindMeOnThisPhone => 'Nhắc tôi trên điện thoại này';
-
-  @override
-  String get notificationsAreOff =>
-      'Thông báo đang tắt nên sẽ không có lời nhắc nào hiện ra.';
-
-  @override
   String get save => 'Lưu';
-
-  @override
-  String get delete => 'Xóa';
 
   @override
   String get time => 'Giờ';
@@ -391,10 +381,6 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get notifications => 'Thông báo';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Thông báo đang bật. Lời nhắc cầu nguyện của bạn sẽ được gửi đến.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -502,12 +488,6 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Nhấn quay lại lần nữa để thoát';
-
-  @override
-  String get notificationsEnabled => 'Đã bật thông báo';
-
-  @override
-  String get notificationsDisabled => 'Đã tắt thông báo';
 
   @override
   String get cancel => 'Hủy';
@@ -1565,6 +1545,65 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Đã tạm dừng';
+
+  @override
+  String get pausePrayerTime => 'Tạm dừng thời gian cầu nguyện này';
+
+  @override
+  String get resumePrayerTime => 'Tiếp tục thời gian cầu nguyện này';
+
+  @override
+  String get stopPrayerTime => 'Kết thúc thời gian cầu nguyện này';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Đã tạm dừng: không có lời nhắc trên điện thoại này hay qua email cho đến khi bạn tiếp tục.';
+
+  @override
+  String get phoneRemindersOn => 'Lời nhắc trên điện thoại này: bật';
+
+  @override
+  String get phoneRemindersOff => 'Lời nhắc trên điện thoại này: tắt';
+
+  @override
+  String get emailRemindersOn => 'Lời nhắc qua email: bật';
+
+  @override
+  String get emailRemindersOff => 'Lời nhắc qua email: tắt';
+
+  @override
+  String get changeNotifications => 'Thay đổi thông báo';
+
+  @override
+  String get appNotificationsOff =>
+      'Thông báo đang tắt trong ứng dụng này nên lời nhắc cầu nguyện của bạn sẽ không hiện ra.';
+
+  @override
+  String get turnOn => 'Bật';
+
+  @override
+  String get notificationsOnThisPhone => 'Thông báo trên điện thoại này';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Lời nhắc cầu nguyện và tin nhắn';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Lời nhắc vào giờ cầu nguyện của bạn và tin nhắn từ các chiến dịch bạn theo dõi. Để ngừng lời nhắc của một thời gian cầu nguyện, hãy tạm dừng nó.';
+
+  @override
+  String get campaignEmailsHeading => 'Chiến dịch nào gửi email cho bạn';
+
+  @override
+  String get campaignEmailsAll => 'Tất cả chiến dịch';
+
+  @override
+  String get campaignEmailsNone =>
+      'Khi bạn theo dõi một chiến dịch, bạn có thể chọn ở đây việc chiến dịch đó có gửi email cho bạn hay không.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Đăng nhập bằng địa chỉ email để nhận lời nhắc cầu nguyện qua email nữa.';
 
   @override
   String get addToCalendar => 'Thêm vào lịch';

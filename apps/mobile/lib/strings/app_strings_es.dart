@@ -314,17 +314,7 @@ class AppStringsEs extends AppStrings {
   String get timezone => 'Zona horaria';
 
   @override
-  String get remindMeOnThisPhone => 'Recordarme en este teléfono';
-
-  @override
-  String get notificationsAreOff =>
-      'Las notificaciones están desactivadas, así que no aparecerá ningún recordatorio.';
-
-  @override
   String get save => 'Guardar';
-
-  @override
-  String get delete => 'Eliminar';
 
   @override
   String get time => 'Hora';
@@ -391,10 +381,6 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get notifications => 'Notificaciones';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Las notificaciones están activadas. Recibirás tus recordatorios de oración.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -502,12 +488,6 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Vuelve a pulsar atrás para salir';
-
-  @override
-  String get notificationsEnabled => 'Notificaciones activadas';
-
-  @override
-  String get notificationsDisabled => 'Notificaciones desactivadas';
 
   @override
   String get cancel => 'Cancelar';
@@ -1568,6 +1548,67 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get prayerTimePaused => 'En pausa';
+
+  @override
+  String get pausePrayerTime => 'Pausar este horario de oración';
+
+  @override
+  String get resumePrayerTime => 'Reanudar este horario de oración';
+
+  @override
+  String get stopPrayerTime => 'Terminar este horario de oración';
+
+  @override
+  String get prayerTimePausedNote =>
+      'En pausa: sin recordatorios en este teléfono ni por correo hasta que lo reanudes.';
+
+  @override
+  String get phoneRemindersOn => 'Recordatorios en este teléfono: activados';
+
+  @override
+  String get phoneRemindersOff =>
+      'Recordatorios en este teléfono: desactivados';
+
+  @override
+  String get emailRemindersOn => 'Recordatorios por correo: activados';
+
+  @override
+  String get emailRemindersOff => 'Recordatorios por correo: desactivados';
+
+  @override
+  String get changeNotifications => 'Cambiar notificaciones';
+
+  @override
+  String get appNotificationsOff =>
+      'Las notificaciones están desactivadas en esta app, así que tus recordatorios de oración no aparecerán.';
+
+  @override
+  String get turnOn => 'Activar';
+
+  @override
+  String get notificationsOnThisPhone => 'Notificaciones en este teléfono';
+
+  @override
+  String get prayerRemindersOnThisPhone =>
+      'Recordatorios de oración y mensajes';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Recordatorios en tus horarios de oración y mensajes de las campañas que sigues. Para detener los recordatorios de un horario, ponlo en pausa.';
+
+  @override
+  String get campaignEmailsHeading => 'Qué campañas te envían correos';
+
+  @override
+  String get campaignEmailsAll => 'Todas las campañas';
+
+  @override
+  String get campaignEmailsNone =>
+      'Cuando sigas una campaña, podrás elegir aquí si te envía correos.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Inicia sesión con tu correo electrónico para recibir también recordatorios de oración por correo.';
 
   @override
   String get addToCalendar => 'Añadir al calendario';

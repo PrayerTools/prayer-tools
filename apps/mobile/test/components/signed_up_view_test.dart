@@ -11,7 +11,7 @@ PrayerTime _time(
   String id, {
   String time = '07:00',
   List<String>? dates,
-  bool remind = true,
+  bool paused = false,
 }) => PrayerTime(
   id: id,
   campaignKey: 'demo~demo',
@@ -21,7 +21,7 @@ PrayerTime _time(
   time: time,
   timezone: 'America/New_York',
   durationMin: 15,
-  remind: remind,
+  paused: paused,
 );
 
 Future<void> _show(
@@ -93,7 +93,7 @@ void main() {
     final warning = find.textContaining('Notifications are turned off');
     await _show(tester, [_time('a')]);
     expect(warning, findsOneWidget);
-    await _show(tester, [_time('a', remind: false)]);
+    await _show(tester, [_time('a', paused: true)]);
     expect(warning, findsNothing);
   });
 }

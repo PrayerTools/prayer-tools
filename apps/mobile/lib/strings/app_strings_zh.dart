@@ -304,16 +304,7 @@ class AppStringsZh extends AppStrings {
   String get timezone => '时区';
 
   @override
-  String get remindMeOnThisPhone => '在这部手机上提醒我';
-
-  @override
-  String get notificationsAreOff => '通知已关闭，因此不会显示提醒。';
-
-  @override
   String get save => '保存';
-
-  @override
-  String get delete => '删除';
 
   @override
   String get time => '时间';
@@ -377,9 +368,6 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get notifications => '通知';
-
-  @override
-  String get notificationsEnabledStatus => '通知已开启，您会收到祷告提醒。';
 
   @override
   String get notificationsDisabledStatus => '通知已关闭，因此不会显示您的祷告提醒。';
@@ -483,12 +471,6 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get pressBackAgainToExit => '再按一次返回键退出';
-
-  @override
-  String get notificationsEnabled => '通知已开启';
-
-  @override
-  String get notificationsDisabled => '通知已关闭';
 
   @override
   String get cancel => '取消';
@@ -1516,6 +1498,61 @@ class AppStringsZh extends AppStrings {
   String get prayerTimePaused => '已暂停';
 
   @override
+  String get pausePrayerTime => '暂停这个祷告时间';
+
+  @override
+  String get resumePrayerTime => '恢复这个祷告时间';
+
+  @override
+  String get stopPrayerTime => '结束这个祷告时间';
+
+  @override
+  String get prayerTimePausedNote => '已暂停：在您恢复之前，这部手机和电子邮件都不会发送提醒。';
+
+  @override
+  String get phoneRemindersOn => '这部手机上的提醒：开';
+
+  @override
+  String get phoneRemindersOff => '这部手机上的提醒：关';
+
+  @override
+  String get emailRemindersOn => '电子邮件提醒：开';
+
+  @override
+  String get emailRemindersOff => '电子邮件提醒：关';
+
+  @override
+  String get changeNotifications => '更改通知';
+
+  @override
+  String get appNotificationsOff => '此应用中的通知已关闭，因此不会显示您的祷告提醒。';
+
+  @override
+  String get turnOn => '开启';
+
+  @override
+  String get notificationsOnThisPhone => '这部手机上的通知';
+
+  @override
+  String get prayerRemindersOnThisPhone => '祷告提醒和消息';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      '在您的祷告时间提醒您，并接收您关注的活动发来的消息。如只想停止某个祷告时间的提醒，请暂停它。';
+
+  @override
+  String get campaignEmailsHeading => '哪些活动给您发电子邮件';
+
+  @override
+  String get campaignEmailsAll => '所有活动';
+
+  @override
+  String get campaignEmailsNone => '关注活动后，您可以在这里选择它是否给您发电子邮件。';
+
+  @override
+  String get campaignEmailsAddEmail => '用您的电子邮件地址登录，也通过电子邮件接收祷告提醒。';
+
+  @override
   String get addToCalendar => '添加到日历';
 
   @override
@@ -1863,16 +1900,7 @@ class AppStringsZhHant extends AppStringsZh {
   String get timezone => '時區';
 
   @override
-  String get remindMeOnThisPhone => '在這支手機上提醒我';
-
-  @override
-  String get notificationsAreOff => '通知已關閉，因此不會顯示提醒。';
-
-  @override
   String get save => '儲存';
-
-  @override
-  String get delete => '刪除';
 
   @override
   String get time => '時間';
@@ -1936,9 +1964,6 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get notifications => '通知';
-
-  @override
-  String get notificationsEnabledStatus => '通知已開啟，您會收到禱告提醒。';
 
   @override
   String get notificationsDisabledStatus => '通知已關閉，因此不會顯示您的禱告提醒。';
@@ -2042,12 +2067,6 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get pressBackAgainToExit => '再按一次返回鍵即可離開';
-
-  @override
-  String get notificationsEnabled => '通知已開啟';
-
-  @override
-  String get notificationsDisabled => '通知已關閉';
 
   @override
   String get cancel => '取消';
@@ -3074,6 +3093,61 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get prayerTimePaused => '已暫停';
+
+  @override
+  String get pausePrayerTime => '暫停這個禱告時間';
+
+  @override
+  String get resumePrayerTime => '恢復這個禱告時間';
+
+  @override
+  String get stopPrayerTime => '結束這個禱告時間';
+
+  @override
+  String get prayerTimePausedNote => '已暫停：在您恢復之前，這支手機和電子郵件都不會發送提醒。';
+
+  @override
+  String get phoneRemindersOn => '這支手機上的提醒：開';
+
+  @override
+  String get phoneRemindersOff => '這支手機上的提醒：關';
+
+  @override
+  String get emailRemindersOn => '電子郵件提醒：開';
+
+  @override
+  String get emailRemindersOff => '電子郵件提醒：關';
+
+  @override
+  String get changeNotifications => '更改通知';
+
+  @override
+  String get appNotificationsOff => '此應用程式中的通知已關閉，因此不會顯示您的禱告提醒。';
+
+  @override
+  String get turnOn => '開啟';
+
+  @override
+  String get notificationsOnThisPhone => '這支手機上的通知';
+
+  @override
+  String get prayerRemindersOnThisPhone => '禱告提醒和訊息';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      '在您的禱告時間提醒您，並接收您關注的活動傳來的訊息。如只想停止某個禱告時間的提醒，請暫停它。';
+
+  @override
+  String get campaignEmailsHeading => '哪些活動寄電子郵件給您';
+
+  @override
+  String get campaignEmailsAll => '所有活動';
+
+  @override
+  String get campaignEmailsNone => '關注活動後，您可以在這裡選擇它是否寄電子郵件給您。';
+
+  @override
+  String get campaignEmailsAddEmail => '用您的電子郵件地址登入，也透過電子郵件接收禱告提醒。';
 
   @override
   String get addToCalendar => '加入行事曆';

@@ -10,7 +10,6 @@ import '../../services/device_timezone.dart';
 import '../../services/locale_controller.dart';
 import '../../services/reminder_schedule.dart';
 import '../../services/reminders_format.dart';
-import '../../services/reminders_notifications.dart';
 import '../../state/app_state.dart';
 import '../../state/prayer_times.dart';
 import '../../strings/app_strings.dart';
@@ -25,9 +24,9 @@ import '../forms/form_sheet_body.dart';
 import '../inputs/field_error_text.dart';
 import '../inputs/select_field.dart';
 import '../inputs/timezone_field.dart';
-import '../inputs/toggle_field.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/titles.dart';
+import 'reminder_status.dart';
 
 /// Whether [campaign] is signed up for with the 24/7 picker: it has slots to
 /// fill between two dates.
@@ -43,8 +42,8 @@ const int kMaxPickedSlots = 100;
 /// A 24/7 campaign's sign-up, step for step the website's: first how long and
 /// how often, then the times, chosen from a grid that shows which still need
 /// someone. "Every day" gives one daily prayer time; chosen dates give one
-/// prayer time holding each moment picked. Either way this phone reminds the
-/// person at those times, unless they turn that off.
+/// prayer time holding each moment picked. Below them it says how the person
+/// is reminded ([ReminderStatus]).
 ///
 /// [onSubmit] gets the result of the second step. [steps] is how many the
 /// whole sign-up has, for "Step 1 of 3".
@@ -91,7 +90,6 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
   final Set<String> _picks = {};
 
   String? _zone;
-  bool _remind = true;
 
   Coverage? _coverage;
   bool _loadFailed = false;
@@ -151,7 +149,6 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
           time: _dailyTime!,
           timezone: zone,
           durationMin: _duration,
-          remind: _remind,
         ),
       ];
     }
@@ -167,7 +164,6 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
         time: clockTime(first.hour, first.minute),
         timezone: zone,
         durationMin: _minutes,
-        remind: _remind,
       ),
     ];
   }
@@ -346,15 +342,7 @@ class _CoverageTimesFormState extends State<CoverageTimesForm> {
           _dailyTime = null;
         }),
       ),
-      ValueListenableBuilder<bool>(
-        valueListenable: notificationsBlocked,
-        builder: (context, blocked, _) => ToggleField(
-          label: l.remindMeOnThisPhone,
-          subtitle: _remind && blocked ? l.notificationsAreOff : null,
-          value: _remind,
-          onChanged: (v) => setState(() => _remind = v),
-        ),
-      ),
+      ReminderStatus(campaignKey: _campaign.slug),
     ];
   }
 

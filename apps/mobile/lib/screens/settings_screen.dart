@@ -72,11 +72,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => context.push('/prayer-times'),
                   ),
                 ),
-                ValueListenableBuilder<bool>(
-                  valueListenable: notificationsBlocked,
-                  builder: (context, blocked, _) => _SettingsLink(
+                ListenableBuilder(
+                  listenable: Listenable.merge([
+                    notificationsBlocked,
+                    app.notifications.on,
+                  ]),
+                  builder: (context, _) => _SettingsLink(
                     title: l.notifications,
-                    warn: blocked,
+                    warn:
+                        notificationsBlocked.value ||
+                        !app.notifications.on.value,
                     onTap: () => context.push('/settings/notifications'),
                   ),
                 ),

@@ -310,17 +310,7 @@ class AppStringsId extends AppStrings {
   String get timezone => 'Zona waktu';
 
   @override
-  String get remindMeOnThisPhone => 'Ingatkan saya di ponsel ini';
-
-  @override
-  String get notificationsAreOff =>
-      'Notifikasi mati, jadi pengingat tidak akan muncul.';
-
-  @override
   String get save => 'Simpan';
-
-  @override
-  String get delete => 'Hapus';
 
   @override
   String get time => 'Waktu';
@@ -387,10 +377,6 @@ class AppStringsId extends AppStrings {
 
   @override
   String get notifications => 'Notifikasi';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Notifikasi aktif. Pengingat doa Anda akan dikirimkan.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -498,12 +484,6 @@ class AppStringsId extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Tekan kembali sekali lagi untuk keluar';
-
-  @override
-  String get notificationsEnabled => 'Notifikasi diaktifkan';
-
-  @override
-  String get notificationsDisabled => 'Notifikasi dimatikan';
 
   @override
   String get cancel => 'Batal';
@@ -1563,6 +1543,65 @@ class AppStringsId extends AppStrings {
 
   @override
   String get prayerTimePaused => 'Dijeda';
+
+  @override
+  String get pausePrayerTime => 'Jeda waktu doa ini';
+
+  @override
+  String get resumePrayerTime => 'Lanjutkan waktu doa ini';
+
+  @override
+  String get stopPrayerTime => 'Hentikan waktu doa ini';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Dijeda: tidak ada pengingat di ponsel ini atau lewat email sampai Anda melanjutkannya.';
+
+  @override
+  String get phoneRemindersOn => 'Pengingat di ponsel ini: aktif';
+
+  @override
+  String get phoneRemindersOff => 'Pengingat di ponsel ini: nonaktif';
+
+  @override
+  String get emailRemindersOn => 'Pengingat lewat email: aktif';
+
+  @override
+  String get emailRemindersOff => 'Pengingat lewat email: nonaktif';
+
+  @override
+  String get changeNotifications => 'Ubah notifikasi';
+
+  @override
+  String get appNotificationsOff =>
+      'Notifikasi dimatikan di aplikasi ini, jadi pengingat doa Anda tidak akan muncul.';
+
+  @override
+  String get turnOn => 'Aktifkan';
+
+  @override
+  String get notificationsOnThisPhone => 'Notifikasi di ponsel ini';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Pengingat doa dan pesan';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Pengingat pada waktu doa Anda, dan pesan dari kampanye yang Anda ikuti. Untuk menghentikan pengingat satu waktu doa, jeda waktu itu.';
+
+  @override
+  String get campaignEmailsHeading => 'Kampanye yang mengirimi Anda email';
+
+  @override
+  String get campaignEmailsAll => 'Semua kampanye';
+
+  @override
+  String get campaignEmailsNone =>
+      'Setelah Anda mengikuti kampanye, Anda bisa memilih di sini apakah kampanye itu mengirimi Anda email.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Masuk dengan alamat email Anda untuk juga menerima pengingat doa lewat email.';
 
   @override
   String get addToCalendar => 'Tambahkan ke kalender';
