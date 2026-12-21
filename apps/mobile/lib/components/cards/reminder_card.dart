@@ -68,7 +68,15 @@ class ReminderCard extends StatelessWidget {
   Widget _pauseButton(BuildContext context) {
     final l = AppStrings.of(context);
     final onChanged = onPausedChanged;
-    return IconButton.filledTonal(
+    final p = context.palette;
+    // Filled in the campaign's colour with its readable "on" colour (white
+    // on every brand in light mode), not Material's tonal colours, which
+    // don't follow the campaign palette and left the icon dark on dark.
+    return IconButton.filled(
+      style: IconButton.styleFrom(
+        backgroundColor: p.primary,
+        foregroundColor: p.onPrimary,
+      ),
       tooltip: paused ? l.resumePrayerTime : l.pausePrayerTime,
       icon: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
       onPressed: onChanged == null ? null : () => onChanged(!paused),
