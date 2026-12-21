@@ -343,7 +343,7 @@
     "signed_in_empty": "您已以 {email} 登录。您在 {site} 还没有祷告时间。",
     "unverified": "您的邮箱尚未验证。点击我们邮件中的链接后，提醒才会开始。",
     "name_on_my": "您在参与的所有活动中都使用同一个名字。修改请前往",
-    "status_unsubscribed": "您已退订，将不会再收到提醒。",
+    "status_unsubscribed": "您的祷告提醒已停止。",
     "status_inactive": "我们有一段时间没有看到您祷告，所以暂停了您的提醒。",
     "resubscribe": "重新开启我的提醒",
     "resubscribed": "您的提醒已重新开启",
@@ -368,7 +368,7 @@
     "your_data": "您的数据",
     "download": "下载我的数据",
     "unsubscribe": "停止所有提醒",
-    "unsubscribed": "您已退订",
+    "unsubscribed": "祷告提醒已停止",
     "leave": "停止与 {campaign} 一起祷告",
     "leave_confirm_title": "停止与 {campaign} 一起祷告？",
     "leave_confirm_body": "您在 {campaign} 的祷告时间将于今天结束，相关提醒也会停止。您在 {site} 的其他活动不受影响。",
@@ -387,17 +387,13 @@
     "sent": "如果此链接属于某个订阅，我们已向其电子邮箱发送了新链接。"
   },
   "unsubscribe": {
-    "title": "退订",
+    "title": "停止祷告提醒",
     "body": "停止 {site} 的所有祷告提醒？",
-    "confirm": "退订",
-    "more": "退订 {site} 以外的更多内容",
+    "stop": "停止",
+    "stopped": "已停止这个祷告时间。您的其他祷告时间会继续。",
+    "more": "停止 {site} 以外的提醒",
     "all": "所有 Prayer.Tools 活动",
     "all_emails": "所有 Prayer.Tools 活动和推广邮件"
-  },
-  "leave": {
-    "title": "停止提醒",
-    "body": "停止与 {campaign} 一起祷告并停止相关提醒？您在 {site} 的其他活动不受影响。",
-    "confirm": "停止 {campaign} 的提醒"
   },
   "series_stop": {
     "title": "停止这些邮件",
@@ -420,9 +416,9 @@
     "checkin_sometimes": "谢谢！您的提醒会照常发送，有空的时候就祷告吧。",
     "checkin_no": "感谢您与我们一起祷告。我们已停止您的提醒。",
     "link_invalid": "此链接无效或已被使用。",
-    "unsubscribed": "您已退订，将不会再收到 {site} 的任何提醒。",
-    "unsubscribed_all": "您已退订所有 Prayer.Tools 活动，将不会再收到它们的任何祷告提醒。",
-    "unsubscribed_all_emails": "您已退订所有 Prayer.Tools 活动及其推广邮件，将不会再收到它们的任何提醒或邮件。",
+    "unsubscribed": "您来自 {site} 的祷告提醒已停止。",
+    "unsubscribed_all": "您来自所有 Prayer.Tools 活动的祷告提醒已停止。",
+    "unsubscribed_all_emails": "您来自所有 Prayer.Tools 活动的祷告提醒已停止，并已退订它们的推广邮件。",
     "left_campaign": "您将不会再收到本活动的提醒。您在 {site} 的其他祷告时间不受影响。",
     "series_stopped": "您将不再收到这些邮件。您的祷告提醒会继续。",
     "verify_invalid": "此验证链接无效或已过期，请重新报名。",

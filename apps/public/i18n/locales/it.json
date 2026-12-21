@@ -343,7 +343,7 @@
     "signed_in_empty": "Hai effettuato l'accesso come {email}. Non hai ancora intervalli di preghiera su {site}.",
     "unverified": "La tua email non è ancora confermata. I promemoria inizieranno quando cliccherai il link nella nostra email.",
     "name_on_my": "Il tuo nome è lo stesso in tutte le campagne con cui preghi. Puoi cambiarlo in",
-    "status_unsubscribed": "Hai annullato l'iscrizione. Non riceverai promemoria.",
+    "status_unsubscribed": "I tuoi promemoria di preghiera sono interrotti.",
     "status_inactive": "I tuoi promemoria sono in pausa perché da un po' non ti vediamo pregare.",
     "resubscribe": "Riattiva i miei promemoria",
     "resubscribed": "I tuoi promemoria sono di nuovo attivi",
@@ -368,7 +368,7 @@
     "your_data": "I tuoi dati",
     "download": "Scarica i miei dati",
     "unsubscribe": "Interrompi tutti i promemoria",
-    "unsubscribed": "Hai annullato l'iscrizione",
+    "unsubscribed": "Promemoria di preghiera interrotti",
     "leave": "Smetti di pregare con {campaign}",
     "leave_confirm_title": "Smettere di pregare con {campaign}?",
     "leave_confirm_body": "I tuoi intervalli di preghiera per {campaign} terminano oggi e i relativi promemoria si interrompono. Le tue altre campagne con {site} continuano.",
@@ -387,17 +387,13 @@
     "sent": "Se questo link appartiene a un'iscrizione, abbiamo inviato un nuovo link al suo indirizzo email."
   },
   "unsubscribe": {
-    "title": "Annulla l'iscrizione",
+    "title": "Interrompi i promemoria di preghiera",
     "body": "Interrompere tutti i promemoria di preghiera da {site}?",
-    "confirm": "Annulla l'iscrizione",
-    "more": "Annulla l'iscrizione anche oltre {site}",
+    "stop": "Interrompi",
+    "stopped": "Intervallo di preghiera interrotto. Gli altri tuoi intervalli di preghiera continuano.",
+    "more": "Interrompi i promemoria oltre {site}",
     "all": "Tutte le campagne di Prayer.Tools",
     "all_emails": "Tutte le campagne di Prayer.Tools e le email promozionali"
-  },
-  "leave": {
-    "title": "Interrompi i promemoria",
-    "body": "Smettere di pregare con {campaign} e interromperne i promemoria? Le tue altre campagne con {site} continuano.",
-    "confirm": "Interrompi i promemoria per {campaign}"
   },
   "series_stop": {
     "title": "Interrompi queste email",
@@ -420,9 +416,9 @@
     "checkin_sometimes": "Grazie! I tuoi promemoria continuano. Prega quando puoi.",
     "checkin_no": "Grazie per aver pregato con noi. Abbiamo interrotto i tuoi promemoria.",
     "link_invalid": "Questo link non è valido o è già stato usato.",
-    "unsubscribed": "Hai annullato l'iscrizione. Non riceverai più promemoria da {site}.",
-    "unsubscribed_all": "Hai annullato l'iscrizione a tutte le campagne di Prayer.Tools. Non riceverai più promemoria di preghiera da loro.",
-    "unsubscribed_all_emails": "Hai annullato l'iscrizione a tutte le campagne di Prayer.Tools e alle loro email promozionali. Non riceverai più promemoria né email da loro.",
+    "unsubscribed": "I tuoi promemoria di preghiera da {site} sono stati interrotti.",
+    "unsubscribed_all": "I tuoi promemoria di preghiera da tutte le campagne Prayer.Tools sono stati interrotti.",
+    "unsubscribed_all_emails": "I tuoi promemoria di preghiera da tutte le campagne Prayer.Tools sono stati interrotti e hai annullato l'iscrizione alle loro email di marketing.",
     "left_campaign": "Non riceverai più promemoria per questa campagna. I tuoi altri intervalli di preghiera con {site} continuano.",
     "series_stopped": "Non riceverai più queste email. I tuoi promemoria di preghiera continuano.",
     "verify_invalid": "Questo link di conferma non è valido o è scaduto. Iscriviti di nuovo.",

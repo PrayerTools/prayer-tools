@@ -343,7 +343,7 @@
     "signed_in_empty": "您已以 {email} 登入。您在 {site} 還沒有禱告時間。",
     "unverified": "您的電子郵件尚未確認。點擊我們郵件中的連結後，提醒才會開始。",
     "name_on_my": "您在每個參與的禱告活動中都使用同一個名字。修改請前往",
-    "status_unsubscribed": "您已取消訂閱，將不會收到提醒。",
+    "status_unsubscribed": "您的禱告提醒已停止。",
     "status_inactive": "我們有一段時間沒看到您禱告，因此暫停了您的提醒。",
     "resubscribe": "重新開始我的提醒",
     "resubscribed": "您的提醒已重新開啟",
@@ -368,7 +368,7 @@
     "your_data": "您的資料",
     "download": "下載我的資料",
     "unsubscribe": "停止所有提醒",
-    "unsubscribed": "您已取消訂閱",
+    "unsubscribed": "禱告提醒已停止",
     "leave": "停止與 {campaign} 一起禱告",
     "leave_confirm_title": "要停止與 {campaign} 一起禱告嗎？",
     "leave_confirm_body": "您在 {campaign} 的禱告時間將於今天結束，相關提醒也會停止。您在 {site} 的其他禱告活動會繼續。",
@@ -387,17 +387,13 @@
     "sent": "如果此連結屬於某個訂閱，我們已將新連結寄到該電子郵件地址。"
   },
   "unsubscribe": {
-    "title": "取消訂閱",
+    "title": "停止禱告提醒",
     "body": "要停止 {site} 的所有禱告提醒嗎？",
-    "confirm": "取消訂閱",
-    "more": "取消訂閱 {site} 以外的更多活動",
+    "stop": "停止",
+    "stopped": "已停止這個禱告時間。您的其他禱告時間會繼續。",
+    "more": "停止 {site} 以外的提醒",
     "all": "所有 Prayer.Tools 禱告活動",
     "all_emails": "所有 Prayer.Tools 禱告活動及行銷郵件"
-  },
-  "leave": {
-    "title": "停止提醒",
-    "body": "要停止與 {campaign} 一起禱告並停止相關提醒嗎？您在 {site} 的其他禱告活動會繼續。",
-    "confirm": "停止 {campaign} 的提醒"
   },
   "series_stop": {
     "title": "停止這些郵件",
@@ -420,9 +416,9 @@
     "checkin_sometimes": "謝謝！您的提醒會持續。有空時就禱告吧。",
     "checkin_no": "感謝您和我們一起禱告。我們已停止您的提醒。",
     "link_invalid": "此連結無效或已被使用。",
-    "unsubscribed": "您已取消訂閱，將不會再收到 {site} 的任何提醒。",
-    "unsubscribed_all": "您已取消訂閱所有 Prayer.Tools 禱告活動，將不會再收到它們的任何禱告提醒。",
-    "unsubscribed_all_emails": "您已取消訂閱所有 Prayer.Tools 禱告活動及其行銷郵件，將不會再收到它們的任何提醒或郵件。",
+    "unsubscribed": "您來自 {site} 的禱告提醒已停止。",
+    "unsubscribed_all": "您來自所有 Prayer.Tools 禱告活動的禱告提醒已停止。",
+    "unsubscribed_all_emails": "您來自所有 Prayer.Tools 禱告活動的禱告提醒已停止，並已取消訂閱它們的推廣郵件。",
     "left_campaign": "您將不會再收到此禱告活動的提醒。您在 {site} 的其他禱告時間會繼續。",
     "series_stopped": "您將不再收到這些郵件。您的禱告提醒會繼續。",
     "verify_invalid": "此確認連結無效或已過期，請重新報名。",

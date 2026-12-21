@@ -343,7 +343,7 @@
     "signed_in_empty": "Bạn đã đăng nhập với {email}. Bạn chưa có thời gian cầu nguyện nào trên {site}.",
     "unverified": "Email của bạn chưa được xác nhận. Lời nhắc sẽ bắt đầu khi bạn nhấp vào liên kết trong email của chúng tôi.",
     "name_on_my": "Tên của bạn giống nhau trên mọi chiến dịch bạn cầu nguyện cùng. Thay đổi tên tại",
-    "status_unsubscribed": "Bạn đã hủy đăng ký. Bạn sẽ không nhận được lời nhắc.",
+    "status_unsubscribed": "Lời nhắc cầu nguyện của bạn đã ngừng.",
     "status_inactive": "Lời nhắc của bạn đang tạm dừng vì đã lâu chúng tôi không thấy bạn cầu nguyện.",
     "resubscribe": "Bật lại lời nhắc của tôi",
     "resubscribed": "Lời nhắc của bạn đã được bật lại",
@@ -368,7 +368,7 @@
     "your_data": "Dữ liệu của bạn",
     "download": "Tải xuống dữ liệu của tôi",
     "unsubscribe": "Ngừng mọi lời nhắc",
-    "unsubscribed": "Bạn đã hủy đăng ký",
+    "unsubscribed": "Đã ngừng lời nhắc cầu nguyện",
     "leave": "Ngừng cầu nguyện cùng {campaign}",
     "leave_confirm_title": "Ngừng cầu nguyện cùng {campaign}?",
     "leave_confirm_body": "Thời gian cầu nguyện của bạn trong {campaign} kết thúc hôm nay và lời nhắc của chiến dịch này sẽ dừng. Các chiến dịch khác của bạn với {site} vẫn tiếp tục.",
@@ -387,17 +387,13 @@
     "sent": "Nếu liên kết này thuộc về một đăng ký, chúng tôi đã gửi liên kết mới đến địa chỉ email của đăng ký đó."
   },
   "unsubscribe": {
-    "title": "Hủy đăng ký",
+    "title": "Ngừng lời nhắc cầu nguyện",
     "body": "Ngừng mọi lời nhắc cầu nguyện từ {site}?",
-    "confirm": "Hủy đăng ký",
-    "more": "Hủy đăng ký không chỉ {site}",
+    "stop": "Ngừng",
+    "stopped": "Đã ngừng thời gian cầu nguyện này. Các thời gian cầu nguyện khác của bạn vẫn tiếp tục.",
+    "more": "Ngừng lời nhắc từ nơi khác ngoài {site}",
     "all": "Tất cả chiến dịch Prayer.Tools",
     "all_emails": "Tất cả chiến dịch Prayer.Tools và email tiếp thị"
-  },
-  "leave": {
-    "title": "Ngừng lời nhắc",
-    "body": "Ngừng cầu nguyện cùng {campaign} và ngừng lời nhắc của chiến dịch này? Các chiến dịch khác của bạn với {site} vẫn tiếp tục.",
-    "confirm": "Ngừng lời nhắc cho {campaign}"
   },
   "series_stop": {
     "title": "Ngừng những email này",
@@ -420,9 +416,9 @@
     "checkin_sometimes": "Cảm ơn bạn! Lời nhắc của bạn vẫn tiếp tục. Hãy cầu nguyện bất cứ khi nào bạn có thể.",
     "checkin_no": "Cảm ơn bạn đã cầu nguyện cùng chúng tôi. Chúng tôi đã dừng lời nhắc của bạn.",
     "link_invalid": "Liên kết này không hợp lệ hoặc đã được sử dụng.",
-    "unsubscribed": "Bạn đã hủy đăng ký. Bạn sẽ không nhận thêm lời nhắc nào từ {site}.",
-    "unsubscribed_all": "Bạn đã hủy đăng ký khỏi tất cả chiến dịch Prayer.Tools. Bạn sẽ không nhận thêm lời nhắc cầu nguyện nào từ các chiến dịch này.",
-    "unsubscribed_all_emails": "Bạn đã hủy đăng ký khỏi tất cả chiến dịch Prayer.Tools và email tiếp thị của các chiến dịch này. Bạn sẽ không nhận thêm lời nhắc hay email nào từ các chiến dịch này.",
+    "unsubscribed": "Lời nhắc cầu nguyện từ {site} đã ngừng.",
+    "unsubscribed_all": "Lời nhắc cầu nguyện từ mọi chiến dịch Prayer.Tools đã ngừng.",
+    "unsubscribed_all_emails": "Lời nhắc cầu nguyện từ mọi chiến dịch Prayer.Tools đã ngừng, và bạn đã hủy đăng ký email tiếp thị của họ.",
     "left_campaign": "Bạn sẽ không còn nhận lời nhắc cho chiến dịch này. Các thời gian cầu nguyện khác của bạn với {site} vẫn tiếp tục.",
     "series_stopped": "Bạn sẽ không nhận thêm những email này. Lời nhắc cầu nguyện của bạn vẫn tiếp tục.",
     "verify_invalid": "Liên kết xác nhận này không hợp lệ hoặc đã hết hạn. Vui lòng đăng ký lại.",

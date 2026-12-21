@@ -343,7 +343,7 @@
     "signed_in_empty": "{email} kimi daxil olmusunuz. {site} saytında hələ dua vaxtınız yoxdur.",
     "unverified": "E-poçtunuz hələ təsdiqlənməyib. E-poçtumuzdakı linkə kliklədikdən sonra xatırlatmalar başlayacaq.",
     "name_on_my": "Adınız dua etdiyiniz bütün kampaniyalarda eynidir. Onu buradan dəyişə bilərsiniz:",
-    "status_unsubscribed": "Abunəlikdən çıxmısınız. Xatırlatma almayacaqsınız.",
+    "status_unsubscribed": "Dua xatırlatmalarınız dayandırılıb.",
     "status_inactive": "Bir müddətdir dua etdiyinizi görmədiyimiz üçün xatırlatmalarınız dayandırılıb.",
     "resubscribe": "Xatırlatmalarımı yenidən başladın",
     "resubscribed": "Xatırlatmalarınız yenidən aktivdir",
@@ -368,7 +368,7 @@
     "your_data": "Şəxsi məlumatlarınız",
     "download": "Məlumatlarımı yükləyin",
     "unsubscribe": "Bütün xatırlatmaları dayandırın",
-    "unsubscribed": "Abunəlikdən çıxmısınız",
+    "unsubscribed": "Dua xatırlatmaları dayandırıldı",
     "leave": "{campaign} ilə dua etməyi dayandırın",
     "leave_confirm_title": "{campaign} ilə dua etməyi dayandırırsınız?",
     "leave_confirm_body": "{campaign} kampaniyasındakı dua vaxtlarınız bu gün başa çatır və onun xatırlatmaları dayanır. {site} ilə digər kampaniyalarınız davam edir.",
@@ -387,17 +387,13 @@
     "sent": "Bu link bir abunəliyə aiddirsə, onun e-poçt ünvanına yeni link göndərdik."
   },
   "unsubscribe": {
-    "title": "Abunəlikdən çıxın",
+    "title": "Dua xatırlatmalarını dayandırın",
     "body": "{site} saytından gələn bütün dua xatırlatmaları dayandırılsın?",
-    "confirm": "Abunəlikdən çıxın",
-    "more": "Təkcə {site} saytından deyil, başqalarından da çıxın",
+    "stop": "Dayandırın",
+    "stopped": "Dua vaxtı dayandırıldı. Digər dua vaxtlarınız davam edir.",
+    "more": "{site} xaricində də xatırlatmaları dayandırın",
     "all": "Bütün Prayer.Tools kampaniyaları",
     "all_emails": "Bütün Prayer.Tools kampaniyaları və marketinq e-poçtları"
-  },
-  "leave": {
-    "title": "Xatırlatmaları dayandırın",
-    "body": "{campaign} ilə dua etməyi və onun xatırlatmalarını dayandırırsınız? {site} ilə digər kampaniyalarınız davam edir.",
-    "confirm": "{campaign} üçün xatırlatmaları dayandırın"
   },
   "series_stop": {
     "title": "Bu e-poçtları dayandırın",
@@ -420,9 +416,9 @@
     "checkin_sometimes": "Təşəkkür edirik! Xatırlatmalarınız davam edir. İmkanınız olduqca dua edin.",
     "checkin_no": "Bizimlə dua etdiyiniz üçün təşəkkür edirik. Xatırlatmalarınızı dayandırdıq.",
     "link_invalid": "Bu link etibarsızdır və ya artıq istifadə olunub.",
-    "unsubscribed": "Abunəlikdən çıxdınız. {site} saytından artıq xatırlatma almayacaqsınız.",
-    "unsubscribed_all": "Bütün Prayer.Tools kampaniyalarından abunəlikdən çıxdınız. Onlardan artıq dua xatırlatması almayacaqsınız.",
-    "unsubscribed_all_emails": "Bütün Prayer.Tools kampaniyalarından və onların marketinq e-poçtlarından abunəlikdən çıxdınız. Onlardan artıq xatırlatma və ya e-poçt almayacaqsınız.",
+    "unsubscribed": "{site} saytından dua xatırlatmalarınız dayandırıldı.",
+    "unsubscribed_all": "Bütün Prayer.Tools kampaniyalarından dua xatırlatmalarınız dayandırıldı.",
+    "unsubscribed_all_emails": "Bütün Prayer.Tools kampaniyalarından dua xatırlatmalarınız dayandırıldı və onların marketinq e-poçtlarından abunəlikdən çıxdınız.",
     "left_campaign": "Artıq bu kampaniya üçün xatırlatma almayacaqsınız. {site} ilə digər dua vaxtlarınız davam edir.",
     "series_stopped": "Artıq bu e-poçtları almayacaqsınız. Dua xatırlatmalarınız davam edir.",
     "verify_invalid": "Bu təsdiq linki etibarsızdır və ya vaxtı bitib. Zəhmət olmasa, yenidən qeydiyyatdan keçin.",

@@ -2,9 +2,9 @@
 // check-in answers, restart links, draft previews and the WordPress-era URL shapes.
 import type { H3Event } from 'h3'
 import { withOrg } from '@prayertools/shared/db/scope'
-import { parseLink, personalToken } from '@prayertools/shared/links'
+import { parseLink, personalToken, unsubscribeToken } from '@prayertools/shared/links'
 import { hashToken } from '@prayertools/shared/tokens'
-import { createWebSignup, leaveCampaign, recordActivity, restartSubscription, setSubscriptionStatus, signupTarget, verifySubscription } from '@prayertools/shared/subscriptions'
+import { createWebSignup, leaveCampaign, recordActivity, restartSubscription, setSubscriptionStatus, signupTarget, stopCommitment, verifySubscription } from '@prayertools/shared/subscriptions'
 import { primaryEmailOf } from '@prayertools/shared/crm'
 import { recordEvent } from '@prayertools/shared/stats'
 import { sitePath } from '@prayertools/shared/paths'
@@ -210,12 +210,21 @@ export async function legacyRedirect(event: H3Event, ctx: SiteContext, segments:
 // GET /u/<token> still renders the confirm page. For a subscription linked to
 // an account, the form's `scope=all` stops that account's reminders on every
 // site, and `scope=all_emails` also withdraws its marketing emails.
+// `scope=time` stops only the prayer time named by `time`.
 export async function unsubscribePost(event: H3Event, ctx: SiteContext, token: string) {
   const raw = (await readRawBody(event, 'utf8')) ?? ''
   const oneClick = raw.includes('List-Unsubscribe=One-Click')
-  const scope = oneClick ? null : new URLSearchParams(raw).get('scope')
+  const form = new URLSearchParams(raw)
+  const scope = oneClick ? null : form.get('scope')
   const all = scope === 'all' || scope === 'all_emails'
   const link = parseLink(token, 'u')
+  if (scope === 'time') {
+    const time = form.get('time') ?? ''
+    const stopped = link && link.orgId === ctx.orgId
+      ? await withOrg(useDb(), ctx.orgId, tx => stopCommitment(tx, link.subscriptionId, time))
+      : false
+    return sendRedirect(event, stopped ? `/u/${token}?stopped=1` : '/notice/link_invalid', 303)
+  }
   const found = link && link.orgId === ctx.orgId
     ? await withOrg(useDb(), ctx.orgId, async (tx) => {
       const sub = await tx.selectFrom('pt_subscription').select(['id', 'status', 'user_id']).where('id', '=', link.subscriptionId).executeTakeFirst()
@@ -241,8 +250,15 @@ export async function unsubscribePost(event: H3Event, ctx: SiteContext, token: s
   return sendRedirect(event, !ok ? '/notice/link_invalid' : !userId ? '/notice/unsubscribed' : scope === 'all' ? '/notice/unsubscribed_all' : '/notice/unsubscribed_all_emails', 303)
 }
 
-// Leaving one campaign from a reminder: the confirm form on /l/<token> and
-// one-click from mail clients, handled like unsubscribePost.
+// Opening the one-click address of a reminder shows the subscription's stop
+// reminders page.
+export function leaveLink(event: H3Event, ctx: SiteContext, token: string) {
+  const link = parseLink(token, 'l')
+  return sendRedirect(event, link && link.orgId === ctx.orgId ? `/u/${unsubscribeToken(ctx.orgId, link.subscriptionId)}` : '/notice/link_invalid', 302)
+}
+
+// Leaving one campaign from a reminder: one-click from mail clients, handled
+// like unsubscribePost.
 export async function leaveCampaignPost(event: H3Event, ctx: SiteContext, token: string) {
   const raw = (await readRawBody(event, 'utf8')) ?? ''
   const oneClick = raw.includes('List-Unsubscribe=One-Click')

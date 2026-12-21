@@ -340,7 +340,7 @@
     "signed_in_empty": "Vous êtes connecté en tant que {email}. Vous n'avez pas encore de moments de prière sur {site}.",
     "unverified": "Votre adresse e-mail n'est pas encore confirmée. Les rappels commenceront dès que vous aurez cliqué sur le lien de notre e-mail.",
     "name_on_my": "Votre nom est le même dans toutes les campagnes avec lesquelles vous priez. Modifiez-le dans",
-    "status_unsubscribed": "Vous êtes désabonné. Vous ne recevrez pas de rappels.",
+    "status_unsubscribed": "Vos rappels de prière sont arrêtés.",
     "status_inactive": "Vos rappels sont en pause, car nous ne vous avons pas vu prier depuis un moment.",
     "resubscribe": "Relancer mes rappels",
     "resubscribed": "Vos rappels sont de nouveau activés",
@@ -365,7 +365,7 @@
     "your_data": "Vos données",
     "download": "Télécharger mes données",
     "unsubscribe": "Arrêter tous les rappels",
-    "unsubscribed": "Vous êtes désabonné",
+    "unsubscribed": "Rappels de prière arrêtés",
     "leave": "Ne plus prier avec {campaign}",
     "leave_confirm_title": "Ne plus prier avec {campaign} ?",
     "leave_confirm_body": "Vos temps de prière dans {campaign} s'arrêtent aujourd'hui, ainsi que ses rappels. Vos autres campagnes avec {site} continuent.",
@@ -384,17 +384,13 @@
     "sent": "Si ce lien correspond à un abonnement, nous avons envoyé un nouveau lien à l'adresse e-mail associée."
   },
   "unsubscribe": {
-    "title": "Se désabonner",
+    "title": "Arrêter les rappels de prière",
     "body": "Arrêter tous les rappels de prière de {site} ?",
-    "confirm": "Se désabonner",
-    "more": "Se désabonner au-delà de {site}",
+    "stop": "Arrêter",
+    "stopped": "Moment de prière arrêté. Vos autres moments de prière continuent.",
+    "more": "Arrêter les rappels au-delà de {site}",
     "all": "Toutes les campagnes Prayer.Tools",
     "all_emails": "Toutes les campagnes Prayer.Tools et les e-mails marketing"
-  },
-  "leave": {
-    "title": "Arrêter les rappels",
-    "body": "Ne plus prier avec {campaign} et arrêter ses rappels ? Vos autres campagnes avec {site} continuent.",
-    "confirm": "Arrêter les rappels pour {campaign}"
   },
   "series_stop": {
     "title": "Arrêter ces e-mails",
@@ -417,9 +413,9 @@
     "checkin_sometimes": "Merci ! Vos rappels continuent. Priez quand vous le pouvez.",
     "checkin_no": "Merci d'avoir prié avec nous. Nous avons arrêté vos rappels.",
     "link_invalid": "Ce lien n'est pas valide ou a déjà été utilisé.",
-    "unsubscribed": "Vous êtes désabonné. Vous ne recevrez plus de rappels de {site}.",
-    "unsubscribed_all": "Vous êtes désabonné de toutes les campagnes Prayer.Tools. Vous ne recevrez plus de rappels de prière de leur part.",
-    "unsubscribed_all_emails": "Vous êtes désabonné de toutes les campagnes Prayer.Tools et de leurs e-mails marketing. Vous ne recevrez plus de rappels ni d’e-mails de leur part.",
+    "unsubscribed": "Vos rappels de prière de {site} sont arrêtés.",
+    "unsubscribed_all": "Vos rappels de prière de toutes les campagnes Prayer.Tools sont arrêtés.",
+    "unsubscribed_all_emails": "Vos rappels de prière de toutes les campagnes Prayer.Tools sont arrêtés, et vous êtes désabonné de leurs e-mails marketing.",
     "left_campaign": "Vous ne recevrez plus de rappels pour cette campagne. Vos autres temps de prière avec {site} continuent.",
     "series_stopped": "Vous ne recevrez plus ces e-mails. Vos rappels de prière continuent.",
     "verify_invalid": "Ce lien de confirmation n'est pas valide ou a expiré. Veuillez vous réinscrire.",

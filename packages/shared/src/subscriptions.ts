@@ -233,6 +233,26 @@ export async function leaveCampaign(tx: Tx, subscriptionId: string, campaignId: 
     .where('campaign_id', '=', campaignId)
     .where('left_at', 'is', null)
     .execute()
+  await endCommitments(tx, rows, now)
+  return rows.length
+}
+
+// Stops one prayer time the way leaving its campaign would. False when the
+// subscription has no such prayer time still running.
+export async function stopCommitment(tx: Tx, subscriptionId: string, commitmentId: string, now: Date = new Date()): Promise<boolean> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(commitmentId)) return false
+  const rows = await tx
+    .selectFrom('pt_commitment')
+    .select(['id', 'kind', 'timezone', 'dates'])
+    .where('id', '=', commitmentId)
+    .where('subscription_id', '=', subscriptionId)
+    .where('left_at', 'is', null)
+    .execute()
+  await endCommitments(tx, rows, now)
+  return rows.length > 0
+}
+
+async function endCommitments(tx: Tx, rows: Pick<CommitmentRow, 'id' | 'kind' | 'timezone' | 'dates'>[], now: Date): Promise<void> {
   for (const c of rows) {
     const past = c.kind === 'dates' ? (c.dates ?? []).map(d => new Date(d)).filter(d => d <= now) : []
     await tx
@@ -248,7 +268,6 @@ export async function leaveCampaign(tx: Tx, subscriptionId: string, campaignId: 
       .where('id', '=', c.id)
       .execute()
   }
-  return rows.length
 }
 
 // ── Signup ─────────────────────────────────────────────────────────────────

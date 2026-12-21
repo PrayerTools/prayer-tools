@@ -343,7 +343,7 @@
     "signed_in_empty": "U bent ingelogd als {email}. U hebt nog geen gebedstijden bij {site}.",
     "unverified": "Uw e-mailadres is nog niet bevestigd. De herinneringen beginnen zodra u op de link in onze e-mail klikt.",
     "name_on_my": "Uw naam is hetzelfde bij elke campagne waarmee u meebidt. Wijzig hem via",
-    "status_unsubscribed": "U bent afgemeld. U ontvangt geen herinneringen.",
+    "status_unsubscribed": "Uw gebedsherinneringen zijn gestopt.",
     "status_inactive": "Uw herinneringen zijn gepauzeerd omdat we u al een tijdje niet hebben zien bidden.",
     "resubscribe": "Mijn herinneringen weer aanzetten",
     "resubscribed": "Uw herinneringen staan weer aan",
@@ -368,7 +368,7 @@
     "your_data": "Uw data",
     "download": "Mijn gegevens downloaden",
     "unsubscribe": "Alle herinneringen stoppen",
-    "unsubscribed": "U bent afgemeld",
+    "unsubscribed": "Gebedsherinneringen gestopt",
     "leave": "Stoppen met bidden voor {campaign}",
     "leave_confirm_title": "Stoppen met bidden voor {campaign}?",
     "leave_confirm_body": "Uw gebedstijden bij {campaign} eindigen vandaag en de herinneringen stoppen. Uw andere campagnes bij {site} gaan gewoon door.",
@@ -387,17 +387,13 @@
     "sent": "Als deze link bij een aanmelding hoort, hebben we een nieuwe link naar het bijbehorende e-mailadres gestuurd."
   },
   "unsubscribe": {
-    "title": "Afmelden",
+    "title": "Gebedsherinneringen stoppen",
     "body": "Alle gebedsherinneringen van {site} stoppen?",
-    "confirm": "Afmelden",
-    "more": "Afmelden voor meer dan {site}",
+    "stop": "Stoppen",
+    "stopped": "Gebedstijd gestopt. Uw andere gebedstijden gaan door.",
+    "more": "Herinneringen van meer dan {site} stoppen",
     "all": "Alle campagnes van Prayer.Tools",
     "all_emails": "Alle campagnes en marketingmails van Prayer.Tools"
-  },
-  "leave": {
-    "title": "Herinneringen stoppen",
-    "body": "Stoppen met bidden voor {campaign} en de herinneringen stopzetten? Uw andere campagnes bij {site} gaan gewoon door.",
-    "confirm": "Herinneringen voor {campaign} stoppen"
   },
   "series_stop": {
     "title": "Deze e-mails stoppen",
@@ -420,9 +416,9 @@
     "checkin_sometimes": "Dank u! Uw herinneringen gaan door. Bid wanneer u kunt.",
     "checkin_no": "Bedankt dat u met ons hebt gebeden. We hebben uw herinneringen stopgezet.",
     "link_invalid": "Deze link is ongeldig of al gebruikt.",
-    "unsubscribed": "U bent afgemeld. U ontvangt geen herinneringen meer van {site}.",
-    "unsubscribed_all": "U bent afgemeld voor alle campagnes van Prayer.Tools. U ontvangt van hen geen gebedsherinneringen meer.",
-    "unsubscribed_all_emails": "U bent afgemeld voor alle campagnes van Prayer.Tools en hun marketingmails. U ontvangt van hen geen herinneringen of e-mails meer.",
+    "unsubscribed": "Uw gebedsherinneringen van {site} zijn gestopt.",
+    "unsubscribed_all": "Uw gebedsherinneringen van alle Prayer.Tools-campagnes zijn gestopt.",
+    "unsubscribed_all_emails": "Uw gebedsherinneringen van alle Prayer.Tools-campagnes zijn gestopt, en u bent afgemeld voor hun marketingmails.",
     "left_campaign": "U ontvangt geen herinneringen meer voor deze campagne. Uw andere gebedstijden bij {site} gaan gewoon door.",
     "series_stopped": "U ontvangt deze e-mails niet meer. Uw gebedsherinneringen gaan gewoon door.",
     "verify_invalid": "Deze bevestigingslink is ongeldig of verlopen. Meld u opnieuw aan.",
