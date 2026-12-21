@@ -28,7 +28,7 @@ export default definePtHandler('pt.intercessors.export', async (event, tx, ctx) 
     .where('s.anonymized_at', 'is', null)
     .orderBy('s.created_at')
     .execute()
-  const commitments = await tx.selectFrom('pt_commitment').select(['subscription_id', 'kind', 'frequency', 'days_of_week', 'day_of_month', 'time', 'duration_min', 'dates']).execute()
+  const commitments = await tx.selectFrom('pt_commitment').select(['subscription_id', 'kind', 'frequency', 'days_of_week', 'day_of_month', 'time', 'duration_min', 'dates']).where('left_at', 'is', null).execute()
   const bySub = new Map<string, string[]>()
   for (const c of commitments) {
     const label = c.kind === 'dates'
