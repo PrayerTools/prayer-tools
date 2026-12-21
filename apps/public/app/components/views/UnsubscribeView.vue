@@ -8,8 +8,9 @@ const { t } = useI18n()
 const route = useRoute()
 useHead({ title: () => `${t('unsubscribe.title')} · ${site.value.name}` })
 
-const stopped = route.query.stopped === '1'
-onMounted(() => dropQueryParams('stopped'))
+const DONE: Record<string, string> = { stop: 'unsubscribe.stopped', pause: 'unsubscribe.paused', resume: 'unsubscribe.resumed' }
+const done = DONE[String(route.query.done)] ?? null
+onMounted(() => dropQueryParams('done'))
 const manyCampaigns = computed(() => new Set(props.times.map(c => c.campaignId)).size > 1)
 const label = (c: CommitmentView) => describeRule(c, site.value.lang, t)
 const detail = (c: CommitmentView) => [
@@ -22,20 +23,34 @@ const detail = (c: CommitmentView) => [
 <template>
   <PageCard :title="t('unsubscribe.title')" title-id="unsubscribe-title">
     <template v-if="valid">
-      <UAlert v-if="stopped" color="success" variant="soft" icon="i-lucide-check" :title="t('unsubscribe.stopped')" role="status" />
+      <UAlert v-if="done" color="success" variant="soft" icon="i-lucide-check" :title="t(done)" role="status" />
       <section v-if="times.length" class="space-y-1" aria-labelledby="unsubscribe-times">
         <h2 id="unsubscribe-times" class="font-semibold">{{ t('manage.times') }}</h2>
         <ul>
-          <li v-for="c in times" :key="c.id" class="flex items-center justify-between gap-4 border-t border-stone-200 py-3 first:border-t-0">
+          <li v-for="c in times" :key="c.id" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-stone-200 py-3 first:border-t-0">
             <div class="min-w-0">
               <p class="font-medium">{{ label(c) }}</p>
               <p v-if="detail(c)" class="text-sm text-stone-600" dir="auto">{{ detail(c) }}</p>
             </div>
-            <form method="post" :action="`/u/${token}`" class="shrink-0">
-              <input type="hidden" name="scope" value="time">
-              <input type="hidden" name="time" :value="c.id">
-              <UButton type="submit" color="error" variant="outline" icon="i-lucide-bell-off" :label="t('unsubscribe.stop')" :aria-label="`${t('unsubscribe.stop')}: ${label(c)}`" />
-            </form>
+            <div class="flex shrink-0 gap-2">
+              <form method="post" :action="`/u/${token}`">
+                <input type="hidden" name="scope" :value="c.paused ? 'resume' : 'pause'">
+                <input type="hidden" name="time" :value="c.id">
+                <UButton
+                  type="submit"
+                  color="neutral"
+                  variant="outline"
+                  :icon="c.paused ? 'i-lucide-play' : 'i-lucide-pause'"
+                  :label="c.paused ? t('manage.resume') : t('manage.pause')"
+                  :aria-label="`${c.paused ? t('manage.resume') : t('manage.pause')}: ${label(c)}`"
+                />
+              </form>
+              <form method="post" :action="`/u/${token}`">
+                <input type="hidden" name="scope" value="stop">
+                <input type="hidden" name="time" :value="c.id">
+                <UButton type="submit" color="error" variant="outline" icon="i-lucide-bell-off" :label="t('unsubscribe.stop')" :aria-label="`${t('unsubscribe.stop')}: ${label(c)}`" />
+              </form>
+            </div>
           </li>
         </ul>
       </section>

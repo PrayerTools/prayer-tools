@@ -4,7 +4,7 @@ import { withOrg } from '@prayertools/shared/db/scope'
 import { addDays, todayIn, toIsoDate } from '@prayertools/shared/dates'
 import { enqueue } from '@prayertools/shared/jobs'
 import { parseLink } from '@prayertools/shared/links'
-import { insertCommitment, leaveCampaign, setSubscriptionStatus } from '@prayertools/shared/subscriptions'
+import { insertCommitment, leaveCampaign, setSubscriptionStatus, stopCommitment } from '@prayertools/shared/subscriptions'
 import { ptMarketingHost, CAMPAIGN_AUDIENCE_PREFIX } from '@prayertools/shared/marketing-host'
 import { closeEndedCampaigns, completePersonalStart } from '../src/daily/campaigns'
 import { drainJobs } from '../src/jobs/processor'
@@ -157,5 +157,31 @@ describe('leaving one campaign', () => {
     await withOrg(env.app, orgId, tx => leaveCampaign(tx, leaver.subscriptionId, campaignId))
     const members = await withOrg(env.app, orgId, tx => ptMarketingHost.resolveAudience(tx, orgId, `${CAMPAIGN_AUDIENCE_PREFIX}${campaignId}`))
     expect(members.map(m => m.address)).toEqual([stayed.email])
+  })
+})
+
+describe('stopping one prayer time', () => {
+  it('ends only that prayer time today and keeps it, and refuses another person\'s', async () => {
+    const { orgId } = await createSite(env)
+    const today = todayIn(TZ)
+    const campaignId = await createCampaign(env, orgId, { startDate: addDays(today, -5), endDate: addDays(today, 20) })
+    const { subscriptionId } = await createSubscriber(env, orgId, campaignId)
+    const other = await createSubscriber(env, orgId, campaignId)
+    const soon = new Date(Date.now() + 3600_000)
+    const stopped = await addCommitment(env, orgId, subscriptionId, campaignId, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), next: soon })
+    const kept = await addCommitment(env, orgId, subscriptionId, campaignId, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), next: soon })
+    const theirs = await addCommitment(env, orgId, other.subscriptionId, campaignId, { startsOn: addDays(today, -5), endsOn: addDays(today, 20), next: soon })
+
+    expect(await withOrg(env.app, orgId, tx => stopCommitment(tx, subscriptionId, stopped))).toBe(true)
+    const s = await commitmentRow(orgId, stopped)
+    expect(toIsoDate(s.ends_on)).toBe(today)
+    expect(s.left_at).not.toBeNull()
+    expect(s.next_reminder_utc).toBeNull()
+    expect((await commitmentRow(orgId, kept)).left_at).toBeNull()
+
+    expect(await withOrg(env.app, orgId, tx => stopCommitment(tx, subscriptionId, theirs))).toBe(false)
+    expect(await withOrg(env.app, orgId, tx => stopCommitment(tx, subscriptionId, stopped))).toBe(false)
+    expect(await withOrg(env.app, orgId, tx => stopCommitment(tx, subscriptionId, 'not-a-uuid'))).toBe(false)
+    expect((await commitmentRow(orgId, theirs)).left_at).toBeNull()
   })
 })

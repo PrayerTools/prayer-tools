@@ -4,7 +4,7 @@ import type { H3Event } from 'h3'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { parseLink, personalToken, unsubscribeToken } from '@prayertools/shared/links'
 import { hashToken } from '@prayertools/shared/tokens'
-import { createWebSignup, leaveCampaign, recordActivity, restartSubscription, setSubscriptionStatus, signupTarget, stopCommitment, verifySubscription } from '@prayertools/shared/subscriptions'
+import { createWebSignup, leaveCampaign, recordActivity, restartSubscription, setSubscriptionStatus, signupTarget, stopCommitment, updateCommitment, verifySubscription } from '@prayertools/shared/subscriptions'
 import { primaryEmailOf } from '@prayertools/shared/crm'
 import { recordEvent } from '@prayertools/shared/stats'
 import { sitePath } from '@prayertools/shared/paths'
@@ -24,6 +24,7 @@ import { loadSiteData, stateOf } from './site-data'
 import { takeSignupRequest } from './signup-request'
 import { legacyTarget, type LegacySite } from './legacy-paths'
 import { sessionUserId, startAccountSession } from './account-session'
+import { isUuid } from '../lib/input'
 
 // Renders another page path in place of the requested one.
 export function rewriteView(event: H3Event, path: string, status = 200): void {
@@ -210,7 +211,7 @@ export async function legacyRedirect(event: H3Event, ctx: SiteContext, segments:
 // GET /u/<token> still renders the confirm page. For a subscription linked to
 // an account, the form's `scope=all` stops that account's reminders on every
 // site, and `scope=all_emails` also withdraws its marketing emails.
-// `scope=time` stops only the prayer time named by `time`.
+// `scope=stop`, `pause` or `resume` acts on only the prayer time named by `time`.
 export async function unsubscribePost(event: H3Event, ctx: SiteContext, token: string) {
   const raw = (await readRawBody(event, 'utf8')) ?? ''
   const oneClick = raw.includes('List-Unsubscribe=One-Click')
@@ -218,12 +219,16 @@ export async function unsubscribePost(event: H3Event, ctx: SiteContext, token: s
   const scope = oneClick ? null : form.get('scope')
   const all = scope === 'all' || scope === 'all_emails'
   const link = parseLink(token, 'u')
-  if (scope === 'time') {
-    const time = form.get('time') ?? ''
-    const stopped = link && link.orgId === ctx.orgId
-      ? await withOrg(useDb(), ctx.orgId, tx => stopCommitment(tx, link.subscriptionId, time))
+  if (scope === 'stop' || scope === 'pause' || scope === 'resume') {
+    const time = form.get('time')
+    const done = link && link.orgId === ctx.orgId && isUuid(time)
+      ? await withOrg(useDb(), ctx.orgId, async (tx) => {
+        if (scope === 'stop') return await stopCommitment(tx, link.subscriptionId, time)
+        const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', link.subscriptionId).executeTakeFirst()
+        return !!sub && !!(await updateCommitment(tx, sub, time, { paused: scope === 'pause' }))
+      })
       : false
-    return sendRedirect(event, stopped ? `/u/${token}?stopped=1` : '/notice/link_invalid', 303)
+    return sendRedirect(event, done ? `/u/${token}?done=${scope}` : '/notice/link_invalid', 303)
   }
   const found = link && link.orgId === ctx.orgId
     ? await withOrg(useDb(), ctx.orgId, async (tx) => {
