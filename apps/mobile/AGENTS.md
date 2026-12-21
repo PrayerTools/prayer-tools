@@ -42,6 +42,10 @@ Model what a class **can do** ("class A has ability X"), not what it **is a kind
 
 Every form shows what is missing the same way. Keep its send button on (off only while something loads or sends), wrap each field that can be wrong in a `CheckedField` (`components/forms/checked_field.dart`) inside a `Form`, and check before sending: `checkForm()` from `SendsForm`, or `checkFields()` without it. That marks the fields in red and scrolls to the first. Don't grey the button out until the form is complete; it doesn't say what is left to do. Label every required field with `requiredLabel()` (`strings/composed_strings.dart`), which adds a *; optional ones carry no mark.
 
+## Text and icons on colour
+
+Text or an icon put on a coloured background has to meet WCAG AA in light and dark mode, for every campaign brand colour: 4.5:1 for text (3:1 for large text), 3:1 for an icon that is a control's only label. Take colours from the palette (`context.palette`, whose brand colours `withBrand` already adjusts), pick a foreground for a fill with `onColorFor`, and darken or lighten one that falls short with `readableOn`. Don't use Material's derived colours (`filledTonal`, `secondaryContainer`): they don't follow the campaign palette. Add every component that puts text or an icon on a colour to `test/contrast_test.dart`, which checks it against a range of brands.
+
 ## Before you finish
 
 - `flutter analyze` reports no issues and `flutter test` passes. Run both from `apps/mobile`.

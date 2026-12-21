@@ -81,14 +81,16 @@ class ActionButton extends StatelessWidget {
         );
       case ActionButtonColor.secondaryLight:
         // The brand at 75% over the page, made solid, so the text colour
-        // can be picked for what is actually behind it.
-        final fill = Color.alphaBlend(
+        // can be picked for what is actually behind it; a mid-tone fill
+        // that neither white nor dark text reads on is nudged until one does.
+        final blend = Color.alphaBlend(
           context.palette.secondary.withValues(alpha: 0.75),
           context.palette.background,
         );
+        final text = onColorFor(blend);
         return FilledButton.styleFrom(
-          backgroundColor: fill,
-          foregroundColor: onColorFor(fill),
+          backgroundColor: readableOn(blend, text),
+          foregroundColor: text,
           side: isOutlined
               ? BorderSide(color: context.palette.white, width: borderWidth)
               : null,

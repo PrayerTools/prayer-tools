@@ -70,7 +70,11 @@ void main() {
               spacing: 12,
               children: [
                 for (final c in ActionButtonColor.values) ...[
-                  ActionButton(label: 'Pray ${c.name}', color: c, onPressed: () {}),
+                  ActionButton(
+                    label: 'Pray ${c.name}',
+                    color: c,
+                    onPressed: () {},
+                  ),
                   ActionButton(
                     label: 'Outlined ${c.name}',
                     color: c,
