@@ -246,8 +246,14 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
 
   void _emitChanged() => widget.onChanged?.call(_currentValid());
 
+  /// The person has changed something since the form opened.
+  bool _edited = false;
+
   void _change(VoidCallback fn) {
-    setState(fn);
+    setState(() {
+      fn();
+      _edited = true;
+    });
     _emitChanged();
   }
 
@@ -330,8 +336,10 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
           if (widget.initial case final saved?)
             Align(
               alignment: AlignmentDirectional.centerStart,
+              // Saved first: the "saved" notice then offers the calendar.
               child: AddToCalendarButton(
                 time: saved,
+                enabled: !_edited,
                 campaignName:
                     app.campaigns.value.bySlug(saved.campaignKey)?.name ?? '',
               ),

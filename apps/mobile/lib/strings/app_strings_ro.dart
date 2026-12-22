@@ -361,6 +361,9 @@ class AppStringsRo extends AppStrings {
       'Această campanie are deja 24 de ore de rugăciune, numărul maxim.';
 
   @override
+  String get prayerTimeSaved => 'Ora de rugăciune a fost salvată.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

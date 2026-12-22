@@ -353,6 +353,9 @@ class AppStringsId extends AppStrings {
       'Kampanye ini sudah memiliki 24 waktu doa, batas maksimumnya.';
 
   @override
+  String get prayerTimeSaved => 'Waktu doa disimpan.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

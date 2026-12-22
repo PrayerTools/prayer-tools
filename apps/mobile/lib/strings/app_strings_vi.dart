@@ -357,6 +357,9 @@ class AppStringsVi extends AppStrings {
       'Chiến dịch này đã có 24 thời gian cầu nguyện, mức tối đa.';
 
   @override
+  String get prayerTimeSaved => 'Đã lưu thời gian cầu nguyện.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "이 캠페인은 종료되어 기도 시간이 저장되지 않았습니다.",
   "prayerTimeNotSavedLimit": "캠페인에는 기도 시간을 최대 24개까지 둘 수 있어 이 시간은 저장되지 않았습니다.",
   "prayerTimeLimitReached": "이 캠페인에는 기도 시간이 24개 있으며, 이는 최대 개수입니다.",
+  "prayerTimeSaved": "기도 시간이 저장되었습니다.",
   "monthlyOnDay": "{day, plural, =1{매월 1일} other{매월 {day}일}}",
   "monthlyOnWeekday": "매월 첫째 {weekday}",
   "onChosenDates": "선택한 날짜에",

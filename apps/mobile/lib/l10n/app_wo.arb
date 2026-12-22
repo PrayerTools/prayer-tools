@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "Kampaañ bii jeex na, kon dencunu waxtu ñaan bi.",
   "prayerTimeNotSavedLimit": "Kampaañ mën na am ba 24 waxtu ñaan rekk, kon denccuñu waxtu bii.",
   "prayerTimeLimitReached": "Kampaañ bii am na 24 waxtu ñaan, mooy li ëpp.",
+  "prayerTimeSaved": "Waxtu ñaan bi denc nañu ko.",
   "monthlyOnDay": "{day, plural, =1{Bés 1 ci weer wu nekk} other{Bés {day} ci weer wu nekk}}",
   "monthlyOnWeekday": "{weekday} bu jëkk ci weer wu nekk",
   "onChosenDates": "Ci bés yi nga tànn",

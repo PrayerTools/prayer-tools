@@ -357,6 +357,9 @@ class AppStringsAz extends AppStrings {
       'Bu kampaniyada 24 dua vaxtı var, bu ən çox ola bilən saydır.';
 
   @override
+  String get prayerTimeSaved => 'Dua vaxtı yadda saxlanıldı.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "Ця кампанія завершилася, тому час молитви не збережено.",
   "prayerTimeNotSavedLimit": "У кампанії може бути не більше 24 часів молитви, тому цей час не збережено.",
   "prayerTimeLimitReached": "У цій кампанії вже 24 часи молитви — це максимум.",
+  "prayerTimeSaved": "Час молитви збережено.",
   "monthlyOnDay": "{day, plural, =1{1-го числа кожного місяця} other{{day}-го числа кожного місяця}}",
   "monthlyOnWeekday": "Щомісяця: {weekday} першого тижня",
   "onChosenDates": "В обрані дати",

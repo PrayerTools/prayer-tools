@@ -355,6 +355,9 @@ class AppStringsUr extends AppStrings {
       'اس مہم میں 24 دعائیہ اوقات ہیں، جو زیادہ سے زیادہ حد ہے۔';
 
   @override
+  String get prayerTimeSaved => 'دعائیہ وقت محفوظ ہو گیا۔';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

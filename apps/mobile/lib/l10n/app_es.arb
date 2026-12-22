@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "Esta campaña ha terminado, así que el horario de oración no se guardó.",
   "prayerTimeNotSavedLimit": "Una campaña puede tener hasta 24 horarios de oración, así que este no se guardó.",
   "prayerTimeLimitReached": "Esta campaña ya tiene 24 horarios de oración, el máximo posible.",
+  "prayerTimeSaved": "Horario de oración guardado.",
   "monthlyOnDay": "{day, plural, =1{Día 1 de cada mes} other{Día {day} de cada mes}}",
   "monthlyOnWeekday": "Primer {weekday} de cada mes",
   "onChosenDates": "En fechas elegidas",

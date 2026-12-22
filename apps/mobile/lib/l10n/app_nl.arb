@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "Deze campagne is afgelopen, dus de gebedstijd is niet opgeslagen.",
   "prayerTimeNotSavedLimit": "Een campagne kan maximaal 24 gebedstijden hebben, dus deze is niet opgeslagen.",
   "prayerTimeLimitReached": "Deze campagne heeft 24 gebedstijden, het maximum.",
+  "prayerTimeSaved": "Gebedstijd opgeslagen.",
   "monthlyOnDay": "{day, plural, =1{De 1e van elke maand} other{De {day}e van elke maand}}",
   "monthlyOnWeekday": "Eerste {weekday} van elke maand",
   "onChosenDates": "Op gekozen data",

@@ -351,6 +351,9 @@ class AppStringsWo extends AppStrings {
       'Kampaañ bii am na 24 waxtu ñaan, mooy li ëpp.';
 
   @override
+  String get prayerTimeSaved => 'Waxtu ñaan bi denc nañu ko.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

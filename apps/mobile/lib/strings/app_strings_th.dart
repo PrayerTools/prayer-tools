@@ -350,6 +350,9 @@ class AppStringsTh extends AppStrings {
       'แคมเปญนี้มีเวลาอธิษฐานครบ 24 เวลาแล้ว ซึ่งเป็นจำนวนสูงสุด';
 
   @override
+  String get prayerTimeSaved => 'บันทึกเวลาอธิษฐานแล้ว';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

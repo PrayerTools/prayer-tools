@@ -354,6 +354,9 @@ class AppStringsTr extends AppStrings {
       'Bu kampanyada 24 dua zamanı var, bu en fazla olabilecek sayı.';
 
   @override
+  String get prayerTimeSaved => 'Dua zamanı kaydedildi.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

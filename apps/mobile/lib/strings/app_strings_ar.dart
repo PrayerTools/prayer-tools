@@ -359,6 +359,9 @@ class AppStringsAr extends AppStrings {
       'في هذه الحملة 24 وقت صلاة، وهو الحد الأقصى.';
 
   @override
+  String get prayerTimeSaved => 'تم حفظ وقت الصلاة.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

@@ -360,6 +360,9 @@ class AppStringsDe extends AppStrings {
       'Diese Kampagne hat 24 Gebetszeiten, mehr sind nicht möglich.';
 
   @override
+  String get prayerTimeSaved => 'Gebetszeit gespeichert.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

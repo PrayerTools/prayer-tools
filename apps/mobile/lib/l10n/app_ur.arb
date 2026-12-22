@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "یہ مہم ختم ہو چکی ہے، اس لیے دعائیہ وقت محفوظ نہیں ہوا۔",
   "prayerTimeNotSavedLimit": "ایک مہم میں زیادہ سے زیادہ 24 دعائیہ اوقات ہو سکتے ہیں، اس لیے یہ وقت محفوظ نہیں ہوا۔",
   "prayerTimeLimitReached": "اس مہم میں 24 دعائیہ اوقات ہیں، جو زیادہ سے زیادہ حد ہے۔",
+  "prayerTimeSaved": "دعائیہ وقت محفوظ ہو گیا۔",
   "monthlyOnDay": "{day, plural, =1{ہر مہینے کی 1 تاریخ} other{ہر مہینے کی {day} تاریخ}}",
   "monthlyOnWeekday": "ہر مہینے کا پہلا {weekday}",
   "onChosenDates": "منتخب تاریخوں پر",

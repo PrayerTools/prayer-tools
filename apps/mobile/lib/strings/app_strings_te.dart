@@ -356,6 +356,9 @@ class AppStringsTe extends AppStrings {
       'ఈ క్యాంపెయిన్‌లో 24 ప్రార్థనా సమయాలు ఉన్నాయి, ఇదే గరిష్ఠం.';
 
   @override
+  String get prayerTimeSaved => 'ప్రార్థనా సమయం సేవ్ అయింది.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

@@ -356,6 +356,9 @@ class AppStringsNe extends AppStrings {
       'यो अभियानमा 24 वटा प्रार्थना समय छन्, जुन अधिकतम सीमा हो।';
 
   @override
+  String get prayerTimeSaved => 'प्रार्थना समय सेभ भयो।';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

@@ -355,6 +355,9 @@ class AppStringsPt extends AppStrings {
       'Esta campanha já tem 24 horários de oração, o máximo possível.';
 
   @override
+  String get prayerTimeSaved => 'Horário de oração salvo.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

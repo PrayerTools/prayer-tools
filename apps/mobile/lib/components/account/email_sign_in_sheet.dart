@@ -41,8 +41,13 @@ Future<bool> showEmailSignInSheet(
           askName: askName,
           email: email,
           send: app.requestEmailCode,
-          confirm: (email, code, typedName) =>
-              app.signInWithEmail(email, code, name: name ?? typedName),
+          // A name left blank where the sheet was opened from is no name:
+          // the one typed in the sheet counts then.
+          confirm: (email, code, typedName) => app.signInWithEmail(
+            email,
+            code,
+            name: (name ?? '').isNotEmpty ? name : typedName,
+          ),
         ),
       ) ??
       false;

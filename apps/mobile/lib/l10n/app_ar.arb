@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "انتهت هذه الحملة، لذا لم يُحفظ وقت الصلاة.",
   "prayerTimeNotSavedLimit": "يمكن أن يكون للحملة 24 وقت صلاة كحد أقصى، لذا لم يُحفظ هذا الوقت.",
   "prayerTimeLimitReached": "في هذه الحملة 24 وقت صلاة، وهو الحد الأقصى.",
+  "prayerTimeSaved": "تم حفظ وقت الصلاة.",
   "monthlyOnDay": "{day, plural, =1{اليوم 1 من كل شهر} other{اليوم {day} من كل شهر}}",
   "monthlyOnWeekday": "أول يوم {weekday} من كل شهر",
   "onChosenDates": "في تواريخ تختارها",

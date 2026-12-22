@@ -356,6 +356,9 @@ class AppStringsNl extends AppStrings {
       'Deze campagne heeft 24 gebedstijden, het maximum.';
 
   @override
+  String get prayerTimeSaved => 'Gebedstijd opgeslagen.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

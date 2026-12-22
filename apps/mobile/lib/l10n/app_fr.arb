@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "Cette campagne est terminée, le moment de prière n'a donc pas été enregistré.",
   "prayerTimeNotSavedLimit": "Une campagne peut avoir jusqu'à 24 moments de prière, celui-ci n'a donc pas été enregistré.",
   "prayerTimeLimitReached": "Cette campagne a déjà 24 moments de prière, le maximum possible.",
+  "prayerTimeSaved": "Moment de prière enregistré.",
   "monthlyOnDay": "{day, plural, =1{Le 1er de chaque mois} other{Le {day} de chaque mois}}",
   "monthlyOnWeekday": "Premier {weekday} du mois",
   "onChosenDates": "À des dates choisies",

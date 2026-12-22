@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "แคมเปญนี้สิ้นสุดแล้ว จึงไม่ได้บันทึกเวลาอธิษฐาน",
   "prayerTimeNotSavedLimit": "แคมเปญหนึ่งมีเวลาอธิษฐานได้สูงสุด 24 เวลา จึงไม่ได้บันทึกเวลานี้",
   "prayerTimeLimitReached": "แคมเปญนี้มีเวลาอธิษฐานครบ 24 เวลาแล้ว ซึ่งเป็นจำนวนสูงสุด",
+  "prayerTimeSaved": "บันทึกเวลาอธิษฐานแล้ว",
   "monthlyOnDay": "{day, plural, =1{วันที่ 1 ของทุกเดือน} other{วันที่ {day} ของทุกเดือน}}",
   "monthlyOnWeekday": "{weekday}แรกของทุกเดือน",
   "onChosenDates": "ในวันที่เลือก",

@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "यह अभियान समाप्त हो गया है, इसलिए प्रार्थना समय सहेजा नहीं गया।",
   "prayerTimeNotSavedLimit": "एक अभियान में अधिकतम 24 प्रार्थना समय हो सकते हैं, इसलिए यह समय सहेजा नहीं गया।",
   "prayerTimeLimitReached": "इस अभियान में 24 प्रार्थना समय हैं, जो अधिकतम सीमा है।",
+  "prayerTimeSaved": "प्रार्थना समय सहेजा गया।",
   "monthlyOnDay": "{day, plural, =1{हर महीने की 1 तारीख} other{हर महीने की {day} तारीख}}",
   "monthlyOnWeekday": "हर महीने का पहला {weekday}",
   "onChosenDates": "चुनी हुई तिथियों पर",

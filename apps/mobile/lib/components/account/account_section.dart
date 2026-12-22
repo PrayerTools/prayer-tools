@@ -45,10 +45,13 @@ class _AccountSectionState extends State<AccountSection>
   @override
   void initState() {
     super.initState();
-    // Another phone or the website may have changed it since.
+    // Another phone or the website may have changed it since; a name the
+    // person has started typing meanwhile is theirs to keep.
+    final shown = _name.text;
     app.identity.refreshAccount().then((_) {
       final name = app.identity.account.value?.name;
-      if (mounted && name != null) setState(() => _name.text = name);
+      if (!mounted || name == null || _name.text != shown) return;
+      setState(() => _name.text = name);
     });
   }
 

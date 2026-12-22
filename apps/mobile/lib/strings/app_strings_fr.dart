@@ -359,6 +359,9 @@ class AppStringsFr extends AppStrings {
       'Cette campagne a déjà 24 moments de prière, le maximum possible.';
 
   @override
+  String get prayerTimeSaved => 'Moment de prière enregistré.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

@@ -356,6 +356,9 @@ class AppStringsTa extends AppStrings {
       'இந்தச் செயல்பாட்டில் 24 ஜெப நேரங்கள் உள்ளன, இதுவே அதிகபட்சம்.';
 
   @override
+  String get prayerTimeSaved => 'ஜெப நேரம் சேமிக்கப்பட்டது.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

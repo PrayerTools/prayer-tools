@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "ఈ క్యాంపెయిన్ ముగిసింది, కాబట్టి ప్రార్థనా సమయం సేవ్ కాలేదు.",
   "prayerTimeNotSavedLimit": "ఒక క్యాంపెయిన్‌లో గరిష్ఠంగా 24 ప్రార్థనా సమయాలు ఉండవచ్చు, కాబట్టి ఈ సమయం సేవ్ కాలేదు.",
   "prayerTimeLimitReached": "ఈ క్యాంపెయిన్‌లో 24 ప్రార్థనా సమయాలు ఉన్నాయి, ఇదే గరిష్ఠం.",
+  "prayerTimeSaved": "ప్రార్థనా సమయం సేవ్ అయింది.",
   "monthlyOnDay": "{day, plural, =1{ప్రతి నెల 1వ తేదీ} other{ప్రతి నెల {day}వ తేదీ}}",
   "monthlyOnWeekday": "ప్రతి నెల మొదటి {weekday}",
   "onChosenDates": "ఎంచుకున్న తేదీలలో",

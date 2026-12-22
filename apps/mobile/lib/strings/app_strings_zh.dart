@@ -343,6 +343,9 @@ class AppStringsZh extends AppStrings {
   String get prayerTimeLimitReached => '本活动已有 24 个祷告时间，已达上限。';
 
   @override
+  String get prayerTimeSaved => '祷告时间已保存。';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,
@@ -1958,6 +1961,9 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get prayerTimeLimitReached => '此禱告活動已有 24 個禱告時間，已達上限。';
+
+  @override
+  String get prayerTimeSaved => '禱告時間已儲存。';
 
   @override
   String monthlyOnDay(int day) {

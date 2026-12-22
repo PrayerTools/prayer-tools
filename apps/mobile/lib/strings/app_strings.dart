@@ -721,6 +721,12 @@ abstract class AppStrings {
   /// **'This campaign has 24 prayer times, the most it can have.'**
   String get prayerTimeLimitReached;
 
+  /// No description provided for @prayerTimeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer time saved.'**
+  String get prayerTimeSaved;
+
   /// No description provided for @monthlyOnDay.
   ///
   /// In en, this message translates to:

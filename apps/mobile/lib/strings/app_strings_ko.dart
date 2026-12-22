@@ -345,6 +345,9 @@ class AppStringsKo extends AppStrings {
   String get prayerTimeLimitReached => '이 캠페인에는 기도 시간이 24개 있으며, 이는 최대 개수입니다.';
 
   @override
+  String get prayerTimeSaved => '기도 시간이 저장되었습니다.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

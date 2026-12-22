@@ -357,6 +357,9 @@ class AppStringsKn extends AppStrings {
       'ಈ ಅಭಿಯಾನದಲ್ಲಿ 24 ಪ್ರಾರ್ಥನೆ ಸಮಯಗಳಿವೆ, ಇದು ಗರಿಷ್ಠ ಮಿತಿ.';
 
   @override
+  String get prayerTimeSaved => 'ಪ್ರಾರ್ಥನೆ ಸಮಯವನ್ನು ಉಳಿಸಲಾಗಿದೆ.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

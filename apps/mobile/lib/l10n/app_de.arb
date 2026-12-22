@@ -95,6 +95,7 @@
   "prayerTimeNotSavedEnded": "Diese Kampagne ist beendet, deshalb wurde die Gebetszeit nicht gespeichert.",
   "prayerTimeNotSavedLimit": "Eine Kampagne kann bis zu 24 Gebetszeiten haben, deshalb wurde diese nicht gespeichert.",
   "prayerTimeLimitReached": "Diese Kampagne hat 24 Gebetszeiten, mehr sind nicht möglich.",
+  "prayerTimeSaved": "Gebetszeit gespeichert.",
   "monthlyOnDay": "{day, plural, =1{Am 1. jedes Monats} other{Am {day}. jedes Monats}}",
   "monthlyOnWeekday": "Erster {weekday} im Monat",
   "onChosenDates": "An ausgewählten Tagen",

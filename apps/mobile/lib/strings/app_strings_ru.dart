@@ -358,6 +358,9 @@ class AppStringsRu extends AppStrings {
       'В этой кампании уже 24 времени молитвы — это максимум.';
 
   @override
+  String get prayerTimeSaved => 'Время молитвы сохранено.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,
