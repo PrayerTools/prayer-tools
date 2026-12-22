@@ -114,8 +114,9 @@ class PrayerTimesArea implements OutboxHandler {
         _db.commitments,
       )..where((c) => c.id.equals(time.id))).write(_changes(time));
       if (before.serverId == null && await _outbox.dropPending(time.id)) {
-        // Not sent yet: send the new rule in its place.
-        await _queuePost(campaign, time);
+        // Not sent yet: send the new rule in its place, still paused if it
+        // was (the pause queued with it was dropped too).
+        await _queueCreate(campaign, time.copyWith(paused: before.paused));
       } else {
         await _outbox.add(campaign.siteSlug, OutboxKind.patchCommitment, {
           'commitment': time.id,
@@ -220,7 +221,7 @@ class PrayerTimesArea implements OutboxHandler {
         await (_db.update(_db.commitments)..where((c) => c.id.equals(t.id)))
             .write(const CommitmentsCompanion(serverId: Value(null)));
         await _outbox.dropPending(t.id);
-        await _queuePost(campaign, t);
+        await _queueCreate(campaign, t);
       });
     }
     // Rows the person removed that the server never heard of go too.
@@ -347,6 +348,21 @@ class PrayerTimesArea implements OutboxHandler {
         break;
     }
     await _reload();
+  }
+
+  /// Queues [time] to be created, and paused straight after when it is:
+  /// creating takes no pause.
+  Future<void> _queueCreate(
+    SubscribedCampaign campaign,
+    PrayerTime time,
+  ) async {
+    await _queuePost(campaign, time);
+    if (!time.paused) return;
+    await _outbox.add(campaign.siteSlug, OutboxKind.patchCommitment, {
+      'commitment': time.id,
+      'body': {'paused': true},
+      'previous': {'paused': false},
+    }, subject: time.id);
   }
 
   Future<void> _queuePost(SubscribedCampaign campaign, PrayerTime time) =>

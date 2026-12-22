@@ -49,6 +49,40 @@ void main() {
     expect(h.account.callsOf('patchCommitment'), isEmpty);
   });
 
+  test('a paused time not sent yet stays paused when it is changed', () async {
+    h.onboarded = false;
+    await h.campaigns.follow(campaign());
+    await h.prayerTimes.add(_time('t1'));
+    await h.prayerTimes.setPaused('t1', true);
+    await h.prayerTimes.update(
+      h.prayerTimes.value.single.copyWith(time: '06:15'),
+    );
+    h.onboarded = true;
+    await h.send();
+    expect(h.account.callsOf('postCommitment'), hasLength(1));
+    expect(
+      (h.account.callsOf('patchCommitment').single.body as Map)['paused'],
+      isTrue,
+    );
+    expect(h.prayerTimes.value.single.paused, isTrue);
+  });
+
+  test('a paused time sent again to a new account stays paused', () async {
+    await h.campaigns.follow(campaign());
+    await h.prayerTimes.add(_time('t1'));
+    await h.send();
+    await h.prayerTimes.setPaused('t1', true);
+    await h.send();
+    h.account.calls.clear();
+    await h.prayerTimes.resend();
+    await h.send();
+    expect(h.account.callsOf('postCommitment'), hasLength(1));
+    expect(
+      (h.account.callsOf('patchCommitment').single.body as Map)['paused'],
+      isTrue,
+    );
+  });
+
   test('a start-now campaign with its one time takes no new one', () async {
     await h.campaigns.follow(campaign(startMode: 'join'));
     await h.campaigns.follow(campaign(site: 'pray-lyon', id: 'c-2'));
