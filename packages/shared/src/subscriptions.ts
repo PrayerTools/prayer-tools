@@ -347,6 +347,15 @@ export async function signupTarget(tx: Tx, email: string): Promise<{ contactId: 
   return { contactId: null, subscription: null, passed }
 }
 
+// The subscription a public signup form for `email` may not change without
+// its owner's say, if any: one confirmed on the site, or one an account holds
+// (an app user's, named on the site when they signed in). The form then asks
+// the owner by email, and changes nothing until they confirm.
+export async function signupOwnerToAsk(tx: Tx, email: string): Promise<SubscriptionRow | null> {
+  const { subscription: sub } = await signupTarget(tx, email)
+  return sub && (sub.verified_at || sub.user_id) ? sub : null
+}
+
 export async function createWebSignup(tx: Tx, input: SignupInput): Promise<SignupResult> {
   let userId: string | null = null
   const target = await signupTarget(tx, input.email)

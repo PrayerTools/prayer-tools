@@ -4,9 +4,9 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { accountByEmail, createAnonymousAccount } from '@prayertools/shared/accounts'
-import { appSignIn } from '@prayertools/shared/app-sign-in'
+import { appSignIn, nameAppSubscription } from '@prayertools/shared/app-sign-in'
 import { hashToken, randomToken } from '@prayertools/shared/tokens'
-import { createWebSignup } from '@prayertools/shared/subscriptions'
+import { createWebSignup, signupOwnerToAsk } from '@prayertools/shared/subscriptions'
 import { addCommitment, cleanup, closeEnv, createCampaign, createSite, createSubscriber, testEmail, testEnv, uid, type TestEnv } from './helpers'
 
 let env: TestEnv
@@ -65,6 +65,23 @@ describe('one subscription per account per site', () => {
     expect(subs[0]).toMatchObject({ id: web.subscriptionId, email: true })
     expect(subs[0]!.app_synced_at).not.toBeNull()
     expect(await commitmentSub(orgId, phone.commitmentId)).toBe(web.subscriptionId)
+  })
+
+  it('a signup form for a signed-in app user\'s address asks its owner first', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { endMode: 'none' })
+    const email = testEmail(env)
+    const user = await env.admin.insertInto('users').values({ email, display_name: '', verified: true }).returning('id').executeTakeFirstOrThrow()
+    env.users.push(user.id)
+    const phone = await phoneOn(orgId, campaignId, { userId: user.id })
+    await withOrg(env.admin, orgId, tx => nameAppSubscription(tx, phone.subscriptionId, user.id))
+    const owner = await withOrg(env.admin, orgId, tx => signupOwnerToAsk(tx, email))
+    expect(owner?.id).toBe(phone.subscriptionId)
+    // A first, unconfirmed signup has no owner to ask: it is confirmed by its own email.
+    const other = testEmail(env)
+    await withOrg(env.admin, orgId, async (tx) => {
+      expect(await signupOwnerToAsk(tx, other)).toBeNull()
+    })
   })
 
   it('keeps email off when the web subscription was unsubscribed and the phone still prays', async () => {
