@@ -205,8 +205,11 @@ platform :ios do
     target = glitchtip
     dsyms = File.join(IOS_ARCHIVE, "dSYMs")
     return UI.important("dSYMs not uploaded (needs #{GLITCHTIP_NEEDS}).") unless target
-    return UI.important("No dSYMs in #{dsyms}.") unless File.directory?(dsyms)
-    sh("glitchtip-cli debug-files upload #{target} --type dsym #{dsyms.shellescape}")
+    # Flutter's engine dSYM (~130 MB) is over our GlitchTip server's chunk
+    # size limit, so it's skipped: only engine-internal crashes lose frames.
+    files = Dir.glob(File.join(dsyms, "*.dSYM")).reject { |f| File.basename(f) == "Flutter.framework.dSYM" }
+    return UI.important("No dSYMs in #{dsyms}.") if files.empty?
+    sh("glitchtip-cli debug-files upload #{target} --type dsym #{files.shelljoin}")
   rescue StandardError => e
     UI.important("dSYM upload failed (the build is fine): #{e.message}")
   end
