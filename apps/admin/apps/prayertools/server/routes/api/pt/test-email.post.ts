@@ -5,7 +5,7 @@ import { enqueueMail } from '#core/server/utils/mail'
 import { PT_STREAMS } from '@prayertools/shared/email/mail'
 import { acknowledgementEmail, checkinEmail, loadSiteMailContext, manageLinkEmail, prayerTimeLines, reminderEmail, thankYouEmail, verificationEmail, welcomeEmail } from '@prayertools/shared/email/templates'
 import { textIn } from '@prayertools/shared/translatable'
-import { durationRule, pickCurrentCampaign } from '@prayertools/shared/setup'
+import { durationRule, onlyDay, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { reminderLeadMs } from '@prayertools/shared/schedule'
 import { campaignById, loadCampaigns } from '@prayertools/shared/campaigns'
 import { nextStep, nextStepCampaign } from '@prayertools/shared/next-step'
@@ -30,7 +30,7 @@ export default definePtHandler('pt.email.send', async (event, tx, ctx) => {
     case 'verification': rendered = verificationEmail(mail, lang, dead, opts); break
     case 'welcome': {
       const minutes = campaignRow && durationRule(campaignRow.goal, campaignRow.track_time) === 'hidden' ? null : site.settings_merged.default_duration_min
-      const times = prayerTimeLines([{ kind: 'recurring', frequency: 'daily', days_of_week: [], time: '07:00', timezone: campaignRow?.timezone ?? 'UTC', duration_min: minutes, dates: [] }], lang)
+      const times = prayerTimeLines([{ kind: 'recurring', frequency: 'daily', days_of_week: [], time: '07:00', timezone: campaignRow?.timezone ?? 'UTC', duration_min: minutes, dates: [] }], lang, campaignRow ? onlyDay(campaignRow) : null)
       rendered = welcomeEmail(mail, lang, { campaignName, name: null, startsOn: null, times, prayUrl: dead, calendarUrl: dead, shareUrl: dead, manageUrl: dead, unsubscribeUrl: dead, emailText: campaignRow?.email_text ?? null }, opts)
       break
     }

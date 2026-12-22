@@ -216,6 +216,8 @@
     "picked_times": "Waktu yang Anda pilih di kalender",
     "consent_title": "Tetap terhubung (opsional)",
     "reminders_note": "Pengingat doa Anda tetap dikirim, baik Anda mencentang kotak-kotak ini maupun tidak.",
+    "one_day_intro": "Satu hari doa: {date}. Anda akan menerima pengingat lewat email sebelum berdoa.",
+    "pick_one_or_more": "Pilih satu waktu atau lebih.",
     "starts_on": "Kampanye ini dimulai pada {date}. Pengingat Anda dimulai saat itu.",
     "apple": "Daftar dengan Apple",
     "google": "Daftar dengan Google",

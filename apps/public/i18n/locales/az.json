@@ -216,6 +216,8 @@
     "picked_times": "Təqvimdə seçdiyiniz vaxtlar",
     "consent_title": "Əlaqədə qalaq (istəyə bağlı)",
     "reminders_note": "Bu qutuları işarələsəniz də, işarələməsəniz də dua xatırlatmalarınız göndəriləcək.",
+    "one_day_intro": "Bir günlük dua: {date}. Dua etməzdən əvvəl e-poçtla xatırlatma alacaqsınız.",
+    "pick_one_or_more": "Bir və ya bir neçə vaxt seçin.",
     "starts_on": "Bu kampaniya {date} tarixində başlayır. Xatırlatmalarınız o zaman başlayacaq.",
     "apple": "Apple ilə qeydiyyatdan keçin",
     "google": "Google ilə qeydiyyatdan keçin",

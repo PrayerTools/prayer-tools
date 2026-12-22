@@ -1,4 +1,5 @@
 import type { Cadence } from '@prayertools/shared/db/schema'
+import { zonedInstant } from '@prayertools/shared/dates'
 
 export interface CommitmentInput {
   frequency: 'daily' | 'weekly' | 'monthly'
@@ -8,9 +9,19 @@ export interface CommitmentInput {
   duration_min: number | null
 }
 
-export function newCommitment(rule: 'required' | 'optional' | 'hidden', defaultDuration: number, cadence: Cadence = 'daily'): CommitmentInput {
+// Slots picked on a 24/7 campaign, as one commitment.
+export interface PickedTimesInput {
+  kind: 'dates'
+  dates: string[]
+  time: string
+  timezone: string
+  duration_min: number | null
+}
+
+// `onlyDay`: the campaign runs on one day, so a time needs no weekdays.
+export function newCommitment(rule: 'required' | 'optional' | 'hidden', defaultDuration: number, cadence: Cadence = 'daily', onlyDay: string | null = null): CommitmentInput {
   return {
-    frequency: cadence,
+    frequency: onlyDay ? 'daily' : cadence,
     days_of_week: [],
     day_of_month: cadence === 'monthly' ? 1 : null,
     time: '07:00',
@@ -58,8 +69,27 @@ export function monthDayKey(c: { dayOfMonth?: number | null, day_of_month?: numb
   return day ? `commitment.month_day_${day}` : `commitment.first_weekday_${(c.daysOfWeek ?? c.days_of_week ?? [])[0] ?? 0}`
 }
 
+// The one moment a prayer time happens at: a single picked slot, or the time
+// of day on a one-day campaign. Null for a time that repeats or has several.
+export function singleTime(c: { kind?: string, frequency: string | null, time: string, timezone?: string, dates?: string[], onlyDay?: string | null }): Date | null {
+  if (c.kind === 'dates') return c.dates?.length === 1 ? new Date(c.dates[0]!) : null
+  return c.onlyDay && c.frequency === 'daily' ? zonedInstant(c.onlyDay, c.time.slice(0, 5), c.timezone ?? 'UTC') : null
+}
+
+// "Friday, January 1 at 6:00 AM".
+export function formatPrayerTime(at: Date | string, timezone: string | undefined, lang: string): string {
+  return new Intl.DateTimeFormat(lang, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: timezone || 'UTC' }).format(new Date(at))
+}
+
+// Wall-clock time of an instant in a timezone, as HH:MM.
+export function wallTime(iso: string, timezone: string): string {
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: timezone || undefined }).format(new Date(iso))
+}
+
 // "Daily at 07:00" style summary of a rule.
-export function describeRule(c: { kind?: string, frequency: string | null, daysOfWeek?: number[], days_of_week?: number[], dayOfMonth?: number | null, day_of_month?: number | null, time: string, dates?: string[] }, lang: string, t: (k: string, p?: Record<string, unknown>) => string): string {
+export function describeRule(c: { kind?: string, frequency: string | null, daysOfWeek?: number[], days_of_week?: number[], dayOfMonth?: number | null, day_of_month?: number | null, time: string, timezone?: string, dates?: string[], onlyDay?: string | null }, lang: string, t: (k: string, p?: Record<string, unknown>) => string): string {
+  const at = singleTime(c)
+  if (at) return formatPrayerTime(at, c.timezone, lang)
   const time = formatTime(c.time, lang)
   if (c.kind === 'dates') return t('commitment.dates_summary', { n: c.dates?.length ?? 0 })
   if (c.frequency === 'daily') return t('commitment.daily_at', { time })

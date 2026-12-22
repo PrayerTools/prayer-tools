@@ -216,6 +216,8 @@
     "picked_times": "Tijden die u in de kalender hebt gekozen",
     "consent_title": "Blijf op de hoogte (optioneel)",
     "reminders_note": "U ontvangt uw gebedsherinneringen, of u deze vakjes nu aanvinkt of niet.",
+    "one_day_intro": "Eén dag van gebed: {date}. Je krijgt een herinnering per e-mail voordat je bidt.",
+    "pick_one_or_more": "Kies een of meer tijden.",
     "starts_on": "Deze campagne begint op {date}. Dan beginnen ook uw herinneringen.",
     "apple": "Aanmelden met Apple",
     "google": "Aanmelden met Google",

@@ -216,6 +216,8 @@
     "picked_times": "Waxtu yi nga tànn ci arminaat bi",
     "consent_title": "Nanu wéy di jokkoo (bu la neexee)",
     "reminders_note": "Say fàttali ñaan dinañu la agsi, bu nga tànnee lii walla nga tànnul.",
+    "one_day_intro": "Benn bésu ñaan: {date}. Dinañu la yónnee e-mail ngir fàttali la balaa ngay ñaan.",
+    "pick_one_or_more": "Tànnal benn waxtu walla lu ko ëpp.",
     "starts_on": "Kampaañ bii dina tàmbali {date}. Say fàttali dinañu tàmbali booba.",
     "apple": "Bindu ak Apple",
     "google": "Bindu ak Google",

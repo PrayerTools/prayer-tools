@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyTemplate, campaignEndDate, contentTemplateKey, campaignLength, handOnCampaign, offeredTemplates, suggestedStartDate, campaignStatus, campaignType, campaignsOverlap, defaultDuration, displayLength, durationOptions, durationRule, frequencyOptions, goalTarget, monthlyStartDate, overlappingCampaign, pickCurrentCampaign, slotMinutes, suggestCampaignSlug, suggestSideSlug, validateSetup, type CampaignDates } from '../src/setup'
+import { applyTemplate, campaignEndDate, contentTemplateKey, campaignLength, handOnCampaign, offeredTemplates, suggestedStartDate, campaignStatus, campaignType, campaignsOverlap, defaultDuration, displayLength, durationOptions, durationRule, frequencyOptions, goalTarget, monthlyStartDate, onlyDay, overlappingCampaign, pickCurrentCampaign, slotMinutes, suggestCampaignSlug, suggestSideSlug, validateSetup, type CampaignDates } from '../src/setup'
 
 const NY = 'America/New_York'
 
@@ -294,5 +294,19 @@ describe('goalTarget', () => {
     expect(goalTarget({ goal: 'people', goal_target: 250 })).toBe(250)
     expect(goalTarget({ goal: 'prayer_time', goal_target: null })).toBe(1500)
     expect(goalTarget({ goal: 'coverage', goal_target: 500 })).toBeNull()
+  })
+})
+
+describe('onlyDay', () => {
+  const day = { start_mode: 'date', start_date: '2027-01-01', end_mode: 'date', end_date: '2027-01-01', cadence: 'daily' } as const
+  it('is the date of a campaign that starts and ends on it', () => {
+    expect(onlyDay(day)).toBe('2027-01-01')
+    expect(onlyDay({ ...day, cadence: 'weekly' })).toBe('2027-01-01')
+  })
+  it('is null for longer, open-ended, start-anytime and monthly campaigns', () => {
+    expect(onlyDay({ ...day, end_date: '2027-01-02' })).toBeNull()
+    expect(onlyDay({ ...day, end_mode: 'none', end_date: null })).toBeNull()
+    expect(onlyDay({ ...day, start_mode: 'join', end_mode: 'days', end_date: null })).toBeNull()
+    expect(onlyDay({ ...day, cadence: 'monthly' })).toBeNull()
   })
 })

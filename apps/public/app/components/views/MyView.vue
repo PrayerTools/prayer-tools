@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FeedbackView, MyConfirmSiteView, MyView, MySiteView, SignInProvidersView } from '~~/shared/view'
 import { getLanguage, languageFlag, UI_LANGUAGES } from '@prayertools/shared/languages'
-import { timezones, type CommitmentInput } from '~/utils/commitment'
+import { timezones, type CommitmentInput, type PickedTimesInput } from '~/utils/commitment'
 
 const props = defineProps<{ my: MyView, notice: string | null, noticeProvider: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, lang: string, donateUrl: string, feedback: FeedbackView | null }>()
 const { t } = useI18n()
@@ -294,9 +294,12 @@ function languageItems(s: MySiteView) {
                 :durations="cur.campaign.durations"
                 :default-duration="cur.campaign.defaultDuration"
                 :can-add="s.status !== 'unsubscribed'"
+                :only-day="cur.campaign.onlyDay"
+                :slots-url="cur.campaign.onlyDay && cur.campaign.goal === 'coverage' ? `/api/my/${s.orgId}/${s.subscriptionId}/coverage?campaign=${cur.campaign.id}` : null"
+                :timezone="s.timezone"
                 :lang="lang"
                 :busy="busy"
-                @add="(i: CommitmentInput) => call(s, 'commitments', 'POST', { ...i, campaign: cur.campaign.id })"
+                @add="(i: CommitmentInput | PickedTimesInput) => call(s, 'commitments', 'POST', { ...i, campaign: cur.campaign.id })"
                 @update="(id: string, i: CommitmentInput) => call(s, `commitments/${id}`, 'PATCH', { ...i })"
                 @pause="(id: string, p: boolean) => call(s, `commitments/${id}`, 'PATCH', { paused: p })"
                 @remove="(id: string) => call(s, `commitments/${id}`, 'DELETE')"

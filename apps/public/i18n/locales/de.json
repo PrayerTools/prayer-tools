@@ -216,6 +216,8 @@
     "picked_times": "Im Kalender ausgewählte Zeiten",
     "consent_title": "In Kontakt bleiben (optional)",
     "reminders_note": "Deine Gebetserinnerungen bekommst du unabhängig davon, ob du diese Kästchen ankreuzt.",
+    "one_day_intro": "Ein Gebetstag: {date}. Du bekommst vor deiner Gebetszeit eine Erinnerung per E-Mail.",
+    "pick_one_or_more": "Wähle eine oder mehrere Zeiten.",
     "starts_on": "Diese Kampagne beginnt am {date}. Dann beginnen auch deine Erinnerungen.",
     "apple": "Mit Apple anmelden",
     "google": "Mit Google anmelden",

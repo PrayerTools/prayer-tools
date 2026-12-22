@@ -6,7 +6,7 @@ import { primaryEmailOf } from '@prayertools/shared/crm'
 import { todayIn } from '@prayertools/shared/dates'
 import { prayerTimeLines, welcomeEmail } from '@prayertools/shared/email/templates'
 import { manageUrl, personalToken, prayUrl, unsubscribeUrl } from '@prayertools/shared/links'
-import { pickCurrentCampaign } from '@prayertools/shared/setup'
+import { onlyDay, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { campaignSegment, campaignUrl, loadCampaigns } from '@prayertools/shared/campaigns'
 import type { SubscriptionRow } from '@prayertools/shared/subscriptions'
 import { startIntercessorSeries } from '@prayertools/shared/email/series-enroll'
@@ -24,8 +24,9 @@ export async function prepareWelcomeMail(tx: Tx, orgId: string, sub: Subscriptio
   const campaign = campaigns.find(c => c.id === commitments.at(-1)?.campaign_id) ?? pickCurrentCampaign(campaigns)?.campaign
   if (!campaign) return null
   const current = pickCurrentCampaign(campaigns)?.campaign.id ?? null
-  const startsOn = campaign.start_date && campaign.start_date > todayIn(campaign.timezone) ? campaign.start_date : null
-  const times = prayerTimeLines(commitments.filter(c => c.campaign_id === campaign.id), lang)
+  const day = onlyDay(campaign)
+  const startsOn = !day && campaign.start_date && campaign.start_date > todayIn(campaign.timezone) ? campaign.start_date : null
+  const times = prayerTimeLines(commitments.filter(c => c.campaign_id === campaign.id), lang, day)
   const mail = await prepareSiteMail(tx, orgId, email.email, 'welcome', m => welcomeEmail(m, lang, {
     campaignName: campaign.name,
     name: contact?.name || null,

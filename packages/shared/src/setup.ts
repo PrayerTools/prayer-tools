@@ -237,6 +237,12 @@ export function campaignType(c: Pick<CampaignDates, 'start_mode' | 'start_date' 
   return 'fixed'
 }
 
+// The date of a campaign that runs on one day only, null for any other.
+// Monthly campaigns count in whole months.
+export function onlyDay(c: Pick<CampaignDates, 'start_mode' | 'start_date' | 'end_mode' | 'end_date' | 'cadence'>): string | null {
+  return c.start_mode === 'date' && c.end_mode === 'date' && c.cadence !== 'monthly' && c.start_date && c.start_date === c.end_date ? c.start_date : null
+}
+
 export type CampaignStatus = 'upcoming' | 'active' | 'ended'
 
 export function campaignStatus(c: CampaignDates, now: Date = new Date()): CampaignStatus {

@@ -4,6 +4,7 @@
 // signup answers, consent) is shown by the CRM.
 import { campaignEntries } from '@prayertools/shared/content'
 import { toIsoDate } from '@prayertools/shared/dates'
+import { onlyDay } from '@prayertools/shared/setup'
 import { campaignById } from '@prayertools/shared/campaigns'
 import { unconfirmedRequestCount } from '@prayertools/shared/notify-requests'
 
@@ -13,7 +14,7 @@ export default definePtHandler('pt.intercessors.read', async (event, tx) => {
   const notifyUnconfirmed = await unconfirmedRequestCount(ptTx(tx), contactId)
   if (!sub) return { subscription: null, notifyUnconfirmed }
   const commitments = await tx.selectFrom('pt_commitment as c').innerJoin('pt_campaign as k', 'k.id', 'c.campaign_id')
-    .select(['c.id', 'c.campaign_id', 'k.name as campaign_name', 'k.start_mode', 'k.cadence', 'c.kind', 'c.frequency', 'c.days_of_week', 'c.day_of_month', 'c.time', 'c.timezone', 'c.duration_min', 'c.dates', 'c.starts_on', 'c.ends_on', 'c.paused', 'c.next_reminder_utc', 'c.entries_done', 'c.advanced_on', 'c.left_at'])
+    .select(['c.id', 'c.campaign_id', 'k.name as campaign_name', 'k.start_mode', 'k.start_date', 'k.end_mode', 'k.end_date', 'k.cadence', 'c.kind', 'c.frequency', 'c.days_of_week', 'c.day_of_month', 'c.time', 'c.timezone', 'c.duration_min', 'c.dates', 'c.starts_on', 'c.ends_on', 'c.paused', 'c.next_reminder_utc', 'c.entries_done', 'c.advanced_on', 'c.left_at'])
     .where('c.subscription_id', '=', sub.id).orderBy('c.created_at').execute()
   // Personal-start campaigns: how far through the content each person is.
   const entries = new Map<string, number | null>()
@@ -29,8 +30,9 @@ export default definePtHandler('pt.intercessors.read', async (event, tx) => {
   return {
     subscription,
     notifyUnconfirmed,
-    commitments: commitments.map(c => ({
+    commitments: commitments.map(({ start_date, end_mode, end_date, ...c }) => ({
       ...c,
+      only_day: onlyDay({ start_mode: c.start_mode, start_date: toIsoDate(start_date as unknown as Date | string | null), end_mode, end_date: toIsoDate(end_date as unknown as Date | string | null), cadence: c.cadence }),
       starts_on: toIsoDate(c.starts_on as unknown as Date | string | null),
       ends_on: toIsoDate(c.ends_on as unknown as Date | string | null),
       advanced_on: toIsoDate(c.advanced_on as unknown as Date | string | null),

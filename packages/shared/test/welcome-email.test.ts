@@ -37,6 +37,11 @@ describe('prayerTimeLines', () => {
     expect(prayerTimeLines([{ kind: 'recurring', frequency: 'monthly', days_of_week: [1], day_of_month: null, time: '08:00', timezone: 'UTC', duration_min: null, dates: [] }], 'pt')[0]).toMatch(/^Primeira segunda-feira do mês às /)
   })
 
+  it('shows a daily time in a one-day campaign with its date', () => {
+    const lines = prayerTimeLines([{ kind: 'recurring', frequency: 'daily', days_of_week: [], time: '07:00:00', timezone: 'America/New_York', duration_min: 15, dates: [] }], 'en', '2027-01-01')
+    expect(lines).toEqual(['Jan 1, 2027, 7:00 AM (America/New_York) · 15 minutes'])
+  })
+
   it('lists chosen dates in order, capped with a count of the rest', () => {
     const dates = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2027, 1, 12 - i, 6)))
     const lines = prayerTimeLines([{ kind: 'dates', frequency: null, days_of_week: [], time: '06:00', timezone: 'UTC', duration_min: 60, dates }], 'en')

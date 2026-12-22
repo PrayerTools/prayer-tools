@@ -216,6 +216,8 @@
     "picked_times": "Times you picked on the calendar",
     "consent_title": "Stay in touch (optional)",
     "reminders_note": "Your prayer reminders are sent whether or not you tick these boxes.",
+    "one_day_intro": "One day of prayer: {date}. You will get an email reminder before you pray.",
+    "pick_one_or_more": "Pick one or more times.",
     "starts_on": "This campaign starts on {date}. Your reminders begin then.",
     "apple": "Sign up with Apple",
     "google": "Sign up with Google",

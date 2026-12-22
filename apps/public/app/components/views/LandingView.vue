@@ -4,7 +4,7 @@ import { daysBetween } from '@prayertools/shared/dates'
 import { entryUnit } from '~/utils/commitment'
 
 const props = defineProps<{ page: Extract<PageView, { kind: 'landing' }> }>()
-const { site, link, campaignLink, st, num, date, dateRange, aboutTitle } = useSite()
+const { site, link, campaignLink, st, num, date, fullDate, dateRange, aboutTitle } = useSite()
 const { t } = useI18n()
 const campaign = computed(() => site.value.campaign)
 
@@ -50,7 +50,7 @@ const blocks = computed(() => {
 useHead({ title: () => campaign.value?.side ? `${campaign.value.name} · ${site.value.name}` : site.value.name })
 
 const signupIntro = computed(() => campaign.value?.state === 'upcoming' && campaign.value.startDate
-  ? t('signup.starts_on', { date: date(campaign.value.startDate) })
+  ? campaign.value.onlyDay ? t('signup.one_day_intro', { date: fullDate(campaign.value.onlyDay) }) : t('signup.starts_on', { date: date(campaign.value.startDate) })
   : st('landing.signup.intro'))
 
 // Where a campaign with a start date stands: how soon it starts, or while it

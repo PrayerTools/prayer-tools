@@ -213,6 +213,8 @@
     "picked_times": "Horarios que elegiste en el calendario",
     "consent_title": "Mantengámonos en contacto (opcional)",
     "reminders_note": "Tus recordatorios de oración se envían aunque no marques estas casillas.",
+    "one_day_intro": "Un día de oración: {date}. Recibirás un recordatorio por correo antes de orar.",
+    "pick_one_or_more": "Elige uno o más horarios.",
     "starts_on": "Esta campaña comienza el {date}. Tus recordatorios empezarán ese día.",
     "apple": "Inscribirse con Apple",
     "google": "Registrarse con Google",

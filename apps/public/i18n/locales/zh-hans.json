@@ -216,6 +216,8 @@
     "picked_times": "您在日历上选择的时间",
     "consent_title": "保持联系（选填）",
     "reminders_note": "无论是否勾选这些选项，您都会收到祷告提醒。",
+    "one_day_intro": "一日祷告：{date}。祷告前您会收到电子邮件提醒。",
+    "pick_one_or_more": "选择一个或多个时间。",
     "starts_on": "本活动将于 {date} 开始，您的提醒也将从那天开始。",
     "apple": "用 Apple 报名",
     "google": "用 Google 报名",
