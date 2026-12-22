@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { FeedbackView } from '~~/shared/view'
+import { RAMADAN_NEXT_YEAR } from '~~/shared/ramadan'
 import heroPhotos from '../../utils/hero-photos.json'
-defineProps<{ adminUrl: string, feedback: FeedbackView | null, account: string | null }>()
+defineProps<{ adminUrl: string, ramadan: boolean, feedback: FeedbackView | null, account: string | null }>()
 const { t } = useI18n()
 const themeStyle = usePlatformTheme()
 useHead({ title: () => `Prayer.Tools · ${t('home.title')}` })
@@ -22,8 +23,7 @@ onMounted(() => {
 <template>
   <div class="home-page min-h-dvh flex flex-col bg-[#fffaf5] text-[#202833] dark:text-slate-100" :style="themeStyle">
     <PlatformHeader>
-      <a href="/my" class="rounded-lg px-3 py-2 text-sm font-medium text-white/80 no-underline transition-colors hover:bg-white/10 hover:text-white">{{ t('home.my') }}</a>
-      <UButton :to="adminUrl" external variant="ghost" color="neutral" class="rounded-full border border-white/30 px-5 py-2 text-sm font-medium text-white no-underline transition-colors hover:no-underline hover:bg-white/10" icon="i-lucide-log-in" :label="t('home.sign_in')" />
+      <PlatformNav :admin-url="adminUrl" />
     </PlatformHeader>
     <main id="main" class="flex-1">
       <section class="hero-shell text-white" aria-labelledby="home-title">
@@ -37,6 +37,9 @@ onMounted(() => {
         <div class="flex flex-wrap items-center gap-4 pt-2">
           <UButton :to="`${adminUrl}/orgs/new`" external size="xl" class="hero-cta rounded-full px-6 py-4 font-semibold" :label="t('home.start')" />
           <UButton to="/my" external size="xl" color="neutral" variant="outline" icon="i-lucide-heart-handshake" class="hero-my-prayer rounded-full px-6 py-4 font-semibold" :label="t('home.my')" />
+          <div v-if="ramadan" class="w-full">
+            <UButton to="/ramadan" external size="xl" color="neutral" variant="outline" icon="i-lucide-moon-star" class="hero-my-prayer rounded-full px-6 py-4 font-semibold" :label="t('home.ramadan', { year: RAMADAN_NEXT_YEAR })" />
+          </div>
         </div>
         </div>
         </div>
@@ -61,8 +64,11 @@ onMounted(() => {
     <footer class="mx-6 border-t border-[#e8ded5] py-8 text-center text-sm text-stone-500 space-y-4">
       <nav aria-label="Footer" class="flex flex-wrap justify-center gap-x-6 gap-y-3 text-stone-700">
         <a href="/" class="hover:underline underline-offset-4">Home</a>
+        <a href="/ramadan" class="hover:underline underline-offset-4">{{ t('home.ramadan', { year: RAMADAN_NEXT_YEAR }) }}</a>
+        <a href="/about" class="hover:underline underline-offset-4">{{ t('nav.about') }}</a>
+        <a href="/give" class="hover:underline underline-offset-4">{{ t('home.give') }}</a>
         <a href="/my" class="hover:underline underline-offset-4">{{ t('home.my') }}</a>
-        <a :href="adminUrl" class="hover:underline underline-offset-4">{{ t('home.sign_in') }}</a>
+        <a :href="adminUrl" class="hover:underline underline-offset-4">{{ t('home.manage') }}</a>
         <a href="/privacy" class="hover:underline underline-offset-4">{{ t('footer.privacy') }}</a>
         <a href="/terms" class="hover:underline underline-offset-4">{{ t('footer.terms') }}</a>
       </nav>

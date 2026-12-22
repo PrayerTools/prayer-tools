@@ -521,11 +521,13 @@
     "manage_campaign": "Gestisci questa campagna"
   },
   "home": {
-    "title": "Discepolato attraverso la preghiera",
+    "title": "Preghiera strategica per moltiplicare discepoli ubbidienti",
+    "give": "Dona",
+    "ramadan": "Ramadan {year}",
     "intro": "Campagne di preghiera per i luoghi e i popoli che ti stanno a cuore. Raduna la tua comunità attorno a uno scopo comune, guidala con contenuti di preghiera quotidiani e aiutala a costruire un ritmo regolare di preghiera.",
     "start": "Avvia una campagna di preghiera",
     "my": "I miei orari di preghiera",
-    "sign_in": "Accedi",
+    "manage": "Gestisci le campagne",
     "features": "Aiuta le persone a iniziare a pregare e a continuare a crescere",
     "coverage_title": "Suscita la preghiera",
     "coverage_body": "Crea una campagna per un popolo, un luogo o una causa. Invita le persone a scegliere orari in cui pregare e lavorate insieme per coprire ogni ora del giorno e della notte.",

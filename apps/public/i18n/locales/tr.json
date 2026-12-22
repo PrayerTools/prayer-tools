@@ -521,11 +521,13 @@
     "manage_campaign": "Bu kampanyayı yönet"
   },
   "home": {
-    "title": "Dua Yoluyla Öğrencilik",
+    "title": "İtaatkâr Öğrencilerin Çoğalması İçin Stratejik Dua",
+    "give": "Bağış yapın",
+    "ramadan": "Ramazan {year}",
     "intro": "Önem verdiğiniz yerler ve halklar için dua kampanyaları. Topluluğunuzu ortak bir amaç etrafında toplayın, onlara günlük dua içerikleriyle yol gösterin ve düzenli bir dua alışkanlığı edinmelerine yardım edin.",
     "start": "Bir dua kampanyası başlatın",
     "my": "Dua zamanlarım",
-    "sign_in": "Giriş yap",
+    "manage": "Kampanyaları yönet",
     "features": "İnsanların dua etmeye başlamasına ve büyümeye devam etmesine yardım edin",
     "coverage_title": "Duayı harekete geçirin",
     "coverage_body": "Bir halk, bir yer veya bir amaç için kampanya oluşturun. İnsanları dua zamanları seçmeye davet edin ve gece gündüz her saati birlikte duayla karşılayın.",

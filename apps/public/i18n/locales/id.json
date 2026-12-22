@@ -521,11 +521,13 @@
     "manage_campaign": "Kelola kampanye ini"
   },
   "home": {
-    "title": "Pemuridan Melalui Doa",
+    "title": "Doa Strategis untuk Melipatgandakan Murid yang Taat",
+    "give": "Beri dukungan",
+    "ramadan": "Ramadan {year}",
     "intro": "Kampanye doa bagi tempat-tempat dan suku-suku bangsa yang Anda pedulikan. Himpunlah komunitas Anda dalam satu tujuan bersama, bimbing mereka dengan bahan doa harian, dan tolong mereka membangun kebiasaan doa yang teratur.",
     "start": "Mulai kampanye doa",
     "my": "Waktu doa saya",
-    "sign_in": "Masuk",
+    "manage": "Kelola kampanye",
     "features": "Tolong orang mulai berdoa dan terus bertumbuh",
     "coverage_title": "Gerakkan doa",
     "coverage_body": "Buat kampanye untuk suatu suku bangsa, tempat, atau tujuan. Ajak orang memilih waktu untuk berdoa, dan bekerja sama untuk mengisi setiap jam, siang dan malam.",

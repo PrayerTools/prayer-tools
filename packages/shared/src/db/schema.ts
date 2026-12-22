@@ -4,6 +4,7 @@
 // themselves and merges only `PtTables` into its schema.
 import type { ColumnType, Generated } from 'kysely'
 import type { SitePlaceWording } from '../place'
+import type { RamadanListing } from '../ramadan'
 
 type Timestamp = ColumnType<Date, Date | string | undefined, Date | string>
 type NullableTimestamp = ColumnType<Date | null, Date | string | null | undefined, Date | string | null>
@@ -171,6 +172,8 @@ export interface PtDirectoryEntryTable {
   people_count: Generated<number>
   campaign_name: string | null
   campaign_starts_on: NullableDateOnly
+  // The site's campaign for the Ramadan being listed.
+  ramadan: ColumnType<RamadanListing | null, RamadanListing | string | null | undefined, RamadanListing | string | null>
   requested_at: NullableTimestamp
   reviewed_by: string | null
   reviewed_at: NullableTimestamp

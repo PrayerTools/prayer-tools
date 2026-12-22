@@ -521,11 +521,13 @@
     "manage_campaign": "Deze campagne beheren"
   },
   "home": {
-    "title": "Discipelschap door gebed",
+    "title": "Strategisch gebed voor de vermenigvuldiging van gehoorzame discipelen",
+    "give": "Geven",
+    "ramadan": "Ramadan {year}",
     "intro": "Gebedscampagnes voor de plaatsen en volken die u na aan het hart liggen. Breng uw gemeenschap samen rond een gedeeld doel, leid hen met dagelijkse gebedsinhoud en help hen een vast ritme van gebed op te bouwen.",
     "start": "Start een gebedscampagne",
     "my": "Mijn gebedstijden",
-    "sign_in": "Inloggen",
+    "manage": "Campagnes beheren",
     "features": "Help mensen om te beginnen met bidden en te blijven groeien",
     "coverage_title": "Zet gebed in beweging",
     "coverage_body": "Zet een campagne op voor een volk, een plaats of een doel. Nodig mensen uit om tijden te kiezen om te bidden, en werk samen om elk uur van de dag en de nacht te dekken.",

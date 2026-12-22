@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import ThemeToggle from './ThemeToggle.vue'
+// These pages follow the device's light or dark setting; a choice saved in the browser is cleared.
+const mode = useColorMode()
+onMounted(() => (mode.preference = 'system'))
 </script>
 
 <template>
@@ -9,7 +11,6 @@ import ThemeToggle from './ThemeToggle.vue'
         <img src="/prayer-tools-logo.png" alt="" width="120" height="38" class="absolute inset-0 h-full w-full [clip-path:inset(0_69%_0_0)]" />
         <img src="/prayer-tools-logo.png" alt="" width="120" height="38" class="absolute inset-0 h-full w-full [clip-path:inset(0_0_0_31%)] brightness-0 invert" />
       </a>
-      <ThemeToggle />
       <slot />
     </div>
   </header>

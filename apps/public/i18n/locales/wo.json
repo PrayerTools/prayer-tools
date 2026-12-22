@@ -521,11 +521,13 @@
     "manage_campaign": "Saytu kampaañ bii"
   },
   "home": {
-    "title": "Def ay taalibe ci ñaan",
+    "title": "Ñaan gu am pexe ngir yokk taalibe yuy déggal",
+    "give": "Joxe",
+    "ramadan": "Koor {year}",
     "intro": "Kampaañu ñaan ngir bérab yi ak xeet yi nga fonk. Dajaleel sa mbooloo ci benn jubluwaay, gindi leen ak ñaan bés bu nekk, te dimbali leen ñu am aada ñaan bu sax.",
     "start": "Tàmbali ab kampaañu ñaan",
     "my": "Samay waxtu ñaan",
-    "sign_in": "Dugg",
+    "manage": "Saytu kampaañ yi",
     "features": "Dimbali nit ñi ñu tàmbali ñaan te wéy di yokku",
     "coverage_title": "Taal ñaan",
     "coverage_body": "Sosal ab kampaañ ngir ab xeet, ab bérab walla ab mbir. Woo nit ñi ñu tànn waxtu yu ñuy ñaan, te liggéeyandoo ngir feesal waxtu yépp ci bëccëg ak guddi.",

@@ -521,11 +521,13 @@
     "manage_campaign": "Manage this campaign"
   },
   "home": {
-    "title": "Discipleship Through Prayer",
+    "title": "Strategic Prayer for Multiplying Obedient Disciples",
+    "give": "Give",
+    "ramadan": "Ramadan {year}",
     "intro": "Prayer campaigns for the places and peoples you care about. Gather your community around a shared purpose, guide them with daily prayer content, and help them build a regular rhythm of prayer.",
     "start": "Start a prayer campaign",
     "my": "My prayer times",
-    "sign_in": "Sign in",
+    "manage": "Manage campaigns",
     "features": "Help people begin praying and keep growing",
     "coverage_title": "Catalyze prayer",
     "coverage_body": "Set up a campaign for a people, place or cause. Invite people to choose times to pray, and work together to cover every hour of the day and night.",

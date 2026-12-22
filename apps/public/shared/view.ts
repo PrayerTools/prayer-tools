@@ -309,20 +309,30 @@ export interface SiteResponse {
   canonical?: string
 }
 
-// One Ramadan's results; a campaign whose site is gone has no `url`.
+// `url` is null for a campaign whose site is gone; `countries` are ISO 3166-1 alpha-2 codes.
+export interface RamadanCampaignView {
+  name: string
+  url: string | null
+  flags: string
+  countries: string[]
+  coverage: number | null
+  time: string
+}
+
+// One finished Ramadan's results.
 export interface RamadanYearView {
   year: number
   intro: string[]
   video: string | null
   stats: string[][]
-  campaigns: { name: string, url: string | null, flags: string, coverage: number, time: string }[]
+  campaigns: RamadanCampaignView[]
 }
 
 export interface PlatformResponse {
   host: 'platform'
   lang: string
   donateUrl: string
-  page: { kind: 'my', my: MyView, notice: string | null, noticeProvider: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, feedback: FeedbackView | null } | { kind: 'home', adminUrl: string, feedback: FeedbackView | null, account: string | null } | { kind: 'legal', doc: 'privacy' | 'terms' } | { kind: 'give', adminUrl: string, turnstileSiteKey: string | null } | { kind: 'ramadan', ramadan: RamadanYearView, years: number[], nextStart: string | null, adminUrl: string } | { kind: 'confirm_identity', code: string, provider: string | null } | { kind: 'series_stop', token: string, valid: boolean } | { kind: 'not_found' }
+  page: { kind: 'my', my: MyView, notice: string | null, noticeProvider: string | null, continueTo: string | null, confirmSite: MyConfirmSiteView | null, signIn: SignInProvidersView, feedback: FeedbackView | null } | { kind: 'home', adminUrl: string, ramadan: boolean, feedback: FeedbackView | null, account: string | null } | { kind: 'legal', doc: 'privacy' | 'terms' } | { kind: 'give', adminUrl: string, turnstileSiteKey: string | null } | { kind: 'about' | 'insight', adminUrl: string } | { kind: 'ramadan', ramadan: RamadanYearView, years: number[], adminUrl: string } | { kind: 'ramadan_next', dates: { start: string, end: string }, campaigns: RamadanCampaignView[], years: number[], adminUrl: string } | { kind: 'ramadan_champions', dates: { start: string, end: string }, last: RamadanYearView, adminUrl: string } | { kind: 'confirm_identity', code: string, provider: string | null } | { kind: 'series_stop', token: string, valid: boolean } | { kind: 'not_found' }
   status: number
   cache: 'private'
   title: string

@@ -5,11 +5,12 @@ import { forEachOrg, type Tx } from '@prayertools/shared/db/scope'
 import { jsonb } from '@prayertools/shared/db/json'
 import { buildGrid, coverageWindow } from '@prayertools/shared/coverage'
 import { campaignStatus, pickCurrentCampaign, slotMinutes } from '@prayertools/shared/setup'
-import { siteSettings } from '@prayertools/shared/site'
+import { siteSettings, siteUrlFor } from '@prayertools/shared/site'
 import { activeRules, peopleCount } from '@prayertools/shared/stats'
 import { daysBetween } from '@prayertools/shared/dates'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
 import { directoryCampaignFields } from '@prayertools/shared/directory'
+import { listedRamadanStart, ramadanListing, ramadanWindow } from '@prayertools/shared/ramadan'
 import type { WorkerContext } from '../context'
 import type { Logger } from '../log'
 import { DAY } from '../util'
@@ -21,6 +22,8 @@ const RECENT_MS = 26 * 60 * 60 * 1000
 
 export async function sitesWithRecentActivity(ctx: WorkerContext, now: Date): Promise<string[]> {
   const since = new Date(now.getTime() - RECENT_MS)
+  const ramadanStart = listedRamadanStart(now.toISOString().slice(0, 10))
+  const ramadan = ramadanStart ? ramadanWindow(ramadanStart) : { from: null, to: null }
   const res = await sql<{ org_id: string }>`
     SELECT org_id::text AS org_id FROM pt_prayer_session WHERE started_at > ${new Date(since.getTime() - DAY)}::timestamptz AND last_ping_at > ${since}::timestamptz
     UNION SELECT org_id::text FROM pt_subscription WHERE updated_at > ${since}::timestamptz
@@ -30,22 +33,28 @@ export async function sitesWithRecentActivity(ctx: WorkerContext, now: Date): Pr
     UNION SELECT k.org_id::text FROM pt_campaign k
       WHERE k.goal = 'coverage' AND k.start_mode = 'date' AND k.end_mode = 'date' AND k.end_date - k.start_date > ${LONG_COVERAGE_DAYS}
         AND k.ended_at IS NULL AND NOT EXISTS (SELECT 1 FROM pt_coverage_cache cc WHERE cc.campaign_id = k.id)
+    UNION SELECT e.org_id::text FROM pt_directory_entry e JOIN pt_campaign k ON k.org_id = e.org_id
+      WHERE e.status IN ('listed', 'requested') AND k.template_key = 'ramadan' AND k.start_date BETWEEN ${ramadan.from}::date AND ${ramadan.to}::date
   `.execute(ctx.admin)
   return res.rows.map(r => r.org_id)
 }
 
 async function refreshDirectory(tx: Tx, orgId: string, now: Date): Promise<boolean> {
-  const entry = await tx.selectFrom('pt_directory_entry').select(['status', 'name']).where('org_id', '=', orgId).where('status', 'in', ['listed', 'requested']).executeTakeFirst()
+  const entry = await tx.selectFrom('pt_directory_entry').select(['status', 'name', 'slug']).where('org_id', '=', orgId).where('status', 'in', ['listed', 'requested']).executeTakeFirst()
   if (!entry) return false
-  const current = pickCurrentCampaign(await loadCampaigns(tx), now)
+  const campaigns = await loadCampaigns(tx)
+  const current = pickCurrentCampaign(campaigns, now)
   const people = current ? await peopleCount(tx, current.campaign, now) : 0
-  const site = await tx.selectFrom('pt_site').select('default_language').executeTakeFirst()
+  const site = await tx.selectFrom('pt_site').select(['default_language', 'settings']).executeTakeFirst()
+  const minutes = siteSettings(site?.settings as Record<string, unknown> | undefined).default_duration_min
+  const ramadan = await ramadanListing(tx, campaigns, await siteUrlFor(tx, orgId, entry.slug), minutes, now)
   await tx
     .updateTable('pt_directory_entry')
     .set({
       people_count: people,
       campaign_name: current?.campaign.name ?? null,
       campaign_starts_on: current?.campaign.start_date ?? null,
+      ramadan: ramadan ? jsonb(ramadan) : null,
       ...directoryCampaignFields(current?.campaign, site?.default_language ?? 'en', entry.name),
       updated_at: now
     })

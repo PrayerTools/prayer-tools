@@ -285,6 +285,41 @@ describe('stats refresh', () => {
     expect(cache.slots.filter(n => n > 0).length).toBeGreaterThan(0)
   })
 
+  it('puts a site\'s campaign for the coming Ramadan on its directory entry, beside its main campaign', async () => {
+    const { orgId, slug } = await createSite(env)
+    const main = await createCampaign(env, orgId, { name: 'All year', startDate: '2026-06-01', endDate: '2027-06-01' })
+    const ramadan = await createCampaign(env, orgId, { name: 'Ramadan 2027', goal: 'coverage', startDate: '2027-02-08', endDate: '2027-03-09' })
+    await env.admin.updateTable('pt_campaign').set({ kind: 'side', template_key: 'ramadan', place_country: 'NE' }).where('id', '=', ramadan).execute()
+    const s = await createSubscriber(env, orgId, ramadan)
+    await addCommitment(env, orgId, s.subscriptionId, ramadan, { startsOn: '2027-02-08', endsOn: '2027-03-09', time: '09:00', durationMin: 30 })
+    await env.admin.insertInto('pt_directory_entry').values({ org_id: orgId, slug, name: 'Test', status: 'requested', updated_at: new Date() }).execute()
+    const ctx = testCtx(env)
+    const entry = async (now: string) => {
+      ctx.setNow(new Date(now))
+      await refreshStats(ctx, ctx.log)
+      return await env.admin.selectFrom('pt_directory_entry').selectAll().where('org_id', '=', orgId).executeTakeFirstOrThrow()
+    }
+    const before = await entry('2027-01-10T12:00:00Z')
+    expect(before.campaign_name).toBe('All year')
+    expect(before.ramadan).toMatchObject({ year: 2027, name: 'Ramadan 2027', country: 'NE', people: 1, minutes: 900 })
+    expect(before.ramadan?.url).toMatch(new RegExp(`^https?://${slug}\\..+/.+`))
+    expect((await entry('2027-04-10T12:00:00Z')).ramadan).toMatchObject({ year: 2027, minutes: 900 })
+    await env.admin.deleteFrom('pt_campaign').where('id', '=', main).execute()
+  })
+
+  it('leaves a campaign that is not from the Ramadan template off the Ramadan listing', async () => {
+    const { orgId, slug } = await createSite(env)
+    await createCampaign(env, orgId, { name: 'Church plant', startDate: '2027-02-08', endDate: '2027-03-09' })
+    await env.admin.insertInto('pt_directory_entry').values({ org_id: orgId, slug, name: 'Test', status: 'listed', updated_at: new Date() }).execute()
+    const ctx = testCtx(env)
+    ctx.setNow(new Date('2027-01-10T12:00:00Z'))
+    await env.admin.updateTable('pt_campaign').set({ updated_at: new Date('2027-01-10T11:00:00Z') }).where('org_id', '=', orgId).execute()
+    await refreshStats(ctx, ctx.log)
+    const entry = await env.admin.selectFrom('pt_directory_entry').selectAll().where('org_id', '=', orgId).executeTakeFirstOrThrow()
+    expect(entry.campaign_name).toBe('Church plant')
+    expect(entry.ramadan).toBeNull()
+  })
+
   it('works out the coming year of a 24/7 campaign that runs for many, for the cache and the goal alike', async () => {
     const { orgId } = await createSite(env)
     const ctx = testCtx(env)

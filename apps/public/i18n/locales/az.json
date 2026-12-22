@@ -521,11 +521,13 @@
     "manage_campaign": "Bu kampaniyanı idarə edin"
   },
   "home": {
-    "title": "Dua vasitəsilə şagirdlik",
+    "title": "İtaətkar şagirdlərin çoxalması üçün strateji dua",
+    "give": "İanə et",
+    "ramadan": "Ramazan {year}",
     "intro": "Qayğısına qaldığınız yerlər və xalqlar üçün dua kampaniyaları. İcmanızı ümumi məqsəd ətrafında toplayın, gündəlik dua mövzuları ilə onlara yol göstərin və müntəzəm dua ritmi qurmağa kömək edin.",
     "start": "Dua kampaniyası başladın",
     "my": "Dua vaxtlarım",
-    "sign_in": "Daxil olun",
+    "manage": "Kampaniyaları idarə et",
     "features": "İnsanlara dua etməyə başlamağa və böyüməyə kömək edin",
     "coverage_title": "Duaya təkan verin",
     "coverage_body": "Bir xalq, yer və ya məqsəd üçün kampaniya qurun. İnsanları dua vaxtı seçməyə dəvət edin və gecə-gündüzün hər saatını birlikdə əhatə edin.",

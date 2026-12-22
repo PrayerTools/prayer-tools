@@ -521,11 +521,13 @@
     "manage_campaign": "Diese Kampagne verwalten"
   },
   "home": {
-    "title": "Jüngerschaft durch Gebet",
+    "title": "Strategisches Gebet für die Multiplikation gehorsamer Jünger",
+    "give": "Spenden",
+    "ramadan": "Ramadan {year}",
     "intro": "Gebetskampagnen für die Orte und Völker, die dir am Herzen liegen. Sammle deine Gemeinschaft um ein gemeinsames Anliegen, leite sie mit täglichen Gebetsimpulsen an und hilf ihnen, einen regelmäßigen Gebetsrhythmus zu finden.",
     "start": "Starte eine Gebetskampagne",
     "my": "Meine Gebetszeiten",
-    "sign_in": "Einloggen",
+    "manage": "Kampagnen verwalten",
     "features": "Hilf Menschen, mit dem Beten anzufangen und darin zu wachsen",
     "coverage_title": "Gebet entfachen",
     "coverage_body": "Starte eine Kampagne für ein Volk, einen Ort oder ein Anliegen. Lade Menschen ein, Gebetszeiten zu wählen, und deckt gemeinsam jede Stunde bei Tag und Nacht ab.",

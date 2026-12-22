@@ -57,7 +57,9 @@ const optionClass = 'flex min-h-12 cursor-pointer items-center justify-center ro
 
 <template>
   <div class="platform-page min-h-dvh flex flex-col bg-[#fffaf5] text-[#202833] dark:text-slate-100" :style="themeStyle">
-    <PlatformHeader />
+    <PlatformHeader>
+      <PlatformNav :admin-url="adminUrl" />
+    </PlatformHeader>
     <main id="main" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
       <div class="space-y-4">
         <div class="h-1 w-12 rounded-full bg-[#f58220]" aria-hidden="true" />

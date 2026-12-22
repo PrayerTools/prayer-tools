@@ -521,11 +521,13 @@
     "manage_campaign": "Administrați această campanie"
   },
   "home": {
-    "title": "Ucenicie prin rugăciune",
+    "title": "Rugăciune strategică pentru înmulțirea ucenicilor ascultători",
+    "give": "Donați",
+    "ramadan": "Ramadan {year}",
     "intro": "Campanii de rugăciune pentru locurile și popoarele la care țineți. Adunați-vă comunitatea în jurul unui scop comun, călăuziți-o cu conținut zilnic de rugăciune și ajutați-o să-și formeze un ritm regulat de rugăciune.",
     "start": "Începeți o campanie de rugăciune",
     "my": "Orele mele de rugăciune",
-    "sign_in": "Autentificare",
+    "manage": "Gestionați campaniile",
     "features": "Ajutați oamenii să înceapă să se roage și să crească mereu",
     "coverage_title": "Mobilizați rugăciunea",
     "coverage_body": "Creați o campanie pentru un popor, un loc sau o cauză. Invitați oamenii să aleagă ore de rugăciune și lucrați împreună pentru a acoperi fiecare oră din zi și din noapte.",

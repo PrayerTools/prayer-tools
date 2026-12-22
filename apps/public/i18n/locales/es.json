@@ -518,11 +518,13 @@
     "manage_campaign": "Administrar esta campaña"
   },
   "home": {
-    "title": "Discipulado a través de la oración",
+    "title": "Oración estratégica para multiplicar discípulos obedientes",
+    "give": "Ofrendar",
+    "ramadan": "Ramadán {year}",
     "intro": "Campañas de oración por los lugares y pueblos que te importan. Reúne a tu comunidad en torno a un propósito común, guíala con contenido de oración diario y ayúdala a crear un ritmo regular de oración.",
     "start": "Crear una campaña de oración",
     "my": "Mis horarios de oración",
-    "sign_in": "Iniciar sesión",
+    "manage": "Gestionar campañas",
     "features": "Ayuda a las personas a empezar a orar y a seguir creciendo",
     "coverage_title": "Impulsa la oración",
     "coverage_body": "Crea una campaña por un pueblo, un lugar o una causa. Invita a las personas a elegir horarios para orar y trabajen juntos para cubrir cada hora del día y de la noche.",

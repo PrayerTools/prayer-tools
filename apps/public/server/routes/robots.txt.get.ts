@@ -3,6 +3,10 @@ import { setCache } from '../utils/request'
 
 export default defineEventHandler((event) => {
   setResponseHeader(event, 'content-type', 'text/plain; charset=utf-8')
+  if (event.context.hostKind === 'platform') {
+    setCache(event, 'public, max-age=3600')
+    return 'User-agent: *\nDisallow: /api/\nDisallow: /my/\n'
+  }
   const site = event.context.site as SiteContext | undefined
   if (!site || site.status === 'draft' || site.preview) {
     setCache(event, 'public, max-age=3600')

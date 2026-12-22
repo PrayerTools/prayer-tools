@@ -30,7 +30,7 @@ useEditorBridge(view)
 useHead(() => {
   const v = view.value!
   if (v.host !== 'site') {
-    const indexed = v.page.kind === 'ramadan' || v.page.kind === 'give'
+    const indexed = ['home', 'give', 'about', 'insight', 'ramadan', 'ramadan_next', 'ramadan_champions'].includes(v.page.kind)
     return { htmlAttrs: { lang: v.lang, dir: localeProperties.value.dir ?? 'ltr' }, meta: indexed ? [] : [{ name: 'robots', content: 'noindex' }] }
   }
   const s = v.site
@@ -57,9 +57,13 @@ useHead(() => {
   <div v-if="view">
     <template v-if="view.host === 'platform'">
       <LazyViewsMyView v-if="view.page.kind === 'my'" :my="view.page.my" :notice="view.page.notice" :notice-provider="view.page.noticeProvider" :continue-to="view.page.continueTo" :confirm-site="view.page.confirmSite" :sign-in="view.page.signIn" :lang="view.lang" :donate-url="view.donateUrl" :feedback="view.page.feedback" />
-      <LazyViewsHomeView v-else-if="view.page.kind === 'home'" :admin-url="view.page.adminUrl" :feedback="view.page.feedback" :account="view.page.account" />
+      <LazyViewsHomeView v-else-if="view.page.kind === 'home'" :admin-url="view.page.adminUrl" :ramadan="view.page.ramadan" :feedback="view.page.feedback" :account="view.page.account" />
       <LazyViewsLegalView v-else-if="view.page.kind === 'legal'" :doc="view.page.doc" :donate-url="view.donateUrl" />
-      <LazyViewsRamadanView v-else-if="view.page.kind === 'ramadan'" :ramadan="view.page.ramadan" :years="view.page.years" :next-start="view.page.nextStart" :admin-url="view.page.adminUrl" :donate-url="view.donateUrl" />
+      <LazyViewsRamadanView v-else-if="view.page.kind === 'ramadan'" :ramadan="view.page.ramadan" :years="view.page.years" :admin-url="view.page.adminUrl" :donate-url="view.donateUrl" />
+      <LazyViewsRamadanNextView v-else-if="view.page.kind === 'ramadan_next'" :dates="view.page.dates" :campaigns="view.page.campaigns" :years="view.page.years" :admin-url="view.page.adminUrl" :donate-url="view.donateUrl" />
+      <LazyViewsRamadanChampionsView v-else-if="view.page.kind === 'ramadan_champions'" :dates="view.page.dates" :last="view.page.last" :admin-url="view.page.adminUrl" :donate-url="view.donateUrl" />
+      <LazyViewsPrayerToolsAboutView v-else-if="view.page.kind === 'about'" :admin-url="view.page.adminUrl" :donate-url="view.donateUrl" />
+      <LazyViewsInsightView v-else-if="view.page.kind === 'insight'" :admin-url="view.page.adminUrl" :donate-url="view.donateUrl" />
       <LazyViewsGiveView v-else-if="view.page.kind === 'give'" :admin-url="view.page.adminUrl" :turnstile-site-key="view.page.turnstileSiteKey" :donate-url="view.donateUrl" />
       <LazyViewsConfirmIdentityView v-else-if="view.page.kind === 'confirm_identity'" :code="view.page.code" :provider="view.page.provider" :donate-url="view.donateUrl" />
       <LazyViewsChampionSeriesStopView v-else-if="view.page.kind === 'series_stop'" :token="view.page.token" :valid="view.page.valid" :donate-url="view.donateUrl" />
