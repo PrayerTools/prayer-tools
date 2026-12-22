@@ -4,6 +4,8 @@
 // Runs inside the site's org.
 import { sql } from 'kysely'
 import type { Tx } from './db/scope'
+import { ruleKey } from './subscriptions'
+import { toIsoDate } from './dates'
 
 // The account's other subscription on the site of subscription `subId`.
 // Matched on the site explicitly: callers on a connection that bypasses RLS
@@ -20,7 +22,8 @@ export async function accountSubscriptionId(tx: Tx, userId: string, subId: strin
 }
 
 // Moves everything of subscription `dropId` into `keepId` and deletes it:
-// prayer times, prayers and totals, check-ins, sent emails, series. The kept
+// prayer times (one the kept one already has in the same campaign becomes
+// one, see mergeSameCommitments; different ones are all kept), prayers and totals, check-ins, sent emails, series. The kept
 // one stays active if either was (with email off if it was unsubscribed),
 // takes the dropped one's contact when it has
 // none, and counts as synced to the app if either was. Its own email setting,
@@ -32,6 +35,7 @@ export async function mergeSubscriptionInto(tx: Tx, keepId: string, dropId: stri
   const drop = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', dropId).executeTakeFirst()
   if (!keep || !drop) return
   const now = new Date()
+  await mergeSameCommitments(tx, keepId, dropId, now)
   await tx.updateTable('pt_commitment').set({ subscription_id: keepId, updated_at: now }).where('subscription_id', '=', dropId).execute()
   await sql`
     INSERT INTO pt_person_total (campaign_id, subscription_id, prayers, seconds, last_prayed_at)
@@ -65,4 +69,37 @@ export async function mergeSubscriptionInto(tx: Tx, keepId: string, dropId: stri
     ...(drop.status === 'active' && keep.status === 'unsubscribed' ? { email: false } : {}),
     updated_at: now
   }).where('id', '=', keepId).execute()
+}
+
+// A current prayer time of `dropId` that `keepId` also has in the same
+// campaign (same rule, time and timezone) folds into the kept one, which
+// takes the further progress, the earlier start, the later end, and stays
+// paused only if both were. Its sent reminders move too, so today's isn't
+// sent twice.
+async function mergeSameCommitments(tx: Tx, keepId: string, dropId: string, now: Date): Promise<void> {
+  const current = (subId: string) => tx.selectFrom('pt_commitment').selectAll().where('subscription_id', '=', subId).where('left_at', 'is', null).execute()
+  const kept = new Map<string, Awaited<ReturnType<typeof current>>[number]>()
+  for (const c of await current(keepId)) kept.set(`${c.campaign_id} ${ruleKey(c)}`, c)
+  for (const d of await current(dropId)) {
+    const k = kept.get(`${d.campaign_id} ${ruleKey(d)}`)
+    if (!k) continue
+    const ahead = d.entries_done > k.entries_done ? d : k
+    const [dStart, kStart] = [toIsoDate(d.starts_on)!, toIsoDate(k.starts_on)!]
+    const [dEnd, kEnd] = [d.ends_on && toIsoDate(d.ends_on), k.ends_on && toIsoDate(k.ends_on)]
+    await sql`
+      INSERT INTO pt_reminder_sent (commitment_id, local_date, slot_key, sent_at)
+      SELECT ${k.id}::uuid, local_date, slot_key, sent_at FROM pt_reminder_sent WHERE commitment_id = ${d.id}
+      ON CONFLICT DO NOTHING
+    `.execute(tx)
+    await tx.deleteFrom('pt_commitment').where('id', '=', d.id).execute()
+    await tx.updateTable('pt_commitment').set({
+      entries_done: ahead.entries_done,
+      advanced_on: ahead.advanced_on,
+      finished_at: ahead.finished_at,
+      starts_on: dStart < kStart ? dStart : kStart,
+      ends_on: !dEnd || !kEnd ? null : (dEnd > kEnd ? dEnd : kEnd),
+      paused: k.paused && d.paused,
+      updated_at: now
+    }).where('id', '=', k.id).execute()
+  }
 }

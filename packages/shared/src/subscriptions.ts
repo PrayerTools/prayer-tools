@@ -107,7 +107,8 @@ export class CommitmentLimitError extends Error {
 
 type RuleFields = Pick<CommitmentRow, 'kind' | 'frequency' | 'day_of_month' | 'timezone' | 'duration_min'> & { time: string, days_of_week: readonly (number | string)[] | null, dates: readonly (Date | string)[] | null }
 
-function ruleKey(c: RuleFields): string {
+// Two prayer times with the same key are the same prayer time.
+export function ruleKey(c: RuleFields): string {
   return JSON.stringify([
     c.kind, c.frequency, (c.days_of_week ?? []).map(Number).sort(), c.day_of_month ?? null, String(c.time).slice(0, 5), c.timezone, c.duration_min ?? null,
     (c.dates ?? []).map(d => new Date(d).getTime()).sort()
