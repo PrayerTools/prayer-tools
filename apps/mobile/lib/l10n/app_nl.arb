@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "Bevestig eerst dat jij het bent: voer de 6-cijferige code in die we naar {email} hebben gestuurd.",
   "emailChanged": "Je e-mailadres is nu {email}.",
   "accountEmailInAdmin": "Het e-mailadres van dit account wijzig je in de beheerapp.",
+  "openMyPrayerOnWeb": "“Mijn gebed” openen op het web",
   "couldNotSend": "Kon niet worden verzonden. Probeer het later opnieuw.",
   "couldNotSendOffline": "Kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.",
   "couldNotLoadTimes": "De gebedstijden konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.",

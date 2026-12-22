@@ -188,4 +188,8 @@ abstract interface class AccountRepository {
   /// `POST /v1/me/account/email/confirm`: moves the account to the new
   /// address. Returns the account.
   Future<Map<String, dynamic>> confirmEmailChange(Map<String, dynamic> body);
+
+  /// `POST /v1/me/account/web-link`: a link that opens My prayer in the
+  /// browser signed in as this account. It works once, within two minutes.
+  Future<String> webLink();
 }

@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "请先确认是你本人：输入我们发送到 {email} 的 6 位验证码。",
   "emailChanged": "你的邮箱现在是 {email}。",
   "accountEmailInAdmin": "此账号的邮箱需在管理应用中更改。",
+  "openMyPrayerOnWeb": "在网页上打开“我的祷告”",
   "couldNotSend": "无法发送。请稍后再试。",
   "couldNotSendOffline": "无法发送。请检查网络连接后重试。",
   "couldNotLoadTimes": "无法加载祷告时间。请检查网络连接后重试。",

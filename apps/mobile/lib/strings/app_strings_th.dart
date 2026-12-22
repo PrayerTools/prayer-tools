@@ -1624,6 +1624,9 @@ class AppStringsTh extends AppStrings {
       'อีเมลของบัญชีนี้เปลี่ยนได้ในแอปผู้ดูแลระบบ';
 
   @override
+  String get openMyPrayerOnWeb => 'เปิด “การอธิษฐานของฉัน” บนเว็บ';
+
+  @override
   String get couldNotSend => 'ส่งไม่ได้ โปรดลองอีกครั้งในภายหลัง';
 
   @override

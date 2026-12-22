@@ -1647,6 +1647,9 @@ class AppStringsRu extends AppStrings {
       'Адрес этого аккаунта меняется в приложении администратора.';
 
   @override
+  String get openMyPrayerOnWeb => 'Открыть «Моя молитва» на сайте';
+
+  @override
   String get couldNotSend => 'Не удалось отправить. Попробуйте позже.';
 
   @override

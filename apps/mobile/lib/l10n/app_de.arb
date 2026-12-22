@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "Bestätige zuerst, dass du es bist: Gib den 6-stelligen Code ein, den wir an {email} gesendet haben.",
   "emailChanged": "Deine E-Mail-Adresse ist jetzt {email}.",
   "accountEmailInAdmin": "Die E-Mail-Adresse dieses Kontos wird in der Admin-App geändert.",
+  "openMyPrayerOnWeb": "„Mein Gebet“ im Web öffnen",
   "couldNotSend": "Konnte nicht gesendet werden. Bitte versuche es später erneut.",
   "couldNotSendOffline": "Konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
   "couldNotLoadTimes": "Die Gebetszeiten konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",

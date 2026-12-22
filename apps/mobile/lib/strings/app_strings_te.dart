@@ -1637,6 +1637,9 @@ class AppStringsTe extends AppStrings {
       'ఈ ఖాతా ఇమెయిల్‌ను అడ్మిన్ యాప్‌లో మార్చాలి.';
 
   @override
+  String get openMyPrayerOnWeb => 'వెబ్‌లో “నా ప్రార్థన” తెరవండి';
+
+  @override
   String get couldNotSend => 'పంపలేకపోయాము. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.';
 
   @override

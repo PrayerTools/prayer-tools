@@ -188,6 +188,10 @@ class IdentityArea implements CredentialSource {
     return _signedIn(json);
   }
 
+  /// A one-time link that opens My prayer in the browser, signed in as this
+  /// account.
+  Future<String> webLink() => _account.webLink();
+
   /// Keeps the account the server signed this phone in to.
   Future<SignedInAccount> _signedIn(Map<String, dynamic> json) async {
     final signedIn = SignedInAccount(

@@ -18,7 +18,7 @@ import { isHealthPath } from '../lib/health'
 import { siteAliasTarget } from '../utils/site-alias'
 import { editorAccess } from '../utils/editor'
 import { setFrameHeaders } from '../utils/framing'
-import { claimHandoff, confirmEmailChange, confirmSocialSignIn, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
+import { claimAppHandoff, claimHandoff, confirmEmailChange, confirmSocialSignIn, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
 import { finishSocialSignIn, startedIdentityLink, startSocialSignIn } from '../utils/social-sign-in'
 import { championSeriesStopPost, seriesStopPost } from '../utils/series-stop'
 
@@ -124,6 +124,11 @@ export default defineEventHandler(async (event) => {
     if (seriesStop && event.method === 'POST') {
       limit(event, 'unsubscribe', 30, 60_000)
       return await championSeriesStopPost(event, decodeURIComponent(seriesStop[1]!))
+    }
+    const claim = pathname.match(/^\/my\/claim\/([^/]+)$/)
+    if (claim && isGet) {
+      limit(event, 'claim', 30, 60_000)
+      return await claimAppHandoff(event, decodeURIComponent(claim[1]!))
     }
     if (pathname === '/my/continue' && isGet) return await continueToSite(event)
     if (pathname === '/my/admin' && isGet) return await continueToAdmin(event)

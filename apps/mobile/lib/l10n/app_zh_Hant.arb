@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "請先確認是你本人：輸入我們寄到 {email} 的 6 位數驗證碼。",
   "emailChanged": "你的電子郵件現在是 {email}。",
   "accountEmailInAdmin": "此帳號的電子郵件需在管理應用程式中變更。",
+  "openMyPrayerOnWeb": "在網頁上開啟「我的禱告」",
   "couldNotSend": "無法傳送。請稍後再試。",
   "couldNotSendOffline": "無法傳送。請檢查網路連線後重試。",
   "couldNotLoadTimes": "無法載入禱告時間。請檢查網路連線後重試。",

@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "Trước tiên, hãy xác nhận đó là bạn: nhập mã 6 chữ số chúng tôi đã gửi tới {email}.",
   "emailChanged": "Email của bạn bây giờ là {email}.",
   "accountEmailInAdmin": "Email của tài khoản này được thay đổi trong ứng dụng quản trị.",
+  "openMyPrayerOnWeb": "Mở “Cầu nguyện của tôi” trên web",
   "couldNotSend": "Không thể gửi. Vui lòng thử lại sau.",
   "couldNotSendOffline": "Không thể gửi. Hãy kiểm tra kết nối và thử lại.",
   "couldNotLoadTimes": "Không thể tải các giờ cầu nguyện. Hãy kiểm tra kết nối và thử lại.",

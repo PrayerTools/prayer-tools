@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "먼저 본인 확인이 필요합니다. {email}(으)로 보낸 6자리 코드를 입력하세요.",
   "emailChanged": "이메일이 {email}(으)로 변경되었습니다.",
   "accountEmailInAdmin": "이 계정의 이메일은 관리자 앱에서 변경합니다.",
+  "openMyPrayerOnWeb": "웹에서 ‘나의 기도’ 열기",
   "couldNotSend": "보낼 수 없습니다. 나중에 다시 시도해 주세요.",
   "couldNotSendOffline": "보낼 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",
   "couldNotLoadTimes": "기도 시간을 불러올 수 없습니다. 연결을 확인하고 다시 시도해 주세요.",

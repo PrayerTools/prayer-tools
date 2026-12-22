@@ -1636,6 +1636,9 @@ class AppStringsNl extends AppStrings {
       'Het e-mailadres van dit account wijzig je in de beheerapp.';
 
   @override
+  String get openMyPrayerOnWeb => '“Mijn gebed” openen op het web';
+
+  @override
   String get couldNotSend =>
       'Kon niet worden verzonden. Probeer het later opnieuw.';
 

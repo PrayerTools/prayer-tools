@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "Pertama, pastikan ini Anda: masukkan kode 6 digit yang kami kirim ke {email}.",
   "emailChanged": "Email Anda sekarang {email}.",
   "accountEmailInAdmin": "Email akun ini diubah di aplikasi admin.",
+  "openMyPrayerOnWeb": "Buka “Doa Saya” di web",
   "couldNotSend": "Tidak dapat dikirim. Silakan coba lagi nanti.",
   "couldNotSendOffline": "Tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.",
   "couldNotLoadTimes": "Waktu doa tidak dapat dimuat. Periksa koneksi Anda dan coba lagi.",

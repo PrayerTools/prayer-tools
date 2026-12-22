@@ -2725,6 +2725,12 @@ abstract class AppStrings {
   /// **'This account\'s email is changed in the admin app.'**
   String get accountEmailInAdmin;
 
+  /// Row in the Account page's list with Download my data, shown when signed in. Opens the website's My prayer page (named "My prayer" on the site, so use the site's translation of that name) in the browser, already signed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Open My prayer on the web'**
+  String get openMyPrayerOnWeb;
+
   /// No description provided for @couldNotSend.
   ///
   /// In en, this message translates to:

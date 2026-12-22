@@ -1636,6 +1636,9 @@ class AppStringsTr extends AppStrings {
       'Bu hesabın e-postası yönetici uygulamasında değiştirilir.';
 
   @override
+  String get openMyPrayerOnWeb => '“Dualarım” sayfasını web’de aç';
+
+  @override
   String get couldNotSend => 'Gönderilemedi. Lütfen daha sonra tekrar deneyin.';
 
   @override

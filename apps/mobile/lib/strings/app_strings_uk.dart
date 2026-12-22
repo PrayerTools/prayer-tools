@@ -1649,6 +1649,9 @@ class AppStringsUk extends AppStrings {
       'Адресу цього облікового запису змінюють у застосунку адміністратора.';
 
   @override
+  String get openMyPrayerOnWeb => 'Відкрити «Моя молитва» на сайті';
+
+  @override
   String get couldNotSend => 'Не вдалося надіслати. Спробуйте пізніше.';
 
   @override

@@ -1596,6 +1596,9 @@ class AppStringsKo extends AppStrings {
   String get accountEmailInAdmin => '이 계정의 이메일은 관리자 앱에서 변경합니다.';
 
   @override
+  String get openMyPrayerOnWeb => '웹에서 ‘나의 기도’ 열기';
+
+  @override
   String get couldNotSend => '보낼 수 없습니다. 나중에 다시 시도해 주세요.';
 
   @override

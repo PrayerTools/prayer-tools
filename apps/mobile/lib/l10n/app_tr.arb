@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "Önce siz olduğunuzu doğrulayın: {email} adresine gönderdiğimiz 6 haneli kodu girin.",
   "emailChanged": "E-posta adresiniz artık {email}.",
   "accountEmailInAdmin": "Bu hesabın e-postası yönetici uygulamasında değiştirilir.",
+  "openMyPrayerOnWeb": "“Dualarım” sayfasını web’de aç",
   "couldNotSend": "Gönderilemedi. Lütfen daha sonra tekrar deneyin.",
   "couldNotSendOffline": "Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
   "couldNotLoadTimes": "Dua saatleri yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",

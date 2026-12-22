@@ -1646,6 +1646,9 @@ class AppStringsTa extends AppStrings {
       'இந்தக் கணக்கின் மின்னஞ்சல் நிர்வாகச் செயலியில் மாற்றப்படுகிறது.';
 
   @override
+  String get openMyPrayerOnWeb => 'இணையத்தில் “என் ஜெபம்” திறக்கவும்';
+
+  @override
   String get couldNotSend =>
       'அனுப்ப முடியவில்லை. பிறகு மீண்டும் முயற்சிக்கவும்.';
 

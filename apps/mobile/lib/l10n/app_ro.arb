@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "Mai întâi, confirmă că ești tu: introdu codul de 6 cifre trimis la {email}.",
   "emailChanged": "E-mailul tău este acum {email}.",
   "accountEmailInAdmin": "E-mailul acestui cont se schimbă în aplicația de administrare.",
+  "openMyPrayerOnWeb": "Deschide „Rugăciunea mea” pe web",
   "couldNotSend": "Nu s-a putut trimite. Încearcă din nou mai târziu.",
   "couldNotSendOffline": "Nu s-a putut trimite. Verifică-ți conexiunea și încearcă din nou.",
   "couldNotLoadTimes": "Orele de rugăciune nu au putut fi încărcate. Verifică-ți conexiunea și încearcă din nou.",

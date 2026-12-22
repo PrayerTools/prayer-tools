@@ -428,6 +428,7 @@
   "changeEmailConfirmFirst": "Confirmez d'abord qu'il s'agit bien de vous : saisissez le code à 6 chiffres envoyé à {email}.",
   "emailChanged": "Votre adresse e-mail est maintenant {email}.",
   "accountEmailInAdmin": "L’adresse e-mail de ce compte se modifie dans l’application d’administration.",
+  "openMyPrayerOnWeb": "Ouvrir « Ma prière » sur le web",
   "couldNotSend": "Envoi impossible. Veuillez réessayer plus tard.",
   "couldNotSendOffline": "Envoi impossible. Vérifiez votre connexion et réessayez.",
   "couldNotLoadTimes": "Impossible de charger les temps de prière. Vérifiez votre connexion et réessayez.",

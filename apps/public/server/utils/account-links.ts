@@ -157,6 +157,18 @@ export async function continueToAdmin(event: H3Event) {
   return sendRedirect(event, `${new URL(platformConfig().adminUrl).origin}/api/pt/handoff?code=${encodeURIComponent(code)}&to=${encodeURIComponent(to)}`, 302)
 }
 
+// `/my/claim/<code>`: the app's "Open My prayer" link (`/v1/me/account/web-link`)
+// signs this browser in as the phone's account. The session dates from the
+// phone's sign-in, which the code carries.
+export async function claimAppHandoff(event: H3Event, code: string) {
+  const row = await takeAuthCode(useDb(), code, 'handoff', platformConfig().platformHost)
+  if (!row) return myRedirect(event, { notice: 'link_invalid' })
+  if ((await sessionUserId(event)) !== row.user_id) {
+    await startAccountSession(event, row.user_id, { signedInAt: row.authenticated_at ? new Date(row.authenticated_at) : null })
+  }
+  return sendRedirect(event, '/my', 302)
+}
+
 // Site host `/account/sign-in?return=<path>[&with=google|apple]`: signing in
 // happens on the platform host, which hands the sign-in back.
 export function signInFromSite(event: H3Event, ctx: SiteContext) {

@@ -1652,6 +1652,9 @@ class AppStringsAr extends AppStrings {
       'يتم تغيير البريد الإلكتروني لهذا الحساب في تطبيق الإدارة.';
 
   @override
+  String get openMyPrayerOnWeb => 'فتح «صلاتي» على الويب';
+
+  @override
   String get couldNotSend => 'تعذّر الإرسال. يرجى المحاولة لاحقاً.';
 
   @override

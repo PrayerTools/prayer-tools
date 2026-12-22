@@ -1634,6 +1634,9 @@ class AppStringsUr extends AppStrings {
       'اس اکاؤنٹ کا ای میل ایڈمن ایپ میں تبدیل کیا جاتا ہے۔';
 
   @override
+  String get openMyPrayerOnWeb => 'ویب پر “میری دعا” کھولیں';
+
+  @override
   String get couldNotSend =>
       'نہیں بھیجا جا سکا۔ براہ کرم بعد میں دوبارہ کوشش کریں۔';
 

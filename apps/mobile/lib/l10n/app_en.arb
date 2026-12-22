@@ -1232,6 +1232,10 @@
   "@accountEmailInAdmin": {
     "description": "Shown to a platform admin under the Change email button, which opens the admin app's account page in the browser for them."
   },
+  "openMyPrayerOnWeb": "Open My prayer on the web",
+  "@openMyPrayerOnWeb": {
+    "description": "Row in the Account page's list with Download my data, shown when signed in. Opens the website's My prayer page (named \"My prayer\" on the site, so use the site's translation of that name) in the browser, already signed in."
+  },
   "couldNotSend": "Could not send it. Please try again later.",
   "couldNotSendOffline": "Could not send it. Check your connection and try again.",
   "couldNotLoadTimes": "Could not load the prayer times. Check your connection and try again.",

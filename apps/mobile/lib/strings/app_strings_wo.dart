@@ -1625,6 +1625,9 @@ class AppStringsWo extends AppStrings {
       'Imeel bu kont bii, ci aplikaasioŋ admin bi lañu koy soppee.';
 
   @override
+  String get openMyPrayerOnWeb => 'Ubbi “Samay ñaan” ci web bi';
+
+  @override
   String get couldNotSend => 'Mënuñu ko yónnee. Jéemaatal ci kanam.';
 
   @override

@@ -1635,6 +1635,9 @@ class AppStringsVi extends AppStrings {
       'Email của tài khoản này được thay đổi trong ứng dụng quản trị.';
 
   @override
+  String get openMyPrayerOnWeb => 'Mở “Cầu nguyện của tôi” trên web';
+
+  @override
   String get couldNotSend => 'Không thể gửi. Vui lòng thử lại sau.';
 
   @override

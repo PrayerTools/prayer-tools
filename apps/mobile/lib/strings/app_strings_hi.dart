@@ -1634,6 +1634,9 @@ class AppStringsHi extends AppStrings {
       'इस खाते का ईमेल एडमिन ऐप में बदला जाता है।';
 
   @override
+  String get openMyPrayerOnWeb => 'वेब पर “मेरी प्रार्थना” खोलें';
+
+  @override
   String get couldNotSend => 'नहीं भेजा जा सका। कृपया बाद में फिर कोशिश करें।';
 
   @override

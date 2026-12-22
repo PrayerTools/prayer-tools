@@ -1632,6 +1632,9 @@ class AppStringsId extends AppStrings {
   String get accountEmailInAdmin => 'Email akun ini diubah di aplikasi admin.';
 
   @override
+  String get openMyPrayerOnWeb => 'Buka “Doa Saya” di web';
+
+  @override
   String get couldNotSend => 'Tidak dapat dikirim. Silakan coba lagi nanti.';
 
   @override

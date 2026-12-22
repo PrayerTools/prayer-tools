@@ -367,4 +367,7 @@ class SampleAccountRepository implements AccountRepository {
   Future<Map<String, dynamic>> confirmEmailChange(
     Map<String, dynamic> body,
   ) async => {'name': 'Sample', 'email': body['email'], 'can_edit': true};
+
+  @override
+  Future<String> webLink() async => throw UnsupportedError('No server');
 }

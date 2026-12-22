@@ -434,4 +434,13 @@ class ApiAccountRepository implements AccountRepository {
     ),
     'account',
   );
+
+  @override
+  Future<String> webLink() async {
+    final json = asJsonObject(
+      await _client.send('POST', _api('/v1/me/account/web-link')),
+      'web link',
+    );
+    return json['url'] as String;
+  }
 }

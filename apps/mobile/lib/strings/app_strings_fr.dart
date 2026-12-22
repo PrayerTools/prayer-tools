@@ -1646,6 +1646,9 @@ class AppStringsFr extends AppStrings {
       'L’adresse e-mail de ce compte se modifie dans l’application d’administration.';
 
   @override
+  String get openMyPrayerOnWeb => 'Ouvrir « Ma prière » sur le web';
+
+  @override
   String get couldNotSend => 'Envoi impossible. Veuillez réessayer plus tard.';
 
   @override

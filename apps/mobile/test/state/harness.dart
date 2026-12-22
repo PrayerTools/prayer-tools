@@ -255,6 +255,11 @@ class FakeAccount implements AccountRepository {
     body,
     () => _account({'email': body['email']}),
   ) as Map<String, dynamic>;
+
+  @override
+  Future<String> webLink() async =>
+      _run('webLink', '', null, () => 'https://prayer.tools/my/claim/code')
+          as String;
 }
 
 /// The data layer wired together over an in-memory database and [account].

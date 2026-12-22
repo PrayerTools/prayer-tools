@@ -1581,6 +1581,9 @@ class AppStringsZh extends AppStrings {
   String get accountEmailInAdmin => '此账号的邮箱需在管理应用中更改。';
 
   @override
+  String get openMyPrayerOnWeb => '在网页上打开“我的祷告”';
+
+  @override
   String get couldNotSend => '无法发送。请稍后再试。';
 
   @override
@@ -3176,6 +3179,9 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get accountEmailInAdmin => '此帳號的電子郵件需在管理應用程式中變更。';
+
+  @override
+  String get openMyPrayerOnWeb => '在網頁上開啟「我的禱告」';
 
   @override
   String get couldNotSend => '無法傳送。請稍後再試。';

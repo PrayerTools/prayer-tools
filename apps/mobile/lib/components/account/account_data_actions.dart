@@ -9,7 +9,9 @@ import 'package:share_plus/share_plus.dart';
 import '../../data/api/api_client.dart';
 import '../../services/app_log.dart';
 import '../../services/device_reset.dart';
+import '../../services/open_external.dart';
 import '../../state/app_state.dart';
+import '../../state/identity.dart';
 import '../../strings/app_strings.dart';
 import '../../theme/app_palette.dart';
 import '../buttons/action_button.dart';
@@ -17,8 +19,9 @@ import '../misc/action_modal.dart';
 import '../misc/hyphenated_text.dart';
 import '../misc/notice.dart';
 
-/// Settings' "Download my data" and "Delete my account", as My prayer on
-/// the website has them. The download is the same file as the website's,
+/// Settings' "Open My prayer on the web" (while signed in), "Download my
+/// data" and "Delete my account", as My prayer on the website has them. The
+/// first opens the website signed in, with a one-time link from the server. The download is the same file as the website's,
 /// handed to the share sheet. Deleting says first what will stay (a
 /// champion's account does, and so do the others the website keeps), then
 /// clears the phone and starts onboarding again.
@@ -31,6 +34,22 @@ class AccountDataActions extends StatefulWidget {
 
 class _AccountDataActionsState extends State<AccountDataActions> {
   bool _busy = false;
+
+  Future<void> _openMyPrayer() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = AppStrings.of(context);
+    setState(() => _busy = true);
+    try {
+      if (await openExternal(await app.identity.webLink())) return;
+    } catch (e, s) {
+      if (e is! ApiException || !e.isNetwork) {
+        reportError(e, s, reason: 'web link failed');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    showNotice(messenger, l.couldNotOpenLink, kind: NoticeKind.error);
+  }
 
   Future<void> _download(Rect? origin) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -126,6 +145,18 @@ class _AccountDataActionsState extends State<AccountDataActions> {
     final l = AppStrings.of(context);
     return Column(
       children: [
+        ValueListenableBuilder<SignedInAccount?>(
+          valueListenable: app.identity.account,
+          builder: (context, account, _) => account == null
+              ? const SizedBox.shrink()
+              : ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  enabled: !_busy,
+                  title: HyphenatedText(l.openMyPrayerOnWeb),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: _openMyPrayer,
+                ),
+        ),
         Builder(
           builder: (context) => ListTile(
             contentPadding: EdgeInsets.zero,

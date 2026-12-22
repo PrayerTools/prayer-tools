@@ -1639,6 +1639,9 @@ class AppStringsKn extends AppStrings {
       'ಈ ಖಾತೆಯ ಇಮೇಲ್ ಅನ್ನು ಅಡ್ಮಿನ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಬದಲಾಯಿಸಲಾಗುತ್ತದೆ.';
 
   @override
+  String get openMyPrayerOnWeb => 'ವೆಬ್‌ನಲ್ಲಿ “ನನ್ನ ಪ್ರಾರ್ಥನೆ” ತೆರೆಯಿರಿ';
+
+  @override
   String get couldNotSend => 'ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override

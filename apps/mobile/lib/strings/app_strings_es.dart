@@ -1640,6 +1640,9 @@ class AppStringsEs extends AppStrings {
       'El correo de esta cuenta se cambia en la aplicación de administración.';
 
   @override
+  String get openMyPrayerOnWeb => 'Abrir «Mi oración» en la web';
+
+  @override
   String get couldNotSend => 'No se pudo enviar. Inténtalo de nuevo más tarde.';
 
   @override

@@ -1653,6 +1653,9 @@ class AppStringsRo extends AppStrings {
       'E-mailul acestui cont se schimbă în aplicația de administrare.';
 
   @override
+  String get openMyPrayerOnWeb => 'Deschide „Rugăciunea mea” pe web';
+
+  @override
   String get couldNotSend =>
       'Nu s-a putut trimite. Încearcă din nou mai târziu.';
 

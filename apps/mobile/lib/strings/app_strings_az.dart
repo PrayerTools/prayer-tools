@@ -1639,6 +1639,9 @@ class AppStringsAz extends AppStrings {
       'Bu hesabın e-poçtu idarəetmə tətbiqində dəyişdirilir.';
 
   @override
+  String get openMyPrayerOnWeb => '«Dualarım» səhifəsini vebdə aç';
+
+  @override
   String get couldNotSend =>
       'Göndərmək mümkün olmadı. Zəhmət olmasa, sonra yenidən cəhd edin.';
 
