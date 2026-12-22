@@ -353,6 +353,14 @@ class AppStringsRo extends AppStrings {
       'Această campanie s-a încheiat, așa că ora de rugăciune nu a fost salvată.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'O campanie poate avea cel mult 24 de ore de rugăciune, așa că aceasta nu a fost salvată.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Această campanie are deja 24 de ore de rugăciune, numărul maxim.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

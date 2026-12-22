@@ -351,6 +351,14 @@ class AppStringsFr extends AppStrings {
       'Cette campagne est terminée, le moment de prière n\'a donc pas été enregistré.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'Une campagne peut avoir jusqu\'à 24 moments de prière, celui-ci n\'a donc pas été enregistré.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Cette campagne a déjà 24 moments de prière, le maximum possible.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

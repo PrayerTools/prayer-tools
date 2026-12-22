@@ -348,6 +348,14 @@ class AppStringsNl extends AppStrings {
       'Deze campagne is afgelopen, dus de gebedstijd is niet opgeslagen.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'Een campagne kan maximaal 24 gebedstijden hebben, dus deze is niet opgeslagen.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Deze campagne heeft 24 gebedstijden, het maximum.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

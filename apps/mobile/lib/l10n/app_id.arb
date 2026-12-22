@@ -93,6 +93,8 @@
   "noDaysSelected": "Belum ada hari yang dipilih",
   "changeNotSaved": "Sebuah perubahan tidak dapat disimpan di Prayer.Tools, jadi perubahan itu dibatalkan.",
   "prayerTimeNotSavedEnded": "Kampanye ini telah berakhir, jadi waktu doa tidak disimpan.",
+  "prayerTimeNotSavedLimit": "Satu kampanye dapat memiliki paling banyak 24 waktu doa, jadi waktu ini tidak disimpan.",
+  "prayerTimeLimitReached": "Kampanye ini sudah memiliki 24 waktu doa, batas maksimumnya.",
   "monthlyOnDay": "{day, plural, =1{Tanggal 1 setiap bulan} other{Tanggal {day} setiap bulan}}",
   "monthlyOnWeekday": "{weekday} pertama setiap bulan",
   "onChosenDates": "Pada tanggal pilihan",

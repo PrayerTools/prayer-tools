@@ -347,6 +347,14 @@ class AppStringsHi extends AppStrings {
       'यह अभियान समाप्त हो गया है, इसलिए प्रार्थना समय सहेजा नहीं गया।';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'एक अभियान में अधिकतम 24 प्रार्थना समय हो सकते हैं, इसलिए यह समय सहेजा नहीं गया।';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'इस अभियान में 24 प्रार्थना समय हैं, जो अधिकतम सीमा है।';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

@@ -351,6 +351,14 @@ class AppStringsAr extends AppStrings {
       'انتهت هذه الحملة، لذا لم يُحفظ وقت الصلاة.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'يمكن أن يكون للحملة 24 وقت صلاة كحد أقصى، لذا لم يُحفظ هذا الوقت.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'في هذه الحملة 24 وقت صلاة، وهو الحد الأقصى.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

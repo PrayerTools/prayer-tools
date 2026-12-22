@@ -343,6 +343,14 @@ class AppStringsWo extends AppStrings {
       'Kampaañ bii jeex na, kon dencunu waxtu ñaan bi.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'Kampaañ mën na am ba 24 waxtu ñaan rekk, kon denccuñu waxtu bii.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Kampaañ bii am na 24 waxtu ñaan, mooy li ëpp.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

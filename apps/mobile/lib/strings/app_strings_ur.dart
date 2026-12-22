@@ -347,6 +347,14 @@ class AppStringsUr extends AppStrings {
       'یہ مہم ختم ہو چکی ہے، اس لیے دعائیہ وقت محفوظ نہیں ہوا۔';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'ایک مہم میں زیادہ سے زیادہ 24 دعائیہ اوقات ہو سکتے ہیں، اس لیے یہ وقت محفوظ نہیں ہوا۔';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'اس مہم میں 24 دعائیہ اوقات ہیں، جو زیادہ سے زیادہ حد ہے۔';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

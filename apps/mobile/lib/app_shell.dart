@@ -20,6 +20,7 @@ import 'services/campaigns_service.dart';
 import 'services/reminders_notifications.dart';
 import 'services/wizard_completion_controller.dart';
 import 'state/app_state.dart';
+import 'state/prayer_times.dart';
 import 'data/db/app_database.dart' show OutboxKind;
 import 'components/misc/notice.dart';
 
@@ -103,13 +104,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (notice == null || !mounted) return;
     app.outbox.notice.value = null;
     final l = AppStrings.of(context);
-    final ended =
-        notice.kind == OutboxKind.postCommitment && notice.statusCode == 409;
-    showNotice(
-      ScaffoldMessenger.of(context),
-      ended ? l.prayerTimeNotSavedEnded : l.changeNotSaved,
-      kind: NoticeKind.error,
-    );
+    final post = notice.kind == OutboxKind.postCommitment;
+    final message = post && notice.message == commitmentLimitMessage
+        ? l.prayerTimeNotSavedLimit
+        : post && notice.message == campaignNotOpenMessage
+        ? l.prayerTimeNotSavedEnded
+        : l.changeNotSaved;
+    showNotice(ScaffoldMessenger.of(context), message, kind: NoticeKind.error);
   }
 
   /// Signing in kept one of two prayer times in a personal-start campaign:

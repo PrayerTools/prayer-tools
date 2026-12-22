@@ -346,6 +346,14 @@ class AppStringsTr extends AppStrings {
       'Bu kampanya sona erdiği için dua zamanı kaydedilmedi.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'Bir kampanyada en fazla 24 dua zamanı olabilir, bu yüzden bu zaman kaydedilmedi.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Bu kampanyada 24 dua zamanı var, bu en fazla olabilecek sayı.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

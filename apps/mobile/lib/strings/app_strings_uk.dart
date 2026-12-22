@@ -350,6 +350,14 @@ class AppStringsUk extends AppStrings {
       'Ця кампанія завершилася, тому час молитви не збережено.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'У кампанії може бути не більше 24 часів молитви, тому цей час не збережено.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'У цій кампанії вже 24 часи молитви — це максимум.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

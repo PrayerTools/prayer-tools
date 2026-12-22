@@ -349,6 +349,14 @@ class AppStringsAz extends AppStrings {
       'Bu kampaniya başa çatıb, ona görə dua vaxtı yadda saxlanılmadı.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'Kampaniyada ən çox 24 dua vaxtı ola bilər, ona görə bu vaxt yadda saxlanılmadı.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Bu kampaniyada 24 dua vaxtı var, bu ən çox ola bilən saydır.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

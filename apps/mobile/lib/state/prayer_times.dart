@@ -12,6 +12,16 @@ import '../services/entry_progress.dart';
 import 'outbox.dart';
 import 'subscribed_campaigns.dart';
 
+/// The most prayer times one person has in a campaign; the server refuses
+/// more with `409 commitment_limit` (MAX_COMMITMENTS_PER_CAMPAIGN).
+const maxPrayerTimesPerCampaign = 24;
+
+/// The server's answer to a prayer time for a campaign that has ended.
+const campaignNotOpenMessage = 'Campaign is not open';
+
+/// The server's answer to a prayer time past [maxPrayerTimesPerCampaign].
+const commitmentLimitMessage = 'commitment_limit';
+
 /// The person's prayer times, stored in the server's commitment shape
 /// (decision D6) and sent through the outbox.
 ///
@@ -54,7 +64,10 @@ class PrayerTimesArea implements OutboxHandler {
   /// except a personal-start campaign that already has its one (D24).
   List<SubscribedCampaign> campaignsTakingNewTimes() => [
     for (final g in _campaigns.value.list)
-      if (g.isOpen && !(g.personalStart && forCampaign(g.slug).isNotEmpty)) g,
+      if (g.isOpen &&
+          !(g.personalStart && forCampaign(g.slug).isNotEmpty) &&
+          forCampaign(g.slug).length < maxPrayerTimesPerCampaign)
+        g,
   ];
 
   /// A new id for a prayer time made on the device.
@@ -325,8 +338,9 @@ class PrayerTimesArea implements OutboxHandler {
             entry.queue,
             CampaignServerState.unsubscribed,
           );
-        } else if (row != null && error.statusCode == 409) {
-          // "Campaign is not open": the campaign ended meanwhile.
+        } else if (row != null && error.message == campaignNotOpenMessage) {
+          // The campaign ended meanwhile. At the limit of prayer times
+          // (`commitment_limit`) the campaign stays as it is.
           await _campaigns.setServerState(
             row.campaignKey,
             CampaignServerState.ended,

@@ -93,6 +93,8 @@
   "noDaysSelected": "未選擇日子",
   "changeNotSaved": "有一項變更無法儲存到 Prayer.Tools，因此已復原。",
   "prayerTimeNotSavedEnded": "此禱告活動已結束，因此未儲存禱告時間。",
+  "prayerTimeNotSavedLimit": "每個禱告活動最多可有 24 個禱告時間，因此未儲存這個時間。",
+  "prayerTimeLimitReached": "此禱告活動已有 24 個禱告時間，已達上限。",
   "monthlyOnDay": "{day, plural, =1{每月 1 日} other{每月 {day} 日}}",
   "monthlyOnWeekday": "每月第一個{weekday}",
   "onChosenDates": "在選定的日期",

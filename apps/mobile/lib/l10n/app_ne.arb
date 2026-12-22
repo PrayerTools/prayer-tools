@@ -93,6 +93,8 @@
   "noDaysSelected": "कुनै दिन छानिएको छैन",
   "changeNotSaved": "Prayer.Tools मा एउटा परिवर्तन सेभ हुन सकेन, त्यसैले त्यसलाई फिर्ता गरियो।",
   "prayerTimeNotSavedEnded": "यो अभियान समाप्त भइसकेकाले प्रार्थना समय सेभ भएन।",
+  "prayerTimeNotSavedLimit": "एउटा अभियानमा बढीमा 24 वटा प्रार्थना समय हुन सक्छन्, त्यसैले यो समय सेभ भएन।",
+  "prayerTimeLimitReached": "यो अभियानमा 24 वटा प्रार्थना समय छन्, जुन अधिकतम सीमा हो।",
   "monthlyOnDay": "{day, plural, =1{हरेक महिनाको 1 गते} other{हरेक महिनाको {day} गते}}",
   "monthlyOnWeekday": "हरेक महिनाको पहिलो {weekday}",
   "onChosenDates": "छानिएका मितिहरूमा",

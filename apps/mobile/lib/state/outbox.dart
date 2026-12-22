@@ -91,12 +91,16 @@ abstract interface class OutboxHandler {
 /// A change the server refused, for the app to tell the person about.
 @immutable
 class OutboxNotice {
-  const OutboxNotice(this.kind, this.statusCode);
+  const OutboxNotice(this.kind, this.statusCode, [this.message = '']);
 
   final OutboxKind kind;
 
-  /// The server's answer: 409 on a prayer time means its campaign ended.
+  /// The server's answer: 409 on a prayer time means its campaign ended,
+  /// or, with [message] `commitment_limit`, that it holds as many prayer
+  /// times as it can.
   final int? statusCode;
+
+  final String message;
 }
 
 /// Changes on their way to the server (decision D3): one ordered queue per
@@ -336,7 +340,11 @@ class Outbox {
         reportError(error, null, reason: 'server refused ${entry.kind}');
         await _handlers[entry.kind]?.rejected(entry, error);
         await _remove(entry);
-        notice.value = OutboxNotice(entry.kind, error.statusCode);
+        notice.value = OutboxNotice(
+          entry.kind,
+          error.statusCode,
+          error.message,
+        );
         return _Next.carryOn;
     }
   }

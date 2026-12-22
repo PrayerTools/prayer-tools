@@ -93,6 +93,8 @@
   "noDaysSelected": "Gün seçilmedi",
   "changeNotSaved": "Bir değişiklik Prayer.Tools'a kaydedilemediği için geri alındı.",
   "prayerTimeNotSavedEnded": "Bu kampanya sona erdiği için dua zamanı kaydedilmedi.",
+  "prayerTimeNotSavedLimit": "Bir kampanyada en fazla 24 dua zamanı olabilir, bu yüzden bu zaman kaydedilmedi.",
+  "prayerTimeLimitReached": "Bu kampanyada 24 dua zamanı var, bu en fazla olabilecek sayı.",
   "monthlyOnDay": "{day, plural, =1{Her ayın 1'i} other{Her ayın {day}'i}}",
   "monthlyOnWeekday": "Her ayın ilk {weekday} günü",
   "onChosenDates": "Seçilen tarihlerde",

@@ -349,6 +349,14 @@ class AppStringsVi extends AppStrings {
       'Chiến dịch này đã kết thúc nên thời gian cầu nguyện chưa được lưu.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'Mỗi chiến dịch có tối đa 24 thời gian cầu nguyện, nên thời gian này chưa được lưu.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Chiến dịch này đã có 24 thời gian cầu nguyện, mức tối đa.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

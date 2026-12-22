@@ -348,6 +348,14 @@ class AppStringsTa extends AppStrings {
       'இந்தச் செயல்பாடு முடிந்துவிட்டதால், ஜெப நேரம் சேமிக்கப்படவில்லை.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'ஒரு செயல்பாட்டில் அதிகபட்சம் 24 ஜெப நேரங்கள் இருக்கலாம், எனவே இந்த நேரம் சேமிக்கப்படவில்லை.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'இந்தச் செயல்பாட்டில் 24 ஜெப நேரங்கள் உள்ளன, இதுவே அதிகபட்சம்.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

@@ -93,6 +93,8 @@
   "noDaysSelected": "Nessun giorno selezionato",
   "changeNotSaved": "Una modifica non è stata salvata su Prayer.Tools, quindi è stata annullata.",
   "prayerTimeNotSavedEnded": "Questa campagna è terminata, quindi l'orario di preghiera non è stato salvato.",
+  "prayerTimeNotSavedLimit": "Una campagna può avere fino a 24 orari di preghiera, quindi questo non è stato salvato.",
+  "prayerTimeLimitReached": "Questa campagna ha già 24 orari di preghiera, il massimo possibile.",
   "monthlyOnDay": "{day, plural, =1{Il 1° di ogni mese} other{Il {day} di ogni mese}}",
   "monthlyOnWeekday": "{weekday, select, domenica{La prima domenica del mese} other{Il primo {weekday} del mese}}",
   "onChosenDates": "In date scelte",

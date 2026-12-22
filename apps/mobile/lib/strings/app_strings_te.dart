@@ -348,6 +348,14 @@ class AppStringsTe extends AppStrings {
       'ఈ క్యాంపెయిన్ ముగిసింది, కాబట్టి ప్రార్థనా సమయం సేవ్ కాలేదు.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'ఒక క్యాంపెయిన్‌లో గరిష్ఠంగా 24 ప్రార్థనా సమయాలు ఉండవచ్చు, కాబట్టి ఈ సమయం సేవ్ కాలేదు.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'ఈ క్యాంపెయిన్‌లో 24 ప్రార్థనా సమయాలు ఉన్నాయి, ఇదే గరిష్ఠం.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

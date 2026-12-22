@@ -349,6 +349,14 @@ class AppStringsKn extends AppStrings {
       'ಈ ಅಭಿಯಾನ ಕೊನೆಗೊಂಡಿದೆ, ಆದ್ದರಿಂದ ಪ್ರಾರ್ಥನೆ ಸಮಯವನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'ಒಂದು ಅಭಿಯಾನದಲ್ಲಿ ಗರಿಷ್ಠ 24 ಪ್ರಾರ್ಥನೆ ಸಮಯಗಳಿರಬಹುದು, ಆದ್ದರಿಂದ ಈ ಸಮಯವನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'ಈ ಅಭಿಯಾನದಲ್ಲಿ 24 ಪ್ರಾರ್ಥನೆ ಸಮಯಗಳಿವೆ, ಇದು ಗರಿಷ್ಠ ಮಿತಿ.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

@@ -350,6 +350,14 @@ class AppStringsIt extends AppStrings {
       'Questa campagna è terminata, quindi l\'orario di preghiera non è stato salvato.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'Una campagna può avere fino a 24 orari di preghiera, quindi questo non è stato salvato.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Questa campagna ha già 24 orari di preghiera, il massimo possibile.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

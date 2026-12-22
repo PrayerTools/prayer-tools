@@ -342,6 +342,14 @@ class AppStringsTh extends AppStrings {
       'แคมเปญนี้สิ้นสุดแล้ว จึงไม่ได้บันทึกเวลาอธิษฐาน';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'แคมเปญหนึ่งมีเวลาอธิษฐานได้สูงสุด 24 เวลา จึงไม่ได้บันทึกเวลานี้';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'แคมเปญนี้มีเวลาอธิษฐานครบ 24 เวลาแล้ว ซึ่งเป็นจำนวนสูงสุด';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

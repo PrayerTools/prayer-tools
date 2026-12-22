@@ -345,6 +345,14 @@ class AppStringsId extends AppStrings {
       'Kampanye ini telah berakhir, jadi waktu doa tidak disimpan.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'Satu kampanye dapat memiliki paling banyak 24 waktu doa, jadi waktu ini tidak disimpan.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Kampanye ini sudah memiliki 24 waktu doa, batas maksimumnya.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

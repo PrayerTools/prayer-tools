@@ -93,6 +93,8 @@
   "noDaysSelected": "Chưa chọn ngày nào",
   "changeNotSaved": "Không thể lưu một thay đổi trên Prayer.Tools nên thay đổi đó đã được hoàn tác.",
   "prayerTimeNotSavedEnded": "Chiến dịch này đã kết thúc nên thời gian cầu nguyện chưa được lưu.",
+  "prayerTimeNotSavedLimit": "Mỗi chiến dịch có tối đa 24 thời gian cầu nguyện, nên thời gian này chưa được lưu.",
+  "prayerTimeLimitReached": "Chiến dịch này đã có 24 thời gian cầu nguyện, mức tối đa.",
   "monthlyOnDay": "{day, plural, =1{Ngày 1 hằng tháng} other{Ngày {day} hằng tháng}}",
   "monthlyOnWeekday": "{weekday} đầu tiên của tháng",
   "onChosenDates": "Vào những ngày đã chọn",

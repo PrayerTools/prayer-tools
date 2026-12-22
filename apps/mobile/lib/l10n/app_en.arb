@@ -231,6 +231,8 @@
   "noDaysSelected": "No days selected",
   "changeNotSaved": "A change couldn't be saved on Prayer.Tools, so it was undone.",
   "prayerTimeNotSavedEnded": "This campaign has ended, so the prayer time wasn't saved.",
+  "prayerTimeNotSavedLimit": "A campaign can have up to 24 prayer times, so this one wasn't saved.",
+  "prayerTimeLimitReached": "This campaign has 24 prayer times, the most it can have.",
   "monthlyOnDay": "{day, plural, =1{1st of each month} other{{day}th of each month}}",
   "@monthlyOnDay": {
     "placeholders": {

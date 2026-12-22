@@ -93,6 +93,8 @@
   "noDaysSelected": "Geen dagen gekozen",
   "changeNotSaved": "Een wijziging kon niet worden opgeslagen bij Prayer.Tools en is daarom ongedaan gemaakt.",
   "prayerTimeNotSavedEnded": "Deze campagne is afgelopen, dus de gebedstijd is niet opgeslagen.",
+  "prayerTimeNotSavedLimit": "Een campagne kan maximaal 24 gebedstijden hebben, dus deze is niet opgeslagen.",
+  "prayerTimeLimitReached": "Deze campagne heeft 24 gebedstijden, het maximum.",
   "monthlyOnDay": "{day, plural, =1{De 1e van elke maand} other{De {day}e van elke maand}}",
   "monthlyOnWeekday": "Eerste {weekday} van elke maand",
   "onChosenDates": "Op gekozen data",

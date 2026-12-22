@@ -93,6 +93,8 @@
   "noDaysSelected": "Nicio zi aleasă",
   "changeNotSaved": "O modificare nu a putut fi salvată pe Prayer.Tools, așa că a fost anulată.",
   "prayerTimeNotSavedEnded": "Această campanie s-a încheiat, așa că ora de rugăciune nu a fost salvată.",
+  "prayerTimeNotSavedLimit": "O campanie poate avea cel mult 24 de ore de rugăciune, așa că aceasta nu a fost salvată.",
+  "prayerTimeLimitReached": "Această campanie are deja 24 de ore de rugăciune, numărul maxim.",
   "monthlyOnDay": "{day, plural, =1{Pe 1 a fiecărei luni} other{Pe {day} a fiecărei luni}}",
   "monthlyOnWeekday": "Prima {weekday} din fiecare lună",
   "onChosenDates": "În datele alese",

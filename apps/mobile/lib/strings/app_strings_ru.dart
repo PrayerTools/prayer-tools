@@ -350,6 +350,14 @@ class AppStringsRu extends AppStrings {
       'Эта кампания завершена, поэтому время молитвы не сохранено.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'В одной кампании может быть не больше 24 времён молитвы, поэтому это время не сохранено.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'В этой кампании уже 24 времени молитвы — это максимум.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

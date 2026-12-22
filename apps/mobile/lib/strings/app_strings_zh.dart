@@ -337,6 +337,12 @@ class AppStringsZh extends AppStrings {
   String get prayerTimeNotSavedEnded => '本活动已结束，因此祷告时间未保存。';
 
   @override
+  String get prayerTimeNotSavedLimit => '每个活动最多可有 24 个祷告时间，因此这个时间未保存。';
+
+  @override
+  String get prayerTimeLimitReached => '本活动已有 24 个祷告时间，已达上限。';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,
@@ -1946,6 +1952,12 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get prayerTimeNotSavedEnded => '此禱告活動已結束，因此未儲存禱告時間。';
+
+  @override
+  String get prayerTimeNotSavedLimit => '每個禱告活動最多可有 24 個禱告時間，因此未儲存這個時間。';
+
+  @override
+  String get prayerTimeLimitReached => '此禱告活動已有 24 個禱告時間，已達上限。';
 
   @override
   String monthlyOnDay(int day) {

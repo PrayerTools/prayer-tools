@@ -345,6 +345,14 @@ class AppStringsEn extends AppStrings {
       'This campaign has ended, so the prayer time wasn\'t saved.';
 
   @override
+  String get prayerTimeNotSavedLimit =>
+      'A campaign can have up to 24 prayer times, so this one wasn\'t saved.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'This campaign has 24 prayer times, the most it can have.';
+
+  @override
   String monthlyOnDay(int day) {
     String _temp0 = intl.Intl.pluralLogic(
       day,

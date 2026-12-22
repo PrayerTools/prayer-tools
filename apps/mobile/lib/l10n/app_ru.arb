@@ -93,6 +93,8 @@
   "noDaysSelected": "Дни не выбраны",
   "changeNotSaved": "Не удалось сохранить изменение в Prayer.Tools, поэтому оно отменено.",
   "prayerTimeNotSavedEnded": "Эта кампания завершена, поэтому время молитвы не сохранено.",
+  "prayerTimeNotSavedLimit": "В одной кампании может быть не больше 24 времён молитвы, поэтому это время не сохранено.",
+  "prayerTimeLimitReached": "В этой кампании уже 24 времени молитвы — это максимум.",
   "monthlyOnDay": "{day, plural, =1{1-го числа каждого месяца} other{{day}-го числа каждого месяца}}",
   "monthlyOnWeekday": "Ежемесячно: {weekday} первой недели",
   "onChosenDates": "В выбранные даты",

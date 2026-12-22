@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_prayer_tools/data/db/app_database.dart';
 import 'package:mobile_prayer_tools/models/prayer_time.dart';
+import 'package:mobile_prayer_tools/state/prayer_times.dart';
 
 import 'harness.dart';
 
@@ -80,6 +81,33 @@ void main() {
     expect(
       (h.account.callsOf('patchCommitment').single.body as Map)['paused'],
       isTrue,
+    );
+  });
+
+  test(
+    'a prayer time past the limit is dropped, and the campaign stays open',
+    () async {
+      await h.campaigns.follow(campaign());
+      h.account.fail('postCommitment', 409, commitmentLimitMessage);
+      await h.prayerTimes.add(_time('t1'));
+      await h.send();
+      expect(h.prayerTimes.value, isEmpty);
+      expect(
+        h.campaigns.value.list.single.serverState,
+        CampaignServerState.open,
+      );
+      expect(h.outbox.notice.value?.message, commitmentLimitMessage);
+    },
+  );
+
+  test('a prayer time for a campaign that ended marks it ended', () async {
+    await h.campaigns.follow(campaign());
+    h.account.fail('postCommitment', 409, campaignNotOpenMessage);
+    await h.prayerTimes.add(_time('t1'));
+    await h.send();
+    expect(
+      h.campaigns.value.list.single.serverState,
+      CampaignServerState.ended,
     );
   });
 
