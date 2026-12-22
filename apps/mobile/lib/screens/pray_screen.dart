@@ -45,7 +45,7 @@ class _PrayScreenState extends State<PrayScreen> {
   void initState() {
     super.initState();
     _shownSlug = app.campaigns.value.active?.slug;
-    _prefetchAround(_shownSlug);
+    _prefetch(_shownSlug);
     app.campaigns.state.addListener(_onGroupsChanged);
     appRouter.routerDelegate.addListener(_onRouteChanged);
   }
@@ -64,7 +64,7 @@ class _PrayScreenState extends State<PrayScreen> {
     if (slug == _shownSlug) return;
     // Started now, not once the tab rebuilds: by the time the user looks, the
     // prayer is ready and the switch is a slide rather than a skeleton.
-    _prefetchAround(slug);
+    _prefetch(slug);
     if (_isOnPrayRoute() || slug == null || _shownSlug == null) {
       _show(slug);
       return;
@@ -84,21 +84,11 @@ class _PrayScreenState extends State<PrayScreen> {
     setState(() => _shownSlug = slug);
   }
 
-  /// Today's prayer for [slug] and for the groups either side of it in the
-  /// switcher — the ones a swipe reaches next — so moving between them never
-  /// waits on the network. One request at a time, [slug]'s first.
-  Future<void> _prefetchAround(String? slug) async {
+  /// Today's prayer for [slug], started as soon as it becomes the active
+  /// campaign, so the tab rarely waits on the network.
+  Future<void> _prefetch(String? slug) async {
     if (slug == null) return;
-    final list = app.campaigns.value.list;
-    final i = list.indexWhere((g) => g.slug == slug);
-    final slugs = [
-      slug,
-      if (i > 0) list[i - 1].slug,
-      if (i >= 0 && i < list.length - 1) list[i + 1].slug,
-    ];
-    for (final s in slugs) {
-      await prefetchPrayer(slug: s, day: app.content.currentDay(s));
-    }
+    await prefetchPrayer(slug: slug, day: app.content.currentDay(slug));
   }
 
   @override
@@ -123,7 +113,10 @@ class _PrayScreenState extends State<PrayScreen> {
             // with several. None while a deep link is in charge: they show the
             // user's own groups, and the group on screen is not one of them
             // (its prayer then carries its own introduction).
-            final cards = override == null ? _buildCards(groups) : null;
+            final shownGroup = groups.bySlug(slug);
+            final cards = override == null && shownGroup != null
+                ? _buildCards(shownGroup)
+                : null;
             return ValueListenableBuilder<String>(
               valueListenable: app.language.code,
               builder: (context, language, _) => CampaignTheme(
@@ -146,20 +139,17 @@ class _PrayScreenState extends State<PrayScreen> {
     );
   }
 
-  /// The user's groups as the home screen shows them — a card each, name and
-  /// photo, swiped through one at a time — under the date and above the
-  /// prayer. Settling on a card makes its group the active one, and the
-  /// prayer below changes to it.
-  Widget _buildCards(SubscribedCampaigns groups) {
+  /// The card of the campaign being prayed for, as Home shows it (name and
+  /// photo), above the prayer. One card only: the campaign changes from the
+  /// top bar's campaign button ([CampaignSwitcherButton]), never by a swipe
+  /// here, so nobody switches by accident while praying.
+  Widget _buildCards(SubscribedCampaign group) {
     return PageContainer(
       verticalPadding: AppSpacing.sm,
       child: CampaignCarousel(
-        // Rebuilt from scratch when the set of groups changes, so it lines up
-        // on the active group again.
-        key: ValueKey(groups.list.map((g) => g.slug).join(',')),
-        groups: groups.list,
-        activeSlug: groups.active?.slug,
-        onFocus: (g) => app.campaigns.setActive(g.slug),
+        key: ValueKey(group.slug),
+        groups: [group],
+        activeSlug: group.slug,
       ),
     );
   }

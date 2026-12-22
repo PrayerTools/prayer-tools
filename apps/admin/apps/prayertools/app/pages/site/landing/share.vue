@@ -433,7 +433,7 @@ async function setShareImage(image: { url: string, sourceUrl: string, crop: Imag
       </UCard>
 
       <p
-        v-if="tab === 'link'"
+        v-if="tab === 'link' && data.donateUrl"
         class="text-sm text-muted flex items-center gap-2"
       >
         <UIcon

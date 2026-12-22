@@ -6,6 +6,7 @@ import '../../layouts/page_scaffold.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_typography.dart';
+import '../misc/month_grid.dart';
 import '../misc/triangle_icon.dart';
 import '../nav/root_pop_scope.dart';
 import '../nav/sheet_header.dart';
@@ -147,7 +148,7 @@ class _PrayerCalendarScreenState extends State<PrayerCalendarScreen> {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            _WeekdayRow(),
+            const WeekdayRow(),
             const SizedBox(height: AppSpacing.xs),
             LayoutBuilder(
               builder: (context, box) => SizedBox(
@@ -214,32 +215,6 @@ class _PrayerCalendarScreenState extends State<PrayerCalendarScreen> {
   }
 }
 
-/// The weekday initials, starting on the locale's first day of the week.
-class _WeekdayRow extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final material = MaterialLocalizations.of(context);
-    final first = material.firstDayOfWeekIndex; // 0 = Sunday
-    return ExcludeSemantics(
-      child: Row(
-        children: [
-          for (var i = 0; i < 7; i++)
-            Expanded(
-              child: Text(
-                material.narrowWeekdays[(first + i) % 7],
-                textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(
-                  color: context.palette.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// One month's days in weeks. The day on show is filled; today is ringed;
 /// days without a prayer — before the campaign, or yet to come — are greyed
 /// and can't be picked.
@@ -260,22 +235,7 @@ class _MonthGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final material = MaterialLocalizations.of(context);
-    final leading =
-        (DateTime(month.year, month.month).weekday % 7 -
-            material.firstDayOfWeekIndex) %
-        7;
-    final days = DateUtils.getDaysInMonth(month.year, month.month);
-    return GridView.count(
-      crossAxisCount: 7,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      children: [
-        for (var i = 0; i < leading; i++) const SizedBox.shrink(),
-        for (var d = 1; d <= days; d++)
-          _day(context, DateTime(month.year, month.month, d)),
-      ],
-    );
+    return MonthGrid(month: month, day: _day);
   }
 
   Widget _day(BuildContext context, DateTime day) {

@@ -10,7 +10,8 @@ class TappableRow extends StatelessWidget {
     this.verticalPadding = 4,
   });
 
-  final VoidCallback onTap;
+  /// Null disables the row.
+  final VoidCallback? onTap;
   final List<Widget> children;
   final double verticalPadding;
 

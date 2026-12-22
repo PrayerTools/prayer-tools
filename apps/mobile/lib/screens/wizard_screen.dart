@@ -89,7 +89,13 @@ class _WizardScreenState extends State<WizardScreen> {
                                 children: [...previousChildren, ?currentChild],
                               ),
                           child: KeyedSubtree(
-                            key: ValueKey(_controller.step),
+                            // The last two steps are one widget, which keeps
+                            // the times chosen when going back to them.
+                            key: ValueKey(
+                              _controller.step == WizardStep.details
+                                  ? WizardStep.prayerTime
+                                  : _controller.step,
+                            ),
                             child: _buildStep(),
                           ),
                         ),
@@ -119,7 +125,7 @@ class _WizardScreenState extends State<WizardScreen> {
         return WizardStepCampaigns(controller: _controller);
       case WizardStep.campaignConfirm:
         return WizardStepCampaignConfirm(controller: _controller);
-      case WizardStep.prayerTime:
+      case WizardStep.prayerTime || WizardStep.details:
         return WizardStepPrayerTime(controller: _controller);
     }
   }

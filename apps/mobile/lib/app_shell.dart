@@ -11,8 +11,13 @@ import 'package:go_router/go_router.dart';
 import 'components/feedback/feedback_sheet.dart';
 import 'components/misc/app_icon.dart';
 import 'components/nav/bottom_nav_bar.dart';
+import 'components/nav/campaign_switcher_button.dart';
+import 'components/nav/sheet_page.dart';
+import 'components/signup/signed_up_sheet.dart';
 import 'router.dart';
+import 'services/campaigns_service.dart';
 import 'services/reminders_notifications.dart';
+import 'services/wizard_completion_controller.dart';
 import 'state/app_state.dart';
 import 'data/db/app_database.dart' show OutboxKind;
 import 'components/misc/notice.dart';
@@ -43,6 +48,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (reminderTapPayload.value != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _onReminderTap());
     }
+    if (signedUpInWizard case final slug?) {
+      signedUpInWizard = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(showSignedUpSheet(context, slug));
+      });
+    }
     refreshNotificationsBlocked();
     refreshExactAlarmsBlocked();
     // Opening the app means the user has seen any waiting reminder — drop the
@@ -69,8 +80,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       refreshExactAlarmsBlocked();
       // Clear the iOS app-icon badge now the reminder has been seen.
       clearNotificationBadge();
+      // After travel, reminders follow the phone's new time zone.
+      refreshLocalTimezone();
       // Send what's waiting, pull the server's view, store the week ahead.
       unawaited(app.resumed());
+      // Campaigns published, relaunched or ended while the app stayed open.
+      unawaited(refreshCampaignsIfStale(lang: app.language.code.value));
     }
   }
 
@@ -99,6 +114,20 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (payload == null) return;
     reminderTapPayload.value = null;
     if (!mounted) return;
+    // A campaign whose prayer times have run out: Home has it in front, and
+    // asks what to do.
+    if (payload == openHomePayload || payload.startsWith(renewPayloadPrefix)) {
+      widget.navigationShell.goBranch(AppRoute.home.index);
+      // A campaign's thank-you push can be tapped with the app already open,
+      // when nothing has told Home yet that the campaign ended.
+      if (payload == openHomePayload) unawaited(app.sync.pull());
+      return;
+    }
+    if (payload.startsWith(campaignPayloadPrefix)) {
+      final key = payload.substring(campaignPayloadPrefix.length);
+      unawaited(pushSheet<void>(context, '/campaigns/$key'));
+      return;
+    }
     // The payload is the slug the reminder was set for, so the Pray tab opens
     // on the group the user was just reminded about. Reminders scheduled by an
     // older build carry the flat 'pray' payload and simply open the tab.
@@ -179,6 +208,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               onFeedback: () => _openFeedback(context),
               onDebug: () => _openDebug(context),
               onGallery: () => _openGallery(context),
+              // The Pray tab switches campaign from here, and only here.
+              trailing:
+                  widget.navigationShell.currentIndex == AppRoute.pray.index
+                  ? const CampaignSwitcherButton()
+                  : null,
               settingsBadge:
                   notificationsBlocked.value || exactAlarmsBlocked.value,
             ),

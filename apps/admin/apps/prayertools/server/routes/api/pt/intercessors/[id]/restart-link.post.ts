@@ -13,11 +13,11 @@ import { enqueueMail } from '#core/server/utils/mail'
 export default definePtHandler('pt.intercessors.write', async (event, tx, ctx) => {
   const id = getRouterParam(event, 'id')!
   const site = await ptSite(tx)
-  const sub = await tx.selectFrom('pt_subscription').select(['id', 'contact_id', 'status', 'unsubscribed_by', 'delivery', 'verified_at', 'anonymized_at', 'language']).where('id', '=', id).executeTakeFirst()
+  const sub = await tx.selectFrom('pt_subscription').select(['id', 'contact_id', 'status', 'unsubscribed_by', 'verified_at', 'anonymized_at', 'language']).where('id', '=', id).executeTakeFirst()
   if (!sub) ptNotFound('Intercessor not found.')
   if (!unsubscribedByPerson(sub)) ptBadRequest('Restart links are for people who unsubscribed themselves.')
   if (site.status === 'archived') ptBadRequest('This site is archived, so reminders can\'t restart.')
-  const email = sub.delivery === 'email' && sub.verified_at && !sub.anonymized_at && sub.contact_id ? await primaryEmailOf(ptTx(tx), sub.contact_id) : null
+  const email = sub.verified_at && !sub.anonymized_at && sub.contact_id ? await primaryEmailOf(ptTx(tx), sub.contact_id) : null
   if (!email) ptBadRequest('This person has no confirmed email address to send a restart link to.')
   // The site stream skips a blocked address, so say so before a link is used up.
   if (await isSuppressed(ptTx(tx), email.email, ctx.orgId)) {

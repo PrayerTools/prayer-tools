@@ -1,3 +1,6 @@
+// Android app links: which app may open this host's links. The app asks for
+// `*.<base>`, verified on the platform host, and for the go host. Which pages
+// open it is in the app's manifest. 404 until configured.
 import { setCache } from '../../utils/request'
 
 export default defineEventHandler((event) => {

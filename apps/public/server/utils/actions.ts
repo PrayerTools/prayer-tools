@@ -35,7 +35,7 @@ export function rewriteView(event: H3Event, path: string, status = 200): void {
 export async function exchangeManageLink(event: H3Event, ctx: SiteContext, token: string) {
   const link = parseLink(token, 'm')
   if (!link || link.expired || link.orgId !== ctx.orgId) return
-  const sub = await withOrg(useDb(), ctx.orgId, tx => tx.selectFrom('pt_subscription').select(['id', 'manage_version']).where('id', '=', link.subscriptionId).executeTakeFirst())
+  const sub = await withOrg(useDb(), ctx.orgId, tx => tx.selectFrom('pt_subscription').select(['id', 'manage_version']).where('id', '=', link.subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst())
   if (!sub || sub.manage_version !== link.version) return
   setManageCookie(event, ctx.orgId, sub.id, sub.manage_version)
   return sendRedirect(event, '/manage', 302)
@@ -182,7 +182,7 @@ export async function legacySubscription(orgId: string, kind: 'manage' | 'fuel' 
     .executeTakeFirst()
   if (!legacy?.subscription_id) return null
   const subId = legacy.subscription_id
-  const sub = await withOrg(useDb(), orgId, tx => tx.selectFrom('pt_subscription').select(['id', 'manage_version']).where('id', '=', subId).executeTakeFirst())
+  const sub = await withOrg(useDb(), orgId, tx => tx.selectFrom('pt_subscription').select(['id', 'manage_version']).where('id', '=', subId).where('anonymized_at', 'is', null).executeTakeFirst())
   return sub ?? null
 }
 
@@ -232,7 +232,7 @@ export async function unsubscribePost(event: H3Event, ctx: SiteContext, token: s
   }
   const found = link && link.orgId === ctx.orgId
     ? await withOrg(useDb(), ctx.orgId, async (tx) => {
-      const sub = await tx.selectFrom('pt_subscription').select(['id', 'status', 'user_id']).where('id', '=', link.subscriptionId).executeTakeFirst()
+      const sub = await tx.selectFrom('pt_subscription').select(['id', 'status', 'user_id']).where('id', '=', link.subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
       if (!sub) return null
       if (sub.status !== 'unsubscribed') await setSubscriptionStatus(tx, sub.id, 'unsubscribed', 'person')
       return { userId: sub.user_id }
@@ -272,7 +272,7 @@ export async function leaveCampaignPost(event: H3Event, ctx: SiteContext, token:
   if (link?.campaignId && link.orgId === ctx.orgId) {
     const campaignId = link.campaignId
     ok = await withOrg(useDb(), ctx.orgId, async (tx) => {
-      const sub = await tx.selectFrom('pt_subscription').select('id').where('id', '=', link.subscriptionId).executeTakeFirst()
+      const sub = await tx.selectFrom('pt_subscription').select('id').where('id', '=', link.subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
       if (!sub) return false
       await leaveCampaign(tx, sub.id, campaignId)
       return true

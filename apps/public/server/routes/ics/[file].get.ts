@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   }
   const body = await withOrg(useDb(), ctx.orgId, async (tx) => {
-    const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', subscriptionId).executeTakeFirst()
+    const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
     return sub ? await subscriptionFeed(tx, ctx, sub) : null
   })
   if (!body) throw createError({ statusCode: 404, statusMessage: 'Not found' })

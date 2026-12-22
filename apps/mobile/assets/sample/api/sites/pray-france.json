@@ -7869,7 +7869,7 @@
         }
       ]
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/pray-france/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "5ce0d3df-9dc9-465a-bacb-7ecfe03cb322",
@@ -8040,7 +8040,7 @@
       "title": "Pray for France",
       "canonical": "http://pray-france.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/pray-france/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "5ce0d3df-9dc9-465a-bacb-7ecfe03cb322",
@@ -8179,7 +8179,7 @@
       "language": "en",
       "blocks": []
     },
-    "/api/view?path=/floods-2026": {
+    "/v1/sites/pray-france/pages/floods-2026": {
       "host": "site",
       "site": {
         "orgId": "5ce0d3df-9dc9-465a-bacb-7ecfe03cb322",
@@ -8301,7 +8301,7 @@
       "title": "Pray for France",
       "canonical": "http://pray-france.localhost:3031/floods-2026"
     },
-    "/api/view?path=/floods-2026/about": {
+    "/v1/sites/pray-france/pages/floods-2026/about": {
       "host": "site",
       "site": {
         "orgId": "5ce0d3df-9dc9-465a-bacb-7ecfe03cb322",
@@ -9142,7 +9142,7 @@
         }
       ]
     },
-    "/api/view?path=/paris-team-2026": {
+    "/v1/sites/pray-france/pages/paris-team-2026": {
       "host": "site",
       "site": {
         "orgId": "5ce0d3df-9dc9-465a-bacb-7ecfe03cb322",
@@ -9348,7 +9348,7 @@
       "title": "Pray for France",
       "canonical": "http://pray-france.localhost:3031/paris-team-2026"
     },
-    "/api/view?path=/paris-team-2026/about": {
+    "/v1/sites/pray-france/pages/paris-team-2026/about": {
       "host": "site",
       "site": {
         "orgId": "5ce0d3df-9dc9-465a-bacb-7ecfe03cb322",
@@ -9447,7 +9447,7 @@
       "title": "Pray for France",
       "canonical": "http://pray-france.localhost:3031/paris-team-2026/about"
     },
-    "/api/view?path=/ramadan-2027": {
+    "/v1/sites/pray-france/pages/ramadan-2027": {
       "host": "site",
       "site": {
         "orgId": "5ce0d3df-9dc9-465a-bacb-7ecfe03cb322",
@@ -9715,7 +9715,7 @@
       "title": "Pray for France",
       "canonical": "http://pray-france.localhost:3031/ramadan-2027"
     },
-    "/api/view?path=/ramadan-2027/about": {
+    "/v1/sites/pray-france/pages/ramadan-2027/about": {
       "host": "site",
       "site": {
         "orgId": "5ce0d3df-9dc9-465a-bacb-7ecfe03cb322",

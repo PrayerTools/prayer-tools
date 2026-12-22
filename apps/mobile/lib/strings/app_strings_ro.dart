@@ -60,6 +60,50 @@ class AppStringsRo extends AppStrings {
   String get signInWithApple => 'Conectați-vă cu Apple';
 
   @override
+  String get signInWithEmail => 'Conectare cu e-mail';
+
+  @override
+  String get signIn => 'Conectare';
+
+  @override
+  String get emailAddress => 'Adresă de e-mail';
+
+  @override
+  String get emailSendCode => 'Trimiteți-mi un cod';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Am trimis un cod de 6 cifre la $email. Introduceți-l aici.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Cod de 6 cifre';
+
+  @override
+  String get emailCodeWrong =>
+      'Codul este greșit sau a expirat. Verificați-l sau cereți altul.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Prea multe încercări. Așteptați puțin și încercați din nou.';
+
+  @override
+  String emailCodeTooManyWait(String wait) {
+    return 'Prea multe încercări. Încercați din nou peste $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Trimiteți alt cod';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Trimiteți alt cod ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Folosiți alt e-mail';
+
+  @override
   String get signInNamedNote =>
       'Campaniile pe care le urmăriți vor vedea numele și e-mailul dumneavoastră.';
 
@@ -148,19 +192,64 @@ class AppStringsRo extends AppStrings {
   String get status => 'Stare';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de persoane se roagă',
-      few: '$count persoane se roagă',
-      one: '$count persoană se roagă',
-    );
-    return '$_temp0';
+  String get amen => 'Amin';
+
+  @override
+  String get timerStart => 'Porniți cronometrul de rugăciune';
+
+  @override
+  String get timerPause => 'Puneți pe pauză cronometrul de rugăciune';
+
+  @override
+  String get timerRestart => 'Reporniți cronometrul de rugăciune';
+
+  @override
+  String get timerLength => 'Alegeți cât timp să vă rugați';
+
+  @override
+  String get timerDone => 'Gata';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
   }
 
   @override
-  String get amen => 'Amin';
+  String get timerSound => 'Semnal sonor la final';
+
+  @override
+  String get timerNotificationBody => 'Timpul tău de rugăciune s-a încheiat.';
+
+  @override
+  String get groupQuestion => 'Vă rugați în grup?';
+
+  @override
+  String get groupTellUs => 'Spuneți-ne câți sunteți';
+
+  @override
+  String get groupCount =>
+      'Câte persoane s-au rugat împreună (inclusiv dumneavoastră)?';
+
+  @override
+  String get groupSubmit => 'Trimiteți';
+
+  @override
+  String get groupThanks =>
+      'Mulțumim! Rugăciunile grupului dumneavoastră au fost numărate.';
+
+  @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Introdu un număr de la $minString la $maxString.';
+  }
 
   @override
   String get noCampaignSelected =>
@@ -229,17 +318,7 @@ class AppStringsRo extends AppStrings {
   String get timezone => 'Fus orar';
 
   @override
-  String get remindMeOnThisPhone => 'Amintiți-mi pe acest telefon';
-
-  @override
-  String get notificationsAreOff =>
-      'Notificările sunt dezactivate, așa că nu va apărea niciun memento.';
-
-  @override
   String get save => 'Salvați';
-
-  @override
-  String get delete => 'Ștergeți';
 
   @override
   String get time => 'Ora';
@@ -307,10 +386,6 @@ class AppStringsRo extends AppStrings {
 
   @override
   String get notifications => 'Notificări';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Notificările sunt activate. Mementourile de rugăciune vă vor fi livrate.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -418,12 +493,6 @@ class AppStringsRo extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Apăsați din nou Înapoi pentru a ieși';
-
-  @override
-  String get notificationsEnabled => 'Notificări activate';
-
-  @override
-  String get notificationsDisabled => 'Notificări dezactivate';
 
   @override
   String get cancel => 'Anulați';
@@ -730,8 +799,139 @@ class AppStringsRo extends AppStrings {
   String get startAnyDay => 'Începeți în orice zi';
 
   @override
-  String goalPercent(num percent) {
-    return '$percent% din obiectiv';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Persoane angajate să se roage: $n',
+      one: '$n persoană s-a angajat să se roage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Persoane înscrise: $n',
+      one: '$n persoană înscrisă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Persoane care s-au rugat: $n',
+      one: '$n persoană s-a rugat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return 'Persoane angajate să se roage: $n din $target';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return 'Persoane înscrise: $n din $target';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return 'Persoane care s-au rugat: $n din $target';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '$minutes din $target de rugăciune în fiecare zi';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% din timp acoperit cu rugăciune';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'Săptămâna $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'Săptămâna $n din $total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'Luna $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'Luna $n din $total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Zile rămase: $n',
+      one: '$n zi rămasă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Săptămâni rămase: $n',
+      one: '$n săptămână rămasă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Luni rămase: $n',
+      one: '$n lună rămasă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'Ultima zi';
+
+  @override
+  String get lastWeek => 'Ultima săptămână';
+
+  @override
+  String get lastMonth => 'Ultima lună';
+
+  @override
+  String sinceDate(String date) {
+    return 'Din $date';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Persoane care se roagă acum: $n',
+      one: '$n persoană se roagă acum',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -817,6 +1017,22 @@ class AppStringsRo extends AppStrings {
   String get betweenEnded => 'Această campanie s-a încheiat.';
 
   @override
+  String get betweenCtaDefault => 'Continuați';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Continuați să vă rugați cu $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Încă vă rugați cu $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Citiți ghidul de rugăciune';
+
+  @override
   String get betweenResults => 'Rezultate finale';
 
   @override
@@ -832,16 +1048,33 @@ class AppStringsRo extends AppStrings {
   String get betweenNotifyButton => 'Anunțați-mă';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de persoane s-au rugat',
-      few: '$count persoane s-au rugat',
-      one: '$count persoană s-a rugat',
-    );
-    return '$_temp0';
+  String get notifyAsked =>
+      'Vom trimite o notificare pe acest telefon când va avea loc din nou.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Vă vom trimite o notificare și un e-mail când va avea loc din nou.';
+
+  @override
+  String get notifyAddEmail => 'Anunțați-mă și prin e-mail';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Vom scrie și la $email, iar $site vă poate trimite noutăți.';
   }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Vă vom scrie când această campanie va avea loc din nou, iar $site vă poate trimite noutăți. E-mailul vă și conectează, ca să vă păstrați campaniile și rugăciunile.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Cererea nu a putut fi trimisă. Verificați conexiunea și încercați din nou.';
+
+  @override
+  String get notifyFailed =>
+      'Cererea nu a putut fi trimisă. Încercați din nou mai târziu.';
 
   @override
   String get openCampaign => 'Aflați mai multe';
@@ -938,4 +1171,510 @@ class AppStringsRo extends AppStrings {
 
   @override
   String get landingHowStep4 => 'Întâlniți-L pe Dumnezeu în rugăciune';
+
+  @override
+  String get reportCampaign => 'Raportați această campanie';
+
+  @override
+  String reportIntro(String name) {
+    return 'Spuneți-le echipei Prayer.Tools ce nu este în regulă cu $name. Vor analiza situația.';
+  }
+
+  @override
+  String get reportReason => 'De ce o raportezi?';
+
+  @override
+  String get reportNotPrayer => 'Nu este o campanie de rugăciune reală';
+
+  @override
+  String get reportHarmful => 'Conținut ofensator sau dăunător';
+
+  @override
+  String get reportSpam => 'Spam sau înșelătorie';
+
+  @override
+  String get reportOther => 'Altceva';
+
+  @override
+  String get reportNote => 'Mai este ceva ce ar trebui să știm? (opțional)';
+
+  @override
+  String get reportNoteRequired => 'Ce nu este în regulă?';
+
+  @override
+  String get reportSend => 'Trimiteți raportul';
+
+  @override
+  String get reportSent => 'Vă mulțumim. Raportul a fost trimis.';
+
+  @override
+  String get reportOffline =>
+      'Raportul nu a putut fi trimis. Verificați conexiunea și încercați din nou.';
+
+  @override
+  String get reportFailed =>
+      'Raportul nu a putut fi trimis. Încercați din nou mai târziu.';
+
+  @override
+  String get giveToPrayerTools => 'Donați pentru Prayer.Tools';
+
+  @override
+  String get privacyPolicy => 'Politica de confidențialitate';
+
+  @override
+  String get couldNotOpenLink =>
+      'Pagina nu a putut fi deschisă. Verificați conexiunea și încercați din nou.';
+
+  @override
+  String get signOut => 'Deconectați-vă';
+
+  @override
+  String signOutConfirm(String email) {
+    return 'Vă deconectați de la $email?\n\nCampaniile, orele de rugăciune și rugăciunile dumneavoastră rămân în cont. Acest telefon o ia de la început, iar mementourile lui se opresc până când vă autentificați din nou.';
+  }
+
+  @override
+  String get signOutOffline =>
+      'Deconectarea nu a fost posibilă. Verificați conexiunea și încercați din nou, ca să nu se piardă nimic din ce așteaptă să fie trimis.';
+
+  @override
+  String get signOutFailed =>
+      'Deconectarea nu a fost posibilă. Încercați din nou mai târziu.';
+
+  @override
+  String get downloadMyData => 'Descărcați datele mele';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Datele tale nu au putut fi descărcate. Verifică-ți conexiunea și încearcă din nou.';
+
+  @override
+  String get deleteMyAccount => 'Șterge-mi contul';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Ștergi contul?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Aceasta îți elimină numele, e-mailul și mementourile din fiecare campanie. Rugăciunile pe care le-ai făcut rămân în totalurile fiecărei campanii, dar nu mai sunt legate de tine. Acțiunea nu poate fi anulată.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Contul rămâne, pentru că ești responsabil de campanie pentru $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Contul rămâne, pentru că îl folosești și ca să te conectezi în aplicația de administrare Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Contul nu a putut fi șters. Verifică-ți conexiunea și încearcă din nou.';
+
+  @override
+  String get accountDeleted => 'Datele dumneavoastră au fost șterse.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Datele dumneavoastră au fost șterse. Contul rămâne, pentru că sunteți operator Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Datele dumneavoastră au fost șterse. Contul rămâne, pentru că faceți parte din echipa unei campanii. Îl puteți șterge din pagina contului, în aplicația de administrare.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Datele dumneavoastră au fost șterse. Contul rămâne, pentru că vă autentificați cu el în aplicația de administrare, cu o parolă sau cu Apple. Îl puteți șterge din pagina contului, în aplicația de administrare.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Datele dumneavoastră au fost șterse. Contul rămâne, pentru că înregistrările create de dumneavoastră în echipa unei campanii fac încă referire la el.';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$time în $place · $localTime aici';
+  }
+
+  @override
+  String get prayerTimesEnded =>
+      'Orele dumneavoastră de rugăciune s-au încheiat';
+
+  @override
+  String get signUpForMore => 'Înscrieți-vă la mai multe ore de rugăciune';
+
+  @override
+  String get leaveThisCampaign => 'Părăsiți această campanie';
+
+  @override
+  String renewTitle(String name) {
+    return 'Continuați să vă rugați pentru $name?';
+  }
+
+  @override
+  String get renewBody =>
+      'Orele dumneavoastră de rugăciune s-au încheiat. Înscrieți-vă la altele ca să continuați să vă rugați sau părăsiți campania. Rugăciunile dumneavoastră rămân în campaniile anterioare.';
+
+  @override
+  String get renewNotificationBody =>
+      'Orele dumneavoastră de rugăciune s-au încheiat. Înscrieți-vă la altele sau părăsiți campania.';
+
+  @override
+  String leftCampaign(String name) {
+    return 'Ați părăsit $name.';
+  }
+
+  @override
+  String get switchCampaign => 'Alegeți o campanie pentru care să vă rugați';
+
+  @override
+  String sharePromptBody(String name) {
+    return 'Vă mulțumim că vă rugați pentru $name. Cine altcineva s-ar putea ruga împreună cu dumneavoastră? Invitați-i să se alăture.';
+  }
+
+  @override
+  String get statsTitle => 'Rugăciunea de până acum';
+
+  @override
+  String get statsPeople => 'Persoane angajate să se roage';
+
+  @override
+  String get statsSignedUpTotal => 'Înscriși de la început';
+
+  @override
+  String get statsCommitments => 'Ore de rugăciune';
+
+  @override
+  String get statsPrayers => 'Rugăciuni';
+
+  @override
+  String get statsMinutes => 'Timp în rugăciune';
+
+  @override
+  String get statsTimeCommitted => 'Timp angajat';
+
+  @override
+  String get statsGroupPrayers => 'Rugăciuni în grup';
+
+  @override
+  String get statsPrayingNow => 'Se roagă acum';
+
+  @override
+  String get storyTitle => 'Împărtășiți o poveste sau o părere';
+
+  @override
+  String storyIntro(String site) {
+    return 'Dumnezeu a răspuns la rugăciune sau se întâmplă ceva ce doriți să împărtășiți? Spuneți-i echipei $site.';
+  }
+
+  @override
+  String get storyLabel => 'Povestea dumneavoastră';
+
+  @override
+  String get storyPermissions =>
+      'Cum poate fi folosită povestea dumneavoastră?';
+
+  @override
+  String get storyMayPublish =>
+      'Această poveste poate fi publicată de această campanie';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools poate folosi această poveste în comunicările sale';
+
+  @override
+  String get storyNameChoice => 'Dacă este făcută publică';
+
+  @override
+  String get storyKeepAnonymous => 'Vreau să rămân anonim';
+
+  @override
+  String get storyUseName => 'Folosiți numele meu';
+
+  @override
+  String get storySend => 'Trimiteți povestea';
+
+  @override
+  String get storyDone => 'Vă mulțumim că ne-ați împărtășit povestea!';
+
+  @override
+  String contactIntro(String site) {
+    return 'Scrieți echipei $site. Vă va răspunde prin e-mail.';
+  }
+
+  @override
+  String get contactMessage => 'Mesaj';
+
+  @override
+  String get contactSend => 'Trimiteți mesajul';
+
+  @override
+  String get contactDone =>
+      'Mulțumim! Mesajul a fost trimis. Echipa vă va răspunde prin e-mail.';
+
+  @override
+  String get signupContactInfo => 'Date de contact';
+
+  @override
+  String get signupFirstName => 'Prenume';
+
+  @override
+  String get signupWithApple => 'Înscrieți-vă cu Apple';
+
+  @override
+  String get signupWithGoogle => 'Înscrieți-vă cu Google';
+
+  @override
+  String get signupConsentTitle => 'Rămâneți în legătură (opțional)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Trimiteți-mi noutăți de la $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Primiți știri de la Prayer.Tools și comunicări ocazionale de la GospelAmbition.org';
+
+  @override
+  String get requiredQuestions =>
+      'Vă rugăm să răspundeți la întrebările obligatorii.';
+
+  @override
+  String get questionRequired => 'Obligatoriu';
+
+  @override
+  String get chooseOption => 'Alegeți…';
+
+  @override
+  String get optionalHint => 'Opțional';
+
+  @override
+  String get commitmentTitle => 'Angajament de rugăciune';
+
+  @override
+  String get whenWillYouPray => 'Când vă veți ruga?';
+
+  @override
+  String get howLongWillYouPray => 'Cât timp vă veți ruga?';
+
+  @override
+  String get howOften => 'Cât de des?';
+
+  @override
+  String get dailyOption => 'Zilnic';
+
+  @override
+  String get datesOption => 'Alegeți date și ore';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Pasul $step din $total';
+  }
+
+  @override
+  String get pickSlots => 'Alegeți anumite date în calendarul de rugăciune';
+
+  @override
+  String get pickTime => 'Ora';
+
+  @override
+  String get pickDate => 'Data';
+
+  @override
+  String get timeOfDay => 'Momentul zilei';
+
+  @override
+  String get overnight => 'Noaptea';
+
+  @override
+  String get morning => 'Dimineața';
+
+  @override
+  String get afternoon => 'După-amiaza';
+
+  @override
+  String get evening => 'Seara';
+
+  @override
+  String get slotOpen => 'E nevoie de cineva';
+
+  @override
+  String get slotCovered => 'Acoperit';
+
+  @override
+  String get slotSelected => 'Alegerea dumneavoastră';
+
+  @override
+  String get slotCountKey => 'Persoane înscrise';
+
+  @override
+  String get noUpcomingTimes =>
+      'Nu sunt disponibile ore de rugăciune în perioada următoare.';
+
+  @override
+  String get pickedTimes => 'Orele alese în calendar';
+
+  @override
+  String get prayerSchedule => 'Programul dumneavoastră de rugăciune';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Ore afișate în fusul orar $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return 'Persoane care se roagă: $n';
+  }
+
+  @override
+  String get todayLabel => 'astăzi';
+
+  @override
+  String get statsTab => 'Statistici';
+
+  @override
+  String get seeTheStats => 'Vezi statisticile';
+
+  @override
+  String get shareYourStory => 'Împărtășește povestea ta';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Dacă trebuie să răspundem, îți vom scrie la $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Doar echipa Prayer.Tools vede raportarea și adresa ta de e-mail. Organizatorii campaniei nu le văd. Dacă folosim raportările în alt scop, îți eliminăm mai întâi datele.';
+
+  @override
+  String get signUpWithEmail => 'Înscrie-te cu e-mail';
+
+  @override
+  String get signupStepBody =>
+      'Înscrie-te pentru a-ți păstra campaniile pe orice telefon și a primi vești de la echipă. Poți și să sari peste acest pas.';
+
+  @override
+  String get campaignUnsubscribed => 'Dezabonat';
+
+  @override
+  String get rejoinCampaign => 'Începe din nou';
+
+  @override
+  String get prayerTimePaused => 'În pauză';
+
+  @override
+  String get pausePrayerTime => 'Puneți pe pauză această oră de rugăciune';
+
+  @override
+  String get resumePrayerTime => 'Reluați această oră de rugăciune';
+
+  @override
+  String get stopPrayerTime => 'Opriți această oră de rugăciune';
+
+  @override
+  String get prayerTimePausedNote =>
+      'În pauză: niciun memento pe acest telefon sau prin e-mail până când o reluați.';
+
+  @override
+  String get phoneRemindersOn => 'Mementouri pe acest telefon: activate';
+
+  @override
+  String get phoneRemindersOff => 'Mementouri pe acest telefon: dezactivate';
+
+  @override
+  String get emailRemindersOn => 'Mementouri prin e-mail: activate';
+
+  @override
+  String get emailRemindersOff => 'Mementouri prin e-mail: dezactivate';
+
+  @override
+  String get changeNotifications => 'Schimbați notificările';
+
+  @override
+  String get appNotificationsOff =>
+      'Notificările sunt dezactivate în această aplicație, așa că mementourile de rugăciune nu vor apărea.';
+
+  @override
+  String get turnOn => 'Activați';
+
+  @override
+  String get notificationsOnThisPhone => 'Notificări pe acest telefon';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Mementouri de rugăciune și mesaje';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Mementouri la orele de rugăciune și mesaje de la campaniile pe care le urmăriți. Pentru a opri mementourile unei singure ore, puneți-o pe pauză.';
+
+  @override
+  String get campaignEmailsHeading => 'Ce campanii vă trimit e-mailuri';
+
+  @override
+  String get campaignEmailsAll => 'Toate campaniile';
+
+  @override
+  String get campaignEmailsNone =>
+      'După ce urmăriți o campanie, puteți alege aici dacă vă trimite e-mailuri.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Conectați-vă cu adresa de e-mail ca să primiți mementouri de rugăciune și prin e-mail.';
+
+  @override
+  String get addToCalendar => 'Adaugă în calendar';
+
+  @override
+  String get calendarUnavailable => 'Calendarul tău nu a putut fi deschis.';
+
+  @override
+  String get nameSaved => 'Numele tău a fost salvat.';
+
+  @override
+  String get changeEmail => 'Schimbă e-mailul';
+
+  @override
+  String get newEmailAddress => 'Adresă de e-mail nouă';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Mai întâi, confirmă că ești tu: introdu codul de 6 cifre trimis la $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'E-mailul tău este acum $email.';
+  }
+
+  @override
+  String get accountEmailInAdmin =>
+      'E-mailul acestui cont se schimbă în aplicația de administrare.';
+
+  @override
+  String get openMyPrayerOnWeb => 'Deschide „Rugăciunea mea” pe web';
+
+  @override
+  String get couldNotSend =>
+      'Nu s-a putut trimite. Încearcă din nou mai târziu.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Nu s-a putut trimite. Verifică-ți conexiunea și încearcă din nou.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Orele de rugăciune nu au putut fi încărcate. Verifică-ți conexiunea și încearcă din nou.';
+
+  @override
+  String get signedUpTitle => 'V-ați înscris';
+
+  @override
+  String get signedUpThanks => 'Vă mulțumim că ni vă alăturați în rugăciune!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Pentru a adăuga o dată în calendar, deschideți-o în „$screen”.';
+  }
 }

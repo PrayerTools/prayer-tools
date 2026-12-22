@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,23 +8,31 @@ import '../components/buttons/action_button.dart';
 import '../components/buttons/subscribe_campaign_button.dart';
 import '../components/cards/details_cards.dart';
 import '../components/cards/elevated_card.dart';
+import '../components/cards/goal_calendar.dart';
+import '../components/cards/stats_cards.dart';
+import '../components/forms/contact_sheet.dart';
+import '../components/forms/story_form.dart';
+import '../components/feedback/report_campaign_sheet.dart';
 import '../components/misc/background_image_container.dart';
 import '../components/misc/cached_data_builder.dart';
 import '../components/misc/app_image.dart';
 import '../components/misc/campaign_image.dart';
 import '../components/misc/credit_popover_button.dart';
 import '../components/misc/error_retry_view.dart';
-import '../components/misc/goal_progress_bar.dart';
+import '../components/misc/goal_progress_summary.dart';
 import '../components/misc/hyphenated_text.dart';
+import '../components/misc/platform_link.dart';
 import '../components/misc/share_campaign_modal.dart';
 import '../components/nav/root_pop_scope.dart';
 import '../components/nav/sheet_header.dart';
 import '../components/nav/sheet_page.dart';
 import '../components/prayer_content/prayer_doc_view.dart';
 import '../components/widgets/campaign_details_skeleton.dart';
+import '../data/memory_cache.dart';
 import '../layouts/page_scaffold.dart';
 import '../models/campaign.dart';
 import '../models/campaign_detail.dart';
+import '../models/campaign_stats.dart';
 import '../models/prayer_content.dart';
 import '../services/campaign_format.dart';
 import '../services/campaign_names.dart';
@@ -35,7 +45,10 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../theme/campaign_theme.dart';
+import '../components/cards/notify_card.dart';
 import '../components/cards/section_card.dart';
+import '../components/misc/video_embed.dart';
+import '../components/buttons/next_step_button.dart';
 import '../components/inputs/prayer_language_field.dart';
 import '../state/app_state.dart';
 import '../state/subscribed_campaigns.dart';
@@ -44,7 +57,12 @@ import '../state/subscribed_campaigns.dart';
 /// tabs, with the app's sign-up button in place of the website's form. An
 /// ended campaign shows its results and where to go next instead.
 class CampaignDetailsScreen extends StatefulWidget {
-  const CampaignDetailsScreen({super.key, this.slug, this.fromWizard = false});
+  const CampaignDetailsScreen({
+    super.key,
+    this.slug,
+    this.fromWizard = false,
+    this.toStory = false,
+  });
 
   final String? slug;
 
@@ -53,11 +71,29 @@ class CampaignDetailsScreen extends StatefulWidget {
   /// the wizard can advance past the confirm step.
   final bool fromWizard;
 
+  /// Opens an ended campaign's page at the form to share a story.
+  final bool toStory;
+
   @override
   State<CampaignDetailsScreen> createState() => _CampaignDetailsScreenState();
 }
 
 class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
+  /// The pages come in the language the campaign is prayed in: the one the
+  /// person picked for it, else the app's, else the site's default.
+  String get _language => app.content.languageFor(widget.slug ?? '');
+
+  @override
+  void dispose() {
+    // Home hears that the campaign has ended once this page is closed, so
+    // its celebration doesn't open on top of the page.
+    final detail = peekCached<CampaignDetail>(
+      campaignDetailCacheKey(widget.slug ?? '', _language),
+    );
+    if (detail != null) unawaited(app.campaigns.noteEnded(detail.campaign));
+    super.dispose();
+  }
+
   Future<CampaignDetail> _load({bool forceRefresh = false}) {
     final slug = widget.slug;
     if (slug == null || slug.isEmpty) {
@@ -65,7 +101,7 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
     }
     return fetchCampaignDetail(
       slug,
-      lang: app.language.code.value,
+      lang: _language,
       forceRefresh: forceRefresh,
     );
   }
@@ -87,19 +123,34 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
             child: PageContainer(
               verticalPadding: 0,
               horizontalPadding: 0,
-              child: CachedDataBuilder<CampaignDetail>(
-                cacheKey: campaignDetailCacheKey(
-                  widget.slug ?? '',
-                  app.language.code.value,
+              // Picking another language for the campaign, or for the app,
+              // loads the pages again in it.
+              child: ListenableBuilder(
+                listenable: Listenable.merge([
+                  app.campaigns.state,
+                  app.language.code,
+                ]),
+                builder: (context, _) => CachedDataBuilder<CampaignDetail>(
+                  cacheKey: campaignDetailCacheKey(
+                    widget.slug ?? '',
+                    _language,
+                  ),
+                  // What was loaded before shows at once, and is always loaded
+                  // again behind it: the champion may have changed a setting
+                  // or the page since it was last opened.
+                  fetch: ({forceRefresh = false}) => _load(forceRefresh: true),
+                  keepPreviousWhileLoading: true,
+                  loading: (context) => const CampaignDetailsSkeleton(),
+                  error: (context, retry) => ErrorRetryView(
+                    message: l.couldNotLoadCampaignDetailsMessage,
+                    onRetry: retry,
+                  ),
+                  builder: (context, detail) => _DetailBody(
+                    detail: detail,
+                    fromWizard: widget.fromWizard,
+                    toStory: widget.toStory,
+                  ),
                 ),
-                fetch: _load,
-                loading: (context) => const CampaignDetailsSkeleton(),
-                error: (context, retry) => ErrorRetryView(
-                  message: l.couldNotLoadCampaignDetailsMessage,
-                  onRetry: retry,
-                ),
-                builder: (context, detail) =>
-                    _DetailBody(detail: detail, fromWizard: widget.fromWizard),
               ),
             ),
           ),
@@ -109,13 +160,18 @@ class _CampaignDetailsScreenState extends State<CampaignDetailsScreen> {
   }
 }
 
-enum _Tab { landing, about }
+enum _Tab { landing, about, stats }
 
 class _DetailBody extends StatefulWidget {
-  const _DetailBody({required this.detail, required this.fromWizard});
+  const _DetailBody({
+    required this.detail,
+    required this.fromWizard,
+    required this.toStory,
+  });
 
   final CampaignDetail detail;
   final bool fromWizard;
+  final bool toStory;
 
   @override
   State<_DetailBody> createState() => _DetailBodyState();
@@ -123,6 +179,23 @@ class _DetailBody extends StatefulWidget {
 
 class _DetailBodyState extends State<_DetailBody> {
   _Tab _tab = _Tab.landing;
+
+  final _storyKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.toStory) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final form = _storyKey.currentContext;
+      if (form == null) return;
+      Scrollable.ensureVisible(
+        form,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+      );
+    });
+  }
 
   CampaignDetail get detail => widget.detail;
   Campaign get campaign => widget.detail.campaign;
@@ -154,6 +227,9 @@ class _DetailBodyState extends State<_DetailBody> {
             segments: [
               ButtonSegment(value: _Tab.landing, label: Text(l.landingTab)),
               ButtonSegment(value: _Tab.about, label: Text(l.aboutTab)),
+              // An ended campaign's own page is its final stats.
+              if (!ended)
+                ButtonSegment(value: _Tab.stats, label: Text(l.statsTab)),
             ],
             selected: {_tab},
             showSelectedIcon: false,
@@ -164,7 +240,9 @@ class _DetailBodyState extends State<_DetailBody> {
           _Tab.landing when ended => _betweenCards(context, l),
           _Tab.landing => _landingCards(context, l),
           _Tab.about => _aboutCards(l),
+          _Tab.stats => [_StatsCard(campaign: campaign)],
         },
+        ReportCampaignButton(campaign: campaign),
       ],
     );
   }
@@ -175,7 +253,7 @@ class _DetailBodyState extends State<_DetailBody> {
     for (final key in detail.sections) {
       final Widget? card = switch (key) {
         'why' when detail.why != null => _HtmlCard(
-          title: l.landingWhyTitle,
+          title: detail.text('landing.why.title', l.landingWhyTitle),
           html: detail.why!,
         ),
         'about' when detail.landingAbout != null => _HtmlCard(
@@ -184,33 +262,34 @@ class _DetailBodyState extends State<_DetailBody> {
         ),
         'goal' => _GoalCard(detail: detail),
         'stories' when detail.stories.isNotEmpty => _StoriesCard(
+          title: detail.text('landing.stories.title', l.landingStoriesTitle),
           stories: detail.stories,
         ),
-        'how' => const _HowCard(),
+        'how' => _HowCard(detail: detail),
         'signup' => SectionCard.titled(
-          title: l.landingSignupTitle,
+          title: detail.text('landing.signup.title', l.landingSignupTitle),
           children: [
             HyphenatedText(
               campaign.state == CampaignState.upcoming
                   ? campaignWhenLabel(campaign, l)
-                  : l.landingSignupIntro,
+                  // The website's own line promises email reminders; only the
+                  // champion's replaces the app's.
+                  : detail.ownWording['landing.signup.intro'] ??
+                        l.landingSignupIntro,
               style: AppTypography.bodyMedium,
               textAlign: TextAlign.center,
             ),
             _subscribeButton(context),
           ],
         ),
-        'today' when detail.todayDay != null => _TodayCard(campaign: campaign),
-        'share' => _ShareCard(campaign: campaign),
-        'contact' when campaign.siteUrl != null => _LinkCard(
-          title: l.landingContactTitle,
-          body: l.landingContactBody,
-          label: l.landingContactTitle,
-          icon: Icons.mail_outline,
-          url: '${campaign.siteUrl}/contact',
-        ),
+        'today' when detail.todayDay != null => _TodayCard(detail: detail),
+        'share' => _ShareCard(detail: detail),
+        'contact' => _ContactCard(detail: detail),
         _ => switch (detail.customSection(key)) {
-          final custom? => _CustomCard(section: custom),
+          final custom? => _CustomCard(
+            section: custom,
+            siteUrl: campaign.siteUrl,
+          ),
           null => null,
         },
       };
@@ -237,19 +316,50 @@ class _DetailBodyState extends State<_DetailBody> {
             style: AppTypography.bodyMedium,
             textAlign: TextAlign.center,
           ),
+          if (between.next case NextStepPraying(:final campaign))
+            HyphenatedText(
+              l.betweenStillPraying(campaign),
+              style: AppTypography.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+          if (NextStepButton.hasButton(between.next) || between.hasGuide)
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.md,
+              children: [
+                if (between.next case final step?
+                    when NextStepButton.hasButton(step))
+                  NextStepButton(step: step, siteSlug: campaign.siteSlug),
+                if (between.hasGuide)
+                  ActionButton(
+                    label: l.betweenGuide,
+                    color: ActionButtonColor.secondary,
+                    isOutlined: true,
+                    onPressed: () => context.push(
+                      '/campaigns/${campaign.slug}/pray',
+                      extra: {
+                        'name': campaign.name,
+                        'date': ?campaign.startDate,
+                      },
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
       SectionCard.titled(
         title: l.betweenResults,
         children: [
-          if (campaign.progress?.percent case final percent?)
-            GoalProgressBar(percent: percent, label: l.goalPercent(percent)),
-          HyphenatedText(
-            l.nCommitments(between.commitments),
-            style: AppTypography.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
+          if (GoalProgressSummary.hasContent(campaign))
+            GoalProgressSummary(campaign: campaign),
+          if (between.stats case final stats?)
+            StatsGrid(campaign: campaign, stats: stats),
         ],
+      ),
+      KeyedSubtree(
+        key: _storyKey,
+        child: StoryFormCard(campaign: campaign),
       ),
       if (next != null)
         SectionCard.titled(
@@ -265,18 +375,13 @@ class _DetailBodyState extends State<_DetailBody> {
                 label: l.openCampaign,
                 color: ActionButtonColor.secondary,
                 onPressed: () =>
-                    pushSheet<void>(context, '/campaigns/${next.slug}'),
+                    pushOrSwapSheet<void>(context, '/campaigns/${next.slug}'),
               ),
             ),
           ],
         )
-      else if (between.notify && campaign.siteUrl != null)
-        _LinkCard(
-          title: l.betweenNotifyTitle,
-          label: l.betweenNotifyButton,
-          icon: Icons.notifications_outlined,
-          url: '${campaign.siteUrl}/${campaign.campaignSlug}/notify',
-        ),
+      else if (between.notify)
+        NotifyCard(campaign: campaign),
     ];
   }
 
@@ -299,22 +404,39 @@ class _DetailBodyState extends State<_DetailBody> {
     if (detail.aboutHtml.isNotEmpty)
       _HtmlCard(title: _aboutTitle(l), html: detail.aboutHtml),
     if (detail.togetherHtml.isNotEmpty)
-      _HtmlCard(title: l.aboutTogetherTitle, html: detail.togetherHtml),
+      _HtmlCard(
+        title: detail.text('about.together_title', l.aboutTogetherTitle),
+        html: detail.togetherHtml,
+      ),
     SectionCard.titled(
-      title: l.aboutPrayerToolsTitle,
+      title: detail.text('about.prayertools_title', l.aboutPrayerToolsTitle),
       children: [
-        for (final p in l.aboutPrayerToolsBody.split('\n\n'))
+        for (final p
+            in detail
+                .text('about.prayertools_body', l.aboutPrayerToolsBody)
+                .split('\n\n'))
           HyphenatedText(p, style: AppTypography.bodyMedium),
+        IfCanGive(
+          child: Center(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.favorite_outline),
+              label: Text(l.giveToPrayerTools),
+              onPressed: () => openPlatformLink(context, (p) => p.donateUrl),
+            ),
+          ),
+        ),
       ],
     ),
   ];
 
-  /// The website's own title for the about section: "About Ramadan" for a
+  /// The champion's title for the about section, or the website's own: "About Ramadan" for a
   /// Ramadan campaign, otherwise "About this campaign".
-  String _aboutTitle(AppStrings l) =>
-      campaign.template == CampaignTemplate.ramadan
-      ? l.landingAboutTitleRamadan
-      : l.landingAboutTitle;
+  String _aboutTitle(AppStrings l) => detail.text(
+    'landing.about.title',
+    campaign.template == CampaignTemplate.ramadan
+        ? l.landingAboutTitleRamadan
+        : l.landingAboutTitle,
+  );
 }
 
 class _Hero extends StatelessWidget {
@@ -413,6 +535,8 @@ class _Html extends StatelessWidget {
   }
 }
 
+/// "Our progress": where the campaign stands, then how far it is towards its
+/// goal, in the website's words and order.
 class _GoalCard extends StatelessWidget {
   const _GoalCard({required this.detail});
 
@@ -422,44 +546,96 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     final c = detail.campaign;
+    final standing = switch (detail.run) {
+      final run? => campaignStanding(c, run, l),
+      null => null,
+    };
+    final signedUp = signedUpSinceLabel(detail, l);
+    final muted = context.palette.textMuted;
     return SectionCard.titled(
-      title: l.landingGoalTitle,
+      title: detail.text('landing.goal.title', l.landingGoalTitle),
       children: [
-        HyphenatedText(
-          campaignWhenLabel(c, l),
-          textAlign: TextAlign.center,
-          style: AppTypography.titleMedium,
-        ),
-        if (c.progress?.percent case final percent?)
-          GoalProgressBar(percent: percent, label: l.goalPercent(percent)),
-        HyphenatedText(
-          l.nPeopleCommitted(c.peopleCommitted),
-          textAlign: TextAlign.center,
-          style: AppTypography.bodyMedium,
-        ),
-        if (detail.signedUp case final signedUp?
-            when signedUp > 0 && c.startDate != null)
+        if (standing != null)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xs,
+            children: [
+              HyphenatedText(
+                standing.headline,
+                textAlign: TextAlign.center,
+                style: AppTypography.h1,
+              ),
+              if (standing.detail case final detail?)
+                HyphenatedText(
+                  detail,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              HyphenatedText(
+                standing.dates,
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySmall.copyWith(color: muted),
+              ),
+            ],
+          ),
+        if (GoalProgressSummary.hasContent(c))
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: GoalProgressSummary(campaign: c),
+          ),
+        if (signedUp != null)
           HyphenatedText(
-            l.signedUpSince(
-              signedUp,
-              MaterialLocalizations.of(context).formatMediumDate(c.startDate!),
-            ),
+            signedUp,
             textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(color: muted),
+          ),
+        if (detail.prayingNow > 0) _PrayingNow(count: detail.prayingNow),
+        if (detail.run case final run?)
+          if (run.calendar case final calendar?) ...[
+            const Divider(),
+            GoalCalendarView(calendar: calendar, today: run.today),
+          ],
+      ],
+    );
+  }
+}
+
+/// How many people are praying at this moment, after a green dot.
+class _PrayingNow extends StatelessWidget {
+  const _PrayingNow({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: AppSpacing.sm,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.palette.success,
+            shape: BoxShape.circle,
+          ),
+          child: const SizedBox.square(dimension: 8),
+        ),
+        Flexible(
+          child: HyphenatedText(
+            AppStrings.of(context).peoplePrayingNow(count, '$count'),
             style: AppTypography.bodySmall,
           ),
-        if (detail.prayingNow > 0)
-          HyphenatedText(
-            l.prayingWithYou(detail.prayingNow),
-            textAlign: TextAlign.center,
-            style: AppTypography.bodySmall,
-          ),
+        ),
       ],
     );
   }
 }
 
 class _StoriesCard extends StatelessWidget {
-  const _StoriesCard({required this.stories});
+  const _StoriesCard({required this.title, required this.stories});
+
+  final String title;
 
   final List<CampaignStory> stories;
 
@@ -467,7 +643,7 @@ class _StoriesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     return SectionCard.titled(
-      title: l.landingStoriesTitle,
+      title: title,
       children: [
         for (final story in stories)
           DecoratedBox(
@@ -496,7 +672,9 @@ class _StoriesCard extends StatelessWidget {
 }
 
 class _HowCard extends StatelessWidget {
-  const _HowCard();
+  const _HowCard({required this.detail});
+
+  final CampaignDetail detail;
 
   static const List<IconData> _icons = [
     Icons.edit_outlined,
@@ -509,7 +687,7 @@ class _HowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     return SectionCard.titled(
-      title: l.landingHowTitle,
+      title: detail.text('landing.how.title', l.landingHowTitle),
       children: [
         Wrap(
           alignment: WrapAlignment.center,
@@ -533,7 +711,7 @@ class _HowCard extends StatelessWidget {
                       ),
                     ),
                     HyphenatedText(
-                      step,
+                      detail.text('landing.how.step${i + 1}', step),
                       textAlign: TextAlign.center,
                       style: AppTypography.bodySmall.copyWith(
                         fontWeight: FontWeight.w600,
@@ -551,20 +729,20 @@ class _HowCard extends StatelessWidget {
 
 /// Today's prayer, cut short, with a button through to the whole of it.
 class _TodayCard extends StatelessWidget {
-  const _TodayCard({required this.campaign});
+  const _TodayCard({required this.detail});
 
-  final Campaign campaign;
+  final CampaignDetail detail;
 
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
     return SectionCard.titled(
-      title: l.landingTodayTitle,
+      title: detail.text('landing.today.title', l.landingTodayTitle),
       children: [
         FutureBuilder<PrayerContentResponse>(
           future: fetchPrayerContent(
-            slug: campaign.slug,
-            day: app.content.currentDay(campaign.slug),
+            slug: detail.slug,
+            day: app.content.currentDay(detail.slug),
           ),
           builder: (context, snapshot) {
             final block = snapshot.data?.blocks.firstOrNull;
@@ -593,7 +771,7 @@ class _TodayCard extends StatelessWidget {
           child: ActionButton(
             label: l.continuePraying,
             color: ActionButtonColor.secondary,
-            onPressed: () => context.push('/campaigns/${campaign.slug}/pray'),
+            onPressed: () => context.push('/campaigns/${detail.slug}/pray'),
           ),
         ),
       ],
@@ -602,30 +780,62 @@ class _TodayCard extends StatelessWidget {
 }
 
 class _ShareCard extends StatelessWidget {
-  const _ShareCard({required this.campaign});
+  const _ShareCard({required this.detail});
 
-  final Campaign campaign;
+  final CampaignDetail detail;
 
   @override
   Widget build(BuildContext context) {
     final l = AppStrings.of(context);
+    final title = detail.text('landing.share.title', l.landingShareTitle);
     return SectionCard.titled(
-      title: l.landingShareTitle,
+      title: title,
       children: [
         HyphenatedText(
-          l.landingShareBody,
+          detail.text('landing.share.body', l.landingShareBody),
           textAlign: TextAlign.center,
           style: AppTypography.bodyMedium,
         ),
         Center(
           child: ActionButton(
-            label: l.landingShareTitle,
+            label: title,
             isOutlined: true,
             color: ActionButtonColor.white,
-            onPressed: () => shareCampaign(
+            onPressed: () =>
+                shareCampaign(context, slug: detail.slug, name: detail.name),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Writing to the champion, in a sheet.
+class _ContactCard extends StatelessWidget {
+  const _ContactCard({required this.detail});
+
+  final CampaignDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppStrings.of(context);
+    final title = detail.text('landing.contact.title', l.landingContactTitle);
+    return SectionCard.titled(
+      title: title,
+      children: [
+        HyphenatedText(
+          detail.text('landing.contact.body', l.landingContactBody),
+          textAlign: TextAlign.center,
+          style: AppTypography.bodyMedium,
+        ),
+        Center(
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.mail_outline),
+            label: Text(title),
+            onPressed: () => showContactSheet(
               context,
-              slug: campaign.slug,
-              name: campaign.name,
+              campaign: detail.campaign,
+              title: title,
             ),
           ),
         ),
@@ -634,39 +844,38 @@ class _ShareCard extends StatelessWidget {
   }
 }
 
-/// A section whose action happens on the website, such as the contact form.
-class _LinkCard extends StatelessWidget {
-  const _LinkCard({
-    required this.title,
-    required this.label,
-    required this.icon,
-    required this.url,
-    this.body,
-  });
+/// The Stats tab, as the website's Stats page: how far the goal is, then the
+/// campaign's numbers.
+class _StatsCard extends StatelessWidget {
+  const _StatsCard({required this.campaign});
 
-  final String title;
-  final String? body;
-  final String label;
-  final IconData icon;
-  final String url;
+  final Campaign campaign;
 
   @override
   Widget build(BuildContext context) {
+    final l = AppStrings.of(context);
+    final lang = app.content.languageFor(campaign.slug);
     return SectionCard.titled(
-      title: title,
+      title: l.statsTitle,
       children: [
-        if (body case final body?)
-          HyphenatedText(
-            body,
-            textAlign: TextAlign.center,
-            style: AppTypography.bodyMedium,
+        if (GoalProgressSummary.hasContent(campaign))
+          GoalProgressSummary(campaign: campaign),
+        CachedDataBuilder<CampaignStats>(
+          cacheKey: campaignStatsCacheKey(campaign.slug, lang),
+          // Always the latest, with what was seen before shown meanwhile.
+          fetch: ({forceRefresh = false}) =>
+              fetchCampaignStats(campaign.slug, lang: lang, forceRefresh: true),
+          keepPreviousWhileLoading: true,
+          loading: (context) => const Padding(
+            padding: EdgeInsets.all(AppSpacing.xl),
+            child: Center(child: CircularProgressIndicator()),
           ),
-        Center(
-          child: OutlinedButton.icon(
-            icon: Icon(icon),
-            label: Text(label),
-            onPressed: () => openExternal(url),
+          error: (context, retry) => ErrorRetryView(
+            message: l.couldNotLoadCampaignDetailsMessage,
+            onRetry: retry,
           ),
+          builder: (context, stats) =>
+              StatsGrid(campaign: campaign, stats: stats),
         ),
       ],
     );
@@ -674,9 +883,12 @@ class _LinkCard extends StatelessWidget {
 }
 
 class _CustomCard extends StatelessWidget {
-  const _CustomCard({required this.section});
+  const _CustomCard({required this.section, this.siteUrl});
 
   final CustomSection section;
+
+  /// The site's address, the page the video player sees itself in.
+  final String? siteUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -693,6 +905,8 @@ class _CustomCard extends StatelessWidget {
               semanticLabel: section.heading,
             ),
           ),
+        if (section.video case final video?)
+          VideoEmbed(video: video, baseUrl: siteUrl),
         _Html(section.html),
         if (section.buttonUrl case final url? when url.isNotEmpty)
           Center(
@@ -731,7 +945,7 @@ class _SideCampaignsCard extends StatelessWidget {
               style: AppTypography.caption,
             ),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => pushSheet<void>(
+            onTap: () => pushOrSwapSheet<void>(
               context,
               '/campaigns/${campaignKey(campaign.siteSlug, s.campaignSlug)}',
             ),

@@ -20,7 +20,6 @@ class PrayerTime {
     this.dates = const [],
     this.durationMin,
     this.paused = false,
-    this.remind = true,
     this.startsOn,
     this.endsOn,
     this.progress,
@@ -57,13 +56,9 @@ class PrayerTime {
   final String timezone;
   final int? durationMin;
 
-  /// Paused on the server, which takes it out of the campaign's coverage and
-  /// stats. Kept as the server says; the app doesn't change it.
+  /// Paused, in the app or on the web: no reminders, on the phone or by
+  /// email, and out of the campaign's coverage and stats until resumed.
   final bool paused;
-
-  /// Whether this phone sends a reminder at this time. Device only: the
-  /// server never hears of it.
-  final bool remind;
 
   /// `YYYY-MM-DD`, from the server.
   final String? startsOn;
@@ -72,6 +67,9 @@ class PrayerTime {
   /// Personal-start campaigns: how far the person has come, as the server
   /// last said.
   final EntryProgress? progress;
+
+  /// Whether the person is reminded at this time: not while paused.
+  bool get reminds => !paused;
 
   int get hour => int.parse(time.split(':')[0]);
   int get minute => int.parse(time.split(':')[1]);
@@ -152,8 +150,7 @@ class PrayerTime {
     progress: server.progress,
   );
 
-  /// Whether [other] says the same thing as this prayer time, ignoring ids
-  /// and the device's own [remind].
+  /// Whether [other] says the same thing as this prayer time, ignoring ids.
   bool sameRuleAs(PrayerTime other) =>
       campaignKey == other.campaignKey &&
       kind == other.kind &&
@@ -182,7 +179,6 @@ class PrayerTime {
     String? timezone,
     int? durationMin,
     bool? paused,
-    bool? remind,
     String? startsOn,
     String? endsOn,
     EntryProgress? progress,
@@ -199,12 +195,15 @@ class PrayerTime {
     timezone: timezone ?? this.timezone,
     durationMin: durationMin ?? this.durationMin,
     paused: paused ?? this.paused,
-    remind: remind ?? this.remind,
     startsOn: startsOn ?? this.startsOn,
     endsOn: endsOn ?? this.endsOn,
     progress: progress ?? this.progress,
   );
 }
+
+/// How long a prayer lasts, in minutes, when neither the person nor the
+/// campaign set a length.
+const int defaultPrayerMinutes = 15;
 
 /// The server's weekday (0 = Sunday … 6 = Saturday) as a Dart weekday
 /// (Monday = 1 … Sunday = 7).

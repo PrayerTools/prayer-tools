@@ -24,7 +24,6 @@ export type CampaignKind = 'side'
 export type SubscriptionStatus = 'active' | 'inactive' | 'completed' | 'unsubscribed'
 // Who set a subscription to unsubscribed.
 export type UnsubscribedBy = 'person' | 'staff'
-export type Delivery = 'email' | 'app'
 export type CommitmentKind = 'recurring' | 'dates'
 export type Frequency = 'daily' | 'weekly' | 'monthly'
 export type DomainStatus = 'pending' | 'active' | 'failing'
@@ -71,13 +70,17 @@ export interface PtUserDeviceTable {
   platform: string | null
   app_version: string | null
   push_id: string | null
+  // The phone's app-wide notifications switch: off, no pushes go to it.
+  notifications: Generated<boolean>
   timezone: string | null
   language: string | null
   created_at: Timestamp
   last_seen_at: Timestamp
+  // When the phone last signed in to its account (null while anonymous).
+  signed_in_at: NullableTimestamp
 }
 
-export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo' | 'identity_link' | 'feedback'
+export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_undo' | 'identity_link' | 'feedback' | 'app_email'
 
 export interface PtAuthCodeTable {
   id: Generated<string>
@@ -87,12 +90,14 @@ export interface PtAuthCodeTable {
   // handoff: the host the code may be redeemed on.
   host: string | null
   // email_change: the new address; email_undo: the address to go back to;
-  // identity_link: the address the link was mailed to.
+  // identity_link, app_email: the address the link or code was mailed to.
   email: string | null
   // identity_link: the Google / Apple identity the code links to the account.
   provider: string | null
   subject: string | null
   return_to: string | null
+  // app_email: how many wrong codes were tried.
+  attempts: Generated<number>
   // handoff: when the person signed in, carried to the session it starts.
   authenticated_at: NullableTimestamp
   expires_at: Timestamp
@@ -178,6 +183,9 @@ export interface PtSiteReportTable {
   reason: string
   details: string | null
   source: string | null
+  // The account (a phone's anonymous one too) it came from in the app, and the address to reply to.
+  user_id: string | null
+  reporter_email: string | null
   created_at: Timestamp
   handled_at: NullableTimestamp
   handled_by: string | null
@@ -542,7 +550,10 @@ export interface PtSubscriptionTable {
   contact_id: string | null
   user_id: string | null
   status: Generated<SubscriptionStatus>
-  delivery: Generated<Delivery>
+  // Whether the subscription's emails go out (once verified). Independent of the app.
+  email: Generated<boolean>
+  // When the app first pulled the subscription; null if it never has.
+  app_synced_at: NullableTimestamp
   language: string
   timezone: string
   verified_at: NullableTimestamp
@@ -651,6 +662,18 @@ export interface PtNotifyRequestTable {
   confirmed_email: string | null
   notified_at: NullableTimestamp
   // The run the person was told about.
+  notified_campaign_id: string | null
+}
+
+// The same request made in the app, by the phone's account, answered by a push.
+export interface PtAppNotifyRequestTable {
+  id: Generated<string>
+  org_id: Generated<string>
+  user_id: string
+  campaign_id: string
+  language: string
+  created_at: Timestamp
+  notified_at: NullableTimestamp
   notified_campaign_id: string | null
 }
 
@@ -878,6 +901,7 @@ export interface PtTables {
   pt_checkin: PtCheckinTable
   pt_signup_request: PtSignupRequestTable
   pt_notify_request: PtNotifyRequestTable
+  pt_app_notify_request: PtAppNotifyRequestTable
   pt_help_request: PtHelpRequestTable
   pt_email_log: PtEmailLogTable
   pt_series_enrollment: PtSeriesEnrollmentTable

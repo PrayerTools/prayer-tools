@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart' as intl;
 
 import '../models/campaign.dart';
+import '../models/campaign_detail.dart';
 import '../state/subscribed_campaigns.dart';
 import '../strings/app_strings.dart';
 import '../strings/composed_strings.dart';
@@ -61,6 +62,7 @@ String? campaignClosedLabel(AppStrings l, CampaignServerState state) =>
       CampaignServerState.ended => l.stateEnded,
       CampaignServerState.finished => l.campaignFinished,
       CampaignServerState.unavailable => l.campaignUnavailable,
+      CampaignServerState.unsubscribed => l.campaignUnsubscribed,
     };
 
 /// "Starts in 5 days" for a campaign that hasn't started on [now], or null
@@ -82,3 +84,118 @@ String? campaignStartsLabel(AppStrings l, Campaign? c, DateTime now) {
   closed: campaignClosedLabel(l, group.serverState),
   starts: campaignStartsLabel(l, knownCampaign(group.slug), now),
 );
+
+/// [n] with the app language's digit grouping ("1,500"). Always in the
+/// digits the app's other numbers use: Nepali's own would sit beside "Day 10".
+String countLabel(num n, AppStrings l) {
+  final name = l.localeName;
+  final own = intl.NumberFormat.localeExists(name)
+      ? intl.NumberFormat.decimalPattern(name)
+      : null;
+  return own != null && own.symbols.ZERO_DIGIT == '0'
+      ? own.format(n)
+      : intl.NumberFormat.decimalPattern('en').format(n);
+}
+
+/// How many people pray, in the website's words: signed up before the
+/// campaign starts, committed while it runs, prayed once it has ended.
+String peopleProgressLabel(int people, CampaignState state, AppStrings l) {
+  final n = countLabel(people, l);
+  return switch (state) {
+    CampaignState.upcoming => l.progressPeopleUpcoming(people, n),
+    CampaignState.active => l.progressPeople(people, n),
+    CampaignState.ended => l.progressPeopleEnded(people, n),
+  };
+}
+
+/// What a campaign has reached of its goal, in the website's words (its
+/// `GoalProgress`): "37 of 100 people committed to pray".
+String goalProgressLabel(GoalProgress p, CampaignState state, AppStrings l) {
+  final target = p.target;
+  if (p.goal == 'coverage') return l.progressCoverage(countLabel(p.value, l));
+  if (p.goal == 'prayer_time' && target != null) {
+    return l.progressPrayerTime(
+      l.prayedTime(p.value.round()),
+      l.prayedTime(target.round()),
+    );
+  }
+  if (p.goal != 'people' || target == null) {
+    return peopleProgressLabel(p.people, state, l);
+  }
+  final n = countLabel(p.people, l), of = countLabel(target, l);
+  return switch (state) {
+    CampaignState.upcoming => l.progressPeopleTargetUpcoming(n, of),
+    CampaignState.active => l.progressPeopleTarget(n, of),
+    CampaignState.ended => l.progressPeopleTargetEnded(n, of),
+  };
+}
+
+/// Where a campaign with dates stands, as the website's "Our progress" says
+/// it: "Day 10 of 12", "3 days left" (today counts as left) and "December 7
+/// – December 18, 2026". Before it starts, the headline counts down to it.
+({String headline, String? detail, String dates}) campaignStanding(
+  Campaign c,
+  CampaignRun run,
+  AppStrings l,
+) {
+  final locale = dateLocaleOf(l.localeName);
+  String date(DateTime d) => intl.DateFormat.yMMMMd(locale).format(d);
+  final upcoming = c.state == CampaignState.upcoming;
+  final dates = switch (run.end) {
+    // The start drops the year it shares with the end.
+    final end? =>
+      '${run.start.year == end.year ? intl.DateFormat.MMMMd(locale).format(run.start) : date(run.start)}'
+          ' – ${date(end)}',
+    null when upcoming => date(run.start),
+    null => l.sinceDate(date(run.start)),
+  };
+  if (upcoming) {
+    final days = dateOnly(run.start).difference(dateOnly(run.today)).inDays;
+    return (
+      headline: days > 0 ? l.startsIn(days) : l.stateUpcoming,
+      detail: null,
+      dates: dates,
+    );
+  }
+  final n = countLabel(run.entry, l);
+  final length = run.length;
+  if (length == null) {
+    return (
+      headline: switch (c.cadence) {
+        'weekly' => l.weekNumber(n),
+        'monthly' => l.monthNumber(n),
+        _ => l.dayNumber(run.entry),
+      },
+      detail: null,
+      dates: dates,
+    );
+  }
+  final total = countLabel(length, l);
+  final left = length - run.entry + 1;
+  final leftText = countLabel(left, l);
+  return (
+    headline: switch (c.cadence) {
+      'weekly' => l.weekOfTotal(n, total),
+      'monthly' => l.monthOfTotal(n, total),
+      _ => l.dayOfTotal(run.entry, length),
+    },
+    detail: switch (c.cadence) {
+      'weekly' => left <= 1 ? l.lastWeek : l.weeksLeft(left, leftText),
+      'monthly' => left <= 1 ? l.lastMonth : l.monthsLeft(left, leftText),
+      _ => left <= 1 ? l.lastDay : l.daysLeft(left, leftText),
+    },
+    dates: dates,
+  );
+}
+
+/// "85 people have signed up since February 2026", on an ongoing campaign
+/// where that is more than are committed now; null otherwise.
+String? signedUpSinceLabel(CampaignDetail d, AppStrings l) {
+  final n = d.signedUp, start = d.run?.start;
+  if (n == null || start == null || !d.campaign.showPeopleCount) return null;
+  if (n <= d.campaign.peopleCommitted) return null;
+  return l.signedUpSince(
+    n,
+    intl.DateFormat.yMMMM(dateLocaleOf(l.localeName)).format(start),
+  );
+}

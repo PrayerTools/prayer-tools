@@ -7,15 +7,13 @@ import '../../services/campaign_format.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
 import '../buttons/action_button.dart';
-import '../misc/app_icon.dart';
 import '../misc/campaign_image.dart';
-import '../misc/goal_progress_bar.dart';
+import '../misc/goal_progress_summary.dart';
 import 'elevated_card.dart';
 import '../misc/hyphenated_text.dart';
 
 /// One campaign in the campaigns list: its photo (or brand block), name,
-/// site, a line about it, when it runs, how many are praying and how far it
-/// is towards its goal.
+/// site, a line about it, when it runs and how far it is towards its goal.
 class CampaignListCard extends StatelessWidget {
   const CampaignListCard({
     super.key,
@@ -116,18 +114,13 @@ class CampaignListCard extends StatelessWidget {
                           ? context.palette.secondary
                           : muted,
                     ),
-                    _CommittedCount(count: c.peopleCommitted),
                   ],
                 ),
               ),
             ],
           ),
-          if (c.progress?.percent case final percent?)
-            GoalProgressBar(
-              percent: percent,
-              label: l10n.goalPercent(percent),
-              compact: true,
-            ),
+          if (GoalProgressSummary.hasContent(c))
+            GoalProgressSummary(campaign: c, compact: true),
           // Select button reflows onto a separate line instead of overflowing
           // when a large font scale leaves it no room.
           if (showSelectButton)
@@ -180,37 +173,6 @@ class _IconLine extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.caption.copyWith(color: color),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _CommittedCount extends StatelessWidget {
-  const _CommittedCount({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppStrings.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final color = count > 0
-        ? scheme.secondary
-        : scheme.onSurface.withValues(alpha: 0.6);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.xxxs,
-      children: [
-        AppIcon(AppIconName.pray, size: 14, color: color),
-        Flexible(
-          child: Text(
-            l10n.nPeopleCommitted(count),
-            style: AppTypography.caption.copyWith(
-              color: color,
-              fontWeight: count > 0 ? FontWeight.w600 : FontWeight.w400,
-            ),
           ),
         ),
       ],

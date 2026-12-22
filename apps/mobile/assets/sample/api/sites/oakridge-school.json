@@ -1584,7 +1584,7 @@
         }
       ]
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/oakridge-school/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "89cba157-208b-47fe-a5f1-0f8d6e40c703",
@@ -1974,7 +1974,7 @@
       "title": "Pray for Oakridge School",
       "canonical": "http://oakridge-school.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/oakridge-school/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "89cba157-208b-47fe-a5f1-0f8d6e40c703",

@@ -34,10 +34,21 @@ class ButtonBarWrap extends StatelessWidget {
   /// dimensions and would break the surrounding intrinsic-height measurement.
   final double? maxWidth;
 
-  /// Horizontal chrome (padding + border) a label button occupies on top of
-  /// its text. A deliberate over-estimate so we stack just before overflowing
-  /// rather than just after.
-  static const double _buttonChrome = 56.0;
+  /// Extra room on top of the button's padding and border, so we stack just
+  /// before a label wraps rather than just after (glyph rounding, the
+  /// hyphenating text's own measuring).
+  static const double _slack = 8.0;
+
+  /// Horizontal chrome a label button puts around its text: the themed
+  /// padding (read from the theme, so it can't drift from the real buttons)
+  /// plus an outlined button's border on both sides.
+  double _buttonChrome(BuildContext context) {
+    final padding = Theme.of(context).filledButtonTheme.style?.padding
+        ?.resolve(const <WidgetState>{});
+    final horizontal =
+        padding?.resolve(Directionality.of(context)).horizontal ?? 48.0;
+    return horizontal + 2 * ActionButton.borderWidth + _slack;
+  }
 
   double _labelWidth(BuildContext context, String label) {
     final style = Theme.of(context).textTheme.labelLarge;
@@ -46,7 +57,7 @@ class ButtonBarWrap extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
-    return painter.width + _buttonChrome;
+    return painter.width + _buttonChrome(context);
   }
 
   Widget _layout(BuildContext context, double maxWidth) {

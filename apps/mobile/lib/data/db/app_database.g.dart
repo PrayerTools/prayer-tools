@@ -794,8 +794,42 @@ class $SiteSubscriptionsTable extends SiteSubscriptions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
   @override
-  List<GeneratedColumn> get $columns => [siteSlug, serverId, status];
+  late final GeneratedColumn<bool> email = GeneratedColumn<bool>(
+    'email',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("email" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _emailConfirmedMeta = const VerificationMeta(
+    'emailConfirmed',
+  );
+  @override
+  late final GeneratedColumn<bool> emailConfirmed = GeneratedColumn<bool>(
+    'email_confirmed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("email_confirmed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    siteSlug,
+    serverId,
+    status,
+    email,
+    emailConfirmed,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -828,6 +862,21 @@ class $SiteSubscriptionsTable extends SiteSubscriptions
         status.isAcceptableOrUnknown(data['status']!, _statusMeta),
       );
     }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('email_confirmed')) {
+      context.handle(
+        _emailConfirmedMeta,
+        emailConfirmed.isAcceptableOrUnknown(
+          data['email_confirmed']!,
+          _emailConfirmedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -849,6 +898,14 @@ class $SiteSubscriptionsTable extends SiteSubscriptions
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       ),
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}email'],
+      )!,
+      emailConfirmed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}email_confirmed'],
+      )!,
     );
   }
 
@@ -865,7 +922,21 @@ class SiteSubscription extends DataClass
 
   /// `active`, `inactive`, `completed` or `unsubscribed`.
   final String? status;
-  const SiteSubscription({required this.siteSlug, this.serverId, this.status});
+
+  /// Whether the subscription's emails are on. One subscription per site,
+  /// shared with the web: a web sign-up turns them on, the app's own start
+  /// with them off.
+  final bool email;
+
+  /// Whether its address is confirmed: emails go out only once it is.
+  final bool emailConfirmed;
+  const SiteSubscription({
+    required this.siteSlug,
+    this.serverId,
+    this.status,
+    required this.email,
+    required this.emailConfirmed,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -876,6 +947,8 @@ class SiteSubscription extends DataClass
     if (!nullToAbsent || status != null) {
       map['status'] = Variable<String>(status);
     }
+    map['email'] = Variable<bool>(email);
+    map['email_confirmed'] = Variable<bool>(emailConfirmed);
     return map;
   }
 
@@ -888,6 +961,8 @@ class SiteSubscription extends DataClass
       status: status == null && nullToAbsent
           ? const Value.absent()
           : Value(status),
+      email: Value(email),
+      emailConfirmed: Value(emailConfirmed),
     );
   }
 
@@ -900,6 +975,8 @@ class SiteSubscription extends DataClass
       siteSlug: serializer.fromJson<String>(json['siteSlug']),
       serverId: serializer.fromJson<String?>(json['serverId']),
       status: serializer.fromJson<String?>(json['status']),
+      email: serializer.fromJson<bool>(json['email']),
+      emailConfirmed: serializer.fromJson<bool>(json['emailConfirmed']),
     );
   }
   @override
@@ -909,6 +986,8 @@ class SiteSubscription extends DataClass
       'siteSlug': serializer.toJson<String>(siteSlug),
       'serverId': serializer.toJson<String?>(serverId),
       'status': serializer.toJson<String?>(status),
+      'email': serializer.toJson<bool>(email),
+      'emailConfirmed': serializer.toJson<bool>(emailConfirmed),
     };
   }
 
@@ -916,16 +995,24 @@ class SiteSubscription extends DataClass
     String? siteSlug,
     Value<String?> serverId = const Value.absent(),
     Value<String?> status = const Value.absent(),
+    bool? email,
+    bool? emailConfirmed,
   }) => SiteSubscription(
     siteSlug: siteSlug ?? this.siteSlug,
     serverId: serverId.present ? serverId.value : this.serverId,
     status: status.present ? status.value : this.status,
+    email: email ?? this.email,
+    emailConfirmed: emailConfirmed ?? this.emailConfirmed,
   );
   SiteSubscription copyWithCompanion(SiteSubscriptionsCompanion data) {
     return SiteSubscription(
       siteSlug: data.siteSlug.present ? data.siteSlug.value : this.siteSlug,
       serverId: data.serverId.present ? data.serverId.value : this.serverId,
       status: data.status.present ? data.status.value : this.status,
+      email: data.email.present ? data.email.value : this.email,
+      emailConfirmed: data.emailConfirmed.present
+          ? data.emailConfirmed.value
+          : this.emailConfirmed,
     );
   }
 
@@ -934,49 +1021,64 @@ class SiteSubscription extends DataClass
     return (StringBuffer('SiteSubscription(')
           ..write('siteSlug: $siteSlug, ')
           ..write('serverId: $serverId, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('email: $email, ')
+          ..write('emailConfirmed: $emailConfirmed')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(siteSlug, serverId, status);
+  int get hashCode =>
+      Object.hash(siteSlug, serverId, status, email, emailConfirmed);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SiteSubscription &&
           other.siteSlug == this.siteSlug &&
           other.serverId == this.serverId &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.email == this.email &&
+          other.emailConfirmed == this.emailConfirmed);
 }
 
 class SiteSubscriptionsCompanion extends UpdateCompanion<SiteSubscription> {
   final Value<String> siteSlug;
   final Value<String?> serverId;
   final Value<String?> status;
+  final Value<bool> email;
+  final Value<bool> emailConfirmed;
   final Value<int> rowid;
   const SiteSubscriptionsCompanion({
     this.siteSlug = const Value.absent(),
     this.serverId = const Value.absent(),
     this.status = const Value.absent(),
+    this.email = const Value.absent(),
+    this.emailConfirmed = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SiteSubscriptionsCompanion.insert({
     required String siteSlug,
     this.serverId = const Value.absent(),
     this.status = const Value.absent(),
+    this.email = const Value.absent(),
+    this.emailConfirmed = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : siteSlug = Value(siteSlug);
   static Insertable<SiteSubscription> custom({
     Expression<String>? siteSlug,
     Expression<String>? serverId,
     Expression<String>? status,
+    Expression<bool>? email,
+    Expression<bool>? emailConfirmed,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (siteSlug != null) 'site_slug': siteSlug,
       if (serverId != null) 'server_id': serverId,
       if (status != null) 'status': status,
+      if (email != null) 'email': email,
+      if (emailConfirmed != null) 'email_confirmed': emailConfirmed,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -985,12 +1087,16 @@ class SiteSubscriptionsCompanion extends UpdateCompanion<SiteSubscription> {
     Value<String>? siteSlug,
     Value<String?>? serverId,
     Value<String?>? status,
+    Value<bool>? email,
+    Value<bool>? emailConfirmed,
     Value<int>? rowid,
   }) {
     return SiteSubscriptionsCompanion(
       siteSlug: siteSlug ?? this.siteSlug,
       serverId: serverId ?? this.serverId,
       status: status ?? this.status,
+      email: email ?? this.email,
+      emailConfirmed: emailConfirmed ?? this.emailConfirmed,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1007,6 +1113,12 @@ class SiteSubscriptionsCompanion extends UpdateCompanion<SiteSubscription> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (email.present) {
+      map['email'] = Variable<bool>(email.value);
+    }
+    if (emailConfirmed.present) {
+      map['email_confirmed'] = Variable<bool>(emailConfirmed.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1019,6 +1131,8 @@ class SiteSubscriptionsCompanion extends UpdateCompanion<SiteSubscription> {
           ..write('siteSlug: $siteSlug, ')
           ..write('serverId: $serverId, ')
           ..write('status: $status, ')
+          ..write('email: $email, ')
+          ..write('emailConfirmed: $emailConfirmed, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1520,12 +1634,13 @@ class Commitment extends DataClass implements Insertable<Commitment> {
   final String timezone;
   final int? durationMin;
 
-  /// Paused on the server: out of coverage and stats. The app never sets it
-  /// (board card "Decide whether app users can pause a prayer time…").
+  /// Paused, in the app or on the web: no reminders, on the phone or by
+  /// email, and out of coverage and stats.
   final bool paused;
 
-  /// Whether this phone reminds the person at this time. Device only: the
-  /// prayer time stays active on the server either way.
+  /// Schema 3 only: the phone's own reminder switch for this time, before
+  /// pausing replaced it. A time switched off there is paused once, on the
+  /// next launch (`PrayerTimesArea.load`), and this goes back to true.
   final bool remind;
   final String? startsOn;
   final String? endsOn;
@@ -3659,6 +3774,8 @@ typedef $$SiteSubscriptionsTableCreateCompanionBuilder =
       required String siteSlug,
       Value<String?> serverId,
       Value<String?> status,
+      Value<bool> email,
+      Value<bool> emailConfirmed,
       Value<int> rowid,
     });
 typedef $$SiteSubscriptionsTableUpdateCompanionBuilder =
@@ -3666,6 +3783,8 @@ typedef $$SiteSubscriptionsTableUpdateCompanionBuilder =
       Value<String> siteSlug,
       Value<String?> serverId,
       Value<String?> status,
+      Value<bool> email,
+      Value<bool> emailConfirmed,
       Value<int> rowid,
     });
 
@@ -3690,6 +3809,16 @@ class $$SiteSubscriptionsTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get emailConfirmed => $composableBuilder(
+    column: $table.emailConfirmed,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3717,6 +3846,16 @@ class $$SiteSubscriptionsTableOrderingComposer
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get emailConfirmed => $composableBuilder(
+    column: $table.emailConfirmed,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SiteSubscriptionsTableAnnotationComposer
@@ -3736,6 +3875,14 @@ class $$SiteSubscriptionsTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<bool> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<bool> get emailConfirmed => $composableBuilder(
+    column: $table.emailConfirmed,
+    builder: (column) => column,
+  );
 }
 
 class $$SiteSubscriptionsTableTableManager
@@ -3781,11 +3928,15 @@ class $$SiteSubscriptionsTableTableManager
                 Value<String> siteSlug = const Value.absent(),
                 Value<String?> serverId = const Value.absent(),
                 Value<String?> status = const Value.absent(),
+                Value<bool> email = const Value.absent(),
+                Value<bool> emailConfirmed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SiteSubscriptionsCompanion(
                 siteSlug: siteSlug,
                 serverId: serverId,
                 status: status,
+                email: email,
+                emailConfirmed: emailConfirmed,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3793,11 +3944,15 @@ class $$SiteSubscriptionsTableTableManager
                 required String siteSlug,
                 Value<String?> serverId = const Value.absent(),
                 Value<String?> status = const Value.absent(),
+                Value<bool> email = const Value.absent(),
+                Value<bool> emailConfirmed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SiteSubscriptionsCompanion.insert(
                 siteSlug: siteSlug,
                 serverId: serverId,
                 status: status,
+                email: email,
+                emailConfirmed: emailConfirmed,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

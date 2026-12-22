@@ -62,6 +62,21 @@ class PrayerTimesArea implements OutboxHandler {
 
   Future<void> load() => _reload();
 
+  /// Times whose reminder was switched off on this phone before pausing
+  /// replaced the switch (schema 3): paused now, so the server stops their
+  /// emails too. Once each, after the followed campaigns have loaded.
+  Future<void> pauseSwitchedOff() async {
+    final rows = await (_db.select(
+      _db.commitments,
+    )..where((c) => c.remind.equals(false) & c.deleted.equals(false))).get();
+    for (final r in rows) {
+      if (_campaigns.value.bySlug(r.campaignKey) == null) continue;
+      await setPaused(r.id, true);
+      await (_db.update(_db.commitments)..where((c) => c.id.equals(r.id)))
+          .write(const CommitmentsCompanion(remind: Value(true)));
+    }
+  }
+
   Future<void> _reload() async {
     final rows =
         await (_db.select(_db.commitments)
@@ -87,12 +102,11 @@ class PrayerTimesArea implements OutboxHandler {
     await _reload();
   }
 
-  /// Saves a change to a prayer time. A change to [PrayerTime.remind] alone
-  /// stays on the device.
+  /// Saves a change to a prayer time.
   Future<void> update(PrayerTime time) async {
     final before = _byId(time.id);
     if (before == null || before.campaignKey != time.campaignKey) return;
-    if (before.sameRuleAs(time)) return setRemind(time.id, time.remind);
+    if (before.sameRuleAs(time)) return;
     final campaign = _campaigns.value.bySlug(time.campaignKey);
     if (campaign == null) return;
     await _db.transaction(() async {
@@ -113,14 +127,24 @@ class PrayerTimesArea implements OutboxHandler {
     await _reload();
   }
 
-  /// Turns this phone's reminder for [id] on or off. The prayer time stays
-  /// as it is on the server.
-  Future<void> setRemind(String id, bool remind) async {
-    final t = _byId(id);
-    if (t == null || t.remind == remind) return;
-    await (_db.update(_db.commitments)..where((c) => c.id.equals(id))).write(
-      CommitmentsCompanion(remind: Value(remind)),
-    );
+  /// Pauses or resumes [id], as My prayer on the web does: while paused it
+  /// reminds nobody, on this phone or by email, and stays out of the
+  /// campaign's coverage and stats. One the server hasn't heard of yet is
+  /// paused once it has.
+  Future<void> setPaused(String id, bool paused) async {
+    final t = _byId(id) ?? _timeOf(await _rowOf(id));
+    final campaign = t == null ? null : _campaigns.value.bySlug(t.campaignKey);
+    if (t == null || campaign == null || t.paused == paused) return;
+    await _db.transaction(() async {
+      await (_db.update(_db.commitments)..where((c) => c.id.equals(id))).write(
+        CommitmentsCompanion(paused: Value(paused)),
+      );
+      await _outbox.add(campaign.siteSlug, OutboxKind.patchCommitment, {
+        'commitment': id,
+        'body': {'paused': paused},
+        'previous': {'paused': !paused},
+      }, subject: id);
+    });
     await _reload();
   }
 
@@ -187,7 +211,9 @@ class PrayerTimesArea implements OutboxHandler {
     for (final row in rows) {
       final t = _fromRow(row);
       final campaign = _campaigns.value.bySlug(t.campaignKey);
-      if (campaign == null || (site != null && campaign.siteSlug != site)) {
+      if (campaign == null ||
+          campaign.serverState == CampaignServerState.unsubscribed ||
+          (site != null && campaign.siteSlug != site)) {
         continue;
       }
       await _db.transaction(() async {
@@ -244,7 +270,7 @@ class PrayerTimesArea implements OutboxHandler {
         json,
         id: row.id,
         campaignKey: campaignKey,
-      ).copyWith(remind: row.remind);
+      );
       if (!server.sameRuleAs(_fromRow(row))) {
         await (_db.update(
           _db.commitments,
@@ -292,7 +318,13 @@ class PrayerTimesArea implements OutboxHandler {
     switch (entry.kind) {
       case OutboxKind.postCommitment:
         await _deleteRow(id);
-        if (row != null && error.statusCode == 409) {
+        if (row != null && error.message == 'Unsubscribed') {
+          // They unsubscribed on the web since the phone last heard.
+          await _campaigns.setSiteState(
+            entry.queue,
+            CampaignServerState.unsubscribed,
+          );
+        } else if (row != null && error.statusCode == 409) {
           // "Campaign is not open": the campaign ended meanwhile.
           await _campaigns.setServerState(
             row.campaignKey,
@@ -353,21 +385,23 @@ class PrayerTimesArea implements OutboxHandler {
     time: rule.time,
     timezone: rule.timezone,
     durationMin: rule.durationMin,
-    remind: rule.remind,
   );
 
-  PrayerTime _withPatch(PrayerTime t, Map<String, dynamic> patch) => t.copyWith(
-    frequency: patch['frequency'] as String?,
-    daysOfWeek: [
-      for (final d in patch['days_of_week'] as List<dynamic>? ?? const [])
-        (d as num).toInt(),
-    ],
-    dayOfMonth: (patch['day_of_month'] as num?)?.toInt(),
-    clearDayOfMonth: patch['day_of_month'] == null,
-    time: patch['time'] as String?,
-    timezone: patch['timezone'] as String?,
-    durationMin: (patch['duration_min'] as num?)?.toInt(),
-  );
+  PrayerTime _withPatch(PrayerTime t, Map<String, dynamic> patch) =>
+      patch['paused'] is bool && patch.length == 1
+      ? t.copyWith(paused: patch['paused'] as bool)
+      : t.copyWith(
+          frequency: patch['frequency'] as String?,
+          daysOfWeek: [
+            for (final d in patch['days_of_week'] as List<dynamic>? ?? const [])
+              (d as num).toInt(),
+          ],
+          dayOfMonth: (patch['day_of_month'] as num?)?.toInt(),
+          clearDayOfMonth: patch['day_of_month'] == null,
+          time: patch['time'] as String?,
+          timezone: patch['timezone'] as String?,
+          durationMin: (patch['duration_min'] as num?)?.toInt(),
+        );
 
   PrayerTime _fromRow(Commitment r) => PrayerTime(
     id: r.id,
@@ -382,7 +416,6 @@ class PrayerTimesArea implements OutboxHandler {
     timezone: r.timezone,
     durationMin: r.durationMin,
     paused: r.paused,
-    remind: r.remind,
     startsOn: r.startsOn,
     endsOn: r.endsOn,
     progress: EntryProgress.fromCommitment(r.currentEntry, r.advancedOn),
@@ -405,7 +438,6 @@ class PrayerTimesArea implements OutboxHandler {
     timezone: t.timezone,
     durationMin: Value(t.durationMin),
     paused: Value(t.paused),
-    remind: Value(t.remind),
     startsOn: Value(t.startsOn),
     endsOn: Value(t.endsOn),
     currentEntry: Value(t.progress == null ? null : t.progress!.done + 1),

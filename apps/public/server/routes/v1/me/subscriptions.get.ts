@@ -1,14 +1,17 @@
-// The device person's subscriptions across sites, with each campaign's
+// The device person's subscriptions across sites, made on the web or in the
+// app (each is marked synced to the app the first time it is listed), with each campaign's
 // status so the app can stop reminders for ended campaigns or inactive
 // subscriptions, and the campaigns behind them with what they prayed in
-// each. Listed in person scope; site details read per org.
+// each. Also the ended campaigns they asked to hear about when they run
+// again. Listed in person scope; site details read per org.
 import { withOrg, withPerson } from '@prayertools/shared/db/scope'
+import { appNotifySites, appNotifyWaiting } from '@prayertools/shared/notify-requests'
 import { siteSettings } from '@prayertools/shared/site'
 import { useDb } from '../../../utils/db'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
 import { campaignStatus, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { pastCampaigns } from '../../../utils/past-campaigns'
-import { campaignJson, joinEntries, commitmentJson, requireDevice } from '../../../utils/app-api'
+import { campaignJson, joinEntries, commitmentJson, requireDevice, subscriptionJson } from '../../../utils/app-api'
 
 export default defineEventHandler(async (event) => {
   const device = await requireDevice(event)
@@ -16,14 +19,14 @@ export default defineEventHandler(async (event) => {
     .selectFrom('pt_subscription')
     .select(['id', 'org_id'])
     .where('user_id', '=', device.userId)
-    .where('delivery', '=', 'app')
     .execute())
   const out = []
   for (const s of subs) {
     const org = await useDb().selectFrom('orgs').select(['slug', 'name', 'suspended_at']).where('id', '=', s.org_id).executeTakeFirst()
     if (!org || org.suspended_at) continue
     out.push(await withOrg(useDb(), s.org_id, async (tx) => {
-      const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', s.id).executeTakeFirstOrThrow()
+      let sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', s.id).executeTakeFirstOrThrow()
+      if (!sub.app_synced_at) sub = await tx.updateTable('pt_subscription').set({ app_synced_at: new Date() }).where('id', '=', sub.id).returningAll().executeTakeFirstOrThrow()
       const site = await tx.selectFrom('pt_site').select(['status', 'settings']).executeTakeFirstOrThrow()
       const campaigns = await loadCampaigns(tx)
       const commitments = await tx.selectFrom('pt_commitment').selectAll().where('subscription_id', '=', sub.id).where('left_at', 'is', null).execute()
@@ -40,7 +43,7 @@ export default defineEventHandler(async (event) => {
       const past = await pastCampaigns(tx, sub.id, campaigns, used, currentIds)
       return {
         site: { slug: org.slug, name: org.name, status: site.status },
-        subscription: { id: sub.id, status: sub.status, language: sub.language, timezone: sub.timezone, referral_code: sub.referral_code },
+        subscription: subscriptionJson(sub),
         reminders: sub.status === 'active' && site.status === 'published',
         campaigns: await Promise.all(campaigns.filter(c => used.has(c.id)).map(async c => ({
           ...campaignJson(c, defaults, await joinEntries(tx, c)),
@@ -50,5 +53,11 @@ export default defineEventHandler(async (event) => {
       }
     }))
   }
-  return { subscriptions: out }
+  const waiting = []
+  for (const orgId of await withPerson(useDb(), device.userId, tx => appNotifySites(tx, device.userId))) {
+    const org = await useDb().selectFrom('orgs').select(['slug', 'suspended_at']).where('id', '=', orgId).executeTakeFirst()
+    if (!org || org.suspended_at) continue
+    for (const w of await withOrg(useDb(), orgId, tx => appNotifyWaiting(tx, device.userId))) waiting.push({ site: org.slug, ...w })
+  }
+  return { subscriptions: out, waiting_to_hear: waiting }
 })

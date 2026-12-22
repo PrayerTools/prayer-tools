@@ -9,8 +9,9 @@ import 'package:mobile_prayer_tools/data/api/api_client.dart';
 import 'package:mobile_prayer_tools/data/api/api_repositories.dart';
 import 'package:mobile_prayer_tools/data/sample/sample_repositories.dart';
 import 'package:mobile_prayer_tools/models/prayer_content.dart';
+import 'package:mobile_prayer_tools/models/platform_links.dart';
 
-/// The real `/v1` and `/api/view` responses recorded in
+/// The real `/v1` responses recorded in
 /// `assets/sample/api/`, served by request: the API's contract as the app
 /// last saw it (decision D18).
 class _RecordedServer {
@@ -59,11 +60,7 @@ class _RecordedServer {
           ? _json({'statusMessage': 'Not found'}, 404)
           : _json(body);
     }
-    final site = host.split('.').first;
-    final body = sites[site]?['/api/view?path=${url.queryParameters['path']}'];
-    return body == null
-        ? _json({'statusMessage': 'Not found'}, 404)
-        : _json(body);
+    return _json({'statusMessage': 'Not found'}, 404);
   }
 }
 
@@ -99,10 +96,6 @@ void main() {
       '${local.api('/v1/directory')}',
       'http://api.localhost:3031/v1/directory',
     );
-    expect(
-      '${local.site('pray-paris', '/api/view', {'path': '/2027'})}',
-      'http://pray-paris.localhost:3031/api/view?path=%2F2027',
-    );
     expect('${local.platform('/my')}', 'http://localhost:3031/my');
     const live = ServerConfig('prayer.tools');
     expect(
@@ -127,6 +120,17 @@ void main() {
     final detail = await ApiCampaignRepository(client)
         .detail(first.slug, language: 'en');
     expect(detail.campaign.slug, first.slug);
+  });
+
+  test('pages are asked for in the language given', () async {
+    final first = (await SampleCampaignRepository().list(language: 'en')).first;
+    await ApiCampaignRepository(client).detail(first.slug, language: 'fr');
+    final pages = [
+      for (final u in server.requests)
+        if (u.path.contains('/pages/')) u,
+    ];
+    expect(pages, isNotEmpty);
+    expect(pages.every((u) => u.queryParameters['language'] == 'fr'), isTrue);
   });
 
   test('a day of prayer is stored and read from the device after', () async {
@@ -155,6 +159,41 @@ void main() {
       ApiPrayerContentRepository(client)
           .dayBody(slug: first.slug, day: 9999, language: 'en'),
       throwsA(isA<PrayerContentNotFound>()),
+    );
+  });
+
+  test('the platform links work with and without the admin page', () {
+    final json = {
+      'donate_url': null,
+      'privacy_url': 'https://prayer.tools/privacy',
+      'terms_url': 'https://prayer.tools/terms',
+    };
+    // A server, or a stored copy, from before the field.
+    expect(PlatformLinks.fromJson(json).adminAccountUrl, isNull);
+    const url = 'https://admin.example.org/account';
+    expect(
+      PlatformLinks.fromJson({...json, 'admin_account_url': url})
+          .adminAccountUrl,
+      url,
+    );
+  });
+
+  test('a refusal carries how long to wait', () async {
+    final limited = ApiClient(
+      config: client.config,
+      httpClient: MockClient(
+        (_) async => http.Response('{}', 429, headers: {'retry-after': '90'}),
+      ),
+    );
+    await expectLater(
+      limited.get(limited.config.api('/v1/sites')),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.retryAfter,
+          'retryAfter',
+          const Duration(seconds: 90),
+        ),
+      ),
     );
   });
 

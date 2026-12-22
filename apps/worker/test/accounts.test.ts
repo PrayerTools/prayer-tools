@@ -179,7 +179,7 @@ describe('accounts', () => {
       const user = await env.admin.insertInto('users').values({ email: null, display_name: '', created: old }).returning('id').executeTakeFirstOrThrow()
       env.accounts.push(user.id)
       await env.admin.insertInto('pt_user_device').values({ user_id: user.id, credential_hash: uid(), created_at: old, last_seen_at: lastSeen }).execute()
-      const sub = await withOrg(env.admin, orgId, tx => tx.insertInto('pt_subscription').values({ user_id: user.id, delivery: 'app', language: 'en', timezone: 'UTC', referral_code: uid().slice(0, 6) }).returning('id').executeTakeFirstOrThrow())
+      const sub = await withOrg(env.admin, orgId, tx => tx.insertInto('pt_subscription').values({ user_id: user.id, email: false, app_synced_at: new Date(), language: 'en', timezone: 'UTC', referral_code: uid().slice(0, 6) }).returning('id').executeTakeFirstOrThrow())
       return { userId: user.id, subscriptionId: sub.id }
     }
     const gone = await install(old)

@@ -80,9 +80,17 @@ class ActionButton extends StatelessWidget {
               : null,
         );
       case ActionButtonColor.secondaryLight:
+        // The brand at 75% over the page, made solid, so the text colour
+        // can be picked for what is actually behind it; a mid-tone fill
+        // that neither white nor dark text reads on is nudged until one does.
+        final blend = Color.alphaBlend(
+          context.palette.secondary.withValues(alpha: 0.75),
+          context.palette.background,
+        );
+        final text = onColorFor(blend);
         return FilledButton.styleFrom(
-          backgroundColor: context.palette.secondary.withValues(alpha: 0.75),
-          foregroundColor: context.palette.onSecondary,
+          backgroundColor: readableOn(blend, text),
+          foregroundColor: text,
           side: isOutlined
               ? BorderSide(color: context.palette.white, width: borderWidth)
               : null,
@@ -90,9 +98,16 @@ class ActionButton extends StatelessWidget {
       case ActionButtonColor.white:
         return FilledButton.styleFrom(
           backgroundColor: context.palette.white,
-          foregroundColor: context.palette.primary,
+          // In dark mode the brand is lightened to read on the dark page, so
+          // on white it is darkened again until it reads.
+          foregroundColor: readableOn(
+            context.palette.primary,
+            context.palette.white,
+          ),
+          // In the brand colour, so the button keeps its edge on the white
+          // cards and sheets it usually sits on.
           side: isOutlined
-              ? BorderSide(color: context.palette.onPrimary, width: borderWidth)
+              ? BorderSide(color: context.palette.primary, width: borderWidth)
               : null,
         );
     }

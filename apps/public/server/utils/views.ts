@@ -22,7 +22,7 @@ import { notifyOffer } from '@prayertools/shared/notify-requests'
 import { restartLinkValid } from '@prayertools/shared/subscriptions'
 import { campaignSegment } from '@prayertools/shared/campaigns'
 import { contentLength } from '@prayertools/shared/content'
-import type { PageView, SiteResponse, TodayView } from '../../shared/view'
+import type { PageView, SignupFieldView, SiteResponse, TodayView } from '../../shared/view'
 import { useDb } from './db'
 import type { SiteContext } from './site-context'
 import { buildSiteView, campaignView, loadSiteData, sideCampaigns, stateOf, type SiteData } from './site-data'
@@ -110,13 +110,7 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
             : { kind: 'not_found' }
           break
         case 'contact':
-          page = { kind: 'contact', fields: (data.site.contact_form.fields ?? []).map(f => ({
-            key: f.key,
-            kind: f.kind,
-            label: textIn(f.label, lang, def),
-            required: f.required,
-            options: f.options.map(o => ({ key: o.key, label: textIn(o.label, lang, def) }))
-          })) }
+          page = { kind: 'contact', fields: fieldViews(data.site.contact_form.fields ?? [], lang, def) }
           break
         case 'about':
           page = campaign && !parsed.rest.length ? aboutPage(ctx, data, campaign, lang) : { kind: 'not_found' }
@@ -138,7 +132,7 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
           const token = parsed.rest[0] ?? ''
           const link = parseLink(token, 'u')
           const sub = link && link.orgId === ctx.orgId
-            ? await tx.selectFrom('pt_subscription').select(['id', 'user_id', 'status']).where('id', '=', link.subscriptionId).executeTakeFirst()
+            ? await tx.selectFrom('pt_subscription').select(['id', 'user_id', 'status']).where('id', '=', link.subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
             : undefined
           const times = sub && sub.status !== 'unsubscribed' ? (await commitmentsOf(tx, sub.id, data.campaigns)).filter(c => !c.campaignEnded) : []
           page = { kind: 'unsubscribe', token, valid: !!sub, account: !!sub?.user_id, times }
@@ -351,19 +345,24 @@ async function prayPage(tx: Parameters<typeof loadSiteData>[0], ctx: SiteContext
   }
 }
 
+// A form's own questions in one language.
+export function fieldViews(fields: { key: string, kind: string, label: unknown, required: boolean, options: unknown }[], lang: string, def: string): SignupFieldView[] {
+  return fields.map(f => ({
+    key: f.key,
+    kind: f.kind as SignupFieldKind,
+    label: textIn(f.label as TranslatableText, lang, def),
+    required: f.required,
+    options: ((f.options ?? []) as { key: string, label: TranslatableText }[]).map(o => ({ key: o.key, label: textIn(o.label, lang, def) }))
+  }))
+}
+
 async function signupForm(tx: Parameters<typeof loadSiteData>[0], data: SiteData, lang: string, open: boolean) {
   const def = data.site.default_language
   const options = await tx.selectFrom('pt_consent_option').select(['key', 'label']).where('active', '=', true).orderBy('position').execute()
   const fields = await tx.selectFrom('pt_signup_field').select(['key', 'kind', 'label', 'options', 'required']).orderBy('position').execute()
   return {
     consentOptions: options.map(o => ({ key: o.key, label: textIn(o.label as TranslatableText, lang, def) })),
-    fields: fields.map(f => ({
-      key: f.key,
-      kind: f.kind as SignupFieldKind,
-      label: textIn(f.label as TranslatableText, lang, def),
-      required: f.required,
-      options: ((f.options ?? []) as { key: string, label: TranslatableText }[]).map(o => ({ key: o.key, label: textIn(o.label, lang, def) }))
-    })),
+    fields: fieldViews(fields, lang, def),
     signIn: socialProviders(),
     open: open && data.site.status !== 'archived'
   }

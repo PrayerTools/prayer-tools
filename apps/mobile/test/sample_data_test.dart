@@ -57,7 +57,10 @@ void main() {
       ) as Map<String, dynamic>;
       final view =
           (file['responses']
-                  as Map<String, dynamic>)['/api/view?path=/${c.campaignSlug}']
+                  as Map<
+                    String,
+                    dynamic
+                  >)['/v1/sites/${c.siteSlug}/pages/${c.campaignSlug}']
               as Map<String, dynamic>;
       final page = view['page'] as Map<String, dynamic>;
       final recordedOn = DateTime.parse(

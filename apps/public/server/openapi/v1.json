@@ -3,7 +3,7 @@
   "info": {
     "title": "Prayer.Tools mobile app API",
     "version": "1",
-    "description": "API used by the Prayer.Tools mobile app to browse prayer sites, read daily prayer content, record prayer and manage the device's own prayer commitments.\n\n**Versioning.** Every path is under `/v1`. The version is backward compatible: fields and operations are only ever added, never renamed or removed, and existing fields keep their meaning. Clients must ignore fields they do not know.\n\n**Authentication.** A device registers once with `POST /v1/devices` and receives a `credential`, returned only in that response and stored hashed on the server. Every route that acts for the device requires it as `Authorization: Bearer <credential>`. Public reads (site info, content, directory) and site reports need no credential. A device starts as an anonymous intercessor. Signing in with Google or Apple (`POST /v1/devices/me/identity`) moves it into an account with the provider's verified email address; no email address is collected otherwise.\n\n**Reminders.** Commitments created through the app never get server email reminders; the app schedules its own local notifications from the commitment rules. `GET /v1/me/subscriptions` reports per site whether reminders should currently be scheduled.\n\n**Offline sync.** `POST /v1/sites/{slug}/amen` takes a client-generated UUID as the prayer session id. Repeats of the same id are ignored, so prayers made offline can be sent later (and retried) without being double counted.\n\n**Content.** Prayer content is returned as Tiptap (ProseMirror) JSON documents with site placeholders (site name, campaign name, place, dates, ...) already filled in.\n\n**Caching.** Public GET responses carry `Cache-Control` headers that allow shared/edge caching; see each operation.\n\n**Errors.** Errors are JSON objects with `statusCode` and `statusMessage` (see the `Error` schema). Rate limits are per client IP; a 429 carries a `Retry-After` header in seconds."
+    "description": "API used by the Prayer.Tools mobile app to browse prayer sites, read daily prayer content, record prayer and manage the device's own prayer commitments.\n\n**Versioning.** Every path is under `/v1`. The version is backward compatible: fields and operations are only ever added, never renamed or removed, and existing fields keep their meaning. Clients must ignore fields they do not know.\n\n**Authentication.** A device registers once with `POST /v1/devices` and receives a `credential`, returned only in that response and stored hashed on the server. Every route that acts for the device requires it as `Authorization: Bearer <credential>`. Public reads (site info, content, directory) and site reports need no credential. A device starts as an anonymous intercessor. Signing in with Google or Apple (`POST /v1/devices/me/identity`) or an emailed code (`POST /v1/devices/me/email`) moves it into the account of that verified email address; no email address is collected otherwise.\n\n**Reminders.** Commitments created through the app never get server email reminders; the app schedules its own local notifications from the commitment rules. `GET /v1/me/subscriptions` reports per site whether reminders should currently be scheduled.\n\n**Offline sync.** `POST /v1/sites/{slug}/amen` takes a client-generated UUID as the prayer session id. Repeats of the same id are ignored, so prayers made offline can be sent later (and retried) without being double counted.\n\n**Content.** Prayer content is returned as Tiptap (ProseMirror) JSON documents with site placeholders (site name, campaign name, place, dates, ...) already filled in.\n\n**Caching.** Public GET responses carry `Cache-Control` headers that allow shared/edge caching; see each operation.\n\n**Errors.** Errors are JSON objects with `statusCode` and `statusMessage` (see the `Error` schema). Rate limits are per client IP; a 429 carries a `Retry-After` header in seconds."
   },
   "servers": [
     { "url": "https://api.prayer.tools", "description": "Production" },
@@ -14,6 +14,7 @@
     { "name": "Sites", "description": "Public site information and prayer content" },
     { "name": "Prayer", "description": "Recording prayer sessions" },
     { "name": "Subscriptions", "description": "The device's membership of a site and its prayer commitments" },
+    { "name": "Account", "description": "The device's account: download its data or delete it." },
     { "name": "Analytics", "description": "App analytics events" },
     { "name": "Meta", "description": "API description" }
   ],
@@ -96,7 +97,7 @@
         "tags": ["Devices"],
         "operationId": "deleteDevice",
         "summary": "Remove this device's credential",
-        "description": "Deletes the device and its credential (sign out / uninstall clean-up). The credential stops working immediately.",
+        "description": "Deletes the device and its credential (sign out / uninstall clean-up). The credential stops working immediately. A device of an account with an address leaves an `app.signed_out` line in the account's activity log.",
         "security": [{ "device": [] }],
         "responses": {
           "200": { "$ref": "#/components/responses/Ok" },
@@ -152,6 +153,84 @@
         }
       }
     },
+    "/v1/devices/me/email": {
+      "post": {
+        "tags": ["Devices"],
+        "operationId": "requestEmailCode",
+        "summary": "Ask for an email sign-in code",
+        "description": "Mails a six-digit code to the address, which `POST /v1/devices/me/email/confirm` takes within 15 minutes. The answer is the same whether or not the address has an account. A new code replaces the device's earlier ones. One address is sent at most 5 codes an hour and 10 a day.",
+        "security": [{ "device": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "maxLength": 254 },
+                  "language": { "type": "string", "maxLength": 10, "description": "Language of the email; English when the app's isn't one of the interface languages." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "409": { "description": "`statusMessage` `signed_in_elsewhere`: the device is already signed in with another address.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "description": "`statusMessage` `too_many_codes`: the address was sent its share of codes for now; otherwise the rate limit.", "headers": { "Retry-After": { "description": "Seconds until another code can be sent.", "schema": { "type": "integer" } } }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/v1/devices/me/email/confirm": {
+      "post": {
+        "tags": ["Devices"],
+        "operationId": "signInWithEmailCode",
+        "summary": "Sign in with an emailed code",
+        "description": "Proves the address with the code mailed to it and signs the device's person in to the address's account, made when there is none. Everything on the device's anonymous account moves into it, as with `POST /v1/devices/me/identity`. An account with admin access signs in too: the code proves the person holds the address. A code works once, only on the device that asked for it, and not after 5 wrong tries.",
+        "security": [{ "device": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "code"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "maxLength": 254 },
+                  "code": { "type": "string", "pattern": "^[0-9]{6}$" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["intercessor_id", "name", "email"],
+                  "properties": {
+                    "intercessor_id": { "type": "string", "format": "uuid", "description": "The account the device now acts for." },
+                    "name": { "type": ["string", "null"] },
+                    "email": { "type": "string", "format": "email" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "description": "`statusMessage` `code`: the code is wrong, used or expired, or had too many wrong tries.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "409": { "description": "`statusMessage` `signed_in_elsewhere`: the device is already signed in with another address.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/directory": {
       "get": {
         "tags": ["Sites"],
@@ -187,12 +266,82 @@
         }
       }
     },
+    "/v1/platform": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getPlatform",
+        "summary": "Prayer.Tools' own links",
+        "description": "Where to give to Prayer.Tools, its privacy and terms pages, and the admin app's account page. Public and cacheable (`Cache-Control: public, max-age=3600, s-maxage=3600`).",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The links.",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/CacheControl" } },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["donate_url", "privacy_url", "terms_url", "admin_account_url"],
+                  "properties": {
+                    "donate_url": { "type": ["string", "null"], "format": "uri", "description": "The donation page. Null when none is set up: show no Give link." },
+                    "privacy_url": { "type": "string", "format": "uri" },
+                    "terms_url": { "type": "string", "format": "uri" },
+                    "admin_account_url": { "type": "string", "format": "uri", "description": "The admin app's account page, where an operator changes their address (an `Account` with `can_edit` false)." }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/history": {
+      "get": {
+        "tags": ["Prayer"],
+        "operationId": "listMyHistory",
+        "summary": "List the device person's prayer history",
+        "description": "Finished prayer sessions of the device's person across every site they have a subscription on, newest first, at most 2000. A session's `id` is the id the app sent with its pings and Amen, so the app can merge this with what it holds. Rate limited to 30 requests per minute per IP.",
+        "responses": {
+          "200": {
+            "description": "The sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["sessions"],
+                  "properties": {
+                    "sessions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "site", "campaign", "day", "started_at", "ended_at", "seconds"],
+                        "properties": {
+                          "id": { "type": "string", "format": "uuid" },
+                          "site": { "type": "string", "description": "The site's slug." },
+                          "campaign": { "type": "string", "description": "The campaign's slug." },
+                          "day": { "type": ["integer", "null"] },
+                          "started_at": { "type": "string", "format": "date-time" },
+                          "ended_at": { "type": "string", "format": "date-time", "description": "When the session ended: its last ping, or its start plus its length for one recorded by an Amen alone." },
+                          "seconds": { "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/me/subscriptions": {
       "get": {
         "tags": ["Subscriptions"],
         "operationId": "listMySubscriptions",
-        "summary": "The device's subscriptions and commitments",
-        "description": "Every app subscription of this device across sites (sites of suspended organizations are omitted), with the campaigns the device has commitments in and those commitments. Use `reminders` and each campaign's `status` to decide which local reminders to keep: stop reminders when `reminders` is false or the campaign has ended.",
+        "summary": "The account's subscriptions and commitments",
+        "description": "Every subscription of the device's account across sites, made on the web or in the app (sites of suspended organizations are omitted), with the campaigns it has commitments in and those commitments. Listing a subscription marks it as synced to the app. A paused commitment gets no reminders, by email or on the phone. Use `reminders` and each campaign's `status` to decide which local reminders to keep: stop reminders when `reminders` is false or the campaign has ended.",
         "security": [{ "device": [] }],
         "responses": {
           "200": {
@@ -203,13 +352,76 @@
                   "type": "object",
                   "required": ["subscriptions"],
                   "properties": {
-                    "subscriptions": { "type": "array", "items": { "$ref": "#/components/schemas/SiteSubscription" } }
+                    "subscriptions": { "type": "array", "items": { "$ref": "#/components/schemas/SiteSubscription" } },
+                    "waiting_to_hear": {
+                      "type": "array",
+                      "description": "Ended campaigns the person asked to hear about when they run again (`POST /v1/sites/{slug}/notify`), until they are told.",
+                      "items": {
+                        "type": "object",
+                        "required": ["site", "campaign", "email"],
+                        "properties": {
+                          "site": { "type": "string", "description": "The site's slug." },
+                          "campaign": { "type": "string", "description": "The campaign's slug." },
+                          "email": { "type": "boolean", "description": "They hear by email as well as by push." }
+                        }
+                      }
+                    }
                   }
                 }
               }
             }
           },
           "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/v1/me/export": {
+      "get": {
+        "tags": ["Account"],
+        "operationId": "exportMyData",
+        "summary": "Download my data",
+        "description": "Everything the device's account holds across every site, as My prayer's \"Download my data\" gives it: the account's email, name and creation time, and for each site its subscription, contact, commitments and prayers. Rate limited to 5 requests per minute per IP.",
+        "security": [{ "device": [] }],
+        "responses": {
+          "200": {
+            "description": "The account's data.",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["sites"], "properties": { "email": { "type": ["string", "null"] }, "name": { "type": ["string", "null"] }, "since": { "type": ["string", "null"], "format": "date-time" }, "sites": { "type": "array", "items": { "type": "object" } }, "notify_when_runs_again": { "type": "array", "description": "Campaigns the person asked in the app to hear about when they run again.", "items": { "type": "object" } } } } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/me/deletion": {
+      "get": {
+        "tags": ["Account"],
+        "operationId": "previewAccountDeletion",
+        "summary": "What deleting the account would keep",
+        "description": "Before \"Delete my account\": `keeps` is why the account would stay after its prayer data is deleted (`operator`, `team` for a champion, `admin_sign_in`), or null when it would go. `champion_of` names the sites when `keeps` is `team`. The account's own phones never keep it. A record the account created on a site's team can still keep it; only the delete says so (`records`).",
+        "security": [{ "device": [] }],
+        "responses": {
+          "200": {
+            "description": "The preview.",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["keeps", "champion_of"], "properties": { "keeps": { "type": ["string", "null"], "enum": ["operator", "team", "admin_sign_in", null] }, "champion_of": { "type": "array", "items": { "type": "string" } } } } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/v1/me/delete": {
+      "post": {
+        "tags": ["Account"],
+        "operationId": "deleteMyAccount",
+        "summary": "Delete my account and data",
+        "description": "Deletes the person's details and contacts on every site and ends their prayer times; the prayers they prayed stay in each campaign's totals, linked to nobody. Then deletes every phone of the account (each credential stops working), then the account itself unless it is still in use, as My prayer's \"Delete my data everywhere\" does. `kept_reason` says why the account stays. Rate limited to 3 requests per minute per IP.",
+        "security": [{ "device": [] }],
+        "responses": {
+          "200": {
+            "description": "Deleted.",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["ok", "account_deleted"], "properties": { "ok": { "type": "boolean", "const": true }, "account_deleted": { "type": "boolean" }, "kept_reason": { "type": "string", "enum": ["operator", "team", "admin_sign_in", "records"] } } } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
         }
       }
     },
@@ -295,6 +507,50 @@
         }
       }
     },
+    "/v1/sites/{slug}/pages/{campaign}": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getCampaignPage",
+        "summary": "A campaign's landing page",
+        "description": "The campaign's landing page, or its between-campaigns page (`page.kind` `between`) once it has ended: the same view model the site's own `/api/view?path=/<campaign>` returns, with its `site` part, in the requested language. Unlike `/api/view` it answers for any site, custom domains included, without a redirect. Public and edge-cacheable. `text` holds the campaign's section titles, button labels and share message in this language: the champion's wording, else the website's.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Slug" },
+          { "$ref": "#/components/parameters/CampaignSlug" },
+          { "$ref": "#/components/parameters/PageLanguage" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page view.",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/CacheControl" } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageView" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/sites/{slug}/pages/{campaign}/about": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getCampaignAboutPage",
+        "summary": "A campaign's about page",
+        "description": "The campaign's about page (`page.kind` `about`), as `/api/view?path=/<campaign>/about` returns it, in the requested language. 404 when the campaign has none. Public and edge-cacheable.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Slug" },
+          { "$ref": "#/components/parameters/CampaignSlug" },
+          { "$ref": "#/components/parameters/PageLanguage" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page view.",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/CacheControl" } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageView" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
     "/v1/sites/{slug}/pings": {
       "post": {
         "tags": ["Prayer"],
@@ -330,7 +586,7 @@
                   "required": ["ok", "praying_now"],
                   "properties": {
                     "ok": { "type": "boolean", "const": true },
-                    "praying_now": { "type": "integer", "description": "People praying on this site right now." }
+                    "praying_now": { "type": ["integer", "null"], "description": "People praying on this site right now; null when the site hides it." }
                   }
                 }
               }
@@ -349,7 +605,7 @@
         "tags": ["Prayer"],
         "operationId": "amen",
         "summary": "Finish a prayer (amen)",
-        "description": "Marks a prayer as finished. `id` is a client-generated UUID used as the prayer session id. If a session with that id exists (for example started by pings) it is completed and nothing is counted again. Otherwise a finished prayer is recorded at `prayed_at` with `seconds` of prayer time and counted once. Repeats of the same id are ignored, so prayers made offline can be sent (and retried) later without double counting. Rate limited to 60 requests per minute per IP.",
+        "description": "Marks a prayer as finished. `id` is a client-generated UUID used as the prayer session id. If a session with that id exists (for example started by pings) it is completed and nothing is counted again. Otherwise a finished prayer is recorded at `prayed_at` with `seconds` of prayer time and counted once. Repeats of the same id are ignored, so prayers made offline can be sent (and retried) later without double counting. `group_size` (\"Praying as a group?\") counts that many prayers for the group, once per session: with the first Amen, or with a later Amen for the same id. Rate limited to 60 requests per minute per IP.",
         "security": [{ "device": [] }],
         "parameters": [{ "$ref": "#/components/parameters/Slug" }],
         "requestBody": {
@@ -365,7 +621,8 @@
                   "day": { "type": "integer", "minimum": 1, "description": "Content day prayed." },
                   "language": { "type": "string", "maxLength": 10 },
                   "prayed_at": { "type": "string", "format": "date-time", "description": "When the prayer started (ISO instant). Defaults to now. Must be no more than 5 minutes in the future and no more than 90 days in the past." },
-                  "seconds": { "type": "integer", "minimum": 0, "maximum": 7200, "default": 0, "description": "Prayer duration in seconds; clamped to 0..7200." }
+                  "seconds": { "type": "integer", "minimum": 0, "maximum": 7200, "default": 0, "description": "Prayer duration in seconds; clamped to 0..7200." },
+                  "group_size": { "type": "integer", "minimum": 2, "maximum": 10000, "description": "How many people prayed together, the person included. Counted once per session id." }
                 }
               }
             }
@@ -395,12 +652,60 @@
         }
       }
     },
+    "/v1/sites/{slug}/notify": {
+      "post": {
+        "tags": ["Sites"],
+        "operationId": "notifyWhenRunsAgain",
+        "summary": "Hear when a campaign runs again",
+        "description": "Asks to be told once when the next run of an ended campaign opens. The device's account gets a push with data `kind` `runs_again`, `site_slug` and `campaign_slug` (the new run). With `email` true, a signed-in account hears by email as well and agrees to the site's updates, so say so first; it does nothing for an anonymous account. Offered while the campaign page's `notify` is true.",
+        "security": [{ "device": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["campaign"],
+                "properties": {
+                  "campaign": { "type": "string", "maxLength": 40, "description": "The ended campaign's id or slug." },
+                  "language": { "type": "string", "maxLength": 10, "description": "Language of the notice; the site's default when it doesn't offer it." },
+                  "email": { "type": "boolean", "default": false }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Asked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok", "already", "email"],
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "already": { "type": "boolean", "description": "The account was already waiting to hear." },
+                    "email": { "type": "boolean", "description": "The account hears by email too." }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "description": "`statusMessage` `closed`: the campaign hasn't ended, or its next run is already open.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/sites/{slug}/report": {
       "post": {
         "tags": ["Sites"],
         "operationId": "reportSite",
         "summary": "Report a site",
-        "description": "Reports a site to Prayer.Tools operators, who can unlist it. No credential required. Rate limited to 5 requests per hour per IP.",
+        "description": "Reports a site to Prayer.Tools operators, who can unlist it. A signed-in device's address goes with the report; otherwise send `email`, so operators can reply. The credential is optional. Rate limited to 5 requests per hour per IP and per device.",
         "security": [],
         "parameters": [{ "$ref": "#/components/parameters/Slug" }],
         "requestBody": {
@@ -411,6 +716,7 @@
                 "type": "object",
                 "required": ["reason"],
                 "properties": {
+                  "email": { "type": "string", "maxLength": 254, "description": "Where operators may reply." },
                   "reason": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Short reason key or text." },
                   "details": { "type": "string", "maxLength": 4000 }
                 }
@@ -432,7 +738,7 @@
         "tags": ["Subscriptions"],
         "operationId": "putSubscription",
         "summary": "Join a site or update the subscription",
-        "description": "Creates the device's app subscription on the site on first use, or updates its language / timezone. An unsubscribed subscription stays unsubscribed unless `resubscribe` is true. App subscriptions never receive email reminders.",
+        "description": "Creates the account's subscription on the site on first use, or updates its language / timezone / email. An account has one subscription per site, shared with the web, and this marks it as synced to the app. An unsubscribed subscription stays unsubscribed unless `resubscribe` is true.",
         "security": [{ "device": [] }],
         "parameters": [{ "$ref": "#/components/parameters/Slug" }],
         "requestBody": {
@@ -445,7 +751,8 @@
                   "language": { "type": "string", "maxLength": 10, "description": "Ignored unless one of the site's languages. New subscriptions default to the site's default language." },
                   "timezone": { "type": "string", "maxLength": 64, "description": "IANA timezone, e.g. `Europe/Paris`. New subscriptions default to the site's timezone." },
                   "referral": { "type": "string", "maxLength": 20, "description": "Referral code of the person who shared the site; only used when the subscription is created." },
-                  "resubscribe": { "type": "boolean", "description": "True reactivates an unsubscribed subscription." }
+                  "resubscribe": { "type": "boolean", "description": "True reactivates an unsubscribed subscription." },
+                  "email": { "type": "boolean", "description": "Turns the subscription's emails on or off. On needs an account with a confirmed address (409 `no_email` otherwise). The first time, that address confirms the subscription and the welcome email goes out." }
                 }
               }
             }
@@ -457,6 +764,7 @@
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Subscription" } } }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "409": { "description": "`statusMessage` `no_email`: `email: true` for an account with no confirmed address.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": { "$ref": "#/components/responses/NotFound" },
           "413": { "$ref": "#/components/responses/PayloadTooLarge" }
@@ -603,6 +911,349 @@
         }
       }
     },
+    "/v1/me/account": {
+      "get": {
+        "tags": ["Prayer"],
+        "operationId": "getAccount",
+        "summary": "The signed-in account",
+        "description": "The account this device acts for; `email` is null while it is anonymous.",
+        "security": [{ "device": [] }],
+        "responses": {
+          "200": {
+            "description": "The account.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Prayer"],
+        "operationId": "updateAccount",
+        "summary": "Change the name",
+        "description": "Changes the account's name, which every site then shows. 403 `signed_out` while the device is anonymous.",
+        "security": [{ "device": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 200 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "description": "`signed_out`" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/me/account/email": {
+      "post": {
+        "tags": ["Prayer"],
+        "operationId": "requestEmailChange",
+        "summary": "Change the address: send a code",
+        "description": "Mails a six-digit code to the new address; nothing changes until it is confirmed. 403 `reauth`: the device signed in more than 30 minutes ago, so first confirm the current address again with `/v1/devices/me/email` and `/v1/devices/me/email/confirm`. An address another account uses gets no code, with the same answer.",
+        "security": [{ "device": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": { "email": { "type": "string" }, "language": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "description": "`signed_out`, `operator` (an operator's address changes only in the admin app) or `reauth`" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/me/account/email/confirm": {
+      "post": {
+        "tags": ["Prayer"],
+        "operationId": "confirmEmailChange",
+        "summary": "Change the address: confirm",
+        "description": "Moves the account to the new address. The old one is told, with a link that puts it back.",
+        "security": [{ "device": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "code"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "code": { "type": "string", "pattern": "^\\d{6}$" },
+                  "language": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Account" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "description": "`code`, `provider` or `reauth`" },
+          "409": { "description": "`email_taken`" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/me/account/web-link": {
+      "post": {
+        "tags": ["Prayer"],
+        "operationId": "createWebLink",
+        "summary": "Open My prayer in the browser",
+        "description": "A link to My prayer that signs the browser in as this account. It works once, within two minutes. The browser's sign-in dates from when the device signed in. 403 `signed_out` while the device is anonymous.",
+        "security": [{ "device": [] }],
+        "responses": {
+          "200": {
+            "description": "The link.",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "format": "uri" } } }
+              }
+            }
+          },
+          "403": { "description": "`signed_out`" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/sites/{slug}/pages/{campaign}/stats": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getCampaignStatsPage",
+        "summary": "A campaign's stats page",
+        "description": "The campaign's stats (`page.kind` `stats`), as its Stats page on the website shows them. Follow `site.settings.showPeopleCount` and `showPrayingNow`. Public and edge-cacheable.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Slug" },
+          { "$ref": "#/components/parameters/CampaignSlug" },
+          { "$ref": "#/components/parameters/PageLanguage" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page view.",
+            "headers": { "Cache-Control": { "$ref": "#/components/headers/CacheControl" } },
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageView" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/sites/{slug}/coverage": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getCoverage",
+        "summary": "A 24/7 campaign's slots",
+        "description": "How many people have each slot, in order from `start`. Each day owns slots `from` up to `to`. 404 for a campaign that is not 24/7.",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Slug" },
+          {
+            "name": "campaign",
+            "in": "query",
+            "required": true,
+            "description": "The campaign's id or slug.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The slots.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["start", "slotMinutes", "timezone", "days", "slots"],
+                  "properties": {
+                    "start": { "type": "string", "format": "date-time" },
+                    "slotMinutes": { "type": "integer" },
+                    "timezone": { "type": "string" },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": { "type": "string", "format": "date" },
+                          "percent": { "type": "integer" },
+                          "from": { "type": "integer" },
+                          "to": { "type": "integer" }
+                        }
+                      }
+                    },
+                    "slots": { "type": "array", "items": { "type": "integer" } }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/sites/{slug}/contact": {
+      "get": {
+        "tags": ["Sites"],
+        "operationId": "getContactForm",
+        "summary": "The contact form's own questions",
+        "description": "The questions the champion added to the contact form.",
+        "security": [],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }, { "name": "language", "in": "query", "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "The questions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["fields"],
+                  "properties": { "fields": { "type": "array", "items": { "$ref": "#/components/schemas/FormField" } } }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "post": {
+        "tags": ["Sites"],
+        "operationId": "contactSite",
+        "summary": "Write to the champion",
+        "description": "Sends a message to the site's inbox. At most 5 an hour per device.",
+        "security": [{ "device": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "message"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "name": { "type": "string" },
+                  "message": { "type": "string", "maxLength": 10000 },
+                  "language": { "type": "string" },
+                  "answers": {
+                    "type": "object",
+                    "description": "Answers by field key: text, an option key, or true.",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/sites/{slug}/story": {
+      "post": {
+        "tags": ["Sites"],
+        "operationId": "sendStory",
+        "summary": "Share a story",
+        "description": "Sends a story to the site's inbox with how it may be used. At most 5 an hour per device.",
+        "security": [{ "device": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "story"],
+                "properties": {
+                  "email": { "type": "string" },
+                  "name": { "type": "string" },
+                  "story": { "type": "string", "maxLength": 20000 },
+                  "campaign": { "type": "string", "description": "The campaign's id." },
+                  "language": { "type": "string" },
+                  "may_publish": { "type": "boolean" },
+                  "may_platform": { "type": "boolean" },
+                  "use_name": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "413": { "$ref": "#/components/responses/PayloadTooLarge" },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
+    "/v1/sites/{slug}/details": {
+      "post": {
+        "tags": ["Subscriptions"],
+        "operationId": "sendSignupDetails",
+        "summary": "The sign-up form's questions and consents",
+        "description": "What the website's sign-up form asks besides the prayer times (the campaign page's `form`), for a signed-in account. A consent left out changes nothing.",
+        "security": [{ "device": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/Slug" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "campaign": { "type": "string", "description": "The campaign's id or slug." },
+                  "language": { "type": "string" },
+                  "answers": {
+                    "type": "object",
+                    "description": "Answers by field key: text, an option key, or true.",
+                    "additionalProperties": true
+                  },
+                  "consents": {
+                    "type": "object",
+                    "properties": {
+                      "site_updates": { "type": "boolean" },
+                      "platform_news": { "type": "boolean" },
+                      "custom": { "type": "array", "items": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Ok" },
+          "400": { "description": "`required_field`: a required question has no answer." },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "description": "`not_signed_in`: the device is anonymous." },
+          "429": { "$ref": "#/components/responses/TooManyRequests" }
+        }
+      }
+    },
     "/v1/sites/{slug}/leave": {
       "post": {
         "tags": ["Subscriptions"],
@@ -648,6 +1299,8 @@
         "description": "Site slug (case-insensitive). Draft sites and sites of suspended organizations return 404.",
         "schema": { "type": "string", "pattern": "^[a-zA-Z0-9-]{1,40}$" }
       },
+      "CampaignSlug": { "name": "campaign", "in": "path", "required": true, "description": "The campaign's slug, as `/v1/sites/{slug}` lists it.", "schema": { "type": "string" } },
+      "PageLanguage": { "name": "language", "in": "query", "required": false, "description": "Wanted language. Falls back to the site's default language when not one of the site's languages.", "schema": { "type": "string" } },
       "CommitmentId": {
         "name": "id",
         "in": "path",
@@ -696,6 +1349,32 @@
       }
     },
     "schemas": {
+      "Account": {
+        "type": "object",
+        "required": ["intercessor_id", "name", "email", "can_edit"],
+        "properties": {
+          "intercessor_id": { "type": "string", "format": "uuid" },
+          "name": { "type": ["string", "null"] },
+          "email": { "type": ["string", "null"] },
+          "can_edit": {
+            "type": "boolean",
+            "description": "Whether the address can be changed here: false while anonymous, and for an operator's, which changes in the admin app. The name of a signed-in account can always be changed."
+          }
+        }
+      },
+      "FormField": {
+        "type": "object",
+        "properties": {
+          "key": { "type": "string" },
+          "kind": { "type": "string", "enum": ["text", "select", "checkbox"] },
+          "label": { "type": "string" },
+          "required": { "type": "boolean" },
+          "options": {
+            "type": "array",
+            "items": { "type": "object", "properties": { "key": { "type": "string" }, "label": { "type": "string" } } }
+          }
+        }
+      },
       "Error": {
         "type": "object",
         "required": ["statusCode", "statusMessage"],
@@ -729,7 +1408,8 @@
           "app_version": { "type": "string", "maxLength": 40 },
           "push_id": { "type": "string", "maxLength": 400, "description": "Push notification token." },
           "timezone": { "type": "string", "maxLength": 64, "description": "IANA timezone. On registration an invalid value is ignored; on update it returns 400 `timezone`." },
-          "language": { "type": "string", "maxLength": 10 }
+          "language": { "type": "string", "maxLength": 10 },
+          "notifications": { "type": "boolean", "description": "The app's notifications switch. False: the server sends this device no pushes (check-ins, thank-yous, announcements, runs again). Update only." }
         }
       },
       "CommitmentInput": {
@@ -906,6 +1586,17 @@
         },
         "additionalProperties": true
       },
+      "PageView": {
+        "type": "object",
+        "description": "A site page's view model, the same as the public site's `/api/view` returns (`SiteResponse` in `apps/public/shared/view.ts`): `site` (name, languages, branding, settings, the campaign) and `page` (by `kind`). Its fields follow the website and may grow; clients read what they need and ignore the rest.",
+        "required": ["host", "site", "page", "status"],
+        "properties": {
+          "host": { "type": "string", "enum": ["site"] },
+          "site": { "type": "object" },
+          "page": { "type": "object", "required": ["kind"], "properties": { "kind": { "type": "string" } } },
+          "status": { "type": "integer" }
+        }
+      },
       "DayContent": {
         "type": "object",
         "required": ["campaign", "day", "language", "blocks"],
@@ -939,13 +1630,15 @@
       },
       "Subscription": {
         "type": "object",
-        "required": ["id", "status", "language", "timezone", "referral_code"],
+        "required": ["id", "status", "language", "timezone", "referral_code", "email", "email_confirmed"],
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "status": { "type": "string", "enum": ["active", "inactive", "completed", "unsubscribed"] },
           "language": { "type": "string" },
           "timezone": { "type": "string" },
-          "referral_code": { "type": "string", "description": "Code others can pass as `referral` when joining through this person's share." }
+          "referral_code": { "type": "string", "description": "Code others can pass as `referral` when joining through this person's share." },
+          "email": { "type": "boolean", "description": "Whether the subscription's emails (reminders, welcome, check-ins, thank-you) are on. A web sign-up turns them on; a subscription made in the app starts with them off." },
+          "email_confirmed": { "type": "boolean", "description": "Whether its address is confirmed. Emails go out only once it is." }
         }
       },
       "SiteSubscription": {

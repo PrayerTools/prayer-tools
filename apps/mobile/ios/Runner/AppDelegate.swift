@@ -16,6 +16,9 @@ import UserNotifications
   /// initRemindersNotifications() in lib/services/reminders_notifications.dart.
   private var notificationChannel: FlutterMethodChannel?
 
+  /// "Add to calendar" (CalendarChannel.swift).
+  private var calendarChannel: CalendarChannel?
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -58,6 +61,8 @@ import UserNotifications
       // UNUserNotificationCenter delegate override below).
       notificationChannel = FlutterMethodChannel(
         name: "tools.prayer.app/notifications", binaryMessenger: messenger)
+
+      calendarChannel = CalendarChannel(messenger: messenger)
     }
 
     // Re-assert the notification delegate after the engine is up, in case engine

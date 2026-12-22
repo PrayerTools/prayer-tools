@@ -179,7 +179,7 @@ describe('subscription housekeeping', () => {
       const userId = await createAnonymousAccount(env.admin)
       env.accounts.push(userId)
       return await withOrg(env.admin, orgId, async tx => (await tx.insertInto('pt_subscription').values({
-        user_id: userId, delivery: 'app', status, language: 'en', timezone: TZ, referral_code: Math.random().toString(36).slice(2, 8),
+        user_id: userId, email: false, app_synced_at: new Date(), status, language: 'en', timezone: TZ, referral_code: Math.random().toString(36).slice(2, 8),
         last_activity_at: new Date(Date.now() - days * DAY), created_at: new Date(Date.now() - 60 * DAY)
       }).returning('id').executeTakeFirstOrThrow()).id)
     }
@@ -201,7 +201,7 @@ describe('subscription housekeeping', () => {
       const userId = await createAnonymousAccount(env.admin)
       env.accounts.push(userId)
       const id = await withOrg(env.admin, orgId, async tx => (await tx.insertInto('pt_subscription').values({
-        user_id: userId, delivery: 'app', status: 'active', language: 'en', timezone: TZ, referral_code: Math.random().toString(36).slice(2, 8),
+        user_id: userId, email: false, app_synced_at: new Date(), status: 'active', language: 'en', timezone: TZ, referral_code: Math.random().toString(36).slice(2, 8),
         last_activity_at: new Date(Date.now() - days * DAY), created_at: new Date(Date.now() - 200 * DAY)
       }).returning('id').executeTakeFirstOrThrow()).id)
       await addCommitment(env, orgId, id, campaignId, { startsOn: '2026-01-01', dayOfMonth: 1 })

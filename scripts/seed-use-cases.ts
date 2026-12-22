@@ -569,7 +569,7 @@ async function addIntercessors(seed: SiteSeed, orgId: string) {
         const joined = joinDay(c, status, today, rng)
         const joinedAt = instantOn(joined, rng)
         const sub = await tx.insertInto('pt_subscription').values({
-          user_id: await createAnonymousAccount(tx), delivery: 'app', language: site.default_language, timezone,
+          user_id: await createAnonymousAccount(tx), email: false, app_synced_at: new Date(), language: site.default_language, timezone,
           referral_code: shortCode(6), last_activity_at: new Date(), checkin_cycle_started_at: new Date(), created_at: joinedAt
         }).returningAll().executeTakeFirstOrThrow()
         await insertCommitment(tx, sub, c, prayerRule(c, timezone, rng, nextSlot))

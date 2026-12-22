@@ -59,6 +59,50 @@ class AppStringsVi extends AppStrings {
   String get signInWithApple => 'Đăng nhập bằng Apple';
 
   @override
+  String get signInWithEmail => 'Đăng nhập bằng email';
+
+  @override
+  String get signIn => 'Đăng nhập';
+
+  @override
+  String get emailAddress => 'Địa chỉ email';
+
+  @override
+  String get emailSendCode => 'Gửi mã cho tôi';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Chúng tôi đã gửi mã 6 chữ số đến $email. Hãy nhập mã tại đây.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Mã 6 chữ số';
+
+  @override
+  String get emailCodeWrong =>
+      'Mã này sai hoặc đã hết hạn. Hãy kiểm tra lại hoặc yêu cầu mã mới.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Quá nhiều lần thử. Hãy đợi một lát rồi thử lại.';
+
+  @override
+  String emailCodeTooManyWait(String wait) {
+    return 'Quá nhiều lần thử. Hãy thử lại sau $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Gửi mã mới';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Gửi mã mới ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Dùng email khác';
+
+  @override
   String get signInNamedNote =>
       'Các chiến dịch bạn theo dõi sẽ thấy tên và email của bạn.';
 
@@ -146,18 +190,64 @@ class AppStringsVi extends AppStrings {
   String get status => 'Trạng thái';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count người đang cầu nguyện',
-      one: '1 người đang cầu nguyện',
-    );
-    return '$_temp0';
+  String get amen => 'A-men';
+
+  @override
+  String get timerStart => 'Bắt đầu đồng hồ cầu nguyện';
+
+  @override
+  String get timerPause => 'Tạm dừng đồng hồ cầu nguyện';
+
+  @override
+  String get timerRestart => 'Bắt đầu lại đồng hồ cầu nguyện';
+
+  @override
+  String get timerLength => 'Chọn thời lượng cầu nguyện';
+
+  @override
+  String get timerDone => 'Xong';
+
+  @override
+  String timerMin(int n) {
+    return '$n phút';
   }
 
   @override
-  String get amen => 'A-men';
+  String get timerSound => 'Phát âm thanh khi hết giờ';
+
+  @override
+  String get timerNotificationBody => 'Thời gian cầu nguyện của bạn đã hết.';
+
+  @override
+  String get groupQuestion => 'Cầu nguyện theo nhóm?';
+
+  @override
+  String get groupTellUs => 'Hãy cho chúng tôi biết số người';
+
+  @override
+  String get groupCount =>
+      'Có bao nhiêu người đã cùng nhau cầu nguyện (bao gồm cả bạn)?';
+
+  @override
+  String get groupSubmit => 'Gửi';
+
+  @override
+  String get groupThanks =>
+      'Cảm ơn bạn! Sự cầu nguyện của nhóm bạn đã được ghi nhận.';
+
+  @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Nhập một số từ $minString đến $maxString.';
+  }
 
   @override
   String get noCampaignSelected =>
@@ -224,17 +314,7 @@ class AppStringsVi extends AppStrings {
   String get timezone => 'Múi giờ';
 
   @override
-  String get remindMeOnThisPhone => 'Nhắc tôi trên điện thoại này';
-
-  @override
-  String get notificationsAreOff =>
-      'Thông báo đang tắt nên sẽ không có lời nhắc nào hiện ra.';
-
-  @override
   String get save => 'Lưu';
-
-  @override
-  String get delete => 'Xóa';
 
   @override
   String get time => 'Giờ';
@@ -301,10 +381,6 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get notifications => 'Thông báo';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Thông báo đang bật. Lời nhắc cầu nguyện của bạn sẽ được gửi đến.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -412,12 +488,6 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Nhấn quay lại lần nữa để thoát';
-
-  @override
-  String get notificationsEnabled => 'Đã bật thông báo';
-
-  @override
-  String get notificationsDisabled => 'Đã tắt thông báo';
 
   @override
   String get cancel => 'Hủy';
@@ -720,8 +790,139 @@ class AppStringsVi extends AppStrings {
   String get startAnyDay => 'Bắt đầu bất cứ ngày nào';
 
   @override
-  String goalPercent(num percent) {
-    return '$percent% mục tiêu';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n người đã cam kết cầu nguyện',
+      one: '$n người đã cam kết cầu nguyện',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n người đã đăng ký',
+      one: '$n người đã đăng ký',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n người đã cầu nguyện',
+      one: '$n người đã cầu nguyện',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n trên $target người đã cam kết cầu nguyện';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n trên $target người đã đăng ký';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n trên $target người đã cầu nguyện';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '$minutes trên $target cầu nguyện mỗi ngày';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% thời gian đã được bao phủ bằng sự cầu nguyện';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'Tuần $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'Tuần $n/$total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'Tháng $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'Tháng $n/$total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $n ngày',
+      one: 'Còn $n ngày',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $n tuần',
+      one: 'Còn $n tuần',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $n tháng',
+      one: 'Còn $n tháng',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'Ngày cuối cùng';
+
+  @override
+  String get lastWeek => 'Tuần cuối cùng';
+
+  @override
+  String get lastMonth => 'Tháng cuối cùng';
+
+  @override
+  String sinceDate(String date) {
+    return 'Từ $date';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n người đang cầu nguyện',
+      one: '$n người đang cầu nguyện',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -806,6 +1007,22 @@ class AppStringsVi extends AppStrings {
   String get betweenEnded => 'Chiến dịch này đã kết thúc.';
 
   @override
+  String get betweenCtaDefault => 'Tiếp tục';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Tiếp tục cầu nguyện cùng $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Bạn vẫn đang cầu nguyện cùng $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Đọc hướng dẫn cầu nguyện';
+
+  @override
   String get betweenResults => 'Kết quả cuối cùng';
 
   @override
@@ -820,15 +1037,33 @@ class AppStringsVi extends AppStrings {
   String get betweenNotifyButton => 'Báo cho tôi';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count người đã cầu nguyện',
-      one: '1 người đã cầu nguyện',
-    );
-    return '$_temp0';
+  String get notifyAsked =>
+      'Chúng tôi sẽ gửi thông báo đến điện thoại này khi chiến dịch diễn ra lần nữa.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Chúng tôi sẽ gửi cho bạn thông báo và email khi chiến dịch diễn ra lần nữa.';
+
+  @override
+  String get notifyAddEmail => 'Gửi cả email cho tôi';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'Chúng tôi cũng sẽ gửi email đến $email, và $site có thể gửi tin tức cho bạn.';
   }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Chúng tôi sẽ gửi email khi chiến dịch này diễn ra lần nữa, và $site có thể gửi tin tức cho bạn. Email cũng giúp bạn đăng nhập để giữ lại các chiến dịch và lời cầu nguyện.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Không thể gửi yêu cầu của bạn. Hãy kiểm tra kết nối rồi thử lại.';
+
+  @override
+  String get notifyFailed =>
+      'Không thể gửi yêu cầu của bạn. Vui lòng thử lại sau.';
 
   @override
   String get openCampaign => 'Tìm hiểu thêm';
@@ -923,4 +1158,504 @@ class AppStringsVi extends AppStrings {
 
   @override
   String get landingHowStep4 => 'Gặp gỡ Chúa khi bạn cầu nguyện';
+
+  @override
+  String get reportCampaign => 'Báo cáo chiến dịch này';
+
+  @override
+  String reportIntro(String name) {
+    return 'Hãy cho đội ngũ Prayer.Tools biết $name có vấn đề gì. Họ sẽ xem xét.';
+  }
+
+  @override
+  String get reportReason => 'Vì sao bạn báo cáo?';
+
+  @override
+  String get reportNotPrayer => 'Không phải chiến dịch cầu nguyện thật';
+
+  @override
+  String get reportHarmful => 'Nội dung xúc phạm hoặc có hại';
+
+  @override
+  String get reportSpam => 'Thư rác hoặc lừa đảo';
+
+  @override
+  String get reportOther => 'Lý do khác';
+
+  @override
+  String get reportNote =>
+      'Bạn còn muốn cho chúng tôi biết điều gì không? (không bắt buộc)';
+
+  @override
+  String get reportNoteRequired => 'Có vấn đề gì?';
+
+  @override
+  String get reportSend => 'Gửi báo cáo';
+
+  @override
+  String get reportSent => 'Cảm ơn bạn. Báo cáo của bạn đã được gửi.';
+
+  @override
+  String get reportOffline =>
+      'Không thể gửi báo cáo. Hãy kiểm tra kết nối mạng rồi thử lại.';
+
+  @override
+  String get reportFailed => 'Không thể gửi báo cáo. Vui lòng thử lại sau.';
+
+  @override
+  String get giveToPrayerTools => 'Dâng hiến cho Prayer.Tools';
+
+  @override
+  String get privacyPolicy => 'Chính sách quyền riêng tư';
+
+  @override
+  String get couldNotOpenLink =>
+      'Không thể mở trang. Hãy kiểm tra kết nối mạng rồi thử lại.';
+
+  @override
+  String get signOut => 'Đăng xuất';
+
+  @override
+  String signOutConfirm(String email) {
+    return 'Đăng xuất khỏi $email?\n\nCác chiến dịch, thời gian cầu nguyện và lời cầu nguyện của bạn vẫn được giữ trong tài khoản. Điện thoại này sẽ bắt đầu lại từ đầu, và các lời nhắc sẽ dừng cho đến khi bạn đăng nhập lại.';
+  }
+
+  @override
+  String get signOutOffline =>
+      'Không thể đăng xuất. Hãy kiểm tra kết nối mạng rồi thử lại, để không mất những gì đang chờ gửi.';
+
+  @override
+  String get signOutFailed => 'Không thể đăng xuất. Vui lòng thử lại sau.';
+
+  @override
+  String get downloadMyData => 'Tải xuống dữ liệu của tôi';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Không thể tải dữ liệu của bạn. Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get deleteMyAccount => 'Xóa tài khoản của tôi';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Xóa tài khoản của bạn?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Thao tác này xóa tên, email và lời nhắc của bạn khỏi mọi chiến dịch. Những lần bạn đã cầu nguyện vẫn được tính trong tổng số của từng chiến dịch, nhưng không còn liên kết với bạn. Không thể hoàn tác.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Tài khoản vẫn được giữ vì bạn là người phụ trách $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Tài khoản vẫn được giữ vì bạn cũng dùng nó để đăng nhập ứng dụng quản trị Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Không thể xóa tài khoản của bạn. Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get accountDeleted => 'Dữ liệu của bạn đã được xóa.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Dữ liệu của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn là người điều hành Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Dữ liệu của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn thuộc đội ngũ của một chiến dịch. Bạn có thể xóa tài khoản từ trang tài khoản trong ứng dụng quản trị.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Dữ liệu của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì bạn dùng tài khoản này để đăng nhập ứng dụng quản trị bằng mật khẩu hoặc Apple. Bạn có thể xóa tài khoản từ trang tài khoản trong ứng dụng quản trị.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Dữ liệu của bạn đã được xóa. Tài khoản của bạn vẫn được giữ vì các hồ sơ bạn đã tạo trong đội ngũ của một chiến dịch vẫn liên kết đến tài khoản này.';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$time tại $place · $localTime ở đây';
+  }
+
+  @override
+  String get prayerTimesEnded => 'Thời gian cầu nguyện của bạn đã kết thúc';
+
+  @override
+  String get signUpForMore => 'Đăng ký thêm thời gian cầu nguyện';
+
+  @override
+  String get leaveThisCampaign => 'Rời khỏi chiến dịch này';
+
+  @override
+  String renewTitle(String name) {
+    return 'Tiếp tục cầu nguyện cho $name?';
+  }
+
+  @override
+  String get renewBody =>
+      'Thời gian cầu nguyện của bạn đã kết thúc. Hãy đăng ký thêm để tiếp tục cầu nguyện, hoặc rời khỏi chiến dịch. Những gì bạn đã cầu nguyện vẫn còn trong các chiến dịch đã qua.';
+
+  @override
+  String get renewNotificationBody =>
+      'Thời gian cầu nguyện của bạn đã kết thúc. Hãy đăng ký thêm, hoặc rời khỏi chiến dịch.';
+
+  @override
+  String leftCampaign(String name) {
+    return 'Bạn đã rời khỏi $name.';
+  }
+
+  @override
+  String get switchCampaign => 'Chọn một chiến dịch để cầu nguyện';
+
+  @override
+  String sharePromptBody(String name) {
+    return 'Cảm ơn bạn đã cầu nguyện cho $name. Còn ai có thể cầu nguyện cùng bạn? Hãy mời họ tham gia.';
+  }
+
+  @override
+  String get statsTitle => 'Sự cầu nguyện cho đến nay';
+
+  @override
+  String get statsPeople => 'Số người cam kết cầu nguyện';
+
+  @override
+  String get statsSignedUpTotal => 'Đã đăng ký từ đầu';
+
+  @override
+  String get statsCommitments => 'Cam kết cầu nguyện';
+
+  @override
+  String get statsPrayers => 'Lượt cầu nguyện';
+
+  @override
+  String get statsMinutes => 'Thời gian đã cầu nguyện';
+
+  @override
+  String get statsTimeCommitted => 'Thời gian cam kết';
+
+  @override
+  String get statsGroupPrayers => 'Đã cầu nguyện theo nhóm';
+
+  @override
+  String get statsPrayingNow => 'Đang cầu nguyện';
+
+  @override
+  String get storyTitle => 'Chia sẻ câu chuyện hoặc góp ý';
+
+  @override
+  String storyIntro(String site) {
+    return 'Chúa đã nhậm lời cầu nguyện, hay có điều gì đang xảy ra mà bạn muốn chia sẻ? Hãy kể cho đội ngũ phụ trách $site.';
+  }
+
+  @override
+  String get storyLabel => 'Câu chuyện của bạn';
+
+  @override
+  String get storyPermissions =>
+      'Câu chuyện của bạn có thể được dùng như thế nào?';
+
+  @override
+  String get storyMayPublish => 'Chiến dịch này có thể đăng câu chuyện này';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools có thể dùng câu chuyện này trong truyền thông của mình';
+
+  @override
+  String get storyNameChoice => 'Nếu được chia sẻ';
+
+  @override
+  String get storyKeepAnonymous => 'Giữ ẩn danh';
+
+  @override
+  String get storyUseName => 'Dùng tên của tôi';
+
+  @override
+  String get storySend => 'Gửi câu chuyện';
+
+  @override
+  String get storyDone => 'Cảm ơn bạn đã chia sẻ câu chuyện!';
+
+  @override
+  String contactIntro(String site) {
+    return 'Viết cho đội ngũ phụ trách $site. Họ sẽ trả lời qua email.';
+  }
+
+  @override
+  String get contactMessage => 'Tin nhắn';
+
+  @override
+  String get contactSend => 'Gửi tin nhắn';
+
+  @override
+  String get contactDone =>
+      'Cảm ơn bạn! Tin nhắn của bạn đã được gửi. Đội ngũ sẽ trả lời qua email.';
+
+  @override
+  String get signupContactInfo => 'Thông tin liên hệ';
+
+  @override
+  String get signupFirstName => 'Tên';
+
+  @override
+  String get signupWithApple => 'Đăng ký bằng Apple';
+
+  @override
+  String get signupWithGoogle => 'Đăng ký bằng Google';
+
+  @override
+  String get signupConsentTitle => 'Giữ liên lạc (không bắt buộc)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Gửi cho tôi tin tức cập nhật từ $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Nhận tin tức từ Prayer.Tools và thỉnh thoảng nhận thông tin từ GospelAmbition.org';
+
+  @override
+  String get requiredQuestions => 'Vui lòng trả lời các câu hỏi bắt buộc.';
+
+  @override
+  String get questionRequired => 'Bắt buộc';
+
+  @override
+  String get chooseOption => 'Chọn…';
+
+  @override
+  String get optionalHint => 'Không bắt buộc';
+
+  @override
+  String get commitmentTitle => 'Cam kết cầu nguyện';
+
+  @override
+  String get whenWillYouPray => 'Bạn sẽ cầu nguyện khi nào?';
+
+  @override
+  String get howLongWillYouPray => 'Bạn sẽ cầu nguyện bao lâu?';
+
+  @override
+  String get howOften => 'Bao lâu một lần?';
+
+  @override
+  String get dailyOption => 'Hằng ngày';
+
+  @override
+  String get datesOption => 'Chọn ngày và giờ';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Bước $step/$total';
+  }
+
+  @override
+  String get pickSlots => 'Chọn ngày cụ thể trên lịch cầu nguyện';
+
+  @override
+  String get pickTime => 'Giờ';
+
+  @override
+  String get pickDate => 'Ngày';
+
+  @override
+  String get timeOfDay => 'Thời điểm trong ngày';
+
+  @override
+  String get overnight => 'Ban đêm';
+
+  @override
+  String get morning => 'Buổi sáng';
+
+  @override
+  String get afternoon => 'Buổi chiều';
+
+  @override
+  String get evening => 'Buổi tối';
+
+  @override
+  String get slotOpen => 'Cần người';
+
+  @override
+  String get slotCovered => 'Đã bao phủ';
+
+  @override
+  String get slotSelected => 'Lựa chọn của bạn';
+
+  @override
+  String get slotCountKey => 'Số người đã đăng ký';
+
+  @override
+  String get noUpcomingTimes => 'Không có thời gian cầu nguyện sắp tới nào.';
+
+  @override
+  String get pickedTimes => 'Thời gian bạn đã chọn trên lịch';
+
+  @override
+  String get prayerSchedule => 'Lịch cầu nguyện của bạn';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Giờ hiển thị theo $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n người cầu nguyện';
+  }
+
+  @override
+  String get todayLabel => 'hôm nay';
+
+  @override
+  String get statsTab => 'Thống kê';
+
+  @override
+  String get seeTheStats => 'Xem thống kê';
+
+  @override
+  String get shareYourStory => 'Chia sẻ câu chuyện của bạn';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Nếu cần trả lời, chúng tôi sẽ viết tới $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Chỉ đội ngũ Prayer.Tools thấy báo cáo và địa chỉ email của bạn. Ban tổ chức chiến dịch không thấy. Nếu dùng báo cáo cho việc khác, chúng tôi sẽ xóa thông tin của bạn trước.';
+
+  @override
+  String get signUpWithEmail => 'Đăng ký bằng email';
+
+  @override
+  String get signupStepBody =>
+      'Đăng ký để giữ các chiến dịch của bạn trên mọi điện thoại và nhận tin từ đội ngũ. Bạn cũng có thể bỏ qua bước này.';
+
+  @override
+  String get campaignUnsubscribed => 'Đã hủy đăng ký';
+
+  @override
+  String get rejoinCampaign => 'Bắt đầu lại';
+
+  @override
+  String get prayerTimePaused => 'Đã tạm dừng';
+
+  @override
+  String get pausePrayerTime => 'Tạm dừng thời gian cầu nguyện này';
+
+  @override
+  String get resumePrayerTime => 'Tiếp tục thời gian cầu nguyện này';
+
+  @override
+  String get stopPrayerTime => 'Kết thúc thời gian cầu nguyện này';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Đã tạm dừng: không có lời nhắc trên điện thoại này hay qua email cho đến khi bạn tiếp tục.';
+
+  @override
+  String get phoneRemindersOn => 'Lời nhắc trên điện thoại này: bật';
+
+  @override
+  String get phoneRemindersOff => 'Lời nhắc trên điện thoại này: tắt';
+
+  @override
+  String get emailRemindersOn => 'Lời nhắc qua email: bật';
+
+  @override
+  String get emailRemindersOff => 'Lời nhắc qua email: tắt';
+
+  @override
+  String get changeNotifications => 'Thay đổi thông báo';
+
+  @override
+  String get appNotificationsOff =>
+      'Thông báo đang tắt trong ứng dụng này nên lời nhắc cầu nguyện của bạn sẽ không hiện ra.';
+
+  @override
+  String get turnOn => 'Bật';
+
+  @override
+  String get notificationsOnThisPhone => 'Thông báo trên điện thoại này';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Lời nhắc cầu nguyện và tin nhắn';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Lời nhắc vào giờ cầu nguyện của bạn và tin nhắn từ các chiến dịch bạn theo dõi. Để ngừng lời nhắc của một thời gian cầu nguyện, hãy tạm dừng nó.';
+
+  @override
+  String get campaignEmailsHeading => 'Chiến dịch nào gửi email cho bạn';
+
+  @override
+  String get campaignEmailsAll => 'Tất cả chiến dịch';
+
+  @override
+  String get campaignEmailsNone =>
+      'Khi bạn theo dõi một chiến dịch, bạn có thể chọn ở đây việc chiến dịch đó có gửi email cho bạn hay không.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Đăng nhập bằng địa chỉ email để nhận lời nhắc cầu nguyện qua email nữa.';
+
+  @override
+  String get addToCalendar => 'Thêm vào lịch';
+
+  @override
+  String get calendarUnavailable => 'Không thể mở lịch của bạn.';
+
+  @override
+  String get nameSaved => 'Đã lưu tên của bạn.';
+
+  @override
+  String get changeEmail => 'Đổi email';
+
+  @override
+  String get newEmailAddress => 'Địa chỉ email mới';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Trước tiên, hãy xác nhận đó là bạn: nhập mã 6 chữ số chúng tôi đã gửi tới $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Email của bạn bây giờ là $email.';
+  }
+
+  @override
+  String get accountEmailInAdmin =>
+      'Email của tài khoản này được thay đổi trong ứng dụng quản trị.';
+
+  @override
+  String get openMyPrayerOnWeb => 'Mở “Cầu nguyện của tôi” trên web';
+
+  @override
+  String get couldNotSend => 'Không thể gửi. Vui lòng thử lại sau.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Không thể gửi. Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Không thể tải các giờ cầu nguyện. Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get signedUpTitle => 'Bạn đã đăng ký thành công';
+
+  @override
+  String get signedUpThanks => 'Cảm ơn bạn đã cùng chúng tôi cầu nguyện!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Để thêm một ngày vào lịch, hãy mở ngày đó trong “$screen”.';
+  }
 }

@@ -28,6 +28,7 @@ import '../../theme/app_spacing.dart';
 import '../misc/cached_data_builder.dart';
 import '../misc/error_retry_view.dart';
 import '../misc/hyphenated_text.dart';
+import '../misc/notice.dart';
 import '../../theme/campaign_theme.dart';
 
 /// The orders the list can be sorted in.
@@ -645,62 +646,81 @@ class _CampaignsListState extends State<CampaignsList> {
         // The results count and sort button scroll with the list (they are
         // the first entry).
         return LayoutBuilder(
-          builder: (context, constraints) => ListView.separated(
-            // Edge to edge, the list starts below the search band rather than a
-            // gap the caller left, so it keeps that gap itself — and its side
-            // gutters, inside the scroll view, so the cards are drawn right out
-            // to the screen's edges as they scroll.
-            padding: EdgeInsets.only(
-              top: widget.fullBleed ? AppSpacing.lg : 0,
-              bottom: widget.listBottomPadding,
-              left: _sidePadding(constraints.maxWidth),
-              right: _sidePadding(constraints.maxWidth),
-            ),
-            // Swiping the results puts the keyboard away, so it doesn't sit
-            // over the list once the user has finished typing.
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            // Builds cards half a screen past each edge, so they (and their
-            // photos) are ready before they scroll into view.
-            scrollCacheExtent: const ScrollCacheExtent.viewport(0.5),
-            itemCount: results.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.lg),
-            itemBuilder: (context, i) {
-              if (i == 0) return _buildCountAndSort(l, results.length);
-              final g = results[i - 1];
-              // The first cards settle in with a gentle cascade; anything built
-              // after that first frame shows straight away.
-              final delay = Duration(milliseconds: 40 * math.min(i - 1, 8));
-              final inWizard = _isWizardMode;
-              return KeyedSubtree(
-                key: ValueKey((_resultsGeneration, g.slug)),
-                child: EntranceFadeSlide(
-                  key: ValueKey(g.slug),
-                  animate: !_cascadePlayed,
-                  delay: delay,
-                  child: CampaignTheme(
-                    brand: g.brandColor,
-                    child: CampaignListCard(
-                      campaign: g,
-                      isSelected: subscribed.contains(g.slug),
-                      // The wizard keeps its in-list select button; the
-                      // standalone list uses the card as the tap target.
-                      showSelectButton: inWizard,
-                      // Only outside the wizard: mid-onboarding the list is
-                      // choosing a first group, not managing a set.
-                      onDeselect: inWizard
-                          ? null
-                          : () => removeCampaignFlow(context, slug: g.slug),
-                      onSelect: () => widget.onSelect?.call(g),
-                      onDetails: () => _openDetails(g),
+          builder: (context, constraints) => RefreshIndicator.adaptive(
+            onRefresh: _refresh,
+            child: ListView.separated(
+              // Pulls down to refresh even when the results don't fill the
+              // screen, such as a search that finds nothing.
+              physics: const AlwaysScrollableScrollPhysics(),
+              // Edge to edge, the list starts below the search band rather than a
+              // gap the caller left, so it keeps that gap itself — and its side
+              // gutters, inside the scroll view, so the cards are drawn right out
+              // to the screen's edges as they scroll.
+              padding: EdgeInsets.only(
+                top: widget.fullBleed ? AppSpacing.lg : 0,
+                bottom: widget.listBottomPadding,
+                left: _sidePadding(constraints.maxWidth),
+                right: _sidePadding(constraints.maxWidth),
+              ),
+              // Swiping the results puts the keyboard away, so it doesn't sit
+              // over the list once the user has finished typing.
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              // Builds cards half a screen past each edge, so they (and their
+              // photos) are ready before they scroll into view.
+              scrollCacheExtent: const ScrollCacheExtent.viewport(0.5),
+              itemCount: results.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.lg),
+              itemBuilder: (context, i) {
+                if (i == 0) return _buildCountAndSort(l, results.length);
+                final g = results[i - 1];
+                // The first cards settle in with a gentle cascade; anything built
+                // after that first frame shows straight away.
+                final delay = Duration(milliseconds: 40 * math.min(i - 1, 8));
+                final inWizard = _isWizardMode;
+                return KeyedSubtree(
+                  key: ValueKey((_resultsGeneration, g.slug)),
+                  child: EntranceFadeSlide(
+                    key: ValueKey(g.slug),
+                    animate: !_cascadePlayed,
+                    delay: delay,
+                    child: CampaignTheme(
+                      brand: g.brandColor,
+                      child: CampaignListCard(
+                        campaign: g,
+                        isSelected: subscribed.contains(g.slug),
+                        // The wizard keeps its in-list select button; the
+                        // standalone list uses the card as the tap target.
+                        showSelectButton: inWizard,
+                        // Only outside the wizard: mid-onboarding the list is
+                        // choosing a first group, not managing a set.
+                        onDeselect: inWizard
+                            ? null
+                            : () => removeCampaignFlow(context, slug: g.slug),
+                        onSelect: () => widget.onSelect?.call(g),
+                        onDetails: () => _openDetails(g),
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         );
       },
     );
+  }
+
+  /// Pull to refresh: loads the list from the server again, so a campaign
+  /// published or relaunched since it loaded shows up. The list on screen
+  /// updates through the memory cache; a failed load keeps it and says so.
+  Future<void> _refresh() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = AppStrings.of(context).couldNotLoadCampaignsMessage;
+    try {
+      await fetchCampaigns(lang: app.language.code.value, forceRefresh: true);
+    } catch (_) {
+      showNotice(messenger, message, kind: NoticeKind.error);
+    }
   }
 
   /// Side padding for the results: the gutter in

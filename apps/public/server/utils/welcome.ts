@@ -13,7 +13,7 @@ import { startIntercessorSeries } from '@prayertools/shared/email/series-enroll'
 import { prepareSiteMail, type PendingMail } from './mail'
 
 export async function prepareWelcomeMail(tx: Tx, orgId: string, sub: SubscriptionRow): Promise<PendingMail | null> {
-  if (sub.delivery !== 'email' || !sub.contact_id) return null
+  if (!sub.email || !sub.contact_id) return null
   const email = await primaryEmailOf(tx, sub.contact_id)
   if (!email) return null
   const site = await tx.selectFrom('pt_site').select(['languages', 'default_language']).executeTakeFirstOrThrow()

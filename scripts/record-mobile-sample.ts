@@ -6,9 +6,8 @@
 //   GET /v1/sites/<slug>
 //   GET /v1/sites/<slug>/content/<day>?campaign=<campaign>   (day 1 on, until a 404:
 //       the server shows no day past today's)
-//   GET /api/view?path=/<campaign> and /<campaign>/about     (on the site's host)
-// The landing and about pages come from the website's own view endpoint,
-// which /v1 doesn't cover yet. Only each site's default language is recorded.
+//   GET /v1/sites/<slug>/pages/<campaign> with /about and /stats
+// Only each site's default language is recorded.
 //
 // Writes apps/mobile/assets/sample/api/directory.json and one file per site,
 // apps/mobile/assets/sample/api/sites/<slug>.json, holding each response under
@@ -55,7 +54,6 @@ for (const { slug } of sites) {
   const sitePath = `/v1/sites/${slug}`
   const site = await get(`${api}${sitePath}`) as SiteBody
   responses[sitePath] = site
-  const siteOrigin = `http://${slug}.${baseHost}`
   const counts: string[] = []
   for (const campaign of site.campaigns) {
     let days = 0
@@ -66,9 +64,8 @@ for (const { slug } of sites) {
       responses[path] = body
       days++
     }
-    for (const page of [`/${campaign.slug}`, `/${campaign.slug}/about`]) {
-      const path = `/api/view?path=${page}`
-      responses[path] = await get(`${siteOrigin}${path}`)
+    for (const path of [`${sitePath}/pages/${campaign.slug}`, `${sitePath}/pages/${campaign.slug}/about`, `${sitePath}/pages/${campaign.slug}/stats`]) {
+      responses[path] = await get(`${api}${path}`)
     }
     counts.push(`${campaign.slug}: ${days} days`)
   }

@@ -1,0 +1,4 @@
+{
+  "testing": "<the OneSignal app id for internal and TestFlight builds>",
+  "production": "<the OneSignal app id for store builds>"
+}

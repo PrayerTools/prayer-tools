@@ -62,6 +62,50 @@ class AppStringsAr extends AppStrings {
   String get signInWithApple => 'تسجيل الدخول باستخدام Apple';
 
   @override
+  String get signInWithEmail => 'تسجيل الدخول بالبريد الإلكتروني';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get emailAddress => 'البريد الإلكتروني';
+
+  @override
+  String get emailSendCode => 'أرسل لي رمزًا';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'أرسلنا رمزًا من 6 أرقام إلى $email. أدخله هنا.';
+  }
+
+  @override
+  String get emailCodeLabel => 'رمز من 6 أرقام';
+
+  @override
+  String get emailCodeWrong =>
+      'هذا الرمز غير صحيح أو انتهت صلاحيته. تحقق منه أو اطلب رمزًا جديدًا.';
+
+  @override
+  String get emailCodeTooMany =>
+      'محاولات كثيرة جدًا. انتظر قليلًا ثم حاول مرة أخرى.';
+
+  @override
+  String emailCodeTooManyWait(String wait) {
+    return 'محاولات كثيرة جدًا. الوقت المتبقي للمحاولة مرة أخرى: $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'إرسال رمز جديد';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'إرسال رمز جديد ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'استخدام بريد آخر';
+
+  @override
   String get signInNamedNote =>
       'ستَرى الحملات التي تتابعها اسمك وبريدك الإلكتروني.';
 
@@ -148,21 +192,62 @@ class AppStringsAr extends AppStrings {
   String get status => 'الحالة';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count شخص يصلّون',
-      many: '$count شخصًا يصلّون',
-      few: '$count أشخاص يصلّون',
-      two: 'شخصان يصليان',
-      one: 'شخص واحد يصلي',
-    );
-    return '$_temp0';
+  String get amen => 'آمين';
+
+  @override
+  String get timerStart => 'ابدأ مؤقّت الصلاة';
+
+  @override
+  String get timerPause => 'أوقف مؤقّت الصلاة مؤقتًا';
+
+  @override
+  String get timerRestart => 'أعد تشغيل مؤقّت الصلاة';
+
+  @override
+  String get timerLength => 'اختر مدة الصلاة';
+
+  @override
+  String get timerDone => 'تم';
+
+  @override
+  String timerMin(int n) {
+    return '$n دقيقة';
   }
 
   @override
-  String get amen => 'آمين';
+  String get timerSound => 'صوت عند انتهاء الوقت';
+
+  @override
+  String get timerNotificationBody => 'انتهى وقت صلاتك.';
+
+  @override
+  String get groupQuestion => 'هل تصلون كمجموعة؟';
+
+  @override
+  String get groupTellUs => 'أخبرنا بعددكم';
+
+  @override
+  String get groupCount => 'كم عدد الأشخاص الذين صلّوا معًا (بمن فيهم أنت)؟';
+
+  @override
+  String get groupSubmit => 'إرسال';
+
+  @override
+  String get groupThanks => 'شكرًا! تم احتساب صلوات مجموعتك.';
+
+  @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'أدخل رقمًا من $minString إلى $maxString.';
+  }
 
   @override
   String get noCampaignSelected => 'اختر حملة لتبدأ الصلاة.';
@@ -231,16 +316,7 @@ class AppStringsAr extends AppStrings {
   String get timezone => 'المنطقة الزمنية';
 
   @override
-  String get remindMeOnThisPhone => 'ذكّرني على هذا الهاتف';
-
-  @override
-  String get notificationsAreOff => 'الإشعارات متوقفة، لذا لن يظهر أي تذكير.';
-
-  @override
   String get save => 'حفظ';
-
-  @override
-  String get delete => 'حذف';
 
   @override
   String get time => 'الوقت';
@@ -309,10 +385,6 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get notifications => 'الإشعارات';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'الإشعارات مفعّلة. ستصلك تذكيرات الصلاة.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -420,12 +492,6 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'اضغط رجوع مرة أخرى للخروج';
-
-  @override
-  String get notificationsEnabled => 'تم تفعيل الإشعارات';
-
-  @override
-  String get notificationsDisabled => 'تم إيقاف الإشعارات';
 
   @override
   String get cancel => 'إلغاء';
@@ -742,8 +808,139 @@ class AppStringsAr extends AppStrings {
   String get startAnyDay => 'ابدأ في أي يوم';
 
   @override
-  String goalPercent(num percent) {
-    return '$percent% من الهدف';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عدد الملتزمين بالصلاة: $n',
+      one: 'شخص واحد ملتزم بالصلاة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عدد المسجّلين: $n',
+      one: 'شخص واحد مسجّل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عدد الذين صلّوا: $n',
+      one: 'صلّى شخص واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n من أصل $target ملتزم بالصلاة';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n من أصل $target مسجّل';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return 'صلّى $n من أصل $target';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '$minutes من أصل $target من الصلاة يوميًا';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% من الوقت مغطى بالصلاة';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'الأسبوع $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'الأسبوع $n من $total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'الشهر $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'الشهر $n من $total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الأيام المتبقية: $n',
+      one: 'الأيام المتبقية: $n',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الأسابيع المتبقية: $n',
+      one: 'الأسابيع المتبقية: $n',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الأشهر المتبقية: $n',
+      one: 'الأشهر المتبقية: $n',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'اليوم الأخير';
+
+  @override
+  String get lastWeek => 'الأسبوع الأخير';
+
+  @override
+  String get lastMonth => 'الشهر الأخير';
+
+  @override
+  String sinceDate(String date) {
+    return 'منذ $date';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عدد المصلين الآن: $n',
+      one: 'شخص واحد يصلي الآن',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -830,6 +1027,22 @@ class AppStringsAr extends AppStrings {
   String get betweenEnded => 'انتهت هذه الحملة.';
 
   @override
+  String get betweenCtaDefault => 'متابعة';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'واصل الصلاة مع $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'ما زلت تصلّي مع $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'اقرأ دليل الصلاة';
+
+  @override
   String get betweenResults => 'النتائج النهائية';
 
   @override
@@ -844,18 +1057,32 @@ class AppStringsAr extends AppStrings {
   String get betweenNotifyButton => 'أعلمني';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'صلّى $count شخص',
-      many: 'صلّى $count شخصًا',
-      few: 'صلّى $count أشخاص',
-      two: 'صلّى شخصان',
-      one: 'صلّى شخص واحد',
-    );
-    return '$_temp0';
+  String get notifyAsked =>
+      'سنرسل إشعارًا إلى هذا الهاتف عندما تُقام الحملة مجددًا.';
+
+  @override
+  String get notifyAskedEmail =>
+      'سنرسل إليك إشعارًا ورسالة بريد إلكتروني عندما تُقام الحملة مجددًا.';
+
+  @override
+  String get notifyAddEmail => 'أعلمني بالبريد أيضًا';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'سنراسل $email أيضًا، وقد يرسل إليك $site أخباره.';
   }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'سنراسلك عندما تُقام هذه الحملة مجددًا، وقد يرسل إليك $site أخباره. كما يسجّل بريدك دخولك لتبقى حملاتك وصلواتك محفوظة.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'تعذّر إرسال طلبك. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get notifyFailed => 'تعذّر إرسال طلبك. حاول مرة أخرى لاحقًا.';
 
   @override
   String get openCampaign => 'اعرف المزيد';
@@ -950,4 +1177,502 @@ class AppStringsAr extends AppStrings {
 
   @override
   String get landingHowStep4 => 'التقِ بالله وأنت تصلي';
+
+  @override
+  String get reportCampaign => 'الإبلاغ عن هذه الحملة';
+
+  @override
+  String reportIntro(String name) {
+    return 'أخبر فريق Prayer.Tools بالمشكلة في $name. سيتحقّق الفريق من الأمر.';
+  }
+
+  @override
+  String get reportReason => 'لماذا تبلّغ عنها؟';
+
+  @override
+  String get reportNotPrayer => 'ليست حملة صلاة حقيقية';
+
+  @override
+  String get reportHarmful => 'محتوى مسيء أو ضار';
+
+  @override
+  String get reportSpam => 'رسائل مزعجة أو احتيال';
+
+  @override
+  String get reportOther => 'أمر آخر';
+
+  @override
+  String get reportNote => 'هل هناك شيء آخر ينبغي أن نعرفه؟ (اختياري)';
+
+  @override
+  String get reportNoteRequired => 'ما المشكلة؟';
+
+  @override
+  String get reportSend => 'إرسال البلاغ';
+
+  @override
+  String get reportSent => 'شكرًا لك. تم إرسال بلاغك.';
+
+  @override
+  String get reportOffline =>
+      'تعذّر إرسال بلاغك. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get reportFailed => 'تعذّر إرسال بلاغك. يُرجى المحاولة لاحقًا.';
+
+  @override
+  String get giveToPrayerTools => 'تبرّع لـ Prayer.Tools';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get couldNotOpenLink =>
+      'تعذّر فتح الصفحة. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String signOutConfirm(String email) {
+    return 'هل تريد تسجيل الخروج من $email؟\n\nتبقى حملاتك وأوقات صلاتك وصلواتك محفوظة في حسابك. سيبدأ هذا الهاتف من جديد، وستتوقف تذكيراته حتى تسجّل الدخول مرة أخرى.';
+  }
+
+  @override
+  String get signOutOffline =>
+      'تعذّر تسجيل الخروج. تحقّق من اتصالك وحاول مرة أخرى، حتى لا يضيع شيء ينتظر الإرسال.';
+
+  @override
+  String get signOutFailed => 'تعذّر تسجيل الخروج. يُرجى المحاولة لاحقًا.';
+
+  @override
+  String get downloadMyData => 'تنزيل بياناتي';
+
+  @override
+  String get downloadMyDataFailed =>
+      'تعذّر تنزيل بياناتك. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get deleteMyAccount => 'احذف حسابي';
+
+  @override
+  String get deleteAccountConfirmTitle => 'هل تريد حذف حسابك؟';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'سيؤدي هذا إلى إزالة اسمك وبريدك الإلكتروني وتذكيراتك من كل حملة. ستبقى الصلوات التي صلّيتها محسوبة في مجموع كل حملة، لكنها لن تكون مرتبطة بك. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'حسابك سيبقى لأنك قائد حملة في $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'حسابك سيبقى لأنك تستخدمه أيضًا لتسجيل الدخول إلى تطبيق إدارة Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'تعذّر حذف حسابك. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get accountDeleted => 'تم حذف بياناتك.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'تم حذف بياناتك. يبقى حسابك لأنك مشغّل في Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'تم حذف بياناتك. يبقى حسابك لأنك في فريق إحدى الحملات. يمكنك حذفه من صفحة حسابك في تطبيق الإدارة.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'تم حذف بياناتك. يبقى حسابك لأنك تسجّل الدخول به إلى تطبيق الإدارة بكلمة مرور أو عبر Apple. يمكنك حذفه من صفحة حسابك في تطبيق الإدارة.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'تم حذف بياناتك. يبقى حسابك لأن سجلات أنشأتها في فريق إحدى الحملات لا تزال تشير إليه.';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$time في $place · $localTime هنا';
+  }
+
+  @override
+  String get prayerTimesEnded => 'انتهت أوقات صلاتك';
+
+  @override
+  String get signUpForMore => 'سجّل في أوقات صلاة أخرى';
+
+  @override
+  String get leaveThisCampaign => 'مغادرة هذه الحملة';
+
+  @override
+  String renewTitle(String name) {
+    return 'هل تريد مواصلة الصلاة من أجل $name؟';
+  }
+
+  @override
+  String get renewBody =>
+      'انتهت أوقات صلاتك. سجّل في أوقات أخرى لتواصل الصلاة، أو غادر الحملة. تبقى صلواتك محفوظة في حملاتك السابقة.';
+
+  @override
+  String get renewNotificationBody =>
+      'انتهت أوقات صلاتك. سجّل في أوقات أخرى، أو غادر الحملة.';
+
+  @override
+  String leftCampaign(String name) {
+    return 'لقد غادرت $name.';
+  }
+
+  @override
+  String get switchCampaign => 'اختر حملة لتصلي من أجلها';
+
+  @override
+  String sharePromptBody(String name) {
+    return 'شكرًا لك على الصلاة من أجل $name. من غيرك يمكنه أن يصلي معك؟ ادعُهم للانضمام.';
+  }
+
+  @override
+  String get statsTitle => 'الصلاة حتى الآن';
+
+  @override
+  String get statsPeople => 'الملتزمون بالصلاة';
+
+  @override
+  String get statsSignedUpTotal => 'المسجّلون منذ البداية';
+
+  @override
+  String get statsCommitments => 'أوقات الصلاة';
+
+  @override
+  String get statsPrayers => 'الصلوات';
+
+  @override
+  String get statsMinutes => 'الوقت المقضي في الصلاة';
+
+  @override
+  String get statsTimeCommitted => 'الوقت الملتزم به';
+
+  @override
+  String get statsGroupPrayers => 'صلّوا في مجموعات';
+
+  @override
+  String get statsPrayingNow => 'يصلّون الآن';
+
+  @override
+  String get storyTitle => 'شارك قصة أو ملاحظاتك';
+
+  @override
+  String storyIntro(String site) {
+    return 'هل استجاب الله لصلاة، أو يحدث أمر ما تودّ مشاركته؟ أخبر فريق $site.';
+  }
+
+  @override
+  String get storyLabel => 'شهادتك';
+
+  @override
+  String get storyPermissions => 'كيف يمكن استخدام شهادتك؟';
+
+  @override
+  String get storyMayPublish => 'يمكن لهذه الحملة نشر هذه الشهادة';
+
+  @override
+  String get storyMayPlatform =>
+      'يمكن لـ Prayer.Tools استخدام هذه الشهادة في منشوراتها';
+
+  @override
+  String get storyNameChoice => 'في حال مشاركتها';
+
+  @override
+  String get storyKeepAnonymous => 'أبقِ هويتي مجهولة';
+
+  @override
+  String get storyUseName => 'استخدم اسمي';
+
+  @override
+  String get storySend => 'إرسال الشهادة';
+
+  @override
+  String get storyDone => 'شكرًا لك على مشاركة شهادتك!';
+
+  @override
+  String contactIntro(String site) {
+    return 'اكتب إلى فريق $site. وسيردّون عليك بالبريد الإلكتروني.';
+  }
+
+  @override
+  String get contactMessage => 'الرسالة';
+
+  @override
+  String get contactSend => 'إرسال الرسالة';
+
+  @override
+  String get contactDone =>
+      'شكرًا! تم إرسال رسالتك. سيردّ عليك الفريق بالبريد الإلكتروني.';
+
+  @override
+  String get signupContactInfo => 'معلومات التواصل';
+
+  @override
+  String get signupFirstName => 'الاسم الأول';
+
+  @override
+  String get signupWithApple => 'التسجيل باستخدام Apple';
+
+  @override
+  String get signupWithGoogle => 'التسجيل باستخدام Google';
+
+  @override
+  String get signupConsentTitle => 'لنبقَ على تواصل (اختياري)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'أرسلوا إليّ آخر أخبار $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'تلق تحديثات Prayer.Tools والتواصل العرضي من GospelAmbition.org';
+
+  @override
+  String get requiredQuestions => 'يُرجى الإجابة عن الأسئلة المطلوبة.';
+
+  @override
+  String get questionRequired => 'مطلوب';
+
+  @override
+  String get chooseOption => 'اختر…';
+
+  @override
+  String get optionalHint => 'اختياري';
+
+  @override
+  String get commitmentTitle => 'الالتزام بالصلاة';
+
+  @override
+  String get whenWillYouPray => 'متى ستصلي؟';
+
+  @override
+  String get howLongWillYouPray => 'كم من الوقت ستصلي؟';
+
+  @override
+  String get howOften => 'كم مرة؟';
+
+  @override
+  String get dailyOption => 'يوميًا';
+
+  @override
+  String get datesOption => 'اختر التواريخ والأوقات';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get pickSlots => 'اختر تواريخ محددة من تقويم الصلاة';
+
+  @override
+  String get pickTime => 'الوقت';
+
+  @override
+  String get pickDate => 'التاريخ';
+
+  @override
+  String get timeOfDay => 'وقت اليوم';
+
+  @override
+  String get overnight => 'ليلاً';
+
+  @override
+  String get morning => 'صباحًا';
+
+  @override
+  String get afternoon => 'بعد الظهر';
+
+  @override
+  String get evening => 'مساءً';
+
+  @override
+  String get slotOpen => 'يحتاج إلى مصلٍّ';
+
+  @override
+  String get slotCovered => 'مغطّى';
+
+  @override
+  String get slotSelected => 'اختيارك';
+
+  @override
+  String get slotCountKey => 'عدد المسجلين';
+
+  @override
+  String get noUpcomingTimes => 'لا توجد أوقات صلاة قادمة متاحة.';
+
+  @override
+  String get pickedTimes => 'الأوقات التي اخترتها من التقويم';
+
+  @override
+  String get prayerSchedule => 'جدول صلاتك';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'الأوقات معروضة حسب $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return 'المصلون: $n';
+  }
+
+  @override
+  String get todayLabel => 'اليوم';
+
+  @override
+  String get statsTab => 'الإحصاءات';
+
+  @override
+  String get seeTheStats => 'عرض الإحصاءات';
+
+  @override
+  String get shareYourStory => 'شارك قصتك';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'إذا احتجنا إلى الرد، فسنكتب إلى $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'لا يرى بلاغك وبريدك الإلكتروني سوى فريق Prayer.Tools، ولا يراهما منظمو الحملة. وإذا استخدمنا البلاغات لأي غرض آخر، فسنزيل بياناتك أولاً.';
+
+  @override
+  String get signUpWithEmail => 'التسجيل بالبريد الإلكتروني';
+
+  @override
+  String get signupStepBody =>
+      'سجّل لتحتفظ بحملاتك على كل هواتفك ولتصلك أخبار الفريق. يمكنك أيضاً تخطي هذه الخطوة.';
+
+  @override
+  String get campaignUnsubscribed => 'تم إلغاء الاشتراك';
+
+  @override
+  String get rejoinCampaign => 'البدء من جديد';
+
+  @override
+  String get prayerTimePaused => 'متوقف مؤقتاً';
+
+  @override
+  String get pausePrayerTime => 'إيقاف وقت الصلاة هذا مؤقتاً';
+
+  @override
+  String get resumePrayerTime => 'استئناف وقت الصلاة هذا';
+
+  @override
+  String get stopPrayerTime => 'إنهاء وقت الصلاة هذا';
+
+  @override
+  String get prayerTimePausedNote =>
+      'متوقف مؤقتاً: لا تذكيرات على هذا الهاتف ولا بالبريد الإلكتروني حتى تستأنفه.';
+
+  @override
+  String get phoneRemindersOn => 'التذكيرات على هذا الهاتف: مفعّلة';
+
+  @override
+  String get phoneRemindersOff => 'التذكيرات على هذا الهاتف: متوقفة';
+
+  @override
+  String get emailRemindersOn => 'التذكيرات بالبريد الإلكتروني: مفعّلة';
+
+  @override
+  String get emailRemindersOff => 'التذكيرات بالبريد الإلكتروني: متوقفة';
+
+  @override
+  String get changeNotifications => 'تغيير الإشعارات';
+
+  @override
+  String get appNotificationsOff =>
+      'الإشعارات متوقفة في هذا التطبيق، لذا لن تظهر تذكيرات الصلاة.';
+
+  @override
+  String get turnOn => 'تفعيل';
+
+  @override
+  String get notificationsOnThisPhone => 'الإشعارات على هذا الهاتف';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'تذكيرات الصلاة والرسائل';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'تذكيرات في أوقات صلاتك، ورسائل من الحملات التي تتابعها. لإيقاف تذكيرات وقت صلاة واحد، أوقفه مؤقتاً.';
+
+  @override
+  String get campaignEmailsHeading => 'الحملات التي تراسلك بالبريد الإلكتروني';
+
+  @override
+  String get campaignEmailsAll => 'كل الحملات';
+
+  @override
+  String get campaignEmailsNone =>
+      'عندما تتابع حملة، يمكنك أن تختار هنا إن كانت تراسلك بالبريد الإلكتروني.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'سجّل الدخول ببريدك الإلكتروني لتصلك تذكيرات الصلاة بالبريد أيضاً.';
+
+  @override
+  String get addToCalendar => 'إضافة إلى التقويم';
+
+  @override
+  String get calendarUnavailable => 'تعذّر فتح التقويم.';
+
+  @override
+  String get nameSaved => 'تم حفظ اسمك.';
+
+  @override
+  String get changeEmail => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get newEmailAddress => 'عنوان البريد الإلكتروني الجديد';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'أولاً، أكّد هويتك: أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه إلى $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'بريدك الإلكتروني الآن هو $email.';
+  }
+
+  @override
+  String get accountEmailInAdmin =>
+      'يتم تغيير البريد الإلكتروني لهذا الحساب في تطبيق الإدارة.';
+
+  @override
+  String get openMyPrayerOnWeb => 'فتح «صلاتي» على الويب';
+
+  @override
+  String get couldNotSend => 'تعذّر الإرسال. يرجى المحاولة لاحقاً.';
+
+  @override
+  String get couldNotSendOffline =>
+      'تعذّر الإرسال. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'تعذّر تحميل أوقات الصلاة. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get signedUpTitle => 'تم تسجيلك';
+
+  @override
+  String get signedUpThanks => 'شكرًا لانضمامك إلينا في الصلاة!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'لإضافة تاريخ إلى تقويمك، افتحه من «$screen».';
+  }
 }

@@ -9,6 +9,7 @@ import 'package:mobile_prayer_tools/state/outbox.dart';
 import 'package:mobile_prayer_tools/state/past_campaigns.dart';
 import 'package:mobile_prayer_tools/state/prayer_language.dart';
 import 'package:mobile_prayer_tools/state/prayer_times.dart';
+import 'package:mobile_prayer_tools/state/run_notices.dart';
 import 'package:mobile_prayer_tools/state/subscribed_campaigns.dart';
 import 'package:mobile_prayer_tools/state/sync.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -70,6 +71,10 @@ class FakeAccount implements AccountRepository {
       _run('patchDevice', '', body, () => null);
 
   @override
+  Future<void> forgetDevice() async =>
+      _run('forgetDevice', '', null, () => null);
+
+  @override
   Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async => _run(
     'signIn',
     '',
@@ -79,6 +84,35 @@ class FakeAccount implements AccountRepository {
       'name': 'Ada',
       'email': 'ada@example.com',
     },
+  ) as Map<String, dynamic>;
+
+  @override
+  Future<void> requestEmailCode(Map<String, dynamic> body) async =>
+      _run('requestEmailCode', '', body, () => null);
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailCode(
+    Map<String, dynamic> body,
+  ) async => _run(
+    'confirmEmailCode',
+    '',
+    body,
+    () => {
+      'intercessor_id': 'account-1',
+      'name': null,
+      'email': (body['email'] as String).toLowerCase(),
+    },
+  ) as Map<String, dynamic>;
+
+  @override
+  Future<Map<String, dynamic>> notify(
+    String site,
+    Map<String, dynamic> body,
+  ) async => _run(
+    'notify',
+    site,
+    body,
+    () => {'ok': true, 'already': false, 'email': body['email']},
   ) as Map<String, dynamic>;
 
   @override
@@ -142,9 +176,90 @@ class FakeAccount implements AccountRepository {
   Future<void> collect(Map<String, dynamic> body) async =>
       _run('collect', '', body, () => null);
 
+  /// What `GET /v1/me/history` answers.
+  Map<String, dynamic> history = {'sessions': <dynamic>[]};
+
+  @override
+  Future<Map<String, dynamic>> myHistory() async =>
+      _run('myHistory', '', null, () => history) as Map<String, dynamic>;
+
   @override
   Future<Map<String, dynamic>> mySubscriptions() async =>
       _run('mySubscriptions', '', null, () => me) as Map<String, dynamic>;
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async =>
+      _run('exportMyData', '', null, () => {'sites': <dynamic>[]})
+          as Map<String, dynamic>;
+
+  @override
+  Future<Map<String, dynamic>> deletionPreview() async => _run(
+    'deletionPreview',
+    '',
+    null,
+    () => {'keeps': null, 'champion_of': <dynamic>[]},
+  ) as Map<String, dynamic>;
+
+  @override
+  Future<Map<String, dynamic>> deleteAccount() async => _run(
+    'deleteAccount',
+    '',
+    null,
+    () => {'ok': true, 'account_deleted': true},
+  ) as Map<String, dynamic>;
+
+  @override
+  Future<void> report(String site, Map<String, dynamic> body) async =>
+      _run('report', site, body, () => null);
+
+  @override
+  Future<void> sendContact(String site, Map<String, dynamic> body) async =>
+      _run('sendContact', site, body, () => null);
+
+  @override
+  Future<void> sendStory(String site, Map<String, dynamic> body) async =>
+      _run('sendStory', site, body, () => null);
+
+  @override
+  Future<void> sendSignupDetails(
+    String site,
+    Map<String, dynamic> body,
+  ) async => _run('sendSignupDetails', site, body, () => null);
+
+  Map<String, dynamic> _account(Map<String, dynamic> changes) => {
+    'name': 'Ada',
+    'email': 'ada@example.com',
+    'can_edit': true,
+    ...changes,
+  };
+
+  @override
+  Future<Map<String, dynamic>> myAccount() async =>
+      _run('myAccount', '', null, () => _account({})) as Map<String, dynamic>;
+
+  @override
+  Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> body) async =>
+      _run('updateAccount', '', body, () => _account(body))
+          as Map<String, dynamic>;
+
+  @override
+  Future<void> requestEmailChange(Map<String, dynamic> body) async =>
+      _run('requestEmailChange', '', body, () => null);
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailChange(
+    Map<String, dynamic> body,
+  ) async => _run(
+    'confirmEmailChange',
+    '',
+    body,
+    () => _account({'email': body['email']}),
+  ) as Map<String, dynamic>;
+
+  @override
+  Future<String> webLink() async =>
+      _run('webLink', '', null, () => 'https://prayer.tools/my/claim/code')
+          as String;
 }
 
 /// The data layer wired together over an in-memory database and [account].
@@ -159,6 +274,7 @@ class Harness {
     this.prayerTimes,
     this.sync,
     this.past,
+    this.runNotices,
   );
 
   final AppDatabase db;
@@ -170,6 +286,7 @@ class Harness {
   final PrayerTimesArea prayerTimes;
   final SyncArea sync;
   final PastCampaignsArea past;
+  final RunNoticesArea runNotices;
 
   /// Whether onboarding has ended: nothing is sent before (decision D4).
   bool onboarded = true;
@@ -205,6 +322,7 @@ class Harness {
       campaigns: campaigns,
     );
     final past = PastCampaignsArea();
+    final runNotices = RunNoticesArea(account: account, identity: identity);
     final sync = SyncArea(
       db: db,
       account: account,
@@ -213,6 +331,7 @@ class Harness {
       campaigns: campaigns,
       prayerTimes: prayerTimes,
       past: past,
+      runNotices: runNotices,
     );
     await identity.load();
     await campaigns.load();
@@ -228,6 +347,7 @@ class Harness {
       prayerTimes,
       sync,
       past,
+      runNotices,
     );
     return harness;
   }

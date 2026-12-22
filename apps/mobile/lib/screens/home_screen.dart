@@ -1,4 +1,5 @@
 import 'package:mobile_prayer_tools/components/buttons/cta_button.dart';
+import 'package:mobile_prayer_tools/components/cards/campaign_card_state.dart';
 import 'package:mobile_prayer_tools/components/cards/campaign_carousel.dart';
 import 'package:mobile_prayer_tools/components/cards/campaign_grid.dart';
 import 'package:mobile_prayer_tools/components/misc/share_campaign_modal.dart';
@@ -7,11 +8,11 @@ import 'package:mobile_prayer_tools/strings/app_strings.dart';
 import 'package:mobile_prayer_tools/layouts/page_scaffold.dart';
 import 'package:mobile_prayer_tools/router.dart';
 
+import '../services/campaign_renewal.dart';
 import '../services/campaign_subscription_flow.dart';
 import 'campaign_celebration_screen.dart';
 import '../services/home_layout.dart';
 import '../state/app_state.dart';
-import '../state/subscribed_campaigns.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -56,15 +57,34 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _campaignsOrCTA(HomeLayout layout) {
-    return ValueListenableBuilder<SubscribedCampaigns>(
-      valueListenable: app.campaigns.state,
-      builder: (context, groups, _) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        app.campaigns.state,
+        app.prayerTimes.state,
+      ]),
+      builder: (context, _) {
+        final groups = app.campaigns.value;
         if (groups.isEmpty) {
           return CtaButton(
             label: AppStrings.of(context).selectCampaign,
             onPressed: () => context.go('/campaigns'),
           );
         }
+        // Campaigns waiting for the person's choice come first, and the
+        // carousel opens on the first of them.
+        final renewals = currentRenewals();
+        final list = renewalsFirst(groups.list, renewals);
+        final actions = FollowedCampaignActions(
+          ranOut: {for (final r in renewals) r.group.slug},
+          onSignUpMore: (g) => signUpForMoreFlow(context, g.slug),
+          onLeave: (g) => leaveRanOutCampaignFlow(context, g.slug),
+          onPray: (g) => _openPray(context, g.slug),
+          onRemove: (g) => removeCampaignFlow(context, slug: g.slug),
+          onCelebrate: (g) => showCampaignCelebration(context, g),
+          onRejoin: (g) => app.campaigns.rejoin(g.siteSlug),
+          onDetails: (g) => _openDetails(g.slug, context),
+          onShare: (g) => shareCampaign(context, slug: g.slug, name: g.name),
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -74,28 +94,20 @@ class HomeScreen extends StatelessWidget {
             ),
             if (layout == HomeLayout.grid)
               CampaignGrid(
-                groups: groups.list,
-                onPray: (g) => _openPray(context, g.slug),
-                onRemove: (g) => removeCampaignFlow(context, slug: g.slug),
-                onCelebrate: (g) => showCampaignCelebration(context, g),
-                onDetails: (g) => _openDetails(g.slug, context),
-                onShare: (g) =>
-                    shareCampaign(context, slug: g.slug, name: g.name),
+                groups: list,
+                actions: actions,
                 onAdd: () => context.go('/campaigns'),
               )
             else
               CampaignCarousel(
                 // Rebuilt from scratch when the set of groups changes, so the
                 // scroll-to-active runs again for the new list.
-                key: ValueKey(groups.list.map((g) => g.slug).join(',')),
-                groups: groups.list,
-                activeSlug: groups.active?.slug,
-                onPray: (g) => _openPray(context, g.slug),
-                onRemove: (g) => removeCampaignFlow(context, slug: g.slug),
-                onCelebrate: (g) => showCampaignCelebration(context, g),
-                onDetails: (g) => _openDetails(g.slug, context),
-                onShare: (g) =>
-                    shareCampaign(context, slug: g.slug, name: g.name),
+                key: ValueKey(list.map((g) => g.slug).join(',')),
+                groups: list,
+                activeSlug:
+                    renewals.firstOrNull?.group.slug ?? groups.active?.slug,
+                showToday: true,
+                actions: actions,
                 onAdd: () => context.go('/campaigns'),
                 // Swiping to a group makes it the one the Pray tab shows.
                 onFocus: (g) => app.campaigns.setActive(g.slug),

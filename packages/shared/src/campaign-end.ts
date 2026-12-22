@@ -21,12 +21,13 @@ export async function endCampaign(tx: Tx, campaignId: string, now: Date = new Da
   return { ended: true, queued: !!job }
 }
 
-// Who a campaign's thank-you email goes to: verified, not unsubscribed, with
-// prayer times in it they neither left nor finished (finishing is thanked then).
+// Who a campaign's thank-you email goes to: email on and verified, not
+// unsubscribed, with prayer times in it they neither left nor finished
+// (finishing is thanked then).
 export function thankYouAudience(tx: Tx, campaignId: string) {
   return tx
     .selectFrom('pt_subscription as s')
-    .where('s.delivery', '=', 'email')
+    .where('s.email', '=', true)
     .where('s.verified_at', 'is not', null)
     .where('s.status', '<>', 'unsubscribed')
     .where('s.anonymized_at', 'is', null)

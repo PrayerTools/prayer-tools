@@ -49,4 +49,8 @@ app.*.map.json
 
 # Google sign-in client ids for this machine's builds (see README, Sign-in)
 /assets/config/google.json
+# Crash-reporting DSN (see README, Crash reports)
+/assets/config/crash_reporting.json
+# OneSignal app ids (see README, Push notifications)
+/assets/config/push.json
 /ios/Flutter/Google.xcconfig

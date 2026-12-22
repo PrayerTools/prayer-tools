@@ -186,7 +186,7 @@ ${header}
 ${smallPrint ? `<p style="margin:0 0 8px;white-space:pre-line;">${escapeHtml(smallPrint)}</p>` : ''}
 <p style="margin:0 0 8px;">${escapeHtml(footer.reason ?? emailT(lang, 'footer.why', { site: ctx.siteName }))}</p>
 <p style="margin:0;">${links.join(' · ')}</p>
-<p style="margin:8px 0 0;"><a href="${escapeHtml(platformConfig().donateUrl)}" style="color:#71717a;">${escapeHtml(emailT(lang, 'footer.give'))}</a></p>
+${platformConfig().donateUrl ? `<p style="margin:8px 0 0;"><a href="${escapeHtml(platformConfig().donateUrl)}" style="color:#71717a;">${escapeHtml(emailT(lang, 'footer.give'))}</a></p>` : ''}
 </td></tr>
 </table></td></tr></table>
 </body></html>`
@@ -571,6 +571,21 @@ export function myPrayerEmail(lang: string, url: string, hours: number, minutes?
     subject: emailT(lang, 'my.subject'),
     html: layout(ctx, lang, body, { reason: bodyText }),
     text: `${emailT(lang, 'my.heading')}\n\n${bodyText}\n\n${url}`
+  }
+}
+
+// The code that proves an address typed into the app. The code leads the
+// subject, so a notification shows it without opening the email.
+export function appEmailCodeEmail(lang: string, code: string, minutes: number): Rendered {
+  const ctx: SiteMailContext = {
+    orgId: '', slug: '', siteName: 'Prayer.Tools', siteUrl: platformOrigin(), color: '#2f6f5e', textOnColor: '#ffffff',
+    logoUrl: null, fromName: 'Prayer.Tools', fromLocal: 'my', replyTo: null, signature: {}, defaultLanguage: 'en'
+  }
+  const bodyText = emailT(lang, 'app_code.body', { minutes })
+  return {
+    subject: emailT(lang, 'app_code.subject', { code }),
+    html: layout(ctx, lang, `<p dir="ltr" style="margin:0 0 16px;font-size:32px;font-weight:700;letter-spacing:6px;text-align:center;">${escapeHtml(code)}</p>${paragraph(bodyText)}`, { reason: bodyText, hideMy: true }),
+    text: `${code}\n\n${bodyText}`
   }
 }
 

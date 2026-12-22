@@ -5,7 +5,12 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
+import '../../models/campaign_form.dart';
+import '../../models/campaign_stats.dart';
+import '../../models/coverage.dart';
+import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
+import '../api/api_client.dart';
 import '../repositories.dart';
 
 /// How long the sample repositories pretend a request takes, so loading
@@ -56,10 +61,11 @@ class _Recording {
 
   /// The landing (or between) page view of one campaign.
   Map<String, dynamic>? landing(String site, String campaign) =>
-      sites[site]?['/api/view?path=/$campaign'] as Map<String, dynamic>?;
+      sites[site]?['/v1/sites/$site/pages/$campaign'] as Map<String, dynamic>?;
 
   Map<String, dynamic>? about(String site, String campaign) =>
-      sites[site]?['/api/view?path=/$campaign/about'] as Map<String, dynamic>?;
+      sites[site]?['/v1/sites/$site/pages/$campaign/about']
+          as Map<String, dynamic>?;
 
   Map<String, dynamic>? content(String site, String campaign, int day) =>
       sites[site]?['/v1/sites/$site/content/$day?campaign=$campaign']
@@ -93,6 +99,62 @@ class SampleCampaignRepository implements CampaignRepository {
     }
     return CampaignDetail.fromViews(landing, rec.about(key.$1, key.$2));
   }
+
+  @override
+  Future<({String? current, List<String> slugs})> siteCampaigns(
+    String site, {
+    required String language,
+  }) async {
+    final rec = await _Recording.load();
+    if (!rec.sites.containsKey(site)) throw Exception('No sample site "$site"');
+    final body = rec.site(site);
+    return (
+      current:
+          (body['current_campaign'] as Map<String, dynamic>?)?['slug']
+              as String?,
+      slugs: [
+        for (final c in body['campaigns'] as List<dynamic>)
+          (c as Map<String, dynamic>)['slug'] as String,
+      ],
+    );
+  }
+
+  /// The stats page when it was recorded, else what the campaign's own page
+  /// says of its progress.
+  @override
+  Future<CampaignStats> stats(String slug, {required String language}) async {
+    final rec = await _Recording.load();
+    await Future<void>.delayed(sampleLatency);
+    final (site, campaign) = parseCampaignKey(slug)!;
+    final recorded =
+        rec.sites[site]?['/v1/sites/$site/pages/$campaign/stats']
+            as Map<String, dynamic>?;
+    final page =
+        (recorded ?? rec.landing(site, campaign))?['page']
+            as Map<String, dynamic>?;
+    return CampaignStats.fromJson(page?['stats']) ??
+        CampaignStats.fromJson({'progress': page?['progress']})!;
+  }
+
+  /// Live coverage has no sample: the picker shows its own error.
+  @override
+  Future<Coverage> coverage(String slug) async =>
+      throw const ApiException(null, 'No server');
+
+  @override
+  Future<List<FormQuestion>> contactQuestions(
+    String site, {
+    required String language,
+  }) async => const [];
+
+  /// The production links: the sample has no server to ask. No donation
+  /// page is set up yet, so no Give link shows.
+  @override
+  Future<PlatformLinks> platform() async => const PlatformLinks(
+    donateUrl: null,
+    privacyUrl: 'https://prayer.tools/privacy',
+    termsUrl: 'https://prayer.tools/terms',
+  );
 }
 
 /// Prayer content from the recorded content days.
@@ -144,6 +206,27 @@ class SampleAccountRepository implements AccountRepository {
       _log('device update');
 
   @override
+  Future<void> forgetDevice() async => _log('sign-out');
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async {
+    _log('data download');
+    return {'email': null, 'name': null, 'sites': <dynamic>[]};
+  }
+
+  @override
+  Future<Map<String, dynamic>> deletionPreview() async => {
+    'keeps': null,
+    'champion_of': <dynamic>[],
+  };
+
+  @override
+  Future<Map<String, dynamic>> deleteAccount() async {
+    _log('account deletion');
+    return {'ok': true, 'account_deleted': true};
+  }
+
+  @override
   Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async {
     _log('sign-in with ${body['provider']}');
     return {
@@ -151,6 +234,32 @@ class SampleAccountRepository implements AccountRepository {
       'name': 'Sample',
       'email': 'sample@example.com',
     };
+  }
+
+  @override
+  Future<void> requestEmailCode(Map<String, dynamic> body) async =>
+      _log('email code (any six digits work)');
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailCode(
+    Map<String, dynamic> body,
+  ) async {
+    _log('email sign-in');
+    return {
+      'intercessor_id': 'sample-account',
+      'name': body['name'],
+      'email': body['email'],
+      'can_edit': true,
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> notify(
+    String site,
+    Map<String, dynamic> body,
+  ) async {
+    _log('notify request on $site');
+    return {'ok': true, 'already': false, 'email': body['email']};
   }
 
   @override
@@ -207,9 +316,58 @@ class SampleAccountRepository implements AccountRepository {
   Future<void> collect(Map<String, dynamic> body) async =>
       _log('analytics event ${body['event_type']}');
 
+  /// The sample account knows nothing the device doesn't.
+  @override
+  Future<Map<String, dynamic>> myHistory() async =>
+      throw UnsupportedError('No server');
+
   /// The sample account knows nothing the device doesn't, so the pull has
   /// nothing to merge.
   @override
   Future<Map<String, dynamic>> mySubscriptions() async =>
       throw UnsupportedError('No server');
+
+  @override
+  Future<void> report(String site, Map<String, dynamic> body) async =>
+      _log('report of $site: ${body['reason']}');
+
+  @override
+  Future<void> sendContact(String site, Map<String, dynamic> body) async =>
+      _log('message to $site');
+
+  @override
+  Future<void> sendStory(String site, Map<String, dynamic> body) async =>
+      _log('story for $site');
+
+  @override
+  Future<void> sendSignupDetails(
+    String site,
+    Map<String, dynamic> body,
+  ) async => _log('sign-up details for $site');
+
+  @override
+  Future<Map<String, dynamic>> myAccount() async =>
+      throw UnsupportedError('No server');
+
+  @override
+  Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> body) async {
+    _log('name change');
+    return {
+      'name': body['name'],
+      'email': 'sample@example.com',
+      'can_edit': true,
+    };
+  }
+
+  @override
+  Future<void> requestEmailChange(Map<String, dynamic> body) async =>
+      _log('email change (any six digits work)');
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailChange(
+    Map<String, dynamic> body,
+  ) async => {'name': 'Sample', 'email': body['email'], 'can_edit': true};
+
+  @override
+  Future<String> webLink() async => throw UnsupportedError('No server');
 }

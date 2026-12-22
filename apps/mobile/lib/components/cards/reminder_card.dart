@@ -5,20 +5,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/campaign_theme.dart';
 import '../../theme/app_typography.dart';
+import '../../strings/app_strings.dart';
 import '../misc/app_icon.dart';
 import '../misc/hyphenated_text.dart';
 
-/// One prayer time: its campaign, when, which days, and the switch for this
-/// phone's reminder, in the campaign's [brand] colour.
+/// One prayer time: its campaign, when, which days, and a button that pauses
+/// it or starts it again, in the campaign's [brand] colour.
 class ReminderCard extends StatelessWidget {
   const ReminderCard({
     super.key,
     required this.time,
     required this.daysSummary,
-    required this.enabled,
+    required this.paused,
     this.campaignName,
     this.brand,
-    this.onToggle,
+    this.onPausedChanged,
     this.onTap,
   });
 
@@ -28,8 +29,10 @@ class ReminderCard extends StatelessWidget {
   final Color? brand;
   final String time;
   final String daysSummary;
-  final bool enabled;
-  final ValueChanged<bool>? onToggle;
+  final bool paused;
+
+  /// Called with true to pause the prayer time, false to resume it.
+  final ValueChanged<bool>? onPausedChanged;
   final VoidCallback? onTap;
 
   @override
@@ -42,23 +45,41 @@ class ReminderCard extends StatelessWidget {
     return ElevatedAppCard(
       onTap: onTap,
       padding: AppSpacing.xl,
-      // Keep the trailing Switch as its own semantics node so screen readers
-      // can toggle it independently of tapping the card to edit.
+      // Keep the trailing button as its own semantics node so screen readers
+      // can press it independently of tapping the card to edit.
       mergeSemantics: false,
       child: Row(
         children: [
-          // A reminder that's off dims everything but its switch, so the card
-          // reads as disabled while the switch stays easy to turn back on.
+          // A paused time dims everything but its button, so the card reads
+          // as paused while the button stays easy to press again.
           Expanded(
             child: AnimatedOpacity(
               duration: const Duration(milliseconds: 150),
-              opacity: enabled ? 1 : 0.45,
+              opacity: paused ? 0.45 : 1,
               child: _details(context),
             ),
           ),
-          Switch(value: enabled, onChanged: onToggle),
+          _pauseButton(context),
         ],
       ),
+    );
+  }
+
+  Widget _pauseButton(BuildContext context) {
+    final l = AppStrings.of(context);
+    final onChanged = onPausedChanged;
+    final p = context.palette;
+    // Filled in the campaign's colour with its readable "on" colour (white
+    // on every brand in light mode), not Material's tonal colours, which
+    // don't follow the campaign palette and left the icon dark on dark.
+    return IconButton.filled(
+      style: IconButton.styleFrom(
+        backgroundColor: p.primary,
+        foregroundColor: p.onPrimary,
+      ),
+      tooltip: paused ? l.resumePrayerTime : l.pausePrayerTime,
+      icon: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
+      onPressed: onChanged == null ? null : () => onChanged(!paused),
     );
   }
 

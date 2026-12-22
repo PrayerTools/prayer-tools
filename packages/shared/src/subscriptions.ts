@@ -87,9 +87,10 @@ export function validateRuleForCampaign(input: RuleInput, campaign: CampaignRow)
   return errors
 }
 
-// Reminders go out only for active, verified, email-delivered subscriptions.
-function remindersOn(sub: Pick<SubscriptionRow, 'status' | 'delivery' | 'verified_at'>): boolean {
-  return sub.status === 'active' && sub.delivery === 'email' && !!sub.verified_at
+// Reminder emails go out only for active, verified subscriptions with email
+// on. The app reminds on the phone by itself.
+function remindersOn(sub: Pick<SubscriptionRow, 'status' | 'email' | 'verified_at'>): boolean {
+  return sub.status === 'active' && sub.email && !!sub.verified_at
 }
 
 // The most prayer times one person holds in one campaign. Coverage and people
@@ -117,8 +118,12 @@ function ruleKey(c: RuleFields): string {
 // their progress: adding another updates its prayer time instead, and
 // restarts the campaign when they had finished it. Elsewhere, adding a prayer
 // time the person already has returns that one, and one past
-// MAX_COMMITMENTS_PER_CAMPAIGN throws CommitmentLimitError.
+// MAX_COMMITMENTS_PER_CAMPAIGN throws CommitmentLimitError. Calls for one
+// subscription take turns (a row lock until the transaction ends), so an app
+// retrying a save whose first attempt is still running gets the same prayer
+// time back instead of a second one, and the limit holds.
 export async function insertCommitment(tx: Tx, sub: SubscriptionRow, campaign: CampaignRow, input: RuleInput): Promise<CommitmentRow> {
+  await tx.selectFrom('pt_subscription').select('id').where('id', '=', sub.id).forUpdate().execute()
   if (campaign.start_mode === 'join') {
     const existing = await tx.selectFrom('pt_commitment').select(['id', 'entries_done', 'timezone']).where('subscription_id', '=', sub.id).where('campaign_id', '=', campaign.id).where('left_at', 'is', null).executeTakeFirst()
     if (existing) {
@@ -262,7 +267,8 @@ async function endCommitments(tx: Tx, rows: Pick<CommitmentRow, 'id' | 'kind' | 
     await tx
       .updateTable('pt_commitment')
       .set({
-        ends_on: ahead ? addDays(today, -1) : today,
+        // One that had already ended keeps its own, earlier last day.
+        ends_on: sql`LEAST(ends_on, ${ahead ? addDays(today, -1) : today}::date)`,
         ...(c.kind === 'dates' ? { dates: sql`${past}::timestamptz[]` } : {}),
         left_at: now,
         next_reminder_utc: null,
@@ -380,6 +386,8 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
         timezone: input.timezone,
         ...(sub.status === 'unsubscribed' || sub.status === 'inactive' || sub.status === 'completed' ? { status: 'active', unsubscribed_at: null, unsubscribed_by: null, restart_token_hash: null, inactive_at: null, completed_at: null } : {}),
         ...(verified && !sub.verified_at ? { verified_at: new Date() } : {}),
+        // Signing up on the web asks for email, also on a subscription made in the app.
+        email: true,
         last_activity_at: new Date(),
         updated_at: new Date()
       })
@@ -543,7 +551,7 @@ export async function restartSubscription(tx: Tx, token: string, now: Date = new
 // subscription is confirmed or has no address to confirm.
 export async function reissueVerifyToken(tx: Tx, subscriptionId: string, now: Date = new Date()): Promise<{ token: string, email: string, subscription: SubscriptionRow } | null> {
   const sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', subscriptionId).executeTakeFirst()
-  if (!sub || sub.verified_at || sub.anonymized_at || sub.delivery !== 'email' || !sub.contact_id) return null
+  if (!sub || sub.verified_at || sub.anonymized_at || !sub.email || !sub.contact_id) return null
   const email = await primaryEmailOf(tx, sub.contact_id)
   if (!email) return null
   const token = randomToken(24)
@@ -596,19 +604,61 @@ export async function personData(tx: Tx, subscriptionId: string) {
   }
 }
 
-// Deletes the person's data on this site: subscription, commitments and the
-// CRM contact with its address. Consent proof events stay (the CRM keeps
-// them past erasure). An account left with nothing is removed by the
-// worker's retention sweep, which can see every site.
+// Deletes a CRM contact with its address. Consent proof events stay (the CRM
+// keeps them past erasure).
+async function deleteContact(tx: Tx, contactId: string): Promise<void> {
+  const channels = await tx.selectFrom('crm_contact_channels').select('channel_id').where('record_id', '=', contactId).execute()
+  await tx.deleteFrom('records_entries').where('id', '=', contactId).execute()
+  for (const ch of channels) await deleteChannelIfUnused(tx, ch.channel_id)
+}
+
+// Deletes a subscription outright, with its commitments, prayer totals and
+// contact. Only for signups nobody confirmed, which no campaign counts; a
+// person who asks for their data to go is detached instead.
 export async function deleteSubscriptionData(tx: Tx, subscriptionId: string): Promise<void> {
   const sub = await tx.selectFrom('pt_subscription').select(['contact_id']).where('id', '=', subscriptionId).executeTakeFirst()
   if (!sub) return
   await tx.deleteFrom('pt_subscription').where('id', '=', subscriptionId).execute()
-  if (sub.contact_id) {
-    const channels = await tx.selectFrom('crm_contact_channels').select('channel_id').where('record_id', '=', sub.contact_id).execute()
-    await tx.deleteFrom('records_entries').where('id', '=', sub.contact_id).execute()
-    for (const ch of channels) await deleteChannelIfUnused(tx, ch.channel_id)
-  }
+  if (sub.contact_id) await deleteContact(tx, sub.contact_id)
+}
+
+// "Delete my data" on this site: deletes what says who the person is and
+// keeps the prayer that happened. Their contact, emails, check-ins and link
+// to the account go; prayer sessions, prayer totals and prayer times stay on
+// a subscription that belongs to nobody, so the campaign's history doesn't
+// change. Their prayer times in running campaigns end today. An account left
+// with nothing is removed by the worker's retention sweep, which can see
+// every site.
+export async function detachSubscription(tx: Tx, subscriptionId: string, now: Date = new Date()): Promise<void> {
+  const sub = await tx.selectFrom('pt_subscription').select(['contact_id', 'user_id', 'email', 'app_synced_at', 'verified_at', 'anonymized_at']).where('id', '=', subscriptionId).executeTakeFirst()
+  if (!sub || sub.anonymized_at) return
+  if (sub.email && !sub.verified_at && !sub.app_synced_at) return await deleteSubscriptionData(tx, subscriptionId)
+  const running = await tx
+    .selectFrom('pt_commitment as c')
+    .innerJoin('pt_campaign as k', 'k.id', 'c.campaign_id')
+    .select('c.campaign_id')
+    .distinct()
+    .where('c.subscription_id', '=', subscriptionId)
+    .where('k.ended_at', 'is', null)
+    .execute()
+  for (const c of running) await leaveCampaign(tx, subscriptionId, c.campaign_id, now)
+  await tx.updateTable('pt_prayer_session').set({ user_id: null })
+    .where(eb => eb.or([eb('subscription_id', '=', subscriptionId), ...(sub.user_id ? [eb('user_id', '=', sub.user_id)] : [])])).execute()
+  await tx.deleteFrom('pt_email_log').where('subscription_id', '=', subscriptionId).execute()
+  await tx.deleteFrom('pt_signup_request').where('subscription_id', '=', subscriptionId).execute()
+  await tx.deleteFrom('pt_checkin').where('subscription_id', '=', subscriptionId).execute()
+  await tx.updateTable('pt_subscription').set({ ...NO_PERSON, contact_id: null, platform_news_requested_at: null, anonymized_at: now, updated_at: now }).where('id', '=', subscriptionId).execute()
+  if (sub.contact_id) await deleteContact(tx, sub.contact_id)
+}
+
+// The subscription's own fields that lead back to the person.
+const NO_PERSON = {
+  user_id: null,
+  verify_token_hash: null,
+  verify_expires_at: null,
+  verify_email: null,
+  restart_token_hash: null,
+  joined_from: null
 }
 
 export const ANONYMIZED_NAME = 'Anonymized'
@@ -639,13 +689,8 @@ export async function anonymizeSubscription(tx: Tx, subscriptionId: string, now:
   await tx
     .updateTable('pt_subscription')
     .set({
+      ...NO_PERSON,
       anonymized_at: now,
-      user_id: null,
-      verify_token_hash: null,
-      verify_expires_at: null,
-      verify_email: null,
-      restart_token_hash: null,
-      joined_from: null,
       updated_at: now
     })
     .where('id', '=', subscriptionId)

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppTextField extends StatelessWidget {
@@ -11,6 +12,9 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.minLines,
     this.maxLines = 1,
+    this.autofillHints,
+    this.autofocus = false,
+    this.inputFormatters,
   });
 
   final String label;
@@ -21,6 +25,9 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final int? minLines;
   final int? maxLines;
+  final Iterable<String>? autofillHints;
+  final bool autofocus;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +37,9 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       minLines: minLines,
       maxLines: maxLines,
+      autofillHints: autofillHints,
+      autofocus: autofocus,
+      inputFormatters: inputFormatters,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,

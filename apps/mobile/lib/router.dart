@@ -15,6 +15,7 @@ import 'screens/gallery_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/notification_permission_settings_screen.dart';
 import 'screens/past_campaigns_screen.dart';
+import 'screens/account_screen.dart';
 import 'screens/campaign_details_screen.dart';
 import 'screens/campaign_prayer_screen.dart';
 import 'screens/campaigns_screen.dart';
@@ -24,15 +25,18 @@ import 'screens/prayer_times_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/wizard_screen.dart';
 import 'services/haptic_route_observer.dart';
+import 'services/open_external.dart';
 import 'services/pray_override_controller.dart';
 import 'services/referral_controller.dart';
+import 'services/site_links.dart';
 import 'services/wizard_completion_controller.dart';
+import 'state/app_state.dart';
 
 /// The bottom-nav tabs, in branch order.
 enum AppRoute { home, pray, campaigns }
 
-/// Matches the `/<slug>/prayer` and `/<slug>/prayer/<date>` deep links that
-/// mirror the campaigns site's prayer pages.
+/// Matches `/<slug>/prayer` and `/<slug>/prayer/<date>`, where links to a
+/// site's prayer pages open.
 final RegExp _prayDeepLinkPath = RegExp(r'^/[^/]+/prayer(/[^/]+)?$');
 
 /// Shared redirect for the prayer deep-link routes. An onboarded user is sent
@@ -45,6 +49,16 @@ String? _prayDeepLinkRedirect(BuildContext context, GoRouterState state) {
   final date = DateTime.tryParse(state.pathParameters['date'] ?? '');
   setPrayOverride(slug, date);
   return '/pray';
+}
+
+/// Where an https link to one of our sites goes: the campaign or prayer page
+/// it points at, else the browser, with the app left on Home.
+Future<String> _serverLinkRedirect(Uri uri) async {
+  final link = parseSiteLink(uri, app.config);
+  final location = link == null ? null : await locationOf(link);
+  if (location != null) return location;
+  await openExternal(uri.replace(scheme: app.config.scheme).toString());
+  return '/home';
 }
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
@@ -67,6 +81,9 @@ final GoRouter appRouter = GoRouter(
   observers: [HapticRouteObserver()],
   refreshListenable: wizardCompletedController,
   redirect: (context, state) {
+    if (isServerLink(state.uri, app.config)) {
+      return _serverLinkRedirect(state.uri);
+    }
     // "Pray on the app" deep links (/app/<slug>) are resolved by their own route
     // redirect below — let them through so the "force wizard" guard doesn't eat them.
     if (state.uri.path.startsWith('/app/')) return null;
@@ -138,7 +155,8 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
-    // "Pray on the app" deep link (App Link / Universal Link / custom scheme).
+    // A campaign's page, from a link to its site (see [_serverLinkRedirect])
+    // or the custom scheme.
     // Branches to onboarding (stashing the slug for auto-select) or straight to the
     // campaign's details, depending on whether the wizard has been completed.
     GoRoute(
@@ -155,8 +173,7 @@ final GoRouter appRouter = GoRouter(
         return '/wizard';
       },
     ),
-    // Pray deep link mirroring the campaigns site's `/<slug>/prayer[/<date>]`
-    // pages. Onboarded users are redirected onto the Pray tab with a one-visit
+    // A campaign's prayer, from a link to its site or the custom scheme. Onboarded users are redirected onto the Pray tab with a one-visit
     // override; pre-onboarding users get the standalone screen + wizard CTA.
     GoRoute(
       name: 'pray-deep-link',
@@ -240,13 +257,18 @@ final GoRouter appRouter = GoRouter(
       pageBuilder: (_, state) {
         final extra = state.extra;
         final fromWizard = extra is Map && extra['fromWizard'] == true;
+        final story = extra is Map && extra['story'] == true;
         return SheetPage<Object?>(
           key: state.pageKey,
           name: state.name,
           child: RootPopScope(
             child: CampaignDetailsScreen(
+              // A deep-linked sheet swapped for another campaign's keeps its
+              // route; the key gives that campaign a fresh screen.
+              key: ValueKey(state.pathParameters['slug']),
               slug: state.pathParameters['slug'],
               fromWizard: fromWizard,
+              toStory: story,
             ),
           ),
         );
@@ -275,6 +297,12 @@ final GoRouter appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       builder: (_, _) => const RootPopScope(child: SettingsScreen()),
       routes: [
+        GoRoute(
+          name: 'settings-account',
+          path: 'account',
+          parentNavigatorKey: _rootNavigatorKey,
+          builder: (_, _) => const RootPopScope(child: AccountScreen()),
+        ),
         GoRoute(
           name: 'settings-past-campaigns',
           path: 'past-campaigns',

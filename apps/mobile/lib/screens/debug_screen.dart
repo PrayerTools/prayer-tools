@@ -1,8 +1,10 @@
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../components/buttons/action_button.dart';
+import '../components/inputs/filter_section.dart';
 import '../components/inputs/text_field.dart';
 import '../components/inputs/theme_mode_selector.dart';
 import '../components/misc/hyphenated_text.dart';
@@ -14,12 +16,17 @@ import '../data/memory_cache.dart';
 import '../data/sample/sample_state.dart';
 import '../layouts/page_scaffold.dart';
 import '../layouts/section.dart';
+import '../services/app_log.dart';
+import '../services/campaigns_service.dart';
 import '../services/image_cache_manager.dart';
+import '../services/device_reset.dart';
 import '../services/referral_controller.dart';
+import '../services/reminder_schedule.dart' show maxPendingNotifications;
 import '../services/reminders_notifications.dart';
+import '../services/review_prompt.dart';
 import '../state/app_state.dart';
 import '../state/identity.dart';
-import '../services/theme_mode_controller.dart';
+import '../state/sync.dart';
 import '../services/wizard_completion_controller.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -52,6 +59,7 @@ class DebugScreen extends StatelessWidget {
                   const _ServerSection(),
                   _prefsSection(context),
                   _notificationsSection(context),
+                  _reviewSection(context),
                   const _SimulateReferralCard(),
                 ],
               ),
@@ -136,16 +144,7 @@ class DebugScreen extends StatelessWidget {
             await _runClear(
               context,
               label: 'Everything on this device',
-              action: () async {
-                await app.reset();
-                await Future.wait([
-                  clearReferredCampaign(),
-                  setThemeMode(ThemeMode.system),
-                  AppImageCacheManager.clear(),
-                ]);
-                clearMemoryCache();
-                await clearWizardCompleted();
-              },
+              action: resetDevice,
             );
             if (context.mounted) context.go('/wizard');
           },
@@ -179,9 +178,47 @@ class DebugScreen extends StatelessWidget {
             );
           },
         ),
+        const _PendingReminders(),
       ],
     ),
   );
+
+  Widget _reviewSection(BuildContext context) => Section(
+    title: 'App store review',
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        _clearRow(
+          context,
+          label: 'Review asked',
+          description:
+              'The app asks once, after $reviewAfterAmens Amens or when a '
+              'campaign ends. Clear this and the next of those asks again.',
+          onClear: clearReviewAsked,
+        ),
+        ActionButton.fullWidth(
+          label: 'Ask for a review now',
+          onPressed: () => _askForReview(context),
+        ),
+      ],
+    ),
+  );
+
+  /// Only says what went wrong: when asking works, the popup is the answer,
+  /// except in TestFlight, where Apple never shows it.
+  Future<void> _askForReview(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    String? problem;
+    try {
+      if (!await askForReview()) problem = 'No review popup on this phone.';
+    } catch (e) {
+      problem = 'Asking for a review failed: $e';
+    }
+    if (problem != null) {
+      showNotice(messenger, problem, kind: NoticeKind.error);
+    }
+  }
 
   Widget _clearRow(
     BuildContext context, {
@@ -344,6 +381,52 @@ class _ServerSectionState extends State<_ServerSection> {
     super.dispose();
   }
 
+  /// Pulls the person's subscriptions and reloads the campaign list, then
+  /// says how each went.
+  Future<void> _pullNow() async {
+    final messenger = ScaffoldMessenger.of(context);
+    PullOutcome outcome;
+    try {
+      outcome = await app.sync.pull();
+    } catch (e, s) {
+      // Without this a pull that throws says nothing at all: after a hot
+      // reload that changed the app's state classes, say, which needs a hot
+      // restart.
+      reportError(e, s, reason: 'Pull now failed');
+      outcome = PullOutcome.failed;
+    }
+    String campaigns;
+    var listLoaded = true;
+    try {
+      final list = await fetchCampaigns(
+        lang: app.language.code.value,
+        forceRefresh: true,
+      );
+      campaigns = '${list.length} campaigns loaded.';
+    } catch (e) {
+      listLoaded = false;
+      campaigns = 'Campaign list failed to load: $e';
+    }
+    await _countPending();
+    final subscriptions = switch (outcome) {
+      PullOutcome.done => 'Subscriptions pulled.',
+      PullOutcome.alreadyRunning => 'A pull was already running.',
+      PullOutcome.notRegistered =>
+        'Not registered yet: no subscriptions to pull.',
+      PullOutcome.offline => 'Server unreachable: subscriptions not pulled.',
+      PullOutcome.credentialRejected =>
+        'Server refused this device: registering again.',
+      PullOutcome.failed => 'Subscriptions pull failed (see the log).',
+    };
+    final pulled =
+        outcome == PullOutcome.done || outcome == PullOutcome.alreadyRunning;
+    showNotice(
+      messenger,
+      '$subscriptions $campaigns',
+      kind: pulled && listLoaded ? NoticeKind.success : NoticeKind.error,
+    );
+  }
+
   Future<void> _countPending() async {
     final count = await app.outbox.pendingCount();
     if (mounted) setState(() => _pending = count);
@@ -393,13 +476,7 @@ class _ServerSectionState extends State<_ServerSection> {
                 ),
               ),
               Expanded(
-                child: ActionButton(
-                  label: 'Pull now',
-                  onPressed: () async {
-                    await app.sync.pull();
-                    await _countPending();
-                  },
-                ),
+                child: ActionButton(label: 'Pull now', onPressed: _pullNow),
               ),
             ],
           ),
@@ -416,6 +493,68 @@ class _ServerSectionState extends State<_ServerSection> {
             label: 'Use the build default ($buildBaseHost)',
             onPressed: () => _switch(null),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The notifications the phone holds, soonest first, behind a header that
+/// opens them: iOS keeps at most [maxPendingNotifications], so this shows
+/// which ones made the cut. Closed, it takes one line.
+class _PendingReminders extends StatefulWidget {
+  const _PendingReminders();
+
+  @override
+  State<_PendingReminders> createState() => _PendingRemindersState();
+}
+
+class _PendingRemindersState extends State<_PendingReminders> {
+  bool _expanded = false;
+  List<PendingReminder>? _pending;
+
+  static final DateFormat _when = DateFormat('EEE d MMM HH:mm');
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final pending = await pendingReminders();
+    if (mounted) setState(() => _pending = pending);
+  }
+
+  void _toggle() {
+    setState(() => _expanded = !_expanded);
+    // Opening it shows the phone's list as it is now.
+    if (_expanded) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pending = _pending;
+    return FilterSection(
+      title:
+          'Pending reminders: '
+          '${pending?.length ?? '…'} of $maxPendingNotifications',
+      expanded: _expanded,
+      onTap: _toggle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: [
+          if (pending != null && pending.isEmpty)
+            HyphenatedText('None.', style: AppTypography.bodySmall),
+          for (final r in pending ?? const <PendingReminder>[])
+            HyphenatedText(
+              '${r.at == null ? 'Time unknown' : _when.format(r.at!)}'
+              ' · ${r.body ?? r.title ?? ''}'
+              '${r.payload == null ? '' : ' (${r.payload})'}',
+              style: AppTypography.bodySmall,
+            ),
+          ActionButton.fullWidth(label: 'Reload', onPressed: _load),
         ],
       ),
     );

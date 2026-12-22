@@ -2950,7 +2950,7 @@
         }
       ]
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/ramadan-morocco/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "5d6fac2f-4999-47a6-9d5d-ccf5b857015d",
@@ -3079,7 +3079,7 @@
       "title": "Pray for Morocco",
       "canonical": "http://ramadan-morocco.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/ramadan-morocco/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "5d6fac2f-4999-47a6-9d5d-ccf5b857015d",
@@ -3186,7 +3186,7 @@
       "title": "Pray for Morocco",
       "canonical": "http://ramadan-morocco.localhost:3031/2026/about"
     },
-    "/api/view?path=/2027": {
+    "/v1/sites/ramadan-morocco/pages/2027": {
       "host": "site",
       "site": {
         "orgId": "5d6fac2f-4999-47a6-9d5d-ccf5b857015d",
@@ -3465,7 +3465,7 @@
       "title": "Pray for Morocco",
       "canonical": "http://ramadan-morocco.localhost:3031/2027"
     },
-    "/api/view?path=/2027/about": {
+    "/v1/sites/ramadan-morocco/pages/2027/about": {
       "host": "site",
       "site": {
         "orgId": "5d6fac2f-4999-47a6-9d5d-ccf5b857015d",

@@ -58,6 +58,48 @@ class AppStringsZh extends AppStrings {
   String get signInWithApple => '通过 Apple 登录';
 
   @override
+  String get signInWithEmail => '使用电子邮箱登录';
+
+  @override
+  String get signIn => '登录';
+
+  @override
+  String get emailAddress => '电子邮箱';
+
+  @override
+  String get emailSendCode => '发送验证码';
+
+  @override
+  String emailCodeSent(String email) {
+    return '我们已向 $email 发送 6 位验证码，请在此输入。';
+  }
+
+  @override
+  String get emailCodeLabel => '6 位验证码';
+
+  @override
+  String get emailCodeWrong => '验证码不正确或已过期。请检查，或重新获取。';
+
+  @override
+  String get emailCodeTooMany => '尝试次数过多。请稍后再试。';
+
+  @override
+  String emailCodeTooManyWait(String wait) {
+    return '尝试次数过多。请在 $wait后再试。';
+  }
+
+  @override
+  String get emailResendCode => '重新发送验证码';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return '重新发送验证码 ($time)';
+  }
+
+  @override
+  String get emailUseAnother => '使用其他邮箱';
+
+  @override
   String get signInNamedNote => '您关注的活动将能看到您的名字和电子邮箱。';
 
   @override
@@ -142,18 +184,62 @@ class AppStringsZh extends AppStrings {
   String get status => '状态';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 人在祷告',
-      one: '1 人在祷告',
-    );
-    return '$_temp0';
+  String get amen => '阿们';
+
+  @override
+  String get timerStart => '开始祷告计时';
+
+  @override
+  String get timerPause => '暂停祷告计时';
+
+  @override
+  String get timerRestart => '重新开始祷告计时';
+
+  @override
+  String get timerLength => '选择祷告时长';
+
+  @override
+  String get timerDone => '完成';
+
+  @override
+  String timerMin(int n) {
+    return '$n 分钟';
   }
 
   @override
-  String get amen => '阿们';
+  String get timerSound => '时间到时响铃';
+
+  @override
+  String get timerNotificationBody => '你的祷告时间到了。';
+
+  @override
+  String get groupQuestion => '和小组一起祷告？';
+
+  @override
+  String get groupTellUs => '告诉我们有几个人';
+
+  @override
+  String get groupCount => '一起祷告的有多少人（包括您自己）？';
+
+  @override
+  String get groupSubmit => '提交';
+
+  @override
+  String get groupThanks => '谢谢！您小组的祷告已记录。';
+
+  @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '请输入 $minString 到 $maxString 之间的数字。';
+  }
 
   @override
   String get noCampaignSelected => '选择一个活动，开始祷告。';
@@ -218,16 +304,7 @@ class AppStringsZh extends AppStrings {
   String get timezone => '时区';
 
   @override
-  String get remindMeOnThisPhone => '在这部手机上提醒我';
-
-  @override
-  String get notificationsAreOff => '通知已关闭，因此不会显示提醒。';
-
-  @override
   String get save => '保存';
-
-  @override
-  String get delete => '删除';
 
   @override
   String get time => '时间';
@@ -291,9 +368,6 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get notifications => '通知';
-
-  @override
-  String get notificationsEnabledStatus => '通知已开启，您会收到祷告提醒。';
 
   @override
   String get notificationsDisabledStatus => '通知已关闭，因此不会显示您的祷告提醒。';
@@ -397,12 +471,6 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get pressBackAgainToExit => '再按一次返回键退出';
-
-  @override
-  String get notificationsEnabled => '通知已开启';
-
-  @override
-  String get notificationsDisabled => '通知已关闭';
 
   @override
   String get cancel => '取消';
@@ -697,8 +765,139 @@ class AppStringsZh extends AppStrings {
   String get startAnyDay => '随时可以开始';
 
   @override
-  String goalPercent(num percent) {
-    return '已达目标的 $percent%';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人承诺祷告',
+      one: '$n 人承诺祷告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人已报名',
+      one: '$n 人已报名',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人参与了祷告',
+      one: '$n 人参与了祷告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n / $target 人承诺祷告';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n / $target 人已报名';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n / $target 人参与了祷告';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '每天祷告 $minutes，目标 $target';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% 的时间已有祷告覆盖';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return '第 $n 周';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return '第 $n 周，共 $total 周';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return '第 $n 个月';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return '第 $n 个月，共 $total 个月';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还剩 $n 天',
+      one: '还剩 $n 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还剩 $n 周',
+      one: '还剩 $n 周',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还剩 $n 个月',
+      one: '还剩 $n 个月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => '最后一天';
+
+  @override
+  String get lastWeek => '最后一周';
+
+  @override
+  String get lastMonth => '最后一个月';
+
+  @override
+  String sinceDate(String date) {
+    return '自 $date 起';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人正在祷告',
+      one: '$n 人正在祷告',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -780,6 +979,22 @@ class AppStringsZh extends AppStrings {
   String get betweenEnded => '本活动已结束。';
 
   @override
+  String get betweenCtaDefault => '继续';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '继续与 $campaign 一起祷告';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return '您仍在与 $campaign 一起祷告。';
+  }
+
+  @override
+  String get betweenGuide => '阅读祷告指南';
+
+  @override
   String get betweenResults => '最终结果';
 
   @override
@@ -794,15 +1009,29 @@ class AppStringsZh extends AppStrings {
   String get betweenNotifyButton => '通知我';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 人参与了祷告',
-      one: '1 人参与了祷告',
-    );
-    return '$_temp0';
+  String get notifyAsked => '活动再次举行时，我们会向这部手机发送通知。';
+
+  @override
+  String get notifyAskedEmail => '活动再次举行时，我们会向您发送通知和电子邮件。';
+
+  @override
+  String get notifyAddEmail => '也用邮件通知我';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '我们也会发邮件到 $email，$site 也可能向您发送最新消息。';
   }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return '这个活动再次举行时，我们会发邮件通知您，$site 也可能向您发送最新消息。您也会用此邮箱登录，以保留您的活动和祷告记录。';
+  }
+
+  @override
+  String get notifyOffline => '无法发送您的请求。请检查网络连接后重试。';
+
+  @override
+  String get notifyFailed => '无法发送您的请求。请稍后再试。';
 
   @override
   String get openCampaign => '了解更多';
@@ -893,6 +1122,486 @@ class AppStringsZh extends AppStrings {
 
   @override
   String get landingHowStep4 => '在祷告中遇见神';
+
+  @override
+  String get reportCampaign => '举报此活动';
+
+  @override
+  String reportIntro(String name) {
+    return '告诉 Prayer.Tools 团队 $name 有什么问题。他们会进行调查。';
+  }
+
+  @override
+  String get reportReason => '你为什么举报它？';
+
+  @override
+  String get reportNotPrayer => '不是真正的祷告活动';
+
+  @override
+  String get reportHarmful => '冒犯性或有害内容';
+
+  @override
+  String get reportSpam => '垃圾信息或诈骗';
+
+  @override
+  String get reportOther => '其他';
+
+  @override
+  String get reportNote => '还有什么需要我们知道的吗？（选填）';
+
+  @override
+  String get reportNoteRequired => '有什么问题？';
+
+  @override
+  String get reportSend => '提交举报';
+
+  @override
+  String get reportSent => '谢谢。您的举报已发送。';
+
+  @override
+  String get reportOffline => '无法发送举报。请检查网络连接后重试。';
+
+  @override
+  String get reportFailed => '无法发送举报。请稍后再试。';
+
+  @override
+  String get giveToPrayerTools => '奉献支持 Prayer.Tools';
+
+  @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get couldNotOpenLink => '无法打开页面。请检查网络连接后重试。';
+
+  @override
+  String get signOut => '退出登录';
+
+  @override
+  String signOutConfirm(String email) {
+    return '要退出 $email 吗？\n\n您的活动、祷告时间和祷告记录都会保留在您的账号中。这部手机会从头开始，提醒也会停止，直到您再次登录。';
+  }
+
+  @override
+  String get signOutOffline => '无法退出登录。请检查网络连接后重试，以免丢失尚未发送的内容。';
+
+  @override
+  String get signOutFailed => '无法退出登录。请稍后再试。';
+
+  @override
+  String get downloadMyData => '下载我的数据';
+
+  @override
+  String get downloadMyDataFailed => '无法下载你的数据。请检查网络连接后重试。';
+
+  @override
+  String get deleteMyAccount => '删除我的账户';
+
+  @override
+  String get deleteAccountConfirmTitle => '删除你的账户？';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      '这将从每个活动中删除你的姓名、邮箱和提醒。你已做的祷告仍会计入每个活动的总数，但不再与你关联。此操作无法撤消。';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return '你的账户会保留，因为你是 $sites 的活动负责人。';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin => '你的账户会保留，因为你也用它登录 Prayer.Tools 管理应用。';
+
+  @override
+  String get deleteAccountFailed => '无法删除你的账户。请检查网络连接后重试。';
+
+  @override
+  String get accountDeleted => '您的数据已删除。';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      '您的数据已删除。由于您是 Prayer.Tools 的运营人员，您的账号会保留。';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      '您的数据已删除。由于您是某个活动团队的成员，您的账号会保留。您可以在管理后台的账号页面删除它。';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      '您的数据已删除。由于您用此账号通过密码或 Apple 登录管理后台，您的账号会保留。您可以在管理后台的账号页面删除它。';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      '您的数据已删除。由于您在某个活动团队中创建的记录仍关联此账号，您的账号会保留。';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$place $time · 本地 $localTime';
+  }
+
+  @override
+  String get prayerTimesEnded => '您的祷告时间已结束';
+
+  @override
+  String get signUpForMore => '报名更多祷告时间';
+
+  @override
+  String get leaveThisCampaign => '离开此活动';
+
+  @override
+  String renewTitle(String name) {
+    return '继续为 $name 祷告吗？';
+  }
+
+  @override
+  String get renewBody => '您的祷告时间已结束。报名更多祷告时间以继续祷告，或离开此活动。您的祷告记录会保留在往期活动中。';
+
+  @override
+  String get renewNotificationBody => '您的祷告时间已结束。报名更多，或离开此活动。';
+
+  @override
+  String leftCampaign(String name) {
+    return '您已离开 $name。';
+  }
+
+  @override
+  String get switchCampaign => '选择要为哪个活动祷告';
+
+  @override
+  String sharePromptBody(String name) {
+    return '感谢您为 $name 祷告。还有谁可以和您一起祷告？邀请他们加入吧。';
+  }
+
+  @override
+  String get statsTitle => '祷告进展';
+
+  @override
+  String get statsPeople => '承诺祷告的人数';
+
+  @override
+  String get statsSignedUpTotal => '开始以来的报名人数';
+
+  @override
+  String get statsCommitments => '祷告时间';
+
+  @override
+  String get statsPrayers => '祷告次数';
+
+  @override
+  String get statsMinutes => '祷告时长';
+
+  @override
+  String get statsTimeCommitted => '承诺时间';
+
+  @override
+  String get statsGroupPrayers => '小组祷告';
+
+  @override
+  String get statsPrayingNow => '正在祷告';
+
+  @override
+  String get storyTitle => '分享见证或反馈';
+
+  @override
+  String storyIntro(String site) {
+    return '神应允了您的祷告，或者有什么事想分享？请告诉 $site 背后的团队。';
+  }
+
+  @override
+  String get storyLabel => '您的见证';
+
+  @override
+  String get storyPermissions => '您的见证可以怎样使用？';
+
+  @override
+  String get storyMayPublish => '本活动可以发布这个见证';
+
+  @override
+  String get storyMayPlatform => 'Prayer.Tools 可以在宣传中使用这个见证';
+
+  @override
+  String get storyNameChoice => '如果分享出去';
+
+  @override
+  String get storyKeepAnonymous => '请匿名';
+
+  @override
+  String get storyUseName => '使用我的名字';
+
+  @override
+  String get storySend => '发送见证';
+
+  @override
+  String get storyDone => '感谢您分享见证！';
+
+  @override
+  String contactIntro(String site) {
+    return '写信给 $site 背后的团队，他们会通过电子邮件回复您。';
+  }
+
+  @override
+  String get contactMessage => '留言内容';
+
+  @override
+  String get contactSend => '发送留言';
+
+  @override
+  String get contactDone => '谢谢！您的留言已发送，团队会通过电子邮件回复您。';
+
+  @override
+  String get signupContactInfo => '联系方式';
+
+  @override
+  String get signupFirstName => '名字';
+
+  @override
+  String get signupWithApple => '用 Apple 报名';
+
+  @override
+  String get signupWithGoogle => '用 Google 报名';
+
+  @override
+  String get signupConsentTitle => '保持联系（选填）';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return '给我发送 $site 的最新消息';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      '接收Prayer.Tools的最新消息，还有偶尔来自GospelAmbition.org的消息推送';
+
+  @override
+  String get requiredQuestions => '请回答必填问题。';
+
+  @override
+  String get questionRequired => '必填';
+
+  @override
+  String get chooseOption => '请选择…';
+
+  @override
+  String get optionalHint => '选填';
+
+  @override
+  String get commitmentTitle => '祷告承诺';
+
+  @override
+  String get whenWillYouPray => '您什么时候祷告？';
+
+  @override
+  String get howLongWillYouPray => '您要祷告多久？';
+
+  @override
+  String get howOften => '多久一次？';
+
+  @override
+  String get dailyOption => '每天';
+
+  @override
+  String get datesOption => '选择日期和时间';
+
+  @override
+  String stepOf(String step, String total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get pickSlots => '在祷告日历上选择具体日期';
+
+  @override
+  String get pickTime => '时间';
+
+  @override
+  String get pickDate => '日期';
+
+  @override
+  String get timeOfDay => '时段';
+
+  @override
+  String get overnight => '凌晨';
+
+  @override
+  String get morning => '上午';
+
+  @override
+  String get afternoon => '下午';
+
+  @override
+  String get evening => '晚上';
+
+  @override
+  String get slotOpen => '需要有人';
+
+  @override
+  String get slotCovered => '已覆盖';
+
+  @override
+  String get slotSelected => '您的选择';
+
+  @override
+  String get slotCountKey => '已报名人数';
+
+  @override
+  String get noUpcomingTimes => '暂无即将到来的祷告时间。';
+
+  @override
+  String get pickedTimes => '您在日历上选择的时间';
+
+  @override
+  String get prayerSchedule => '您的祷告时间表';
+
+  @override
+  String timesShownIn(String tz) {
+    return '时间按 $tz 显示';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n 人在祷告';
+  }
+
+  @override
+  String get todayLabel => '今天';
+
+  @override
+  String get statsTab => '统计';
+
+  @override
+  String get seeTheStats => '查看统计';
+
+  @override
+  String get shareYourStory => '分享你的故事';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return '如需回复，我们会写信到 $email。';
+  }
+
+  @override
+  String get reportConfidential =>
+      '只有 Prayer.Tools 团队能看到你的举报和邮箱地址，活动组织者看不到。如果我们将举报用于其他用途，会先移除你的个人信息。';
+
+  @override
+  String get signUpWithEmail => '用邮箱注册';
+
+  @override
+  String get signupStepBody => '注册后，你的活动会保留在每部手机上，并能收到团队的消息。你也可以跳过此步。';
+
+  @override
+  String get campaignUnsubscribed => '已退订';
+
+  @override
+  String get rejoinCampaign => '重新开始';
+
+  @override
+  String get prayerTimePaused => '已暂停';
+
+  @override
+  String get pausePrayerTime => '暂停这个祷告时间';
+
+  @override
+  String get resumePrayerTime => '恢复这个祷告时间';
+
+  @override
+  String get stopPrayerTime => '结束这个祷告时间';
+
+  @override
+  String get prayerTimePausedNote => '已暂停：在您恢复之前，这部手机和电子邮件都不会发送提醒。';
+
+  @override
+  String get phoneRemindersOn => '这部手机上的提醒：开';
+
+  @override
+  String get phoneRemindersOff => '这部手机上的提醒：关';
+
+  @override
+  String get emailRemindersOn => '电子邮件提醒：开';
+
+  @override
+  String get emailRemindersOff => '电子邮件提醒：关';
+
+  @override
+  String get changeNotifications => '更改通知';
+
+  @override
+  String get appNotificationsOff => '此应用中的通知已关闭，因此不会显示您的祷告提醒。';
+
+  @override
+  String get turnOn => '开启';
+
+  @override
+  String get notificationsOnThisPhone => '这部手机上的通知';
+
+  @override
+  String get prayerRemindersOnThisPhone => '祷告提醒和消息';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      '在您的祷告时间提醒您，并接收您关注的活动发来的消息。如只想停止某个祷告时间的提醒，请暂停它。';
+
+  @override
+  String get campaignEmailsHeading => '哪些活动给您发电子邮件';
+
+  @override
+  String get campaignEmailsAll => '所有活动';
+
+  @override
+  String get campaignEmailsNone => '关注活动后，您可以在这里选择它是否给您发电子邮件。';
+
+  @override
+  String get campaignEmailsAddEmail => '用您的电子邮件地址登录，也通过电子邮件接收祷告提醒。';
+
+  @override
+  String get addToCalendar => '添加到日历';
+
+  @override
+  String get calendarUnavailable => '无法打开你的日历。';
+
+  @override
+  String get nameSaved => '你的名字已保存。';
+
+  @override
+  String get changeEmail => '更改邮箱';
+
+  @override
+  String get newEmailAddress => '新邮箱地址';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return '请先确认是你本人：输入我们发送到 $email 的 6 位验证码。';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return '你的邮箱现在是 $email。';
+  }
+
+  @override
+  String get accountEmailInAdmin => '此账号的邮箱需在管理应用中更改。';
+
+  @override
+  String get openMyPrayerOnWeb => '在网页上打开“我的祷告”';
+
+  @override
+  String get couldNotSend => '无法发送。请稍后再试。';
+
+  @override
+  String get couldNotSendOffline => '无法发送。请检查网络连接后重试。';
+
+  @override
+  String get couldNotLoadTimes => '无法加载祷告时间。请检查网络连接后重试。';
+
+  @override
+  String get signedUpTitle => '您已报名成功';
+
+  @override
+  String get signedUpThanks => '感谢您与我们一起祷告！';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return '要将日期添加到日历，请在“$screen”中打开它。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -946,6 +1655,48 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get signInWithApple => '使用 Apple 登入';
+
+  @override
+  String get signInWithEmail => '使用電子郵件登入';
+
+  @override
+  String get signIn => '登入';
+
+  @override
+  String get emailAddress => '電子郵件地址';
+
+  @override
+  String get emailSendCode => '傳送驗證碼';
+
+  @override
+  String emailCodeSent(String email) {
+    return '我們已將 6 位數驗證碼傳送至 $email，請在此輸入。';
+  }
+
+  @override
+  String get emailCodeLabel => '6 位數驗證碼';
+
+  @override
+  String get emailCodeWrong => '驗證碼不正確或已過期。請檢查，或重新取得。';
+
+  @override
+  String get emailCodeTooMany => '嘗試次數過多。請稍後再試。';
+
+  @override
+  String emailCodeTooManyWait(String wait) {
+    return '嘗試次數過多。請在 $wait後再試。';
+  }
+
+  @override
+  String get emailResendCode => '重新傳送驗證碼';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return '重新傳送驗證碼 ($time)';
+  }
+
+  @override
+  String get emailUseAnother => '使用其他電子郵件';
 
   @override
   String get signInNamedNote => '您關注的禱告活動將能看到您的名字和電子郵件。';
@@ -1032,18 +1783,62 @@ class AppStringsZhHant extends AppStringsZh {
   String get status => '狀態';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 人在禱告',
-      one: '1 人在禱告',
-    );
-    return '$_temp0';
+  String get amen => '阿們';
+
+  @override
+  String get timerStart => '開始禱告計時器';
+
+  @override
+  String get timerPause => '暫停禱告計時器';
+
+  @override
+  String get timerRestart => '重新開始禱告計時器';
+
+  @override
+  String get timerLength => '選擇禱告時長';
+
+  @override
+  String get timerDone => '完成';
+
+  @override
+  String timerMin(int n) {
+    return '$n 分鐘';
   }
 
   @override
-  String get amen => '阿們';
+  String get timerSound => '時間到時發出聲音';
+
+  @override
+  String get timerNotificationBody => '你的禱告時間到了。';
+
+  @override
+  String get groupQuestion => '和小組一起禱告嗎？';
+
+  @override
+  String get groupTellUs => '請告訴我們有多少人';
+
+  @override
+  String get groupCount => '有多少人一起禱告（包括您自己）？';
+
+  @override
+  String get groupSubmit => '送出';
+
+  @override
+  String get groupThanks => '謝謝！您小組的禱告已記錄。';
+
+  @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '請輸入 $minString 到 $maxString 之間的數字。';
+  }
 
   @override
   String get noCampaignSelected => '選擇一個禱告活動，開始禱告。';
@@ -1108,16 +1903,7 @@ class AppStringsZhHant extends AppStringsZh {
   String get timezone => '時區';
 
   @override
-  String get remindMeOnThisPhone => '在這支手機上提醒我';
-
-  @override
-  String get notificationsAreOff => '通知已關閉，因此不會顯示提醒。';
-
-  @override
   String get save => '儲存';
-
-  @override
-  String get delete => '刪除';
 
   @override
   String get time => '時間';
@@ -1181,9 +1967,6 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get notifications => '通知';
-
-  @override
-  String get notificationsEnabledStatus => '通知已開啟，您會收到禱告提醒。';
 
   @override
   String get notificationsDisabledStatus => '通知已關閉，因此不會顯示您的禱告提醒。';
@@ -1287,12 +2070,6 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get pressBackAgainToExit => '再按一次返回鍵即可離開';
-
-  @override
-  String get notificationsEnabled => '通知已開啟';
-
-  @override
-  String get notificationsDisabled => '通知已關閉';
 
   @override
   String get cancel => '取消';
@@ -1587,8 +2364,139 @@ class AppStringsZhHant extends AppStringsZh {
   String get startAnyDay => '隨時可以開始';
 
   @override
-  String goalPercent(num percent) {
-    return '已達目標的 $percent%';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人承諾禱告',
+      one: '$n 人承諾禱告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人已報名',
+      one: '$n 人已報名',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人參與禱告',
+      one: '$n 人參與禱告',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n／$target 人承諾禱告';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n／$target 人已報名';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n／$target 人參與禱告';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '每天禱告 $minutes（目標 $target）';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% 的時間已有禱告覆蓋';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return '第 $n 週';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return '第 $n 週，共 $total 週';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return '第 $n 個月';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return '第 $n 個月，共 $total 個月';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩餘 $n 天',
+      one: '剩餘 $n 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩餘 $n 週',
+      one: '剩餘 $n 週',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩餘 $n 個月',
+      one: '剩餘 $n 個月',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => '最後一天';
+
+  @override
+  String get lastWeek => '最後一週';
+
+  @override
+  String get lastMonth => '最後一個月';
+
+  @override
+  String sinceDate(String date) {
+    return '自 $date 起';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n 人正在禱告',
+      one: '$n 人正在禱告',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1670,6 +2578,22 @@ class AppStringsZhHant extends AppStringsZh {
   String get betweenEnded => '此禱告活動已結束。';
 
   @override
+  String get betweenCtaDefault => '繼續';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '繼續與 $campaign 一起禱告';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return '您仍在與 $campaign 一起禱告。';
+  }
+
+  @override
+  String get betweenGuide => '閱讀禱告指引';
+
+  @override
   String get betweenResults => '最終結果';
 
   @override
@@ -1684,15 +2608,29 @@ class AppStringsZhHant extends AppStringsZh {
   String get betweenNotifyButton => '通知我';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 人參與禱告',
-      one: '1 人參與禱告',
-    );
-    return '$_temp0';
+  String get notifyAsked => '活動再次舉行時，我們會向這支手機傳送通知。';
+
+  @override
+  String get notifyAskedEmail => '活動再次舉行時，我們會向您傳送通知和電子郵件。';
+
+  @override
+  String get notifyAddEmail => '也用電子郵件通知我';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '我們也會寄信到 $email，$site 也可能向您傳送最新消息。';
   }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return '這個活動再次舉行時，我們會寄信通知您，$site 也可能向您傳送最新消息。您也會用此電子郵件登入，以保留您的活動和禱告紀錄。';
+  }
+
+  @override
+  String get notifyOffline => '無法送出您的請求。請檢查網路連線後再試一次。';
+
+  @override
+  String get notifyFailed => '無法送出您的請求。請稍後再試。';
 
   @override
   String get openCampaign => '了解更多';
@@ -1783,4 +2721,485 @@ class AppStringsZhHant extends AppStringsZh {
 
   @override
   String get landingHowStep4 => '在禱告中遇見神';
+
+  @override
+  String get reportCampaign => '檢舉此禱告活動';
+
+  @override
+  String reportIntro(String name) {
+    return '告訴 Prayer.Tools 團隊 $name 有什麼問題。他們會進行了解。';
+  }
+
+  @override
+  String get reportReason => '你為什麼檢舉它？';
+
+  @override
+  String get reportNotPrayer => '不是真正的禱告活動';
+
+  @override
+  String get reportHarmful => '冒犯性或有害的內容';
+
+  @override
+  String get reportSpam => '垃圾訊息或詐騙';
+
+  @override
+  String get reportOther => '其他';
+
+  @override
+  String get reportNote => '還有什麼需要讓我們知道的嗎？（選填）';
+
+  @override
+  String get reportNoteRequired => '有什麼問題？';
+
+  @override
+  String get reportSend => '送出檢舉';
+
+  @override
+  String get reportSent => '謝謝。您的檢舉已送出。';
+
+  @override
+  String get reportOffline => '無法送出您的檢舉。請檢查網路連線後再試一次。';
+
+  @override
+  String get reportFailed => '無法送出您的檢舉。請稍後再試。';
+
+  @override
+  String get giveToPrayerTools => '奉獻支持 Prayer.Tools';
+
+  @override
+  String get privacyPolicy => '隱私權政策';
+
+  @override
+  String get couldNotOpenLink => '無法開啟頁面。請檢查網路連線後再試一次。';
+
+  @override
+  String get signOut => '登出';
+
+  @override
+  String signOutConfirm(String email) {
+    return '要登出 $email 嗎？\n\n您的禱告活動、禱告時間和禱告紀錄都會保留在您的帳號中。這支手機會從頭開始，提醒也會停止，直到您再次登入。';
+  }
+
+  @override
+  String get signOutOffline => '無法登出。請檢查網路連線後再試一次，以免遺失尚未送出的內容。';
+
+  @override
+  String get signOutFailed => '無法登出。請稍後再試。';
+
+  @override
+  String get downloadMyData => '下載我的資料';
+
+  @override
+  String get downloadMyDataFailed => '無法下載你的資料。請檢查網路連線後重試。';
+
+  @override
+  String get deleteMyAccount => '刪除我的帳戶';
+
+  @override
+  String get deleteAccountConfirmTitle => '刪除你的帳戶？';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      '這將從每個活動中刪除你的姓名、電子郵件和提醒。你已做的禱告仍會計入每個活動的總數，但不再與你關聯。此操作無法復原。';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return '你的帳戶會保留，因為你是 $sites 的活動負責人。';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin => '你的帳戶會保留，因為你也用它登入 Prayer.Tools 管理應用程式。';
+
+  @override
+  String get deleteAccountFailed => '無法刪除你的帳戶。請檢查網路連線後重試。';
+
+  @override
+  String get accountDeleted => '您的資料已刪除。';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      '您的資料已刪除。由於您是 Prayer.Tools 營運人員，您的帳號會保留。';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      '您的資料已刪除。由於您是某個禱告活動團隊的成員，您的帳號會保留。您可以在管理後台的帳號頁面刪除它。';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      '您的資料已刪除。由於您使用密碼或 Apple 以此帳號登入管理後台，您的帳號會保留。您可以在管理後台的帳號頁面刪除它。';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      '您的資料已刪除。由於您在禱告活動團隊中建立的紀錄仍與此帳號相關，您的帳號會保留。';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$place $time · 本地 $localTime';
+  }
+
+  @override
+  String get prayerTimesEnded => '您的禱告時間已結束';
+
+  @override
+  String get signUpForMore => '報名更多禱告時間';
+
+  @override
+  String get leaveThisCampaign => '離開此禱告活動';
+
+  @override
+  String renewTitle(String name) {
+    return '要繼續為 $name 禱告嗎？';
+  }
+
+  @override
+  String get renewBody =>
+      '您的禱告時間已結束。報名更多禱告時間以繼續禱告，或離開此禱告活動。您的禱告紀錄會保留在過去的禱告活動中。';
+
+  @override
+  String get renewNotificationBody => '您的禱告時間已結束。報名更多，或離開此禱告活動。';
+
+  @override
+  String leftCampaign(String name) {
+    return '您已離開 $name。';
+  }
+
+  @override
+  String get switchCampaign => '選擇要為哪個禱告活動禱告';
+
+  @override
+  String sharePromptBody(String name) {
+    return '感謝您為 $name 禱告。還有誰可以和您一起禱告？邀請他們加入吧。';
+  }
+
+  @override
+  String get statsTitle => '目前的禱告';
+
+  @override
+  String get statsPeople => '承諾禱告的人數';
+
+  @override
+  String get statsSignedUpTotal => '開始以來的報名人數';
+
+  @override
+  String get statsCommitments => '禱告時間';
+
+  @override
+  String get statsPrayers => '禱告次數';
+
+  @override
+  String get statsMinutes => '禱告時間總計';
+
+  @override
+  String get statsTimeCommitted => '承諾時間';
+
+  @override
+  String get statsGroupPrayers => '小組禱告';
+
+  @override
+  String get statsPrayingNow => '正在禱告';
+
+  @override
+  String get storyTitle => '分享見證或回饋';
+
+  @override
+  String storyIntro(String site) {
+    return '神回應了禱告，或有什麼事想分享嗎？請告訴 $site 背後的團隊。';
+  }
+
+  @override
+  String get storyLabel => '您的見證';
+
+  @override
+  String get storyPermissions => '您的見證可以如何使用？';
+
+  @override
+  String get storyMayPublish => '此禱告活動可以公開這篇見證';
+
+  @override
+  String get storyMayPlatform => 'Prayer.Tools 可以在其對外分享中使用這篇見證';
+
+  @override
+  String get storyNameChoice => '如果分享出去';
+
+  @override
+  String get storyKeepAnonymous => '請匿名';
+
+  @override
+  String get storyUseName => '使用我的名字';
+
+  @override
+  String get storySend => '送出見證';
+
+  @override
+  String get storyDone => '感謝您分享見證！';
+
+  @override
+  String contactIntro(String site) {
+    return '寫信給 $site 背後的團隊，他們會以電子郵件回覆。';
+  }
+
+  @override
+  String get contactMessage => '訊息';
+
+  @override
+  String get contactSend => '傳送訊息';
+
+  @override
+  String get contactDone => '謝謝！您的訊息已送出，團隊會以電子郵件回覆。';
+
+  @override
+  String get signupContactInfo => '聯絡方式';
+
+  @override
+  String get signupFirstName => '名字';
+
+  @override
+  String get signupWithApple => '使用 Apple 報名';
+
+  @override
+  String get signupWithGoogle => '使用 Google 報名';
+
+  @override
+  String get signupConsentTitle => '保持聯繫（選填）';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return '寄給我 $site 的最新消息';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      '接收Prayer.Tools的最新消息，還有偶爾來自GospelAmbition.org的消息推送';
+
+  @override
+  String get requiredQuestions => '請回答必填問題。';
+
+  @override
+  String get questionRequired => '必填';
+
+  @override
+  String get chooseOption => '請選擇…';
+
+  @override
+  String get optionalHint => '選填';
+
+  @override
+  String get commitmentTitle => '禱告承諾';
+
+  @override
+  String get whenWillYouPray => '您什麼時候禱告？';
+
+  @override
+  String get howLongWillYouPray => '您要禱告多久？';
+
+  @override
+  String get howOften => '多久一次？';
+
+  @override
+  String get dailyOption => '每天';
+
+  @override
+  String get datesOption => '選擇日期和時間';
+
+  @override
+  String stepOf(String step, String total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String get pickSlots => '在禱告日曆上選擇特定日期';
+
+  @override
+  String get pickTime => '時間';
+
+  @override
+  String get pickDate => '日期';
+
+  @override
+  String get timeOfDay => '時段';
+
+  @override
+  String get overnight => '凌晨';
+
+  @override
+  String get morning => '上午';
+
+  @override
+  String get afternoon => '下午';
+
+  @override
+  String get evening => '晚上';
+
+  @override
+  String get slotOpen => '需要有人';
+
+  @override
+  String get slotCovered => '已覆蓋';
+
+  @override
+  String get slotSelected => '您的選擇';
+
+  @override
+  String get slotCountKey => '已報名人數';
+
+  @override
+  String get noUpcomingTimes => '暫無即將到來的禱告時間。';
+
+  @override
+  String get pickedTimes => '您在日曆上選擇的時間';
+
+  @override
+  String get prayerSchedule => '您的禱告時間表';
+
+  @override
+  String timesShownIn(String tz) {
+    return '時間以 $tz 顯示';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n 人正在禱告';
+  }
+
+  @override
+  String get todayLabel => '今天';
+
+  @override
+  String get statsTab => '統計';
+
+  @override
+  String get seeTheStats => '查看統計';
+
+  @override
+  String get shareYourStory => '分享你的故事';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return '如需回覆，我們會寫信到 $email。';
+  }
+
+  @override
+  String get reportConfidential =>
+      '只有 Prayer.Tools 團隊能看到你的檢舉和電子郵件地址，活動主辦者看不到。如果我們將檢舉用於其他用途，會先移除你的個人資料。';
+
+  @override
+  String get signUpWithEmail => '用電子郵件註冊';
+
+  @override
+  String get signupStepBody => '註冊後，你的活動會保留在每支手機上，並能收到團隊的消息。你也可以略過此步驟。';
+
+  @override
+  String get campaignUnsubscribed => '已取消訂閱';
+
+  @override
+  String get rejoinCampaign => '重新開始';
+
+  @override
+  String get prayerTimePaused => '已暫停';
+
+  @override
+  String get pausePrayerTime => '暫停這個禱告時間';
+
+  @override
+  String get resumePrayerTime => '恢復這個禱告時間';
+
+  @override
+  String get stopPrayerTime => '結束這個禱告時間';
+
+  @override
+  String get prayerTimePausedNote => '已暫停：在您恢復之前，這支手機和電子郵件都不會發送提醒。';
+
+  @override
+  String get phoneRemindersOn => '這支手機上的提醒：開';
+
+  @override
+  String get phoneRemindersOff => '這支手機上的提醒：關';
+
+  @override
+  String get emailRemindersOn => '電子郵件提醒：開';
+
+  @override
+  String get emailRemindersOff => '電子郵件提醒：關';
+
+  @override
+  String get changeNotifications => '更改通知';
+
+  @override
+  String get appNotificationsOff => '此應用程式中的通知已關閉，因此不會顯示您的禱告提醒。';
+
+  @override
+  String get turnOn => '開啟';
+
+  @override
+  String get notificationsOnThisPhone => '這支手機上的通知';
+
+  @override
+  String get prayerRemindersOnThisPhone => '禱告提醒和訊息';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      '在您的禱告時間提醒您，並接收您關注的活動傳來的訊息。如只想停止某個禱告時間的提醒，請暫停它。';
+
+  @override
+  String get campaignEmailsHeading => '哪些活動寄電子郵件給您';
+
+  @override
+  String get campaignEmailsAll => '所有活動';
+
+  @override
+  String get campaignEmailsNone => '關注活動後，您可以在這裡選擇它是否寄電子郵件給您。';
+
+  @override
+  String get campaignEmailsAddEmail => '用您的電子郵件地址登入，也透過電子郵件接收禱告提醒。';
+
+  @override
+  String get addToCalendar => '加入行事曆';
+
+  @override
+  String get calendarUnavailable => '無法開啟你的行事曆。';
+
+  @override
+  String get nameSaved => '你的名字已儲存。';
+
+  @override
+  String get changeEmail => '更改電子郵件';
+
+  @override
+  String get newEmailAddress => '新的電子郵件地址';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return '請先確認是你本人：輸入我們寄到 $email 的 6 位數驗證碼。';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return '你的電子郵件現在是 $email。';
+  }
+
+  @override
+  String get accountEmailInAdmin => '此帳號的電子郵件需在管理應用程式中變更。';
+
+  @override
+  String get openMyPrayerOnWeb => '在網頁上開啟「我的禱告」';
+
+  @override
+  String get couldNotSend => '無法傳送。請稍後再試。';
+
+  @override
+  String get couldNotSendOffline => '無法傳送。請檢查網路連線後重試。';
+
+  @override
+  String get couldNotLoadTimes => '無法載入禱告時間。請檢查網路連線後重試。';
+
+  @override
+  String get signedUpTitle => '報名成功！';
+
+  @override
+  String get signedUpThanks => '感謝您和我們一起禱告！';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return '若要將日期加入行事曆，請在「$screen」中開啟。';
+  }
 }

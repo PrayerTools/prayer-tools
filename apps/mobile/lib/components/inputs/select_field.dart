@@ -12,6 +12,7 @@ class SelectField<T> extends StatelessWidget {
     required this.items,
     required this.onChanged,
     this.hint,
+    this.errorText,
   });
 
   final String label;
@@ -19,6 +20,7 @@ class SelectField<T> extends StatelessWidget {
   final List<DropdownMenuItem<T>> items;
   final ValueChanged<T?> onChanged;
   final String? hint;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +57,7 @@ class SelectField<T> extends StatelessWidget {
           child: HyphenatedText(label),
         ),
         hintText: hint,
+        errorText: errorText,
       ),
       icon: const Icon(Icons.expand_more),
       // The style replaces the field's default text style, so it carries the

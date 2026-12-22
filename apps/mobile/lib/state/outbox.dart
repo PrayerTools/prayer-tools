@@ -369,6 +369,9 @@ class Outbox {
       case OutboxKind.leaveCampaign:
         await _account.leaveCampaign(site, body());
         return null;
+      case OutboxKind.signupDetails:
+        await _account.sendSignupDetails(site, body());
+        return null;
     }
   }
 

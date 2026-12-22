@@ -169,7 +169,7 @@
       "language": "en",
       "blocks": []
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/pray-mozambique/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "e05828d2-af83-4b58-a895-7998589327a5",
@@ -287,7 +287,7 @@
       "title": "Pray for Mozambique",
       "canonical": "http://pray-mozambique.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/pray-mozambique/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "e05828d2-af83-4b58-a895-7998589327a5",
@@ -488,7 +488,7 @@
         }
       ]
     },
-    "/api/view?path=/2026-2": {
+    "/v1/sites/pray-mozambique/pages/2026-2": {
       "host": "site",
       "site": {
         "orgId": "e05828d2-af83-4b58-a895-7998589327a5",
@@ -682,7 +682,7 @@
       "title": "Pray for Mozambique",
       "canonical": "http://pray-mozambique.localhost:3031/2026-2"
     },
-    "/api/view?path=/2026-2/about": {
+    "/v1/sites/pray-mozambique/pages/2026-2/about": {
       "host": "site",
       "site": {
         "orgId": "e05828d2-af83-4b58-a895-7998589327a5",

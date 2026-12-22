@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile_prayer_tools/components/cards/campaign_card_state.dart';
 import 'package:mobile_prayer_tools/components/cards/campaign_tile.dart';
 import 'package:mobile_prayer_tools/components/misc/campaign_image.dart';
 import 'package:mobile_prayer_tools/services/locale_controller.dart';
@@ -42,12 +43,14 @@ CampaignTile _tile(
   look: CampaignLook(name: name, brandColor: const Color(0xFF2F6F5E)),
   imageSize: 150,
   prayedToday: prayed,
-  closedLabel: closed,
-  startsLabel: starts,
-  onPray: onPray,
-  onDetails: onDetails ?? () {},
-  onShare: () {},
-  onRemove: onRemove,
+  state: CampaignCardState(
+    closedLabel: closed,
+    startsLabel: starts,
+    onPray: onPray,
+    onDetails: onDetails ?? () {},
+    onShare: () {},
+    onRemove: onRemove,
+  ),
 );
 
 void main() {

@@ -10,6 +10,7 @@ import { IDENTITY_LINK_MINUTES, IDENTITY_LINKS_PER_HOUR, issueAuthCode, takeAuth
 import { CHAMPION_TAG, normalizeEmail, primaryEmailOf, PURPOSE_CHAMPION_UPDATES, replaceContactEmail, setConsent, setContactName, upsertContact } from './crm'
 import { jsonb } from './db/json'
 import { isLanguage } from './languages'
+import { accountSubscriptionId, mergeSubscriptionInto } from './subscription-merge'
 
 export interface Account {
   id: string
@@ -211,10 +212,13 @@ export async function syncContactFromAccount(tx: Tx, contactId: string, account:
 
 // Links a verified subscription, and its contact, to the account. A
 // subscription linked to another account stays there: false, nothing changes.
+// The account's other subscription on the site (from the app) joins this one.
 export async function linkSubscriptionToAccount(tx: Tx, subscriptionId: string, account: Account): Promise<boolean> {
   const sub = await tx.selectFrom('pt_subscription').select(['id', 'user_id', 'contact_id']).where('id', '=', subscriptionId).executeTakeFirst()
   if (!sub || (sub.user_id && sub.user_id !== account.id)) return false
   if (!sub.user_id) {
+    const other = await accountSubscriptionId(tx, account.id, sub.id)
+    if (other) await mergeSubscriptionInto(tx, sub.id, other)
     await tx.updateTable('pt_subscription').set({ user_id: account.id, updated_at: new Date() }).where('id', '=', sub.id).where('user_id', 'is', null).execute()
   }
   if (sub.contact_id) await linkContactToAccount(tx, sub.contact_id, account)
@@ -294,6 +298,19 @@ type Use = keyof typeof USES
 
 // True when the account `users u` is still in use beyond its prayer data.
 export const accountInUse = sql<boolean>`(${sql.join(Object.values(USES), sql` OR `)})`
+
+// What keeps the account in use beyond its prayer data, before anything is
+// deleted: the first use found, leaving out [except]; null when nothing
+// does. A record the account created on a site's team ('records') only shows
+// when deleting.
+export async function accountUse(db: Db, userId: string, opts: { except?: AccountKeptReason[] } = {}): Promise<AccountKeptReason | null> {
+  const row = (await sql<Record<Use, boolean>>`
+    SELECT ${USES.operator} AS operator, ${USES.team} AS team, ${USES.app} AS app, ${USES.admin_sign_in} AS admin_sign_in
+    FROM users u WHERE u.id = ${userId}
+  `.execute(db)).rows[0]
+  if (!row) return null
+  return (Object.keys(USES) as Use[]).find(k => row[k] && !opts.except?.includes(k)) ?? null
+}
 
 // Deletes the account its owner asked to delete, with its sign-ins, codes and
 // Google / Apple links, unless it is still in use.

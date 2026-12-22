@@ -11,13 +11,12 @@ void main() {
       for (final n in [0, 1, 2, 5, 21, 1500]) {
         for (final text in [
           l.nCampaigns(n),
-          l.nPeopleCommitted(n),
+          l.progressPeople(n, '$n'),
           l.prayingWithYou(n),
           l.prayersCount(n),
           l.removeCampaignPrayerTimes(n),
           l.nSelected(n),
           if (n > 0) l.startsIn(n),
-          l.nCommitments(n),
           l.minutesLabel(n),
           l.signedUpSince(n, '6 Dec'),
           if (n > 0) l.campaignNotStarted('6 Dec', n),
@@ -26,6 +25,12 @@ void main() {
           expect(text, isNotEmpty, reason: '$locale');
           expect(text, isNot(contains('{')), reason: '$locale: $text');
         }
+      }
+      for (final text in [
+        l.emailCodeTooManyWait('42'),
+        l.emailResendCodeIn('42'),
+      ]) {
+        expect(text, contains('42'), reason: '$locale');
       }
       expect(l.signUpToPray('Paris'), contains('Paris'), reason: '$locale');
       expect(l.monthlyOnDay(15), isNotEmpty);
@@ -56,9 +61,8 @@ void main() {
   });
 
   test('the language setting offers every language the app is in', () {
-    expect(
-      {for (final language in appLanguages) uiLocaleFor(language.code)},
-      AppStrings.supportedLocales.toSet(),
-    );
+    expect({
+      for (final language in appLanguages) uiLocaleFor(language.code),
+    }, AppStrings.supportedLocales.toSet());
   });
 }

@@ -32,7 +32,7 @@ useHead({ title: () => `${t('nav.about')} · ${name.value}` })
       <section v-if="page.prayertools" aria-labelledby="prayertools-title" class="text-center">
         <LandingHeading :title="st('about.prayertools_title')" title-id="prayertools-title" />
         <p class="mx-auto max-w-prose whitespace-pre-line text-lg leading-[1.75] text-stone-800">{{ st('about.prayertools_body') }}</p>
-        <UButton :href="site.donateUrl" variant="outline" icon="i-lucide-heart" :label="t('footer.give')" class="mt-6" />
+        <UButton v-if="site.donateUrl" :href="site.donateUrl" variant="outline" icon="i-lucide-heart" :label="t('footer.give')" class="mt-6" />
       </section>
 
       <div class="flex justify-center">

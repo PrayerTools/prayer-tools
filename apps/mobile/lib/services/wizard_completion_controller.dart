@@ -7,6 +7,10 @@ final ValueNotifier<bool> wizardCompletedController = ValueNotifier<bool>(
   false,
 );
 
+/// The campaign signed up to in the wizard that just ended, until Home has
+/// said so. The wizard can't: ending it takes its screen away.
+String? signedUpInWizard;
+
 Future<void> loadWizardCompleted() async {
   final prefs = SharedPreferencesAsync();
   wizardCompletedController.value = await prefs.getBool(_storageKey) ?? false;

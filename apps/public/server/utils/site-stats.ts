@@ -49,7 +49,7 @@ export async function statsFor(tx: Tx, c: CampaignRow, defaultMinutes: number): 
       .where('cm.paused', '=', false)
       .where('cm.left_at', 'is', null)
       .where('s.status', 'in', ['active', 'completed'])
-      .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
+      .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.app_synced_at', 'is not', null)]))
       .executeTakeFirst()
   ]
   return {

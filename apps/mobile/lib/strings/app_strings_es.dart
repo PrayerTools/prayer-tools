@@ -59,6 +59,50 @@ class AppStringsEs extends AppStrings {
   String get signInWithApple => 'Iniciar sesión con Apple';
 
   @override
+  String get signInWithEmail => 'Iniciar sesión con correo';
+
+  @override
+  String get signIn => 'Iniciar sesión';
+
+  @override
+  String get emailAddress => 'Correo electrónico';
+
+  @override
+  String get emailSendCode => 'Envíame un código';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'Enviamos un código de 6 dígitos a $email. Escríbelo aquí.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Código de 6 dígitos';
+
+  @override
+  String get emailCodeWrong =>
+      'Ese código no es correcto o ha vencido. Revísalo o pide uno nuevo.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Demasiados intentos. Espera un poco y vuelve a intentarlo.';
+
+  @override
+  String emailCodeTooManyWait(String wait) {
+    return 'Demasiados intentos. Vuelve a intentarlo en $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Enviar otro código';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Enviar otro código ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Usar otro correo';
+
+  @override
   String get signInNamedNote =>
       'Las campañas que sigues verán tu nombre y tu correo.';
 
@@ -147,18 +191,64 @@ class AppStringsEs extends AppStrings {
   String get status => 'Estado';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count personas orando',
-      one: '1 persona orando',
-    );
-    return '$_temp0';
+  String get amen => 'Amén';
+
+  @override
+  String get timerStart => 'Iniciar el temporizador de oración';
+
+  @override
+  String get timerPause => 'Pausar el temporizador de oración';
+
+  @override
+  String get timerRestart => 'Volver a iniciar el temporizador de oración';
+
+  @override
+  String get timerLength => 'Elige cuánto tiempo orar';
+
+  @override
+  String get timerDone => 'Listo';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
   }
 
   @override
-  String get amen => 'Amén';
+  String get timerSound => 'Sonido al terminar el tiempo';
+
+  @override
+  String get timerNotificationBody => 'Tu tiempo de oración ha terminado.';
+
+  @override
+  String get groupQuestion => '¿Oran en grupo?';
+
+  @override
+  String get groupTellUs => 'Dinos cuántos son';
+
+  @override
+  String get groupCount =>
+      '¿Cuántas personas oraron juntas (incluyéndote a ti)?';
+
+  @override
+  String get groupSubmit => 'Enviar';
+
+  @override
+  String get groupThanks =>
+      '¡Gracias! Las oraciones de tu grupo quedaron registradas.';
+
+  @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Introduce un número del $minString al $maxString.';
+  }
 
   @override
   String get noCampaignSelected => 'Elige una campaña para empezar a orar.';
@@ -224,17 +314,7 @@ class AppStringsEs extends AppStrings {
   String get timezone => 'Zona horaria';
 
   @override
-  String get remindMeOnThisPhone => 'Recordarme en este teléfono';
-
-  @override
-  String get notificationsAreOff =>
-      'Las notificaciones están desactivadas, así que no aparecerá ningún recordatorio.';
-
-  @override
   String get save => 'Guardar';
-
-  @override
-  String get delete => 'Eliminar';
 
   @override
   String get time => 'Hora';
@@ -301,10 +381,6 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get notifications => 'Notificaciones';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Las notificaciones están activadas. Recibirás tus recordatorios de oración.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -412,12 +488,6 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Vuelve a pulsar atrás para salir';
-
-  @override
-  String get notificationsEnabled => 'Notificaciones activadas';
-
-  @override
-  String get notificationsDisabled => 'Notificaciones desactivadas';
 
   @override
   String get cancel => 'Cancelar';
@@ -720,8 +790,139 @@ class AppStringsEs extends AppStrings {
   String get startAnyDay => 'Empieza cuando quieras';
 
   @override
-  String goalPercent(num percent) {
-    return '$percent% de la meta';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n personas comprometidas a orar',
+      one: '$n persona comprometida a orar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n personas inscritas',
+      one: '$n persona inscrita',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n personas oraron',
+      one: '$n persona oró',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n de $target personas comprometidas a orar';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n de $target personas inscritas';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n de $target personas oraron';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '$minutes de $target de oración cada día';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% del tiempo cubierto en oración';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'Semana $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'Semana $n de $total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'Mes $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'Mes $n de $total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $n días',
+      one: 'Queda $n día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $n semanas',
+      one: 'Queda $n semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $n meses',
+      one: 'Queda $n mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'Último día';
+
+  @override
+  String get lastWeek => 'Última semana';
+
+  @override
+  String get lastMonth => 'Último mes';
+
+  @override
+  String sinceDate(String date) {
+    return 'Desde el $date';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n personas orando ahora',
+      one: '$n persona orando ahora',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -806,6 +1007,22 @@ class AppStringsEs extends AppStrings {
   String get betweenEnded => 'Esta campaña ha terminado.';
 
   @override
+  String get betweenCtaDefault => 'Continuar';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Sigue orando con $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Sigues orando con $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Leer la guía de oración';
+
+  @override
   String get betweenResults => 'Resultados finales';
 
   @override
@@ -821,15 +1038,33 @@ class AppStringsEs extends AppStrings {
   String get betweenNotifyButton => 'Avísame';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count personas oraron',
-      one: '1 persona oró',
-    );
-    return '$_temp0';
+  String get notifyAsked =>
+      'Enviaremos una notificación a este teléfono cuando se realice de nuevo.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Te enviaremos una notificación y un correo cuando se realice de nuevo.';
+
+  @override
+  String get notifyAddEmail => 'Avísame también por correo';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'También escribiremos a $email, y $site podrá enviarte sus novedades.';
   }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Te escribiremos cuando esta campaña se realice de nuevo, y $site podrá enviarte sus novedades. Tu correo también inicia tu sesión, para conservar tus campañas y oraciones.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'No se pudo enviar tu solicitud. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get notifyFailed =>
+      'No se pudo enviar tu solicitud. Inténtalo de nuevo más tarde.';
 
   @override
   String get openCampaign => 'Más información';
@@ -925,4 +1160,507 @@ class AppStringsEs extends AppStrings {
 
   @override
   String get landingHowStep4 => 'Encuentra a Dios al orar';
+
+  @override
+  String get reportCampaign => 'Reportar esta campaña';
+
+  @override
+  String reportIntro(String name) {
+    return 'Cuéntale al equipo de Prayer.Tools qué problema hay con $name. Lo revisarán.';
+  }
+
+  @override
+  String get reportReason => '¿Por qué la denuncias?';
+
+  @override
+  String get reportNotPrayer => 'No es una campaña de oración real';
+
+  @override
+  String get reportHarmful => 'Contenido ofensivo o dañino';
+
+  @override
+  String get reportSpam => 'Spam o estafa';
+
+  @override
+  String get reportOther => 'Otra cosa';
+
+  @override
+  String get reportNote => '¿Hay algo más que debamos saber? (opcional)';
+
+  @override
+  String get reportNoteRequired => '¿Cuál es el problema?';
+
+  @override
+  String get reportSend => 'Enviar reporte';
+
+  @override
+  String get reportSent => 'Gracias. Tu reporte se envió.';
+
+  @override
+  String get reportOffline =>
+      'No se pudo enviar tu reporte. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get reportFailed =>
+      'No se pudo enviar tu reporte. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get giveToPrayerTools => 'Donar a Prayer.Tools';
+
+  @override
+  String get privacyPolicy => 'Política de privacidad';
+
+  @override
+  String get couldNotOpenLink =>
+      'No se pudo abrir la página. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get signOut => 'Cerrar sesión';
+
+  @override
+  String signOutConfirm(String email) {
+    return '¿Cerrar la sesión de $email?\n\nTus campañas, horarios de oración y oraciones se quedan en tu cuenta. Este teléfono vuelve a empezar desde el principio, y sus recordatorios se detienen hasta que vuelvas a iniciar sesión.';
+  }
+
+  @override
+  String get signOutOffline =>
+      'No se pudo cerrar sesión. Revisa tu conexión e inténtalo de nuevo, para que no se pierda nada de lo que está pendiente de enviar.';
+
+  @override
+  String get signOutFailed =>
+      'No se pudo cerrar sesión. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get downloadMyData => 'Descargar mis datos';
+
+  @override
+  String get downloadMyDataFailed =>
+      'No se pudieron descargar tus datos. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get deleteMyAccount => 'Eliminar mi cuenta';
+
+  @override
+  String get deleteAccountConfirmTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Esto elimina tu nombre, tu correo electrónico y tus recordatorios de todas las campañas. Las oraciones que has hecho siguen contando en los totales de cada campaña, pero ya no estarán vinculadas a ti. No se puede deshacer.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Tu cuenta se mantiene porque eres responsable de $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Tu cuenta se mantiene porque también la usas para iniciar sesión en la aplicación de administración de Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'No se pudo eliminar tu cuenta. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get accountDeleted => 'Tus datos han sido eliminados.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Tus datos han sido eliminados. Tu cuenta se mantiene porque eres operador de Prayer.Tools.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Tus datos han sido eliminados. Tu cuenta se mantiene porque estás en el equipo de una campaña. Puedes eliminarla desde la página de tu cuenta en la aplicación de administración.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Tus datos han sido eliminados. Tu cuenta se mantiene porque inicias sesión con ella en la aplicación de administración con una contraseña o con Apple. Puedes eliminarla desde la página de tu cuenta en la aplicación de administración.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Tus datos han sido eliminados. Tu cuenta se mantiene porque los registros que creaste en el equipo de una campaña todavía hacen referencia a ella.';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$time en $place · $localTime aquí';
+  }
+
+  @override
+  String get prayerTimesEnded => 'Tus horarios de oración terminaron';
+
+  @override
+  String get signUpForMore => 'Inscríbete en más horarios de oración';
+
+  @override
+  String get leaveThisCampaign => 'Dejar esta campaña';
+
+  @override
+  String renewTitle(String name) {
+    return '¿Seguir orando por $name?';
+  }
+
+  @override
+  String get renewBody =>
+      'Tus horarios de oración terminaron. Inscríbete en más para seguir orando, o deja la campaña. Lo que oraste queda en tus campañas anteriores.';
+
+  @override
+  String get renewNotificationBody =>
+      'Tus horarios de oración terminaron. Inscríbete en más, o deja la campaña.';
+
+  @override
+  String leftCampaign(String name) {
+    return 'Dejaste $name.';
+  }
+
+  @override
+  String get switchCampaign => 'Elige una campaña por la cual orar';
+
+  @override
+  String sharePromptBody(String name) {
+    return 'Gracias por orar por $name. ¿Quién más podría orar contigo? Invítalos a unirse.';
+  }
+
+  @override
+  String get statsTitle => 'La oración hasta ahora';
+
+  @override
+  String get statsPeople => 'Personas comprometidas a orar';
+
+  @override
+  String get statsSignedUpTotal => 'Inscritos desde el inicio';
+
+  @override
+  String get statsCommitments => 'Horarios de oración';
+
+  @override
+  String get statsPrayers => 'Oraciones';
+
+  @override
+  String get statsMinutes => 'Tiempo en oración';
+
+  @override
+  String get statsTimeCommitted => 'Tiempo comprometido';
+
+  @override
+  String get statsGroupPrayers => 'Oraron en grupo';
+
+  @override
+  String get statsPrayingNow => 'Orando ahora';
+
+  @override
+  String get storyTitle => 'Comparte una historia o tus comentarios';
+
+  @override
+  String storyIntro(String site) {
+    return '¿Dios ha respondido a la oración o está pasando algo que quieras compartir? Cuéntaselo al equipo de $site.';
+  }
+
+  @override
+  String get storyLabel => 'Tu testimonio';
+
+  @override
+  String get storyPermissions => '¿Cómo podemos usar tu testimonio?';
+
+  @override
+  String get storyMayPublish => 'Esta campaña puede publicar este testimonio';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools puede usar este testimonio en sus comunicaciones';
+
+  @override
+  String get storyNameChoice => 'Si se comparte';
+
+  @override
+  String get storyKeepAnonymous => 'Mantenerme en el anonimato';
+
+  @override
+  String get storyUseName => 'Usar mi nombre';
+
+  @override
+  String get storySend => 'Enviar testimonio';
+
+  @override
+  String get storyDone => '¡Gracias por compartir tu testimonio!';
+
+  @override
+  String contactIntro(String site) {
+    return 'Escribe al equipo de $site. Te responderán por correo.';
+  }
+
+  @override
+  String get contactMessage => 'Mensaje';
+
+  @override
+  String get contactSend => 'Enviar mensaje';
+
+  @override
+  String get contactDone =>
+      '¡Gracias! Tu mensaje fue enviado. El equipo te responderá por correo.';
+
+  @override
+  String get signupContactInfo => 'Datos de contacto';
+
+  @override
+  String get signupFirstName => 'Nombre';
+
+  @override
+  String get signupWithApple => 'Inscribirse con Apple';
+
+  @override
+  String get signupWithGoogle => 'Registrarse con Google';
+
+  @override
+  String get signupConsentTitle => 'Mantengámonos en contacto (opcional)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Envíenme novedades de $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Recibe novedades de Prayer.Tools y mensajes ocasionales de GospelAmbition.org';
+
+  @override
+  String get requiredQuestions => 'Responde las preguntas obligatorias.';
+
+  @override
+  String get questionRequired => 'Obligatorio';
+
+  @override
+  String get chooseOption => 'Elige…';
+
+  @override
+  String get optionalHint => 'Opcional';
+
+  @override
+  String get commitmentTitle => 'Compromiso de oración';
+
+  @override
+  String get whenWillYouPray => '¿Cuándo vas a orar?';
+
+  @override
+  String get howLongWillYouPray => '¿Cuánto tiempo vas a orar?';
+
+  @override
+  String get howOften => '¿Con qué frecuencia?';
+
+  @override
+  String get dailyOption => 'Cada día';
+
+  @override
+  String get datesOption => 'Elegir fechas y horas';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Paso $step de $total';
+  }
+
+  @override
+  String get pickSlots => 'Elegir fechas concretas en el calendario de oración';
+
+  @override
+  String get pickTime => 'Hora';
+
+  @override
+  String get pickDate => 'Fecha';
+
+  @override
+  String get timeOfDay => 'Momento del día';
+
+  @override
+  String get overnight => 'Madrugada';
+
+  @override
+  String get morning => 'Mañana';
+
+  @override
+  String get afternoon => 'Tarde';
+
+  @override
+  String get evening => 'Noche';
+
+  @override
+  String get slotOpen => 'Sin cubrir';
+
+  @override
+  String get slotCovered => 'Cubierto';
+
+  @override
+  String get slotSelected => 'Tu selección';
+
+  @override
+  String get slotCountKey => 'Personas inscritas';
+
+  @override
+  String get noUpcomingTimes =>
+      'No hay horarios de oración próximos disponibles.';
+
+  @override
+  String get pickedTimes => 'Horarios que elegiste en el calendario';
+
+  @override
+  String get prayerSchedule => 'Tu horario de oración';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Horarios en $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n personas orando';
+  }
+
+  @override
+  String get todayLabel => 'hoy';
+
+  @override
+  String get statsTab => 'Estadísticas';
+
+  @override
+  String get seeTheStats => 'Ver las estadísticas';
+
+  @override
+  String get shareYourStory => 'Comparte tu historia';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Si necesitamos responder, escribiremos a $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Solo el equipo de Prayer.Tools ve tu denuncia y tu correo. Los organizadores de la campaña no los ven. Si usamos las denuncias para otra cosa, antes quitamos tus datos.';
+
+  @override
+  String get signUpWithEmail => 'Inscribirse con correo electrónico';
+
+  @override
+  String get signupStepBody =>
+      'Inscríbete para conservar tus campañas en todos tus teléfonos y recibir noticias del equipo. También puedes omitir este paso.';
+
+  @override
+  String get campaignUnsubscribed => 'Baja confirmada';
+
+  @override
+  String get rejoinCampaign => 'Empezar de nuevo';
+
+  @override
+  String get prayerTimePaused => 'En pausa';
+
+  @override
+  String get pausePrayerTime => 'Pausar este horario de oración';
+
+  @override
+  String get resumePrayerTime => 'Reanudar este horario de oración';
+
+  @override
+  String get stopPrayerTime => 'Terminar este horario de oración';
+
+  @override
+  String get prayerTimePausedNote =>
+      'En pausa: sin recordatorios en este teléfono ni por correo hasta que lo reanudes.';
+
+  @override
+  String get phoneRemindersOn => 'Recordatorios en este teléfono: activados';
+
+  @override
+  String get phoneRemindersOff =>
+      'Recordatorios en este teléfono: desactivados';
+
+  @override
+  String get emailRemindersOn => 'Recordatorios por correo: activados';
+
+  @override
+  String get emailRemindersOff => 'Recordatorios por correo: desactivados';
+
+  @override
+  String get changeNotifications => 'Cambiar notificaciones';
+
+  @override
+  String get appNotificationsOff =>
+      'Las notificaciones están desactivadas en esta app, así que tus recordatorios de oración no aparecerán.';
+
+  @override
+  String get turnOn => 'Activar';
+
+  @override
+  String get notificationsOnThisPhone => 'Notificaciones en este teléfono';
+
+  @override
+  String get prayerRemindersOnThisPhone =>
+      'Recordatorios de oración y mensajes';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Recordatorios en tus horarios de oración y mensajes de las campañas que sigues. Para detener los recordatorios de un horario, ponlo en pausa.';
+
+  @override
+  String get campaignEmailsHeading => 'Qué campañas te envían correos';
+
+  @override
+  String get campaignEmailsAll => 'Todas las campañas';
+
+  @override
+  String get campaignEmailsNone =>
+      'Cuando sigas una campaña, podrás elegir aquí si te envía correos.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Inicia sesión con tu correo electrónico para recibir también recordatorios de oración por correo.';
+
+  @override
+  String get addToCalendar => 'Añadir al calendario';
+
+  @override
+  String get calendarUnavailable => 'No se pudo abrir tu calendario.';
+
+  @override
+  String get nameSaved => 'Tu nombre se guardó.';
+
+  @override
+  String get changeEmail => 'Cambiar correo';
+
+  @override
+  String get newEmailAddress => 'Nueva dirección de correo';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Primero, confirma que eres tú: introduce el código de 6 dígitos que enviamos a $email.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Tu correo ahora es $email.';
+  }
+
+  @override
+  String get accountEmailInAdmin =>
+      'El correo de esta cuenta se cambia en la aplicación de administración.';
+
+  @override
+  String get openMyPrayerOnWeb => 'Abrir «Mi oración» en la web';
+
+  @override
+  String get couldNotSend => 'No se pudo enviar. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get couldNotSendOffline =>
+      'No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'No se pudieron cargar los horarios de oración. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get signedUpTitle => '¡Ya estás inscrito!';
+
+  @override
+  String get signedUpThanks => 'Gracias por unirte a nosotros en oración.';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Para añadir una fecha a tu calendario, ábrela en «$screen».';
+  }
 }

@@ -956,7 +956,7 @@
         }
       ]
     },
-    "/api/view?path=/2026": {
+    "/v1/sites/ramadan-demo/pages/2026": {
       "host": "site",
       "site": {
         "orgId": "c44aba92-042d-490d-9aef-6def7db1bfa7",
@@ -1218,7 +1218,7 @@
       "title": "Pray for Damascus",
       "canonical": "http://ramadan-demo.localhost:3031/2026"
     },
-    "/api/view?path=/2026/about": {
+    "/v1/sites/ramadan-demo/pages/2026/about": {
       "host": "site",
       "site": {
         "orgId": "c44aba92-042d-490d-9aef-6def7db1bfa7",

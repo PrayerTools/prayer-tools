@@ -49,22 +49,43 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Verified App Link: "Pray on the app" smart links (https://prayer.tools/app/<slug>).
-                 Requires public/.well-known/assetlinks.json on the host to auto-verify. -->
+            <!-- Links to a campaign's page and its prayer on any site
+                 (https://<site>.prayer.tools/[<lang>/][<campaign>][/pray[/<day>]]),
+                 by the rules in lib/services/site_links.dart. A single segment can
+                 also be another page of the site, which the app sends on to the
+                 browser. Android 11 and older skips the pathAdvancedPattern
+                 lines, so there campaign pages stay in the browser, apart from
+                 the site's own address. Android checks a wildcard host
+                 on its root: https://prayer.tools/.well-known/assetlinks.json. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="https" android:host="prayer.tools" android:pathPrefix="/app"/>
+                <data android:scheme="https"/>
+                <data android:host="*.prayer.tools"/>
+                <data android:host="*.v3.prayer.tools"/>
+                <data android:path="/"/>
+                <data android:pathAdvancedPattern="/[a-z0-9-]+"/>
+                <data android:pathAdvancedPattern="/[a-z]{2}/[a-z0-9-]+"/>
+                <data android:pathAdvancedPattern="/zh-han[st]/[a-z0-9-]+"/>
+                <data android:pathPattern="/pray/.*"/>
+                <data android:pathPattern="/.*/pray"/>
+                <data android:pathPattern="/.*/pray/.*"/>
             </intent-filter>
-            <!-- Verified App Link: prayer deep links (https://prayer.tools/<slug>/prayer[/<date>])
-                 that mirror the campaigns site's prayer pages and open the Pray screen. -->
+            <!-- The same behind a short link, https://go.prayer.tools/<site>/… -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="https" android:host="prayer.tools" android:pathPattern="/.*/prayer"/>
-                <data android:scheme="https" android:host="prayer.tools" android:pathPattern="/.*/prayer/.*"/>
+                <data android:scheme="https"/>
+                <data android:host="go.prayer.tools"/>
+                <data android:host="go.v3.prayer.tools"/>
+                <data android:pathAdvancedPattern="/[a-z0-9-]+"/>
+                <data android:pathAdvancedPattern="/[a-z0-9-]+/[a-z0-9-]+"/>
+                <data android:pathAdvancedPattern="/[a-z0-9-]+/[a-z]{2}/[a-z0-9-]+"/>
+                <data android:pathAdvancedPattern="/[a-z0-9-]+/zh-han[st]/[a-z0-9-]+"/>
+                <data android:pathPattern="/.*/pray"/>
+                <data android:pathPattern="/.*/pray/.*"/>
             </intent-filter>
             <!-- Custom scheme fallback (prayertools:///app/<slug>) used by the web smart-link page
                  when App Links aren't verified. -->

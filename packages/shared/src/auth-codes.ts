@@ -2,12 +2,15 @@
 // emailed sign-in links, the hand-off of a sign-in to another host (the
 // admin app, a site's own domain), confirmation of a new address, the
 // old address's way to undo that change, confirmation of a Google /
-// Apple sign-in to an account with admin access, and the feedback widget's
-// sign-in as the person signed in on a site.
-import type { Selectable } from 'kysely'
+// Apple sign-in to an account with admin access, the feedback widget's
+// sign-in as the person signed in on a site, and the six-digit code that
+// proves an address typed into the app.
+import { randomInt } from 'node:crypto'
+import { sql, type Selectable } from 'kysely'
 import type { Db, Tx } from './db/scope'
 import type { AuthCodePurpose, PtAuthCodeTable } from './db/schema'
 import { hashToken, randomToken } from './tokens'
+import { normalizeEmail } from './crm'
 
 export const SIGN_IN_MINUTES = 30
 // A sign-in link a site's team sends from the admin app.
@@ -78,6 +81,83 @@ export async function takeAuthCode(db: Db | Tx, code: string, purpose: AuthCodeP
   if (!row) return null
   if (purpose === 'handoff' && row.host !== (host ?? '').toLowerCase()) return null
   return row
+}
+
+// The app's email codes: how long one works, how many wrong tries it takes,
+// and how many one address is sent in an hour and a day, whichever phones
+// ask. Six digits are guessable, so these together bound the guesses at an
+// address's code.
+export const APP_EMAIL_MINUTES = 15
+export const APP_EMAIL_ATTEMPTS = 5
+export const APP_EMAILS_PER_HOUR = 5
+export const APP_EMAILS_PER_DAY = 10
+
+// A code only works on the phone's account that asked for it, for the
+// address it was mailed to, so both are in its hash.
+const appEmailHash = (userId: string, email: string, code: string) => hashToken(`app_email:${userId}:${email}:${code}`)
+
+// A fresh six-digit code for `email`, asked for by the phone acting for
+// `userId`, replacing the phone's earlier ones. Once the address was sent its
+// share there is no code, and `retryAfter` says in how many seconds there can be.
+export async function issueAppEmailCode(db: Db, userId: string, address: string): Promise<{ code: string, retryAfter: null } | { code: null, retryAfter: number }> {
+  const email = normalizeEmail(address).normalized
+  return await db.transaction().execute(async (tx) => {
+    // Requests for one address take turns, so they count each other's codes.
+    await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`app_email:${email}`}, 0))`.execute(tx)
+    const sent = await tx
+      .selectFrom('pt_auth_code')
+      .select('created_at')
+      .where('purpose', '=', 'app_email')
+      .where('email', '=', email)
+      .where('created_at', '>', new Date(Date.now() - 86_400_000))
+      .orderBy('created_at', 'desc')
+      .execute()
+    // Each limit frees up when the code that filled it is as old as its window.
+    const freeAt = (max: number, windowMs: number) => {
+      const filled = sent[max - 1]
+      return filled ? new Date(filled.created_at).getTime() + windowMs : 0
+    }
+    const wait = Math.max(freeAt(APP_EMAILS_PER_HOUR, 3_600_000), freeAt(APP_EMAILS_PER_DAY, 86_400_000)) - Date.now()
+    if (wait > 0) return { code: null, retryAfter: Math.ceil(wait / 1000) }
+    await tx.updateTable('pt_auth_code').set({ used_at: new Date() })
+      .where('user_id', '=', userId).where('purpose', '=', 'app_email').where('used_at', 'is', null).execute()
+    const code = String(randomInt(1_000_000)).padStart(6, '0')
+    await tx.insertInto('pt_auth_code').values({
+      user_id: userId,
+      purpose: 'app_email',
+      // A used code's row stays a day, so the same digits may come up again.
+      code_hash: `${appEmailHash(userId, email, code)}:${randomToken(8)}`,
+      email,
+      expires_at: new Date(Date.now() + APP_EMAIL_MINUTES * 60_000)
+    }).execute()
+    return { code, retryAfter: null }
+  })
+}
+
+// Uses up the phone's code for `email`. A wrong one counts against it, and
+// after APP_EMAIL_ATTEMPTS the right one no longer works either.
+export async function takeAppEmailCode(db: Db, userId: string, address: string, code: string): Promise<boolean> {
+  const email = normalizeEmail(address).normalized
+  if (!/^\d{6}$/.test(code)) return false
+  return await db.transaction().execute(async (tx) => {
+    const row = await tx
+      .selectFrom('pt_auth_code')
+      .select(['id', 'code_hash', 'attempts'])
+      .where('user_id', '=', userId)
+      .where('purpose', '=', 'app_email')
+      .where('email', '=', email)
+      .where('used_at', 'is', null)
+      .where('expires_at', '>', new Date())
+      .forUpdate()
+      .executeTakeFirst()
+    if (!row || row.attempts >= APP_EMAIL_ATTEMPTS) return false
+    const right = row.code_hash.split(':')[0] === appEmailHash(userId, email, code)
+    await tx.updateTable('pt_auth_code')
+      .set(right ? { used_at: new Date() } : { attempts: row.attempts + 1 })
+      .where('id', '=', row.id)
+      .execute()
+    return right
+  })
 }
 
 // A same-site path to return to after signing in: `/…`, never `//…`.

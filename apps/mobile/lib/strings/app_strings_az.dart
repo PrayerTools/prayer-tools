@@ -59,6 +59,50 @@ class AppStringsAz extends AppStrings {
   String get signInWithApple => 'Apple ilə daxil olun';
 
   @override
+  String get signInWithEmail => 'E-poçtla daxil olun';
+
+  @override
+  String get signIn => 'Daxil olun';
+
+  @override
+  String get emailAddress => 'E-poçt ünvanı';
+
+  @override
+  String get emailSendCode => 'Mənə kod göndərin';
+
+  @override
+  String emailCodeSent(String email) {
+    return '$email ünvanına 6 rəqəmli kod göndərdik. Onu bura daxil edin.';
+  }
+
+  @override
+  String get emailCodeLabel => '6 rəqəmli kod';
+
+  @override
+  String get emailCodeWrong =>
+      'Bu kod səhvdir və ya vaxtı bitib. Yoxlayın və ya yenisini istəyin.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Həddən çox cəhd. Bir az gözləyib yenidən cəhd edin.';
+
+  @override
+  String emailCodeTooManyWait(String wait) {
+    return 'Həddən çox cəhd. Yenidən cəhd etməyə qalan vaxt: $wait.';
+  }
+
+  @override
+  String get emailResendCode => 'Yeni kod göndərin';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Yeni kod göndərin ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Başqa e-poçt istifadə edin';
+
+  @override
   String get signInNamedNote =>
       'İzlədiyiniz kampaniyalar adınızı və e-poçtunuzu görəcək.';
 
@@ -148,18 +192,63 @@ class AppStringsAz extends AppStrings {
   String get status => 'Status';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count nəfər dua edir',
-      one: '1 nəfər dua edir',
-    );
-    return '$_temp0';
+  String get amen => 'Amin';
+
+  @override
+  String get timerStart => 'Dua taymerini başladın';
+
+  @override
+  String get timerPause => 'Dua taymerinə fasilə verin';
+
+  @override
+  String get timerRestart => 'Dua taymerini yenidən başladın';
+
+  @override
+  String get timerLength => 'Nə qədər dua edəcəyinizi seçin';
+
+  @override
+  String get timerDone => 'Bitdi';
+
+  @override
+  String timerMin(int n) {
+    return '$n dəq';
   }
 
   @override
-  String get amen => 'Amin';
+  String get timerSound => 'Vaxt bitəndə səs siqnalı';
+
+  @override
+  String get timerNotificationBody => 'Dua vaxtınız başa çatdı.';
+
+  @override
+  String get groupQuestion => 'Qrup şəklində dua edirsiniz?';
+
+  @override
+  String get groupTellUs => 'Neçə nəfər olduğunuzu bildirin';
+
+  @override
+  String get groupCount =>
+      'Neçə nəfər birlikdə dua etdi (özünüz də daxil olmaqla)?';
+
+  @override
+  String get groupSubmit => 'Göndərin';
+
+  @override
+  String get groupThanks => 'Təşəkkür edirik! Qrupunuzun duaları hesablandı.';
+
+  @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '$minString ilə $maxString arasında bir rəqəm daxil edin.';
+  }
 
   @override
   String get noCampaignSelected => 'Dua etməyə başlamaq üçün kampaniya seçin.';
@@ -225,17 +314,7 @@ class AppStringsAz extends AppStrings {
   String get timezone => 'Saat qurşağı';
 
   @override
-  String get remindMeOnThisPhone => 'Bu telefonda mənə xatırladın';
-
-  @override
-  String get notificationsAreOff =>
-      'Bildirişlər söndürülüb, ona görə xatırlatma görünməyəcək.';
-
-  @override
   String get save => 'Yadda saxlayın';
-
-  @override
-  String get delete => 'Silin';
 
   @override
   String get time => 'Saat';
@@ -302,10 +381,6 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get notifications => 'Bildirişlər';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Bildirişlər aktivdir. Dua xatırlatmalarınız çatdırılacaq.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -413,12 +488,6 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Çıxmaq üçün geri düyməsini yenidən basın';
-
-  @override
-  String get notificationsEnabled => 'Bildirişlər aktiv edildi';
-
-  @override
-  String get notificationsDisabled => 'Bildirişlər söndürüldü';
 
   @override
   String get cancel => 'Ləğv edin';
@@ -721,8 +790,139 @@ class AppStringsAz extends AppStrings {
   String get startAnyDay => 'İstənilən gün başlayın';
 
   @override
-  String goalPercent(num percent) {
-    return 'Hədəfin $percent%';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n nəfər dua etməyi öhdəsinə götürüb',
+      one: '$n nəfər dua etməyi öhdəsinə götürüb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n nəfər qeydiyyatdan keçib',
+      one: '$n nəfər qeydiyyatdan keçib',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n nəfər dua edib',
+      one: '$n nəfər dua edib',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$target nəfərdən $n nəfər dua etməyi öhdəsinə götürüb';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$target nəfərdən $n nəfər qeydiyyatdan keçib';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$target nəfərdən $n nəfər dua edib';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return 'Gündəlik $target dua hədəfindən $minutes';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return 'Vaxtın $percent% hissəsi dua ilə əhatə olunub';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'Həftə $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'Həftə $n / $total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'Ay $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'Ay $n / $total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n gün qalıb',
+      one: '$n gün qalıb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n həftə qalıb',
+      one: '$n həftə qalıb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n ay qalıb',
+      one: '$n ay qalıb',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'Son gün';
+
+  @override
+  String get lastWeek => 'Son həftə';
+
+  @override
+  String get lastMonth => 'Son ay';
+
+  @override
+  String sinceDate(String date) {
+    return '$date tarixindən bəri';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hazırda $n nəfər dua edir',
+      one: 'Hazırda $n nəfər dua edir',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -806,6 +1006,22 @@ class AppStringsAz extends AppStrings {
   String get betweenEnded => 'Bu kampaniya başa çatıb.';
 
   @override
+  String get betweenCtaDefault => 'Davam edin';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return '$campaign ilə dua etməyə davam edin';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'Siz hələ də $campaign ilə dua edirsiniz.';
+  }
+
+  @override
+  String get betweenGuide => 'Dua mövzularını oxuyun';
+
+  @override
   String get betweenResults => 'Yekun nəticələr';
 
   @override
@@ -821,15 +1037,33 @@ class AppStringsAz extends AppStrings {
   String get betweenNotifyButton => 'Mənə xəbər verin';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count nəfər dua edib',
-      one: '1 nəfər dua edib',
-    );
-    return '$_temp0';
+  String get notifyAsked =>
+      'Kampaniya yenidən keçiriləndə bu telefona bildiriş göndərəcəyik.';
+
+  @override
+  String get notifyAskedEmail =>
+      'Kampaniya yenidən keçiriləndə sizə bildiriş və e-poçt göndərəcəyik.';
+
+  @override
+  String get notifyAddEmail => 'Mənə e-poçt da göndərin';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return '$email ünvanına da yazacağıq və $site sizə xəbərlərini göndərə bilər.';
   }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'Bu kampaniya yenidən keçiriləndə sizə yazacağıq və $site sizə xəbərlərini göndərə bilər. E-poçtunuzla həm də hesabınıza daxil olursunuz ki, kampaniyalarınız və dualarınız qalsın.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Sorğunuz göndərilmədi. Bağlantınızı yoxlayıb yenidən cəhd edin.';
+
+  @override
+  String get notifyFailed =>
+      'Sorğunuz göndərilmədi. Zəhmət olmasa, sonra yenidən cəhd edin.';
 
   @override
   String get openCampaign => 'Ətraflı';
@@ -926,4 +1160,507 @@ class AppStringsAz extends AppStrings {
 
   @override
   String get landingHowStep4 => 'Dua edərkən Allahla qarşılaşın';
+
+  @override
+  String get reportCampaign => 'Bu kampaniyadan şikayət edin';
+
+  @override
+  String reportIntro(String name) {
+    return '$name ilə bağlı nəyin səhv olduğunu Prayer.Tools komandasına bildirin. Komanda bunu araşdıracaq.';
+  }
+
+  @override
+  String get reportReason => 'Niyə şikayət edirsiniz?';
+
+  @override
+  String get reportNotPrayer => 'Həqiqi dua kampaniyası deyil';
+
+  @override
+  String get reportHarmful => 'Təhqiramiz və ya zərərli məzmun';
+
+  @override
+  String get reportSpam => 'Spam və ya fırıldaq';
+
+  @override
+  String get reportOther => 'Başqa bir şey';
+
+  @override
+  String get reportNote =>
+      'Bilməli olduğumuz başqa bir şey varmı? (istəyə bağlı)';
+
+  @override
+  String get reportNoteRequired => 'Problem nədir?';
+
+  @override
+  String get reportSend => 'Şikayəti göndərin';
+
+  @override
+  String get reportSent => 'Təşəkkür edirik. Şikayətiniz göndərildi.';
+
+  @override
+  String get reportOffline =>
+      'Şikayətinizi göndərmək mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.';
+
+  @override
+  String get reportFailed =>
+      'Şikayətinizi göndərmək mümkün olmadı. Zəhmət olmasa, sonra yenidən cəhd edin.';
+
+  @override
+  String get giveToPrayerTools => 'Prayer.Tools-a ianə edin';
+
+  @override
+  String get privacyPolicy => 'Məxfilik siyasəti';
+
+  @override
+  String get couldNotOpenLink =>
+      'Səhifəni açmaq mümkün olmadı. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.';
+
+  @override
+  String get signOut => 'Çıxış edin';
+
+  @override
+  String signOutConfirm(String email) {
+    return '$email hesabından çıxılsın?\n\nKampaniyalarınız, dua vaxtlarınız və dualarınız hesabınızda qalır. Bu telefon hər şeyə yenidən başlayır və siz yenidən daxil olana qədər onun xatırlatmaları dayanır.';
+  }
+
+  @override
+  String get signOutOffline =>
+      'Çıxış etmək mümkün olmadı. Göndərilməyi gözləyən heç nə itməsin deyə internet bağlantınızı yoxlayıb yenidən cəhd edin.';
+
+  @override
+  String get signOutFailed =>
+      'Çıxış etmək mümkün olmadı. Zəhmət olmasa, sonra yenidən cəhd edin.';
+
+  @override
+  String get downloadMyData => 'Məlumatlarımı yükləyin';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Məlumatlarınızı yükləmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.';
+
+  @override
+  String get deleteMyAccount => 'Hesabımı sil';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Hesabınız silinsin?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Bu, adınızı, e-poçtunuzu və xatırlatmalarınızı bütün kampaniyalardan silir. Etdiyiniz dualar hər kampaniyanın ümumi sayında qalır, lakin artıq sizinlə əlaqələndirilmir. Bunu geri qaytarmaq mümkün deyil.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Hesabınız qalacaq, çünki siz $sites üçün kampaniya rəhbərisiniz.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Hesabınız qalacaq, çünki ondan Prayer.Tools idarəetmə tətbiqinə daxil olmaq üçün də istifadə edirsiniz.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Hesabınızı silmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.';
+
+  @override
+  String get accountDeleted => 'Məlumatlarınız silindi.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Məlumatlarınız silindi. Prayer.Tools operatoru olduğunuz üçün hesabınız qalır.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Məlumatlarınız silindi. Kampaniya komandasının üzvü olduğunuz üçün hesabınız qalır. Onu admin tətbiqindəki hesab səhifənizdən silə bilərsiniz.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Məlumatlarınız silindi. Admin tətbiqinə bu hesabla parol və ya Apple vasitəsilə daxil olduğunuz üçün hesabınız qalır. Onu admin tətbiqindəki hesab səhifənizdən silə bilərsiniz.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Məlumatlarınız silindi. Kampaniya komandasında yaratdığınız qeydlər hələ də ona istinad etdiyi üçün hesabınız qalır.';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$place vaxtı ilə $time · burada $localTime';
+  }
+
+  @override
+  String get prayerTimesEnded => 'Dua vaxtlarınız başa çatıb';
+
+  @override
+  String get signUpForMore => 'Daha çox dua vaxtı üçün qeydiyyatdan keçin';
+
+  @override
+  String get leaveThisCampaign => 'Bu kampaniyadan çıxın';
+
+  @override
+  String renewTitle(String name) {
+    return '$name üçün dua etməyə davam edirsiniz?';
+  }
+
+  @override
+  String get renewBody =>
+      'Dua vaxtlarınız başa çatıb. Dua etməyə davam etmək üçün yenilərinə qeydiyyatdan keçin və ya kampaniyadan çıxın. Etdiyiniz dualar keçmiş kampaniyalarınızda qalır.';
+
+  @override
+  String get renewNotificationBody =>
+      'Dua vaxtlarınız başa çatıb. Yenilərinə qeydiyyatdan keçin və ya kampaniyadan çıxın.';
+
+  @override
+  String leftCampaign(String name) {
+    return '$name kampaniyasından çıxdınız.';
+  }
+
+  @override
+  String get switchCampaign => 'Dua edəcəyiniz kampaniyanı seçin';
+
+  @override
+  String sharePromptBody(String name) {
+    return '$name üçün dua etdiyiniz üçün təşəkkür edirik. Sizinlə daha kim dua edə bilər? Onları qoşulmağa dəvət edin.';
+  }
+
+  @override
+  String get statsTitle => 'İndiyədək edilən dualar';
+
+  @override
+  String get statsPeople => 'Dua etməyi öhdəsinə götürənlər';
+
+  @override
+  String get statsSignedUpTotal => 'Başlanğıcdan bəri qeydiyyatdan keçənlər';
+
+  @override
+  String get statsCommitments => 'Dua vaxtları';
+
+  @override
+  String get statsPrayers => 'Dualar';
+
+  @override
+  String get statsMinutes => 'Duada keçirilən vaxt';
+
+  @override
+  String get statsTimeCommitted => 'Öhdəlik götürülmüş vaxt';
+
+  @override
+  String get statsGroupPrayers => 'Qrup halında dualar';
+
+  @override
+  String get statsPrayingNow => 'Hazırda dua edənlər';
+
+  @override
+  String get storyTitle => 'Şahidlik və ya rəy bölüşün';
+
+  @override
+  String storyIntro(String site) {
+    return 'Allah duaya cavab verib, yoxsa bölüşmək istədiyiniz nəsə baş verir? Bunu $site komandasına danışın.';
+  }
+
+  @override
+  String get storyLabel => 'Şahidliyiniz';
+
+  @override
+  String get storyPermissions => 'Şahidliyinizdən necə istifadə oluna bilər?';
+
+  @override
+  String get storyMayPublish => 'Bu kampaniya bu şahidliyi dərc edə bilər';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools bu şahidlikdən öz materiallarında istifadə edə bilər';
+
+  @override
+  String get storyNameChoice => 'Paylaşılarsa';
+
+  @override
+  String get storyKeepAnonymous => 'Adım gizli qalsın';
+
+  @override
+  String get storyUseName => 'Adımı göstərin';
+
+  @override
+  String get storySend => 'Şahidliyi göndərin';
+
+  @override
+  String get storyDone => 'Şahidliyinizi bölüşdüyünüz üçün təşəkkür edirik!';
+
+  @override
+  String contactIntro(String site) {
+    return '$site komandasına yazın. Onlar e-poçtla cavab verəcəklər.';
+  }
+
+  @override
+  String get contactMessage => 'Mesaj';
+
+  @override
+  String get contactSend => 'Mesajı göndərin';
+
+  @override
+  String get contactDone =>
+      'Təşəkkür edirik! Mesajınız göndərildi. Komanda e-poçtla cavab verəcək.';
+
+  @override
+  String get signupContactInfo => 'Əlaqə məlumatları';
+
+  @override
+  String get signupFirstName => 'Ad';
+
+  @override
+  String get signupWithApple => 'Apple ilə qeydiyyatdan keçin';
+
+  @override
+  String get signupWithGoogle => 'Google ilə qeydiyyatdan keçin';
+
+  @override
+  String get signupConsentTitle => 'Əlaqədə qalaq (istəyə bağlı)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return '$site saytının yeniliklərini mənə göndərin';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Prayer.Tools-dan xəbərlər və bəzən GospelAmbition.org-dan məlumatlar alın';
+
+  @override
+  String get requiredQuestions =>
+      'Zəhmət olmasa, məcburi suallara cavab verin.';
+
+  @override
+  String get questionRequired => 'Mütləqdir';
+
+  @override
+  String get chooseOption => 'Seçin…';
+
+  @override
+  String get optionalHint => 'İstəyə bağlı';
+
+  @override
+  String get commitmentTitle => 'Dua öhdəliyi';
+
+  @override
+  String get whenWillYouPray => 'Nə vaxt dua edəcəksiniz?';
+
+  @override
+  String get howLongWillYouPray => 'Nə qədər dua edəcəksiniz?';
+
+  @override
+  String get howOften => 'Nə qədər tez-tez?';
+
+  @override
+  String get dailyOption => 'Hər gün';
+
+  @override
+  String get datesOption => 'Tarix və vaxtları seçin';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Addım $step/$total';
+  }
+
+  @override
+  String get pickSlots => 'Dua təqvimində konkret tarixlər seçin';
+
+  @override
+  String get pickTime => 'Saat';
+
+  @override
+  String get pickDate => 'Tarix';
+
+  @override
+  String get timeOfDay => 'Günün vaxtı';
+
+  @override
+  String get overnight => 'Gecə';
+
+  @override
+  String get morning => 'Səhər';
+
+  @override
+  String get afternoon => 'Günortadan sonra';
+
+  @override
+  String get evening => 'Axşam';
+
+  @override
+  String get slotOpen => 'Dua edənə ehtiyac var';
+
+  @override
+  String get slotCovered => 'Əhatə olunub';
+
+  @override
+  String get slotSelected => 'Seçiminiz';
+
+  @override
+  String get slotCountKey => 'Qeydiyyatdan keçənlər';
+
+  @override
+  String get noUpcomingTimes => 'Qarşıdakı heç bir dua vaxtı mövcud deyil.';
+
+  @override
+  String get pickedTimes => 'Təqvimdə seçdiyiniz vaxtlar';
+
+  @override
+  String get prayerSchedule => 'Dua cədvəliniz';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Vaxtlar $tz üzrə göstərilir';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n nəfər dua edir';
+  }
+
+  @override
+  String get todayLabel => 'bu gün';
+
+  @override
+  String get statsTab => 'Statistika';
+
+  @override
+  String get seeTheStats => 'Statistikaya bax';
+
+  @override
+  String get shareYourStory => 'Hekayəni paylaş';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Cavab verməli olsaq, $email ünvanına yazacağıq.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Bildirişinizi və e-poçt ünvanınızı yalnız Prayer.Tools komandası görür. Kampaniyanın təşkilatçıları görmür. Bildirişlərdən başqa məqsədlə istifadə etsək, əvvəlcə məlumatlarınızı silirik.';
+
+  @override
+  String get signUpWithEmail => 'E-poçtla qeydiyyatdan keç';
+
+  @override
+  String get signupStepBody =>
+      'Kampaniyalarınızı hər telefonda saxlamaq və komandadan xəbər almaq üçün qeydiyyatdan keçin. Bu addımı keçə də bilərsiniz.';
+
+  @override
+  String get campaignUnsubscribed => 'Abunəlik ləğv edilib';
+
+  @override
+  String get rejoinCampaign => 'Yenidən başla';
+
+  @override
+  String get prayerTimePaused => 'Dayandırılıb';
+
+  @override
+  String get pausePrayerTime => 'Bu dua vaxtını dayandır';
+
+  @override
+  String get resumePrayerTime => 'Bu dua vaxtını davam etdir';
+
+  @override
+  String get stopPrayerTime => 'Bu dua vaxtını bitir';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Dayandırılıb: davam etdirənə qədər bu telefonda və e-poçtla xatırlatma olmayacaq.';
+
+  @override
+  String get phoneRemindersOn => 'Bu telefonda xatırlatmalar: açıq';
+
+  @override
+  String get phoneRemindersOff => 'Bu telefonda xatırlatmalar: bağlı';
+
+  @override
+  String get emailRemindersOn => 'E-poçtla xatırlatmalar: açıq';
+
+  @override
+  String get emailRemindersOff => 'E-poçtla xatırlatmalar: bağlı';
+
+  @override
+  String get changeNotifications => 'Bildirişləri dəyiş';
+
+  @override
+  String get appNotificationsOff =>
+      'Bu tətbiqdə bildirişlər söndürülüb, ona görə dua xatırlatmalarınız görünməyəcək.';
+
+  @override
+  String get turnOn => 'Aç';
+
+  @override
+  String get notificationsOnThisPhone => 'Bu telefonda bildirişlər';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Dua xatırlatmaları və mesajlar';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Dua vaxtlarınızda xatırlatmalar və izlədiyiniz kampaniyalardan mesajlar. Bir dua vaxtının xatırlatmalarını dayandırmaq üçün onu dayandırın.';
+
+  @override
+  String get campaignEmailsHeading => 'Hansı kampaniyalar sizə e-poçt göndərir';
+
+  @override
+  String get campaignEmailsAll => 'Bütün kampaniyalar';
+
+  @override
+  String get campaignEmailsNone =>
+      'Bir kampaniyanı izlədikdən sonra onun sizə e-poçt göndərib-göndərməyəcəyini burada seçə bilərsiniz.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Dua xatırlatmalarını e-poçtla da almaq üçün e-poçt ünvanınızla daxil olun.';
+
+  @override
+  String get addToCalendar => 'Təqvimə əlavə et';
+
+  @override
+  String get calendarUnavailable => 'Təqviminizi açmaq mümkün olmadı.';
+
+  @override
+  String get nameSaved => 'Adınız yadda saxlanıldı.';
+
+  @override
+  String get changeEmail => 'E-poçtu dəyiş';
+
+  @override
+  String get newEmailAddress => 'Yeni e-poçt ünvanı';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Əvvəlcə siz olduğunuzu təsdiqləyin: $email ünvanına göndərdiyimiz 6 rəqəmli kodu daxil edin.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'E-poçtunuz indi $email ünvanıdır.';
+  }
+
+  @override
+  String get accountEmailInAdmin =>
+      'Bu hesabın e-poçtu idarəetmə tətbiqində dəyişdirilir.';
+
+  @override
+  String get openMyPrayerOnWeb => '«Dualarım» səhifəsini vebdə aç';
+
+  @override
+  String get couldNotSend =>
+      'Göndərmək mümkün olmadı. Zəhmət olmasa, sonra yenidən cəhd edin.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Göndərmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'Dua vaxtlarını yükləmək mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.';
+
+  @override
+  String get signedUpTitle => 'Qeydiyyatdan keçdiniz';
+
+  @override
+  String get signedUpThanks => 'Duada bizə qoşulduğunuz üçün təşəkkür edirik!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Tarixi təqviminizə əlavə etmək üçün onu “$screen” bölməsində açın.';
+  }
 }

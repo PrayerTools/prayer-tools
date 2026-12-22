@@ -142,9 +142,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
       brightness == Brightness.dark ? dark : light;
 
   /// This palette with [brand] as the primary colour, adjusted until it reads
-  /// against this palette's background (WCAG AA, 4.5:1).
+  /// against this palette's background and its cards (WCAG AA, 4.5:1): in
+  /// dark mode cards are lighter than the page, so brand text on a card
+  /// needs more.
   AppPalette withBrand(Color brand) {
-    final primary = readableOn(brand, background);
+    final primary = readableOn(readableOn(brand, background), surface);
     final on = onColorFor(primary);
     return copyWith(
       primary: primary,

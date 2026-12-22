@@ -16,12 +16,14 @@ import '../models/campaign.dart';
 import '../services/campaign_names.dart';
 import '../services/device_timezone.dart';
 import 'identity.dart';
+import 'notifications_setting.dart';
 import 'outbox.dart';
 import 'past_campaigns.dart';
 import 'prayer.dart';
 import 'prayer_content.dart';
 import 'prayer_language.dart';
 import 'prayer_times.dart';
+import 'run_notices.dart';
 import 'subscribed_campaigns.dart';
 import 'sync.dart';
 
@@ -34,6 +36,7 @@ class AppState {
     required this.db,
     required this.campaignRepository,
     required this.contentRepository,
+    required this.account,
     required this.identity,
     required this.outbox,
     required this.language,
@@ -43,6 +46,8 @@ class AppState {
     required this.prayer,
     required this.sync,
     required this.past,
+    required this.runNotices,
+    required this.notifications,
     required this.onboarded,
   });
 
@@ -50,6 +55,10 @@ class AppState {
   final AppDatabase db;
   final CampaignRepository campaignRepository;
   final PrayerContentRepository contentRepository;
+
+  /// The server's `/v1` account calls. Only the areas and [reportCampaign]
+  /// use it; screens go through them.
+  final AccountRepository account;
   final IdentityArea identity;
   final Outbox outbox;
   final PrayerLanguage language;
@@ -59,6 +68,10 @@ class AppState {
   final PrayerArea prayer;
   final SyncArea sync;
   final PastCampaignsArea past;
+  final RunNoticesArea runNotices;
+
+  /// The app's one notifications switch.
+  final NotificationsSetting notifications;
 
   /// Whether onboarding has ended (finished or skipped): until then nothing
   /// is sent and the device doesn't register (decision D4).
@@ -134,6 +147,8 @@ class AppState {
       campaignOf: campaignOf,
     );
     final past = PastCampaignsArea();
+    final runNotices = RunNoticesArea(account: account, identity: identity);
+    final notifications = NotificationsSetting(outbox: outbox);
     final sync = SyncArea(
       db: database,
       account: account,
@@ -142,6 +157,7 @@ class AppState {
       campaigns: campaigns,
       prayerTimes: prayerTimes,
       past: past,
+      runNotices: runNotices,
     );
     await Future.wait([
       identity.load(),
@@ -149,12 +165,16 @@ class AppState {
       prayerTimes.load(),
       prayer.load(),
       past.load(),
+      runNotices.load(),
+      notifications.load(),
     ]);
+    await prayerTimes.pauseSwitchedOff();
     return AppState._(
       config: config,
       db: database,
       campaignRepository: campaignRepository,
       contentRepository: contentRepository,
+      account: account,
       identity: identity,
       outbox: outbox,
       language: language,
@@ -164,6 +184,8 @@ class AppState {
       prayer: prayer,
       sync: sync,
       past: past,
+      runNotices: runNotices,
+      notifications: notifications,
       onboarded: onboarded,
     );
   }
@@ -171,9 +193,43 @@ class AppState {
   /// The app came to the foreground (or just launched): send what's
   /// waiting, pull the server's view, and store the week ahead.
   Future<void> resumed() async {
+    await _sendTimezoneIfChanged();
     await outbox.retryNow();
     await sync.pull();
+    await prayer.restoreHistory();
     await content.storeAhead();
+  }
+
+  static const _sentPushIdKey = 'sent_push_id';
+
+  /// Tells the server this phone's push subscription id ([id], null when
+  /// there is none), so it can send the campaign thank-yous and champions'
+  /// announcements. Sent once per change.
+  Future<void> setPushId(String? id) async {
+    final prefs = SharedPreferencesAsync();
+    if (await prefs.getString(_sentPushIdKey) == (id ?? '')) return;
+    await prefs.setString(_sentPushIdKey, id ?? '');
+    await outbox.add(deviceQueue, OutboxKind.patchDevice, {
+      'body': {'push_id': id},
+    });
+  }
+
+  static const _sentTimezoneKey = 'sent_timezone';
+
+  /// Tells the server the phone's new time zone after travel or a move, so
+  /// the account's app subscriptions take it and each site shows where the
+  /// person is now. Prayer times keep the zone they were set in. The zone at the first launch is
+  /// the one registration sends.
+  Future<void> _sendTimezoneIfChanged() async {
+    final prefs = SharedPreferencesAsync();
+    final zone = await deviceTimezone();
+    final sent = await prefs.getString(_sentTimezoneKey);
+    if (sent == zone) return;
+    await prefs.setString(_sentTimezoneKey, zone);
+    if (sent == null) return;
+    await outbox.add(deviceQueue, OutboxKind.patchDevice, {
+      'body': {'timezone': zone},
+    });
   }
 
   /// Signs in with Google or Apple (see [IdentityArea.signIn]): sends what's
@@ -183,11 +239,128 @@ class AppState {
     String provider,
     String idToken, {
     String? name,
-  }) async {
+  }) => _joinAccount(() => identity.signIn(provider, idToken, name: name));
+
+  /// Has the server mail a sign-in code to [email].
+  Future<void> requestEmailCode(String email) =>
+      identity.requestEmailCode(email, language: language.code.value);
+
+  /// Signs in with the code mailed to [email], as [signIn] does.
+  Future<SignedInAccount> signInWithEmail(
+    String email,
+    String code, {
+    String? name,
+  }) => _joinAccount(() => identity.signInWithEmail(email, code, name: name));
+
+  Future<SignedInAccount> _joinAccount(
+    Future<SignedInAccount> Function() signIn,
+  ) async {
     await outbox.retryNow();
-    final account = await identity.signIn(provider, idToken, name: name);
+    final account = await signIn();
     await sync.pull();
+    await prayer.restoreHistory();
     return account;
+  }
+
+  /// Signs out: sends what's waiting, has the server forget this phone's
+  /// credential, then clears the phone (see [reset]). Everything stays on
+  /// the account for the next sign-in, so nothing is copied to a new
+  /// anonymous account. Throws an [ApiException] and changes nothing when
+  /// something can't be sent, so nothing waiting is lost.
+  Future<void> signOut() async {
+    await outbox.retryNow();
+    if (await outbox.pendingCount() > 0) {
+      throw const ApiException(null, 'Changes still waiting to be sent');
+    }
+    try {
+      await account.forgetDevice();
+    } on ApiException catch (e) {
+      // The server had already forgotten it.
+      if (e.statusCode != 401) rethrow;
+    }
+    await reset();
+  }
+
+  /// Whether deleting the account would keep it, and why: null when it
+  /// would go, else `team` (a champion, of [AccountDeletion.championOf]),
+  /// `operator` or `admin_sign_in`. Null before the phone has an account.
+  Future<AccountDeletion> deletionPreview() async {
+    if (identity.state.value is! Registered) return const AccountDeletion();
+    final body = await account.deletionPreview();
+    return AccountDeletion(
+      keeps: body['keeps'] as String?,
+      championOf: [
+        for (final n in body['champion_of'] as List<dynamic>? ?? const [])
+          n as String,
+      ],
+    );
+  }
+
+  /// Deletes the account's prayer data everywhere and the account itself
+  /// unless it is still in use, then clears the phone (see [reset]). Returns
+  /// why the account stays, or null when it went. Throws an [ApiException]
+  /// and changes nothing on the phone when the server can't be reached.
+  Future<String?> deleteAccount() async {
+    String? kept;
+    if (identity.state.value is Registered) {
+      final body = await account.deleteAccount();
+      kept = body['account_deleted'] == true
+          ? null
+          : body['kept_reason'] as String?;
+    }
+    await reset();
+    return kept;
+  }
+
+  /// Everything the account holds on the server, across sites, as JSON.
+  Future<Map<String, dynamic>> exportMyData() => account.exportMyData();
+
+  /// Reports campaign site [site] to Prayer.Tools operators, at once, with
+  /// the address they may reply to: [email], or the signed-in account's.
+  /// Throws an [ApiException] when it can't be sent.
+  Future<void> reportCampaign(
+    String site, {
+    required String reason,
+    String? details,
+    String? email,
+  }) async {
+    await identity.ensureRegistered();
+    await account.report(site, {
+      'reason': reason,
+      'details': ?details,
+      'email': ?email,
+    });
+  }
+
+  /// Sends the champion of [site] a message, at once. Throws an
+  /// [ApiException] when it can't be sent.
+  Future<void> contactChampion(String site, Map<String, dynamic> body) async {
+    await identity.ensureRegistered();
+    await account.sendContact(site, {...body, 'language': language.code.value});
+  }
+
+  /// Sends the champion of [site] a story, at once, as [contactChampion]
+  /// does a message.
+  Future<void> sendStory(String site, Map<String, dynamic> body) async {
+    await identity.ensureRegistered();
+    await account.sendStory(site, {...body, 'language': language.code.value});
+  }
+
+  /// What a signed-in person answered and agreed to when signing up to the
+  /// campaign [campaignKey], sent through the outbox after the sign-up
+  /// itself.
+  Future<void> sendSignupDetails(
+    String campaignKey,
+    Map<String, dynamic> details,
+  ) async {
+    final (site, campaign) = parseCampaignKey(campaignKey)!;
+    await outbox.add(site, OutboxKind.signupDetails, {
+      'body': {
+        ...details,
+        'campaign': campaign,
+        'language': content.languageFor(campaignKey),
+      },
+    });
   }
 
   /// Onboarding just ended: register and send what was queued during it.
@@ -215,8 +388,18 @@ class AppState {
       prayerTimes.load(),
       prayer.load(),
       past.load(),
+      runNotices.load(),
+      notifications.load(),
     ]);
   }
+}
+
+/// What deleting the account would keep (see [AppState.deletionPreview]).
+class AccountDeletion {
+  const AccountDeletion({this.keeps, this.championOf = const []});
+
+  final String? keeps;
+  final List<String> championOf;
 }
 
 /// The app's state, built in `main`.

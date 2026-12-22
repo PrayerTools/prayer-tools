@@ -59,6 +59,50 @@ class AppStringsNl extends AppStrings {
   String get signInWithApple => 'Inloggen met Apple';
 
   @override
+  String get signInWithEmail => 'Inloggen met e-mail';
+
+  @override
+  String get signIn => 'Inloggen';
+
+  @override
+  String get emailAddress => 'E-mailadres';
+
+  @override
+  String get emailSendCode => 'Stuur mij een code';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'We hebben een code van 6 cijfers gestuurd naar $email. Voer die hier in.';
+  }
+
+  @override
+  String get emailCodeLabel => 'Code van 6 cijfers';
+
+  @override
+  String get emailCodeWrong =>
+      'Die code is onjuist of verlopen. Controleer hem of vraag een nieuwe aan.';
+
+  @override
+  String get emailCodeTooMany =>
+      'Te veel pogingen. Wacht even en probeer het opnieuw.';
+
+  @override
+  String emailCodeTooManyWait(String wait) {
+    return 'Te veel pogingen. Probeer het over $wait opnieuw.';
+  }
+
+  @override
+  String get emailResendCode => 'Nieuwe code sturen';
+
+  @override
+  String emailResendCodeIn(String time) {
+    return 'Nieuwe code sturen ($time)';
+  }
+
+  @override
+  String get emailUseAnother => 'Ander e-mailadres gebruiken';
+
+  @override
   String get signInNamedNote =>
       'Campagnes die u volgt, zien uw naam en e-mailadres.';
 
@@ -146,18 +190,63 @@ class AppStringsNl extends AppStrings {
   String get status => 'Status';
 
   @override
-  String nPeopleCommitted(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count mensen bidden',
-      one: '1 persoon bidt',
-    );
-    return '$_temp0';
+  String get amen => 'Amen';
+
+  @override
+  String get timerStart => 'Start de gebedstimer';
+
+  @override
+  String get timerPause => 'Pauzeer de gebedstimer';
+
+  @override
+  String get timerRestart => 'Start de gebedstimer opnieuw';
+
+  @override
+  String get timerLength => 'Kies hoe lang u wilt bidden';
+
+  @override
+  String get timerDone => 'Klaar';
+
+  @override
+  String timerMin(int n) {
+    return '$n min';
   }
 
   @override
-  String get amen => 'Amen';
+  String get timerSound => 'Geluid als de tijd om is';
+
+  @override
+  String get timerNotificationBody => 'Je gebedstijd is voorbij.';
+
+  @override
+  String get groupQuestion => 'Bidt u als groep?';
+
+  @override
+  String get groupTellUs => 'Laat ons weten met hoeveel';
+
+  @override
+  String get groupCount =>
+      'Met hoeveel mensen hebt u samen gebeden (inclusief uzelf)?';
+
+  @override
+  String get groupSubmit => 'Versturen';
+
+  @override
+  String get groupThanks => 'Dank u! De gebeden van uw groep zijn meegeteld.';
+
+  @override
+  String groupCountRange(int min, int max) {
+    final intl.NumberFormat minNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minString = minNumberFormat.format(min);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Vul een getal in van $minString tot $maxString.';
+  }
 
   @override
   String get noCampaignSelected =>
@@ -224,17 +313,7 @@ class AppStringsNl extends AppStrings {
   String get timezone => 'Tijdzone';
 
   @override
-  String get remindMeOnThisPhone => 'Herinner mij op deze telefoon';
-
-  @override
-  String get notificationsAreOff =>
-      'Meldingen staan uit, dus er verschijnt geen herinnering.';
-
-  @override
   String get save => 'Opslaan';
-
-  @override
-  String get delete => 'Verwijderen';
 
   @override
   String get time => 'Tijd';
@@ -301,10 +380,6 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get notifications => 'Meldingen';
-
-  @override
-  String get notificationsEnabledStatus =>
-      'Meldingen staan aan. Uw gebedsherinneringen worden bezorgd.';
 
   @override
   String get notificationsDisabledStatus =>
@@ -412,12 +487,6 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get pressBackAgainToExit => 'Druk nogmaals op terug om af te sluiten';
-
-  @override
-  String get notificationsEnabled => 'Meldingen ingeschakeld';
-
-  @override
-  String get notificationsDisabled => 'Meldingen uitgeschakeld';
 
   @override
   String get cancel => 'Annuleren';
@@ -720,8 +789,139 @@ class AppStringsNl extends AppStrings {
   String get startAnyDay => 'Begin op elke dag';
 
   @override
-  String goalPercent(num percent) {
-    return '$percent% van het doel';
+  String progressPeople(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n mensen hebben toegezegd te bidden',
+      one: '$n persoon heeft toegezegd te bidden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleUpcoming(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n mensen aangemeld',
+      one: '$n persoon aangemeld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleEnded(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n mensen hebben gebeden',
+      one: '$n persoon heeft gebeden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String progressPeopleTarget(String n, String target) {
+    return '$n van $target mensen hebben toegezegd te bidden';
+  }
+
+  @override
+  String progressPeopleTargetUpcoming(String n, String target) {
+    return '$n van $target mensen aangemeld';
+  }
+
+  @override
+  String progressPeopleTargetEnded(String n, String target) {
+    return '$n van $target mensen hebben gebeden';
+  }
+
+  @override
+  String progressPrayerTime(String minutes, String target) {
+    return '$minutes van $target gebed per dag';
+  }
+
+  @override
+  String progressCoverage(String percent) {
+    return '$percent% van de tijd gedekt door gebed';
+  }
+
+  @override
+  String weekNumber(String n) {
+    return 'Week $n';
+  }
+
+  @override
+  String weekOfTotal(String n, String total) {
+    return 'Week $n van $total';
+  }
+
+  @override
+  String monthNumber(String n) {
+    return 'Maand $n';
+  }
+
+  @override
+  String monthOfTotal(String n, String total) {
+    return 'Maand $n van $total';
+  }
+
+  @override
+  String daysLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nog $n dagen',
+      one: 'Nog $n dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weeksLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nog $n weken',
+      one: 'Nog $n week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsLeft(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nog $n maanden',
+      one: 'Nog $n maand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastDay => 'Laatste dag';
+
+  @override
+  String get lastWeek => 'Laatste week';
+
+  @override
+  String get lastMonth => 'Laatste maand';
+
+  @override
+  String sinceDate(String date) {
+    return 'Sinds $date';
+  }
+
+  @override
+  String peoplePrayingNow(num count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n mensen bidden nu',
+      one: '$n persoon bidt nu',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -806,6 +1006,22 @@ class AppStringsNl extends AppStrings {
   String get betweenEnded => 'Deze campagne is afgelopen.';
 
   @override
+  String get betweenCtaDefault => 'Verder';
+
+  @override
+  String betweenKeepPraying(String campaign) {
+    return 'Blijf bidden met $campaign';
+  }
+
+  @override
+  String betweenStillPraying(String campaign) {
+    return 'U bidt nog steeds mee met $campaign.';
+  }
+
+  @override
+  String get betweenGuide => 'Lees de gebedsgids';
+
+  @override
   String get betweenResults => 'Eindresultaten';
 
   @override
@@ -821,15 +1037,33 @@ class AppStringsNl extends AppStrings {
   String get betweenNotifyButton => 'Houd mij op de hoogte';
 
   @override
-  String nCommitments(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count mensen hebben gebeden',
-      one: '1 persoon heeft gebeden',
-    );
-    return '$_temp0';
+  String get notifyAsked =>
+      'We sturen een melding naar deze telefoon wanneer de campagne opnieuw begint.';
+
+  @override
+  String get notifyAskedEmail =>
+      'We sturen u een melding en een e-mail wanneer de campagne opnieuw begint.';
+
+  @override
+  String get notifyAddEmail => 'Mail mij ook';
+
+  @override
+  String notifyEmailNote(String email, String site) {
+    return 'We mailen ook naar $email, en $site mag u nieuws sturen.';
   }
+
+  @override
+  String notifyEmailIntro(String site) {
+    return 'We mailen u wanneer deze campagne opnieuw begint, en $site mag u nieuws sturen. Met uw e-mailadres logt u ook in, zodat uw campagnes en gebeden bewaard blijven.';
+  }
+
+  @override
+  String get notifyOffline =>
+      'Uw verzoek kon niet worden verzonden. Controleer uw verbinding en probeer het opnieuw.';
+
+  @override
+  String get notifyFailed =>
+      'Uw verzoek kon niet worden verzonden. Probeer het later opnieuw.';
 
   @override
   String get openCampaign => 'Meer informatie';
@@ -925,4 +1159,505 @@ class AppStringsNl extends AppStrings {
 
   @override
   String get landingHowStep4 => 'Ontmoet God terwijl u bidt';
+
+  @override
+  String get reportCampaign => 'Deze campagne melden';
+
+  @override
+  String reportIntro(String name) {
+    return 'Laat het team van Prayer.Tools weten wat er mis is met $name. Zij zoeken het uit.';
+  }
+
+  @override
+  String get reportReason => 'Waarom meld je deze?';
+
+  @override
+  String get reportNotPrayer => 'Geen echte gebedscampagne';
+
+  @override
+  String get reportHarmful => 'Aanstootgevende of schadelijke inhoud';
+
+  @override
+  String get reportSpam => 'Spam of oplichting';
+
+  @override
+  String get reportOther => 'Iets anders';
+
+  @override
+  String get reportNote => 'Is er nog iets wat we moeten weten? (optioneel)';
+
+  @override
+  String get reportNoteRequired => 'Wat is er mis?';
+
+  @override
+  String get reportSend => 'Melding versturen';
+
+  @override
+  String get reportSent => 'Bedankt. Uw melding is verstuurd.';
+
+  @override
+  String get reportOffline =>
+      'Kon uw melding niet versturen. Controleer uw verbinding en probeer het opnieuw.';
+
+  @override
+  String get reportFailed =>
+      'Kon uw melding niet versturen. Probeer het later opnieuw.';
+
+  @override
+  String get giveToPrayerTools => 'Geven aan Prayer.Tools';
+
+  @override
+  String get privacyPolicy => 'Privacybeleid';
+
+  @override
+  String get couldNotOpenLink =>
+      'Kon de pagina niet openen. Controleer uw verbinding en probeer het opnieuw.';
+
+  @override
+  String get signOut => 'Uitloggen';
+
+  @override
+  String signOutConfirm(String email) {
+    return 'Uitloggen bij $email?\n\nUw campagnes, gebedstijden en gebeden blijven in uw account. Deze telefoon begint weer bij het begin, en de herinneringen stoppen totdat u weer inlogt.';
+  }
+
+  @override
+  String get signOutOffline =>
+      'Kon niet uitloggen. Controleer uw verbinding en probeer het opnieuw, zodat niets verloren gaat wat nog verstuurd moet worden.';
+
+  @override
+  String get signOutFailed => 'Kon niet uitloggen. Probeer het later opnieuw.';
+
+  @override
+  String get downloadMyData => 'Mijn gegevens downloaden';
+
+  @override
+  String get downloadMyDataFailed =>
+      'Je gegevens konden niet worden gedownload. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get deleteMyAccount => 'Mijn account verwijderen';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Je account verwijderen?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'Hiermee worden je naam, e-mailadres en herinneringen uit elke campagne verwijderd. De gebeden die je hebt gebeden tellen nog mee in de totalen van elke campagne, maar zijn niet meer aan jou gekoppeld. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String deleteAccountKeepsChampion(String sites) {
+    return 'Je account blijft bestaan omdat je campagneleider bent van $sites.';
+  }
+
+  @override
+  String get deleteAccountKeepsAdmin =>
+      'Je account blijft bestaan omdat je er ook mee inlogt in de beheerapp van Prayer.Tools.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Je account kon niet worden verwijderd. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get accountDeleted => 'Uw gegevens zijn verwijderd.';
+
+  @override
+  String get accountDeletedKeptOperator =>
+      'Uw gegevens zijn verwijderd. Uw account blijft bestaan omdat u platformbeheerder van Prayer.Tools bent.';
+
+  @override
+  String get accountDeletedKeptTeam =>
+      'Uw gegevens zijn verwijderd. Uw account blijft bestaan omdat u in het team van een campagne zit. U kunt het verwijderen via uw accountpagina in de beheer-app.';
+
+  @override
+  String get accountDeletedKeptAdminSignIn =>
+      'Uw gegevens zijn verwijderd. Uw account blijft bestaan omdat u er met een wachtwoord of Apple mee inlogt in de beheer-app. U kunt het verwijderen via uw accountpagina in de beheer-app.';
+
+  @override
+  String get accountDeletedKeptRecords =>
+      'Uw gegevens zijn verwijderd. Uw account blijft bestaan omdat gegevens die u in het team van een campagne hebt aangemaakt er nog naar verwijzen.';
+
+  @override
+  String timeThereAndHere(String time, String place, String localTime) {
+    return '$time in $place · $localTime hier';
+  }
+
+  @override
+  String get prayerTimesEnded => 'Uw gebedstijden zijn afgelopen';
+
+  @override
+  String get signUpForMore => 'Meld u aan voor meer gebedstijden';
+
+  @override
+  String get leaveThisCampaign => 'Deze campagne verlaten';
+
+  @override
+  String renewTitle(String name) {
+    return 'Blijven bidden voor $name?';
+  }
+
+  @override
+  String get renewBody =>
+      'Uw gebedstijden zijn afgelopen. Meld u aan voor meer om te blijven bidden, of verlaat de campagne. Wat u hebt gebeden, blijft bewaard bij uw eerdere campagnes.';
+
+  @override
+  String get renewNotificationBody =>
+      'Uw gebedstijden zijn afgelopen. Meld u aan voor meer, of verlaat de campagne.';
+
+  @override
+  String leftCampaign(String name) {
+    return 'U hebt $name verlaten.';
+  }
+
+  @override
+  String get switchCampaign => 'Kies een campagne om voor te bidden';
+
+  @override
+  String sharePromptBody(String name) {
+    return 'Bedankt dat u bidt voor $name. Wie zou er nog met u mee kunnen bidden? Nodig hen uit om mee te doen.';
+  }
+
+  @override
+  String get statsTitle => 'Gebed tot nu toe';
+
+  @override
+  String get statsPeople => 'Mensen die toegezegd hebben te bidden';
+
+  @override
+  String get statsSignedUpTotal => 'Aangemeld sinds de start';
+
+  @override
+  String get statsCommitments => 'Gebedstijden';
+
+  @override
+  String get statsPrayers => 'Gebeden';
+
+  @override
+  String get statsMinutes => 'Tijd in gebed';
+
+  @override
+  String get statsTimeCommitted => 'Toegezegde tijd';
+
+  @override
+  String get statsGroupPrayers => 'In groepen gebeden';
+
+  @override
+  String get statsPrayingNow => 'Nu in gebed';
+
+  @override
+  String get storyTitle => 'Deel een verhaal of feedback';
+
+  @override
+  String storyIntro(String site) {
+    return 'Heeft God gebed verhoord, of gebeurt er iets wat u wilt delen? Vertel het aan het team achter $site.';
+  }
+
+  @override
+  String get storyLabel => 'Uw verhaal';
+
+  @override
+  String get storyPermissions => 'Hoe mag uw verhaal gebruikt worden?';
+
+  @override
+  String get storyMayPublish => 'Deze campagne mag dit verhaal publiceren';
+
+  @override
+  String get storyMayPlatform =>
+      'Prayer.Tools mag dit verhaal gebruiken in zijn communicatie';
+
+  @override
+  String get storyNameChoice => 'Als het gedeeld wordt';
+
+  @override
+  String get storyKeepAnonymous => 'Houd mij anoniem';
+
+  @override
+  String get storyUseName => 'Gebruik mijn naam';
+
+  @override
+  String get storySend => 'Verhaal versturen';
+
+  @override
+  String get storyDone => 'Bedankt voor het delen van uw verhaal!';
+
+  @override
+  String contactIntro(String site) {
+    return 'Schrijf naar het team achter $site. Zij antwoorden per e-mail.';
+  }
+
+  @override
+  String get contactMessage => 'Bericht';
+
+  @override
+  String get contactSend => 'Bericht versturen';
+
+  @override
+  String get contactDone =>
+      'Dank u! Uw bericht is verstuurd. Het team antwoordt per e-mail.';
+
+  @override
+  String get signupContactInfo => 'Contactgegevens';
+
+  @override
+  String get signupFirstName => 'Voornaam';
+
+  @override
+  String get signupWithApple => 'Aanmelden met Apple';
+
+  @override
+  String get signupWithGoogle => 'Aanmelden met Google';
+
+  @override
+  String get signupConsentTitle => 'Blijf op de hoogte (optioneel)';
+
+  @override
+  String consentSiteUpdates(String site) {
+    return 'Stuur mij nieuws van $site';
+  }
+
+  @override
+  String get consentPlatformNews =>
+      'Ontvang nieuws van Prayer.Tools en af en toe communicatie van GospelAmbition.org';
+
+  @override
+  String get requiredQuestions => 'Beantwoord de verplichte vragen.';
+
+  @override
+  String get questionRequired => 'Verplicht';
+
+  @override
+  String get chooseOption => 'Kies…';
+
+  @override
+  String get optionalHint => 'Optioneel';
+
+  @override
+  String get commitmentTitle => 'Gebedstoezegging';
+
+  @override
+  String get whenWillYouPray => 'Wanneer gaat u bidden?';
+
+  @override
+  String get howLongWillYouPray => 'Hoe lang gaat u bidden?';
+
+  @override
+  String get howOften => 'Hoe vaak?';
+
+  @override
+  String get dailyOption => 'Dagelijks';
+
+  @override
+  String get datesOption => 'Kies data en tijden';
+
+  @override
+  String stepOf(String step, String total) {
+    return 'Stap $step van $total';
+  }
+
+  @override
+  String get pickSlots => 'Kies specifieke data in de gebedskalender';
+
+  @override
+  String get pickTime => 'Tijd';
+
+  @override
+  String get pickDate => 'Datum';
+
+  @override
+  String get timeOfDay => 'Moment van de dag';
+
+  @override
+  String get overnight => 'Nacht';
+
+  @override
+  String get morning => 'Ochtend';
+
+  @override
+  String get afternoon => 'Middag';
+
+  @override
+  String get evening => 'Avond';
+
+  @override
+  String get slotOpen => 'Nog iemand nodig';
+
+  @override
+  String get slotCovered => 'Gedekt';
+
+  @override
+  String get slotSelected => 'Uw keuze';
+
+  @override
+  String get slotCountKey => 'Aangemelde personen';
+
+  @override
+  String get noUpcomingTimes =>
+      'Er zijn geen komende gebedstijden beschikbaar.';
+
+  @override
+  String get pickedTimes => 'Tijden die u in de kalender hebt gekozen';
+
+  @override
+  String get prayerSchedule => 'Uw gebedsrooster';
+
+  @override
+  String timesShownIn(String tz) {
+    return 'Tijden in $tz';
+  }
+
+  @override
+  String peopleInSlot(String n) {
+    return '$n mensen bidden';
+  }
+
+  @override
+  String get todayLabel => 'vandaag';
+
+  @override
+  String get statsTab => 'Statistieken';
+
+  @override
+  String get seeTheStats => 'Bekijk de statistieken';
+
+  @override
+  String get shareYourStory => 'Deel je verhaal';
+
+  @override
+  String reportSignedInEmail(String email) {
+    return 'Als we moeten antwoorden, schrijven we naar $email.';
+  }
+
+  @override
+  String get reportConfidential =>
+      'Alleen het team van Prayer.Tools ziet je melding en e-mailadres. De organisatoren van de campagne zien ze niet. Als we meldingen voor iets anders gebruiken, verwijderen we eerst je gegevens.';
+
+  @override
+  String get signUpWithEmail => 'Aanmelden met e-mail';
+
+  @override
+  String get signupStepBody =>
+      'Meld je aan om je campagnes op elke telefoon te houden en van het team te horen. Je kunt dit ook overslaan.';
+
+  @override
+  String get campaignUnsubscribed => 'Afgemeld';
+
+  @override
+  String get rejoinCampaign => 'Opnieuw beginnen';
+
+  @override
+  String get prayerTimePaused => 'Gepauzeerd';
+
+  @override
+  String get pausePrayerTime => 'Deze gebedstijd pauzeren';
+
+  @override
+  String get resumePrayerTime => 'Deze gebedstijd hervatten';
+
+  @override
+  String get stopPrayerTime => 'Deze gebedstijd stoppen';
+
+  @override
+  String get prayerTimePausedNote =>
+      'Gepauzeerd: geen herinneringen op deze telefoon of per e-mail totdat u hem hervat.';
+
+  @override
+  String get phoneRemindersOn => 'Herinneringen op deze telefoon: aan';
+
+  @override
+  String get phoneRemindersOff => 'Herinneringen op deze telefoon: uit';
+
+  @override
+  String get emailRemindersOn => 'Herinneringen per e-mail: aan';
+
+  @override
+  String get emailRemindersOff => 'Herinneringen per e-mail: uit';
+
+  @override
+  String get changeNotifications => 'Meldingen wijzigen';
+
+  @override
+  String get appNotificationsOff =>
+      'Meldingen staan uit in deze app, dus uw gebedsherinneringen verschijnen niet.';
+
+  @override
+  String get turnOn => 'Aanzetten';
+
+  @override
+  String get notificationsOnThisPhone => 'Meldingen op deze telefoon';
+
+  @override
+  String get prayerRemindersOnThisPhone => 'Gebedsherinneringen en berichten';
+
+  @override
+  String get prayerRemindersOnThisPhoneHelp =>
+      'Herinneringen op uw gebedstijden en berichten van de campagnes die u volgt. Pauzeer een gebedstijd om alleen de herinneringen daarvan te stoppen.';
+
+  @override
+  String get campaignEmailsHeading => 'Welke campagnes u e-mailen';
+
+  @override
+  String get campaignEmailsAll => 'Alle campagnes';
+
+  @override
+  String get campaignEmailsNone =>
+      'Zodra u een campagne volgt, kunt u hier kiezen of die u e-mailt.';
+
+  @override
+  String get campaignEmailsAddEmail =>
+      'Log in met uw e-mailadres om gebedsherinneringen ook per e-mail te krijgen.';
+
+  @override
+  String get addToCalendar => 'Aan agenda toevoegen';
+
+  @override
+  String get calendarUnavailable => 'Je agenda kon niet worden geopend.';
+
+  @override
+  String get nameSaved => 'Je naam is opgeslagen.';
+
+  @override
+  String get changeEmail => 'E-mail wijzigen';
+
+  @override
+  String get newEmailAddress => 'Nieuw e-mailadres';
+
+  @override
+  String changeEmailConfirmFirst(String email) {
+    return 'Bevestig eerst dat jij het bent: voer de 6-cijferige code in die we naar $email hebben gestuurd.';
+  }
+
+  @override
+  String emailChanged(String email) {
+    return 'Je e-mailadres is nu $email.';
+  }
+
+  @override
+  String get accountEmailInAdmin =>
+      'Het e-mailadres van dit account wijzig je in de beheerapp.';
+
+  @override
+  String get openMyPrayerOnWeb => '“Mijn gebed” openen op het web';
+
+  @override
+  String get couldNotSend =>
+      'Kon niet worden verzonden. Probeer het later opnieuw.';
+
+  @override
+  String get couldNotSendOffline =>
+      'Kon niet worden verzonden. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get couldNotLoadTimes =>
+      'De gebedstijden konden niet worden geladen. Controleer je verbinding en probeer het opnieuw.';
+
+  @override
+  String get signedUpTitle => 'U bent aangemeld';
+
+  @override
+  String get signedUpThanks => 'Bedankt dat u met ons meebidt!';
+
+  @override
+  String calendarFromPrayerTimes(String screen) {
+    return 'Open een datum in ‘$screen’ om die aan uw agenda toe te voegen.';
+  }
 }

@@ -1,14 +1,71 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'locale_controller.dart';
+import 'reminders_notifications.dart' show timeInDeviceZone;
 
 import 'package:intl/intl.dart' as intl;
 
 import '../strings/app_strings.dart';
 import '../models/prayer_time.dart';
+import 'reminder_schedule.dart' show nextOccurrence, timeIn;
 
 String formatReminderTime(BuildContext context, PrayerTime t) =>
     TimeOfDay(hour: t.hour, minute: t.minute).format(context);
+
+/// [formatReminderTime], and while the phone is in another time zone than
+/// the one [t] was set in, the same moment here: "7:00 AM in London ·
+/// 2:00 AM here". Prayer times keep their zone when the person travels.
+String formatReminderTimeWithLocal(BuildContext context, PrayerTime t) {
+  if (t.kind == 'dates') {
+    // Several moments: the next one, with its date.
+    final next = nextOccurrence(t, DateTime.now());
+    if (next != null) return formatMoment(context, next, t.timezone);
+  }
+  final set = formatReminderTime(context, t);
+  final here = timeInDeviceZone(t);
+  if (here == null) return set;
+  return AppStrings.of(context).timeThereAndHere(
+    set,
+    zonePlaceName(t.timezone),
+    TimeOfDay(hour: here.hour, minute: here.minute).format(context),
+  );
+}
+
+/// The moment [at] as [zone] reads it: "Thu, Dec 17, 2026 · 7:15 PM".
+String formatMoment(BuildContext context, DateTime at, String zone) {
+  final local = timeIn(zone, at);
+  final date = intl.DateFormat.yMMMEd(
+    dateLocaleOf(Localizations.localeOf(context).toString()),
+  ).format(DateTime(local.year, local.month, local.day));
+  return '$date · ${TimeOfDay.fromDateTime(local).format(context)}';
+}
+
+/// [formatMoment] for one of [t]'s dates, with how long the prayer is when it
+/// has a length.
+String formatMomentOf(BuildContext context, PrayerTime t, DateTime at) =>
+    _withLength(context, t, formatMoment(context, at, t.timezone));
+
+/// [t] in full, a line for each moment: its chosen dates in order, or "Every
+/// day · 7:00 AM · 15 minutes".
+List<String> formatSchedule(BuildContext context, PrayerTime t) {
+  if (t.kind == 'dates') {
+    final moments = [for (final d in t.dates) ?DateTime.tryParse(d)]..sort();
+    return [for (final at in moments) formatMomentOf(context, t, at)];
+  }
+  final when =
+      '${formatReminderDays(context, t)} · ${formatReminderTime(context, t)}';
+  return [_withLength(context, t, when)];
+}
+
+String _withLength(BuildContext context, PrayerTime t, String when) {
+  final minutes = t.durationMin;
+  if (minutes == null) return when;
+  return '$when · ${AppStrings.of(context).minutesLabel(minutes)}';
+}
+
+/// The place an IANA time zone is named after: `America/New_York` →
+/// "New York".
+String zonePlaceName(String zone) => zone.split('/').last.replaceAll('_', ' ');
 
 /// Localized weekday short names ordered by the locale's first day of week.
 /// Index by DateTime weekday (1=Mon ... 7=Sun).

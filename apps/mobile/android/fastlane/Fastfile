@@ -26,6 +26,21 @@ opt_out_usage
 default_platform(:android)
 
 platform :android do
+  # Uploads the Dart symbol maps to GlitchTip when glitchtip-cli is
+  # installed and GLITCHTIP_ORG and GLITCHTIP_PROJECT are set (in
+  # android/fastlane/.env); otherwise says it skipped them.
+  def upload_symbols(symbols)
+    org = ENV["GLITCHTIP_ORG"].to_s
+    project = ENV["GLITCHTIP_PROJECT"].to_s
+    if org.empty? || project.empty? || !system("command -v glitchtip-cli > /dev/null")
+      UI.important("Debug symbols not uploaded (needs glitchtip-cli, GLITCHTIP_ORG and GLITCHTIP_PROJECT): crash reports from this build will show unreadable frames.")
+      return
+    end
+    Dir.glob(File.join(symbols, "app.android-*.symbols")).each do |map|
+      sh("glitchtip-cli dart-symbol-map upload #{map.shellescape} #{map.sub(/\.symbols$/, '').shellescape} --org #{org.shellescape} --project #{project.shellescape}")
+    end
+  end
+
   def read_version
     line = File.read(PUBSPEC)[/^version:\s*(.+)$/, 1]
     m = line.to_s.strip.match(/^(\d+)\.(\d+)\.(\d+)\+(\d+)$/)
@@ -56,8 +71,13 @@ platform :android do
     google = File.join(ROOT, "assets/config/google.json")
     UI.important("assets/config/google.json is missing: this build will have no Google sign-in (see the README's Sign-in section).") unless File.exist?(google)
     define = production ? " --dart-define=APP_ENV=production" : ""
-    sh("cd #{ROOT.shellescape} && flutter build appbundle --release#{define}")
+    UI.important("assets/config/crash_reporting.json is missing: this build will send no crash reports (see the README's Crash reports section).") unless File.exist?(File.join(ROOT, "assets/config/crash_reporting.json"))
+    # Debug symbols are kept out of the app and uploaded to GlitchTip, so its
+    # stack traces stay readable.
+    symbols = File.join(ROOT, "build/symbols")
+    sh("cd #{ROOT.shellescape} && flutter build appbundle --release --split-debug-info=#{symbols.shellescape}#{define}")
     UI.user_error!("Expected AAB at #{AAB}") unless File.exist?(AAB)
+    upload_symbols(symbols)
     UI.success("Built #{AAB} (#{read_version[:semver]}+#{read_version[:code]}, #{production ? 'production: no dev tools' : 'with Gallery/Debug'})")
     AAB
   end

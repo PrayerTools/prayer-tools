@@ -2,14 +2,19 @@ import 'dart:convert';
 
 import '../../models/campaign.dart';
 import '../../models/campaign_detail.dart';
+import '../../models/campaign_form.dart';
+import '../../models/campaign_stats.dart';
+import '../../models/coverage.dart';
+import '../../models/platform_links.dart';
 import '../../models/prayer_content.dart';
 import '../../services/app_log.dart';
 import '../repositories.dart';
 import 'api_client.dart';
 
 /// Campaigns from the server: the directory's sites, each site's campaigns
-/// from `/v1/sites/<slug>`, and each campaign's landing page from the site's
-/// own `/api/view` (decision D7).
+/// from `/v1/sites/<slug>`, and each campaign's landing and about pages from
+/// `/v1/sites/<slug>/pages/<campaign>` in the language asked for (decision
+/// D7).
 class ApiCampaignRepository implements CampaignRepository {
   ApiCampaignRepository(this._client);
 
@@ -48,26 +53,47 @@ class ApiCampaignRepository implements CampaignRepository {
     }
   }
 
-  /// Every campaign of [site] that has a landing page. A site or campaign
-  /// that fails to load is left out, so one broken site (a custom domain
-  /// whose certificate has lapsed, say) doesn't empty the whole list.
-  Future<List<Campaign>> _siteCampaigns(String site, String language) async {
-    try {
-      final body = asJsonObject(
+  Future<Map<String, dynamic>> _site(String site, String language) async =>
+      asJsonObject(
         await _client.get(
           _client.config.api('/v1/sites/$site', {'language': language}),
         ),
         'site',
       );
+
+  @override
+  Future<({String? current, List<String> slugs})> siteCampaigns(
+    String site, {
+    required String language,
+  }) async {
+    final body = await _site(site, language);
+    return (
+      current:
+          (body['current_campaign'] as Map<String, dynamic>?)?['slug']
+              as String?,
+      slugs: [
+        for (final c in body['campaigns'] as List<dynamic>? ?? const [])
+          (c as Map<String, dynamic>)['slug'] as String,
+      ],
+    );
+  }
+
+  /// Every campaign of [site] that has a landing page. A site or campaign
+  /// that fails to load is left out, so one broken site (a custom domain
+  /// whose certificate has lapsed, say) doesn't empty the whole list.
+  Future<List<Campaign>> _siteCampaigns(String site, String language) async {
+    try {
+      final body = await _site(site, language);
       final campaigns = [
         for (final c in body['campaigns'] as List<dynamic>? ?? const [])
           c as Map<String, dynamic>,
       ];
       final loaded = await Future.wait(
         campaigns.map(
-          (c) => _landing(
+          (c) => _page(
             site,
             c['slug'] as String,
+            language,
           ).then((view) => Campaign.fromView(view, api: c)),
         ),
       );
@@ -78,33 +104,86 @@ class ApiCampaignRepository implements CampaignRepository {
     }
   }
 
-  Future<Map<String, dynamic>> _landing(String site, String campaign) async =>
-      asJsonObject(
-        await _client.get(
-          _client.config.site(site, '/api/view', {'path': '/$campaign'}),
-        ),
-        'campaign page',
-      );
+  /// A campaign's landing page, or its [page] (`/about`, `/stats`), as the site's own
+  /// `/api/view` would give it, in [language] when the site offers it.
+  Future<Map<String, dynamic>> _page(
+    String site,
+    String campaign,
+    String language, {
+    String page = '',
+  }) async => asJsonObject(
+    await _client.get(
+      _client.config.api(
+        '/v1/sites/$site/pages/${Uri.encodeComponent(campaign)}'
+        '$page',
+        {'language': language},
+      ),
+    ),
+    'campaign page$page',
+  );
 
   @override
   Future<CampaignDetail> detail(String slug, {required String language}) async {
     final key = parseCampaignKey(slug);
     if (key == null) throw ArgumentError.value(slug, 'slug');
     final (site, campaign) = key;
-    final landing = await _landing(site, campaign);
+    final landing = await _page(site, campaign, language);
     Map<String, dynamic>? about;
     try {
-      about = asJsonObject(
-        await _client.get(
-          _client.config.site(site, '/api/view', {'path': '/$campaign/about'}),
-        ),
-        'about page',
-      );
+      about = await _page(site, campaign, language, page: '/about');
     } on ApiException catch (e) {
       if (e.statusCode != 404) rethrow;
     }
     return CampaignDetail.fromViews(landing, about);
   }
+
+  @override
+  Future<CampaignStats> stats(String slug, {required String language}) async {
+    final (site, campaign) = parseCampaignKey(slug)!;
+    final view = await _page(site, campaign, language, page: '/stats');
+    final stats = CampaignStats.fromJson(
+      (view['page'] as Map<String, dynamic>)['stats'],
+    );
+    if (stats == null) throw const ApiException(404, 'No stats');
+    return stats;
+  }
+
+  @override
+  Future<Coverage> coverage(String slug) async {
+    final (site, campaign) = parseCampaignKey(slug)!;
+    return Coverage.fromJson(
+      asJsonObject(
+        await _client.get(
+          _client.config.api('/v1/sites/$site/coverage', {
+            'campaign': campaign,
+          }),
+          policy: CachePolicy.refresh,
+        ),
+        'coverage',
+      ),
+    );
+  }
+
+  @override
+  Future<List<FormQuestion>> contactQuestions(
+    String site, {
+    required String language,
+  }) async => FormQuestion.listFromJson(
+    asJsonObject(
+      await _client.get(
+        _client.config.api('/v1/sites/$site/contact', {'language': language}),
+      ),
+      'contact form',
+    )['fields'],
+  );
+
+  @override
+  Future<PlatformLinks> platform() async => PlatformLinks.fromJson(
+    asJsonObject(
+      await _client.get(_client.config.api('/v1/platform')),
+      'platform',
+    ),
+  );
 }
 
 /// Prayer content from `/v1/sites/<slug>/content/<day>`.
@@ -182,11 +261,39 @@ class ApiAccountRepository implements AccountRepository {
       _client.send('PATCH', _api('/v1/devices/me'), body: body);
 
   @override
+  Future<void> forgetDevice() => _client.send('DELETE', _api('/v1/devices/me'));
+
+  @override
   Future<Map<String, dynamic>> signIn(Map<String, dynamic> body) async =>
       asJsonObject(
         await _client.send('POST', _api('/v1/devices/me/identity'), body: body),
         'sign-in',
       );
+
+  @override
+  Future<void> requestEmailCode(Map<String, dynamic> body) =>
+      _client.send('POST', _api('/v1/devices/me/email'), body: body);
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailCode(
+    Map<String, dynamic> body,
+  ) async => asJsonObject(
+    await _client.send(
+      'POST',
+      _api('/v1/devices/me/email/confirm'),
+      body: body,
+    ),
+    'sign-in',
+  );
+
+  @override
+  Future<Map<String, dynamic>> notify(
+    String site,
+    Map<String, dynamic> body,
+  ) async => asJsonObject(
+    await _client.send('POST', _api('/v1/sites/$site/notify'), body: body),
+    'notify',
+  );
 
   @override
   Future<Map<String, dynamic>> putSubscription(
@@ -253,8 +360,87 @@ class ApiAccountRepository implements AccountRepository {
       _client.send('POST', _api('/v1/collect'), body: body);
 
   @override
+  Future<Map<String, dynamic>> myHistory() async => asJsonObject(
+    await _client.get(_api('/v1/me/history'), authed: true),
+    'history',
+  );
+
+  @override
   Future<Map<String, dynamic>> mySubscriptions() async => asJsonObject(
     await _client.get(_api('/v1/me/subscriptions'), authed: true),
     'subscriptions',
   );
+
+  @override
+  Future<Map<String, dynamic>> exportMyData() async => asJsonObject(
+    await _client.get(_api('/v1/me/export'), authed: true),
+    'export',
+  );
+
+  @override
+  Future<Map<String, dynamic>> deletionPreview() async => asJsonObject(
+    await _client.get(_api('/v1/me/deletion'), authed: true),
+    'deletion',
+  );
+
+  @override
+  Future<Map<String, dynamic>> deleteAccount() async =>
+      asJsonObject(await _client.send('POST', _api('/v1/me/delete')), 'delete');
+
+  Future<void> _post(String path, Map<String, dynamic> body) =>
+      _client.send('POST', _api(path), body: body);
+
+  @override
+  Future<void> report(String site, Map<String, dynamic> body) =>
+      _post('/v1/sites/$site/report', body);
+
+  @override
+  Future<void> sendContact(String site, Map<String, dynamic> body) =>
+      _post('/v1/sites/$site/contact', body);
+
+  @override
+  Future<void> sendStory(String site, Map<String, dynamic> body) =>
+      _post('/v1/sites/$site/story', body);
+
+  @override
+  Future<void> sendSignupDetails(String site, Map<String, dynamic> body) =>
+      _post('/v1/sites/$site/details', body);
+
+  @override
+  Future<Map<String, dynamic>> myAccount() async => asJsonObject(
+    await _client.get(_api('/v1/me/account'), authed: true),
+    'account',
+  );
+
+  @override
+  Future<Map<String, dynamic>> updateAccount(Map<String, dynamic> body) async =>
+      asJsonObject(
+        await _client.send('PATCH', _api('/v1/me/account'), body: body),
+        'account',
+      );
+
+  @override
+  Future<void> requestEmailChange(Map<String, dynamic> body) =>
+      _post('/v1/me/account/email', body);
+
+  @override
+  Future<Map<String, dynamic>> confirmEmailChange(
+    Map<String, dynamic> body,
+  ) async => asJsonObject(
+    await _client.send(
+      'POST',
+      _api('/v1/me/account/email/confirm'),
+      body: body,
+    ),
+    'account',
+  );
+
+  @override
+  Future<String> webLink() async {
+    final json = asJsonObject(
+      await _client.send('POST', _api('/v1/me/account/web-link')),
+      'web link',
+    );
+    return json['url'] as String;
+  }
 }

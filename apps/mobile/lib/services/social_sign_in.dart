@@ -23,9 +23,9 @@ final Future<_GoogleConfig> _googleConfig = _loadGoogleConfig();
 
 Future<_GoogleConfig> _loadGoogleConfig() async {
   try {
-    final json =
-        jsonDecode(await rootBundle.loadString(_googleConfigAsset))
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      await rootBundle.loadString(_googleConfigAsset),
+    ) as Map<String, dynamic>;
     String read(String key) => (json[key] as String? ?? '').trim();
     return (server: read('serverClientId'), ios: read('iosClientId'));
   } catch (_) {
@@ -70,6 +70,17 @@ Future<ProviderSignIn?> signInWithGoogle() async {
   } on GoogleSignInException catch (e) {
     if (e.code == GoogleSignInExceptionCode.canceled) return null;
     rethrow;
+  }
+}
+
+/// Forgets the Google account chosen last, so the next sign-in asks which
+/// one. Apple keeps no such choice on the phone.
+Future<void> signOutOfProviders() async {
+  if (!_googleReady) return;
+  try {
+    await GoogleSignIn.instance.signOut();
+  } catch (_) {
+    // Nothing to forget.
   }
 }
 

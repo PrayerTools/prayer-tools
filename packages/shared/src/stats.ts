@@ -70,7 +70,8 @@ export interface CampaignForCount extends CampaignDates {
 
 // People signed up to a campaign. Web people count once their email is
 // verified; app people once they joined and created a reminder. Fixed
-// campaigns count everyone who committed (completed included); ongoing ones
+// campaigns count everyone who committed (completed included, and people who
+// have since deleted their data); ongoing ones
 // count people with an active commitment, as of the last day once ended.
 export async function peopleCount(tx: Tx, c: CampaignForCount, now: Date = new Date()): Promise<number> {
   const ended = campaignStatus(c, now) === 'ended'
@@ -81,8 +82,7 @@ export async function peopleCount(tx: Tx, c: CampaignForCount, now: Date = new D
     .innerJoin('pt_subscription as s', 's.id', 'cm.subscription_id')
     .select(eb => eb.fn.count<string>('s.id').distinct().as('n'))
     .where('cm.campaign_id', '=', c.id)
-    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
-    .where('s.anonymized_at', 'is', null)
+    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.app_synced_at', 'is not', null)]))
   if (!fixed) {
     q = q
       .where('s.status', 'in', countedStatuses(ended))
@@ -116,7 +116,7 @@ export async function signupsCount(tx: Tx, campaignId: string): Promise<number> 
     .innerJoin('pt_subscription as s', 's.id', 'cm.subscription_id')
     .select(eb => eb.fn.count<string>('s.id').distinct().as('n'))
     .where('cm.campaign_id', '=', campaignId)
-    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
+    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.app_synced_at', 'is not', null)]))
     .executeTakeFirst()
   return Number(row?.n ?? 0)
 }
@@ -134,7 +134,7 @@ export async function activeRules(tx: Tx, campaignId: string, opts: { ended?: bo
     .select(['cm.subscription_id', 'cm.kind', 'cm.frequency', 'cm.days_of_week', 'cm.day_of_month', 'cm.time', 'cm.timezone', 'cm.duration_min', 'cm.dates', 'cm.starts_on', 'cm.ends_on', 'cm.paused', 'cm.left_at'])
     .where('cm.campaign_id', '=', campaignId)
     .where('s.status', 'in', countedStatuses(!!opts.ended))
-    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.delivery', '=', 'app')]))
+    .where(eb => eb.or([eb('s.verified_at', 'is not', null), eb('s.app_synced_at', 'is not', null)]))
     .execute()
   return rows.map(r => ({
     ...r,
@@ -215,6 +215,20 @@ export async function prayingNow(tx: Tx, windowSeconds = 300): Promise<number> {
   const row = await tx
     .selectFrom('pt_prayer_session')
     .select(sql<string>`count(DISTINCT coalesce(visitor, user_id::text, id::text))`.as('n'))
+    .where('last_ping_at', '>', new Date(Date.now() - windowSeconds * 1000))
+    .where('started_at', '>', new Date(Date.now() - 6 * 3600 * 1000))
+    .where('completed', '=', false)
+    .executeTakeFirst()
+  return Number(row?.n ?? 0)
+}
+
+// prayingNow for one campaign: the people praying in campaign `campaignId`,
+// for the admin stats page with that campaign chosen.
+export async function prayingNowInCampaign(tx: Tx, campaignId: string, windowSeconds = 300): Promise<number> {
+  const row = await tx
+    .selectFrom('pt_prayer_session')
+    .select(sql<string>`count(DISTINCT coalesce(visitor, user_id::text, id::text))`.as('n'))
+    .where('campaign_id', '=', campaignId)
     .where('last_ping_at', '>', new Date(Date.now() - windowSeconds * 1000))
     .where('started_at', '>', new Date(Date.now() - 6 * 3600 * 1000))
     .where('completed', '=', false)

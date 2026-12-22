@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../config/app_links.dart';
-
+import '../../models/campaign.dart';
+import '../../services/campaign_names.dart';
+import '../../state/app_state.dart';
 import '../../strings/app_strings.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_spacing.dart';
@@ -15,16 +16,23 @@ import 'app_icon.dart';
 import 'closable_dialog.dart';
 import 'hyphenated_text.dart';
 
-/// Shares campaign [slug], called [name]: the modal below, with the link
-/// that installs the app or opens the campaign in it (the same one the
-/// campaign websites use) and the share sheet's message.
+/// Shares campaign [slug], called [name]: the modal below, with the
+/// campaign's page on its site's Prayer.Tools address, and the share sheet's
+/// message. The page opens in the app on phones that have it. A site with its
+/// own domain is shared by this address too: its domain can't open the app,
+/// and this address leads browsers there.
 Future<void> shareCampaign(
   BuildContext context, {
   required String slug,
   required String name,
 }) {
-  final url = AppLinks.campaign(slug).toString();
-  final text = '${AppStrings.of(context).shareMessage(name)} $url';
+  final (site, campaign) = parseCampaignKey(slug)!;
+  final url = app.config.site(site, '/$campaign').toString();
+  // The campaign's own message, in the words its website shares it with.
+  final message =
+      knownCampaign(slug)?.shareMessage ??
+      AppStrings.of(context).shareMessage(name);
+  final text = '$message $url';
   return showShareCampaignModal(
     context,
     url: url,
