@@ -12,11 +12,3 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
-
-# Release secrets
-fastlane/.env
-**/play-service-account*.json
-fastlane/report.xml
-fastlane/README.md
-vendor/
-.bundle/

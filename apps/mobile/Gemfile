@@ -1,0 +1,7 @@
+source "https://rubygems.org"
+
+gem "fastlane"
+# `bundle exec fastlane` passes bundler's settings on to `flutter build ios`,
+# which runs `pod`: CocoaPods has to be in this bundle or it reports itself
+# as broken.
+gem "cocoapods", "~> 1.17"

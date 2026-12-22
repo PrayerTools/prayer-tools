@@ -54,3 +54,13 @@ app.*.map.json
 # OneSignal app ids (see README, Push notifications)
 /assets/config/push.json
 /ios/Flutter/Google.xcconfig
+
+# Release (fastlane; see README, Releasing)
+/fastlane/.env
+/.sentryclirc
+/fastlane/report.xml
+/fastlane/README.md
+/vendor/
+/.bundle/
+**/play-service-account*.json
+**/AuthKey_*.p8

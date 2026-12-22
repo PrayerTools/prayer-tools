@@ -137,7 +137,7 @@ when it is configured for the build:
     client id reversed, the URL scheme Google returns through. Rebuild after
     changing it (a hot restart doesn't pick it up).
 
-  Without them the build has no Google button; the Android release lane warns.
+  Without them the build has no Google button; the release lanes warn.
   The server must accept tokens for `serverClientId`. Production does, as its
   own web client. A local server whose `NUXT_SOCIAL_AUTH_GOOGLE_CLIENT_ID` is
   another Google project's (or unset) needs it in `PT_APP_GOOGLE_CLIENT_IDS`
@@ -157,11 +157,11 @@ credential and prayer text stay out of reports.
 
 The DSN is in a git-ignored file, picked up by every release build:
 `assets/config/crash_reporting.json` (copy `crash_reporting.example.json`).
-Without it the build sends no reports; the Android release lane warns.
+Without it the build sends no reports; the release lanes warn.
 
 Release builds keep Dart's debug symbols in `build/symbols` rather than in
-the app. The Android lane uploads them when `glitchtip-cli` is installed and
-`GLITCHTIP_ORG` and `GLITCHTIP_PROJECT` are set in `android/fastlane/.env`,
+the app. The release lanes upload them (and iOS dSYMs) when `glitchtip-cli` is installed and
+`GLITCHTIP_ORG` and `GLITCHTIP_PROJECT` are set in `fastlane/.env`,
 so stack traces stay readable.
 
 ## Push notifications
@@ -232,38 +232,87 @@ platform channel: `ios/Runner/CalendarChannel.swift` (EventKitUI, no
 permission from iOS 17; before it the system asks, with
 `NSCalendarsUsageDescription`) and `MainActivity.kt` (an insert intent).
 
-## Releasing to Google Play
+## Releasing
 
-`release.sh` wraps fastlane (in `android/`); it finds Ruby and installs the
-gems itself:
+`release.sh` wraps fastlane (`fastlane/Fastfile`, one setup for both
+stores); it finds Ruby and installs the gems itself. The platform is `both`
+(default), `ios` or `android`; iOS needs macOS and Xcode.
 
 ```bash
-./release.sh release                # next build number + upload to internal testing
-./release.sh deploy [track]         # upload the current version (default: internal)
-./release.sh build [track]          # signed AAB only, no upload
-./release.sh bump [build|patch|minor|major]
+./release.sh beta    [both|ios|android] [track]   # testing build: TestFlight / Play internal
+./release.sh release [both|ios|android] [bump]    # production build: App Store review / Play production
+./release.sh build   [both|ios|android] [beta|release]   # signed build only, no upload
+./release.sh verify  [both|ios|android]           # check the store keys and the next build number
 ```
 
-Tracks: `internal`, `alpha` (closed), `beta` (open), `production`. Play
-needs a new build number for every upload, so use `release` (or `bump`
-first).
+- **Build numbers** come from the stores: the highest uploaded to TestFlight,
+  or on any Play track, plus one. `pubspec.yaml` holds only the version.
+- **Versions**: `release` tags the commit `app-ios-<version>` or
+  `app-android-<version>` once it's uploaded. The next `beta` or `release` on
+  that platform then moves `pubspec.yaml` to the next version and commits it
+  (a store takes no new builds of a released version). The bump is `patch`
+  unless `release` is given `minor` or `major`. Push with
+  `git push --follow-tags`. To set a version by hand, edit `pubspec.yaml`; it
+  is never lowered.
+- **beta** builds keep the Gallery and Debug screens. On iOS it waits for
+  TestFlight to process the build and sets What to Test from
+  `docs/testflight.md`. On Android it goes to `internal`, or `alpha`
+  (closed) or `beta` (open) as the track.
+- **release** builds with `--dart-define=APP_ENV=production`, which removes
+  those screens (`lib/build_env.dart`). On iOS it uploads to TestFlight,
+  waits for processing and submits for App Store review; once Apple approves,
+  release it in App Store Connect. On Android it goes to the production track.
+  Both use `fastlane/whats_new.txt` as the release notes (at most 500
+  characters, for Play): update it for each release.
+- After each build the Dart symbols (and iOS dSYMs) go to GlitchTip when
+  `glitchtip-cli` is installed and `GLITCHTIP_ORG` / `GLITCHTIP_PROJECT` are set.
 
-One-time setup, all gitignored:
+Single lanes run from this folder:
+`bundle exec fastlane ios release submit:false` (upload, don't submit),
+`bundle exec fastlane android beta track:alpha draft:true`.
 
-- `android/key.properties`, from `android/key.properties.example`, pointing
-  at the upload keystore. Without it release builds fall back to the debug key
-  and fastlane refuses to build.
-- `android/fastlane/.env` with `PLAY_SERVICE_ACCOUNT_JSON=/path/to/key.json`,
-  a service account with release access to `tools.prayer.app` in Play Console.
-- The first AAB for a new Play app has to be uploaded by hand in Play
-  Console (`./release.sh build`, then upload
-  `build/app/outputs/bundle/release/app-release.aab`). If an API upload fails
-  with "Only releases with status draft may be created on draft app", use
-  `cd android && bundle exec fastlane deploy draft:true` and roll the release out in Play Console.
+### One-time setup
 
-Internal, alpha and beta builds keep the Gallery and Debug screens; only
-`track:production` builds with `--dart-define=APP_ENV=production`, which
-removes them (`lib/build_env.dart`).
+All in gitignored files: copy `fastlane/.env.example` to `fastlane/.env`.
+
+**iOS**
+
+1. Create an App Store Connect API key: App Store Connect → Users and Access
+   → Integrations → App Store Connect API → Team Keys → **+**, with **Admin**
+   access (automatic signing needs it to create the distribution
+   certificate). The push-notification (APNs) `.p8` is a different key and
+   won't work. Download the `.p8` (only possible once) and keep it outside the
+   repo.
+2. In `fastlane/.env` set `ASC_KEY_ID`, `ASC_ISSUER_ID` (above the keys list),
+   `ASC_KEY_PATH` (the `.p8`'s absolute path) and `APPLE_TEAM_ID=BU8VZ68HN6`.
+   Set `APP_STORE_LOCALE` if the listing's main language isn't `en-US`.
+3. `./release.sh verify ios`.
+
+Signing is automatic: xcodebuild creates the distribution certificate and
+profile in the team with the API key; there is no certificates repo.
+
+Submitting for review needs the App Store listing complete, so do the
+first version's by hand in App Store Connect: description, screenshots,
+privacy details, age rating, review contact and a sign-in for Apple's
+reviewers. After that, `release ios` submits each update by itself. The
+encryption question is answered in `Info.plist`
+(`ITSAppUsesNonExemptEncryption`).
+
+**Android**
+
+1. `android/key.properties`, from `android/key.properties.example`, pointing
+   at the upload keystore. Without it release builds fall back to the debug
+   key and fastlane refuses to build.
+2. `PLAY_SERVICE_ACCOUNT_JSON` in `fastlane/.env`: a service account JSON key
+   with release access to `tools.prayer.app` in Play Console.
+3. `./release.sh verify android`.
+
+The first AAB for a new Play app has to be uploaded by hand in Play Console
+(`./release.sh build android`, then upload
+`build/app/outputs/bundle/release/app-release.aab`). If an API upload fails
+with "Only releases with status draft may be created on draft app", run
+`bundle exec fastlane android beta draft:true` and roll the release out in
+Play Console.
 
 ## Splash screen
 
