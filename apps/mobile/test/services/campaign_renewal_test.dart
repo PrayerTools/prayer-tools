@@ -3,7 +3,7 @@ import 'package:mobile_prayer_tools/models/campaign.dart';
 import 'package:mobile_prayer_tools/models/prayer_time.dart';
 import 'package:mobile_prayer_tools/services/campaign_renewal.dart';
 import 'package:mobile_prayer_tools/state/subscribed_campaigns.dart';
-import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/data/latest_all.dart' as tz_data;
 
 SubscribedCampaign _group(String slug, {bool personalStart = false}) =>
     SubscribedCampaign(
