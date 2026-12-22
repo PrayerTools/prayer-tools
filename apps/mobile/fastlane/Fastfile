@@ -230,8 +230,8 @@ platform :ios do
       export_method: "app-store",
       export_team_id: apple_team_id,
       export_options: { signingStyle: "automatic", teamID: apple_team_id },
+      # gym passes xcargs to both the archive and the export.
       xcargs: xcode_auth_args,
-      export_xcargs: xcode_auth_args,
       archive_path: IOS_ARCHIVE,
       output_directory: IOS_IPA_DIR,
       output_name: "Runner",
