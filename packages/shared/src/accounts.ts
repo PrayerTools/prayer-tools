@@ -312,6 +312,28 @@ export async function accountUse(db: Db, userId: string, opts: { except?: Accoun
   return (Object.keys(USES) as Use[]).find(k => row[k] && !opts.except?.includes(k)) ?? null
 }
 
+// How long a phone removed by its account's deletion is told so.
+export const REMOVED_DEVICE_DAYS = 365
+
+// Removes every phone of the account, because its owner deleted their data:
+// each credential is kept, hashed, so the phone hears its account was
+// deleted and clears itself, rather than registering again and sending its
+// prayer times, name and email back.
+export async function removeDevicesForDeletion(db: Db, userId: string): Promise<void> {
+  await sql`
+    INSERT INTO pt_removed_device (credential_hash)
+    SELECT credential_hash FROM pt_user_device WHERE user_id = ${userId}
+    ON CONFLICT (credential_hash) DO NOTHING
+  `.execute(db)
+  await db.deleteFrom('pt_user_device').where('user_id', '=', userId).execute()
+}
+
+// Whether a credential the server doesn't know belonged to a phone removed
+// by its account's deletion.
+export async function removedByDeletion(db: Db, credentialHash: string): Promise<boolean> {
+  return !!(await db.selectFrom('pt_removed_device').select('credential_hash').where('credential_hash', '=', credentialHash).executeTakeFirst())
+}
+
 // Deletes the account its owner asked to delete, with its sign-ins, codes and
 // Google / Apple links, unless it is still in use.
 export async function deleteAccountOnRequest(db: Db, userId: string): Promise<{ deleted: true } | { deleted: false, reason: AccountKeptReason }> {

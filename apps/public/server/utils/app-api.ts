@@ -8,7 +8,7 @@ import type { CampaignRow, CommitmentRow, SubscriptionRow } from '@prayertools/s
 import { campaignStatus, defaultDuration, durationOptions, durationRule, goalTarget, isSideCampaign, slotMinutes } from '@prayertools/shared/setup'
 import { toIsoDate } from '@prayertools/shared/dates'
 import { nameAppSubscription } from '@prayertools/shared/app-sign-in'
-import { accountById, isOperator, type Account } from '@prayertools/shared/accounts'
+import { accountById, isOperator, removedByDeletion, type Account } from '@prayertools/shared/accounts'
 import { campaignEntries } from '@prayertools/shared/content'
 import { subdomainUrl } from '@prayertools/shared/site'
 import { useDb } from './db'
@@ -23,7 +23,11 @@ export async function requireDevice(event: H3Event): Promise<Device> {
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
   if (!token || token.length > 200) throw createError({ statusCode: 401, statusMessage: 'Missing credential' })
   const row = await useDb().selectFrom('pt_user_device').select(['id', 'user_id', 'last_seen_at']).where('credential_hash', '=', hashToken(token)).executeTakeFirst()
-  if (!row) throw createError({ statusCode: 401, statusMessage: 'Unknown credential' })
+  if (!row) {
+    // A phone whose account was deleted clears itself; any other registers again.
+    const deleted = await removedByDeletion(useDb(), hashToken(token))
+    throw createError({ statusCode: 401, statusMessage: deleted ? 'Account deleted' : 'Unknown credential' })
+  }
   if (Date.now() - new Date(row.last_seen_at).getTime() > 3_600_000) {
     await useDb().updateTable('pt_user_device').set({ last_seen_at: new Date() }).where('id', '=', row.id).execute()
   }

@@ -64,6 +64,12 @@ export interface TiptapNode {
 
 // ── Global tables ──────────────────────────────────────────────────────────
 
+// A phone removed because its account was deleted (pt_T049).
+export interface PtRemovedDeviceTable {
+  credential_hash: string
+  removed_at: Timestamp
+}
+
 export interface PtUserDeviceTable {
   id: Generated<string>
   user_id: string
@@ -875,6 +881,7 @@ export interface PtCoverageCacheTable {
 
 export interface PtTables {
   pt_user_device: PtUserDeviceTable
+  pt_removed_device: PtRemovedDeviceTable
   pt_auth_code: PtAuthCodeTable
   pt_account_session: PtAccountSessionTable
   pt_job: PtJobTable

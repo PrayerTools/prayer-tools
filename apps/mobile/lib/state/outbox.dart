@@ -33,6 +33,17 @@ final class CredentialRejected extends OutboxOutcome {
   const CredentialRejected();
 }
 
+/// The server's answer, with a `401`, when the person deleted their account
+/// (on the web or on another phone): this phone clears itself instead of
+/// registering again.
+const accountDeletedMessage = 'Account deleted';
+
+/// The person deleted their account: the phone clears itself and goes back
+/// to onboarding, sending nothing again.
+final class AccountDeleted extends OutboxOutcome {
+  const AccountDeleted();
+}
+
 /// The site is draft, suspended or deleted: nothing for it can land.
 final class SiteGone extends OutboxOutcome {
   const SiteGone();
@@ -51,7 +62,11 @@ OutboxOutcome outcomeOf(ApiException error, OutboxKind kind) {
   if (error.isNetwork || error.isServer || status == 408 || status == 429) {
     return const RetryLater();
   }
-  if (status == 401) return const CredentialRejected();
+  if (status == 401) {
+    return error.message == accountDeletedMessage
+        ? const AccountDeleted()
+        : const CredentialRejected();
+  }
   if (status == 404 && error.message == 'Site not found') {
     return const SiteGone();
   }
@@ -119,6 +134,10 @@ class Outbox {
   /// Called after a `401`, with the old credential already forgotten. It
   /// re-queues everything the server needs to know (A7).
   Future<void> Function()? onCredentialRejected;
+
+  /// Called when the server says the person deleted their account; it
+  /// clears the phone.
+  Future<void> Function()? onAccountDeleted;
 
   /// The last change the server refused, for a brief notice.
   final ValueNotifier<OutboxNotice?> notice = ValueNotifier(null);
@@ -304,6 +323,9 @@ class Outbox {
         await _identity.forget();
         await onCredentialRejected?.call();
         return _Next.restartPass;
+      case AccountDeleted():
+        await onAccountDeleted?.call();
+        return _Next.stopQueue;
       case SiteGone():
         await onSiteGone?.call(queue);
         await (_db.delete(

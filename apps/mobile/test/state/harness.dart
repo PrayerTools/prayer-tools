@@ -184,8 +184,10 @@ class FakeAccount implements AccountRepository {
       _run('myHistory', '', null, () => history) as Map<String, dynamic>;
 
   @override
-  Future<Map<String, dynamic>> mySubscriptions() async =>
-      _run('mySubscriptions', '', null, () => me) as Map<String, dynamic>;
+  Future<Map<String, dynamic>> mySubscriptions({
+    Map<String, String> held = const {},
+  }) async =>
+      _run('mySubscriptions', '', held, () => me) as Map<String, dynamic>;
 
   @override
   Future<Map<String, dynamic>> exportMyData() async =>

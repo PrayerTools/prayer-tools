@@ -246,6 +246,25 @@ class SubscribedCampaignsArea implements OutboxHandler {
     await _reload();
   }
 
+  /// Forgets [site] on the phone only, sending nothing: the person deleted
+  /// their data there (on the web), so the server has nothing left to hear.
+  /// Callers forget its campaigns' prayer times first.
+  Future<void> forgetSite(String site) async {
+    final active = await _prefs.getString(_activeKey);
+    await _db.transaction(() async {
+      await (_db.delete(
+        _db.followedCampaigns,
+      )..where((c) => c.siteSlug.equals(site))).go();
+      await (_db.delete(
+        _db.siteSubscriptions,
+      )..where((s) => s.siteSlug.equals(site))).go();
+    });
+    if (active != null && state.value.bySlug(active)?.siteSlug == site) {
+      await _prefs.remove(_activeKey);
+    }
+    await _reload();
+  }
+
   /// [site]'s campaigns the person had unsubscribed from run again.
   Future<void> _reopen(String site) =>
       (_db.update(_db.followedCampaigns)..where(

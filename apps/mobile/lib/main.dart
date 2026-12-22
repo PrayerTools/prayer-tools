@@ -11,6 +11,7 @@ import 'services/prayer_time_sort.dart';
 import 'services/push_registration.dart';
 import 'services/campaigns_service.dart';
 import 'services/crash_reporting.dart';
+import 'services/device_reset.dart';
 import 'services/locale_controller.dart';
 import 'services/pray_override_controller.dart';
 import 'services/referral_controller.dart';
@@ -33,6 +34,9 @@ Future<void> _start() async {
     onboarded: () => wizardCompletedController.value,
     deviceLanguage: PlatformDispatcher.instance.locale.languageCode,
   );
+  // The person deleted their account on the web or on another phone: this
+  // one becomes a fresh install too, rather than sending everything back.
+  app.sync.onAccountDeleted = resetDevice;
   await initRemindersNotifications();
   await Future.wait([
     loadLocale(app.language.code.value),

@@ -8,6 +8,9 @@ import { liveStatTotals } from '@prayertools/shared/prayer-stats'
 import { dailyGoalPercents, minutesCommitted, peopleCount } from '@prayertools/shared/stats'
 import { detachSubscription } from '@prayertools/shared/subscriptions'
 import { appInactivity } from '../src/daily/subscriptions'
+import { purgeRemovedDevices } from '../src/daily/retention'
+import { createAnonymousAccount, removeDevicesForDeletion, removedByDeletion, REMOVED_DEVICE_DAYS } from '@prayertools/shared/accounts'
+import { hashToken, randomToken } from '@prayertools/shared/tokens'
 import { DAY } from '../src/util'
 import { addCommitment, cleanup, closeEnv, createCampaign, createSite, createSubscriber, testCtx, testEnv, type TestEnv } from './helpers'
 
@@ -115,5 +118,22 @@ describe('deleting my data', () => {
     const after = await rows(orgId, s)
     expect(after.sub).toBeUndefined()
     expect(after.contact).toHaveLength(0)
+  })
+})
+
+describe('deleting the account removes its phones', () => {
+  it('tells each removed phone its account was deleted, for a year', async () => {
+    const userId = await createAnonymousAccount(env.admin)
+    env.users.push(userId)
+    const credential = hashToken(randomToken(32))
+    await env.admin.insertInto('pt_user_device').values({ user_id: userId, credential_hash: credential }).execute()
+    expect(await removedByDeletion(env.app, credential)).toBe(false)
+    await removeDevicesForDeletion(env.app, userId)
+    expect(await env.admin.selectFrom('pt_user_device').select('id').where('user_id', '=', userId).execute()).toHaveLength(0)
+    expect(await removedByDeletion(env.app, credential)).toBe(true)
+    const ctx = testCtx(env)
+    ctx.setNow(new Date(Date.now() + (REMOVED_DEVICE_DAYS + 1) * DAY))
+    expect(await purgeRemovedDevices(ctx)).toBeGreaterThanOrEqual(1)
+    expect(await removedByDeletion(env.app, credential)).toBe(false)
   })
 })

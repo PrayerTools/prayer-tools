@@ -5,7 +5,7 @@ import { sql } from 'kysely'
 import { forEachOrg } from '@prayertools/shared/db/scope'
 import { sumFinishedDays } from '@prayertools/shared/prayer-stats'
 import { anonymizeSubscription } from '@prayertools/shared/subscriptions'
-import { accountInUse, deleteAccountIfUnused } from '@prayertools/shared/accounts'
+import { accountInUse, deleteAccountIfUnused, REMOVED_DEVICE_DAYS } from '@prayertools/shared/accounts'
 import { NOTIFY_CONFIRM_DAYS } from '@prayertools/shared/notify-requests'
 import type { WorkerContext } from '../context'
 import type { Logger } from '../log'
@@ -200,6 +200,13 @@ export async function purgeAuthCodes(ctx: WorkerContext): Promise<{ codes: numbe
   return { codes: Number(codes.numDeletedRows ?? 0), sessions: Number(sessions.numDeletedRows ?? 0) }
 }
 
+// Phones removed by their account's deletion, told so for a year.
+export async function purgeRemovedDevices(ctx: WorkerContext): Promise<number> {
+  const cutoff = new Date(ctx.now().getTime() - REMOVED_DEVICE_DAYS * DAY)
+  const res = await ctx.admin.deleteFrom('pt_removed_device').where('removed_at', '<', cutoff).executeTakeFirst()
+  return Number(res.numDeletedRows ?? 0)
+}
+
 // Prayer times the signup form asked for that nobody confirmed in time.
 export async function purgeSignupRequests(ctx: WorkerContext): Promise<number> {
   const res = await ctx.admin.deleteFrom('pt_signup_request').where('expires_at', '<', ctx.now()).executeTakeFirst()
@@ -223,6 +230,7 @@ export async function runRetention(ctx: WorkerContext, log: Logger): Promise<Rec
   const emails = await purgeEmailLog(ctx)
   const codes = await purgeAuthCodes(ctx)
   const requests = await purgeSignupRequests(ctx)
+  const removedDevices = await purgeRemovedDevices(ctx)
   const notifyRequests = await purgeNotifyRequests(ctx)
   return {
     anonymized_unsubscribed: unsubscribed,
@@ -237,6 +245,7 @@ export async function runRetention(ctx: WorkerContext, log: Logger): Promise<Rec
     auth_codes_deleted: codes.codes,
     sessions_deleted: codes.sessions,
     signup_requests_deleted: requests,
+    removed_devices_deleted: removedDevices,
     notify_requests_deleted: notifyRequests
   }
 }

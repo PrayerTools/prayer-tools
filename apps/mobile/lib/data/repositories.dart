@@ -140,8 +140,12 @@ abstract interface class AccountRepository {
   /// `POST /v1/collect`.
   Future<void> collect(Map<String, dynamic> body);
 
-  /// `GET /v1/me/subscriptions`.
-  Future<Map<String, dynamic>> mySubscriptions();
+  /// `GET /v1/me/subscriptions`. [held] names the subscription the phone
+  /// holds on each site, by its server id, so the server can say which were
+  /// deleted there (`deleted_sites`).
+  Future<Map<String, dynamic>> mySubscriptions({
+    Map<String, String> held = const {},
+  });
 
   /// `GET /v1/me/history`: the person's finished prayer sessions across
   /// sites, newest first.
