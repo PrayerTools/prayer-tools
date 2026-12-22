@@ -193,6 +193,6 @@ The champion or the mobilizer:
 
 - Support champions on any site; make another member an owner when one leaves.
 - Publish platform libraries, including holiday content (Ramadan, Chinese New Year and others) and crisis content, and review share requests.
-- Approve or unlist directory sites. The Directory page asks about a site once its current main campaign has published prayer content and is either upcoming, or active with someone signed up; the rest wait in a collapsed list. Handle "Report this campaign".
+- Approve or unlist directory sites. The Directory page asks about a site once its current main campaign has published prayer content and is either upcoming, or active with someone signed up; the rest wait in a collapsed list. "Hide until updated" keeps a site unlisted and off the review until its team edits it ([how](decisions/2026-12-22-hide-until-updated-is-a-timestamp.md)); "Unlist" lasts until the team asks again. Handle "Report this campaign".
 - Read stories and retry failed jobs.
 - Answer help requests: conversations a site team sent to Prayer.Tools from its inbox. Operators are emailed when one comes in, read only those conversations (through support access), and reply to the team; they never read every site's inbox.

@@ -6,7 +6,7 @@ import { createAnonymousAccount } from '@prayertools/shared/accounts'
 import { jsonb } from '@prayertools/shared/db/json'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import { coveragePercent } from '@prayertools/shared/coverage'
-import { directoryReview, refreshDirectoryEntry } from '@prayertools/shared/directory'
+import { directoryReview, hideDirectoryEntry, refreshDirectoryEntry } from '@prayertools/shared/directory'
 import { goalProgress } from '@prayertools/shared/stats'
 import { ANONYMIZED_NAME } from '@prayertools/shared/subscriptions'
 import type { HostnameStatus } from '@prayertools/shared/cloudflare'
@@ -408,6 +408,46 @@ describe('directory review', () => {
     ['it is already listed', { listing: 'listed' as const }]
   ])('is not ready when %s', async (_, opts) => {
     expect((await review(await requestedSite(opts))).ready).toBe(false)
+  })
+
+  describe('hidden until updated', () => {
+    const hour = 60 * 60 * 1000
+    // Hidden an hour from now, after everything the setup wrote.
+    async function hiddenSite() {
+      const orgId = await requestedSite()
+      const at = new Date(Date.now() + hour)
+      await withOrg(env.app, orgId, tx => hideDirectoryEntry(tx, orgId, null, at))
+      return { orgId, later: new Date(at.getTime() + hour) }
+    }
+
+    it('leaves the review, unlisted, and stays out while only sign-ups, an ended campaign and platform libraries change', async () => {
+      const { orgId, later } = await hiddenSite()
+      const old = await createCampaign(env, orgId, { startDate: '2026-01-01', endDate: '2026-01-20' })
+      const lib = await env.admin.insertInto('pt_library').values({ title: 'Platform', cadence: 'daily', source_language: 'en', license: 'own', published_at: later, created_at: new Date(), updated_at: later }).returning('id').executeTakeFirstOrThrow()
+      await withOrg(env.admin, orgId, async (tx) => {
+        await tx.updateTable('pt_campaign').set({ ended_at: later, updated_at: later }).where('id', '=', old).execute()
+        await tx.updateTable('pt_subscription').set({ updated_at: later }).execute()
+        await tx.insertInto('pt_site_library').values({ title: 'Followed', cadence: 'daily', library_id: lib.id }).execute()
+      })
+      const entry = await review(orgId)
+      await withOrg(env.admin, orgId, tx => tx.deleteFrom('pt_site_library').where('library_id', '=', lib.id).execute())
+      await env.admin.deleteFrom('pt_library').where('id', '=', lib.id).execute()
+      expect(entry).toMatchObject({ status: 'requested', hidden: true, edited_since_hidden: false, ready: false })
+    })
+
+    it.each(['pt_site', 'pt_campaign', 'pt_site_entry'] as const)('comes back when the team edits %s', async (table) => {
+      const { orgId, later } = await hiddenSite()
+      await env.admin.updateTable(table).set({ updated_at: later }).where('org_id', '=', orgId).execute()
+      const entry = await review(orgId)
+      expect(entry).toMatchObject({ hidden: false, edited_since_hidden: true, ready: true })
+      expect(entry.last_edited_at).toEqual(later)
+    })
+
+    it('comes back when the team asks again', async () => {
+      const { orgId, later } = await hiddenSite()
+      await env.admin.updateTable('pt_directory_entry').set({ requested_at: later }).where('org_id', '=', orgId).execute()
+      expect(await review(orgId)).toMatchObject({ hidden: false, edited_since_hidden: false, ready: true })
+    })
   })
 
   it('keeps a site with no published campaign, without one', async () => {

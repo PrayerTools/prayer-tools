@@ -69,6 +69,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-22: Admin → Directory rows link to the site and its dashboard in a new tab, and have a third choice, "Hide until updated": unlisted and off the review list until the site's team edits it, then back with an "Updated since you hid it" badge. All three choices stay visible as buttons, since the page is for working through a queue.
 - 2026-12-22: Admin → Directory asks only about sites waiting for review whose campaign has published prayer content and is either upcoming, or active with someone signed up; every other listing is in a collapsed "Other listings" below.
 - 2026-12-21: Images in the prayer content editor resize by their corners, and a selected image moves into new columns instead of being replaced by them.
 - 2026-12-17: The Team page explains each role (name and what it can do) in a card under the members, with the owner rule beneath.

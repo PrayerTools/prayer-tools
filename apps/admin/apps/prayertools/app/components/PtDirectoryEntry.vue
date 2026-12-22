@@ -1,9 +1,7 @@
 <script setup lang="ts">
-// A site's directory entry with its current campaign, for operators to approve or unlist.
-import type { DirectoryReviewEntry } from '@prayertools/shared/directory'
-
-const props = defineProps<{ entry: Omit<DirectoryReviewEntry, 'requested_at'> & { requested_at: string | null }, showListing?: boolean }>()
-const emit = defineEmits<{ set: [status: 'listed' | 'unlisted'] }>()
+// A site's directory entry with its current campaign, for operators to approve, hide or unlist.
+const props = defineProps<{ entry: PtDirectoryRow, showListing?: boolean }>()
+const emit = defineEmits<{ set: [status: PtDirectoryAction] }>()
 const { data: meta } = usePtMeta()
 
 const facts = computed(() => {
@@ -37,7 +35,28 @@ const facts = computed(() => {
             variant="subtle"
             size="sm"
           />
-          <span class="text-xs text-(--ui-text-muted)">{{ entry.slug }}.{{ meta?.siteBaseHost }}</span>
+          <ULink
+            v-if="meta"
+            :to="`${meta.siteScheme}://${entry.slug}.${meta.siteBaseHost}`"
+            target="_blank"
+            class="text-xs text-(--ui-text-muted) underline hover:text-(--ui-text)"
+          >
+            {{ entry.slug }}.{{ meta.siteBaseHost }}
+          </ULink>
+          <ULink
+            :to="`/@${entry.slug}/site`"
+            target="_blank"
+            class="text-xs text-(--ui-text-muted) underline hover:text-(--ui-text)"
+          >
+            Site admin
+          </ULink>
+          <UBadge
+            v-if="entry.edited_since_hidden"
+            label="Updated since you hid it"
+            color="info"
+            variant="subtle"
+            size="sm"
+          />
         </div>
         <p
           v-if="entry.campaign && entry.campaign.name !== entry.name"
@@ -52,14 +71,14 @@ const facts = computed(() => {
           {{ entry.description }}
         </p>
         <p class="text-xs text-(--ui-text-muted)">
-          Requested {{ ptFormatDate(entry.requested_at) }}
+          Requested {{ ptFormatDate(entry.requested_at) }} · Last edited {{ ptFormatDate(entry.last_edited_at) }}
         </p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <UBadge
           v-if="showListing"
-          :label="PT_LABELS.directoryStatus[entry.status]"
-          :color="ptStatusColor(entry.status)"
+          :label="entry.hidden ? 'Hidden until updated' : PT_LABELS.directoryStatus[entry.status]"
+          :color="entry.hidden ? 'neutral' : ptStatusColor(entry.status)"
           variant="subtle"
         />
         <UButton
@@ -67,6 +86,14 @@ const facts = computed(() => {
           size="sm"
           label="Approve"
           @click="emit('set', 'listed')"
+        />
+        <UButton
+          v-if="!entry.hidden"
+          size="sm"
+          color="neutral"
+          variant="soft"
+          label="Hide until updated"
+          @click="emit('set', 'hidden')"
         />
         <UButton
           v-if="entry.status !== 'unlisted'"

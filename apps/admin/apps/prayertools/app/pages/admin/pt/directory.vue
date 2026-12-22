@@ -1,21 +1,18 @@
 <script setup lang="ts">
-// Operators approve directory listings and can unlist sites.
-import type { DirectoryReviewEntry } from '@prayertools/shared/directory'
-
+// Operators approve directory listings, hide sites until they are updated, and can unlist them.
 definePageMeta({ layout: 'admin', middleware: ['auth', 'admin'] })
 
-type Entry = Omit<DirectoryReviewEntry, 'requested_at'> & { requested_at: string | null }
-const { data, refresh } = useFetch<{ entries: Entry[] }>('/api/pt/admin/directory', { key: 'pt-admin-directory' })
+const { data, refresh } = useFetch<{ entries: PtDirectoryRow[] }>('/api/pt/admin/directory', { key: 'pt-admin-directory' })
 const toast = usePtToast()
 
 const STATUS_ORDER = ['active', 'upcoming', 'ended']
-const rank = (e: Entry) => e.campaign ? STATUS_ORDER.indexOf(e.campaign.status) : STATUS_ORDER.length
+const rank = (e: PtDirectoryRow) => e.campaign ? STATUS_ORDER.indexOf(e.campaign.status) : STATUS_ORDER.length
 const sorted = computed(() => [...data.value?.entries ?? []].sort((a, b) => rank(a) - rank(b)))
 const waiting = computed(() => sorted.value.filter(e => e.ready))
 const others = computed(() => sorted.value.filter(e => !e.ready))
 const othersOpen = ref(false)
 
-async function set(e: Entry, status: 'listed' | 'unlisted') {
+async function set(e: PtDirectoryRow, status: PtDirectoryAction) {
   try {
     await $fetch(`/api/pt/admin/directory/${e.org_id}`, { method: 'POST', body: { status } })
     await refresh()
@@ -41,7 +38,10 @@ async function set(e: Entry, status: 'listed' | 'unlisted') {
             <h2 class="font-semibold">
               Campaigns to review
             </h2>
-            <InfoTip text="Sites waiting for approval whose campaign has published prayer content and is either upcoming, or active with at least one person signed up. All the rest are under Other listings." />
+            <InfoTip>
+              <p>Sites waiting for approval whose campaign has published prayer content and is either upcoming, or active with at least one person signed up. All the rest are under Other listings.</p>
+              <p>“Hide until updated” keeps a site unlisted and off this list until its team changes the site, a campaign or its prayer content. “Unlist” keeps it off until the team asks to be listed again.</p>
+            </InfoTip>
             <UBadge
               :label="String(waiting.length)"
               color="neutral"

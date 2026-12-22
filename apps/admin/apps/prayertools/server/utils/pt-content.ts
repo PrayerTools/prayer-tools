@@ -210,7 +210,7 @@ export async function ptSetEntryDraft(tx: Tx, ctx: TenantContext, b: { siteLibra
   if (typeof b.draft !== 'boolean') ptBadRequest('Say whether the entry is a draft.')
   const sl = await ptSiteLibrary(tx, String(b.siteLibraryId ?? ''))
   if (sl.library_id && sl.frozen_version === null) ptBadRequest('This prayer guide is followed, so its days are always shown. Edit a day first to give your site its own copy.')
-  const res = await tx.updateTable('pt_site_entry').set({ draft: b.draft })
+  const res = await tx.updateTable('pt_site_entry').set({ draft: b.draft, updated_at: new Date() })
     .where('site_library_id', '=', sl.id).where('day', '=', day).where('language', '=', lang).executeTakeFirst()
   if (!Number(res.numUpdatedRows)) ptNotFound('Nothing is written for that day yet.')
   return { ok: true }

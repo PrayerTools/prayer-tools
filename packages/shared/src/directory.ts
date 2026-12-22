@@ -79,19 +79,47 @@ export interface DirectoryReviewEntry {
   description: string | null
   status: DirectoryStatus
   requested_at: Date | null
+  // When the site's team last changed the site, a campaign or its prayer content.
+  last_edited_at: Date | null
+  // Hidden by an operator until the team's next edit or a new request.
+  hidden: boolean
+  // Was hidden, and the team has edited since.
+  edited_since_hidden: boolean
   languages: string[]
   // The site's current campaign, or null when none is published.
   campaign: DirectoryReviewCampaign | null
-  // Waiting for review, on a published site whose campaign has prayer content
-  // and is either upcoming or active with people signed up.
+  // Waiting for review and not hidden, on a published site whose campaign has
+  // prayer content and is either upcoming or active with people signed up.
   ready: boolean
+}
+
+// When each site's team last edited it. Leaves out changes nobody on the team
+// made: sign-ups, campaigns reaching their end date, and new versions of
+// platform libraries.
+async function lastEdits(db: Db): Promise<Map<string, Date>> {
+  const res = await sql<{ org_id: string, at: Date | string }>`
+    SELECT org_id::text AS org_id, max(at) AS at FROM (
+      SELECT org_id, updated_at AS at FROM pt_site
+      UNION ALL SELECT org_id, updated_at FROM pt_campaign WHERE ended_at IS NULL OR updated_at > ended_at
+      UNION ALL SELECT org_id, max(updated_at) FROM pt_site_entry GROUP BY org_id
+      UNION ALL SELECT org_id, created_at FROM pt_site_library
+      UNION ALL SELECT sl.org_id, l.published_at FROM pt_site_library sl JOIN pt_library l ON l.id = sl.library_id
+        WHERE l.owner_user_id IS NOT NULL AND sl.frozen_version IS NULL
+    ) edits WHERE org_id IN (SELECT org_id FROM pt_directory_entry) GROUP BY org_id
+  `.execute(db)
+  return new Map(res.rows.filter(r => r.at).map(r => [r.org_id, new Date(r.at)]))
+}
+
+// Hides a site from review, unlisted, until its team edits it or asks again.
+export async function hideDirectoryEntry(tx: Tx, orgId: string, userId: string | null, now: Date = new Date()): Promise<void> {
+  await tx.updateTable('pt_directory_entry').set({ status: 'requested', reviewed_by: userId, reviewed_at: now, updated_at: now }).where('org_id', '=', orgId).execute()
 }
 
 // Every directory entry with its site's current campaign, newest request
 // first. Reads across sites, so `db` must bypass RLS.
 export async function directoryReview(db: Db, now: Date = new Date()): Promise<DirectoryReviewEntry[]> {
   const entries = await db.selectFrom('pt_directory_entry as e').innerJoin('pt_site as s', 's.org_id', 'e.org_id')
-    .select(['e.org_id', 'e.slug', 'e.name', 'e.description', 'e.status', 'e.requested_at', 's.languages', 's.status as site_status'])
+    .select(['e.org_id', 'e.slug', 'e.name', 'e.description', 'e.status', 'e.requested_at', 'e.reviewed_at', 's.languages', 's.status as site_status'])
     .orderBy('e.requested_at', 'desc').orderBy('e.name').execute()
   if (!entries.length) return []
   const rows = await db.selectFrom('pt_campaign').selectAll()
@@ -102,9 +130,14 @@ export async function directoryReview(db: Db, now: Date = new Date()): Promise<D
   const content = ids.length
     ? await db.selectFrom('pt_campaign as k').select(['k.id', contentLengthSql(sql.ref('k.id'), { drafts: false }).as('entries')]).where('k.id', 'in', ids).execute()
     : []
+  const edits = await lastEdits(db)
   const contentEntries = new Map(content.map(r => [r.id, Number(r.entries)]))
 
-  return await Promise.all(entries.map(async ({ site_status, ...e }) => {
+  return await Promise.all(entries.map(async ({ site_status, reviewed_at, ...entry }) => {
+    const edited = edits.get(entry.org_id) ?? null
+    const wasHidden = entry.status === 'requested' && !!reviewed_at && !(entry.requested_at && entry.requested_at > reviewed_at)
+    const editedSince = wasHidden && !!edited && edited > reviewed_at
+    const e = { ...entry, last_edited_at: edited, hidden: wasHidden && !editedSince, edited_since_hidden: editedSince }
     const c = current.get(e.org_id)
     if (!c) return { ...e, campaign: null, ready: false }
     const n = contentEntries.get(c.id) ?? 0
@@ -127,7 +160,7 @@ export async function directoryReview(db: Db, now: Date = new Date()): Promise<D
     return {
       ...e,
       campaign,
-      ready: e.status === 'requested' && site_status === 'published' && n > 0 && (campaign.status === 'upcoming' || (campaign.status === 'active' && campaign.people > 0))
+      ready: e.status === 'requested' && !e.hidden && site_status === 'published' && n > 0 && (campaign.status === 'upcoming' || (campaign.status === 'active' && campaign.people > 0))
     }
   }))
 }
