@@ -1,26 +1,43 @@
 # Platform pages
 
-Public pages on the platform host (prayer.tools) that belong to no site: the give page and a page per Ramadan. They are in English only, like the legal pages, and unlike the other platform pages they can be indexed by search engines.
+Public pages on the platform host (prayer.tools) that belong to no site: the home page, About, prayer insight, the give page, and the Ramadan pages. The home page is translated; the others are in English only, like the legal pages. Search engines may index all of them. My prayer and the legal pages carry `noindex`, and `robots.txt` on this host blocks only `/api/` and `/my/`.
 
 Paths and redirects are decided in [platform-pages.ts](../../apps/public/server/utils/platform-pages.ts).
 
 | Path | Page |
 |---|---|
+| `/` | Home |
+| `/about` | Our story, what a disciple making movement is, what we mean by strategic prayer |
+| `/pray-with-amazing-insight` | The universal and common elements of movements, each with an anchor that About links to |
 | `/give` | Give to Prayer.Tools, other ways to give, and the contact form |
 | `/giving` | redirects to `/give` |
-| `/ramadan` | redirects to the newest year |
-| `/ramadan-<year>` | that year's results |
+| `/ramadan` | redirects to the coming Ramadan |
+| `/ramadan-<year>` | the coming Ramadan, or a finished year's results |
 | `/ramadan_<year>` | redirects to `/ramadan-<year>` |
+| `/ramadan-champions` | What leading a Ramadan campaign takes |
+| `/ramadan-champions-<year>` | redirects to `/ramadan-champions` |
 
-## Ramadan pages
+## Shared parts
 
-Each year is a file in `apps/public/server/data/ramadan/`: the intro, the video, the totals and the campaign list ([why they are saved copies](../decisions/2026-12-22-past-ramadan-pages-are-saved-copies.md)). To add a year, add its file and put it first in `YEARS` in `platform-pages.ts`; `/ramadan` then opens it.
+The header menu ([PlatformNav.vue](../../apps/public/app/components/PlatformNav.vue)) is the same on all of them. "Manage campaigns" opens the admin app. `PlatformPage` lays out pages made of cards; `PlatformArticle` lays out pages made for reading (About and prayer insight).
 
-A card on every page invites people to start a campaign for the next Ramadan, dated from `RAMADAN_START_DATES` ([setup.ts](../../packages/shared/src/setup.ts)).
+The home page shows a Ramadan button from 60 days before Ramadan until it ends.
+
+## The coming Ramadan
+
+`RAMADAN_NEXT_YEAR` in [ramadan.ts](../../apps/public/shared/ramadan.ts) names the year. Its page shows the dates, why to pray and how to start, then the campaigns on a map and in a table. Without any campaigns, the map and table are hidden.
+
+It lists published campaigns made from the Ramadan template, on sites an operator has listed in the directory ([why](../decisions/2026-12-22-ramadan-page-lists-template-campaigns.md)). A site shows at most one. The worker's daily `stats_refresh` job writes each site's campaign to `pt_directory_entry.ramadan`, so a newly approved site can take a day to appear.
+
+## Finished years
+
+Each year is a file in `apps/public/server/data/ramadan/`: the intro, the video, the totals and the campaign list with its countries ([why they are saved copies](../decisions/2026-12-22-past-ramadan-pages-are-saved-copies.md)). The map uses the countries; a campaign without one is only in the table.
+
+When a Ramadan is over, add its results file, put it first in `YEARS` in `platform-pages.ts`, and raise `RAMADAN_NEXT_YEAR`. The start dates come from `RAMADAN_START_DATES` ([setup.ts](../../packages/shared/src/setup.ts)).
 
 ## Give page
 
-Card gifts open Axia's embedded form in the page ([decision](../decisions/2026-12-22-give-page-embeds-the-gift-form.md)). The project and gift code are constants in [GiveView.vue](../../apps/public/app/components/views/GiveView.vue). "Give" links across the site, emails, admin and app show only where `PT_DONATE_URL` is set.
+Card gifts open Axia's embedded form in the page ([decision](../decisions/2026-12-22-give-page-embeds-the-gift-form.md)). The project and gift code are constants in [GiveView.vue](../../apps/public/app/components/views/GiveView.vue). "Give" links in site footers, emails, the admin app and the mobile app show only where `PT_DONATE_URL` is set.
 
 ## Contact form
 

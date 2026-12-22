@@ -28,34 +28,44 @@ const elements = insight[0]!.items.map(i => i.title)
 </script>
 
 <template>
-  <PlatformPage title="About Prayer.Tools" :intro="['Strategic prayer for multiplying obedient disciples.']" :admin-url="adminUrl" :donate-url="donateUrl">
-    <SectionCard title="Our story" title-id="about-story">
-      <div class="space-y-4 py-5 text-stone-700">
-        <p>God called a group of people to plant churches among an unreached people group in Tunisia, North Africa. As they began to pray, share the Gospel, and disciple those who responded, they realized they needed to find a way to go faster if they were going to reach this generation of people.</p>
-        <p>They received training on Church Multiplication Movements (now often referred to as Disciple Making Movements) and learned that every Church Multiplication Movement in recorded history happened in the context of extraordinary prayer.</p>
-        <p>As they began to pursue extraordinary prayer through Pray4Tunisia, people serving other <a href="https://joshuaproject.net" class="underline underline-offset-4">Unreached People Groups</a> asked them to share their experience. More people wanted to leverage today’s technology on behalf of other people groups. Thus, Prayer.Tools (formerly Pray4Movement) was born.</p>
-      </div>
-    </SectionCard>
-    <SectionCard title="What we mean by strategic prayer" title-id="about-strategic">
-      <ul class="list-disc space-y-3 py-5 ps-5 text-stone-700">
-        <li v-for="s in STRATEGIC" :key="s">{{ s }}</li>
-      </ul>
-    </SectionCard>
-    <div id="movement" class="scroll-mt-6">
-      <SectionCard title="What is a disciple making movement?" title-id="about-movement">
-        <ul class="list-disc space-y-3 py-5 ps-5 text-stone-700">
-          <li v-for="s in MOVEMENT" :key="s">{{ s }}</li>
+  <PlatformArticle title="About Prayer.Tools" :intro="['Strategic prayer for multiplying obedient disciples.']" :admin-url="adminUrl" :donate-url="donateUrl">
+    <div class="space-y-20 sm:space-y-28">
+      <section aria-labelledby="about-story" class="max-w-[42rem]">
+        <h2 id="about-story" class="text-3xl font-semibold tracking-tight sm:text-4xl">Our story</h2>
+        <p class="mt-7 text-xl leading-relaxed text-pretty">God called a group of people to plant churches among an unreached people group in Tunisia, North Africa. As they began to pray, share the Gospel, and disciple those who responded, they realized they needed to find a way to go faster if they were going to reach this generation of people.</p>
+        <div class="mt-6 space-y-5 text-lg leading-relaxed text-stone-700">
+          <p>They received training on Church Multiplication Movements (now often referred to as Disciple Making Movements) and learned that every Church Multiplication Movement in recorded history happened in the context of extraordinary prayer.</p>
+          <p>As they began to pursue extraordinary prayer through Pray4Tunisia, people serving other <a href="https://joshuaproject.net" class="underline underline-offset-4">Unreached People Groups</a> asked them to share their experience. More people wanted to leverage today’s technology on behalf of other people groups. Thus, Prayer.Tools (formerly Pray4Movement) was born.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="about-strategic">
+        <h2 id="about-strategic" class="max-w-[42rem] text-3xl font-semibold tracking-tight text-balance sm:text-4xl">What we mean by strategic prayer</h2>
+        <ul class="mt-8 grid gap-x-12 sm:grid-cols-2">
+          <li v-for="s in STRATEGIC" :key="s" class="border-t border-stone-300 py-5 text-lg leading-relaxed text-stone-700 text-pretty">{{ s }}</li>
         </ul>
-      </SectionCard>
-    </div>
-    <SectionCard title="10 universal elements in every church multiplication movement" title-id="about-elements">
-      <div class="space-y-5 py-5 text-stone-700">
-        <p>According to research done by David Garrison and the International Mission Board, there are 10 elements found in every church multiplication movement.</p>
-        <ol class="list-decimal gap-x-8 space-y-2 ps-5 sm:columns-2">
-          <li v-for="e in elements" :key="e">{{ e }}</li>
+      </section>
+
+      <section id="movement" aria-labelledby="about-movement" class="max-w-[42rem] scroll-mt-10">
+        <h2 id="about-movement" class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">What is a disciple making movement?</h2>
+        <ul class="mt-8 space-y-6 text-lg leading-relaxed text-stone-700">
+          <li v-for="s in MOVEMENT" :key="s" class="relative ps-7 text-pretty before:absolute before:start-0 before:top-[0.8em] before:h-0.5 before:w-3.5 before:rounded-full before:bg-[#f58220]">{{ s }}</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="about-elements">
+        <h2 id="about-elements" class="max-w-[42rem] text-3xl font-semibold tracking-tight text-balance sm:text-4xl">10 elements in every church multiplication movement</h2>
+        <p class="mt-6 max-w-[42rem] text-lg leading-relaxed text-stone-700">According to research done by David Garrison and the International Mission Board, there are 10 elements found in every church multiplication movement.</p>
+        <ol class="mt-8 grid gap-x-12 sm:grid-cols-2">
+          <li v-for="(e, i) in elements" :key="e" class="border-t border-stone-300">
+            <a :href="`/pray-with-amazing-insight#universal-${i + 1}`" class="group flex items-baseline gap-5 py-4 text-xl font-medium">
+              <span class="w-7 shrink-0 text-(--ui-primary) tabular-nums">{{ i + 1 }}</span>
+              <span class="underline-offset-4 group-hover:underline">{{ e }}</span>
+            </a>
+          </li>
         </ol>
-        <UButton to="/pray-with-amazing-insight" external size="lg" icon="i-lucide-book-open" label="Pray with amazing insight" />
-      </div>
-    </SectionCard>
-  </PlatformPage>
+        <UButton to="/pray-with-amazing-insight" external size="xl" icon="i-lucide-book-open" label="Pray with amazing insight" class="mt-10" />
+      </section>
+    </div>
+  </PlatformArticle>
 </template>

@@ -6,9 +6,8 @@
 ## Decision
 
 - `/ramadan-2022` to `/ramadan-2026` on the platform host show results saved in the code, one JSON file per year, as the old WordPress pages showed them on 2026-12-22.
-- `/ramadan` redirects to the newest year.
 - Campaigns whose sites are gone stay in the list, without a link.
-- The totals are kept as published. In 2025 and 2026 one Afghanistan campaign makes up nearly all of the time prayed; Corsac confirmed those numbers are right.
+- The totals are kept as published, with two exceptions. The old 2024 page added up 2024, 2025 and 2026, so 2024 shows its own totals. The old 2023 page gave no number of time slots, so it shows an estimate ("About 198,600") worked out from the published 5 years 244 days; Corsac accepted estimates there. In 2025 and 2026 one Afghanistan campaign makes up nearly all of the time prayed; Corsac confirmed those numbers are right.
 
 ## Why
 
@@ -20,6 +19,4 @@
 
 - Computing past years from the imported campaigns: many of the 2022 and 2023 sites no longer exist, so the totals would not match what was published.
 
-## Open
-
-- Whether `/ramadan` becomes a live page for Ramadan 2027, and whether it lists only sites approved for the directory.
+The coming Ramadan has a live page instead: [what it lists](2026-12-22-ramadan-page-lists-template-campaigns.md).

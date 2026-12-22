@@ -41,7 +41,7 @@ async function submit() {
       </UFormField>
     </div>
     <UFormField label="Topic" name="contact-topic">
-      <USelect v-model="topic" :items="topics" :portal="false" size="lg" class="w-full" />
+      <USelect v-model="topic" :items="topics" :portal="false" :ui="{ item: 'outline-none! data-highlighted:not-data-disabled:before:bg-primary/20' }" size="lg" class="w-full" />
     </UFormField>
     <UFormField :label="t('contact.message')" name="contact-message" required>
       <UTextarea v-model="state.message" :rows="6" :maxlength="10000" required size="lg" class="w-full" />

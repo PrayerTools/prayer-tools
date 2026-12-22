@@ -57,9 +57,9 @@ function useMediaQuery(query: string) {
 
 <template>
   <div class="ramadan-map space-y-4 py-5">
-    <div class="flex flex-wrap items-end justify-between gap-4">
+    <div class="relative z-20 flex flex-wrap items-end justify-between gap-4">
       <UFormField label="Find a country" class="w-full sm:w-72">
-        <USelect v-model="selected" :items="options" placeholder="Choose a country" :portal="false" size="lg" class="w-full" />
+        <USelect v-model="selected" :items="options" placeholder="Choose a country" :portal="false" :ui="{ item: 'outline-none! data-highlighted:not-data-disabled:before:bg-primary/20' }" size="lg" class="w-full" />
       </UFormField>
       <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-600">
         <li v-for="l in LEGEND" :key="l.step" class="flex items-center gap-2"><span class="size-3 rounded-sm" :class="`map-${l.step}`" aria-hidden="true" />{{ l.label }}</li>

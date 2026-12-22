@@ -17,6 +17,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - This includes pages with a single action, like the pages emailed links open: the explanation and the button go in one card.
 - A site page that is only one card uses `PageCard` (`app/components/PageCard.vue`): a `max-w-lg` column with a `SectionCard` whose title is the page's `h1`. Don't put a separate heading above it that repeats the card's title.
 - A card for something finished or ended uses `muted`.
+- Platform pages made for reading (About, prayer insight) are the exception: `PlatformArticle` sets long text directly on the page, under a dark title band that continues the header, with thin lines or numbers between items instead of cards.
 
 ## Page layout
 
@@ -26,7 +27,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 ## Colours and dark mode
 
-- Pages follow the system colour scheme (light when unknown). The toggle is the last item in the site menu, saved per browser.
+- Pages follow the system colour scheme (light when unknown). On campaign sites the toggle is the last item in the site menu, saved per browser. Platform pages have no toggle and always follow the device.
 - Use `bg-white`, `text-stone-*`, `border-stone-*` and `bg-stone-*`. `app/assets/css/dark-theme.css` maps them to the dark palette, so they work in both modes. A colour outside these needs its own `.dark` rule in that file. Opacity variants (`bg-white/60`) aren't mapped and stay light, so fade with `opacity-*`. Placeholders use `bg-stone-200`, because `bg-stone-100` becomes the card colour in dark mode. Modals on platform pages use `:portal="false"` to keep the orange.
 - The light and dark primary colours are both rendered as CSS variables and the `.dark` class picks one. Never compute markup from `useColorMode()` during server rendering: dark-mode visitors get a hydration mismatch that Vue doesn't repair in production.
 - Buttons take the site's colour through Nuxt UI's `primary`. The text on a solid primary button is `--ui-text-inverted`, which campaign sites set from the brand's on-colour so it stays readable when a champion picks a light colour.
@@ -44,7 +45,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 ## Words
 
-- All interface text is translated in every language in `i18n/locales/`; a new string goes into all of them. The exceptions are the platform host's legal, give and Ramadan pages, which are in English only.
+- All interface text is translated in every language in `i18n/locales/`; a new string goes into all of them. The exceptions are the platform host's legal, give, Ramadan, About and prayer insight pages, which are in English only.
 - Body text says something the title doesn't. No line that repeats the heading.
 - When the page asks for an unexpected step (check your email, press a button), say why in one sentence and whether it happens again.
 - Date ranges come from an i18n string, not `Intl.DateTimeFormat.formatRange`, whose whitespace differs between server and browser.
@@ -75,6 +76,11 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-22: About and prayer insight set their text directly on the page (`PlatformArticle`), because long text in cards read as grey boxes. Prayer insight keeps a list of its elements beside the text on wide screens and an "On this page" menu on phones.
+- 2026-12-22: Highlighted options in the platform pages' select lists get a tinted background, not the focus outline, which drew a box inside the list (Ramadan map, contact form).
+- 2026-12-22: Every Ramadan page with campaigns has a map shaded by campaigns per country, with a country list that does the same as clicking, and a "See the map" button at the top. Phones start on Africa and Asia.
+- 2026-12-22: Prayer.Tools' own pages have no light/dark toggle; they follow the device, and a choice saved earlier is cleared.
+- 2026-12-22: The home page heading is "Strategic Prayer for Multiplying Obedient Disciples", the old site's line, so returning champions recognise it; for now, until the home page is rethought. "Sign in" there is "Manage campaigns", since it is for champions. The Ramadan button has its own row under the two main buttons.
 - 2026-12-22: The give page's gift card is `max-w-lg` while choosing an amount and widens to the page column when the payment form opens, so its fields sit in two columns; a "Loading" line shows until the form is ready.
 - 2026-12-22: The Ramadan pages list campaigns in one table (campaign, coverage, time committed); a campaign whose site is gone is plain text. Year buttons sit under the heading, with the invitation to start a campaign for the next Ramadan first.
 - 2026-12-11: The hero's campaign name shrinks to stay on one line, down to a minimum, then wraps (landing and ended pages).
