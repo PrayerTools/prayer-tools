@@ -6,7 +6,7 @@ import { createAnonymousAccount } from '@prayertools/shared/accounts'
 import { jsonb } from '@prayertools/shared/db/json'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import { coveragePercent } from '@prayertools/shared/coverage'
-import { directoryReview } from '@prayertools/shared/directory'
+import { directoryReview, refreshDirectoryEntry } from '@prayertools/shared/directory'
 import { goalProgress } from '@prayertools/shared/stats'
 import { ANONYMIZED_NAME } from '@prayertools/shared/subscriptions'
 import type { HostnameStatus } from '@prayertools/shared/cloudflare'
@@ -306,6 +306,22 @@ describe('stats refresh', () => {
     expect(before.ramadan?.url).toMatch(new RegExp(`^https?://${slug}\\..+/.+`))
     expect((await entry('2027-04-10T12:00:00Z')).ramadan).toMatchObject({ year: 2027, minutes: 900 })
     await env.admin.deleteFrom('pt_campaign').where('id', '=', main).execute()
+  })
+
+  it('fills in one site\'s entry on request, from that site\'s campaigns only', async () => {
+    const now = new Date('2027-01-10T12:00:00Z')
+    const other = await createSite(env)
+    await createCampaign(env, other.orgId, { name: 'Another site', startDate: '2027-02-08', endDate: '2027-03-09', templateKey: 'ramadan' })
+    const { orgId, slug } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { name: 'Ours', goal: 'coverage', startDate: '2027-02-08', endDate: '2027-03-09', templateKey: 'ramadan' })
+    const s = await createSubscriber(env, orgId, campaignId)
+    await addCommitment(env, orgId, s.subscriptionId, campaignId, { startsOn: '2027-02-08', endsOn: '2027-03-09', durationMin: 30 })
+    await env.admin.insertInto('pt_directory_entry').values({ org_id: orgId, slug, name: 'Test', status: 'unlisted', updated_at: now }).execute()
+    expect(await withOrg(env.app, orgId, tx => refreshDirectoryEntry(tx, orgId, now))).toBe(false)
+    await env.admin.updateTable('pt_directory_entry').set({ status: 'listed' }).where('org_id', '=', orgId).execute()
+    expect(await withOrg(env.app, orgId, tx => refreshDirectoryEntry(tx, orgId, now))).toBe(true)
+    const entry = await env.admin.selectFrom('pt_directory_entry').selectAll().where('org_id', '=', orgId).executeTakeFirstOrThrow()
+    expect(entry).toMatchObject({ campaign_name: 'Ours', people_count: 1, ramadan: { year: 2027, name: 'Ours', people: 1, minutes: 900 } })
   })
 
   it('leaves a campaign that is not from the Ramadan template off the Ramadan listing', async () => {

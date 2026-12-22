@@ -4,13 +4,12 @@ import { sql } from 'kysely'
 import { forEachOrg, type Tx } from '@prayertools/shared/db/scope'
 import { jsonb } from '@prayertools/shared/db/json'
 import { buildGrid, coverageWindow } from '@prayertools/shared/coverage'
-import { campaignStatus, pickCurrentCampaign, slotMinutes } from '@prayertools/shared/setup'
-import { siteSettings, siteUrlFor } from '@prayertools/shared/site'
-import { activeRules, peopleCount } from '@prayertools/shared/stats'
+import { campaignStatus, slotMinutes } from '@prayertools/shared/setup'
+import { siteSettings } from '@prayertools/shared/site'
+import { activeRules } from '@prayertools/shared/stats'
 import { daysBetween } from '@prayertools/shared/dates'
-import { loadCampaigns } from '@prayertools/shared/campaigns'
-import { directoryCampaignFields } from '@prayertools/shared/directory'
-import { listedRamadanStart, ramadanListing, ramadanWindow } from '@prayertools/shared/ramadan'
+import { refreshDirectoryEntry } from '@prayertools/shared/directory'
+import { listedRamadanStart, ramadanWindow } from '@prayertools/shared/ramadan'
 import type { WorkerContext } from '../context'
 import type { Logger } from '../log'
 import { DAY } from '../util'
@@ -37,30 +36,6 @@ export async function sitesWithRecentActivity(ctx: WorkerContext, now: Date): Pr
       WHERE e.status IN ('listed', 'requested') AND k.template_key = 'ramadan' AND k.start_date BETWEEN ${ramadan.from}::date AND ${ramadan.to}::date
   `.execute(ctx.admin)
   return res.rows.map(r => r.org_id)
-}
-
-async function refreshDirectory(tx: Tx, orgId: string, now: Date): Promise<boolean> {
-  const entry = await tx.selectFrom('pt_directory_entry').select(['status', 'name', 'slug']).where('org_id', '=', orgId).where('status', 'in', ['listed', 'requested']).executeTakeFirst()
-  if (!entry) return false
-  const campaigns = await loadCampaigns(tx)
-  const current = pickCurrentCampaign(campaigns, now)
-  const people = current ? await peopleCount(tx, current.campaign, now) : 0
-  const site = await tx.selectFrom('pt_site').select(['default_language', 'settings']).executeTakeFirst()
-  const minutes = siteSettings(site?.settings as Record<string, unknown> | undefined).default_duration_min
-  const ramadan = await ramadanListing(tx, campaigns, await siteUrlFor(tx, orgId, entry.slug), minutes, now)
-  await tx
-    .updateTable('pt_directory_entry')
-    .set({
-      people_count: people,
-      campaign_name: current?.campaign.name ?? null,
-      campaign_starts_on: current?.campaign.start_date ?? null,
-      ramadan: ramadan ? jsonb(ramadan) : null,
-      ...directoryCampaignFields(current?.campaign, site?.default_language ?? 'en', entry.name),
-      updated_at: now
-    })
-    .where('org_id', '=', orgId)
-    .execute()
-  return true
 }
 
 async function refreshCoverage(tx: Tx, now: Date): Promise<number> {
@@ -96,7 +71,7 @@ export async function refreshStats(ctx: WorkerContext, log: Logger): Promise<Rec
   let directory = 0
   let coverage = 0
   await forEachOrg(ctx.app, orgIds, async (tx, orgId) => {
-    if (await refreshDirectory(tx, orgId, now)) directory++
+    if (await refreshDirectoryEntry(tx, orgId, now)) directory++
     coverage += await refreshCoverage(tx, now)
   }, (orgId, err) => log.error('stats.refresh_failed', { site: orgId, err }))
   return { sites: orgIds.length, directory, coverage }

@@ -4,11 +4,14 @@ import type { CampaignBranding, DirectoryStatus, EndMode, Goal, StartMode } from
 import type { Db, Tx } from './db/scope'
 import type { SitePlaceWording } from './place'
 import type { CampaignRow } from './subscriptions'
-import { normalizeCampaign } from './campaigns'
+import { loadCampaigns, normalizeCampaign } from './campaigns'
 import { campaignDescription } from './i18n/landing'
 import { contentLengthSql, placeholderVars } from './content'
+import { jsonb } from './db/json'
+import { ramadanListing } from './ramadan'
 import { entryDate } from './schedule'
 import { campaignEndDate, campaignLength, campaignStatus, campaignType, goalTarget, pickCurrentCampaign, type CampaignStatus, type CampaignType } from './setup'
+import { siteSettings, siteUrlFor } from './site'
 import { peopleCount } from './stats'
 
 // The entry's description and image, from the site's current campaign.
@@ -22,6 +25,33 @@ export function directoryCampaignFields(
     description: campaign ? campaignDescription(campaign as Parameters<typeof campaignDescription>[0], language, language, vars).slice(0, 500) || null : null,
     image_url: (campaign?.branding as CampaignBranding | null | undefined)?.image_url ?? null
   }
+}
+
+// Copies the site's campaign details onto its directory entry, which the public
+// directory and the Ramadan page read. Runs inside the site's org; false when
+// the site has no listed or requested entry.
+export async function refreshDirectoryEntry(tx: Tx, orgId: string, now: Date = new Date()): Promise<boolean> {
+  const entry = await tx.selectFrom('pt_directory_entry').select(['status', 'name', 'slug']).where('org_id', '=', orgId).where('status', 'in', ['listed', 'requested']).executeTakeFirst()
+  if (!entry) return false
+  const campaigns = await loadCampaigns(tx)
+  const current = pickCurrentCampaign(campaigns, now)
+  const people = current ? await peopleCount(tx, current.campaign, now) : 0
+  const site = await tx.selectFrom('pt_site').select(['default_language', 'settings']).executeTakeFirst()
+  const minutes = siteSettings(site?.settings as Record<string, unknown> | undefined).default_duration_min
+  const ramadan = await ramadanListing(tx, campaigns, await siteUrlFor(tx, orgId, entry.slug), minutes, now)
+  await tx
+    .updateTable('pt_directory_entry')
+    .set({
+      people_count: people,
+      campaign_name: current?.campaign.name ?? null,
+      campaign_starts_on: current?.campaign.start_date ?? null,
+      ramadan: ramadan ? jsonb(ramadan) : null,
+      ...directoryCampaignFields(current?.campaign, site?.default_language ?? 'en', entry.name),
+      updated_at: now
+    })
+    .where('org_id', '=', orgId)
+    .execute()
+  return true
 }
 
 export interface DirectoryReviewCampaign {

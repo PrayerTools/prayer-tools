@@ -27,7 +27,7 @@ The home page shows a Ramadan button from 60 days before Ramadan until it ends.
 
 `RAMADAN_NEXT_YEAR` in [ramadan.ts](../../apps/public/shared/ramadan.ts) names the year. Its page shows the dates, why to pray and how to start, then the campaigns on a map and in a table. Without any campaigns, the map and table are hidden.
 
-It lists published campaigns made from the Ramadan template, on sites an operator has listed in the directory ([why](../decisions/2026-12-22-ramadan-page-lists-template-campaigns.md)). A site shows at most one. The worker's daily `stats_refresh` job writes each site's campaign to `pt_directory_entry.ramadan`, so a newly approved site can take a day to appear.
+It lists published campaigns made from the Ramadan template, on sites an operator has listed in the directory ([why](../decisions/2026-12-22-ramadan-page-lists-template-campaigns.md)). A site shows at most one. The page reads a saved copy of each site's campaign, `pt_directory_entry.ramadan`. Approving a site writes it, so the site appears at once; the worker's nightly `stats_refresh` job keeps it up to date, so new sign-ups, or a Ramadan campaign created after approval, show the next day.
 
 ## Finished years
 
