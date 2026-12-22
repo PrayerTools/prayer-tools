@@ -23,7 +23,11 @@ export const EMAIL_UNDO_DAYS = 7
 export const IDENTITY_LINK_MINUTES = 30
 export const IDENTITY_LINKS_PER_HOUR = 3
 
-export type AuthCode = Selectable<PtAuthCodeTable>
+// A code that still works, which always has its account.
+export type AuthCode = Selectable<PtAuthCodeTable> & { user_id: string }
+
+const withAccount = (row: Selectable<PtAuthCodeTable> | undefined): AuthCode | null =>
+  row?.user_id ? row as AuthCode : null
 
 export async function issueAuthCode(db: Db | Tx, input: {
   userId: string
@@ -62,8 +66,9 @@ export async function peekAuthCode(db: Db | Tx, code: string, purpose: AuthCodeP
     .where('purpose', '=', purpose)
     .where('used_at', 'is', null)
     .where('expires_at', '>', new Date())
+    .where('user_id', 'is not', null)
     .executeTakeFirst()
-  return row ?? null
+  return withAccount(row)
 }
 
 // Uses up a code. A hand-off code only works on the host it was issued for.
@@ -76,11 +81,13 @@ export async function takeAuthCode(db: Db | Tx, code: string, purpose: AuthCodeP
     .where('purpose', '=', purpose)
     .where('used_at', 'is', null)
     .where('expires_at', '>', new Date())
+    .where('user_id', 'is not', null)
     .returningAll()
     .executeTakeFirst()
-  if (!row) return null
-  if (purpose === 'handoff' && row.host !== (host ?? '').toLowerCase()) return null
-  return row
+  const taken = withAccount(row)
+  if (!taken) return null
+  if (purpose === 'handoff' && taken.host !== (host ?? '').toLowerCase()) return null
+  return taken
 }
 
 // The app's email codes: how long one works, how many wrong tries it takes,
@@ -97,7 +104,8 @@ export const APP_EMAILS_PER_DAY = 10
 const appEmailHash = (userId: string, email: string, code: string) => hashToken(`app_email:${userId}:${email}:${code}`)
 
 // A fresh six-digit code for `email`, asked for by the phone acting for
-// `userId`, replacing the phone's earlier ones. Once the address was sent its
+// `userId`, replacing the phone's earlier ones. The count per address takes
+// in codes whose account has since been deleted (pt_T050). Once the address was sent its
 // share there is no code, and `retryAfter` says in how many seconds there can be.
 export async function issueAppEmailCode(db: Db, userId: string, address: string): Promise<{ code: string, retryAfter: null } | { code: null, retryAfter: number }> {
   const email = normalizeEmail(address).normalized

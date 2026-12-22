@@ -91,7 +91,9 @@ export type AuthCodePurpose = 'sign_in' | 'handoff' | 'email_change' | 'email_un
 
 export interface PtAuthCodeTable {
   id: Generated<string>
-  user_id: string
+  // Null once the account was deleted: the code never works again, and
+  // stays until the retention sweep so per-address limits still count it.
+  user_id: string | null
   purpose: AuthCodePurpose
   code_hash: string
   // handoff: the host the code may be redeemed on.

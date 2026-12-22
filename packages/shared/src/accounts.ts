@@ -334,7 +334,7 @@ export async function removedByDeletion(db: Db, credentialHash: string): Promise
   return !!(await db.selectFrom('pt_removed_device').select('credential_hash').where('credential_hash', '=', credentialHash).executeTakeFirst())
 }
 
-// Deletes the account its owner asked to delete, with its sign-ins, codes and
+// Deletes the account its owner asked to delete, with its sign-ins and
 // Google / Apple links, unless it is still in use.
 export async function deleteAccountOnRequest(db: Db, userId: string): Promise<{ deleted: true } | { deleted: false, reason: AccountKeptReason }> {
   let rows: (Record<Use, boolean> & { deleted: boolean })[]

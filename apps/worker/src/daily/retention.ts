@@ -195,7 +195,12 @@ export async function purgeEmailLog(ctx: WorkerContext): Promise<number> {
 
 export async function purgeAuthCodes(ctx: WorkerContext): Promise<{ codes: number, sessions: number }> {
   const now = ctx.now()
-  const codes = await ctx.admin.deleteFrom('pt_auth_code').where('expires_at', '<', new Date(now.getTime() - DAY)).executeTakeFirst()
+  // A day past expiry, which the app's per-address limits need; a deleted
+  // account's codes other than those go at once.
+  const codes = await ctx.admin.deleteFrom('pt_auth_code').where(eb => eb.or([
+    eb('expires_at', '<', new Date(now.getTime() - DAY)),
+    eb.and([eb('user_id', 'is', null), eb('purpose', '!=', 'app_email')])
+  ])).executeTakeFirst()
   const sessions = await ctx.admin.deleteFrom('pt_account_session').where('expires_at', '<', now).executeTakeFirst()
   return { codes: Number(codes.numDeletedRows ?? 0), sessions: Number(sessions.numDeletedRows ?? 0) }
 }
