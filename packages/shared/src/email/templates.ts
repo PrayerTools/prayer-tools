@@ -122,8 +122,8 @@ export interface Rendered {
 export interface FooterLinks {
   manageUrl?: string | null
   hideMy?: boolean
-  // Stops one campaign's reminders; shown next to the whole-site unsubscribe.
-  leaveUrl?: string | null
+  // Labels the unsubscribe link "Stop prayer reminders".
+  stopReminders?: boolean
   // Stops an email series; shown in place of the whole-site unsubscribe on series emails.
   stopSeriesUrl?: string | null
   unsubscribeUrl?: string | null
@@ -168,9 +168,8 @@ export function layout(ctx: SiteMailContext, lang: string, bodyHtml: string, foo
   const links: string[] = []
   if (footer.manageUrl) links.push(`<a href="${escapeHtml(footer.manageUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.manage'))}</a>`)
   if (!footer.hideMy) links.push(`<a href="${escapeHtml(`${platformOrigin()}/my`)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.my'))}</a>`)
-  if (footer.leaveUrl) links.push(`<a href="${escapeHtml(footer.leaveUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.leave_campaign'))}</a>`)
   if (footer.stopSeriesUrl) links.push(`<a href="${escapeHtml(footer.stopSeriesUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.stop_series'))}</a>`)
-  if (footer.unsubscribeUrl) links.push(`<a href="${escapeHtml(footer.unsubscribeUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'footer.unsubscribe'))}</a>`)
+  if (footer.unsubscribeUrl) links.push(`<a href="${escapeHtml(footer.unsubscribeUrl)}" style="color:#52525b;">${escapeHtml(emailT(lang, unsubscribeKey(footer)))}</a>`)
   const testBanner = opts.test
     ? `<div style="background:#fef3c7;color:#78350f;padding:10px 16px;font-size:13px;">${escapeHtml(emailT(lang, 'test.banner'))}</div>`
     : ''
@@ -193,6 +192,10 @@ ${platformConfig().donateUrl ? `<p style="margin:8px 0 0;"><a href="${escapeHtml
 </body></html>`
 }
 
+function unsubscribeKey(footer: FooterLinks): string {
+  return footer.stopReminders ? 'footer.stop_reminders' : 'footer.unsubscribe'
+}
+
 function footerIn(ctx: SiteMailContext, lang: string): string {
   return ctx.footer?.[lang] || ctx.footer?.[ctx.defaultLanguage] || ''
 }
@@ -202,9 +205,8 @@ export function footerText(ctx: SiteMailContext, lang: string, footer: FooterLin
   const lines = ['', '—', ...(smallPrint ? [smallPrint] : []), footer.reason ?? emailT(lang, 'footer.why', { site: ctx.siteName })]
   if (footer.manageUrl) lines.push(`${emailT(lang, 'footer.manage')}: ${footer.manageUrl}`)
   if (!footer.hideMy) lines.push(`${emailT(lang, 'footer.my')}: ${platformOrigin()}/my`)
-  if (footer.leaveUrl) lines.push(`${emailT(lang, 'footer.leave_campaign')}: ${footer.leaveUrl}`)
   if (footer.stopSeriesUrl) lines.push(`${emailT(lang, 'footer.stop_series')}: ${footer.stopSeriesUrl}`)
-  if (footer.unsubscribeUrl) lines.push(`${emailT(lang, 'footer.unsubscribe')}: ${footer.unsubscribeUrl}`)
+  if (footer.unsubscribeUrl) lines.push(`${emailT(lang, unsubscribeKey(footer))}: ${footer.unsubscribeUrl}`)
   return lines.join('\n')
 }
 
@@ -345,7 +347,7 @@ export function welcomeEmail(ctx: SiteMailContext, lang: string, d: WelcomeDetai
     d.shareUrl ? `${emailT(lang, 'welcome.share')}\n${d.shareUrl}` : '',
     emailT(lang, 'welcome.manage')
   ].filter(Boolean).join('\n\n')
-  const footer = { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl }
+  const footer = { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl, stopReminders: true }
   return {
     subject: emailT(lang, 'welcome.subject', vars),
     html: layout(ctx, lang, html, footer, opts),
@@ -363,7 +365,6 @@ export interface ReminderDetails {
   prayUrl: string
   manageUrl: string
   unsubscribeUrl: string
-  leaveUrl: string
   emailText: CampaignEmailText | null
 }
 
@@ -391,10 +392,11 @@ export function reminderEmail(ctx: SiteMailContext, lang: string, d: ReminderDet
     + (note ? tiptapToHtml(note, { mode: 'email', color: ctx.color }) : '')
     + (meta ? `<p style="margin:0 0 8px;color:#52525b;font-size:14px;">${escapeHtml(meta)}</p>` : '')
     + button(ctx, d.prayUrl, emailT(lang, k('button')))
+  const footer: FooterLinks = { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl, stopReminders: true, hideMy: true }
   return {
     subject: emailT(lang, k('subject'), vars),
-    html: layout(ctx, lang, body, { manageUrl: d.manageUrl, leaveUrl: d.leaveUrl, unsubscribeUrl: d.unsubscribeUrl }, opts),
-    text: `${emailT(lang, k('heading'), vars)}\n\n${emailT(lang, k('body'), vars)}${note ? `\n\n${tiptapToText(note)}` : ''}${meta ? `\n${meta}` : ''}\n\n${emailT(lang, k('button'))}: ${d.prayUrl}${footerText(ctx, lang, { manageUrl: d.manageUrl, leaveUrl: d.leaveUrl, unsubscribeUrl: d.unsubscribeUrl })}`
+    html: layout(ctx, lang, body, footer, opts),
+    text: `${emailT(lang, k('heading'), vars)}\n\n${emailT(lang, k('body'), vars)}${note ? `\n\n${tiptapToText(note)}` : ''}${meta ? `\n${meta}` : ''}\n\n${emailT(lang, k('button'))}: ${d.prayUrl}${footerText(ctx, lang, footer)}`
   }
 }
 
@@ -407,8 +409,8 @@ export function checkinEmail(ctx: SiteMailContext, lang: string, urls: { yes: st
     + `<p style="margin:0 0 12px;"><a href="${escapeHtml(urls.no)}" style="color:#52525b;">${escapeHtml(emailT(lang, 'checkin.no'))}</a></p>`
   return {
     subject: emailT(lang, opts.reminder ? 'checkin.reminder_subject' : 'checkin.subject', vars),
-    html: layout(ctx, lang, body, { manageUrl: urls.manageUrl, unsubscribeUrl: urls.unsubscribeUrl }, opts),
-    text: `${emailT(lang, 'checkin.heading')}\n\n${emailT(lang, 'checkin.body', vars)}\n\n${emailT(lang, 'checkin.yes')}: ${urls.yes}\n${emailT(lang, 'checkin.sometimes')}: ${urls.sometimes}\n${emailT(lang, 'checkin.no')}: ${urls.no}${footerText(ctx, lang, urls)}`
+    html: layout(ctx, lang, body, { manageUrl: urls.manageUrl, unsubscribeUrl: urls.unsubscribeUrl, stopReminders: true }, opts),
+    text: `${emailT(lang, 'checkin.heading')}\n\n${emailT(lang, 'checkin.body', vars)}\n\n${emailT(lang, 'checkin.yes')}: ${urls.yes}\n${emailT(lang, 'checkin.sometimes')}: ${urls.sometimes}\n${emailT(lang, 'checkin.no')}: ${urls.no}${footerText(ctx, lang, { ...urls, stopReminders: true })}`
   }
 }
 
@@ -442,9 +444,9 @@ export function thankYouEmail(ctx: SiteMailContext, lang: string, d: ThanksDetai
     + (note ? paragraph(note) : '')
   return {
     subject: emailT(lang, 'thanks.subject', vars),
-    html: layout(ctx, lang, body, { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl }, opts),
+    html: layout(ctx, lang, body, { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl, stopReminders: true }, opts),
     text: [emailT(lang, 'thanks.heading'), '', emailT(lang, bodyKey, vars), stats ?? '', d.pageUrl ? `${emailT(lang, 'thanks.page')} ${emailT(lang, 'thanks.page_link')}: ${d.pageUrl}` : '', d.message ?? '', cta ? `${cta.label}: ${cta.url}` : '', note ?? ''].filter(Boolean).join('\n\n')
-      + footerText(ctx, lang, { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl })
+      + footerText(ctx, lang, { manageUrl: d.manageUrl, unsubscribeUrl: d.unsubscribeUrl, stopReminders: true })
   }
 }
 

@@ -77,6 +77,7 @@ export async function prayingIn(tx: Tx, campaignId: string, subscriptionIds: str
       .select('c.id')
       .where('c.campaign_id', '=', campaignId)
       .where('c.finished_at', 'is', null)
+      .where('c.left_at', 'is', null)
       .where(sql<boolean>`(c.ends_on IS NULL OR c.ends_on >= (${now.toISOString()}::timestamptz AT TIME ZONE c.timezone)::date)`)
       .where('o.status', '<>', 'unsubscribed')
       .where('o.anonymized_at', 'is', null)

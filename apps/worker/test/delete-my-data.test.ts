@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { withOrg } from '@prayertools/shared/db/scope'
 import { normalizeCampaign } from '@prayertools/shared/campaigns'
-import { addDays, todayIn, toIsoDate } from '@prayertools/shared/dates'
+import { addDays, todayIn, toIsoDate, zonedInstant } from '@prayertools/shared/dates'
 import { liveStatTotals } from '@prayertools/shared/prayer-stats'
 import { dailyGoalPercents, minutesCommitted, peopleCount } from '@prayertools/shared/stats'
 import { detachSubscription } from '@prayertools/shared/subscriptions'
@@ -66,7 +66,10 @@ describe('deleting my data', () => {
 
     await withOrg(env.app, orgId, tx => detachSubscription(tx, s.subscriptionId))
 
-    expect(await history(orgId, campaignId)).toEqual(before)
+    // A prayer time still ahead today ends yesterday (as stopping one does),
+    // so only today's hour can leave the total.
+    const aheadToday = zonedInstant(today, '07:00', TZ) > new Date()
+    expect(await history(orgId, campaignId)).toEqual({ ...before, minutes: before.minutes - (aheadToday ? 60 : 0) })
     const after = await rows(orgId, s)
     expect(after.sub).toMatchObject({ user_id: null, contact_id: null })
     expect(after.sub!.anonymized_at).not.toBeNull()
@@ -74,8 +77,9 @@ describe('deleting my data', () => {
     expect(after.address).toHaveLength(0)
     expect(after.sessions).toEqual([{ user_id: null, seconds: 600 }])
     expect(after.totals).toEqual([{ prayers: 1 }])
-    // The running time ends today; the one that had ended keeps its last day.
-    expect(after.commitments.map(c => toIsoDate(c.ends_on as never)).sort()).toEqual([addDays(today, -7), today])
+    // The running time ends today, or yesterday if today's is still ahead; the
+    // one that had ended keeps its last day.
+    expect(after.commitments.map(c => toIsoDate(c.ends_on as never)).sort()).toEqual([addDays(today, -7), aheadToday ? addDays(today, -1) : today])
     expect(after.commitments.every(c => c.next_reminder_utc === null)).toBe(true)
   })
 

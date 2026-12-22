@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A person's prayer times with edit / pause / remove, and adding a new one.
+// A person's prayer times with edit / pause / stop, and adding a new one.
 // The parent performs the API calls.
 import type { CommitmentView } from '~~/shared/view'
 import type { Cadence } from '@prayertools/shared/db/schema'
@@ -67,7 +67,7 @@ function menu(c: CommitmentView) {
       { label: c.paused ? t('manage.resume') : t('manage.pause'), icon: c.paused ? 'i-lucide-play' : 'i-lucide-pause', onSelect: () => emit('pause', c.id, !c.paused) },
       ...(props.icsBase ? [{ label: t('manage.add_to_calendar'), icon: 'i-lucide-calendar-plus', to: `${props.icsBase}/${c.id}.ics`, external: true }] : [])
     ],
-    [{ label: t('manage.remove'), icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => emit('remove', c.id) }]
+    [{ label: t('manage.remove'), icon: 'i-lucide-bell-off', color: 'error' as const, onSelect: () => emit('remove', c.id) }]
   ]
 }
 </script>

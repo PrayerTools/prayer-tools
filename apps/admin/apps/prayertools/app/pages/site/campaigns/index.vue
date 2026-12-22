@@ -272,7 +272,7 @@ async function doEnd() {
               @click="askEnd(c)"
             />
             <UButton
-              v-if="canEdit && c.commitments === 0"
+              v-if="canEdit && !c.joined"
               size="sm"
               variant="ghost"
               color="error"

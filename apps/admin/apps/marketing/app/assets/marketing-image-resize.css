@@ -1,0 +1,51 @@
+/* Drag handles on images, in every editor that turns on image resizing (site email and prayer content). */
+.tiptap [data-resize-wrapper] {
+  max-width: 100%;
+}
+/* The stored width may be wider than the editor; the height follows it so the image keeps its shape. */
+.tiptap [data-resize-wrapper] img {
+  height: auto !important;
+}
+.tiptap [data-resize-container]:has(img[data-align="center"]) {
+  justify-content: center;
+}
+.tiptap [data-resize-container]:has(img[data-align="right"]) {
+  justify-content: flex-end;
+}
+.tiptap [data-resize-container].ProseMirror-selectednode {
+  background: transparent;
+}
+.tiptap [data-resize-container].ProseMirror-selectednode img,
+.tiptap [data-resize-container][data-resize-state="true"] img {
+  outline: 2px solid var(--ui-primary);
+}
+.tiptap [data-resize-handle] {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--ui-bg);
+  background: var(--ui-primary);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tiptap [data-resize-wrapper]:hover [data-resize-handle],
+.tiptap [data-resize-container].ProseMirror-selectednode [data-resize-handle],
+.tiptap [data-resize-container][data-resize-state="true"] [data-resize-handle] {
+  opacity: 1;
+}
+.tiptap [data-resize-handle="top-left"] {
+  transform: translate(-50%, -50%);
+  cursor: nwse-resize;
+}
+.tiptap [data-resize-handle="bottom-right"] {
+  transform: translate(50%, 50%);
+  cursor: nwse-resize;
+}
+.tiptap [data-resize-handle="top-right"] {
+  transform: translate(50%, -50%);
+  cursor: nesw-resize;
+}
+.tiptap [data-resize-handle="bottom-left"] {
+  transform: translate(-50%, 50%);
+  cursor: nesw-resize;
+}

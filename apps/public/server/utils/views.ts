@@ -28,7 +28,7 @@ import type { SiteContext } from './site-context'
 import { buildSiteView, campaignView, loadSiteData, sideCampaigns, stateOf, type SiteData } from './site-data'
 import { contentBlocks, contentVars, docHtml, formatDate, visibleEntries } from './content'
 import { progressFor, runFor, signedUpFor, statsFor } from './site-stats'
-import { managedSubscription, manageView } from './manage'
+import { commitmentsOf, managedSubscription, manageView } from './manage'
 import { socialProviders } from './social-sign-in'
 import { sessionUserId } from './account-session'
 import { withDraftStrings, type LandingDraft } from './editor'
@@ -132,20 +132,10 @@ export async function buildSiteResponse(event: H3Event, ctx: SiteContext, fullPa
           const token = parsed.rest[0] ?? ''
           const link = parseLink(token, 'u')
           const sub = link && link.orgId === ctx.orgId
-            ? await tx.selectFrom('pt_subscription').select(['id', 'user_id']).where('id', '=', link.subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
+            ? await tx.selectFrom('pt_subscription').select(['id', 'user_id', 'status']).where('id', '=', link.subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
             : undefined
-          page = { kind: 'unsubscribe', token, valid: !!sub, account: !!sub?.user_id }
-          break
-        }
-        case 'l': {
-          const token = parsed.rest[0] ?? ''
-          const link = parseLink(token, 'l')
-          let leaving: string | null = null
-          if (link?.campaignId && link.orgId === ctx.orgId) {
-            const sub = await tx.selectFrom('pt_subscription').select('id').where('id', '=', link.subscriptionId).where('anonymized_at', 'is', null).executeTakeFirst()
-            leaving = sub ? data.campaigns.find(c => c.id === link.campaignId)?.name ?? null : null
-          }
-          page = { kind: 'leave', token, campaign: leaving }
+          const times = sub && sub.status !== 'unsubscribed' ? (await commitmentsOf(tx, sub.id, data.campaigns)).filter(c => !c.campaignEnded) : []
+          page = { kind: 'unsubscribe', token, valid: !!sub, account: !!sub?.user_id, times }
           break
         }
         case 'x': {

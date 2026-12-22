@@ -1,7 +1,7 @@
 // Changes a person makes to their own subscription, from the manage page or
 // My prayer. Every function runs inside the subscription's org.
 import type { Tx } from '@prayertools/shared/db/scope'
-import { CommitmentLimitError, insertCommitment, leaveCampaign, refreshReminders, setSubscriptionStatus, updateCommitment, validateRuleForCampaign, type CampaignRow, type SubscriptionRow } from '@prayertools/shared/subscriptions'
+import { CommitmentLimitError, insertCommitment, leaveCampaign, refreshReminders, setSubscriptionStatus, stopCommitment, updateCommitment, validateRuleForCampaign, type CampaignRow, type SubscriptionRow } from '@prayertools/shared/subscriptions'
 import { campaignStatus, defaultDuration, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { campaignById, loadCampaigns } from '@prayertools/shared/campaigns'
 import { customPurpose, primaryEmailOf, PURPOSE_SITE_UPDATES, setConsent, type ConsentCapture } from '@prayertools/shared/crm'
@@ -60,9 +60,9 @@ export async function patchCommitment(tx: Tx, sub: SubscriptionRow, id: string, 
   })
 }
 
+// Removing a prayer time stops it today, so what was already prayed stays counted.
 export async function removeCommitment(tx: Tx, sub: SubscriptionRow, id: string): Promise<void> {
-  const res = await tx.deleteFrom('pt_commitment').where('id', '=', id).where('subscription_id', '=', sub.id).where('left_at', 'is', null).executeTakeFirst()
-  if (!Number(res.numDeletedRows)) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  if (!(await stopCommitment(tx, sub.id, id))) throw createError({ statusCode: 404, statusMessage: 'Not found' })
 }
 
 export async function leaveOwnCampaign(tx: Tx, sub: SubscriptionRow, campaignId: unknown): Promise<void> {

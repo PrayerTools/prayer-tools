@@ -35,7 +35,7 @@ export default definePtHandler('pt.stats.read', async (event, tx) => {
   let commitments = 0
   if (campaign) {
     progress = await goalProgress(t, campaign, site.settings_merged.default_duration_min)
-    const cRow = await tx.selectFrom('pt_commitment').select(eb => eb.fn.countAll<string>().as('n')).where('campaign_id', '=', campaign.id).executeTakeFirst()
+    const cRow = await tx.selectFrom('pt_commitment').select(eb => eb.fn.countAll<string>().as('n')).where('campaign_id', '=', campaign.id).where('left_at', 'is', null).executeTakeFirst()
     commitments = Number(cRow?.n ?? 0)
     if (campaign.goal === 'coverage' && campaign.start_date && campaign.end_date) {
       const window = coverageWindow(campaign.start_date, campaign.end_date, campaign.timezone)

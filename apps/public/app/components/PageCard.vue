@@ -14,5 +14,8 @@ defineProps<{ title: string, titleId: string, centered?: boolean }>()
         <slot name="footer" />
       </template>
     </SectionCard>
+    <div v-if="$slots.after" class="mt-4">
+      <slot name="after" />
+    </div>
   </div>
 </template>

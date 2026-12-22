@@ -288,9 +288,8 @@ export type PageView =
   | { kind: 'stories' }
   | { kind: 'manage', manage: ManageView | null, signedInAs: string | null }
   | { kind: 'link_expired', token: string }
-  | { kind: 'unsubscribe', token: string, valid: boolean, account: boolean }
+  | { kind: 'unsubscribe', token: string, valid: boolean, account: boolean, times: CommitmentView[] }
   // `campaign` is null when the link is not valid.
-  | { kind: 'leave', token: string, campaign: string | null }
   // The stop link in email series emails.
   | { kind: 'series_stop', token: string, valid: boolean }
   // The page of a restart link: one button that restarts the person's reminders.

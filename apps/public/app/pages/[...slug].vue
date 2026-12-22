@@ -78,8 +78,7 @@ useHead(() => {
         <LazyViewsAboutView v-else-if="view.page.kind === 'about'" :page="view.page" />
         <LazyViewsManageView v-else-if="view.page.kind === 'manage'" :manage="view.page.manage" :signed-in-as="view.page.signedInAs" />
         <LazyViewsLinkExpiredView v-else-if="view.page.kind === 'link_expired'" :token="view.page.token" />
-        <LazyViewsUnsubscribeView v-else-if="view.page.kind === 'unsubscribe'" :token="view.page.token" :valid="view.page.valid" :account="view.page.account" />
-        <LazyViewsLeaveView v-else-if="view.page.kind === 'leave'" :token="view.page.token" :campaign="view.page.campaign" />
+        <LazyViewsUnsubscribeView v-else-if="view.page.kind === 'unsubscribe'" :token="view.page.token" :valid="view.page.valid" :account="view.page.account" :times="view.page.times" />
         <LazyViewsSeriesStopView v-else-if="view.page.kind === 'series_stop'" :token="view.page.token" :valid="view.page.valid" />
         <LazyViewsRestartView v-else-if="view.page.kind === 'restart'" :token="view.page.token" :valid="view.page.valid" />
         <LazyViewsNoticeView v-else-if="view.page.kind === 'notice'" :notice-key="view.page.key" />

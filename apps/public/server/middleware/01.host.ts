@@ -12,7 +12,7 @@ import { useDb } from '../utils/db'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, limit, requestHost, setCache } from '../utils/request'
 import { buildSiteContext, resolveSiteCached } from '../utils/site-context'
 import { PREVIEW_COOKIE, previewCookieMatches, setPreviewCookie } from '../utils/cookies'
-import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, legacyManage, legacyRedirect, notifyLink, restartPost, unsubscribePost, verifyLink } from '../utils/actions'
+import { addTimesLink, checkinAnswer, exchangeManageLink, leaveCampaignPost, leaveLink, legacyManage, legacyRedirect, notifyLink, restartPost, unsubscribePost, verifyLink } from '../utils/actions'
 import { isLegacyPath } from '../utils/legacy-paths'
 import { isHealthPath } from '../lib/health'
 import { siteAliasTarget } from '../utils/site-alias'
@@ -211,6 +211,7 @@ export default defineEventHandler(async (event) => {
   }
   if (!isGet) return
   if (first === 'm' && second && segs.length === 2) return await exchangeManageLink(event, ctx, second)
+  if (first === 'l' && second && segs.length === 2) return leaveLink(event, ctx, second)
   if (first === 'verify' && second && segs.length === 2) return await verifyLink(event, ctx, second)
   if (first === 'add' && second && segs.length === 2) return await addTimesLink(event, ctx, second)
   if (first === 'notify' && second && segs.length === 2) return await notifyLink(event, ctx, second)
