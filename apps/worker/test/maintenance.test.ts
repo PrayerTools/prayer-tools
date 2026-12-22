@@ -6,6 +6,7 @@ import { createAnonymousAccount } from '@prayertools/shared/accounts'
 import { jsonb } from '@prayertools/shared/db/json'
 import { addDays, todayIn } from '@prayertools/shared/dates'
 import { coveragePercent } from '@prayertools/shared/coverage'
+import { directoryReview } from '@prayertools/shared/directory'
 import { goalProgress } from '@prayertools/shared/stats'
 import { ANONYMIZED_NAME } from '@prayertools/shared/subscriptions'
 import type { HostnameStatus } from '@prayertools/shared/cloudflare'
@@ -337,5 +338,66 @@ describe('stats refresh', () => {
       return await goalProgress(tx, campaign, 15, ctx.now())
     })
     expect(progress).toMatchObject({ goal: 'coverage', people: 1, value: coveragePercent(cache.slots) })
+  })
+})
+
+describe('directory review', () => {
+  const today = todayIn(TZ)
+
+  async function requestedSite(o: { startDate?: string, status?: 'draft' | 'published', days?: number, draftDays?: number, people?: number, listing?: 'requested' | 'listed' } = {}) {
+    const { orgId, slug } = await createSite(env, { languages: ['fr', 'en'], status: o.status })
+    const startDate = o.startDate ?? addDays(today, -5)
+    const campaignId = await createCampaign(env, orgId, { startDate, endDate: addDays(startDate, 9), templateKey: 'ramadan' })
+    await withOrg(env.admin, orgId, async (tx) => {
+      const lib = await tx.insertInto('pt_site_library').values({ title: 'Days', cadence: 'daily' }).returning('id').executeTakeFirstOrThrow()
+      await tx.insertInto('pt_campaign_library').values({ campaign_id: campaignId, site_library_id: lib.id }).execute()
+      const days = o.days ?? 7
+      for (let day = 1; day <= days + (o.draftDays ?? 0); day++) {
+        await tx.insertInto('pt_site_entry').values({ site_library_id: lib.id, day, language: 'fr', content: jsonb({ type: 'doc', content: [] }), draft: day > days }).execute()
+      }
+    })
+    for (let i = 0; i < (o.people ?? 1); i++) {
+      const s = await createSubscriber(env, orgId, campaignId)
+      await addCommitment(env, orgId, s.subscriptionId, campaignId, { startsOn: startDate })
+    }
+    await env.admin.insertInto('pt_directory_entry').values({ org_id: orgId, slug, name: 'Test', status: o.listing ?? 'requested', requested_at: new Date(), updated_at: new Date() }).execute()
+    return orgId
+  }
+  const review = async (orgId: string) => (await directoryReview(env.admin)).find(e => e.org_id === orgId)!
+
+  it('is ready with an active campaign, published prayer content and someone signed up', async () => {
+    const entry = await review(await requestedSite({ draftDays: 2 }))
+    expect(entry).toMatchObject({ ready: true, languages: ['fr', 'en'] })
+    expect(entry.campaign).toMatchObject({
+      status: 'active', start_date: addDays(today, -5), end_date: addDays(today, 4), template_key: 'ramadan', type: 'fixed', goal: 'people', people: 1,
+      content_entries: 7, content_until: addDays(today, 1)
+    })
+  })
+
+  it('is ready with an upcoming campaign that has published prayer content, before anyone signs up', async () => {
+    const entry = await review(await requestedSite({ startDate: addDays(today, 3), people: 0 }))
+    expect(entry).toMatchObject({ ready: true, campaign: { status: 'upcoming', people: 0 } })
+  })
+
+  it('dates the latest prayer content no later than the campaign\'s end', async () => {
+    expect((await review(await requestedSite({ days: 20 }))).campaign?.content_until).toBe(addDays(today, 4))
+  })
+
+  it.each([
+    ['an upcoming campaign has no prayer content', { startDate: addDays(today, 3), days: 0 }],
+    ['the campaign has ended', { startDate: addDays(today, -30) }],
+    ['its prayer content is all drafts', { days: 0, draftDays: 3 }],
+    ['nobody has signed up to an active campaign', { people: 0 }],
+    ['the site is not published', { status: 'draft' as const }],
+    ['it is already listed', { listing: 'listed' as const }]
+  ])('is not ready when %s', async (_, opts) => {
+    expect((await review(await requestedSite(opts))).ready).toBe(false)
+  })
+
+  it('keeps a site with no published campaign, without one', async () => {
+    const { orgId, slug } = await createSite(env)
+    await createCampaign(env, orgId, { published: false })
+    await env.admin.insertInto('pt_directory_entry').values({ org_id: orgId, slug, name: 'Test', status: 'requested', updated_at: new Date() }).execute()
+    expect(await review(orgId)).toMatchObject({ campaign: null, ready: false })
   })
 })

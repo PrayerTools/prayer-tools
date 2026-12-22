@@ -118,12 +118,13 @@ export async function contentLength(tx: Tx, campaignId: string, opts: { drafts?:
   return libs.reduce((max, l) => Math.max(max, l.entryCount), 0)
 }
 
-// `contentLength` with drafts, as a SQL expression for set-based queries;
-// `campaignId` is a column reference such as `sql.ref('k.id')`.
-export function contentLengthSql(campaignId: RawBuilder<unknown>): RawBuilder<number> {
+// `contentLength` as a SQL expression for set-based queries, with drafts unless
+// `drafts` is false; `campaignId` is a column reference such as `sql.ref('k.id')`.
+export function contentLengthSql(campaignId: RawBuilder<unknown>, opts: { drafts?: boolean } = {}): RawBuilder<number> {
+  const shown = opts.drafts === false ? sql`AND ${entryShown}` : sql``
   return sql<number>`coalesce((
     SELECT max(CASE WHEN sl.library_id IS NOT NULL AND sl.frozen_version IS NULL THEN l.entry_count
-                    ELSE (SELECT max(e.day) FROM pt_site_entry e WHERE e.site_library_id = sl.id) END)
+                    ELSE (SELECT max(e.day) FROM pt_site_entry e WHERE e.site_library_id = sl.id ${shown}) END)
     FROM pt_campaign_library cl
     JOIN pt_site_library sl ON sl.id = cl.site_library_id
     LEFT JOIN pt_library l ON l.id = sl.library_id

@@ -1,11 +1,20 @@
 <script setup lang="ts">
 // Operators approve directory listings and can unlist sites.
+import type { DirectoryReviewEntry } from '@prayertools/shared/directory'
+
 definePageMeta({ layout: 'admin', middleware: ['auth', 'admin'] })
 
-interface Entry { org_id: string, slug: string, name: string, description: string | null, status: string, requested_at: string | null, people_count: number }
+type Entry = Omit<DirectoryReviewEntry, 'requested_at'> & { requested_at: string | null }
 const { data, refresh } = useFetch<{ entries: Entry[] }>('/api/pt/admin/directory', { key: 'pt-admin-directory' })
-const { data: meta } = usePtMeta()
 const toast = usePtToast()
+
+const STATUS_ORDER = ['active', 'upcoming', 'ended']
+const rank = (e: Entry) => e.campaign ? STATUS_ORDER.indexOf(e.campaign.status) : STATUS_ORDER.length
+const sorted = computed(() => [...data.value?.entries ?? []].sort((a, b) => rank(a) - rank(b)))
+const waiting = computed(() => sorted.value.filter(e => e.ready))
+const others = computed(() => sorted.value.filter(e => !e.ready))
+const othersOpen = ref(false)
+
 async function set(e: Entry, status: 'listed' | 'unlisted') {
   try {
     await $fetch(`/api/pt/admin/directory/${e.org_id}`, { method: 'POST', body: { status } })
@@ -21,50 +30,67 @@ async function set(e: Entry, status: 'listed' | 'unlisted') {
     <h1 class="text-2xl font-semibold">
       Directory
     </h1>
-    <p
-      v-if="!data?.entries.length"
-      class="text-sm text-(--ui-text-muted)"
-    >
-      No listing requests.
-    </p>
-    <UCard
-      v-for="e in data?.entries ?? []"
-      :key="e.org_id"
-    >
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p class="font-medium">
-            {{ e.name }} <span class="text-xs text-(--ui-text-muted)">{{ e.slug }}.{{ meta?.siteBaseHost }}</span>
-          </p>
-          <p class="text-sm text-(--ui-text-muted)">
-            {{ e.description }}
-          </p>
-          <p class="text-xs text-(--ui-text-muted)">
-            Requested {{ ptFormatDate(e.requested_at) }} · {{ e.people_count }} people
-          </p>
-        </div>
-        <div class="flex items-center gap-2">
-          <UBadge
-            :label="PT_LABELS.directoryStatus[e.status]"
-            :color="ptStatusColor(e.status)"
-            variant="subtle"
+    <USkeleton
+      v-if="!data"
+      class="h-40 w-full"
+    />
+    <template v-else>
+      <UCard>
+        <template #header>
+          <div class="flex items-center gap-2">
+            <h2 class="font-semibold">
+              Campaigns to review
+            </h2>
+            <InfoTip text="Sites waiting for approval whose campaign has published prayer content and is either upcoming, or active with at least one person signed up. All the rest are under Other listings." />
+            <UBadge
+              :label="String(waiting.length)"
+              color="neutral"
+              variant="subtle"
+            />
+          </div>
+        </template>
+        <p
+          v-if="!waiting.length"
+          class="text-sm text-(--ui-text-muted)"
+        >
+          Nothing to review.
+        </p>
+        <ul
+          v-else
+          class="divide-y divide-(--ui-border)"
+        >
+          <PtDirectoryEntry
+            v-for="e in waiting"
+            :key="e.org_id"
+            :entry="e"
+            @set="set(e, $event)"
           />
-          <UButton
-            v-if="e.status !== 'listed'"
-            size="sm"
-            label="Approve"
-            @click="set(e, 'listed')"
-          />
-          <UButton
-            v-if="e.status !== 'unlisted'"
-            size="sm"
-            color="neutral"
-            variant="soft"
-            label="Unlist"
-            @click="set(e, 'unlisted')"
-          />
-        </div>
-      </div>
-    </UCard>
+        </ul>
+      </UCard>
+      <UCollapsible
+        v-if="others.length"
+        v-model:open="othersOpen"
+      >
+        <UButton
+          :icon="othersOpen ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'"
+          :label="`Other listings (${others.length})`"
+          color="neutral"
+          variant="ghost"
+        />
+        <template #content>
+          <UCard class="mt-2">
+            <ul class="divide-y divide-(--ui-border)">
+              <PtDirectoryEntry
+                v-for="e in others"
+                :key="e.org_id"
+                :entry="e"
+                show-listing
+                @set="set(e, $event)"
+              />
+            </ul>
+          </UCard>
+        </template>
+      </UCollapsible>
+    </template>
   </div>
 </template>

@@ -16,6 +16,7 @@ export const PT_LABELS = {
     disaster_4: 'Natural disaster — 4 days',
     anytime: 'Start anytime'
   } as Record<string, string>,
+  templateShort: { generic: 'Custom', ramadan: 'Ramadan', disaster_4: 'Crisis', anytime: 'Start anytime' } as Record<string, string>,
   templateDescription: {
     generic: 'Nothing filled in. You choose the dates, goal, rhythm and content.',
     ramadan: 'About 30 days of daily prayer through the month of Ramadan.',
