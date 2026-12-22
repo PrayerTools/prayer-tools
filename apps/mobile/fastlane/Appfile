@@ -1,0 +1,9 @@
+for_platform :ios do
+  app_identifier("tools.prayer.app")
+  team_id(ENV["APPLE_TEAM_ID"]) if ENV["APPLE_TEAM_ID"].to_s != ""
+end
+
+for_platform :android do
+  package_name("tools.prayer.app")
+  json_key_file(ENV["PLAY_SERVICE_ACCOUNT_JSON"]) if ENV["PLAY_SERVICE_ACCOUNT_JSON"].to_s != ""
+end

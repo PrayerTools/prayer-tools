@@ -1,0 +1,1 @@
+First release of the Prayer.Tools app: pray for prayer campaigns, get reminders at your prayer times, and see what each day's prayer is about.

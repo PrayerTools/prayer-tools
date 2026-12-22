@@ -1,2 +1,0 @@
-package_name("tools.prayer.app")
-json_key_file(ENV["PLAY_SERVICE_ACCOUNT_JSON"])

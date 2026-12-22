@@ -1,0 +1,413 @@
+require "fileutils"
+require "shellwords"
+require "tmpdir"
+
+# ---------------------------------------------------------------------------
+# Prayer.Tools — build and upload to the App Store and Google Play
+# (tools.prayer.app on both). Usually run through ../release.sh.
+#
+#   fastlane prepare_version platforms:ios,android   next version if this one shipped
+#   fastlane ios beta              testing build to TestFlight
+#   fastlane ios release           production build, uploaded and submitted for review
+#   fastlane android beta          testing build to Play internal (track:alpha|beta)
+#   fastlane android release       production build to the Play production track
+#   fastlane {ios|android} build   signed build only (production:true for production)
+#   fastlane {ios|android} verify  check the keys and the next build number, no build
+#
+# Build numbers come from the stores (highest uploaded + 1), so pubspec holds
+# only the version. A release tags the commit app-<platform>-<version>; the
+# next beta or release on that platform then moves pubspec to the next version
+# (prepare_version), because a store won't take new builds of a version it has
+# released.
+#
+# Beta builds keep the Gallery and Debug screens. Release builds pass
+# --dart-define=APP_ENV=production, which removes them (lib/build_env.dart).
+# ---------------------------------------------------------------------------
+
+FASTLANE_DIR = File.expand_path(__dir__)
+ROOT = File.expand_path("..", FASTLANE_DIR)
+PUBSPEC = File.join(ROOT, "pubspec.yaml")
+KEY_PROPERTIES = File.join(ROOT, "android", "key.properties")
+SYMBOLS = File.join(ROOT, "build", "symbols")
+TESTFLIGHT_NOTES = File.join(ROOT, "docs", "testflight.md")
+WHATS_NEW = File.join(FASTLANE_DIR, "whats_new.txt")
+APP_ID = "tools.prayer.app"
+AAB = File.join(ROOT, "build", "app", "outputs", "bundle", "release", "app-release.aab")
+IOS_ARCHIVE = File.join(ROOT, "build", "ios", "archive", "Runner.xcarchive")
+IOS_IPA_DIR = File.join(ROOT, "build", "ios", "ipa")
+PLAY_TRACKS = %w[internal alpha beta production].freeze
+
+opt_out_usage
+
+# ---- shared helpers ---------------------------------------------------------
+
+# pubspec's version, without any +build suffix (the stores decide that).
+def read_semver
+  line = File.read(PUBSPEC)[/^version:\s*(.+)$/, 1].to_s.strip
+  m = line.match(/^(\d+\.\d+\.\d+)(\+\d+)?$/)
+  UI.user_error!("Unexpected pubspec version #{line.inspect} (want X.Y.Z)") unless m
+  m[1]
+end
+
+def write_semver(semver)
+  File.write(PUBSPEC, File.read(PUBSPEC).sub(/^version:\s*.+$/, "version: #{semver}"))
+end
+
+def bump_semver(semver, type)
+  major, minor, patch = semver.split(".").map(&:to_i)
+  case type
+  when "patch" then "#{major}.#{minor}.#{patch + 1}"
+  when "minor" then "#{major}.#{minor + 1}.0"
+  when "major" then "#{major + 1}.0.0"
+  else UI.user_error!("Unknown version bump #{type.inspect} (patch|minor|major)")
+  end
+end
+
+def git(args, log: true)
+  sh("git -C #{ROOT.shellescape} #{args}", log: log).to_s
+end
+
+def release_tag(platform, semver)
+  "app-#{platform}-#{semver}"
+end
+
+def tag_exists?(tag)
+  system("git", "-C", ROOT, "rev-parse", "-q", "--verify", "refs/tags/#{tag}", out: File::NULL, err: File::NULL)
+end
+
+# Highest released version on a platform, from its app-<platform>-X.Y.Z tags.
+def last_released(platform)
+  git("tag --list #{"app-#{platform}-*".shellescape}", log: false).split("\n")
+    .filter_map { |t| t[/^app-#{platform}-(\d+\.\d+\.\d+)$/, 1] }
+    .max_by { |v| Gem::Version.new(v) }
+end
+
+def notes(path, limit:, label:)
+  UI.user_error!("#{path} is missing: it holds the #{label}.") unless File.exist?(path)
+  text = File.read(path).strip
+  UI.user_error!("#{path} is empty: it holds the #{label}.") if text.empty?
+  UI.user_error!("#{path} is #{text.length} characters; the #{label} can be at most #{limit}.") if text.length > limit
+  text
+end
+
+def warn_missing_config
+  { "google.json" => "Google sign-in (see the README's Sign-in section)",
+    "crash_reporting.json" => "crash reports (see the README's Crash reports section)",
+    "push.json" => "push notifications (see the README's Push notifications section)" }.each do |file, what|
+    UI.important("assets/config/#{file} is missing: this build will have no #{what}.") unless File.exist?(File.join(ROOT, "assets", "config", file))
+  end
+end
+
+def flutter_flags(production)
+  flags = ["--release", "--split-debug-info=#{SYMBOLS.shellescape}"]
+  flags << "--dart-define=APP_ENV=production" if production
+  flags.join(" ")
+end
+
+GLITCHTIP_NEEDS = "glitchtip-cli, and SENTRY_URL, SENTRY_AUTH_TOKEN, GLITCHTIP_ORG and GLITCHTIP_PROJECT in fastlane/.env"
+
+# The org and project flags for glitchtip-cli, or nil when it isn't set up.
+# The CLI reads the server and token itself from SENTRY_URL and
+# SENTRY_AUTH_TOKEN, which fastlane loads from fastlane/.env.
+def glitchtip
+  vars = %w[SENTRY_URL SENTRY_AUTH_TOKEN GLITCHTIP_ORG GLITCHTIP_PROJECT]
+  return nil if vars.any? { |k| ENV[k].to_s.empty? } || !system("command -v glitchtip-cli > /dev/null")
+  "--org #{ENV['GLITCHTIP_ORG'].shellescape} --project #{ENV['GLITCHTIP_PROJECT'].shellescape}"
+end
+
+# Dart debug symbols stay out of the app (--split-debug-info) and go to
+# GlitchTip as debug files, so its stack traces stay readable. (The CLI's
+# dart-symbol-map command is for --obfuscate maps, which these builds don't
+# make.) Never fails the build. platform: android | ios
+def upload_dart_symbols(platform)
+  target = glitchtip
+  return UI.important("Debug symbols not uploaded (needs #{GLITCHTIP_NEEDS}): crash reports from this build will show unreadable frames.") unless target
+  files = Dir.glob(File.join(SYMBOLS, "app.#{platform}-*.symbols"))
+  return UI.important("No app.#{platform}-*.symbols in #{SYMBOLS}.") if files.empty?
+  sh("glitchtip-cli debug-files upload #{target} #{files.shelljoin}")
+rescue StandardError => e
+  UI.important("Debug symbol upload failed (the build is fine): #{e.message}")
+end
+
+# Runs once before the platforms in `./release.sh beta|release`. When this
+# version has already been released on one of the platforms, moves pubspec
+# to the next version and commits it. A bump given explicitly (minor, major)
+# counts from the last release, and never lowers a version set by hand.
+desc "Move pubspec to the next version if the current one has been released. platforms: ios,android  bump: patch (default) | minor | major"
+lane :prepare_version do |options|
+  platforms = options[:platforms].to_s.split(",").map(&:strip).reject(&:empty?)
+  platforms = %w[ios android] if platforms.empty?
+  current = read_semver
+  last = platforms.filter_map { |p| last_released(p) }.max_by { |v| Gem::Version.new(v) }
+
+  if last.nil?
+    UI.message("No app-#{platforms.join('/app-')} release tags yet: keeping version #{current}.")
+    next current
+  end
+
+  target = [current, bump_semver(last, (options[:bump] || "patch").to_s)].max_by { |v| Gem::Version.new(v) }
+  if target == current
+    UI.message("Version #{current} (last released: #{last}).")
+    next current
+  end
+
+  unless system("git", "-C", ROOT, "diff", "--quiet", "HEAD", "--", PUBSPEC)
+    UI.user_error!("pubspec.yaml has uncommitted changes: commit or discard them, so the version change can be committed on its own.")
+  end
+  write_semver(target)
+  git("commit -m #{"app: version #{target}".shellescape} -- #{PUBSPEC.shellescape}")
+  UI.success("Version #{current} -> #{target} (#{last} was released), committed.")
+  target
+end
+
+# ---- iOS --------------------------------------------------------------------
+
+platform :ios do
+  def asc_api_key
+    missing = %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_PATH].select { |k| ENV[k].to_s.empty? }
+    UI.user_error!("#{missing.join(', ')} not set in fastlane/.env (see .env.example and the README's Releasing section)") unless missing.empty?
+    UI.user_error!("ASC_KEY_PATH points to a missing file: #{ENV['ASC_KEY_PATH']}") unless File.exist?(ENV["ASC_KEY_PATH"])
+    @asc_api_key ||= app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_filepath: ENV["ASC_KEY_PATH"],
+      in_house: false,
+    )
+  end
+
+  def apple_team_id
+    id = ENV["APPLE_TEAM_ID"].to_s
+    UI.user_error!("APPLE_TEAM_ID is not set in fastlane/.env") if id.empty?
+    id
+  end
+
+  # Lets xcodebuild create the distribution certificate and profile itself
+  # (automatic signing), authenticated by the API key instead of an Xcode login.
+  def xcode_auth_args
+    ["-allowProvisioningUpdates",
+     "-authenticationKeyPath", ENV["ASC_KEY_PATH"],
+     "-authenticationKeyID", ENV["ASC_KEY_ID"],
+     "-authenticationKeyIssuerID", ENV["ASC_ISSUER_ID"]].shelljoin
+  end
+
+  def app_record
+    app = Spaceship::ConnectAPI::App.find(APP_ID)
+    UI.user_error!("No App Store Connect app for #{APP_ID} on this API key's team.") unless app
+    app
+  end
+
+  def next_build_number
+    latest = latest_testflight_build_number(app_identifier: APP_ID, api_key: asc_api_key, initial_build_number: 0)
+    latest.to_i + 1
+  end
+
+  def upload_dsyms
+    target = glitchtip
+    dsyms = File.join(IOS_ARCHIVE, "dSYMs")
+    return UI.important("dSYMs not uploaded (needs #{GLITCHTIP_NEEDS}).") unless target
+    return UI.important("No dSYMs in #{dsyms}.") unless File.directory?(dsyms)
+    sh("glitchtip-cli debug-files upload #{target} --type dsym #{dsyms.shellescape}")
+  rescue StandardError => e
+    UI.important("dSYM upload failed (the build is fine): #{e.message}")
+  end
+
+  desc "Build a signed App Store IPA. production:true for a release build, build_number:<n> to override"
+  lane :build do |options|
+    production = options[:production].to_s == "true"
+    asc_api_key
+    semver = read_semver
+    number = (options[:build_number] || next_build_number).to_i
+    warn_missing_config
+
+    # Writes the version, build number and Dart flags into the Xcode project
+    # (and runs pod install); xcodebuild then archives it with automatic signing.
+    sh("cd #{ROOT.shellescape} && flutter build ios --config-only --build-name=#{semver} --build-number=#{number} #{flutter_flags(production)}")
+    FileUtils.rm_rf([IOS_ARCHIVE, IOS_IPA_DIR])
+    ipa = build_app(
+      workspace: File.join(ROOT, "ios", "Runner.xcworkspace"),
+      scheme: "Runner",
+      configuration: "Release",
+      export_method: "app-store",
+      export_team_id: apple_team_id,
+      export_options: { signingStyle: "automatic", teamID: apple_team_id },
+      xcargs: xcode_auth_args,
+      export_xcargs: xcode_auth_args,
+      archive_path: IOS_ARCHIVE,
+      output_directory: IOS_IPA_DIR,
+      output_name: "Runner",
+      include_symbols: true,
+      silent: true,
+    )
+    upload_dart_symbols("ios")
+    upload_dsyms
+    UI.success("Built #{ipa} (#{semver} (#{number}), #{production ? 'production: no dev tools' : 'with Gallery/Debug'})")
+    { ipa: ipa, semver: semver, number: number }
+  end
+
+  desc "Testing build (with Gallery/Debug) to TestFlight, with docs/testflight.md as What to Test. wait:false to skip waiting for processing (What to Test is then not set)"
+  lane :beta do |options|
+    changelog = notes(TESTFLIGHT_NOTES, limit: 4000, label: "TestFlight What to Test text")
+    wait = options[:wait].to_s != "false"
+    built = build(production: false)
+    upload_to_testflight(
+      api_key: asc_api_key,
+      app_identifier: APP_ID,
+      ipa: built[:ipa],
+      changelog: wait ? changelog : nil,
+      skip_waiting_for_build_processing: !wait,
+      distribute_external: false,
+    )
+    UI.success("#{built[:semver]} (#{built[:number]}) is on TestFlight.")
+  end
+
+  desc "Production build to TestFlight, then submit it for App Store review with fastlane/whats_new.txt. submit:false to stop after the upload"
+  lane :release do |options|
+    semver = read_semver
+    tag = release_tag("ios", semver)
+    UI.user_error!("#{semver} is already released on iOS (tag #{tag}). Run through ./release.sh, or `fastlane prepare_version platforms:ios` first.") if tag_exists?(tag)
+    asc_api_key
+    whats_new = notes(WHATS_NEW, limit: 4000, label: "App Store What's New text")
+    # The first version of an app has no What's New; App Store Connect refuses one.
+    first_version = app_record.get_live_app_store_version.nil?
+
+    built = build(production: true)
+    upload_to_testflight(
+      api_key: asc_api_key,
+      app_identifier: APP_ID,
+      ipa: built[:ipa],
+      changelog: whats_new,
+      distribute_external: false,
+    )
+
+    if options[:submit].to_s == "false"
+      UI.success("#{semver} (#{built[:number]}) uploaded; not submitted (submit:false). Not tagged.")
+      next
+    end
+
+    locale = ENV["APP_STORE_LOCALE"].to_s.empty? ? "en-US" : ENV["APP_STORE_LOCALE"]
+    empty_metadata = Dir.mktmpdir("deliver-metadata")
+    upload_to_app_store(
+      api_key: asc_api_key,
+      app_identifier: APP_ID,
+      app_version: semver,
+      build_number: built[:number].to_s,
+      metadata_path: empty_metadata,
+      release_notes: first_version ? nil : { locale => whats_new },
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      skip_metadata: false,
+      submit_for_review: true,
+      automatic_release: false,
+      submission_information: { add_id_info_uses_idfa: false },
+      run_precheck_before_submit: false,
+      force: true,
+    )
+    git("tag -a #{tag.shellescape} -m #{"iOS #{semver} (#{built[:number]}) submitted for review".shellescape}")
+    UI.success("#{semver} (#{built[:number]}) submitted for App Store review; tagged #{tag}. Release it in App Store Connect once approved.")
+  end
+
+  desc "Check the API key, the app record and the next build number, without building"
+  lane :verify do
+    asc_api_key
+    app_record
+    semver = read_semver
+    UI.success("API key OK; app #{APP_ID} found.")
+    UI.message("Next build: #{semver} (#{next_build_number})")
+    UI.important("#{semver} is already released on iOS: the next beta or release moves to the next version.") if tag_exists?(release_tag("ios", semver))
+  end
+end
+
+# ---- Android ----------------------------------------------------------------
+
+platform :android do
+  def json_key
+    path = ENV["PLAY_SERVICE_ACCOUNT_JSON"].to_s
+    UI.user_error!("PLAY_SERVICE_ACCOUNT_JSON is not set in fastlane/.env (see .env.example)") if path.empty?
+    UI.user_error!("PLAY_SERVICE_ACCOUNT_JSON points to a missing file: #{path}") unless File.exist?(path)
+    path
+  end
+
+  def next_version_code
+    codes = PLAY_TRACKS.flat_map do |track|
+      google_play_track_version_codes(package_name: APP_ID, track: track, json_key: json_key)
+    rescue StandardError
+      []
+    end
+    (codes.map(&:to_i).max || 0) + 1
+  end
+
+  desc "Build a signed release AAB. production:true for a release build, build_number:<n> to override"
+  lane :build do |options|
+    UI.user_error!("android/key.properties is missing — release builds would be signed with the debug key. See android/key.properties.example.") unless File.exist?(KEY_PROPERTIES)
+    production = options[:production].to_s == "true"
+    semver = read_semver
+    number = (options[:build_number] || next_version_code).to_i
+    warn_missing_config
+    sh("cd #{ROOT.shellescape} && flutter build appbundle --build-name=#{semver} --build-number=#{number} #{flutter_flags(production)}")
+    UI.user_error!("Expected AAB at #{AAB}") unless File.exist?(AAB)
+    upload_dart_symbols("android")
+    UI.success("Built #{AAB} (#{semver} (#{number}), #{production ? 'production: no dev tools' : 'with Gallery/Debug'})")
+    { aab: AAB, semver: semver, number: number }
+  end
+
+  # Play reads release notes from changelogs/<version code>.txt in a metadata
+  # folder; build one under build/ holding only that file.
+  def play_upload(built, track:, notes_text:, draft:)
+    metadata = File.join(ROOT, "build", "supply")
+    FileUtils.rm_rf(metadata)
+    if notes_text
+      dir = File.join(metadata, "en-US", "changelogs")
+      FileUtils.mkdir_p(dir)
+      File.write(File.join(dir, "#{built[:number]}.txt"), notes_text + "\n")
+    end
+    upload_to_play_store(
+      package_name: APP_ID,
+      track: track,
+      aab: built[:aab],
+      json_key: json_key,
+      metadata_path: metadata,
+      release_status: draft ? "draft" : "completed",
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: notes_text.nil?,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+  end
+
+  def play_notes
+    File.exist?(WHATS_NEW) ? notes(WHATS_NEW, limit: 500, label: "Play release notes") : nil
+  end
+
+  desc "Testing build (with Gallery/Debug) to a Play testing track. track: internal (default) | alpha | beta, draft:true for a new Play app"
+  lane :beta do |options|
+    track = (options[:track] || "internal").to_s
+    UI.user_error!("beta uploads to a testing track (internal, alpha, beta); use `release` for production") if track == "production"
+    json_key
+    built = build(production: false)
+    play_upload(built, track: track, notes_text: play_notes, draft: options[:draft])
+    UI.success("#{built[:semver]} (#{built[:number]}) is on the #{track} track.")
+  end
+
+  desc "Production build to the Play production track, with fastlane/whats_new.txt. draft:true to roll it out by hand in Play Console"
+  lane :release do |options|
+    semver = read_semver
+    tag = release_tag("android", semver)
+    UI.user_error!("#{semver} is already released on Android (tag #{tag}). Run through ./release.sh, or `fastlane prepare_version platforms:android` first.") if tag_exists?(tag)
+    whats_new = notes(WHATS_NEW, limit: 500, label: "Play release notes")
+    json_key
+    built = build(production: true)
+    play_upload(built, track: "production", notes_text: whats_new, draft: options[:draft])
+    git("tag -a #{tag.shellescape} -m #{"Android #{semver} (#{built[:number]}) to Play production".shellescape}")
+    UI.success("#{semver} (#{built[:number]}) uploaded to the production track#{options[:draft] ? ' as a draft' : ''}; tagged #{tag}.")
+  end
+
+  desc "Check the service account and the next version code, without building"
+  lane :verify do
+    validate_play_store_json_key(json_key: json_key)
+    semver = read_semver
+    UI.success("Service account OK.")
+    UI.message("Next build: #{semver} (#{next_version_code})")
+    UI.important("#{semver} is already released on Android: the next beta or release moves to the next version.") if tag_exists?(release_tag("android", semver))
+  end
+end
