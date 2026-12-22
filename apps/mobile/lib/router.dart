@@ -94,6 +94,9 @@ final GoRouter appRouter = GoRouter(
     final atPrayDeepLink = _prayDeepLinkPath.hasMatch(state.uri.path);
     // The dev screens open whether or not onboarding is done, so styles can
     // be checked from a fresh install.
+    // How the phone reminds, opened from a prayer time form, which the
+    // wizard shows too; back returns to the same wizard step.
+    final atNotificationSettings = state.uri.path == '/notifications';
     final atDevScreen =
         showDevTools &&
         (state.uri.path.startsWith('/gallery') ||
@@ -102,6 +105,7 @@ final GoRouter appRouter = GoRouter(
         !atWizard &&
         !atCampaignDetails &&
         !atPrayDeepLink &&
+        !atNotificationSettings &&
         !atDevScreen) {
       return '/wizard';
     }
@@ -290,6 +294,15 @@ final GoRouter appRouter = GoRouter(
           initialDate: date,
         );
       },
+    ),
+    // The notification settings on their own, without Settings beneath:
+    // the prayer time forms open them, in the wizard as well as after it.
+    GoRoute(
+      name: 'notifications',
+      path: '/notifications',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (_, _) =>
+          const RootPopScope(child: NotificationPermissionSettingsScreen()),
     ),
     GoRoute(
       name: 'settings',
