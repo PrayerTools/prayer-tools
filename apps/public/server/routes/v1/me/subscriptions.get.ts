@@ -4,6 +4,9 @@
 // subscriptions, and the campaigns behind them with what they prayed in
 // each. Also the ended campaigns they asked to hear about when they run
 // again. Listed in person scope; site details read per org.
+// `?held=<site>:<subscription id>,…` names the subscriptions the phone holds;
+// `deleted_sites` lists those of them whose data was deleted on their site
+// ("Delete my data" there), which the phone forgets instead of sending again.
 import { withOrg, withPerson } from '@prayertools/shared/db/scope'
 import { appNotifySites, appNotifyWaiting } from '@prayertools/shared/notify-requests'
 import { siteSettings } from '@prayertools/shared/site'
@@ -11,6 +14,7 @@ import { useDb } from '../../../utils/db'
 import { loadCampaigns } from '@prayertools/shared/campaigns'
 import { campaignStatus, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { pastCampaigns } from '../../../utils/past-campaigns'
+import { isUuid } from '../../../lib/input'
 import { campaignJson, joinEntries, commitmentJson, requireDevice, subscriptionJson } from '../../../utils/app-api'
 
 export default defineEventHandler(async (event) => {
@@ -59,5 +63,15 @@ export default defineEventHandler(async (event) => {
     if (!org || org.suspended_at) continue
     for (const w of await withOrg(useDb(), orgId, tx => appNotifyWaiting(tx, device.userId))) waiting.push({ site: org.slug, ...w })
   }
-  return { subscriptions: out, waiting_to_hear: waiting }
+  const listed = new Set(out.map(o => o.site.slug))
+  const deletedSites: string[] = []
+  for (const pair of String(getQuery(event).held ?? '').split(',').slice(0, 100)) {
+    const [slug, id] = pair.split(':')
+    if (!slug || !isUuid(id) || listed.has(slug)) continue
+    const org = await useDb().selectFrom('orgs').select('id').where('slug', '=', slug).executeTakeFirst()
+    if (!org) continue
+    const gone = await withOrg(useDb(), org.id, tx => tx.selectFrom('pt_subscription').select('id').where('id', '=', id).where('anonymized_at', 'is not', null).executeTakeFirst())
+    if (gone) deletedSites.push(slug)
+  }
+  return { subscriptions: out, waiting_to_hear: waiting, deleted_sites: deletedSites }
 })

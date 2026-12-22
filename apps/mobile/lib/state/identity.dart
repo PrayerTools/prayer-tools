@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/api/api_client.dart';
 import '../data/repositories.dart';
+import '../models/campaign.dart' as campaign_model;
 import '../services/code_cooldown.dart';
 
 /// Who the app is to the server (decision D4).
@@ -43,6 +44,32 @@ class SignedInAccount {
   final bool canChangeEmail;
 }
 
+/// A personal-start campaign where signing in kept one of two prayer times:
+/// the account had a different one on the web or another phone, and a person
+/// has one there (`combined_times` in the sign-in answer).
+@immutable
+class CombinedTime {
+  const CombinedTime({required this.campaignKey, required this.time});
+
+  /// The campaign (`<site>~<campaign>`).
+  final String campaignKey;
+
+  /// The prayer time kept, `HH:MM` in its own time zone.
+  final String time;
+
+  static List<CombinedTime> listFrom(Object? json) => [
+    for (final c
+        in (json as List<dynamic>? ?? const []).cast<Map<String, dynamic>>())
+      CombinedTime(
+        campaignKey: campaign_model.campaignKey(
+          c['site'] as String,
+          c['campaign'] as String,
+        ),
+        time: c['time'] as String,
+      ),
+  ];
+}
+
 /// The device's registration and credential. The credential lives with the
 /// app's other local data, so a reinstall starts a new account (decision
 /// D14).
@@ -69,6 +96,17 @@ class IdentityArea implements CredentialSource {
 
   /// The account signed in to, or null while the phone is anonymous.
   final ValueNotifier<SignedInAccount?> account = ValueNotifier(null);
+
+  /// What the last sign-in kept where two prayer times became one, for
+  /// [takeCombinedTimes].
+  List<CombinedTime> _combinedTimes = const [];
+
+  /// The combined times of the last sign-in, once: told once, then gone.
+  List<CombinedTime> takeCombinedTimes() {
+    final times = _combinedTimes;
+    _combinedTimes = const [];
+    return times;
+  }
 
   /// When another emailed code may be asked for. Kept here rather than in the
   /// sheet that asks, so closing the sheet doesn't reset it.
@@ -110,13 +148,13 @@ class IdentityArea implements CredentialSource {
     String? name,
   }) async {
     await ensureRegistered();
-    return _signedIn(
-      await _account.signIn({
-        'provider': provider,
-        'id_token': idToken,
-        if (name != null && name.isNotEmpty) 'name': name,
-      }),
-    );
+    final json = await _account.signIn({
+      'provider': provider,
+      'id_token': idToken,
+      if (name != null && name.isNotEmpty) 'name': name,
+    });
+    _combinedTimes = CombinedTime.listFrom(json['combined_times']);
+    return _signedIn(json);
   }
 
   /// Has the server mail a six-digit code to [email], for [signInWithEmail].
@@ -143,6 +181,7 @@ class IdentityArea implements CredentialSource {
       if (name != null && name.isNotEmpty) 'name': name,
     });
     codeCooldown.clear();
+    _combinedTimes = CombinedTime.listFrom(json['combined_times']);
     return _signedIn(json);
   }
 

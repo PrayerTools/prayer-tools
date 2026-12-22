@@ -123,6 +123,18 @@ class AppStringsFr extends AppStrings {
       'Ce compte doit d\'abord être confirmé sur le site web. Connectez-vous-y avec le même identifiant Google ou Apple, puis réessayez ici.';
 
   @override
+  String get combinedTimesIntro =>
+      'Sur le site, vous aviez une autre heure de prière pour une campagne que vous priez jour après jour. Chaque personne y a une seule heure de prière : nous avons gardé celle où vous étiez le plus avancé.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign : vous priez désormais à $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Changer l’heure';
+
+  @override
   String get openWebsite => 'Ouvrir le site web';
 
   @override
@@ -337,6 +349,17 @@ class AppStringsFr extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'Cette campagne est terminée, le moment de prière n\'a donc pas été enregistré.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'Une campagne peut avoir jusqu\'à 24 moments de prière, celui-ci n\'a donc pas été enregistré.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Cette campagne a déjà 24 moments de prière, le maximum possible.';
+
+  @override
+  String get prayerTimeSaved => 'Moment de prière enregistré.';
 
   @override
   String monthlyOnDay(int day) {

@@ -124,6 +124,18 @@ class AppStringsAz extends AppStrings {
       'Bu hesab əvvəlcə veb-saytda təsdiqlənməlidir. Orada eyni Google və ya Apple girişi ilə daxil olun, sonra burada yenidən cəhd edin.';
 
   @override
+  String get combinedTimesIntro =>
+      'Saytda gün-gün dua etdiyiniz bir kampaniya üçün başqa dua vaxtınız var idi. Orada hər kəsin bir dua vaxtı olur, ona görə də daha çox irəlilədiyiniz vaxtı saxladıq.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: indi saat $time-da dua edirsiniz';
+  }
+
+  @override
+  String get combinedTimesChange => 'Vaxtı dəyiş';
+
+  @override
   String get openWebsite => 'Veb-saytı açın';
 
   @override
@@ -335,6 +347,17 @@ class AppStringsAz extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'Bu kampaniya başa çatıb, ona görə dua vaxtı yadda saxlanılmadı.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'Kampaniyada ən çox 24 dua vaxtı ola bilər, ona görə bu vaxt yadda saxlanılmadı.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Bu kampaniyada 24 dua vaxtı var, bu ən çox ola bilən saydır.';
+
+  @override
+  String get prayerTimeSaved => 'Dua vaxtı yadda saxlanıldı.';
 
   @override
   String monthlyOnDay(int day) {

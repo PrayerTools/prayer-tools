@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_prayer_tools/models/prayer_time.dart';
 import 'package:mobile_prayer_tools/services/reminder_schedule.dart';
 import 'package:mobile_prayer_tools/services/reminders_notifications.dart';
-import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 PrayerTime _time({
@@ -48,6 +48,20 @@ void main() {
     isOpen: (key) => key != 'closed~1',
     now: at ?? now,
     limit: limit,
+  );
+
+  test(
+    'zones the database keeps as links (Amsterdam, Accra) get reminders',
+    () {
+      for (final zone in [
+        'Europe/Amsterdam',
+        'Africa/Accra',
+        'Asia/Kuala_Lumpur',
+      ]) {
+        expect(timeZoneNamed(zone), isNotNull, reason: zone);
+        expect(upcoming([_time(zone: zone)]), isNotEmpty, reason: zone);
+      }
+    },
   );
 
   test('a paused or closed prayer time gets none', () {

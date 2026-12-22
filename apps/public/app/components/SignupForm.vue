@@ -7,7 +7,7 @@ import { browserTimezone, describeRule, formatMinutes, formatTime, newCommitment
 // `embedded`: inside another website's frame, where this site's cookies are not
 // sent, so sign-in is left out and a finished signup stays on the form.
 const props = defineProps<{ form: SignupFormView, embedded?: boolean }>()
-const emit = defineEmits<{ joined: [verify: boolean] }>()
+const emit = defineEmits<{ joined: [verify: boolean, timeKept: string | null] }>()
 const { site, link, st } = useSite()
 const { t, n } = useI18n()
 const route = useRoute()
@@ -344,7 +344,7 @@ async function submit() {
     if (pickDates.value && state.picks.length) {
       commitments.push({ kind: 'dates', dates: state.picks, time: wallTime(state.picks[0]!), duration_min: prayerDuration.value })
     }
-    const res = await $fetch<{ ok: true, verify: boolean, referral_code: string | null }>('/api/signup', {
+    const res = await $fetch<{ ok: true, verify: boolean, referral_code: string | null, time_kept: string | null }>('/api/signup', {
       method: 'POST',
       body: {
         campaign: campaign.value.slug,
@@ -364,8 +364,8 @@ async function submit() {
     signupEmail.value = useAccount.value && account.value ? account.value.email : state.email
     // Before a campaign starts there is nothing to pray yet, and an embedded form
     // stays in its frame, so the signup page stays.
-    if (campaign.value.state === 'upcoming' || props.embedded) emit('joined', res.verify)
-    else await navigateTo(`${link('pray', [], { lang: state.language })}?joined=1${res.verify ? '&verify=1' : ''}`)
+    if (campaign.value.state === 'upcoming' || props.embedded) emit('joined', res.verify, res.time_kept)
+    else await navigateTo(`${link('pray', [], { lang: state.language })}?joined=1${res.verify ? '&verify=1' : ''}${res.time_kept ? `&kept=${res.time_kept}` : ''}`)
   } catch (err) {
     const data = (err as { data?: { statusMessage?: string, data?: { fields?: string[] } } }).data
     const msg = data?.statusMessage ?? 'generic'

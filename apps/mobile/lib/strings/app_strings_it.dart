@@ -122,6 +122,18 @@ class AppStringsIt extends AppStrings {
       'Questo account deve prima essere confermato sul sito web. Accedi lì con lo stesso account Google o Apple, poi riprova qui.';
 
   @override
+  String get combinedTimesIntro =>
+      'Sul sito avevi un altro orario di preghiera per una campagna che preghi giorno per giorno. Lì ogni persona ha un solo orario, quindi abbiamo tenuto quello con cui eri più avanti.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: ora preghi alle $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Cambia orario';
+
+  @override
   String get openWebsite => 'Apri il sito web';
 
   @override
@@ -336,6 +348,17 @@ class AppStringsIt extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'Questa campagna è terminata, quindi l\'orario di preghiera non è stato salvato.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'Una campagna può avere fino a 24 orari di preghiera, quindi questo non è stato salvato.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Questa campagna ha già 24 orari di preghiera, il massimo possibile.';
+
+  @override
+  String get prayerTimeSaved => 'Orario di preghiera salvato.';
 
   @override
   String monthlyOnDay(int day) {

@@ -33,6 +33,17 @@ final class CredentialRejected extends OutboxOutcome {
   const CredentialRejected();
 }
 
+/// The server's answer, with a `401`, when the person deleted their account
+/// (on the web or on another phone): this phone clears itself instead of
+/// registering again.
+const accountDeletedMessage = 'Account deleted';
+
+/// The person deleted their account: the phone clears itself and goes back
+/// to onboarding, sending nothing again.
+final class AccountDeleted extends OutboxOutcome {
+  const AccountDeleted();
+}
+
 /// The site is draft, suspended or deleted: nothing for it can land.
 final class SiteGone extends OutboxOutcome {
   const SiteGone();
@@ -51,7 +62,11 @@ OutboxOutcome outcomeOf(ApiException error, OutboxKind kind) {
   if (error.isNetwork || error.isServer || status == 408 || status == 429) {
     return const RetryLater();
   }
-  if (status == 401) return const CredentialRejected();
+  if (status == 401) {
+    return error.message == accountDeletedMessage
+        ? const AccountDeleted()
+        : const CredentialRejected();
+  }
   if (status == 404 && error.message == 'Site not found') {
     return const SiteGone();
   }
@@ -76,12 +91,16 @@ abstract interface class OutboxHandler {
 /// A change the server refused, for the app to tell the person about.
 @immutable
 class OutboxNotice {
-  const OutboxNotice(this.kind, this.statusCode);
+  const OutboxNotice(this.kind, this.statusCode, [this.message = '']);
 
   final OutboxKind kind;
 
-  /// The server's answer: 409 on a prayer time means its campaign ended.
+  /// The server's answer: 409 on a prayer time means its campaign ended,
+  /// or, with [message] `commitment_limit`, that it holds as many prayer
+  /// times as it can.
   final int? statusCode;
+
+  final String message;
 }
 
 /// Changes on their way to the server (decision D3): one ordered queue per
@@ -119,6 +138,10 @@ class Outbox {
   /// Called after a `401`, with the old credential already forgotten. It
   /// re-queues everything the server needs to know (A7).
   Future<void> Function()? onCredentialRejected;
+
+  /// Called when the server says the person deleted their account; it
+  /// clears the phone.
+  Future<void> Function()? onAccountDeleted;
 
   /// The last change the server refused, for a brief notice.
   final ValueNotifier<OutboxNotice?> notice = ValueNotifier(null);
@@ -304,6 +327,9 @@ class Outbox {
         await _identity.forget();
         await onCredentialRejected?.call();
         return _Next.restartPass;
+      case AccountDeleted():
+        await onAccountDeleted?.call();
+        return _Next.stopQueue;
       case SiteGone():
         await onSiteGone?.call(queue);
         await (_db.delete(
@@ -314,7 +340,11 @@ class Outbox {
         reportError(error, null, reason: 'server refused ${entry.kind}');
         await _handlers[entry.kind]?.rejected(entry, error);
         await _remove(entry);
-        notice.value = OutboxNotice(entry.kind, error.statusCode);
+        notice.value = OutboxNotice(
+          entry.kind,
+          error.statusCode,
+          error.message,
+        );
         return _Next.carryOn;
     }
   }

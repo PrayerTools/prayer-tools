@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_prayer_tools/data/api/api_client.dart';
+import 'package:mobile_prayer_tools/models/campaign.dart';
 
 import 'harness.dart';
 
@@ -49,5 +50,30 @@ void main() {
     expect(h.identity.account.value, isNull);
     await h.identity.load();
     expect(h.identity.account.value, isNull);
+  });
+
+  test('says once which prayer times signing in kept', () async {
+    h.account.answer(
+      'signIn',
+      (_) => {
+        'intercessor_id': 'account-1',
+        'name': 'Ada',
+        'email': 'ada@example.com',
+        'combined_times': [
+          {'site': 'ramadan', 'campaign': 'c2027', 'time': '09:00'},
+        ],
+      },
+    );
+    await h.identity.signIn('google', 'token');
+    final combined = h.identity.takeCombinedTimes();
+    expect(
+      [for (final c in combined) (c.campaignKey, c.time)],
+      [(campaignKey('ramadan', 'c2027'), '09:00')],
+    );
+    expect(h.identity.takeCombinedTimes(), isEmpty);
+
+    // A sign-in that kept nothing says nothing.
+    await h.identity.signInWithEmail('Ada@example.com', '123456');
+    expect(h.identity.takeCombinedTimes(), isEmpty);
   });
 }

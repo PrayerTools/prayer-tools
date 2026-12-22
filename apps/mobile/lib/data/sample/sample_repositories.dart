@@ -324,8 +324,9 @@ class SampleAccountRepository implements AccountRepository {
   /// The sample account knows nothing the device doesn't, so the pull has
   /// nothing to merge.
   @override
-  Future<Map<String, dynamic>> mySubscriptions() async =>
-      throw UnsupportedError('No server');
+  Future<Map<String, dynamic>> mySubscriptions({
+    Map<String, String> held = const {},
+  }) async => throw UnsupportedError('No server');
 
   @override
   Future<void> report(String site, Map<String, dynamic> body) async =>

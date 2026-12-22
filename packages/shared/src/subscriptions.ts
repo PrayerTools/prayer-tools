@@ -107,7 +107,8 @@ export class CommitmentLimitError extends Error {
 
 type RuleFields = Pick<CommitmentRow, 'kind' | 'frequency' | 'day_of_month' | 'timezone' | 'duration_min'> & { time: string, days_of_week: readonly (number | string)[] | null, dates: readonly (Date | string)[] | null }
 
-function ruleKey(c: RuleFields): string {
+// Two prayer times with the same key are the same prayer time.
+export function ruleKey(c: RuleFields): string {
   return JSON.stringify([
     c.kind, c.frequency, (c.days_of_week ?? []).map(Number).sort(), c.day_of_month ?? null, String(c.time).slice(0, 5), c.timezone, c.duration_min ?? null,
     (c.dates ?? []).map(d => new Date(d).getTime()).sort()
@@ -259,7 +260,7 @@ export async function stopCommitment(tx: Tx, subscriptionId: string, commitmentI
 
 // The last day is today once today's prayer time has begun, otherwise yesterday,
 // so a time still ahead today no longer fills its slot.
-async function endCommitments(tx: Tx, rows: Pick<CommitmentRow, 'id' | 'kind' | 'time' | 'timezone' | 'dates'>[], now: Date): Promise<void> {
+export async function endCommitments(tx: Tx, rows: Pick<CommitmentRow, 'id' | 'kind' | 'time' | 'timezone' | 'dates'>[], now: Date): Promise<void> {
   for (const c of rows) {
     const today = todayIn(c.timezone, now)
     const ahead = c.kind === 'recurring' && zonedInstant(today, c.time, c.timezone) > now
@@ -310,6 +311,10 @@ export interface SignupResult {
   newSubscription: boolean
   // The address became verified with this signup (Google / Apple sign-in, or a contact already verified on the site).
   verifiedNow: boolean
+  // A personal-start campaign holds one prayer time per person: when this
+  // signup replaced a different one set in the app, the time it has now
+  // (HH:MM), for the person to be told.
+  timeKept: string | null
 }
 
 // The address a subscription answers for: its account's, else its contact's
@@ -340,6 +345,15 @@ export async function signupTarget(tx: Tx, email: string): Promise<{ contactId: 
     return { contactId: c.contactId, subscription: sub ?? null, passed }
   }
   return { contactId: null, subscription: null, passed }
+}
+
+// The subscription a public signup form for `email` may not change without
+// its owner's say, if any: one confirmed on the site, or one an account holds
+// (an app user's, named on the site when they signed in). The form then asks
+// the owner by email, and changes nothing until they confirm.
+export async function signupOwnerToAsk(tx: Tx, email: string): Promise<SubscriptionRow | null> {
+  const { subscription: sub } = await signupTarget(tx, email)
+  return sub && (sub.verified_at || sub.user_id) ? sub : null
 }
 
 export async function createWebSignup(tx: Tx, input: SignupInput): Promise<SignupResult> {
@@ -411,6 +425,7 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
     sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', sub.id).executeTakeFirstOrThrow()
     userId = sub.user_id
   }
+  const before = await appPersonalTime(tx, sub, input.campaign)
   // A signup past the limit keeps the prayer times the person has.
   for (const c of input.commitments) {
     await insertCommitment(tx, sub, input.campaign, c).catch((err) => {
@@ -430,7 +445,17 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
     if (sub.referred_by) await bumpStat(tx, input.campaign.id, today, 'share_signups')
   }
   if (sub.verified_at && newSubscription) await bumpStat(tx, input.campaign.id, today, 'verifications')
-  return { subscription: sub, userId, contactId: contact.contactId, channelId: contact.channelId, verifyToken, newSubscription, verifiedNow: !!sub.verified_at && !wasVerified }
+  const after = before === null ? null : await appPersonalTime(tx, sub, input.campaign)
+  const timeKept = after !== null && after !== before ? after : null
+  return { subscription: sub, userId, contactId: contact.contactId, channelId: contact.channelId, verifyToken, newSubscription, verifiedNow: !!sub.verified_at && !wasVerified, timeKept }
+}
+
+// The current prayer time (HH:MM) of a subscription the app uses, in a
+// personal-start campaign; null otherwise.
+async function appPersonalTime(tx: Tx, sub: SubscriptionRow, campaign: CampaignRow): Promise<string | null> {
+  if (!sub.app_synced_at || campaign.start_mode !== 'join') return null
+  const row = await tx.selectFrom('pt_commitment').select('time').where('subscription_id', '=', sub.id).where('campaign_id', '=', campaign.id).where('left_at', 'is', null).executeTakeFirst()
+  return row ? String(row.time).slice(0, 5) : null
 }
 
 export async function verifySubscription(tx: Tx, token: string): Promise<SubscriptionRow | null> {
@@ -623,7 +648,7 @@ export async function deleteSubscriptionData(tx: Tx, subscriptionId: string): Pr
 }
 
 // "Delete my data" on this site: deletes what says who the person is and
-// keeps the prayer that happened. Their contact, emails, check-ins and link
+// keeps the prayer that happened. Their contact, emails, email series, check-ins and link
 // to the account go; prayer sessions, prayer totals and prayer times stay on
 // a subscription that belongs to nobody, so the campaign's history doesn't
 // change. Their prayer times in running campaigns end today. An account left
@@ -647,6 +672,12 @@ export async function detachSubscription(tx: Tx, subscriptionId: string, now: Da
   await tx.deleteFrom('pt_email_log').where('subscription_id', '=', subscriptionId).execute()
   await tx.deleteFrom('pt_signup_request').where('subscription_id', '=', subscriptionId).execute()
   await tx.deleteFrom('pt_checkin').where('subscription_id', '=', subscriptionId).execute()
+  // The site's email series for the person: what they got goes, and signing
+  // up again starts the series afresh.
+  // Only this site's: the staff org's series for champions stay.
+  await tx.deleteFrom('pt_series_enrollment').where('org_id', '=', sql<string>`current_org_id()`)
+    .where(eb => eb.or([eb('subscription_id', '=', subscriptionId), ...(sub.user_id ? [eb('user_id', '=', sub.user_id)] : [])])).execute()
+  if (sub.user_id) await tx.deleteFrom('pt_series_sent').where('org_id', '=', sql<string>`current_org_id()`).where('user_id', '=', sub.user_id).execute()
   await tx.updateTable('pt_subscription').set({ ...NO_PERSON, contact_id: null, platform_news_requested_at: null, anonymized_at: now, updated_at: now }).where('id', '=', subscriptionId).execute()
   if (sub.contact_id) await deleteContact(tx, sub.contact_id)
 }

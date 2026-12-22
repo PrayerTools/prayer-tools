@@ -161,6 +161,36 @@ void main() {
     expect(h.prayerTimes.value.single.serverId, isNotNull);
   });
 
+  test('a site where the person deleted their data is forgotten, not sent '
+      'again', () async {
+    h.account.calls.clear();
+    h.account.me = {
+      'subscriptions': <dynamic>[],
+      'deleted_sites': ['pray-paris'],
+    };
+    await h.sync.pull();
+    expect(h.account.callsOf('mySubscriptions').single.body, {
+      'pray-paris': 'sub-7',
+    });
+    await h.send();
+    expect(h.account.callsOf('putSubscription'), isEmpty);
+    expect(h.account.callsOf('postCommitment'), isEmpty);
+    expect(h.campaigns.value.list, isEmpty);
+    expect(h.prayerTimes.value, isEmpty);
+  });
+
+  test(
+    '"Account deleted" clears the phone instead of registering again',
+    () async {
+      var cleared = 0;
+      h.sync.onAccountDeleted = () async => cleared++;
+      h.account.fail('mySubscriptions', 401, 'Account deleted');
+      expect(await h.sync.pull(), PullOutcome.accountDeleted);
+      expect(cleared, 1);
+      expect(h.account.registrations, 1);
+    },
+  );
+
   test('nothing is pulled before the device is registered', () async {
     final fresh = await Harness.create();
     await fresh.sync.pull();

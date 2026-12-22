@@ -135,11 +135,24 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["intercessor_id", "name", "email"],
+                  "required": ["intercessor_id", "name", "email", "combined_times"],
                   "properties": {
                     "intercessor_id": { "type": "string", "format": "uuid", "description": "The account the device now acts for." },
                     "name": { "type": ["string", "null"] },
-                    "email": { "type": "string", "format": "email" }
+                    "email": { "type": "string", "format": "email" },
+                    "combined_times": {
+                      "type": "array",
+                      "description": "Personal-start campaigns (`start_mode` `join`) where the account already had a different prayer time from the web or another phone. A person has one prayer time in such a campaign, so the one further along was kept (on a tie, the one prayed at most recently, then this device's) and the other ended. Empty when nothing changed. Tell the person which time they now have.",
+                      "items": {
+                        "type": "object",
+                        "required": ["site", "campaign", "time"],
+                        "properties": {
+                          "site": { "type": "string", "description": "The site's slug." },
+                          "campaign": { "type": "string", "description": "The campaign's slug." },
+                          "time": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "description": "The prayer time kept, in its own time zone." }
+                        }
+                      }
+                    }
                   }
                 }
               }
@@ -213,11 +226,24 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["intercessor_id", "name", "email"],
+                  "required": ["intercessor_id", "name", "email", "combined_times"],
                   "properties": {
                     "intercessor_id": { "type": "string", "format": "uuid", "description": "The account the device now acts for." },
                     "name": { "type": ["string", "null"] },
-                    "email": { "type": "string", "format": "email" }
+                    "email": { "type": "string", "format": "email" },
+                    "combined_times": {
+                      "type": "array",
+                      "description": "Personal-start campaigns (`start_mode` `join`) where the account already had a different prayer time from the web or another phone. A person has one prayer time in such a campaign, so the one further along was kept (on a tie, the one prayed at most recently, then this device's) and the other ended. Empty when nothing changed. Tell the person which time they now have.",
+                      "items": {
+                        "type": "object",
+                        "required": ["site", "campaign", "time"],
+                        "properties": {
+                          "site": { "type": "string", "description": "The site's slug." },
+                          "campaign": { "type": "string", "description": "The campaign's slug." },
+                          "time": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$", "description": "The prayer time kept, in its own time zone." }
+                        }
+                      }
+                    }
                   }
                 }
               }

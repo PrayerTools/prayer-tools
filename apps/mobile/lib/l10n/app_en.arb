@@ -73,6 +73,22 @@
   "@signInConfirmOnWeb": {
     "description": "The account has admin access, so its Google or Apple login must be confirmed by email on the website before the app can use it."
   },
+  "combinedTimesIntro": "You had a different prayer time on the web for a campaign you pray through one day at a time. It has one prayer time per person, so we kept the one you were further along with.",
+  "@combinedTimesIntro": {
+    "description": "After signing in: the account already had a different prayer time on the web in a personal-start campaign, and one was kept."
+  },
+  "combinedTimeLine": "{campaign}: you now pray at {time}",
+  "@combinedTimeLine": {
+    "placeholders": {
+      "campaign": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "combinedTimesChange": "Change time",
   "openWebsite": "Open the website",
   "language": "Language",
   "retry": "Retry",
@@ -215,6 +231,9 @@
   "noDaysSelected": "No days selected",
   "changeNotSaved": "A change couldn't be saved on Prayer.Tools, so it was undone.",
   "prayerTimeNotSavedEnded": "This campaign has ended, so the prayer time wasn't saved.",
+  "prayerTimeNotSavedLimit": "A campaign can have up to 24 prayer times, so this one wasn't saved.",
+  "prayerTimeLimitReached": "This campaign has 24 prayer times, the most it can have.",
+  "prayerTimeSaved": "Prayer time saved.",
   "monthlyOnDay": "{day, plural, =1{1st of each month} other{{day}th of each month}}",
   "@monthlyOnDay": {
     "placeholders": {

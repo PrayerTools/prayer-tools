@@ -30,10 +30,11 @@ export default defineEventHandler(async (event) => {
   if (!profile) throw createError({ statusCode: 401, statusMessage: 'Sign-in not accepted' })
   const db = useDb()
   const language = await db.selectFrom('pt_user_device').select('language').where('id', '=', device.deviceId).executeTakeFirst()
-  const { account, refused } = await appSignIn(db, device.userId, body.provider, profile, language?.language ?? null)
-  if (refused === 'confirm_on_web') throw createError({ statusCode: 403, statusMessage: refused })
-  if (refused) throw createError({ statusCode: 409, statusMessage: refused })
+  const signIn = await appSignIn(db, device.userId, body.provider, profile, language?.language ?? null)
+  if (signIn.refused === 'confirm_on_web') throw createError({ statusCode: 403, statusMessage: signIn.refused })
+  if (signIn.refused) throw createError({ statusCode: 409, statusMessage: signIn.refused })
+  const { account, combined } = signIn
   await syncAccountEverywhere(account.id)
   await markDeviceSignedIn(device.deviceId)
-  return await appAccountJson(account)
+  return { ...await appAccountJson(account), combined_times: combined }
 })

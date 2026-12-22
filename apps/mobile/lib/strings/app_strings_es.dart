@@ -123,6 +123,18 @@ class AppStringsEs extends AppStrings {
       'Primero hay que confirmar esta cuenta en el sitio web. Inicia sesión allí con la misma cuenta de Google o Apple y vuelve a intentarlo aquí.';
 
   @override
+  String get combinedTimesIntro =>
+      'En la web tenías otra hora de oración para una campaña que oras día a día. Allí cada persona tiene una sola hora de oración, así que conservamos aquella con la que ibas más avanzado.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: ahora oras a las $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Cambiar hora';
+
+  @override
   String get openWebsite => 'Abrir el sitio web';
 
   @override
@@ -335,6 +347,17 @@ class AppStringsEs extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'Esta campaña ha terminado, así que el horario de oración no se guardó.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'Una campaña puede tener hasta 24 horarios de oración, así que este no se guardó.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Esta campaña ya tiene 24 horarios de oración, el máximo posible.';
+
+  @override
+  String get prayerTimeSaved => 'Horario de oración guardado.';
 
   @override
   String monthlyOnDay(int day) {

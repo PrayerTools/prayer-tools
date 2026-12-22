@@ -119,6 +119,18 @@ class AppStringsKo extends AppStrings {
       '이 계정은 먼저 웹사이트에서 확인해야 합니다. 웹사이트에서 같은 Google 또는 Apple 계정으로 로그인한 다음 여기에서 다시 시도해 주세요.';
 
   @override
+  String get combinedTimesIntro =>
+      '하루씩 기도하는 캠페인에 웹에서 다른 기도 시간을 정해 두셨습니다. 그 캠페인은 한 사람당 기도 시간이 하나라서, 더 많이 진행한 쪽을 남겼습니다.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: 이제 $time에 기도합니다';
+  }
+
+  @override
+  String get combinedTimesChange => '시간 변경';
+
+  @override
   String get openWebsite => '웹사이트 열기';
 
   @override
@@ -324,6 +336,16 @@ class AppStringsKo extends AppStrings {
 
   @override
   String get prayerTimeNotSavedEnded => '이 캠페인은 종료되어 기도 시간이 저장되지 않았습니다.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      '캠페인에는 기도 시간을 최대 24개까지 둘 수 있어 이 시간은 저장되지 않았습니다.';
+
+  @override
+  String get prayerTimeLimitReached => '이 캠페인에는 기도 시간이 24개 있으며, 이는 최대 개수입니다.';
+
+  @override
+  String get prayerTimeSaved => '기도 시간이 저장되었습니다.';
 
   @override
   String monthlyOnDay(int day) {

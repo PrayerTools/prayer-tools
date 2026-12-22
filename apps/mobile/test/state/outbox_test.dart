@@ -41,6 +41,16 @@ void main() {
       );
     });
 
+    test('401 "Account deleted" means the person deleted their account', () {
+      expect(
+        outcomeOf(
+          const ApiException(401, accountDeletedMessage),
+          OutboxKind.amen,
+        ),
+        isA<AccountDeleted>(),
+      );
+    });
+
     test('"Site not found" means the site is gone', () {
       expect(
         outcomeOf(const ApiException(404, 'Site not found'), OutboxKind.amen),

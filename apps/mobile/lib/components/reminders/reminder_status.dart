@@ -62,7 +62,7 @@ class ReminderStatus extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
-                onPressed: () => context.push('/settings/notifications'),
+                onPressed: () => context.push('/notifications'),
                 child: HyphenatedText(l.changeNotifications),
               ),
             ),

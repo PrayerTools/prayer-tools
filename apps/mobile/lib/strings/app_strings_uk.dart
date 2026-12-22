@@ -125,6 +125,18 @@ class AppStringsUk extends AppStrings {
       'Спершу цей обліковий запис потрібно підтвердити на сайті. Увійдіть там з тим самим обліковим записом Google або Apple, а потім спробуйте ще раз тут.';
 
   @override
+  String get combinedTimesIntro =>
+      'На сайті у вас був інший час молитви для кампанії, яку ви проходите день за днем. У ній кожен має один час молитви, тож ми залишили той, з яким ви просунулися далі.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: тепер ви молитеся о $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Змінити час';
+
+  @override
   String get openWebsite => 'Відкрити сайт';
 
   @override
@@ -336,6 +348,17 @@ class AppStringsUk extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'Ця кампанія завершилася, тому час молитви не збережено.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'У кампанії може бути не більше 24 часів молитви, тому цей час не збережено.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'У цій кампанії вже 24 часи молитви — це максимум.';
+
+  @override
+  String get prayerTimeSaved => 'Час молитви збережено.';
 
   @override
   String monthlyOnDay(int day) {

@@ -5,7 +5,7 @@ import { sql } from 'kysely'
 import { forEachOrg } from '@prayertools/shared/db/scope'
 import { sumFinishedDays } from '@prayertools/shared/prayer-stats'
 import { anonymizeSubscription } from '@prayertools/shared/subscriptions'
-import { accountInUse, deleteAccountIfUnused } from '@prayertools/shared/accounts'
+import { accountInUse, deleteAccountIfUnused, REMOVED_DEVICE_DAYS } from '@prayertools/shared/accounts'
 import { NOTIFY_CONFIRM_DAYS } from '@prayertools/shared/notify-requests'
 import type { WorkerContext } from '../context'
 import type { Logger } from '../log'
@@ -195,9 +195,21 @@ export async function purgeEmailLog(ctx: WorkerContext): Promise<number> {
 
 export async function purgeAuthCodes(ctx: WorkerContext): Promise<{ codes: number, sessions: number }> {
   const now = ctx.now()
-  const codes = await ctx.admin.deleteFrom('pt_auth_code').where('expires_at', '<', new Date(now.getTime() - DAY)).executeTakeFirst()
+  // A day past expiry, which the app's per-address limits need; a deleted
+  // account's codes other than those go at once.
+  const codes = await ctx.admin.deleteFrom('pt_auth_code').where(eb => eb.or([
+    eb('expires_at', '<', new Date(now.getTime() - DAY)),
+    eb.and([eb('user_id', 'is', null), eb('purpose', '!=', 'app_email')])
+  ])).executeTakeFirst()
   const sessions = await ctx.admin.deleteFrom('pt_account_session').where('expires_at', '<', now).executeTakeFirst()
   return { codes: Number(codes.numDeletedRows ?? 0), sessions: Number(sessions.numDeletedRows ?? 0) }
+}
+
+// Phones removed by their account's deletion, told so for a year.
+export async function purgeRemovedDevices(ctx: WorkerContext): Promise<number> {
+  const cutoff = new Date(ctx.now().getTime() - REMOVED_DEVICE_DAYS * DAY)
+  const res = await ctx.admin.deleteFrom('pt_removed_device').where('removed_at', '<', cutoff).executeTakeFirst()
+  return Number(res.numDeletedRows ?? 0)
 }
 
 // Prayer times the signup form asked for that nobody confirmed in time.
@@ -223,6 +235,7 @@ export async function runRetention(ctx: WorkerContext, log: Logger): Promise<Rec
   const emails = await purgeEmailLog(ctx)
   const codes = await purgeAuthCodes(ctx)
   const requests = await purgeSignupRequests(ctx)
+  const removedDevices = await purgeRemovedDevices(ctx)
   const notifyRequests = await purgeNotifyRequests(ctx)
   return {
     anonymized_unsubscribed: unsubscribed,
@@ -237,6 +250,7 @@ export async function runRetention(ctx: WorkerContext, log: Logger): Promise<Rec
     auth_codes_deleted: codes.codes,
     sessions_deleted: codes.sessions,
     signup_requests_deleted: requests,
+    removed_devices_deleted: removedDevices,
     notify_requests_deleted: notifyRequests
   }
 }

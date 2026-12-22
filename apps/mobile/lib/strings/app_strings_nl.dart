@@ -123,6 +123,18 @@ class AppStringsNl extends AppStrings {
       'Dit account moet eerst op de website worden bevestigd. Log daar in met dezelfde Google- of Apple-login en probeer het daarna hier opnieuw.';
 
   @override
+  String get combinedTimesIntro =>
+      'Op de website had je een andere gebedstijd voor een campagne die je dag voor dag doorbidt. Daar heeft iedereen één gebedstijd, dus we hebben de tijd gehouden waarmee je het verst was.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: je bidt nu om $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Tijd wijzigen';
+
+  @override
   String get openWebsite => 'Website openen';
 
   @override
@@ -334,6 +346,17 @@ class AppStringsNl extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'Deze campagne is afgelopen, dus de gebedstijd is niet opgeslagen.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'Een campagne kan maximaal 24 gebedstijden hebben, dus deze is niet opgeslagen.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Deze campagne heeft 24 gebedstijden, het maximum.';
+
+  @override
+  String get prayerTimeSaved => 'Gebedstijd opgeslagen.';
 
   @override
   String monthlyOnDay(int day) {

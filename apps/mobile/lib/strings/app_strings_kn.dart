@@ -123,6 +123,18 @@ class AppStringsKn extends AppStrings {
       'ಈ ಖಾತೆಯನ್ನು ಮೊದಲು ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ದೃಢೀಕರಿಸಬೇಕು. ಅಲ್ಲಿ ಅದೇ Google ಅಥವಾ Apple ಲಾಗಿನ್‌ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ, ನಂತರ ಇಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
+  String get combinedTimesIntro =>
+      'ನೀವು ದಿನದಿನಕ್ಕೆ ಪ್ರಾರ್ಥಿಸುವ ಅಭಿಯಾನಕ್ಕೆ ವೆಬ್‌ಸೈಟ್‌ನಲ್ಲಿ ಬೇರೆ ಪ್ರಾರ್ಥನಾ ಸಮಯವಿತ್ತು. ಅದರಲ್ಲಿ ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಒಂದೇ ಸಮಯ, ಆದ್ದರಿಂದ ನೀವು ಹೆಚ್ಚು ಮುಂದುವರಿದಿದ್ದ ಸಮಯವನ್ನು ಇಟ್ಟುಕೊಂಡಿದ್ದೇವೆ.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: ಈಗ ನೀವು $timeಕ್ಕೆ ಪ್ರಾರ್ಥಿಸುತ್ತೀರಿ';
+  }
+
+  @override
+  String get combinedTimesChange => 'ಸಮಯ ಬದಲಿಸಿ';
+
+  @override
   String get openWebsite => 'ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ';
 
   @override
@@ -335,6 +347,17 @@ class AppStringsKn extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'ಈ ಅಭಿಯಾನ ಕೊನೆಗೊಂಡಿದೆ, ಆದ್ದರಿಂದ ಪ್ರಾರ್ಥನೆ ಸಮಯವನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'ಒಂದು ಅಭಿಯಾನದಲ್ಲಿ ಗರಿಷ್ಠ 24 ಪ್ರಾರ್ಥನೆ ಸಮಯಗಳಿರಬಹುದು, ಆದ್ದರಿಂದ ಈ ಸಮಯವನ್ನು ಉಳಿಸಲಾಗಿಲ್ಲ.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'ಈ ಅಭಿಯಾನದಲ್ಲಿ 24 ಪ್ರಾರ್ಥನೆ ಸಮಯಗಳಿವೆ, ಇದು ಗರಿಷ್ಠ ಮಿತಿ.';
+
+  @override
+  String get prayerTimeSaved => 'ಪ್ರಾರ್ಥನೆ ಸಮಯವನ್ನು ಉಳಿಸಲಾಗಿದೆ.';
 
   @override
   String monthlyOnDay(int day) {

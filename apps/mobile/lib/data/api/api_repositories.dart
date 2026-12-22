@@ -366,10 +366,21 @@ class ApiAccountRepository implements AccountRepository {
   );
 
   @override
-  Future<Map<String, dynamic>> mySubscriptions() async => asJsonObject(
-    await _client.get(_api('/v1/me/subscriptions'), authed: true),
-    'subscriptions',
-  );
+  Future<Map<String, dynamic>> mySubscriptions({
+    Map<String, String> held = const {},
+  }) async {
+    var uri = _api('/v1/me/subscriptions');
+    if (held.isNotEmpty) {
+      uri = uri.replace(
+        queryParameters: {
+          ...uri.queryParameters,
+          'held': [for (final e in held.entries) '${e.key}:${e.value}']
+              .join(','),
+        },
+      );
+    }
+    return asJsonObject(await _client.get(uri, authed: true), 'subscriptions');
+  }
 
   @override
   Future<Map<String, dynamic>> exportMyData() async => asJsonObject(

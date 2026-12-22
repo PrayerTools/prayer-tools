@@ -12,6 +12,7 @@ import '../strings/app_strings.dart';
 import '../state/app_state.dart';
 import 'reminders_notifications.dart';
 import '../components/misc/notice.dart';
+import '../components/reminders/add_to_calendar_button.dart';
 
 /// Signs the user up to a campaign: the prayer-time sheet, whose Save follows
 /// the campaign with the times chosen. Every route into a new campaign (the
@@ -67,7 +68,25 @@ Future<bool> savePrayerTimes(
     unawaited(app.content.storeAhead());
   }
   if (editing) {
-    await app.prayerTimes.update(times.single);
+    final saved = times.single;
+    await app.prayerTimes.update(saved);
+    // "Add to calendar" waits while the form has changes; now it is saved,
+    // the notice offers it with the new time.
+    showNotice(
+      messenger,
+      l.prayerTimeSaved,
+      kind: NoticeKind.success,
+      actionLabel: l.addToCalendar,
+      onAction: () => unawaited(
+        addPrayerTimeToCalendar(
+          messenger,
+          l,
+          saved,
+          campaignName:
+              app.campaigns.value.bySlug(saved.campaignKey)?.name ?? '',
+        ),
+      ),
+    );
   } else {
     for (final t in times) {
       await app.prayerTimes.add(t);

@@ -164,10 +164,19 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
       app.campaigns.value.bySlug(widget.campaignKey)?.personalStart ??
       false;
 
+  /// Prayer times the person already has in this campaign.
+  int get _held => app.prayerTimes.forCampaign(widget.campaignKey).length;
+
+  /// The campaign holds as many prayer times as it can with these drafts.
+  bool get _atCampaignLimit =>
+      widget.initial == null &&
+      _held + _drafts.length >= maxPrayerTimesPerCampaign;
+
   bool get _canAddAnother =>
       widget.initial == null &&
       !_personalStart &&
-      _drafts.length < kMaxTimesPerSignup;
+      _drafts.length < kMaxTimesPerSignup &&
+      !_atCampaignLimit;
 
   /// Whether this campaign's prayer times say how long.
   bool get _asksDuration =>
@@ -237,8 +246,14 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
 
   void _emitChanged() => widget.onChanged?.call(_currentValid());
 
+  /// The person has changed something since the form opened.
+  bool _edited = false;
+
   void _change(VoidCallback fn) {
-    setState(fn);
+    setState(() {
+      fn();
+      _edited = true;
+    });
     _emitChanged();
   }
 
@@ -291,6 +306,13 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
             ),
             const SizedBox(height: AppSpacing.xl),
           ],
+          if (_atCampaignLimit && !_personalStart) ...[
+            HyphenatedText(
+              l.prayerTimeLimitReached,
+              style: AppTypography.bodyMedium,
+            ),
+            const SizedBox(height: AppSpacing.xl),
+          ],
           if (_canAddAnother) ...[
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -314,8 +336,10 @@ class _PrayerTimeFormState extends State<PrayerTimeForm> {
           if (widget.initial case final saved?)
             Align(
               alignment: AlignmentDirectional.centerStart,
+              // Saved first: the "saved" notice then offers the calendar.
               child: AddToCalendarButton(
                 time: saved,
+                enabled: !_edited,
                 campaignName:
                     app.campaigns.value.bySlug(saved.campaignKey)?.name ?? '',
               ),

@@ -123,6 +123,18 @@ class AppStringsVi extends AppStrings {
       'Tài khoản này cần được xác nhận trên trang web trước. Hãy đăng nhập ở đó bằng cùng tài khoản Google hoặc Apple, rồi thử lại tại đây.';
 
   @override
+  String get combinedTimesIntro =>
+      'Trên trang web, bạn có một giờ cầu nguyện khác cho một chiến dịch bạn cầu nguyện từng ngày. Ở đó mỗi người chỉ có một giờ, nên chúng tôi giữ giờ mà bạn đã đi xa hơn.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: giờ đây bạn cầu nguyện lúc $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Đổi giờ';
+
+  @override
   String get openWebsite => 'Mở trang web';
 
   @override
@@ -335,6 +347,17 @@ class AppStringsVi extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'Chiến dịch này đã kết thúc nên thời gian cầu nguyện chưa được lưu.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'Mỗi chiến dịch có tối đa 24 thời gian cầu nguyện, nên thời gian này chưa được lưu.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Chiến dịch này đã có 24 thời gian cầu nguyện, mức tối đa.';
+
+  @override
+  String get prayerTimeSaved => 'Đã lưu thời gian cầu nguyện.';
 
   @override
   String monthlyOnDay(int day) {

@@ -2,7 +2,7 @@
 import type { SignupFormView } from '~~/shared/view'
 
 defineProps<{ form: SignupFormView }>()
-const { site, st, date } = useSite()
+const { site, link, st, date } = useSite()
 const { t } = useI18n()
 useHead({ title: () => `${st('landing.signup.title')} · ${site.value.name}` })
 const startNote = computed(() => site.value.campaign?.state === 'upcoming' && site.value.campaign.startDate ? t('signup.starts_on', { date: date(site.value.campaign.startDate) }) : '')
@@ -13,13 +13,15 @@ const confirmed = computed(() => route.query.confirmed === '1')
 const sharePrompt = ref(false)
 const joined = ref(false)
 const needsVerify = ref(false)
+const timeKept = ref<string | null>(null)
 const verifyPrompt = ref(false)
 const formKey = ref(0)
 const signupEmail = useState<string | null>('pt-signup-email', () => null)
 
-function onJoined(verify: boolean) {
+function onJoined(verify: boolean, kept: string | null) {
   joined.value = true
   needsVerify.value = verify
+  timeKept.value = kept
   formKey.value++
   window.scrollTo({ top: 0, behavior: 'smooth' })
   if (verify) verifyPrompt.value = true
@@ -36,6 +38,7 @@ onMounted(() => {
   <div class="max-w-5xl mx-auto px-4 py-10 space-y-8">
     <UAlert v-if="joined && needsVerify" color="warning" variant="soft" icon="i-lucide-mail" :title="t('pray.check_email_title')" :description="t('pray.check_email_body_not_started')" role="status" />
     <UAlert v-else-if="joined" color="success" variant="soft" icon="i-lucide-check" :title="st('signup.success')" role="status" />
+    <TimeKeptAlert v-if="joined" :time="timeKept" :change="link('manage')" />
     <UAlert v-if="confirmed" color="success" variant="soft" icon="i-lucide-badge-check" :title="t('pray.confirmed_title')" :description="t('pray.confirmed_body')" role="status" />
     <header class="space-y-2">
       <h1 class="text-3xl font-bold">{{ st('landing.signup.title') }}</h1>

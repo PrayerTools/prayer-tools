@@ -3,7 +3,7 @@ import 'package:mobile_prayer_tools/data/db/app_database.dart' show OutboxKind;
 import 'package:mobile_prayer_tools/models/prayer_time.dart';
 import 'package:mobile_prayer_tools/services/reminder_schedule.dart';
 import 'package:mobile_prayer_tools/state/prayer_times.dart';
-import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/data/latest_all.dart' as tz_data;
 
 import 'harness.dart';
 

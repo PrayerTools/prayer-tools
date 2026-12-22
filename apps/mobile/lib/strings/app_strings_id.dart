@@ -123,6 +123,18 @@ class AppStringsId extends AppStrings {
       'Akun ini perlu dikonfirmasi di situs web terlebih dahulu. Masuklah di sana dengan login Google atau Apple yang sama, lalu coba lagi di sini.';
 
   @override
+  String get combinedTimesIntro =>
+      'Di situs web Anda punya waktu doa lain untuk kampanye yang Anda doakan hari demi hari. Di sana setiap orang punya satu waktu doa, jadi kami menyimpan yang sudah lebih jauh Anda jalani.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: sekarang Anda berdoa pukul $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Ubah waktu';
+
+  @override
   String get openWebsite => 'Buka situs web';
 
   @override
@@ -331,6 +343,17 @@ class AppStringsId extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'Kampanye ini telah berakhir, jadi waktu doa tidak disimpan.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'Satu kampanye dapat memiliki paling banyak 24 waktu doa, jadi waktu ini tidak disimpan.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'Kampanye ini sudah memiliki 24 waktu doa, batas maksimumnya.';
+
+  @override
+  String get prayerTimeSaved => 'Waktu doa disimpan.';
 
   @override
   String monthlyOnDay(int day) {

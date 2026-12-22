@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_prayer_tools/models/coverage.dart';
 import 'package:mobile_prayer_tools/services/coverage_slots.dart';
-import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 /// Two days of hour-long slots in New York (UTC-5), with one person at

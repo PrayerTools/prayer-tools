@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import 'components/account/combined_times_modal.dart';
 import 'components/feedback/feedback_sheet.dart';
 import 'components/misc/app_icon.dart';
 import 'components/nav/bottom_nav_bar.dart';
@@ -19,6 +20,7 @@ import 'services/campaigns_service.dart';
 import 'services/reminders_notifications.dart';
 import 'services/wizard_completion_controller.dart';
 import 'state/app_state.dart';
+import 'state/prayer_times.dart';
 import 'data/db/app_database.dart' show OutboxKind;
 import 'components/misc/notice.dart';
 
@@ -40,6 +42,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     reminderTapPayload.addListener(_onReminderTap);
     app.outbox.notice.addListener(_onOutboxNotice);
+    app.combinedTimes.addListener(_onCombinedTimes);
+    // A sign-in that finished before the shell was showing (onboarding).
+    if (app.combinedTimes.value.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onCombinedTimes());
+    }
     // Handle a payload that was already set (cold-start from notification tap).
     developer.log(
       'AppShell.initState: pendingPayload=${reminderTapPayload.value}',
@@ -66,6 +73,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     reminderTapPayload.removeListener(_onReminderTap);
     app.outbox.notice.removeListener(_onOutboxNotice);
+    app.combinedTimes.removeListener(_onCombinedTimes);
     super.dispose();
   }
 
@@ -96,13 +104,22 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (notice == null || !mounted) return;
     app.outbox.notice.value = null;
     final l = AppStrings.of(context);
-    final ended =
-        notice.kind == OutboxKind.postCommitment && notice.statusCode == 409;
-    showNotice(
-      ScaffoldMessenger.of(context),
-      ended ? l.prayerTimeNotSavedEnded : l.changeNotSaved,
-      kind: NoticeKind.error,
-    );
+    final post = notice.kind == OutboxKind.postCommitment;
+    final message = post && notice.message == commitmentLimitMessage
+        ? l.prayerTimeNotSavedLimit
+        : post && notice.message == campaignNotOpenMessage
+        ? l.prayerTimeNotSavedEnded
+        : l.changeNotSaved;
+    showNotice(ScaffoldMessenger.of(context), message, kind: NoticeKind.error);
+  }
+
+  /// Signing in kept one of two prayer times in a personal-start campaign:
+  /// say which, once.
+  void _onCombinedTimes() {
+    final combined = app.combinedTimes.value;
+    if (combined.isEmpty || !mounted) return;
+    app.combinedTimes.value = const [];
+    unawaited(showCombinedTimesModal(context, combined));
   }
 
   Future<void> _onReminderTap() async {

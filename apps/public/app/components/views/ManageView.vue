@@ -26,7 +26,7 @@ const campaigns = computed(() => [...(props.manage?.campaigns ?? [])].sort((a, b
 
 onMounted(() => {
   if (confirmed.value && site.value.settings.sharePrompts) setTimeout(() => (sharePrompt.value = true), 1200)
-  dropQueryParams('confirmed')
+  dropQueryParams('confirmed', 'kept')
 })
 // A personal-start campaign holds one prayer time per person, which carries their progress.
 const canAdd = (c: ManageCampaignView) => c.state !== 'ended' && props.manage?.status !== 'unsubscribed' && !(c.personal && c.commitments.length)
@@ -81,6 +81,7 @@ async function deleteData() {
     <div class="border-b border-stone-200 bg-white">
       <div class="max-w-5xl mx-auto px-4 py-8 sm:py-10 space-y-5">
         <UAlert v-if="confirmed" color="success" variant="soft" icon="i-lucide-badge-check" :title="t('pray.confirmed_title')" :description="t('pray.confirmed_body')" role="status" />
+        <TimeKeptAlert v-if="confirmed" :time="route.query.kept" />
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <div class="min-w-0 space-y-2">
             <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-balance">{{ t('manage.title') }}</h1>

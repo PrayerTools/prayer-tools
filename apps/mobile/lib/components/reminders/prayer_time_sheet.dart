@@ -86,9 +86,24 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
   /// shows; null in the first.
   List<PrayerTime>? _chosen;
 
+  /// Scrolls each new step to its top. A key on the scroll view would do it
+  /// too, but would rebuild the first step, losing the times chosen in it.
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _toStep(List<PrayerTime>? chosen) {
+    setState(() => _chosen = chosen);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
   Future<void> _onSaved(List<PrayerTime> times) async {
     if (widget.follow != null) {
-      setState(() => _chosen = times);
+      _toStep(times);
       return;
     }
     final prompt = await savePrayerTimes(
@@ -142,8 +157,7 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: SingleChildScrollView(
-        // A new step starts at its top.
-        key: ValueKey(_chosen == null),
+        controller: _scroll,
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xxl,
           AppSpacing.xl,
@@ -169,7 +183,7 @@ class _PrayerTimeSheetState extends State<_PrayerTimeSheet> {
                               campaign: widget.follow!,
                               times: _chosen!,
                               onDone: _signUp,
-                              onBack: () => setState(() => _chosen = null),
+                              onBack: () => _toStep(null),
                             ),
                     ),
                     // Cancel as well as a swipe: once the form is taller

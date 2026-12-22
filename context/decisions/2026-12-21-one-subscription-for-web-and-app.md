@@ -13,7 +13,7 @@
 - Turning email on in the app confirms the subscription with the account's address (already proved), and the first time it does, the welcome email goes out.
 - When a second subscription would become the account's on a site, it merges into the one already there (`mergeSubscriptionInto`). The web one is kept, because links in emails already sent name it. Active wins over inactive or unsubscribed. If the kept one was unsubscribed and the phone was still praying, it stays active with email off.
 - Pausing a prayer time in the app pauses it on the server, so email reminders stop too, as on the web.
-- Check-ins go by email when email is on, and by push when the app synced the subscription and a phone takes notifications; both when both. Praying anywhere counts as activity. A subscription the app synced, or with email off, goes quietly inactive only when check-ins can't reach it or don't cover it.
+- Check-ins go by email when email is on, and by push when the app synced the subscription and a phone takes notifications; both when both. Praying anywhere counts as activity. A subscription with email off goes quietly inactive only when check-ins can't reach it or don't cover it. One with email on never goes quietly inactive, even once the app has synced it: only check-ins, which ask first, end it (changed 2026-12-22; it first included every subscription the app synced, which stopped the emails of web subscribers who had opened the app once).
 - Signing out of the app deletes the device row, as before, and writes `app.signed_out` to core's `activity_logs` for the account.
 
 ## Why

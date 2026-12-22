@@ -90,6 +90,7 @@ const showProgress = computed(() => !!props.page.progress && (props.page.progres
 const sharePrompt = ref(false)
 const joined = ref(false)
 const needsVerify = ref(false)
+const timeKept = ref<string | null>(null)
 const verifyPrompt = ref(false)
 const formKey = ref(0)
 const signupEmail = useState<string | null>('pt-signup-email', () => null)
@@ -101,9 +102,10 @@ onMounted(async () => {
   subscribed.value = !!campaign.value && !!me?.campaigns.includes(campaign.value.id)
 })
 
-function onJoined(verify: boolean) {
+function onJoined(verify: boolean, kept: string | null) {
   joined.value = true
   needsVerify.value = verify
+  timeKept.value = kept
   formKey.value++
   document.getElementById('signup')?.scrollIntoView({ behavior: 'smooth' })
   if (verify) verifyPrompt.value = true
@@ -161,6 +163,7 @@ function onJoined(verify: boolean) {
               <div class="px-5 py-6 sm:px-8 space-y-6">
                 <UAlert v-if="joined && needsVerify" color="warning" variant="soft" icon="i-lucide-mail" :title="t('pray.check_email_title')" :description="t('pray.check_email_body_not_started')" role="status" />
                 <UAlert v-else-if="joined" color="success" variant="soft" icon="i-lucide-check" :title="st('signup.success')" role="status" />
+                <TimeKeptAlert v-if="joined" :time="timeKept" :change="link('manage')" />
                 <UAlert v-if="!page.form.open || !campaign" color="neutral" variant="soft" icon="i-lucide-info" :title="t('signup.closed')" />
                 <LazySignupForm v-else :key="formKey" :form="page.form" hydrate-on-visible @joined="onJoined" />
               </div>

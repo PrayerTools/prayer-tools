@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -27,6 +28,9 @@ Future<String> _loadDsn() async {
 /// SDK's release) and the site being prayed for ([setCrashReportSite]),
 /// never the device credential, a push id or prayer content.
 Future<void> runWithCrashReporting(Future<void> Function() appRunner) async {
+  // The DSN is an asset, and assets can't be read before the binding is up:
+  // without this the read fails, quietly, and nothing is ever reported.
+  WidgetsFlutterBinding.ensureInitialized();
   final dsn = kDebugMode ? '' : await _loadDsn();
   if (dsn.isEmpty) return appRunner();
   await SentryFlutter.init((options) {

@@ -28,6 +28,9 @@ enum PullOutcome {
   /// again, with everything queued for the new account.
   credentialRejected,
 
+  /// The person deleted their account; the phone is being cleared.
+  accountDeleted,
+
   /// The server answered with an error (reported to crash reporting).
   failed,
 }
@@ -50,7 +53,20 @@ class SyncArea {
   }) {
     _outbox.onSiteGone = _siteGone;
     _outbox.onCredentialRejected = _replayAll;
+    _outbox.onAccountDeleted = _accountDeleted;
   }
+
+  /// Clears the phone once the server says the person deleted their account
+  /// (on the web, or on another phone): set in `main` to `resetDevice`.
+  Future<void> Function()? onAccountDeleted;
+
+  Future<void>? _clearing;
+
+  /// Clears the phone once, however many requests heard the news.
+  Future<void> _accountDeleted() =>
+      _clearing ??= (onAccountDeleted?.call() ?? Future.value()).whenComplete(
+        () => _clearing = null,
+      );
 
   final AppDatabase _db;
   final AccountRepository _account;
@@ -72,8 +88,12 @@ class SyncArea {
     try {
       final Map<String, dynamic> body;
       try {
-        body = await _account.mySubscriptions();
+        body = await _account.mySubscriptions(held: await _held());
       } on ApiException catch (e, s) {
+        if (e.statusCode == 401 && e.message == accountDeletedMessage) {
+          await _accountDeleted();
+          return PullOutcome.accountDeleted;
+        }
         if (e.statusCode == 401) {
           // The device was removed (A7): the outbox handles it, with
           // everything queued again for the new account.
@@ -92,6 +112,12 @@ class SyncArea {
     }
   }
 
+  /// The subscription the phone holds on each site, by its server id.
+  Future<Map<String, String>> _held() async => {
+    for (final s in await _db.select(_db.siteSubscriptions).get())
+      s.siteSlug: ?s.serverId,
+  };
+
   Future<void> _merge(Map<String, dynamic> body) async {
     final listed = <String>{};
     final past = <PastCampaign>[];
@@ -105,7 +131,10 @@ class SyncArea {
         past.add(PastCampaign.fromApi(site, p as Map<String, dynamic>));
       }
     }
-    await _lostSites(listed);
+    await _lostSites(listed, {
+      for (final slug in body['deleted_sites'] as List<dynamic>? ?? const [])
+        slug as String,
+    });
     await _past.replace(past);
     if (body['waiting_to_hear'] case final List<dynamic> waiting) {
       await _runNotices.replace(waiting);
@@ -188,13 +217,22 @@ class SyncArea {
   /// Followed sites the server no longer lists for this account. A site the
   /// server knew (it gave a subscription id) and nothing is on its way to:
   /// the server let go of the subscription (A6), so everything is sent again.
-  /// If the site itself is gone, the outbox finds out and marks it.
-  Future<void> _lostSites(Set<String> listed) async {
+  /// If the site itself is gone, the outbox finds out and marks it. One the
+  /// server lists in [deleted] is where the person deleted their data: the
+  /// phone forgets it, sending nothing back.
+  Future<void> _lostSites(Set<String> listed, Set<String> deleted) async {
     final known = await _db.select(_db.siteSubscriptions).get();
     for (final s in known) {
       if (listed.contains(s.siteSlug) || s.serverId == null) continue;
       if (_campaigns.value.onSite(s.siteSlug).isEmpty) continue;
       if (await _outbox.hasPendingIn(s.siteSlug)) continue;
+      if (deleted.contains(s.siteSlug)) {
+        for (final g in _campaigns.value.onSite(s.siteSlug).toList()) {
+          await _prayerTimes.forgetForCampaign(g.slug);
+        }
+        await _campaigns.forgetSite(s.siteSlug);
+        continue;
+      }
       await (_db.delete(
         _db.siteSubscriptions,
       )..where((r) => r.siteSlug.equals(s.siteSlug))).go();

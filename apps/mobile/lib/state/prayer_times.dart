@@ -12,6 +12,16 @@ import '../services/entry_progress.dart';
 import 'outbox.dart';
 import 'subscribed_campaigns.dart';
 
+/// The most prayer times one person has in a campaign; the server refuses
+/// more with `409 commitment_limit` (MAX_COMMITMENTS_PER_CAMPAIGN).
+const maxPrayerTimesPerCampaign = 24;
+
+/// The server's answer to a prayer time for a campaign that has ended.
+const campaignNotOpenMessage = 'Campaign is not open';
+
+/// The server's answer to a prayer time past [maxPrayerTimesPerCampaign].
+const commitmentLimitMessage = 'commitment_limit';
+
 /// The person's prayer times, stored in the server's commitment shape
 /// (decision D6) and sent through the outbox.
 ///
@@ -54,7 +64,10 @@ class PrayerTimesArea implements OutboxHandler {
   /// except a personal-start campaign that already has its one (D24).
   List<SubscribedCampaign> campaignsTakingNewTimes() => [
     for (final g in _campaigns.value.list)
-      if (g.isOpen && !(g.personalStart && forCampaign(g.slug).isNotEmpty)) g,
+      if (g.isOpen &&
+          !(g.personalStart && forCampaign(g.slug).isNotEmpty) &&
+          forCampaign(g.slug).length < maxPrayerTimesPerCampaign)
+        g,
   ];
 
   /// A new id for a prayer time made on the device.
@@ -114,8 +127,9 @@ class PrayerTimesArea implements OutboxHandler {
         _db.commitments,
       )..where((c) => c.id.equals(time.id))).write(_changes(time));
       if (before.serverId == null && await _outbox.dropPending(time.id)) {
-        // Not sent yet: send the new rule in its place.
-        await _queuePost(campaign, time);
+        // Not sent yet: send the new rule in its place, still paused if it
+        // was (the pause queued with it was dropped too).
+        await _queueCreate(campaign, time.copyWith(paused: before.paused));
       } else {
         await _outbox.add(campaign.siteSlug, OutboxKind.patchCommitment, {
           'commitment': time.id,
@@ -220,7 +234,7 @@ class PrayerTimesArea implements OutboxHandler {
         await (_db.update(_db.commitments)..where((c) => c.id.equals(t.id)))
             .write(const CommitmentsCompanion(serverId: Value(null)));
         await _outbox.dropPending(t.id);
-        await _queuePost(campaign, t);
+        await _queueCreate(campaign, t);
       });
     }
     // Rows the person removed that the server never heard of go too.
@@ -324,8 +338,9 @@ class PrayerTimesArea implements OutboxHandler {
             entry.queue,
             CampaignServerState.unsubscribed,
           );
-        } else if (row != null && error.statusCode == 409) {
-          // "Campaign is not open": the campaign ended meanwhile.
+        } else if (row != null && error.message == campaignNotOpenMessage) {
+          // The campaign ended meanwhile. At the limit of prayer times
+          // (`commitment_limit`) the campaign stays as it is.
           await _campaigns.setServerState(
             row.campaignKey,
             CampaignServerState.ended,
@@ -347,6 +362,21 @@ class PrayerTimesArea implements OutboxHandler {
         break;
     }
     await _reload();
+  }
+
+  /// Queues [time] to be created, and paused straight after when it is:
+  /// creating takes no pause.
+  Future<void> _queueCreate(
+    SubscribedCampaign campaign,
+    PrayerTime time,
+  ) async {
+    await _queuePost(campaign, time);
+    if (!time.paused) return;
+    await _outbox.add(campaign.siteSlug, OutboxKind.patchCommitment, {
+      'commitment': time.id,
+      'body': {'paused': true},
+      'previous': {'paused': false},
+    }, subject: time.id);
   }
 
   Future<void> _queuePost(SubscribedCampaign campaign, PrayerTime time) =>

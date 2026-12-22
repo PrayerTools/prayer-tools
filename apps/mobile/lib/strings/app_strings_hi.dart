@@ -123,6 +123,18 @@ class AppStringsHi extends AppStrings {
       'इस खाते की पुष्टि पहले वेबसाइट पर करनी होगी। वहाँ उसी Google या Apple लॉगिन से साइन इन करें, फिर यहाँ दोबारा प्रयास करें।';
 
   @override
+  String get combinedTimesIntro =>
+      'वेबसाइट पर एक ऐसे अभियान के लिए आपका प्रार्थना का समय अलग था जिसमें आप दिन-ब-दिन प्रार्थना करते हैं। उसमें हर व्यक्ति का एक ही समय होता है, इसलिए हमने वह समय रखा जिसमें आप आगे थे।';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: अब आप $time बजे प्रार्थना करते हैं';
+  }
+
+  @override
+  String get combinedTimesChange => 'समय बदलें';
+
+  @override
   String get openWebsite => 'वेबसाइट खोलें';
 
   @override
@@ -333,6 +345,17 @@ class AppStringsHi extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'यह अभियान समाप्त हो गया है, इसलिए प्रार्थना समय सहेजा नहीं गया।';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'एक अभियान में अधिकतम 24 प्रार्थना समय हो सकते हैं, इसलिए यह समय सहेजा नहीं गया।';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'इस अभियान में 24 प्रार्थना समय हैं, जो अधिकतम सीमा है।';
+
+  @override
+  String get prayerTimeSaved => 'प्रार्थना समय सहेजा गया।';
 
   @override
   String monthlyOnDay(int day) {

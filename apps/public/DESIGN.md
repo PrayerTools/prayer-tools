@@ -76,6 +76,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-22: When a web signup replaces the prayer time set in the app for a personal-start campaign, the page after signing up (prayer, signup, landing, embed, or manage after an add-times link) adds a soft info notice "You now pray at <time>" with a Change button to the manage page (`TimeKeptAlert`); there is no question to answer.
 - 2026-12-22: About and prayer insight set their text directly on the page (`PlatformArticle`), because long text in cards read as grey boxes. Prayer insight keeps a list of its elements beside the text on wide screens and an "On this page" menu on phones.
 - 2026-12-22: Highlighted options in the platform pages' select lists get a tinted background, not the focus outline, which drew a box inside the list (Ramadan map, contact form).
 - 2026-12-22: Every Ramadan page with campaigns has a map shaded by campaigns per country, with a country list that does the same as clicking, and a "See the map" button at the top. Phones start on Africa and Asia.

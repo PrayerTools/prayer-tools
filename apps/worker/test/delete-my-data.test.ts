@@ -7,7 +7,11 @@ import { addDays, todayIn, toIsoDate, zonedInstant } from '@prayertools/shared/d
 import { liveStatTotals } from '@prayertools/shared/prayer-stats'
 import { dailyGoalPercents, minutesCommitted, peopleCount } from '@prayertools/shared/stats'
 import { detachSubscription } from '@prayertools/shared/subscriptions'
+import { startIntercessorSeries } from '@prayertools/shared/email/series-enroll'
 import { appInactivity } from '../src/daily/subscriptions'
+import { purgeRemovedDevices } from '../src/daily/retention'
+import { createAnonymousAccount, removeDevicesForDeletion, removedByDeletion, REMOVED_DEVICE_DAYS } from '@prayertools/shared/accounts'
+import { hashToken, randomToken } from '@prayertools/shared/tokens'
 import { DAY } from '../src/util'
 import { addCommitment, cleanup, closeEnv, createCampaign, createSite, createSubscriber, testCtx, testEnv, type TestEnv } from './helpers'
 
@@ -115,5 +119,41 @@ describe('deleting my data', () => {
     const after = await rows(orgId, s)
     expect(after.sub).toBeUndefined()
     expect(after.contact).toHaveLength(0)
+  })
+})
+
+describe('deleting the account removes its phones', () => {
+  it('tells each removed phone its account was deleted, for a year', async () => {
+    const userId = await createAnonymousAccount(env.admin)
+    env.users.push(userId)
+    const credential = hashToken(randomToken(32))
+    await env.admin.insertInto('pt_user_device').values({ user_id: userId, credential_hash: credential }).execute()
+    expect(await removedByDeletion(env.app, credential)).toBe(false)
+    await removeDevicesForDeletion(env.app, userId)
+    expect(await env.admin.selectFrom('pt_user_device').select('id').where('user_id', '=', userId).execute()).toHaveLength(0)
+    expect(await removedByDeletion(env.app, credential)).toBe(true)
+    const ctx = testCtx(env)
+    ctx.setNow(new Date(Date.now() + (REMOVED_DEVICE_DAYS + 1) * DAY))
+    expect(await purgeRemovedDevices(ctx)).toBeGreaterThanOrEqual(1)
+    expect(await removedByDeletion(env.app, credential)).toBe(false)
+  })
+})
+
+describe('deleting my data on a site', () => {
+  it('removes the site\'s email series, so signing up again starts it afresh', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { templateKey: 'generic', startDate: '2027-01-01', endDate: '2027-12-31' })
+    const s = await createSubscriber(env, orgId, campaignId)
+    await addCommitment(env, orgId, s.subscriptionId, campaignId, { startsOn: '2027-01-01' })
+    const start = () => withOrg(env.app, orgId, async (tx) => {
+      const sub = await tx.selectFrom('pt_subscription').select(['id', 'user_id', 'timezone']).where('id', '=', s.subscriptionId).executeTakeFirstOrThrow()
+      const campaign = await tx.selectFrom('pt_campaign').select(['id', 'template_key', 'start_date', 'end_date', 'timezone']).where('id', '=', campaignId).executeTakeFirstOrThrow()
+      return await startIntercessorSeries(tx, orgId, sub, campaign)
+    })
+    expect(await start()).toBe(true)
+    const userId = (await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_subscription').select('user_id').where('id', '=', s.subscriptionId).executeTakeFirstOrThrow())).user_id!
+    await withOrg(env.app, orgId, tx => detachSubscription(tx, s.subscriptionId))
+    const left = await env.admin.selectFrom('pt_series_enrollment').select('id').where('user_id', '=', userId).execute()
+    expect(left).toHaveLength(0)
   })
 })

@@ -416,6 +416,7 @@ class _ServerSectionState extends State<_ServerSection> {
       PullOutcome.offline => 'Server unreachable: subscriptions not pulled.',
       PullOutcome.credentialRejected =>
         'Server refused this device: registering again.',
+      PullOutcome.accountDeleted => 'The account was deleted: clearing.',
       PullOutcome.failed => 'Subscriptions pull failed (see the log).',
     };
     final pulled =

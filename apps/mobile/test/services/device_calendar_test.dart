@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_prayer_tools/models/prayer_time.dart';
 import 'package:mobile_prayer_tools/services/device_calendar.dart';
-import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/data/latest_all.dart' as tz_data;
 
 PrayerTime _time({
   String kind = 'recurring',

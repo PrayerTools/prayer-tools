@@ -1,6 +1,7 @@
 // "Amen" from the app with a client-generated id, used as the session id:
 // repeats are ignored, so prayers made offline sync later without double
-// counting. A session that was pinged is completed; otherwise one is
+// counting. A session that was pinged is completed, ending at `prayed_at`
+// (within its start and now); otherwise one is
 // recorded as a finished prayer at `prayed_at`. `group_size` ("Praying as a
 // group?") counts the group's prayers once per session, whether it comes
 // with the first Amen or with a later one for the same id.
@@ -44,7 +45,10 @@ export default defineEventHandler(async (event) => {
     }
     const existing = await sql<{ completed: boolean, group_size: number }>`SELECT completed, group_size FROM pt_prayer_session WHERE id = ${body.id} LIMIT 1`.execute(tx)
     if (existing.rows[0]) {
-      if (!existing.rows[0].completed) await sql`UPDATE pt_prayer_session SET completed = true, last_ping_at = now() WHERE id = ${body.id}`.execute(tx)
+      // Ends when the phone says Amen was said (an Amen sent late, after the
+      // phone was offline, keeps its day), never before the session's start
+      // or its last ping, nor in the future.
+      if (!existing.rows[0].completed) await sql`UPDATE pt_prayer_session SET completed = true, last_ping_at = LEAST(now(), GREATEST(started_at, last_ping_at, ${prayedAt}::timestamptz)) WHERE id = ${body.id}`.execute(tx)
       // 1 (the column's default) until a group is counted.
       if (groupSize && existing.rows[0].group_size === 1) {
         await sql`UPDATE pt_prayer_session SET group_size = ${groupSize} WHERE id = ${body.id}`.execute(tx)

@@ -229,4 +229,17 @@ describe('signing in with an emailed code in the app', () => {
     await sentAgo(61 * 60_000)
     expect((await issueAppEmailCode(env.app, (await phone()).userId, email)).code).not.toBeNull()
   })
+
+  it('still counts the codes of accounts deleted since they asked', async () => {
+    const email = testEmail(env)
+    const askers: string[] = []
+    for (let i = 0; i < APP_EMAILS_PER_HOUR; i++) {
+      const { userId } = await phone()
+      askers.push(userId)
+      expect((await issueAppEmailCode(env.app, userId, email)).code).not.toBeNull()
+    }
+    await env.admin.deleteFrom('users').where('id', 'in', askers).execute()
+    expect((await issueAppEmailCode(env.app, (await phone()).userId, email)).code).toBeNull()
+    await env.admin.deleteFrom('pt_auth_code').where('email', '=', email).execute()
+  })
 })

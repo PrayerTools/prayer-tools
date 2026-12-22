@@ -16,6 +16,7 @@ class AddToCalendarButton extends StatelessWidget {
     required this.campaignName,
     this.at,
     this.iconOnly = false,
+    this.enabled = true,
   });
 
   final PrayerTime time;
@@ -23,31 +24,46 @@ class AddToCalendarButton extends StatelessWidget {
   final DateTime? at;
   final bool iconOnly;
 
-  Future<void> _add(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l = AppStrings.of(context);
-    final (site, campaign) = parseCampaignKey(time.campaignKey)!;
-    final opened = await addToCalendar(
-      time,
-      title: l.prayForNextGroup(campaignName),
-      url: app.config.site(site, '/$campaign').toString(),
-      at: at,
-    );
-    if (!opened) {
-      showNotice(messenger, l.calendarUnavailable, kind: NoticeKind.warning);
-    }
-  }
+  /// Off while the prayer time has changes not yet saved: the calendar
+  /// would get the saved one.
+  final bool enabled;
+
+  Future<void> _add(BuildContext context) => addPrayerTimeToCalendar(
+    ScaffoldMessenger.of(context),
+    AppStrings.of(context),
+    time,
+    campaignName: campaignName,
+    at: at,
+  );
 
   @override
   Widget build(BuildContext context) {
     final label = AppStrings.of(context).addToCalendar;
     const icon = Icon(Icons.event_outlined);
+    final onPressed = enabled ? () => _add(context) : null;
     return iconOnly
-        ? IconButton(tooltip: label, icon: icon, onPressed: () => _add(context))
-        : TextButton.icon(
-            icon: icon,
-            label: Text(label),
-            onPressed: () => _add(context),
-          );
+        ? IconButton(tooltip: label, icon: icon, onPressed: onPressed)
+        : TextButton.icon(icon: icon, label: Text(label), onPressed: onPressed);
+  }
+}
+
+/// Opens the phone's calendar with [time] as a repeating event; says so
+/// when there is no calendar to open.
+Future<void> addPrayerTimeToCalendar(
+  ScaffoldMessengerState messenger,
+  AppStrings l,
+  PrayerTime time, {
+  required String campaignName,
+  DateTime? at,
+}) async {
+  final (site, campaign) = parseCampaignKey(time.campaignKey)!;
+  final opened = await addToCalendar(
+    time,
+    title: l.prayForNextGroup(campaignName),
+    url: app.config.site(site, '/$campaign').toString(),
+    at: at,
+  );
+  if (!opened) {
+    showNotice(messenger, l.calendarUnavailable, kind: NoticeKind.warning);
   }
 }

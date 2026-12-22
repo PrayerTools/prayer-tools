@@ -19,8 +19,9 @@ export default defineEventHandler(async (event) => {
   const db = useDb()
   if (!(await takeAppEmailCode(db, device.userId, normalized, str(body.code, 12)))) throw createError({ statusCode: 403, statusMessage: 'code' })
   const language = await db.selectFrom('pt_user_device').select('language').where('id', '=', device.deviceId).executeTakeFirst()
-  const { account, refused } = await appEmailSignIn(db, device.userId, normalized, language?.language ?? null)
-  if (refused) throw createError({ statusCode: 409, statusMessage: refused })
+  const signIn = await appEmailSignIn(db, device.userId, normalized, language?.language ?? null)
+  if (signIn.refused) throw createError({ statusCode: 409, statusMessage: signIn.refused })
+  const { account, combined } = signIn
   // The name typed at sign-up, for an account that has none yet.
   const name = str(body.name, 200).trim()
   if (name && !account.display_name) {
@@ -29,5 +30,5 @@ export default defineEventHandler(async (event) => {
   }
   await syncAccountEverywhere(account.id)
   await markDeviceSignedIn(device.deviceId)
-  return await appAccountJson(account)
+  return { ...await appAccountJson(account), combined_times: combined }
 })

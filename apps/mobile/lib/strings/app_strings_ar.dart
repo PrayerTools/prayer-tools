@@ -126,6 +126,18 @@ class AppStringsAr extends AppStrings {
       'يجب تأكيد هذا الحساب على الموقع الإلكتروني أولاً. سجّل الدخول هناك بحساب Google أو Apple نفسه، ثم حاول مرة أخرى هنا.';
 
   @override
+  String get combinedTimesIntro =>
+      'كان لديك على الموقع وقت صلاة مختلف لحملة تصلي فيها يومًا بيوم. لكل شخص فيها وقت صلاة واحد، لذلك أبقينا الوقت الذي تقدّمت فيه أكثر.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: أصبحت تصلي الآن في الساعة $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'تغيير الوقت';
+
+  @override
   String get openWebsite => 'افتح الموقع الإلكتروني';
 
   @override
@@ -337,6 +349,17 @@ class AppStringsAr extends AppStrings {
   @override
   String get prayerTimeNotSavedEnded =>
       'انتهت هذه الحملة، لذا لم يُحفظ وقت الصلاة.';
+
+  @override
+  String get prayerTimeNotSavedLimit =>
+      'يمكن أن يكون للحملة 24 وقت صلاة كحد أقصى، لذا لم يُحفظ هذا الوقت.';
+
+  @override
+  String get prayerTimeLimitReached =>
+      'في هذه الحملة 24 وقت صلاة، وهو الحد الأقصى.';
+
+  @override
+  String get prayerTimeSaved => 'تم حفظ وقت الصلاة.';
 
   @override
   String monthlyOnDay(int day) {

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -112,7 +113,13 @@ class AppState {
 
     identity = IdentityArea(
       account: account,
-      deviceInfo: () => deviceInfo(language.code.value),
+      deviceInfo: () async => {
+        ...await deviceInfo(language.code.value),
+        // Registering again after the server forgot the phone: the new
+        // device record gets the push id at once, as nothing else would
+        // send it until it changed.
+        'push_id': ?await _knownPushId(),
+      },
     );
     final outbox = Outbox(
       db: database,
@@ -202,6 +209,12 @@ class AppState {
 
   static const _sentPushIdKey = 'sent_push_id';
 
+  /// The phone's push id as last sent, if it has one.
+  static Future<String?> _knownPushId() async {
+    final id = await SharedPreferencesAsync().getString(_sentPushIdKey);
+    return id == null || id.isEmpty ? null : id;
+  }
+
   /// Tells the server this phone's push subscription id ([id], null when
   /// there is none), so it can send the campaign thank-yous and champions'
   /// announcements. Sent once per change.
@@ -259,8 +272,17 @@ class AppState {
     final account = await signIn();
     await sync.pull();
     await prayer.restoreHistory();
+    // After the pull, so the times kept are on the phone to show and change.
+    combinedTimes.value = identity.takeCombinedTimes();
     return account;
   }
+
+  /// Personal-start campaigns where the last sign-in kept one of two prayer
+  /// times. The app shell tells the person once and clears it; missed, it is
+  /// gone, as the server keeps nothing to tell later.
+  final ValueNotifier<List<CombinedTime>> combinedTimes = ValueNotifier(
+    const [],
+  );
 
   /// Signs out: sends what's waiting, has the server forget this phone's
   /// credential, then clears the phone (see [reset]). Everything stays on
