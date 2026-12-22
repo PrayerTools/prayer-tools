@@ -6,7 +6,7 @@
 ## Decision
 
 - "Delete my account" in the app, "Delete my data everywhere" in My prayer and "Delete my data" on one site take the person off their prayers. They don't delete the prayers.
-- Deleted: the contact with its name, address and answers, the email log, check-ins, and the subscription's links to the account and the contact.
+- Deleted: the contact with its name, address and answers, the email log, the site's email series (added 2026-12-22), check-ins, and the subscription's links to the account and the contact.
 - Kept, belonging to nobody: prayer sessions, prayer totals and prayer times. Prayer times in running campaigns end that day.
 - A signup nobody confirmed is deleted outright, since no campaign counts it.
 - The person's phones follow (added 2026-12-22). Deleting the account, in the app or in My prayer, removes every phone of the account. Each one's credential is kept, hashed, for a year (`pt_removed_device`). That phone is then answered `401 Account deleted` and clears itself back to onboarding, instead of registering again and sending everything back. Deleting on one site leaves the phone signed in. The app's pull names the subscriptions it holds, the server answers `deleted_sites` for those it has anonymized, and the phone forgets those sites without sending them again.

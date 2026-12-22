@@ -648,7 +648,7 @@ export async function deleteSubscriptionData(tx: Tx, subscriptionId: string): Pr
 }
 
 // "Delete my data" on this site: deletes what says who the person is and
-// keeps the prayer that happened. Their contact, emails, check-ins and link
+// keeps the prayer that happened. Their contact, emails, email series, check-ins and link
 // to the account go; prayer sessions, prayer totals and prayer times stay on
 // a subscription that belongs to nobody, so the campaign's history doesn't
 // change. Their prayer times in running campaigns end today. An account left
@@ -672,6 +672,12 @@ export async function detachSubscription(tx: Tx, subscriptionId: string, now: Da
   await tx.deleteFrom('pt_email_log').where('subscription_id', '=', subscriptionId).execute()
   await tx.deleteFrom('pt_signup_request').where('subscription_id', '=', subscriptionId).execute()
   await tx.deleteFrom('pt_checkin').where('subscription_id', '=', subscriptionId).execute()
+  // The site's email series for the person: what they got goes, and signing
+  // up again starts the series afresh.
+  // Only this site's: the staff org's series for champions stay.
+  await tx.deleteFrom('pt_series_enrollment').where('org_id', '=', sql<string>`current_org_id()`)
+    .where(eb => eb.or([eb('subscription_id', '=', subscriptionId), ...(sub.user_id ? [eb('user_id', '=', sub.user_id)] : [])])).execute()
+  if (sub.user_id) await tx.deleteFrom('pt_series_sent').where('org_id', '=', sql<string>`current_org_id()`).where('user_id', '=', sub.user_id).execute()
   await tx.updateTable('pt_subscription').set({ ...NO_PERSON, contact_id: null, platform_news_requested_at: null, anonymized_at: now, updated_at: now }).where('id', '=', subscriptionId).execute()
   if (sub.contact_id) await deleteContact(tx, sub.contact_id)
 }
