@@ -4,7 +4,7 @@
 // Runs inside the site's org.
 import { sql } from 'kysely'
 import type { Tx } from './db/scope'
-import { ruleKey } from './subscriptions'
+import { refreshReminders, ruleKey } from './subscriptions'
 import { toIsoDate } from './dates'
 
 // The account's other subscription on the site of subscription `subId`.
@@ -26,7 +26,9 @@ export async function accountSubscriptionId(tx: Tx, userId: string, subId: strin
 // one, see mergeSameCommitments; different ones are all kept), prayers and totals, check-ins, sent emails, series. The kept
 // one stays active if either was (with email off if it was unsubscribed),
 // takes the dropped one's contact when it has
-// none, and counts as synced to the app if either was. Its own email setting,
+// none, and counts as synced to the app if either was. Email reminders then
+// follow the kept one's settings for every prayer time, so one from the phone
+// gets reminder emails when the web subscription has them on. Its own email setting,
 // verification, links and referral code stay; people the dropped one
 // referred count as the kept one's.
 export async function mergeSubscriptionInto(tx: Tx, keepId: string, dropId: string): Promise<void> {
@@ -69,6 +71,7 @@ export async function mergeSubscriptionInto(tx: Tx, keepId: string, dropId: stri
     ...(drop.status === 'active' && keep.status === 'unsubscribed' ? { email: false } : {}),
     updated_at: now
   }).where('id', '=', keepId).execute()
+  await refreshReminders(tx, keepId)
 }
 
 // A current prayer time of `dropId` that `keepId` also has in the same

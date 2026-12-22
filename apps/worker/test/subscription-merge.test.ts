@@ -34,6 +34,21 @@ describe('merging two subscriptions of one person', () => {
     expect(rows[0]!.ends_on).toBeNull()
   })
 
+  it('sends reminder emails for a prayer time from the phone when the web subscription has them on', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { endMode: 'none' })
+    const web = await createSubscriber(env, orgId, campaignId)
+    const app = await createSubscriber(env, orgId, campaignId)
+    await withOrg(env.admin, orgId, tx => tx.updateTable('pt_subscription').set({ email: false }).where('id', '=', app.subscriptionId).execute())
+    await addCommitment(env, orgId, app.subscriptionId, campaignId, { time: '10:00', startsOn: '2026-02-01', next: null })
+
+    await withOrg(env.admin, orgId, tx => mergeSubscriptionInto(tx, web.subscriptionId, app.subscriptionId))
+
+    const rows = await commitmentsOf(orgId, web.subscriptionId)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.next_reminder_utc).not.toBeNull()
+  })
+
   it('keeps the further progress of a personal-start prayer time both hold, and the sent reminders', async () => {
     const { orgId } = await createSite(env)
     const campaignId = await createCampaign(env, orgId, { startMode: 'join', endMode: 'days', lengthDays: 30 })
