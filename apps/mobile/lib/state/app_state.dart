@@ -113,7 +113,13 @@ class AppState {
 
     identity = IdentityArea(
       account: account,
-      deviceInfo: () => deviceInfo(language.code.value),
+      deviceInfo: () async => {
+        ...await deviceInfo(language.code.value),
+        // Registering again after the server forgot the phone: the new
+        // device record gets the push id at once, as nothing else would
+        // send it until it changed.
+        'push_id': ?await _knownPushId(),
+      },
     );
     final outbox = Outbox(
       db: database,
@@ -202,6 +208,12 @@ class AppState {
   }
 
   static const _sentPushIdKey = 'sent_push_id';
+
+  /// The phone's push id as last sent, if it has one.
+  static Future<String?> _knownPushId() async {
+    final id = await SharedPreferencesAsync().getString(_sentPushIdKey);
+    return id == null || id.isEmpty ? null : id;
+  }
 
   /// Tells the server this phone's push subscription id ([id], null when
   /// there is none), so it can send the campaign thank-yous and champions'
