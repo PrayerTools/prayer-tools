@@ -169,7 +169,7 @@ onMounted(async () => {
   document.addEventListener('visibilitychange', onVisible)
   if (joined.value && needsVerify.value) verifyPrompt.value = true
   else if ((joined.value || confirmed.value) && site.value.settings.sharePrompts) setTimeout(() => (sharePrompt.value = true), 1200)
-  dropQueryParams('confirmed', 'joined', 'verify')
+  dropQueryParams('confirmed', 'joined', 'verify', 'kept')
 })
 
 onBeforeUnmount(() => {
@@ -219,6 +219,7 @@ async function sendGroup() {
       <div class="max-w-3xl mx-auto px-4 py-8 sm:py-10 space-y-5">
         <UAlert v-if="joined && needsVerify" color="warning" variant="soft" icon="i-lucide-mail" :title="t('pray.check_email_title')" :description="t('pray.check_email_body')" role="status" />
         <UAlert v-else-if="joined" color="success" variant="soft" icon="i-lucide-check" :title="st('signup.success')" role="status" />
+        <TimeKeptAlert v-if="joined" :time="route.query.kept" :change="link('manage')" />
         <UAlert v-if="confirmed" color="success" variant="soft" icon="i-lucide-badge-check" :title="t('pray.confirmed_title')" :description="t('pray.confirmed_body')" role="status" />
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <header class="min-w-0 space-y-2">

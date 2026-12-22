@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -259,8 +260,17 @@ class AppState {
     final account = await signIn();
     await sync.pull();
     await prayer.restoreHistory();
+    // After the pull, so the times kept are on the phone to show and change.
+    combinedTimes.value = identity.takeCombinedTimes();
     return account;
   }
+
+  /// Personal-start campaigns where the last sign-in kept one of two prayer
+  /// times. The app shell tells the person once and clears it; missed, it is
+  /// gone, as the server keeps nothing to tell later.
+  final ValueNotifier<List<CombinedTime>> combinedTimes = ValueNotifier(
+    const [],
+  );
 
   /// Signs out: sends what's waiting, has the server forget this phone's
   /// credential, then clears the phone (see [reset]). Everything stays on

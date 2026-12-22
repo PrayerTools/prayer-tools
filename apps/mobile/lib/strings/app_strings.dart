@@ -325,6 +325,24 @@ abstract class AppStrings {
   /// **'This account needs confirming on the website first. Sign in there with the same Google or Apple login, then try again here.'**
   String get signInConfirmOnWeb;
 
+  /// After signing in: the account already had a different prayer time on the web in a personal-start campaign, and one was kept.
+  ///
+  /// In en, this message translates to:
+  /// **'You had a different prayer time on the web for a campaign you pray through one day at a time. It has one prayer time per person, so we kept the one you were further along with.'**
+  String get combinedTimesIntro;
+
+  /// No description provided for @combinedTimeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{campaign}: you now pray at {time}'**
+  String combinedTimeLine(String campaign, String time);
+
+  /// No description provided for @combinedTimesChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time'**
+  String get combinedTimesChange;
+
   /// No description provided for @openWebsite.
   ///
   /// In en, this message translates to:

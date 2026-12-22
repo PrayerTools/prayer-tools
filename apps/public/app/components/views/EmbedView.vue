@@ -8,7 +8,7 @@ defineProps<{ progress: GoalProgressView | null, form: SignupFormView | null }>(
 const { site, link, st, date } = useSite()
 const { t } = useI18n()
 const root = ref<HTMLElement | null>(null)
-const joined = ref<{ verify: boolean } | null>(null)
+const joined = ref<{ verify: boolean, timeKept: string | null } | null>(null)
 
 onMounted(() => {
   // The widget's own height, so the frame also shrinks when the form closes.
@@ -27,12 +27,13 @@ onMounted(() => {
       <template v-if="joined">
         <UAlert v-if="joined.verify" color="warning" variant="soft" icon="i-lucide-mail" :title="t('pray.check_email_title')" :description="t('pray.check_email_body_not_started')" role="status" />
         <UAlert v-else color="success" variant="soft" icon="i-lucide-check" :title="st('signup.success')" role="status" />
+        <TimeKeptAlert :time="joined.timeKept" />
         <div class="flex flex-wrap gap-2">
           <UButton v-if="site.campaign?.state === 'active'" :to="site.url + link('pray')" target="_blank" :label="t('landing.pray_today')" />
           <UButton :to="site.url + link()" target="_blank" variant="outline" :label="t('embed.open_site')" />
         </div>
       </template>
-      <SignupForm v-else :form="form" embedded @joined="verify => (joined = { verify })" />
+      <SignupForm v-else :form="form" embedded @joined="(verify, timeKept) => (joined = { verify, timeKept })" />
     </template>
     <div v-else class="flex flex-wrap gap-2">
       <UButton v-if="site.campaign && (site.campaign.state === 'active' || site.campaign.state === 'upcoming')" :to="site.url + link('signup')" target="_blank" :label="st(site.campaign.goal === 'coverage' ? 'landing.signup.button' : 'landing.signup.title')" />

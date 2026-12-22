@@ -123,6 +123,18 @@ class AppStringsPt extends AppStrings {
       'Esta conta precisa ser confirmada primeiro no site. Entre lá com o mesmo login do Google ou da Apple e depois tente novamente aqui.';
 
   @override
+  String get combinedTimesIntro =>
+      'No site você tinha outro horário de oração para uma campanha que você ora dia a dia. Nela cada pessoa tem um só horário, então mantivemos aquele em que você estava mais adiantado.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: agora você ora às $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Mudar horário';
+
+  @override
   String get openWebsite => 'Abrir o site';
 
   @override

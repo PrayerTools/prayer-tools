@@ -123,6 +123,18 @@ class AppStringsTa extends AppStrings {
       'இந்தக் கணக்கை முதலில் இணையதளத்தில் உறுதிப்படுத்த வேண்டும். அங்கே அதே Google அல்லது Apple உள்நுழைவுடன் உள்நுழைந்து, பிறகு இங்கே மீண்டும் முயற்சிக்கவும்.';
 
   @override
+  String get combinedTimesIntro =>
+      'நாள்தோறும் ஜெபிக்கும் ஒரு பிரச்சாரத்துக்கு இணையதளத்தில் உங்களுக்கு வேறொரு ஜெப நேரம் இருந்தது. அதில் ஒவ்வொருவருக்கும் ஒரே நேரம், அதனால் நீங்கள் அதிகம் முன்னேறியிருந்த நேரத்தை வைத்துக்கொண்டோம்.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: இப்போது நீங்கள் $time மணிக்கு ஜெபிக்கிறீர்கள்';
+  }
+
+  @override
+  String get combinedTimesChange => 'நேரத்தை மாற்று';
+
+  @override
   String get openWebsite => 'இணையதளத்தைத் திற';
 
   @override

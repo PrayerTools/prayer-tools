@@ -260,7 +260,7 @@ export async function stopCommitment(tx: Tx, subscriptionId: string, commitmentI
 
 // The last day is today once today's prayer time has begun, otherwise yesterday,
 // so a time still ahead today no longer fills its slot.
-async function endCommitments(tx: Tx, rows: Pick<CommitmentRow, 'id' | 'kind' | 'time' | 'timezone' | 'dates'>[], now: Date): Promise<void> {
+export async function endCommitments(tx: Tx, rows: Pick<CommitmentRow, 'id' | 'kind' | 'time' | 'timezone' | 'dates'>[], now: Date): Promise<void> {
   for (const c of rows) {
     const today = todayIn(c.timezone, now)
     const ahead = c.kind === 'recurring' && zonedInstant(today, c.time, c.timezone) > now
@@ -311,6 +311,10 @@ export interface SignupResult {
   newSubscription: boolean
   // The address became verified with this signup (Google / Apple sign-in, or a contact already verified on the site).
   verifiedNow: boolean
+  // A personal-start campaign holds one prayer time per person: when this
+  // signup replaced a different one set in the app, the time it has now
+  // (HH:MM), for the person to be told.
+  timeKept: string | null
 }
 
 // The address a subscription answers for: its account's, else its contact's
@@ -412,6 +416,7 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
     sub = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', sub.id).executeTakeFirstOrThrow()
     userId = sub.user_id
   }
+  const before = await appPersonalTime(tx, sub, input.campaign)
   // A signup past the limit keeps the prayer times the person has.
   for (const c of input.commitments) {
     await insertCommitment(tx, sub, input.campaign, c).catch((err) => {
@@ -431,7 +436,17 @@ export async function createWebSignup(tx: Tx, input: SignupInput): Promise<Signu
     if (sub.referred_by) await bumpStat(tx, input.campaign.id, today, 'share_signups')
   }
   if (sub.verified_at && newSubscription) await bumpStat(tx, input.campaign.id, today, 'verifications')
-  return { subscription: sub, userId, contactId: contact.contactId, channelId: contact.channelId, verifyToken, newSubscription, verifiedNow: !!sub.verified_at && !wasVerified }
+  const after = before === null ? null : await appPersonalTime(tx, sub, input.campaign)
+  const timeKept = after !== null && after !== before ? after : null
+  return { subscription: sub, userId, contactId: contact.contactId, channelId: contact.channelId, verifyToken, newSubscription, verifiedNow: !!sub.verified_at && !wasVerified, timeKept }
+}
+
+// The current prayer time (HH:MM) of a subscription the app uses, in a
+// personal-start campaign; null otherwise.
+async function appPersonalTime(tx: Tx, sub: SubscriptionRow, campaign: CampaignRow): Promise<string | null> {
+  if (!sub.app_synced_at || campaign.start_mode !== 'join') return null
+  const row = await tx.selectFrom('pt_commitment').select('time').where('subscription_id', '=', sub.id).where('campaign_id', '=', campaign.id).where('left_at', 'is', null).executeTakeFirst()
+  return row ? String(row.time).slice(0, 5) : null
 }
 
 export async function verifySubscription(tx: Tx, token: string): Promise<SubscriptionRow | null> {

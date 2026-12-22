@@ -124,6 +124,18 @@ class AppStringsRo extends AppStrings {
       'Acest cont trebuie mai întâi confirmat pe site. Autentificați-vă acolo cu același cont Google sau Apple, apoi încercați din nou aici.';
 
   @override
+  String get combinedTimesIntro =>
+      'Pe site aveai altă oră de rugăciune pentru o campanie prin care te rogi zi de zi. Acolo fiecare are o singură oră, așa că am păstrat-o pe cea cu care ajunseseși mai departe.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: acum te rogi la ora $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Schimbă ora';
+
+  @override
   String get openWebsite => 'Deschideți site-ul';
 
   @override

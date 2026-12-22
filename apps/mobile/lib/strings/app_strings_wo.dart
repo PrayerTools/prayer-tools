@@ -121,6 +121,18 @@ class AppStringsWo extends AppStrings {
       'Fàww nga dëggal kont bii ci site web bi njëkk. Duggal fa ak benn login Google walla Apple bi, ba noppi jéemaat fii.';
 
   @override
+  String get combinedTimesIntro =>
+      'Ci site bi, amoon nga beneen waxtu ñaan ngir kampaañ boo ñaan bés bu nekk. Fa, ku nekk am na benn waxtu rekk, kon nu denc bi nga gëna dem.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: léegi dangay ñaan ci $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Soppi waxtu bi';
+
+  @override
   String get openWebsite => 'Ubbi site web bi';
 
   @override

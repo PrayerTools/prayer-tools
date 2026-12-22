@@ -4,8 +4,15 @@
 // Runs inside the site's org.
 import { sql } from 'kysely'
 import type { Tx } from './db/scope'
-import { refreshReminders, ruleKey } from './subscriptions'
+import { endCommitments, refreshReminders, ruleKey } from './subscriptions'
 import { toIsoDate } from './dates'
+
+// A personal-start campaign where two prayer times became one: the time
+// kept, as HH:MM in its own timezone.
+export interface CombinedTime {
+  campaign_id: string
+  time: string
+}
 
 // The account's other subscription on the site of subscription `subId`.
 // Matched on the site explicitly: callers on a connection that bypasses RLS
@@ -22,22 +29,26 @@ export async function accountSubscriptionId(tx: Tx, userId: string, subId: strin
 }
 
 // Moves everything of subscription `dropId` into `keepId` and deletes it:
-// prayer times (one the kept one already has in the same campaign becomes
-// one, see mergeSameCommitments; different ones are all kept), prayers and totals, check-ins, sent emails, series. The kept
+// prayer times, prayers and totals, check-ins, sent emails, series. A prayer
+// time both hold becomes one (mergeSameCommitments); in a personal-start
+// campaign, where a person has one prayer time, the other ends
+// (endOtherPersonalTimes); elsewhere different ones are all kept. The kept
 // one stays active if either was (with email off if it was unsubscribed),
-// takes the dropped one's contact when it has
-// none, and counts as synced to the app if either was. Email reminders then
-// follow the kept one's settings for every prayer time, so one from the phone
-// gets reminder emails when the web subscription has them on. Its own email setting,
-// verification, links and referral code stay; people the dropped one
-// referred count as the kept one's.
-export async function mergeSubscriptionInto(tx: Tx, keepId: string, dropId: string): Promise<void> {
-  if (keepId === dropId) return
+// takes the dropped one's contact when it has none, and counts as synced to
+// the app if either was. Email reminders then follow the kept one's settings
+// for every prayer time, so one from the phone gets reminder emails when the
+// web subscription has them on. Its own email setting, verification, links
+// and referral code stay; people the dropped one referred count as the kept
+// one's. Returns the personal-start campaigns where a time ended, with the
+// time kept, for the person to be told.
+export async function mergeSubscriptionInto(tx: Tx, keepId: string, dropId: string): Promise<CombinedTime[]> {
+  if (keepId === dropId) return []
   const keep = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', keepId).executeTakeFirst()
   const drop = await tx.selectFrom('pt_subscription').selectAll().where('id', '=', dropId).executeTakeFirst()
-  if (!keep || !drop) return
+  if (!keep || !drop) return []
   const now = new Date()
   await mergeSameCommitments(tx, keepId, dropId, now)
+  const combined = await endOtherPersonalTimes(tx, keepId, dropId, now)
   await tx.updateTable('pt_commitment').set({ subscription_id: keepId, updated_at: now }).where('subscription_id', '=', dropId).execute()
   await sql`
     INSERT INTO pt_person_total (campaign_id, subscription_id, prayers, seconds, last_prayed_at)
@@ -72,6 +83,7 @@ export async function mergeSubscriptionInto(tx: Tx, keepId: string, dropId: stri
     updated_at: now
   }).where('id', '=', keepId).execute()
   await refreshReminders(tx, keepId)
+  return combined
 }
 
 // A current prayer time of `dropId` that `keepId` also has in the same
@@ -105,4 +117,42 @@ async function mergeSameCommitments(tx: Tx, keepId: string, dropId: string, now:
       updated_at: now
     }).where('id', '=', k.id).execute()
   }
+}
+
+// In a personal-start campaign both subscriptions hold a different current
+// prayer time in, one is kept and the other ends as leaving ends one, so past
+// days keep its slot and nothing is counted twice. The kept one is the
+// further along; on a tie the one prayed at most recently (each
+// subscription's latest prayer in the campaign); then the dropped one,
+// which is the phone's when an app signs in.
+async function endOtherPersonalTimes(tx: Tx, keepId: string, dropId: string, now: Date): Promise<CombinedTime[]> {
+  const current = (subId: string) => tx
+    .selectFrom('pt_commitment as c')
+    .innerJoin('pt_campaign as k', 'k.id', 'c.campaign_id')
+    .selectAll('c')
+    .where('c.subscription_id', '=', subId)
+    .where('c.left_at', 'is', null)
+    .where('k.start_mode', '=', 'join')
+    .execute()
+  const kept = new Map((await current(keepId)).map(c => [c.campaign_id, c]))
+  const out: CombinedTime[] = []
+  for (const d of await current(dropId)) {
+    const k = kept.get(d.campaign_id)
+    if (!k) continue
+    let winner = d.entries_done === k.entries_done ? null : (d.entries_done > k.entries_done ? d : k)
+    if (!winner) {
+      const [dLast, kLast] = await Promise.all([lastPrayed(tx, dropId, d.campaign_id), lastPrayed(tx, keepId, k.campaign_id)])
+      winner = kLast > dLast ? k : d
+    }
+    const loser = winner === d ? k : d
+    await endCommitments(tx, [loser], now)
+    out.push({ campaign_id: d.campaign_id, time: String(winner.time).slice(0, 5) })
+  }
+  return out
+}
+
+// When the subscription last prayed in the campaign, as ms; 0 when never.
+async function lastPrayed(tx: Tx, subId: string, campaignId: string): Promise<number> {
+  const row = await tx.selectFrom('pt_prayer_session').select(eb => eb.fn.max('started_at').as('last')).where('subscription_id', '=', subId).where('campaign_id', '=', campaignId).executeTakeFirst()
+  return row?.last ? new Date(row.last as Date).getTime() : 0
 }

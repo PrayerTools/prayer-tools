@@ -121,6 +121,18 @@ class AppStringsTh extends AppStrings {
       'ต้องยืนยันบัญชีนี้บนเว็บไซต์ก่อน เข้าสู่ระบบที่นั่นด้วยบัญชี Google หรือ Apple เดียวกัน แล้วลองอีกครั้งที่นี่';
 
   @override
+  String get combinedTimesIntro =>
+      'บนเว็บไซต์ คุณมีเวลาอธิษฐานอื่นสำหรับแคมเปญที่อธิษฐานทีละวัน แคมเปญนั้นแต่ละคนมีเวลาอธิษฐานเดียว เราจึงเก็บเวลาที่คุณทำไปได้ไกลกว่าไว้';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: ตอนนี้คุณอธิษฐานเวลา $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'เปลี่ยนเวลา';
+
+  @override
   String get openWebsite => 'เปิดเว็บไซต์';
 
   @override

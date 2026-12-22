@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import 'components/account/combined_times_modal.dart';
 import 'components/feedback/feedback_sheet.dart';
 import 'components/misc/app_icon.dart';
 import 'components/nav/bottom_nav_bar.dart';
@@ -40,6 +41,11 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     reminderTapPayload.addListener(_onReminderTap);
     app.outbox.notice.addListener(_onOutboxNotice);
+    app.combinedTimes.addListener(_onCombinedTimes);
+    // A sign-in that finished before the shell was showing (onboarding).
+    if (app.combinedTimes.value.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _onCombinedTimes());
+    }
     // Handle a payload that was already set (cold-start from notification tap).
     developer.log(
       'AppShell.initState: pendingPayload=${reminderTapPayload.value}',
@@ -66,6 +72,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     reminderTapPayload.removeListener(_onReminderTap);
     app.outbox.notice.removeListener(_onOutboxNotice);
+    app.combinedTimes.removeListener(_onCombinedTimes);
     super.dispose();
   }
 
@@ -103,6 +110,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       ended ? l.prayerTimeNotSavedEnded : l.changeNotSaved,
       kind: NoticeKind.error,
     );
+  }
+
+  /// Signing in kept one of two prayer times in a personal-start campaign:
+  /// say which, once.
+  void _onCombinedTimes() {
+    final combined = app.combinedTimes.value;
+    if (combined.isEmpty || !mounted) return;
+    app.combinedTimes.value = const [];
+    unawaited(showCombinedTimesModal(context, combined));
   }
 
   Future<void> _onReminderTap() async {

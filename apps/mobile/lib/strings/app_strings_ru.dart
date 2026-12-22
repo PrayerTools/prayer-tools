@@ -125,6 +125,18 @@ class AppStringsRu extends AppStrings {
       'Сначала этот аккаунт нужно подтвердить на сайте. Войдите там с тем же аккаунтом Google или Apple, а затем попробуйте снова здесь.';
 
   @override
+  String get combinedTimesIntro =>
+      'На сайте у вас было другое время молитвы для кампании, которую вы проходите день за днём. В ней у каждого одно время молитвы, поэтому мы оставили то, с которым вы продвинулись дальше.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: теперь вы молитесь в $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Изменить время';
+
+  @override
   String get openWebsite => 'Открыть сайт';
 
   @override

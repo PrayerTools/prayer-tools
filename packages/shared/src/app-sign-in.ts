@@ -21,7 +21,15 @@ import { normalizeEmail, upsertContact } from './crm'
 //   person signs in there once, then the app finds the account by the link.
 export type AppSignInRefusal = 'signed_in_elsewhere' | 'confirm_on_web'
 
-export type AppSignIn = { account: Account, refused: null } | { account: null, refused: AppSignInRefusal }
+// A personal-start campaign where signing in left one of two prayer times:
+// the site and campaign by slug, and the time kept (HH:MM).
+export interface CombinedAppTime {
+  site: string
+  campaign: string
+  time: string
+}
+
+export type AppSignIn = { account: Account, refused: null, combined: CombinedAppTime[] } | { account: null, refused: AppSignInRefusal }
 
 // Signs the phone acting for `deviceUserId` in with a provider identity: the
 // account is found as on the web (`accountForIdentity`), and the phone's
@@ -34,10 +42,9 @@ export async function appSignIn(db: Db, deviceUserId: string, provider: 'google'
     return { account: null, refused: 'signed_in_elsewhere' }
   }
   const { account, confirm } = await accountForIdentity(db, provider, profile, language)
-  if (account.id === deviceUserId) return { account, refused: null }
+  if (account.id === deviceUserId) return { account, refused: null, combined: [] }
   if (confirm) return { account: null, refused: 'confirm_on_web' }
-  await joinAppAccount(db, deviceUserId, account)
-  return { account, refused: null }
+  return { account, refused: null, combined: await joinAppAccount(db, deviceUserId, account) }
 }
 
 // Signs the phone in with an address it just proved with an emailed code
@@ -51,8 +58,7 @@ export async function appEmailSignIn(db: Db, deviceUserId: string, email: string
   const { id } = await ensureAccount(db, email, language)
   await markAccountVerified(db, id)
   const account = (await accountById(db, id))!
-  await joinAppAccount(db, deviceUserId, account)
-  return { account, refused: null }
+  return { account, refused: null, combined: await joinAppAccount(db, deviceUserId, account) }
 }
 
 // True when the phone is already signed in with another address.
@@ -87,18 +93,19 @@ async function identityOwner(db: Db, provider: 'google' | 'apple', profile: Iden
 // a site that fails stops it with the phone still on its anonymous account
 // and the moved sites already in `account`, and signing in again moves the
 // rest. The anonymous account is deleted only once nothing is left on it, so
-// its cascade never takes a subscription with it.
-export async function joinAppAccount(db: Db, fromUserId: string, account: Account): Promise<void> {
-  if (fromUserId === account.id) return
+// its cascade never takes a subscription with it. Returns the personal-start
+// campaigns where one of two prayer times was kept.
+export async function joinAppAccount(db: Db, fromUserId: string, account: Account): Promise<CombinedAppTime[]> {
+  if (fromUserId === account.id) return []
   const from = await db.selectFrom('users').select(['id', 'email']).where('id', '=', fromUserId).executeTakeFirst()
-  if (!from || from.email) return
-  await moveAppSubscriptions(db, fromUserId, account)
+  if (!from || from.email) return []
+  const combined = await moveAppSubscriptions(db, fromUserId, account)
   await moveNotifyRequests(db, fromUserId, account.id)
   await db.updateTable('pt_site_report').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
   await db.updateTable('pt_user_device').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
   // A site the phone joined while the first pass ran, before the device
   // acted for the account.
-  await moveAppSubscriptions(db, fromUserId, account)
+  combined.push(...await moveAppSubscriptions(db, fromUserId, account))
   await moveNotifyRequests(db, fromUserId, account.id)
   await withPerson(db, fromUserId, tx => tx
     .deleteFrom('users')
@@ -106,6 +113,7 @@ export async function joinAppAccount(db: Db, fromUserId: string, account: Accoun
     .where('email', 'is', null)
     .where(eb => eb.not(eb.exists(eb.selectFrom('pt_subscription').select('id').where('user_id', '=', fromUserId))))
     .execute())
+  return combined
 }
 
 // The phone's requests to hear when a campaign runs again, one site at a
@@ -124,33 +132,42 @@ async function moveNotifyRequests(db: Db, fromUserId: string, toUserId: string):
 }
 
 // Each of `fromUserId`'s subscriptions into `account`, one site at a time.
-async function moveAppSubscriptions(db: Db, fromUserId: string, account: Account): Promise<void> {
+async function moveAppSubscriptions(db: Db, fromUserId: string, account: Account): Promise<CombinedAppTime[]> {
   const subs = await withPerson(db, fromUserId, tx => tx
     .selectFrom('pt_subscription')
     .select(['id', 'org_id'])
     .where('user_id', '=', fromUserId)
     .execute())
+  const combined: CombinedAppTime[] = []
   for (const s of subs) {
-    await withOrg(db, s.org_id, tx => moveAppSubscription(tx, s.id, fromUserId, account))
+    const times = await withOrg(db, s.org_id, tx => moveAppSubscription(tx, s.id, fromUserId, account))
+    if (!times.length) continue
+    const org = await db.selectFrom('orgs').select('slug').where('id', '=', s.org_id).executeTakeFirstOrThrow()
+    combined.push(...times.map(t => ({ ...t, site: org.slug })))
   }
+  return combined
 }
 
 // Inside the site's org: subscription `subId` of `fromUserId` becomes the
 // account's, or joins the account's own subscription on the site (web or
 // another phone's), which keeps its email setting, links and contact.
-async function moveAppSubscription(tx: Tx, subId: string, fromUserId: string, account: Account): Promise<void> {
+// Returns the personal-start campaigns where one of two times was kept.
+async function moveAppSubscription(tx: Tx, subId: string, fromUserId: string, account: Account): Promise<Omit<CombinedAppTime, 'site'>[]> {
   const sub = await tx.selectFrom('pt_subscription').select('id').where('id', '=', subId).executeTakeFirst()
-  if (!sub) return
+  if (!sub) return []
   const target = await accountSubscriptionId(tx, account.id, sub.id)
   if (!target) {
     await tx.updateTable('pt_subscription').set({ user_id: account.id, updated_at: new Date() }).where('id', '=', sub.id).execute()
     await tx.updateTable('pt_prayer_session').set({ user_id: account.id }).where('subscription_id', '=', sub.id).execute()
     await nameOnSite(tx, sub.id, account)
-    return
+    return []
   }
-  await mergeSubscriptionInto(tx, target, sub.id)
+  const combined = await mergeSubscriptionInto(tx, target, sub.id)
   await tx.updateTable('pt_prayer_session').set({ user_id: account.id }).where('user_id', '=', fromUserId).execute()
   await nameOnSite(tx, target, account)
+  if (!combined.length) return []
+  const slugs = new Map((await tx.selectFrom('pt_campaign').select(['id', 'slug']).where('id', 'in', combined.map(c => c.campaign_id)).execute()).map(c => [c.id, c.slug]))
+  return combined.map(c => ({ campaign: slugs.get(c.campaign_id)!, time: c.time }))
 }
 
 // Names a signed-in account's app subscription `subId` on its site, as

@@ -123,6 +123,18 @@ class AppStringsHi extends AppStrings {
       'इस खाते की पुष्टि पहले वेबसाइट पर करनी होगी। वहाँ उसी Google या Apple लॉगिन से साइन इन करें, फिर यहाँ दोबारा प्रयास करें।';
 
   @override
+  String get combinedTimesIntro =>
+      'वेबसाइट पर एक ऐसे अभियान के लिए आपका प्रार्थना का समय अलग था जिसमें आप दिन-ब-दिन प्रार्थना करते हैं। उसमें हर व्यक्ति का एक ही समय होता है, इसलिए हमने वह समय रखा जिसमें आप आगे थे।';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: अब आप $time बजे प्रार्थना करते हैं';
+  }
+
+  @override
+  String get combinedTimesChange => 'समय बदलें';
+
+  @override
   String get openWebsite => 'वेबसाइट खोलें';
 
   @override

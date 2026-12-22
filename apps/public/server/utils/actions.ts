@@ -114,7 +114,8 @@ export async function addTimesLink(event: H3Event, ctx: SiteContext, token: stri
       welcome: await prepareWelcomeMail(tx, ctx.orgId, res.subscription),
       defaultLanguage: data.site.default_language,
       slug: campaignSegment(campaign, data.current?.campaign.id),
-      campaign
+      campaign,
+      timeKept: res.timeKept
     }
   })
   if (!result) return sendRedirect(event, '/notice/link_invalid', 302)
@@ -124,7 +125,7 @@ export async function addTimesLink(event: H3Event, ctx: SiteContext, token: stri
   if (result.news) background(event, grantPlatformNews(result.news.email, result.news.name, signupCapture(event, ctx, sub.language), result.campaign))
   background(event, deliver(result.welcome))
   const path = sitePath({ lang: sub.language, defaultLang: result.defaultLanguage, campaignSlug: result.slug, page: 'manage' })
-  return sendRedirect(event, `${path}?confirmed=1`, 302)
+  return sendRedirect(event, `${path}?confirmed=1${result.timeKept ? `&kept=${result.timeKept}` : ''}`, 302)
 }
 
 // Confirm link from the "notify me" email: the request starts counting, and

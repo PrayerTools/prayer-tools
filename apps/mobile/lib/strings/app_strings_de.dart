@@ -124,6 +124,18 @@ class AppStringsDe extends AppStrings {
       'Dieses Konto muss zuerst auf der Website bestätigt werden. Melde dich dort mit demselben Google- oder Apple-Login an und versuche es dann hier noch einmal.';
 
   @override
+  String get combinedTimesIntro =>
+      'Du hattest im Web eine andere Gebetszeit für eine Kampagne, die du Tag für Tag durchbetest. Dort hat jede Person eine Gebetszeit, deshalb haben wir die behalten, mit der du weiter bist.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: Du betest jetzt um $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Zeit ändern';
+
+  @override
   String get openWebsite => 'Website öffnen';
 
   @override

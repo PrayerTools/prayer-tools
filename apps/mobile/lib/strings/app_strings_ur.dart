@@ -124,6 +124,18 @@ class AppStringsUr extends AppStrings {
       'اس اکاؤنٹ کی پہلے ویب سائٹ پر تصدیق ضروری ہے۔ وہاں اسی Google یا Apple لاگ اِن سے سائن اِن کریں، پھر یہاں دوبارہ کوشش کریں۔';
 
   @override
+  String get combinedTimesIntro =>
+      'ویب سائٹ پر ایک ایسی مہم کے لیے آپ کا دعا کا وقت مختلف تھا جس میں آپ روز بہ روز دعا کرتے ہیں۔ اس میں ہر شخص کا ایک ہی وقت ہوتا ہے، اس لیے ہم نے وہ وقت رکھا جس میں آپ زیادہ آگے تھے۔';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: اب آپ $time بجے دعا کرتے ہیں';
+  }
+
+  @override
+  String get combinedTimesChange => 'وقت تبدیل کریں';
+
+  @override
   String get openWebsite => 'ویب سائٹ کھولیں';
 
   @override

@@ -123,6 +123,18 @@ class AppStringsTr extends AppStrings {
       'Bu hesabın önce web sitesinde onaylanması gerekiyor. Orada aynı Google veya Apple girişiyle oturum açın, sonra burada tekrar deneyin.';
 
   @override
+  String get combinedTimesIntro =>
+      'Web sitesinde, gün gün dua ettiğiniz bir kampanya için farklı bir dua saatiniz vardı. Orada herkesin tek bir dua saati olur, bu yüzden daha ileride olduğunuz saati tuttuk.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: artık saat $time\'de dua ediyorsunuz';
+  }
+
+  @override
+  String get combinedTimesChange => 'Saati değiştir';
+
+  @override
   String get openWebsite => 'Web sitesini aç';
 
   @override

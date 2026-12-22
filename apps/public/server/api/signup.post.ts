@@ -133,7 +133,7 @@ export default defineEventHandler(async (event) => {
   })
 
   background(event, deliver(result.mail))
-  if (result.known) return { ok: true, verify: true, referral_code: null }
+  if (result.known) return { ok: true, verify: true, referral_code: null, time_kept: null }
   if (result.grantNews) {
     background(event, grantPlatformNews(normalized, name, { ...capture, language: result.language }, result.campaign))
   }
@@ -151,6 +151,7 @@ export default defineEventHandler(async (event) => {
       forwardInBackground(event, { orgId: ctx.orgId, slug: ctx.slug, host: ctx.host }, { event_type: 'campaign_signup_verified', email: normalized, campaignId: campaign.id, metadata: { subscription_id: res.subscription.id } })
     }
   }
-  return { ok: true, verify: !res.subscription.verified_at, referral_code: res.newSubscription ? res.subscription.referral_code : null }
+  // A personal-start time set in the app that this signup replaced: the page says which time they have now.
+  return { ok: true, verify: !res.subscription.verified_at, referral_code: res.newSubscription ? res.subscription.referral_code : null, time_kept: res.timeKept }
 })
 

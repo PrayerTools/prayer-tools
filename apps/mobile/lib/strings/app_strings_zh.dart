@@ -118,6 +118,18 @@ class AppStringsZh extends AppStrings {
       '此账户需要先在网站上确认。请在网站上使用同一个 Google 或 Apple 账号登录，然后在这里重试。';
 
   @override
+  String get combinedTimesIntro =>
+      '你在网站上为一个逐日祷告的活动设过另一个祷告时间。这个活动每人只有一个祷告时间，所以我们保留了你进度更靠前的那个。';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign：你现在的祷告时间是 $time';
+  }
+
+  @override
+  String get combinedTimesChange => '更改时间';
+
+  @override
   String get openWebsite => '打开网站';
 
   @override
@@ -1715,6 +1727,18 @@ class AppStringsZhHant extends AppStringsZh {
   @override
   String get signInConfirmOnWeb =>
       '此帳戶需要先在網站上確認。請在網站上使用同一個 Google 或 Apple 帳號登入，然後在這裡再試一次。';
+
+  @override
+  String get combinedTimesIntro =>
+      '你在網站上為一個逐日禱告的活動設過另一個禱告時間。這個活動每人只有一個禱告時間，所以我們保留了你進度更前面的那個。';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign：你現在的禱告時間是 $time';
+  }
+
+  @override
+  String get combinedTimesChange => '更改時間';
 
   @override
   String get openWebsite => '開啟網站';

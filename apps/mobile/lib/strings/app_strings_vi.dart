@@ -123,6 +123,18 @@ class AppStringsVi extends AppStrings {
       'Tài khoản này cần được xác nhận trên trang web trước. Hãy đăng nhập ở đó bằng cùng tài khoản Google hoặc Apple, rồi thử lại tại đây.';
 
   @override
+  String get combinedTimesIntro =>
+      'Trên trang web, bạn có một giờ cầu nguyện khác cho một chiến dịch bạn cầu nguyện từng ngày. Ở đó mỗi người chỉ có một giờ, nên chúng tôi giữ giờ mà bạn đã đi xa hơn.';
+
+  @override
+  String combinedTimeLine(String campaign, String time) {
+    return '$campaign: giờ đây bạn cầu nguyện lúc $time';
+  }
+
+  @override
+  String get combinedTimesChange => 'Đổi giờ';
+
+  @override
   String get openWebsite => 'Mở trang web';
 
   @override

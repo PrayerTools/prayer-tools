@@ -6,6 +6,7 @@ import { withOrg } from '@prayertools/shared/db/scope'
 import { accountByEmail, createAnonymousAccount } from '@prayertools/shared/accounts'
 import { appSignIn } from '@prayertools/shared/app-sign-in'
 import { hashToken, randomToken } from '@prayertools/shared/tokens'
+import { createWebSignup } from '@prayertools/shared/subscriptions'
 import { addCommitment, cleanup, closeEnv, createCampaign, createSite, createSubscriber, testEmail, testEnv, uid, type TestEnv } from './helpers'
 
 let env: TestEnv
@@ -13,7 +14,7 @@ beforeAll(() => { env = testEnv() })
 afterEach(async () => { await cleanup(env) })
 afterAll(async () => { await closeEnv(env) })
 
-async function phoneOn(orgId: string, campaignId: string, o: { userId?: string, status?: 'active' | 'inactive' } = {}) {
+async function phoneOn(orgId: string, campaignId: string, o: { userId?: string, status?: 'active' | 'inactive', time?: string } = {}) {
   const userId = o.userId ?? await createAnonymousAccount(env.admin)
   if (!o.userId) {
     env.users.push(userId)
@@ -22,7 +23,7 @@ async function phoneOn(orgId: string, campaignId: string, o: { userId?: string, 
   const sub = await withOrg(env.admin, orgId, tx => tx.insertInto('pt_subscription').values({
     user_id: userId, email: false, app_synced_at: new Date(), status: o.status ?? 'active', language: 'en', timezone: 'UTC', referral_code: uid()
   }).returning('id').executeTakeFirstOrThrow())
-  const commitmentId = await addCommitment(env, orgId, sub.id, campaignId, { startsOn: '2026-01-01' })
+  const commitmentId = await addCommitment(env, orgId, sub.id, campaignId, { startsOn: '2026-01-01', time: o.time })
   await withOrg(env.admin, orgId, tx => tx.insertInto('pt_person_total').values({ campaign_id: campaignId, subscription_id: sub.id, prayers: 3, seconds: 600 }).execute())
   return { userId, subscriptionId: sub.id, commitmentId }
 }
@@ -87,5 +88,33 @@ describe('one subscription per account per site', () => {
     const account = (await accountByEmail(env.admin, email))!
     expect(await subsOf(a.orgId, account.id)).toHaveLength(1)
     expect(await subsOf(b.orgId, account.id)).toHaveLength(1)
+  })
+
+  it('tells a phone signing in which personal-start prayer time it kept, by site and campaign', async () => {
+    const { orgId, slug } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { startMode: 'join', endMode: 'days', lengthDays: 30 })
+    const web = await createSubscriber(env, orgId, campaignId)
+    await addCommitment(env, orgId, web.subscriptionId, campaignId, { time: '09:00', startsOn: '2026-03-01', entriesDone: 1 })
+    const phone = await phoneOn(orgId, campaignId, { time: '10:00' })
+    const res = await appSignIn(env.app, phone.userId, 'google', { subject: `s-${uid()}`, email: web.email, name: 'Ruth', picture: null }, null)
+    const campaign = await withOrg(env.admin, orgId, tx => tx.selectFrom('pt_campaign').select('slug').where('id', '=', campaignId).executeTakeFirstOrThrow())
+    expect(res.refused).toBeNull()
+    expect(res.refused === null && res.combined).toEqual([{ site: slug, campaign: campaign.slug, time: '09:00' }])
+  })
+
+  it('says which personal-start time a web signup kept when it replaces the one set in the app', async () => {
+    const { orgId } = await createSite(env)
+    const campaignId = await createCampaign(env, orgId, { startMode: 'join', endMode: 'days', lengthDays: 30 })
+    const web = await createSubscriber(env, orgId, campaignId)
+    const signUp = (time: string) => withOrg(env.admin, orgId, async (tx) => {
+      const campaign = await tx.selectFrom('pt_campaign').selectAll().where('id', '=', campaignId).executeTakeFirstOrThrow()
+      return await createWebSignup(tx, { campaign, email: web.email, language: 'en', timezone: 'UTC', commitments: [{ time, timezone: 'UTC' }], consents: {}, preVerified: true, capture: { surface: 'test', source: 'test' } })
+    })
+    // Not used by the app yet: nothing to say.
+    expect((await signUp('08:00')).timeKept).toBeNull()
+    await withOrg(env.admin, orgId, tx => tx.updateTable('pt_subscription').set({ app_synced_at: new Date() }).where('id', '=', web.subscriptionId).execute())
+    expect((await signUp('09:30')).timeKept).toBe('09:30')
+    // The same time again changes nothing.
+    expect((await signUp('09:30')).timeKept).toBeNull()
   })
 })
