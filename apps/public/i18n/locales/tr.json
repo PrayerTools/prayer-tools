@@ -216,6 +216,8 @@
     "picked_times": "Takvimde seçtiğiniz zamanlar",
     "consent_title": "İletişimde kalalım (isteğe bağlı)",
     "reminders_note": "Bu kutuları işaretleseniz de işaretlemeseniz de dua hatırlatmalarınız gönderilir.",
+    "one_day_intro": "Bir günlük dua: {date}. Dua etmeden önce e-postayla bir hatırlatma alacaksınız.",
+    "pick_one_or_more": "Bir veya daha fazla zaman seçin.",
     "starts_on": "Bu kampanya {date} tarihinde başlıyor. Hatırlatmalarınız o zaman başlar.",
     "apple": "Apple ile kaydol",
     "google": "Google ile kaydol",

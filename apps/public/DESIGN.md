@@ -58,6 +58,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 - The header has an icon menu, share and the account menu ("Manage this campaign" for team members).
 - Sections after the hero are full-width bands alternating between two tones, the signup band included. Section headings are centred with `LandingHeading`; prayer text stays start-aligned.
 - Dates, goal and count sit in an "Our progress" section, not in the hero. It says "people committed to pray" (not "praying", which is the live count), and is hidden for start-anytime campaigns, which have no shared dates or target. Ongoing campaigns also show how many have signed up since the start, when that is bigger.
+- A campaign that runs on one day never asks how often. 24/7 campaigns sign up in 2 steps (the length and that day's slots together, then contact info); the others ask only for a time. Prayer times then show their date, on the manage page, on My prayer and in emails, instead of "Every day".
 - "Why we pray" shows only text the champion wrote; there is no default. The About section holds the campaign's about text.
 - Content below the fold rises into view as it is scrolled to (`v-reveal`). Nothing is hidden without JavaScript, with reduced motion, in print, or in the editor preview.
 - The prayer page is one centred `max-w-3xl` column with nothing beside the prayer. The day header matches the card, Amen is centred in the card footer, and the reminder and share cards follow below. Entry labels follow the cadence (Day / Week / Month N).
@@ -76,6 +77,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-22: One-day campaigns have their own signup, without "How often?", because a daily time makes no sense for one day; 24/7 ones save the picked slots, so a pick from another time zone falls within the campaign's day.
 - 2026-12-22: About and prayer insight set their text directly on the page (`PlatformArticle`), because long text in cards read as grey boxes. Prayer insight keeps a list of its elements beside the text on wide screens and an "On this page" menu on phones.
 - 2026-12-22: Highlighted options in the platform pages' select lists get a tinted background, not the focus outline, which drew a box inside the list (Ramadan map, contact form).
 - 2026-12-22: Every Ramadan page with campaigns has a map shaded by campaigns per country, with a country list that does the same as clicking, and a "See the map" button at the top. Phones start on Africa and Asia.

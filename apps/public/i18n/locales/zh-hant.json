@@ -216,6 +216,8 @@
     "picked_times": "您在日曆上選擇的時間",
     "consent_title": "保持聯繫（選填）",
     "reminders_note": "無論是否勾選這些選項，我們都會寄送您的禱告提醒。",
+    "one_day_intro": "一日禱告：{date}。禱告前您會收到電子郵件提醒。",
+    "pick_one_or_more": "選擇一個或多個時間。",
     "starts_on": "此禱告活動將於 {date} 開始，您的提醒也會從那時開始。",
     "apple": "使用 Apple 報名",
     "google": "使用 Google 報名",

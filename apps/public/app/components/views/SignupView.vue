@@ -2,10 +2,14 @@
 import type { SignupFormView } from '~~/shared/view'
 
 defineProps<{ form: SignupFormView }>()
-const { site, st, date } = useSite()
+const { site, st, date, fullDate } = useSite()
 const { t } = useI18n()
 useHead({ title: () => `${st('landing.signup.title')} · ${site.value.name}` })
-const startNote = computed(() => site.value.campaign?.state === 'upcoming' && site.value.campaign.startDate ? t('signup.starts_on', { date: date(site.value.campaign.startDate) }) : '')
+const startNote = computed(() => {
+  const c = site.value.campaign
+  if (c?.state !== 'upcoming' || !c.startDate) return ''
+  return c.onlyDay ? t('signup.one_day_intro', { date: fullDate(c.onlyDay) }) : t('signup.starts_on', { date: date(c.startDate) })
+})
 const appAvailable = computed(() => !!(site.value.appStoreUrl || site.value.playStoreUrl))
 
 const route = useRoute()

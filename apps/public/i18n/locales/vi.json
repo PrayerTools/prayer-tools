@@ -216,6 +216,8 @@
     "picked_times": "Thời gian bạn đã chọn trên lịch",
     "consent_title": "Giữ liên lạc (không bắt buộc)",
     "reminders_note": "Lời nhắc cầu nguyện vẫn được gửi dù bạn có đánh dấu các ô này hay không.",
+    "one_day_intro": "Một ngày cầu nguyện: {date}. Bạn sẽ nhận được email nhắc nhở trước khi cầu nguyện.",
+    "pick_one_or_more": "Chọn một hoặc nhiều khung giờ.",
     "starts_on": "Chiến dịch này bắt đầu vào {date}. Lời nhắc của bạn sẽ bắt đầu từ lúc đó.",
     "apple": "Đăng ký bằng Apple",
     "google": "Đăng ký bằng Google",

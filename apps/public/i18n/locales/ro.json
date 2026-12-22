@@ -216,6 +216,8 @@
     "picked_times": "Orele alese în calendar",
     "consent_title": "Rămâneți în legătură (opțional)",
     "reminders_note": "Mementourile de rugăciune vă sunt trimise indiferent dacă bifați sau nu aceste căsuțe.",
+    "one_day_intro": "O zi de rugăciune: {date}. Vei primi un memento pe e-mail înainte să te rogi.",
+    "pick_one_or_more": "Alege una sau mai multe ore.",
     "starts_on": "Această campanie începe pe {date}. Mementourile încep atunci.",
     "apple": "Înscrieți-vă cu Apple",
     "google": "Înscrieți-vă cu Google",

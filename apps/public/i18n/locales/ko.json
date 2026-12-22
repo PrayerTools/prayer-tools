@@ -216,6 +216,8 @@
     "picked_times": "달력에서 선택한 시간",
     "consent_title": "소식 받기 (선택 사항)",
     "reminders_note": "이 항목을 선택하지 않아도 기도 알림은 발송됩니다.",
+    "one_day_intro": "하루 기도의 날: {date}. 기도하기 전에 이메일 알림을 보내 드립니다.",
+    "pick_one_or_more": "시간을 하나 이상 선택하세요.",
     "starts_on": "이 캠페인은 {date}에 시작됩니다. 알림도 그때부터 시작됩니다.",
     "apple": "Apple로 신청하기",
     "google": "Google로 신청하기",

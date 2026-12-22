@@ -21,6 +21,8 @@ export interface CampaignView {
   startMode: StartMode
   startDate: string | null
   endDate: string | null
+  // The date of a campaign that runs on one day only.
+  onlyDay: string | null
   timezone: string
   length: number | null
   durationRule: 'required' | 'optional' | 'hidden'
@@ -180,6 +182,8 @@ export interface CommitmentView {
   campaignId: string
   campaignName: string
   campaignEnded: boolean
+  // The date of a campaign that runs on one day only.
+  onlyDay: string | null
   kind: 'recurring' | 'dates'
   frequency: 'daily' | 'weekly' | 'monthly' | null
   daysOfWeek: number[]
@@ -200,6 +204,8 @@ export interface ManageCampaignView {
   state: 'upcoming' | 'active' | 'ended'
   // Start-anytime campaigns hold one prayer time per person.
   personal: boolean
+  onlyDay: string | null
+  goal: Goal
   cadence: Cadence
   durationRule: 'required' | 'optional' | 'hidden'
   durations: number[]
@@ -244,7 +250,7 @@ export interface MySiteView {
   status: SubscriptionStatus
   siteUpdates: boolean
   customConsents: { key: string, label: string, granted: boolean }[]
-  current: { campaign: { id: string, name: string, state: CampaignState, goal: Goal, cadence: Cadence, durationRule: 'required' | 'optional' | 'hidden', durations: number[], defaultDuration: number }, commitments: CommitmentView[] }[]
+  current: { campaign: { id: string, name: string, state: CampaignState, onlyDay: string | null, goal: Goal, cadence: Cadence, durationRule: 'required' | 'optional' | 'hidden', durations: number[], defaultDuration: number }, commitments: CommitmentView[] }[]
   past: { id: string, name: string, prayers: number, minutes: number }[]
 }
 

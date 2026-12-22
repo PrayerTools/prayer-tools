@@ -2,7 +2,7 @@
 // here runs inside the site's org.
 import type { H3Event } from 'h3'
 import { withOrg, type Tx } from '@prayertools/shared/db/scope'
-import { campaignStatus, defaultDuration, durationOptions, durationRule, isSideCampaign, pickCurrentCampaign } from '@prayertools/shared/setup'
+import { campaignStatus, defaultDuration, durationOptions, durationRule, isSideCampaign, onlyDay, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { consentState, primaryEmailOf, PURPOSE_SITE_UPDATES, customPurpose } from '@prayertools/shared/crm'
 import { textIn } from '@prayertools/shared/translatable'
 import { personalToken, prayUrl } from '@prayertools/shared/links'
@@ -41,6 +41,7 @@ export function commitmentView(row: CommitmentRow, campaign: CampaignRow | undef
     campaignId: row.campaign_id,
     campaignName: campaign?.name ?? '',
     campaignEnded: campaign ? campaignStatus(campaign) === 'ended' : true,
+    onlyDay: campaign ? onlyDay(campaign) : null,
     kind: row.kind,
     frequency: row.frequency,
     daysOfWeek: (row.days_of_week ?? []).map(Number),
@@ -92,6 +93,8 @@ function manageCampaigns(campaigns: CampaignRow[], commitments: CommitmentView[]
         name: c.name,
         state: status,
         personal: c.start_mode === 'join',
+        onlyDay: onlyDay(c),
+        goal: c.goal,
         cadence: c.cadence,
         durationRule: durationRule(c.goal, c.track_time),
         durations: durationOptions(c),

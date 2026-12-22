@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ManageCampaignView, ManageView } from '~~/shared/view'
 import { languageFlag } from '@prayertools/shared/languages'
-import { timezones, type CommitmentInput } from '~/utils/commitment'
+import { timezones, type CommitmentInput, type PickedTimesInput } from '~/utils/commitment'
 
 const props = defineProps<{ manage: ManageView | null, signedInAs: string | null }>()
 const { site, link, st, date } = useSite()
@@ -44,7 +44,7 @@ async function call(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: Re
   }
 }
 
-const add = (campaignId: string, input: CommitmentInput) => call('commitments', 'POST', { ...input, campaign: campaignId })
+const add = (campaignId: string, input: CommitmentInput | PickedTimesInput) => call('commitments', 'POST', { ...input, campaign: campaignId })
 const update = (id: string, input: CommitmentInput) => call(`commitments/${id}`, 'PATCH', { ...input })
 const pause = (id: string, paused: boolean) => call(`commitments/${id}`, 'PATCH', { paused })
 const remove = (id: string) => call(`commitments/${id}`, 'DELETE', undefined, t('manage.removed'))
@@ -139,10 +139,13 @@ async function deleteData() {
             :durations="c.durations"
             :default-duration="c.defaultDuration"
             :can-add="canAdd(c)"
+            :only-day="c.onlyDay"
+            :slots-url="c.onlyDay && c.goal === 'coverage' ? `/api/coverage.json?campaign=${c.id}` : null"
+            :timezone="manage.timezone"
             :lang="site.lang"
             ics-base="/api/manage/commitments"
             :busy="busy"
-            @add="(input: CommitmentInput) => add(c.id, input)"
+            @add="(input: CommitmentInput | PickedTimesInput) => add(c.id, input)"
             @update="update"
             @pause="pause"
             @remove="remove"

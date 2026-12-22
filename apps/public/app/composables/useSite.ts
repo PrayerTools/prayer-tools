@@ -56,6 +56,11 @@ export function useSite() {
     return new Intl.DateTimeFormat(site.value.lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
   }
 
+  // With the weekday: "Friday, January 1, 2027".
+  function fullDate(iso: string): string {
+    return new Intl.DateTimeFormat(site.value.lang, { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
+  }
+
   // "February 8 – March 9, 2027": the start drops the year it shares with the end.
   function dateRange(start: string, end: string): string {
     const from = start.slice(0, 4) === end.slice(0, 4)
@@ -86,5 +91,5 @@ export function useSite() {
     return site.value.shareMessage || st('share.default_message')
   }
 
-  return { site, link, campaignLink, st, num, minutes, hours, date, dateRange, aboutTitle, moreAboutLabel, shareUrl, shareText }
+  return { site, link, campaignLink, st, num, minutes, hours, date, fullDate, dateRange, aboutTitle, moreAboutLabel, shareUrl, shareText }
 }

@@ -5,7 +5,7 @@
 import type { H3Event } from 'h3'
 import { withOrg, withPerson, type Tx } from '@prayertools/shared/db/scope'
 import { accountById, isOperator, syncAccountContacts } from '@prayertools/shared/accounts'
-import { campaignStatus, defaultDuration, durationOptions, durationRule, pickCurrentCampaign } from '@prayertools/shared/setup'
+import { campaignStatus, defaultDuration, durationOptions, durationRule, onlyDay, pickCurrentCampaign } from '@prayertools/shared/setup'
 import { primaryEmailOf, PURPOSE_SITE_UPDATES } from '@prayertools/shared/crm'
 import { siteSettings, siteUrlFor } from '@prayertools/shared/site'
 import { getLanguage } from '@prayertools/shared/languages'
@@ -108,6 +108,7 @@ export async function buildMyView(userId: string | null): Promise<MyView> {
             id: c.id,
             name: c.name,
             state: (campaignStatus(c) === 'upcoming' ? 'upcoming' : 'active') as 'upcoming' | 'active',
+            onlyDay: onlyDay(c),
             goal: c.goal,
             cadence: c.cadence,
             durationRule: durationRule(c.goal, c.track_time),

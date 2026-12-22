@@ -53,7 +53,7 @@ function describe(c: Record<string, any>): string {
   const when = c.kind === 'dates'
     ? `${c.dates.length} date${c.dates.length === 1 ? '' : 's'}`
     : c.frequency === 'daily'
-      ? 'Every day'
+      ? c.only_day ? ptFormatDate(c.only_day) : 'Every day'
       : c.frequency === 'monthly' ? PT_LABELS.monthDay[ptMonthDayKey(c)] : `Every ${c.days_of_week.map((d: number) => PT_LABELS.weekday[d]).join(', ')}`
   return `${when} at ${c.time} (${c.timezone})${c.duration_min ? ` · ${c.duration_min} min` : ''}`
 }

@@ -4,6 +4,7 @@
 import { sql } from 'kysely'
 import { brandColor } from '../colors'
 import { platformConfig, platformOrigin } from '../config'
+import { zonedInstant } from '../dates'
 import type { Tx } from '../db/scope'
 import type { Cadence, CampaignEmailText, EmailBanner, SiteBranding, SiteEmailIdentity, TiptapDoc, TranslatableText } from '../db/schema'
 import { emailT } from '../i18n/email'
@@ -276,14 +277,16 @@ function weekdayList(days: number[], lang: string): string {
 }
 
 // One line per prayer time ("Every day at 7:00 AM (America/Chicago) · 15 minutes");
-// a list of chosen dates is shown one per line, up to MAX_LISTED_DATES.
-export function prayerTimeLines(times: PrayerTime[], lang: string): string[] {
+// a list of chosen dates is shown one per line, up to MAX_LISTED_DATES. In a
+// one-day campaign (`onlyDay`) a daily time is shown with its date.
+export function prayerTimeLines(times: PrayerTime[], lang: string, onlyDay: string | null = null): string[] {
   const lines: string[] = []
   for (const t of times) {
     const minutes = t.duration_min ? ` · ${emailT(lang, 'reminder.duration', { minutes: t.duration_min })}` : ''
-    if (t.kind === 'dates') {
+    const day = t.kind === 'recurring' && t.frequency === 'daily' ? onlyDay : null
+    if (t.kind === 'dates' || day) {
       const fmt = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: t.timezone })
-      const dates = [...t.dates].map(d => new Date(d)).sort((a, b) => a.getTime() - b.getTime())
+      const dates = (day ? [zonedInstant(day, t.time.slice(0, 5), t.timezone)] : t.dates).map(d => new Date(d)).sort((a, b) => a.getTime() - b.getTime())
       for (const d of dates.slice(0, MAX_LISTED_DATES)) lines.push(`${fmt.format(d)} (${t.timezone})${minutes}`)
       if (dates.length > MAX_LISTED_DATES) lines.push(emailT(lang, 'welcome.more', { n: dates.length - MAX_LISTED_DATES }))
       continue

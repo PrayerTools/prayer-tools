@@ -216,6 +216,8 @@
     "picked_times": "Orari scelti sul calendario",
     "consent_title": "Restiamo in contatto (facoltativo)",
     "reminders_note": "Riceverai i promemoria di preghiera anche se non selezioni queste caselle.",
+    "one_day_intro": "Una giornata di preghiera: {date}. Riceverai un promemoria via email prima di pregare.",
+    "pick_one_or_more": "Scegli uno o più orari.",
     "starts_on": "Questa campagna inizia il {date}. I tuoi promemoria partiranno da quel giorno.",
     "apple": "Iscriviti con Apple",
     "google": "Iscriviti con Google",

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // One prayer time: daily at a time, or chosen weekdays at a time, or in a
 // monthly campaign a day of the month at a time, with a duration when the
-// campaign's goal uses it. Signup collects the frequency and time separately.
+// campaign's goal uses it. A one-day campaign (`onlyDay`) asks no frequency. Signup collects the frequency and time separately.
 import type { Cadence } from '@prayertools/shared/db/schema'
 import { MONTH_DAYS } from '@prayertools/shared/schedule'
 import type { CommitmentInput } from '~/utils/commitment'
 
 const model = defineModel<CommitmentInput>({ required: true })
-const props = defineProps<{ durationRule: 'required' | 'optional' | 'hidden', durations: number[], idPrefix: string, lang: string, section?: 'schedule' | 'duration' | 'time', cadence?: Cadence }>()
+const props = defineProps<{ durationRule: 'required' | 'optional' | 'hidden', durations: number[], idPrefix: string, lang: string, section?: 'schedule' | 'duration' | 'time', cadence?: Cadence, onlyDay?: boolean }>()
 const { t } = useI18n()
 
 const frequencies = computed(() => [
@@ -46,7 +46,7 @@ const duration = computed({
 })
 
 const durationItems = computed(() => props.durations.map(d => ({ label: formatMinutes(d, props.lang), value: d })))
-const showFrequency = computed(() => !props.section || props.section === 'schedule')
+const showFrequency = computed(() => !props.onlyDay && (!props.section || props.section === 'schedule'))
 </script>
 
 <template>
