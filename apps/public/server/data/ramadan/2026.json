@@ -1,0 +1,71 @@
+{
+  "year": 2026,
+  "intro": [
+    "Thousands of people around the world united in 30 days of prayer for Muslims, from February 18 to March 19."
+  ],
+  "video": "1154213354",
+  "stats": [
+    [
+      "Campaigns",
+      "46"
+    ],
+    [
+      "Intercessors",
+      "512,830"
+    ],
+    [
+      "15-minute time slots filled",
+      "15,396,560"
+    ],
+    [
+      "Total time committed",
+      "439 years 145 days"
+    ]
+  ],
+  "campaigns": [
+    {"name": "Pray for Afghanistan 2026", "url": "https://afghanistan247.pray4movement.org", "flags": "🇺🇸", "coverage": 89, "time": "436 years 287.6 days"},
+    {"name": "Pray for Niger Ramadan 2026", "url": "https://prayforniger.prayer.tools", "flags": "🇺🇸🇫🇷", "coverage": 336, "time": "112.2 days"},
+    {"name": "Pray4Iraq", "url": "https://pray4iraq.prayer.tools", "flags": "🇩🇪🇺🇸🇧🇷🇪🇸", "coverage": 229, "time": "99.1 days"},
+    {"name": "Pray for Egypt 2026", "url": "https://pray4egypt.pray4movement.org", "flags": "🇺🇸🇪🇸", "coverage": 256, "time": "87 days"},
+    {"name": "Pray4Tunisia", "url": "https://ramadan.pray4tunisia.com", "flags": "🇺🇸", "coverage": 223, "time": "79 days"},
+    {"name": "Yemen", "url": "https://yemen.pray4movement.org", "flags": "🇺🇸", "coverage": 99, "time": "70.3 days"},
+    {"name": "Praying4Guinea", "url": "https://praying4guinea.prayer.tools", "flags": "🇺🇸🇫🇷🇩🇪🇧🇷🇪🇸", "coverage": 95, "time": "55.7 days"},
+    {"name": "The Islands", "url": "https://theislands.pray4movement.org", "flags": "🇺🇸🇫🇷", "coverage": 89, "time": "50 days"},
+    {"name": "Pray4Bosnia", "url": "https://pray4bosnia.com/ramadan", "flags": "🇺🇸", "coverage": 99, "time": "47.4 days"},
+    {"name": "Chinese Hui", "url": "https://pray4hui.pray4movement.org", "flags": "🇺🇸🇪🇸🇰🇷🇨🇳🇦🇷🇵🇪🇷🇺🇵🇭", "coverage": 86, "time": "36.5 days"},
+    {"name": "Pray4Brum", "url": "https://pray4brum.pray4movement.org", "flags": "🇬🇧🇺🇸", "coverage": 81, "time": "34.5 days"},
+    {"name": "Algeria", "url": "https://dz-ramadan-26.prayer.tools", "flags": "🇺🇸", "coverage": 77, "time": "25.8 days"},
+    {"name": "Pray Through Ramadan", "url": "https://prayramadan.prayer.tools", "flags": "🇺🇸🇪🇸", "coverage": 115, "time": "23.5 days"},
+    {"name": "Pray4Iran", "url": "https://pray4iran-ramadan.prayer.tools", "flags": "🇩🇪🇺🇸🇦🇪🇫🇷", "coverage": 47, "time": "21.4 days"},
+    {"name": "Ramadan Prayer Guide", "url": "https://joinramadanprayer2026.prayer.tools", "flags": "🇺🇸", "coverage": 60, "time": "19.7 days"},
+    {"name": "Pray4Turkmen", "url": "https://pray4turkmen.prayer.tools", "flags": "🇺🇸", "coverage": 45, "time": "19.4 days"},
+    {"name": "Pray4Pashtuns Ramadan 2026", "url": "https://pray4pashtuns-ramadan.prayer.tools", "flags": "🇺🇸", "coverage": 44, "time": "18.1 days"},
+    {"name": "Pray for India", "url": "https://prayforindians.prayer.tools", "flags": "🇺🇸", "coverage": 35, "time": "16.3 days"},
+    {"name": "The Devout of North Africa", "url": "https://the-devout-of-north-africa.prayer.tools", "flags": "🇺🇸", "coverage": 35, "time": "14.7 days"},
+    {"name": "Pray4Bangladesh", "url": "https://pray4bangladesh-ramadan.prayer.tools", "flags": "🇺🇸", "coverage": 36, "time": "12.4 days"},
+    {"name": "Pray 4 MENA Ramadan 2026", "url": "https://pray4menaramadan.prayer.tools", "flags": "🇺🇸", "coverage": 38, "time": "12.2 days"},
+    {"name": "Pray4Pasthun's People", "url": "https://pray4pashtunspeople.prayer.tools", "flags": "🇺🇸🇪🇸", "coverage": 26, "time": "9.8 days"},
+    {"name": "Pray for Pakistan", "url": "https://pray4pakistan.prayer.tools", "flags": "🇺🇸", "coverage": 25, "time": "7.8 days"},
+    {"name": "Pray For The Nations", "url": "https://prayforthenations.prayer.tools", "flags": "🇺🇸", "coverage": 21, "time": "7.4 days"},
+    {"name": "Light in the North -Tanzania", "url": "https://tanzania-ramadanprayer.prayer.tools", "flags": "🇺🇸", "coverage": 23, "time": "7.1 days"},
+    {"name": "Pray4mideast", "url": "https://pray4mideast.prayer.tools", "flags": "🇦🇪🇺🇸🇪🇸🇫🇷", "coverage": 19, "time": "6.3 days"},
+    {"name": "Pray4UAE", "url": "https://pray4uae.prayer.tools", "flags": "🇺🇸", "coverage": 17, "time": "5.3 days"},
+    {"name": "Pray4Malaysia", "url": "https://pray4maylasia-ramadan.prayer.tools", "flags": "🇺🇸", "coverage": 17, "time": "4.9 days"},
+    {"name": "Pray4Kosovo", "url": "https://pray4kosovo.prayer.tools", "flags": "🇺🇸🇪🇸🇧🇷", "coverage": 13, "time": "4.8 days"},
+    {"name": "Pray4Muslims", "url": "https://pray4muslims-ramadan.prayer.tools", "flags": "🇦🇪🇺🇸🇪🇸🇫🇷", "coverage": 13, "time": "4.2 days"},
+    {"name": "Pray4London and rest of UK", "url": "https://london-ramadan.pray4movement.org", "flags": "🇺🇸", "coverage": 13, "time": "4.2 days"},
+    {"name": "Pray4China", "url": "https://pray4china-cny.prayer.tools/pray-4-ramadan-2026", "flags": "🇺🇸", "coverage": 9, "time": "3.8 days"},
+    {"name": "Pray4 BurkinaFaso", "url": "https://pray4burkinafaso.prayer.tools", "flags": "🇺🇸", "coverage": 12, "time": "3.7 days"},
+    {"name": "Pray4NorthAfrica", "url": "https://pray4northafrica.prayer.tools", "flags": "🇺🇸", "coverage": 10, "time": "3.3 days"},
+    {"name": "Afghan 24/7 Ramadan", "url": "https://afghan247.pray4movement.org", "flags": "🇺🇸", "coverage": 21, "time": "3.2 days"},
+    {"name": "Pray4tunisia Ramadan26", "url": "https://pray4tunisia-ramadan26.prayer.tools", "flags": "🇺🇸", "coverage": 10, "time": "3.1 days"},
+    {"name": "Arabian Gulf", "url": "https://arabiangulframadan.prayer.tools", "flags": "🇦🇪🇺🇸", "coverage": 7, "time": "2.2 days"},
+    {"name": "Pray4theGhomaraBerber", "url": "https://pray4theghomaraberber.prayer.tools", "flags": "🇺🇸", "coverage": 7, "time": "2.2 days"},
+    {"name": "Renungan dan Doa 30 Hari Ramadhan", "url": "https://30haridoa.prayer.tools", "flags": "🇺🇸🇮🇩", "coverage": 5, "time": "1.6 days"},
+    {"name": "Senegal 24/7 2026", "url": "https://senegal247.pray4movement.org", "flags": "🇺🇸", "coverage": 4, "time": "1.3 days"},
+    {"name": "Pray4Dakar", "url": "https://pray4dakar.prayer.tools", "flags": "🇺🇸", "coverage": 4, "time": "1.3 days"},
+    {"name": "Pray4 Highland People of the Horn", "url": "https://pray4highlandpeople-ramadan.prayer.tools", "flags": "🇺🇸", "coverage": 4, "time": "1.3 days"},
+    {"name": "Pray4Tanzania", "url": "https://pray4tanzania.prayer.tools", "flags": "🇺🇸", "coverage": 4, "time": "1.3 days"},
+    {"name": "Lift4Tunis", "url": "https://lift4tunis.prayer.tools", "flags": "🇦🇪🇺🇸", "coverage": 4, "time": "1.3 days"}
+  ]
+}

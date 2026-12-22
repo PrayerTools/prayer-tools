@@ -30,7 +30,8 @@ useEditorBridge(view)
 useHead(() => {
   const v = view.value!
   if (v.host !== 'site') {
-    return { htmlAttrs: { lang: v.lang, dir: localeProperties.value.dir ?? 'ltr' }, meta: [{ name: 'robots', content: 'noindex' }] }
+    const indexed = v.page.kind === 'ramadan' || v.page.kind === 'give'
+    return { htmlAttrs: { lang: v.lang, dir: localeProperties.value.dir ?? 'ltr' }, meta: indexed ? [] : [{ name: 'robots', content: 'noindex' }] }
   }
   const s = v.site
   const followBrowser = import.meta.server && v.cache === 'shared' && v.page.kind !== 'embed' && !s.preview && !s.editor && s.languages.length > 1 && s.lang === s.defaultLanguage
@@ -58,6 +59,8 @@ useHead(() => {
       <LazyViewsMyView v-if="view.page.kind === 'my'" :my="view.page.my" :notice="view.page.notice" :notice-provider="view.page.noticeProvider" :continue-to="view.page.continueTo" :confirm-site="view.page.confirmSite" :sign-in="view.page.signIn" :lang="view.lang" :donate-url="view.donateUrl" :feedback="view.page.feedback" />
       <LazyViewsHomeView v-else-if="view.page.kind === 'home'" :admin-url="view.page.adminUrl" :feedback="view.page.feedback" :account="view.page.account" />
       <LazyViewsLegalView v-else-if="view.page.kind === 'legal'" :doc="view.page.doc" :donate-url="view.donateUrl" />
+      <LazyViewsRamadanView v-else-if="view.page.kind === 'ramadan'" :ramadan="view.page.ramadan" :years="view.page.years" :next-start="view.page.nextStart" :admin-url="view.page.adminUrl" :donate-url="view.donateUrl" />
+      <LazyViewsGiveView v-else-if="view.page.kind === 'give'" :admin-url="view.page.adminUrl" :turnstile-site-key="view.page.turnstileSiteKey" :donate-url="view.donateUrl" />
       <LazyViewsConfirmIdentityView v-else-if="view.page.kind === 'confirm_identity'" :code="view.page.code" :provider="view.page.provider" :donate-url="view.donateUrl" />
       <LazyViewsChampionSeriesStopView v-else-if="view.page.kind === 'series_stop'" :token="view.page.token" :valid="view.page.valid" :donate-url="view.donateUrl" />
       <PlainNotFound v-else />

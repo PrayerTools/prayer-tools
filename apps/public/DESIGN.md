@@ -44,7 +44,7 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 ## Words
 
-- All interface text is translated in every language in `i18n/locales/`; a new string goes into all of them.
+- All interface text is translated in every language in `i18n/locales/`; a new string goes into all of them. The exceptions are the platform host's legal, give and Ramadan pages, which are in English only.
 - Body text says something the title doesn't. No line that repeats the heading.
 - When the page asks for an unexpected step (check your email, press a button), say why in one sentence and whether it happens again.
 - Date ranges come from an i18n string, not `Intl.DateTimeFormat.formatRange`, whose whitespace differs between server and browser.
@@ -75,6 +75,8 @@ Add a rule here when a design decision is made, and a line to the decision log a
 
 Newest first. One line each: the date, the decision, and where it shows.
 
+- 2026-12-22: The give page's gift card is `max-w-lg` while choosing an amount and widens to the page column when the payment form opens, so its fields sit in two columns; a "Loading" line shows until the form is ready.
+- 2026-12-22: The Ramadan pages list campaigns in one table (campaign, coverage, time committed); a campaign whose site is gone is plain text. Year buttons sit under the heading, with the invitation to start a campaign for the next Ramadan first.
 - 2026-12-11: The hero's campaign name shrinks to stay on one line, down to a minimum, then wraps (landing and ended pages).
 - 2026-12-09: The home page links to My prayer as "My prayer times" (header, hero, footer), so visitors see it is the campaigns they signed up to pray for, not ones they lead; the My prayer intro says the same.
 - 2026-12-09: Recorded from earlier work: hero with the campaign name and one action; header with menu, share and account; the prayer page as one centred column; system colour scheme with the toggle in the site menu; `dir` follows the interface language and champion text uses `dir="auto"`; the not-started page shows a dashed skeleton with "Starting <date>"; the custom-domain sign-in confirmation is a modal.

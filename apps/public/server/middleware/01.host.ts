@@ -21,6 +21,7 @@ import { setFrameHeaders } from '../utils/framing'
 import { claimAppHandoff, claimHandoff, confirmEmailChange, confirmSocialSignIn, continueToAdmin, continueToSite, exchangeSignInLink, signInFromSite, undoEmailChange } from '../utils/account-links'
 import { finishSocialSignIn, startedIdentityLink, startSocialSignIn } from '../utils/social-sign-in'
 import { championSeriesStopPost, seriesStopPost } from '../utils/series-stop'
+import { platformPagePath } from '../utils/platform-pages'
 
 const ASSET_PREFIXES = ['/_nuxt/', '/__nuxt', '/@', '/node_modules/', '/_fonts/', '/__vite', '/api/_nuxt_icon/', '/_i18n/', '/email-images/']
 
@@ -102,6 +103,9 @@ export default defineEventHandler(async (event) => {
     // With PT_MARKETING_URL set, the marketing site owns "/"; otherwise the landing view renders.
     if ((pathname === '/' || pathname === '') && process.env.PT_MARKETING_URL) return sendRedirect(event, marketingUrl(), 302)
     if (pathname === '/' || pathname === '' || pathname === '/robots.txt' || pathname === '/privacy' || pathname === '/terms') return
+    const page = isGet ? platformPagePath(pathname) : null
+    if (page?.kind === 'redirect') return sendRedirect(event, `${page.to}${getRequestURL(event).search}`, 302)
+    if (page) return
     const confirm = pathname.match(/^\/my\/confirm\/([^/]+)$/)
     if (confirm && event.method === 'POST') {
       // The button signs this browser in, so another site must not press it.
@@ -135,7 +139,7 @@ export default defineEventHandler(async (event) => {
     const social = pathname.match(/^\/my\/(google|apple)(\/callback)?$/)
     if (social && !social[2] && isGet) return startSocialSignIn(event, social[1] as 'google' | 'apple')
     if (social?.[2] && (isGet || event.method === 'POST')) return await finishSocialSignIn(event, social[1] as 'google' | 'apple')
-    if (pathname === '/my' || pathname.startsWith('/my/') || pathname.startsWith('/api/my/') || pathname === '/api/view' || pathname === '/api/feedback-sign-in') return
+    if (pathname === '/my' || pathname.startsWith('/my/') || pathname.startsWith('/api/my/') || pathname === '/api/view' || pathname === '/api/feedback-sign-in' || pathname === '/api/platform-contact') return
     return notFound(event)
   }
 

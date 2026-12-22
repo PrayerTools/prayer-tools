@@ -13,6 +13,7 @@ import { UI_LANGUAGES, feedbackConfig } from './site-data'
 import type { SiteContext } from './site-context'
 import { NOT_FOUND_CACHE, PRIVATE_CACHE, SHARED_CACHE, setCache } from './request'
 import { championStopAccount } from './series-stop'
+import { RAMADAN_YEARS, nextRamadanStart, platformPagePath, ramadanYear } from './platform-pages'
 
 const NOTICES = new Set(['link_invalid', 'link_sent', 'signed_out', 'deleted', 'deleted_kept_operator', 'deleted_kept_team', 'deleted_kept_app', 'deleted_kept_admin_sign_in', 'deleted_kept_records', 'stopped_reminders', 'stopped_all', 'email_changed', 'email_taken', 'email_kept', 'reauth', 'social_failed', 'identity_link_sent', 'series_stopped'])
 
@@ -27,6 +28,12 @@ export async function buildPlatformResponse(event: H3Event, fullPath: string): P
   if (url.pathname === '/') return { host: 'platform', lang, donateUrl: platformConfig().donateUrl, page: { kind: 'home', adminUrl: platformConfig().adminUrl, feedback: feedbackConfig(), account: (await sessionAccount(event))?.email ?? null }, status: 200, cache: 'private', title: 'Prayer.Tools' }
   // Legal pages are written in English only.
   if (url.pathname === '/privacy' || url.pathname === '/terms') return { host: 'platform', lang: 'en', donateUrl: platformConfig().donateUrl, page: { kind: 'legal', doc: url.pathname === '/privacy' ? 'privacy' : 'terms' }, status: 200, cache: 'private', title: 'Prayer.Tools' }
+  const page = platformPagePath(url.pathname)
+  if (page?.kind === 'give') return { host: 'platform', lang: 'en', donateUrl: platformConfig().donateUrl, page: { kind: 'give', adminUrl: platformConfig().adminUrl, turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || null }, status: 200, cache: 'private', title: 'Prayer.Tools' }
+  if (page?.kind === 'ramadan') {
+    const nextStart = nextRamadanStart(new Date().toISOString().slice(0, 10))
+    return { host: 'platform', lang: 'en', donateUrl: platformConfig().donateUrl, page: { kind: 'ramadan', ramadan: ramadanYear(page.year), years: RAMADAN_YEARS, nextStart, adminUrl: platformConfig().adminUrl }, status: 200, cache: 'private', title: 'Prayer.Tools' }
+  }
   const confirmPath = url.pathname.match(/^\/my\/confirm\/([^/]+)$/)
   if (confirmPath) {
     // The provider's name for a code that still works; null shows the page's invalid-link notice.
