@@ -194,6 +194,21 @@ describe('subscription housekeeping', () => {
     expect((await sub(orgId, gone))!.status).toBe('unsubscribed')
   })
 
+  it('a subscription with email on stays active, even once the app has synced it', async () => {
+    const { orgId } = await createSite(env)
+    // 30 days long: too short for check-ins, which would otherwise decide.
+    await createCampaign(env, orgId, { startDate: new Date(Date.now() - 20 * DAY).toISOString().slice(0, 10), endMode: 'date', endDate: new Date(Date.now() + 10 * DAY).toISOString().slice(0, 10) })
+    const userId = await createAnonymousAccount(env.admin)
+    env.accounts.push(userId)
+    const id = await withOrg(env.admin, orgId, async tx => (await tx.insertInto('pt_subscription').values({
+      user_id: userId, email: true, verified_at: new Date(), app_synced_at: new Date(), status: 'active', language: 'en', timezone: TZ, referral_code: Math.random().toString(36).slice(2, 8),
+      last_activity_at: new Date(Date.now() - 40 * DAY), created_at: new Date(Date.now() - 60 * DAY)
+    }).returning('id').executeTakeFirstOrThrow()).id)
+    const ctx = testCtx(env)
+    await appInactivity(ctx, ctx.log)
+    expect((await sub(orgId, id))!.status).toBe('active')
+  })
+
   it('app subscriptions praying with a monthly campaign stay active for 100 quiet days', async () => {
     const { orgId } = await createSite(env)
     const campaignId = await createCampaign(env, orgId, { startDate: '2026-01-01', endMode: 'none', cadence: 'monthly' })

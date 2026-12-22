@@ -1,7 +1,9 @@
 // Deletes web signups still unverified once their confirmation link has
-// expired; subscriptions the app synced, or with email off, quiet for 30 days
+// expired; subscriptions with email off (the app's own) quiet for 30 days
 // (100 when they pray with a monthly campaign) become inactive, unless
-// check-ins can ask them first (`checkins.ts`), which then decide.
+// check-ins can ask them first (`checkins.ts`), which then decide. One with
+// email on stays: its emails are how it is reminded, and only check-ins,
+// which ask first, end it.
 import { sql } from 'kysely'
 import { forEachOrg } from '@prayertools/shared/db/scope'
 import { VERIFY_TOKEN_DAYS, deleteSubscriptionData, refreshReminders } from '@prayertools/shared/subscriptions'
@@ -55,7 +57,7 @@ export async function appInactivity(ctx: WorkerContext, log: Logger): Promise<Re
   const monthlyCutoff = new Date(now.getTime() - APP_INACTIVE_MONTHLY_DAYS * DAY)
   const due = await sql<{ id: string, org_id: string }>`
     SELECT s.id::text AS id, s.org_id::text AS org_id FROM pt_subscription s JOIN pt_site st ON st.org_id = s.org_id
-    WHERE (s.app_synced_at IS NOT NULL OR NOT s.email) AND s.status = 'active' AND s.anonymized_at IS NULL AND ${quietSince(cutoff, monthlyCutoff)}
+    WHERE NOT s.email AND s.status = 'active' AND s.anonymized_at IS NULL AND ${quietSince(cutoff, monthlyCutoff)}
       AND NOT (${checkinsCover(now)} AND ${reachable(!!ctx.push)})
   `.execute(ctx.admin)
   let inactive = 0
